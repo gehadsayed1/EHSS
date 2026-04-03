@@ -9,10 +9,11 @@ import type { Adapter } from 'next-auth/adapters'
 const prisma = new PrismaClient()
 
 export const authOptions: NextAuthOptions = {
+  secret: process.env.NEXTAUTH_SECRET,
+
   providers: [
     CredentialsProvider({
       name: 'Credentials',
-
       credentials: {},
       async authorize(credentials) {
         const { email, password } = credentials as { email: string; password: string }
