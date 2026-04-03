@@ -18,14 +18,27 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         const { email, password } = credentials as { email: string; password: string }
 
-        console.log(`${process.env.NEXT_PUBLIC_API_URL}/api/Auth/login`)
+        console.log(`${process.env.NEXT_PUBLIC_API_URL}/Auth/login`)
 
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Auth/login`, {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/Auth/login`, {
             method: 'POST',
             body: JSON.stringify({ email, password }),
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' }
           })
+
+          // Check if response is OK and has content
+          if (!res.ok) {
+            console.log(`Authentication failed with status: ${res.status}`)
+            return null
+          }
+
+          // Check if the response is actually JSON before parsing
+          const contentType = res.headers.get('content-type')
+          if (!contentType || !contentType.includes('application/json')) {
+            console.log('Response is not JSON, content-type:', contentType)
+            return null
+          }
 
           const user = await res.json()
 
@@ -43,7 +56,8 @@ export const authOptions: NextAuthOptions = {
           return null
         } catch (e: any) {
           //throw new Error(e.message)
-          console.log(e)
+          console.log('Authentication error:', e)
+          return null
         }
       }
     }),
