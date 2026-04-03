@@ -1,0 +1,593 @@
+'use client'
+
+import type { SyntheticEvent } from 'react'
+import { useState } from 'react'
+
+import { Controller, useForm } from 'react-hook-form'
+import {
+  Card,
+  CardContent,
+  CardActions,
+  TextField,
+  Button,
+  Tab,
+  Divider,
+  FormHelperText,
+  Dialog,
+  DialogTitle,
+  Typography,
+  DialogContent
+} from '@mui/material'
+import TabContext from '@mui/lab/TabContext'
+import TabList from '@mui/lab/TabList'
+import TabPanel from '@mui/lab/TabPanel'
+
+import * as v from 'valibot'
+
+import { valibotResolver } from '@hookform/resolvers/valibot'
+
+import { Shield } from 'lucide-react'
+
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
+import FileUploader from '@/components/ssmsComponents/FileUploader'
+import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+
+export const SafetyPolicySchema = v.object({
+  // المجموعة 1
+  companyName: v.pipe(v.string(), v.minLength(1, 'اسم الشركة مطلوب')),
+  companyLogo: v.optional(
+    v.pipe(
+      v.instance(File, 'Please select a valid file'),
+      v.mimeType(['image/jpeg', 'image/png', 'image/webp'], 'Only JPEG, PNG and WebP are allowed'),
+      v.maxSize(1024 * 1024 * 5, 'Max file size is 5MB')
+    )
+  ),
+  introduction: v.pipe(v.string(), v.minLength(1, 'المقدمة مطلوبة')),
+  vision: v.pipe(v.string(), v.minLength(1, 'الرؤية مطلوبة')),
+  goals: v.pipe(v.string(), v.minLength(1, 'الأهداف مطلوبة')),
+  values: v.pipe(v.string(), v.minLength(1, 'القيم مطلوبة')),
+  managementCommitments: v.pipe(v.string(), v.minLength(1, 'التزامات الإدارة مطلوبة')),
+  rightsAndDuties: v.pipe(v.string(), v.minLength(1, 'الحقوق والواجبات مطلوبة')),
+
+  // المجموعة 2
+  riskManagementPlans: v.string(),
+  riskMatrix: v.string(),
+  controlSystems: v.string(),
+  reviewSchedules: v.string(),
+  safetyRecords: v.string(),
+
+  // المجموعة 3
+  contractRequirements: v.string(),
+  performanceStandards: v.string(),
+  trainingSystem: v.string(),
+  communicationMethods: v.string(),
+  reportingSystem: v.string(),
+  ambulanceTeam: v.string(),
+
+  // المجموعة 4
+  policyNumber: v.pipe(v.string(), v.minLength(1, 'رقم السياسة مطلوب')),
+  policyDate: v.nullable(v.date('تاريخ غير صالح')),
+
+  preparedBy: v.pipe(v.string(), v.minLength(1, 'اسم المعد مطلوب')),
+  preparedBySignature: v.nullable(v.any()),
+
+  safetyManager: v.pipe(v.string(), v.minLength(1, 'اسم مدير السلامة مطلوب')),
+  safetyManagerSignature: v.nullable(v.any()),
+
+  owner: v.pipe(v.string(), v.minLength(1, 'اسم صاحب الشركة مطلوب')),
+  ownerSignature: v.nullable(v.any()),
+
+  officialBody: v.pipe(v.string(), v.minLength(1, 'اسم الجهة الرسمية مطلوب')),
+  officialBodySignature: v.nullable(v.any())
+})
+export type SafetyPolicySchema = v.InferInput<typeof SafetyPolicySchema>
+
+type SafetyPolicyFormTabsProps = {
+  open: boolean
+  setOpen: (open: boolean) => void
+  mode?: 'edit' | 'view'
+}
+
+const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyFormTabsProps) => {
+  const isView = mode === 'view'
+
+  const dictionary = useDictionary()
+
+  const [tabValue, setTabValue] = useState('basic')
+
+  const handleClose = () => {
+    setOpen(false)
+  }
+
+  const handleTabChange = async (event: SyntheticEvent, newValue: string) => {
+    const fieldsByTab: Record<string, (keyof SafetyPolicySchema)[]> = {
+      basic: ['companyName', 'introduction', 'vision', 'goals', 'values', 'managementCommitments', 'rightsAndDuties'],
+      risks: ['riskManagementPlans', 'riskMatrix', 'controlSystems', 'reviewSchedules', 'safetyRecords'],
+      operations: [
+        'contractRequirements',
+        'performanceStandards',
+        'trainingSystem',
+        'reportingSystem',
+        'ambulanceTeam',
+        'communicationMethods'
+      ]
+    }
+
+    const currentFields = fieldsByTab[tabValue]
+
+    const tabOrder = ['basic', 'risks', 'operations', 'signatures']
+    const currentIndex = tabOrder.indexOf(tabValue)
+    const nextIndex = tabOrder.indexOf(newValue)
+
+    /* if (nextIndex <= currentIndex || (await trigger(currentFields))) {
+      setTabValue(newValue)
+    } */
+    console.log(nextIndex, +currentIndex)
+
+    if (nextIndex <= +currentIndex) {
+      setTabValue(newValue)
+      console.log(newValue)
+    } else {
+      //const valid = await trigger(currentFields)
+      const valid = true
+
+      if (valid) setTabValue(newValue)
+    }
+  }
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    trigger,
+    formState: { errors }
+  } = useForm<SafetyPolicySchema>({
+    resolver: valibotResolver(SafetyPolicySchema),
+    mode: 'onChange',
+    defaultValues: {
+      companyName: '',
+      companyLogo: undefined,
+      introduction: '',
+      vision: '',
+      goals: '',
+      values: '',
+      managementCommitments: '',
+      rightsAndDuties: '',
+      riskManagementPlans: '',
+      riskMatrix: '',
+      controlSystems: '',
+      reviewSchedules: '',
+      safetyRecords: '',
+      contractRequirements: '',
+      performanceStandards: '',
+      trainingSystem: '',
+      communicationMethods: '',
+      reportingSystem: '',
+      ambulanceTeam: '',
+      policyNumber: '',
+      policyDate: null,
+      preparedBy: '',
+      preparedBySignature: null,
+      safetyManager: '',
+      safetyManagerSignature: null,
+      owner: '',
+      ownerSignature: null,
+      officialBody: '',
+      officialBodySignature: null
+    }
+  })
+
+  const fieldsByTab: Record<string, (keyof SafetyPolicySchema)[]> = {
+    basic: ['companyName', 'introduction', 'vision', 'goals', 'values', 'managementCommitments', 'rightsAndDuties'],
+    risks: ['riskManagementPlans', 'riskMatrix', 'controlSystems', 'reviewSchedules', 'safetyRecords'],
+    operations: [
+      'contractRequirements',
+      'performanceStandards',
+      'trainingSystem',
+      'reportingSystem',
+      'ambulanceTeam',
+      'communicationMethods'
+    ],
+    signatures: ['policyNumber', 'policyDate', 'preparedBy', 'safetyManager', 'owner', 'officialBody']
+  }
+
+  const tabOrder = ['basic', 'risks', 'operations', 'signatures']
+
+  const handleSaveAndNext = async () => {
+    const currentFields = fieldsByTab[tabValue]
+    const isTabValid = true
+
+    //const isTabValid = await trigger(currentFields)
+
+    if (isTabValid) {
+      const currentIndex = tabOrder.indexOf(tabValue)
+
+      if (currentIndex < tabOrder.length - 1) {
+        const nextTab = tabOrder[currentIndex + 1]
+
+        setTabValue(nextTab)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      } else {
+        handleSubmit(onFinalSubmit)()
+      }
+    } else {
+      console.log('يوجد أخطاء في التاب الحالية')
+    }
+  }
+
+  const onFinalSubmit = (data: SafetyPolicySchema) => {
+    console.log('Final Data to Server:', data)
+    alert('تم حفظ السياسة بالكامل بنجاح!')
+  }
+
+  return (
+    <Dialog
+      fullWidth
+      sx={{
+        '& .MuiDialog-paper': {
+          background: 'var(--c1-bg-color)'
+        }
+      }}
+      className=''
+      open={open}
+      onClose={handleClose}
+      maxWidth='md'
+      scroll='body'
+      closeAfterTransition={false}
+    >
+      <div className='[background:var(--c1-bg-linear)]'>
+        <DialogTitle
+          sx={{ paddingTop: '40px' }}
+          variant='h4'
+          className='flex gap-2 justify-center items-center  sm:pbe-6 sm:pli-16'
+        >
+          <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
+            <Shield className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+          </div>
+          <div className='max-sm:is-[80%] max-sm:text-center'>
+            {isView
+              ? dictionary['module_1'].safetyPolicy.Add_New_Policy
+              : dictionary['module_1'].safetyPolicy.Edit_New_Policy}
+          </div>
+        </DialogTitle>
+        <DialogContent sx={{ boxShadow: 0 }}>
+          <TabContext value={tabValue}>
+            <TabList
+              onChange={handleTabChange}
+              variant='scrollable'
+              scrollButtons={false}
+              sx={{
+                minHeight: 40,
+
+                p: '8px 4px',
+                '& .MuiTabs-flexContainer': {
+                  justifyContent: 'center',
+                  display: 'flex',
+                  gap: '8px'
+                },
+                '& .MuiTabs-scroller': {
+                  flex: 'unset',
+                  margin: '0 auto'
+                },
+                '& .MuiTabs-indicator': {
+                  display: 'none'
+                },
+                '& .MuiTabs-list': {
+                  display: 'flex',
+                  alignItems: 'cenetr',
+                  justifyContent: 'cenetr',
+                  backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.06)',
+                  borderRadius: '50px',
+                  padding: '8px'
+                },
+                '& .MuiTab-root': {
+                  px: 4,
+                  py: 1,
+                  minHeight: 40,
+                  textTransform: 'none',
+                  borderRadius: '50px',
+                  zIndex: 1,
+                  transition: 'all 0.2s ease-in-out',
+
+                  color: 'text.secondary',
+                  '&.Mui-selected': {
+                    color: '#fff',
+                    backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel))',
+                    boxShadow: '0 4px 12px rgb(var(--mui-palette-primary-mainChannel) / 0.3)'
+                  },
+                  '&:hover': {
+                    color: '#fff',
+                    backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel))',
+                    borderBlockEnd: 'unset'
+                  }
+                }
+              }}
+            >
+              <Tab
+                icon={<i className='ri-file-list-3-line' />}
+                iconPosition='start'
+                label={dictionary['module_1'].safetyPolicy.tabs.basic}
+                value='basic'
+                sx={{ '& i': { fontSize: 20 } }}
+              />
+
+              <Tab
+                icon={<i className='ri-alert-line ' />}
+                iconPosition='start'
+                label={dictionary['module_1'].safetyPolicy.tabs.risks}
+                value='risks'
+                sx={{ '& i': { fontSize: 20 } }}
+              />
+
+              <Tab
+                icon={<i className='ri-settings-3-line ' />}
+                iconPosition='start'
+                label={dictionary['module_1'].safetyPolicy.tabs.operations}
+                value='operations'
+                sx={{ '& i': { fontSize: 20 } }}
+              />
+
+              <Tab
+                icon={<i className='ri-upload-2-line' />}
+                iconPosition='start'
+                label={dictionary['module_1'].safetyPolicy.tabs.signatures}
+                value='signatures'
+                sx={{ '& i': { fontSize: 20 } }}
+              />
+            </TabList>
+
+            <form className='grid grid-cols-1 gap-5 p-6 m-auto flex-1 w-full max-w-[1200px] '>
+              <CardContent>
+                {/* المجموعة 1: معلومات أساسية */}
+                <TabPanel value='basic'>
+                  <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+                    <Controller
+                      name='companyName'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          {...field}
+                          fullWidth
+                          label={dictionary['module_1'].safetyPolicy.fields.companyName}
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                        />
+                      )}
+                    />
+                    <Controller
+                      name='companyLogo'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <div className='flex flex-col'>
+                          <FileUploader
+                            value={field.value}
+                            onChange={field.onChange}
+                            label={dictionary['module_1'].safetyPolicy.fields.companyLogo}
+                            error={fieldState.error?.message}
+                          />
+                          {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
+                        </div>
+                      )}
+                    />
+                    {['introduction', 'vision', 'goals', 'values', 'managementCommitments', 'rightsAndDuties'].map(
+                      fieldName => (
+                        <div key={fieldName} className='md:col-span-2'>
+                          <Controller
+                            name={fieldName as keyof SafetyPolicySchema}
+                            control={control}
+                            render={({ field, fieldState }) => (
+                              <TextField
+                                {...field}
+                                fullWidth
+                                multiline
+                                rows={3}
+                                error={!!fieldState.error}
+                                helperText={fieldState.error?.message}
+                                label={
+                                  dictionary['module_1'].safetyPolicy.fields[
+                                    fieldName as keyof (typeof dictionary)['module_1']['safetyPolicy']['fields']
+                                  ]
+                                }
+                              />
+                            )}
+                          />
+                        </div>
+                      )
+                    )}
+                  </div>
+                </TabPanel>
+
+                {/* المجموعة 2: المخاطر والخطط */}
+                <TabPanel value='risks'>
+                  <div className='grid grid-cols-1 gap-6'>
+                    {['riskManagementPlans', 'riskMatrix', 'controlSystems', 'reviewSchedules', 'safetyRecords'].map(
+                      fieldName => (
+                        <div key={fieldName} className='border p-4 rounded-lg '>
+                          <Controller
+                            name={fieldName as keyof SafetyPolicySchema}
+                            control={control}
+                            render={({ field, fieldState }) => (
+                              <TextField
+                                {...field}
+                                fullWidth
+                                multiline
+                                rows={2}
+                                error={!!fieldState.error}
+                                helperText={fieldState.error?.message}
+                                label={
+                                  dictionary['module_1'].safetyPolicy.fields[
+                                    fieldName as keyof (typeof dictionary)['module_1']['safetyPolicy']['fields']
+                                  ]
+                                }
+                                className='mbe-4'
+                              />
+                            )}
+                          />
+                          {/* هنا لو حبيت ترفع ملفات لكل حقل بشكل مستقل ستحتاج حقول إضافية في السكيما، حالياً نضع الـ Uploader فقط */}
+                          <FileUploader
+                            label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
+                            acceptType='excel'
+                          />
+                        </div>
+                      )
+                    )}
+                  </div>
+                </TabPanel>
+
+                {/* المجموعة 3: متطلبات التشغيل */}
+                <TabPanel value='operations'>
+                  <div className='grid grid-cols-1 gap-6'>
+                    {[
+                      'contractRequirements',
+                      'performanceStandards',
+                      'trainingSystem',
+                      'reportingSystem',
+                      'ambulanceTeam'
+                    ].map(fieldName => (
+                      <div key={fieldName} className='border p-4 rounded-lg'>
+                        <Controller
+                          name={fieldName as keyof SafetyPolicySchema}
+                          control={control}
+                          render={({ field, fieldState }) => (
+                            <TextField
+                              {...field}
+                              fullWidth
+                              multiline
+                              rows={2}
+                              error={!!fieldState.error}
+                              helperText={fieldState.error?.message}
+                              label={
+                                dictionary['module_1'].safetyPolicy.fields[
+                                  fieldName as keyof (typeof dictionary)['module_1']['safetyPolicy']['fields']
+                                ]
+                              }
+                            />
+                          )}
+                        />
+                        <div className='mt-2'>
+                          <FileUploader
+                            label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
+                            acceptType='excel'
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    <Controller
+                      name='communicationMethods'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          {...field}
+                          fullWidth
+                          multiline
+                          rows={2}
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                          label={dictionary['module_1'].safetyPolicy.fields.communicationMethods}
+                        />
+                      )}
+                    />
+                  </div>
+                </TabPanel>
+
+                {/* المجموعة 4: التوقيعات */}
+                <TabPanel value='signatures'>
+                  <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+                    <Controller
+                      name='policyNumber'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          {...field}
+                          fullWidth
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                          label={dictionary['module_1'].safetyPolicy.fields.policyNumber}
+                        />
+                      )}
+                    />
+                    <Controller
+                      name='policyDate'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <div className='flex flex-col'>
+                          <AppReactDatepicker
+                            selected={field.value}
+                            onChange={field.onChange}
+                            customInput={
+                              <TextField
+                                fullWidth
+                                error={!!fieldState.error}
+                                label={dictionary['module_1'].safetyPolicy.fields.policyDate}
+                              />
+                            }
+                          />
+                          {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
+                        </div>
+                      )}
+                    />
+
+                    {['preparedBy', 'safetyManager', 'owner', 'officialBody'].map(person => (
+                      <div key={person} className='p-4 border border-dashed rounded-lg space-y-4'>
+                        <Controller
+                          name={person as keyof SafetyPolicySchema}
+                          control={control}
+                          render={({ field, fieldState }) => (
+                            <TextField
+                              {...field}
+                              fullWidth
+                              error={!!fieldState.error}
+                              helperText={fieldState.error?.message}
+                              label={
+                                dictionary['module_1'].safetyPolicy.fields[
+                                  person as keyof (typeof dictionary)['module_1']['safetyPolicy']['fields']
+                                ]
+                              }
+                            />
+                          )}
+                        />
+                        <Controller
+                          name={`${person}Signature` as keyof SafetyPolicySchema}
+                          control={control}
+                          render={({ field, fieldState }) => (
+                            <div>
+                              <SignaturePadField
+                                value={field.value}
+                                onChange={field.onChange}
+                                disabled={mode === 'view'}
+                              />
+                              {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
+                            </div>
+                          )}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </TabPanel>
+              </CardContent>
+
+              <Divider />
+              <CardActions sx={{ justifyContent: 'end' }}>
+                <Button type='button' variant='contained' onClick={handleSaveAndNext}>
+                  {tabValue === 'signatures'
+                    ? dictionary['module_1'].safetyPolicy.buttons.savePolicy
+                    : dictionary['shared'].next}
+                </Button>
+                {/* <Button type='submit' variant='contained'>
+              {dictionary['module_1'].safetyPolicy.buttons.savePolicy}{' '}
+            </Button> */}
+                <Button type='button' variant='outlined' color='secondary' onClick={() => reset()}>
+                  {dictionary['module_1'].safetyPolicy.buttons.reset}{' '}
+                </Button>
+              </CardActions>
+            </form>
+          </TabContext>
+        </DialogContent>
+      </div>
+    </Dialog>
+  )
+}
+
+export default SafetyPolicyFormTabs

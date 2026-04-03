@@ -1,0 +1,485 @@
+'use client'
+
+// React Imports
+import { useState, useMemo, useEffect, useRef } from 'react'
+
+import html2canvas from 'html2canvas'
+import jsPDF from 'jspdf'
+
+// MUI Imports
+import Typography from '@mui/material/Typography'
+import LinearProgress from '@mui/material/LinearProgress'
+import TextField from '@mui/material/TextField'
+import Card from '@mui/material/Card'
+import CardHeader from '@mui/material/CardHeader'
+import type { TextFieldProps } from '@mui/material/TextField'
+
+// THird-party Imports
+import classnames from 'classnames'
+import { rankItem } from '@tanstack/match-sorter-utils'
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getFilteredRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFacetedMinMaxValues,
+  getPaginationRowModel,
+  getSortedRowModel
+} from '@tanstack/react-table'
+import type { ColumnDef, FilterFn } from '@tanstack/react-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
+
+// Type Imports
+import type { ButtonProps } from '@mui/material'
+import { Button, IconButton } from '@mui/material'
+
+import type { ThemeColor } from '@core/types'
+
+// Component Imports
+import CustomAvatar from '@core/components/mui/Avatar'
+
+// Style Imports
+import tableStyles from '@core/styles/table.module.css'
+import SafetyPolicyFormTabs from './SafetyPolicyFormTabs'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { useDictionary } from '@/contexts/DictionaryContext'
+import PrintTableModal from '@/components/ssmsComponents/PritableModal'
+
+type ProjectListDataType = {
+  id: number
+  img: string
+  hours: string
+  totalTask: string
+  projectType: string
+  projectTitle: string
+  progressValue: number
+  progressColor: ThemeColor
+}
+type PolicyDataType = {
+  id: number
+  policy: string
+  date: string
+  progressValue: number
+  progressColor: ThemeColor
+}
+
+declare module '@tanstack/table-core' {
+  interface FilterFns {
+    fuzzy: FilterFn<unknown>
+  }
+  interface FilterMeta {
+    itemRank: RankingInfo
+  }
+}
+
+const policiesTable: PolicyDataType[] = [
+  { id: 1, policy: 'Safety Guidelines', date: '2026-03-01', progressValue: 90, progressColor: 'success' },
+  { id: 2, policy: 'HR Compliance', date: '2026-02-20', progressValue: 45, progressColor: 'warning' },
+  { id: 3, policy: 'Data Privacy', date: '2026-01-15', progressValue: 10, progressColor: 'error' }
+]
+
+// Vars
+const projectTable: ProjectListDataType[] = [
+  {
+    id: 1,
+    hours: '18:42',
+    progressValue: 78,
+    totalTask: '122/240',
+    progressColor: 'success',
+    projectType: 'React Project',
+    projectTitle: 'BGC eCommerce App',
+    img: '/images/logos/react-bg.png'
+  },
+  {
+    id: 2,
+    hours: '20:42',
+    progressValue: 18,
+    totalTask: '9/56',
+    progressColor: 'error',
+    projectType: 'Figma Project',
+    projectTitle: 'Falcon Logo Design',
+    img: '/images/logos/figma-bg.png'
+  },
+  {
+    id: 3,
+    hours: '120:87',
+    progressValue: 62,
+    totalTask: '290/320',
+    progressColor: 'primary',
+    projectType: 'VueJs Project',
+    projectTitle: 'Dashboard Design',
+    img: '/images/logos/vue-bg.png'
+  },
+  {
+    id: 4,
+    hours: '89:19',
+    progressValue: 8,
+    totalTask: '7/63',
+    progressColor: 'error',
+    projectType: 'Xamarin Project',
+    projectTitle: 'Foodista Mobile App',
+    img: '/images/icons/mobile-bg.png'
+  },
+  {
+    id: 5,
+    hours: '230:10',
+    progressValue: 49,
+    totalTask: '120/186',
+    progressColor: 'warning',
+    projectType: 'Python Project',
+    projectTitle: 'Dojo React Project',
+    img: '/images/logos/python-bg.png'
+  },
+  {
+    id: 6,
+    hours: '342:41',
+    progressValue: 92,
+    totalTask: '99/109',
+    progressColor: 'success',
+    projectType: 'Sketch Project',
+    projectTitle: 'Blockchain Website',
+    img: '/images/logos/sketch-bg.png'
+  },
+  {
+    id: 7,
+    hours: '12:45',
+    progressValue: 88,
+    totalTask: '98/110',
+    progressColor: 'success',
+    projectType: 'HTML Project',
+    projectTitle: 'Hoffman Website',
+    img: '/images/logos/html-bg.png'
+  }
+]
+
+const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
+  // Rank the item
+  const itemRank = rankItem(row.getValue(columnId), value)
+
+  // Store the itemRank info
+  addMeta({
+    itemRank
+  })
+
+  // Return if the item should be filtered in/out
+  return itemRank.passed
+}
+
+const DebouncedInput = ({
+  value: initialValue,
+  onChange,
+  debounce = 500,
+  ...props
+}: {
+  value: string | number
+  onChange: (value: string | number) => void
+  debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+  // States
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
+
+    return () => clearTimeout(timeout)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value])
+
+  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+}
+
+// Column Definitions
+//const columnHelper = createColumnHelper<ProjectListDataType>()
+
+const SafetyPolicyListTable = () => {
+  const dictionary = useDictionary()
+  const tableRef = useRef<HTMLDivElement>(null)
+
+  const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
+    children,
+    color,
+    variant
+  })
+
+  // States
+  const [rowSelection, setRowSelection] = useState({})
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [data, setData] = useState(...[policiesTable])
+  const [globalFilter, setGlobalFilter] = useState('')
+  const columnHelper = createColumnHelper<PolicyDataType>()
+
+  const columns = useMemo<ColumnDef<PolicyDataType, any>[]>(
+    () => [
+      columnHelper.accessor('policy', {
+        header: dictionary['module_1'].safetyPolicy.Policy,
+        cell: ({ row }) => {
+          return (
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.policy}
+            </Typography>
+          )
+        }
+      }),
+      columnHelper.accessor('date', {
+        header: dictionary['module_1'].safetyPolicy.Date,
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.date}</Typography>
+      }),
+      columnHelper.accessor('progressValue', {
+        header: dictionary['module_1'].safetyPolicy.Progress,
+        cell: ({ row }) => (
+          <div className='flex flex-col gap-1'>
+            <Typography color='text.primary'>{`${row.original.progressValue}%`}</Typography>
+            <LinearProgress
+              color={row.original.progressColor}
+              value={row.original.progressValue}
+              variant='determinate'
+            />
+          </div>
+        )
+      }),
+      columnHelper.accessor('id', {
+        header: dictionary['module_1'].safetyPolicy.Action,
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                onClick: () => {},
+                className: 'text-primary',
+                children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
+              }}
+              dialog={SafetyPolicyFormTabs}
+              dialogProps={{ mode: 'edit' }}
+            />
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                onClick: () => {},
+                className: 'text-primary',
+                children: <i className='ri-eye-line text-textPrimary' />
+              }}
+              dialog={SafetyPolicyFormTabs}
+              dialogProps={{ mode: 'view' }}
+            />
+          </div>
+        )
+      })
+    ],
+    []
+  )
+
+  // Hooks
+  /* const columns = useMemo<ColumnDef<ProjectListDataType, any>[]>(
+    () => [
+      columnHelper.accessor('projectTitle', {
+        header: 'Project',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <CustomAvatar src={row.original.img} size={34} />
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.projectTitle}
+              </Typography>
+              <Typography variant='body2'>{row.original.projectType}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('totalTask', {
+        header: 'Total Task',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.totalTask}</Typography>
+      }),
+      columnHelper.accessor('progressValue', {
+        header: 'Progress',
+        cell: ({ row }) => (
+          <>
+            <Typography color='text.primary'>{`${row.original.progressValue}%`}</Typography>
+            <LinearProgress
+              color={row.original.progressColor}
+              value={row.original.progressValue}
+              variant='determinate'
+              className='is-full'
+            />
+          </>
+        )
+      }),
+      columnHelper.accessor('hours', {
+        header: 'Hours',
+        cell: ({ row }) => <Typography>{row.original.hours}</Typography>
+      })
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  ) */
+
+  const table = useReactTable({
+    data,
+    columns,
+    filterFns: {
+      fuzzy: fuzzyFilter
+    },
+    state: {
+      rowSelection,
+      globalFilter
+    },
+    initialState: {
+      pagination: {
+        pageSize: 7
+      }
+    },
+    enableRowSelection: true, //enable row selection for all rows
+    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    globalFilterFn: fuzzyFilter,
+    onRowSelectionChange: setRowSelection,
+    getCoreRowModel: getCoreRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFacetedMinMaxValues: getFacetedMinMaxValues()
+  })
+
+  //EXPORT PDF
+  const handleExportPDF = async () => {
+    if (!tableRef.current) return
+
+    const canvas = await html2canvas(tableRef.current, {
+      scale: 2
+    })
+
+    const imgData = canvas.toDataURL('image/png')
+
+    const pdf = new jsPDF('p', 'mm', 'a4')
+
+    const pageWidth = 210
+    const pageHeight = 297
+
+    const imgWidth = pageWidth
+    const imgHeight = (canvas.height * imgWidth) / canvas.width
+
+    let heightLeft = imgHeight
+    let position = 0
+
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+    heightLeft -= pageHeight
+
+    //TOO LONNG TABLE
+    while (heightLeft > 0) {
+      position = heightLeft - imgHeight
+      pdf.addPage()
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+      heightLeft -= pageHeight
+    }
+
+    pdf.save('table.pdf')
+  }
+
+  return (
+    <Card sx={{ boxShadow: 0, width: '100%' }}>
+      <CardHeader
+        title={dictionary['module_1'].safetyPolicy.Policies_List}
+        className='flex flex-wrap gap-4'
+        action={
+          <div className='flex items-center gap-2'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={dictionary['module_1'].safetyPolicy.Search_Policies}
+              className='min-w-[200px]'
+            />
+
+            <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={{
+                  ...buttonProps(dictionary['module_1'].safetyPolicy.Add_New_Policy, 'primary', 'contained'),
+                  className: 'h-full min-w-[140px]'
+                }}
+                dialog={SafetyPolicyFormTabs}
+                dialogProps={{}}
+              />
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={{
+                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                  startIcon: <i className='ri-upload-2-line' />,
+                  className: 'h-full min-w-[140px]'
+                }}
+                dialog={PrintTableModal}
+                dialogProps={{ tableRef: tableRef }}
+              />
+            </div>
+          </div>
+        }
+      />
+      <div className='overflow-x-auto' ref={tableRef}>
+        <table className={tableStyles.table}>
+          <thead>
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <th key={header.id}>
+                    {header.isPlaceholder ? null : (
+                      <>
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='ri-arrow-up-s-line text-xl' />,
+                            desc: <i className='ri-arrow-down-s-line text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
+                      </>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          {table.getFilteredRowModel().rows.length === 0 ? (
+            <tbody>
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                  {dictionary['shared'].No_data_available}
+                </td>
+              </tr>
+            </tbody>
+          ) : (
+            <tbody>
+              {table
+                .getRowModel()
+                .rows.slice(0, table.getState().pagination.pageSize)
+                .map(row => {
+                  return (
+                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      ))}
+                    </tr>
+                  )
+                })}
+            </tbody>
+          )}
+        </table>
+      </div>
+    </Card>
+  )
+}
+
+export default SafetyPolicyListTable

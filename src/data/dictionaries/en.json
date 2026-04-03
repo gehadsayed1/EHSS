@@ -1,0 +1,630 @@
+{
+  "navigation": {
+    "dashboards": "Dashboards",
+    "crm": "CRM",
+    "analytics": "Analytics",
+    "eCommerce": "eCommerce",
+    "academy": "Academy",
+    "logistics": "Logistics",
+    "frontPages": "Front Pages",
+    "landing": "Landing",
+    "pricing": "Pricing",
+    "payment": "Payment",
+    "checkout": "Checkout",
+    "helpCenter": "Help Center",
+    "appsPages": "Apps & Pages",
+    "apps": "Apps",
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "list": "List",
+    "add": "Add",
+    "category": "Category",
+    "orders": "Orders",
+    "details": "Details",
+    "customers": "Customers",
+    "manageReviews": "Manage Reviews",
+    "referrals": "Referrals",
+    "settings": "Settings",
+    "myCourses": "My Courses",
+    "courseDetails": "Course Details",
+    "fleet": "Fleet",
+    "email": "Email",
+    "chat": "Chat",
+    "calendar": "Calendar",
+    "kanban": "Kanban",
+    "invoice": "Invoice",
+    "preview": "Preview",
+    "edit": "Edit",
+    "user": "User",
+    "view": "View",
+    "rolesPermissions": "Roles & Permissions",
+    "roles": "Roles",
+    "permissions": "Permissions",
+    "pages": "Pages",
+    "userProfile": "User Profile",
+    "accountSettings": "Account Settings",
+    "faq": "FAQ",
+    "miscellaneous": "Miscellaneous",
+    "comingSoon": "Coming Soon",
+    "underMaintenance": "Under Maintenance",
+    "pageNotFound404": "Page Not Found - 404",
+    "notAuthorized401": "Not Authorized - 401",
+    "authPages": "Auth Pages",
+    "login": "Login",
+    "loginV1": "Login v1",
+    "loginV2": "Login v2",
+    "register": "Register",
+    "registerV1": "Register v1",
+    "registerV2": "Register v2",
+    "registerMultiSteps": "Register Multi-Steps",
+    "verifyEmail": "Verify Email",
+    "verifyEmailV1": "Verify Email v1",
+    "verifyEmailV2": "Verify Email v2",
+    "forgotPassword": "Forgot Password",
+    "forgotPasswordV1": "Forgot Password v1",
+    "forgotPasswordV2": "Forgot Password v2",
+    "resetPassword": "Reset Password",
+    "resetPasswordV1": "Reset Password v1",
+    "resetPasswordV2": "Reset Password v2",
+    "twoSteps": "Two Steps",
+    "twoStepsV1": "Two Steps v1",
+    "twoStepsV2": "Two Steps v2",
+    "wizardExamples": "Wizard Examples",
+    "propertyListing": "Property Listing",
+    "createDeal": "Create Deal",
+    "dialogExamples": "Dialog Examples",
+    "widgetExamples": "Widget Examples",
+    "basic": "Basic",
+    "advanced": "Advanced",
+    "statistics": "Statistics",
+    "gamification": "Gamification",
+    "actions": "Actions",
+    "formsAndTables": "Forms & Tables",
+    "formLayouts": "Form Layouts",
+    "formValidation": "Form Validation",
+    "formWizard": "Form Wizard",
+    "reactTable": "React Table",
+    "formELements": "Form Elements",
+    "muiTables": "MUI Tables",
+    "chartsMisc": "Charts & Misc",
+    "charts": "Charts",
+    "recharts": "Recharts",
+    "apex": "Apex",
+    "foundation": "Foundation",
+    "components": "Components",
+    "menuExamples": "Menu Examples",
+    "raiseSupport": "Raise Support",
+    "documentation": "Documentation",
+    "others": "Others",
+    "itemWithBadge": "Item with Badge",
+    "externalLink": "External Link",
+    "menuLevels": "Menu Levels",
+    "menuLevel2": "Menu Level 2",
+    "menuLevel3": "Menu Level 3",
+    "disabledMenu": "Disabled Menu",
+    "modules": "Modules",
+    "module1_title": "Company Data, Compliance & Licensing Management",
+    "module1_services": {
+      "company_info": "Basic Company Information",
+      "safety_policy": "Safety Policy Creation",
+      "safety_structure": "Safety Management Organizational Structure",
+      "licenses_management": "Licenses Management",
+      "contracts_management": "Contracts Management",
+      "external_entities_management": "External Entities Management",
+      "employees_management": "Employee Data Management",
+      "roles_permissions": "Roles & Permissions",
+      "alerts_reminders_system": "Alerts & Reminders System"
+    },
+    "module2_title": "Operations & Field Safety Management",
+    "module2_services": {
+      "work_permits": "Work Permits Management",
+      "inspection": "Inspections",
+      "audit_review": "Audit & Review",
+      "ehs_management": "Environmental, Health & Safety (EHS) Management",
+      "confined_spaces": "Confined Spaces Management",
+      "emergency_evacuation": "Emergency & Evacuation Management",
+      "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
+      "employee_observations": "Employee Observations & Feedback",
+      "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation"
+    },
+    "module4_title": "Training & Capacity Building",
+    "module4_services": {
+      "training_programs": "Training Programs Management",
+      "training_planning": "Training Planning & Scheduling",
+      "training_attendance": "Training Attendance Management",
+      "training_certificates": "Training Certificates Management",
+      "training_evaluation": "Training Evaluation"
+    },
+    "module5_title": "Reports & Summaries",
+    "module5_services": {
+      "operational_reports": "General Operational Reports",
+      "incident_reports": "Incident Reports",
+      "training_reports": "Training Reports",
+      "executive_summaries": "Executive Summaries",
+      "dashboards_kpi": "Dashboards & KPI Tracking"
+    },
+    "module6_title": "Risk Management & Hazard Identification",
+    "module6_services": {
+      "risk_register": "Risk Register",
+      "hazard_identification": "Hazard Identification",
+      "risk_assessment": "Risk Assessment",
+      "controls_management": "Controls & Mitigation Management",
+      "job_risk_analysis": "Job Risk Analysis (JRA)",
+      "risk_review_monitoring": "Risk Review & Monitoring"
+    },
+    "dashboardComps": {
+      "complete_company_profile": "Complete Company Profile",
+      "company_profile_completion": "Company Profile Completion",
+      "profile_completion": "Profile Completion",
+      "Complete": "Complete",
+      "licenses_status": "Licenses Status",
+      "contracts_status": "Contracts Status",
+      "expired": "Expired",
+      "expiring_soon": "Expiring Soon"
+    }
+  },
+  "register": {
+    "title": "Sign up to access your dashboard and manage your system easily.",
+    "startWithUs": "Start With Us",
+    "subtitle": "Start Managing your Company Safety!",
+    "fullName": "Full Name",
+    "fullNameAr": "Full Name Arabic",
+    "gender": "Gender",
+    "genderType": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "workEmail": "Work Email",
+    "phoneNumber": "Phone Number",
+    "jobTitle": "Job Title",
+    "role": "Role",
+    "department": "Department",
+    "companyName": "Company Name",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "agreeTo": "I agree to",
+    "privacyPolicy": "privacy policy & terms",
+    "createAccount": "Create Account",
+    "alreadyHaveAccount": "Already have an account?",
+    "signInInstead": "Sign in instead",
+    "validation": {
+      "fullNameRequired": "Full name is required",
+      "fieldRequired": "This field is required",
+      "invalidEmail": "Please enter a valid email address",
+      "departmentRequired": "Department is required",
+      "passwordMin": "Password must be at least 6 characters long",
+      "confirmPasswordRequired": "Please confirm your password",
+      "registrationSuccess": "Account created successfully, redirecting...",
+      "loginError": "An error occurred during automatic login",
+      "generalError": "Something went wrong, please try again later",
+      "passwordsDontMatch": "Passwords Don't Match",
+      "passwordWeak": "Password must contain uppercase & lowercase letter, number, and special character",
+      "roleRequired": " Role is required"
+    }
+  },
+  "login": {
+    "welcomeBack": "Welcome Back",
+    "title": "Sign in to access your dashboard and manage your system easily.",
+    "subtitle": "Please sign-in to your account and start the adventure",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "loginButton": "Log In",
+    "joinOurSystem": "Join Our System?",
+    "createAccount": "Create an account",
+    "rememberMe": "Remember me"
+  },
+  "forgotPassword": {
+    "title": "Forgot Password",
+    "subtitle": "Reset your account password",
+    "description": "Enter your email and we'll send you instructions to reset your password",
+    "email": "Email",
+    "sendResetLink": "Send reset link",
+    "backToLogin": "Back to Login"
+  },
+  "dashboard": {
+    "tasksStatus": {
+      "title": "Task Status",
+      "name": "Tasks",
+      "categories": [
+        "Open",
+        "In Progress",
+        "Closed"
+      ]
+    },
+    "safetyStatistics": {
+      "title": "Safety Statistics",
+      "categories": [
+        "Incidents",
+        "Investigations",
+        "Inspections & Audits"
+      ]
+    },
+    "total": {
+      "name": "Total",
+      "labels": [
+        "Open / Active",
+        "Completed"
+      ]
+    },
+    "trainingCoursesStatus": {
+      "title": "Training Courses Status"
+    },
+    "statisticsCounts": {
+      "incidentsCount": "Number of Incidents",
+      "investigationsCount": "Number of Investigations",
+      "inspectionsAuditsCount": "Number of Inspections & Audits",
+      "directivesResponsesSentCount": "Number of Sent Directives & Responses"
+    },
+    "safetyOverviewCounts": {
+      "safetyEmployeesCount": "Number of Safety Employees",
+      "totalSafetyRoleEmployees": "Total Employees in Safety Roles",
+      "linkedSafetyRoleEmployees": "Number of Employees Linked to Safety Roles",
+      "externalEntitiesCount": "Number of External Entities",
+      "totalRegisteredExternalEntities": "Total Registered External Entities",
+      "externalEntitiesRecordsCount": "Number of External Entity Records",
+      "activeSafetyPolicies": "Active Safety Policies",
+      "effectivePolicyVersionsCount": "Number of Effective Safety Policy Versions",
+      "activePoliciesCount": "Number of Policies with \"Active\" Status",
+      "injuriesCountAndTypes": "Number of Injuries and Their Types",
+      "sentDirectivesResponsesCount": "Number of Sent Directives & Responses"
+    }
+  },
+  "shared": {
+    "clickToUpload": "Click to upload file",
+    "next": "Next",
+    "pick": "Pick",
+    "clear": "Clear",
+    "Export": "Export",
+    "Print": "Print",
+    "Close": "Close",
+    "No_data_available": "No data available",
+    "Confirm": "Confirm",
+    "Cancel": "Cancel",
+    "mainPage": "Main page"
+  },
+  "module_1": {
+    "companyInfo": {
+      "title": "Company Profile",
+      "subtitle": "Complete your company profile",
+      "companyName": "Company Name",
+      "companyActivity": "Company Activity",
+      "commercialRegister": "Commercial Register Number",
+      "industrialLicense": "Industrial License Number",
+      "companyAddress": "Company Address",
+      "city": "City",
+      "region": "Region",
+      "postalCode": "Postal Code",
+      "mapLocation": "Company Map Location",
+      "employeeCount": "Number of Employees",
+      "companyLogo": "Company Logo",
+      "submit": "Save",
+      "activities": {
+        "manufacturing": "Manufacturing",
+        "services": "Services",
+        "trading": "Trading"
+      },
+      "regions": {
+        "eastern": "Eastern Region",
+        "western": "Western Region",
+        "central": "Central Region"
+      }
+    },
+    "safetyPolicy": {
+      "title": "Safety Policy",
+      "Policies_List": "Policies List",
+      "Search_Policies": "Search Policies",
+      "Add_New_Policy": "Add Safety Policy",
+      "Edit_New_Policy": "Edit Safety Policy",
+      "View": "View",
+      "Policy": "Policy",
+      "Date": "Date",
+      "Progress": "Progress",
+      "Action": "Action",
+      "tabs": {
+        "basic": "Basic Information",
+        "risks": "Risks & Plans",
+        "operations": "Operational Requirements",
+        "signatures": "Signatures"
+      },
+      "fields": {
+        "companyName": "Company Name",
+        "companyLogo": "Company Logo",
+        "introduction": "Introduction",
+        "vision": "Vision",
+        "goals": "Goals",
+        "values": "Values",
+        "managementCommitments": "Management Commitments",
+        "rightsAndDuties": "Rights and Duties",
+        "riskManagementPlans": "Risk Management Plans",
+        "riskMatrix": "Risk Matrix",
+        "controlSystems": "Control Systems",
+        "reviewSchedules": "Review Schedules",
+        "safetyRecords": "Safety Records",
+        "contractRequirements": "Contract Requirements",
+        "performanceStandards": "Performance Standards",
+        "trainingSystem": "Training System",
+        "communicationMethods": "Communication Methods",
+        "reportingSystem": "Reporting System",
+        "ambulanceTeam": "First Aid Team",
+        "policyNumber": "Policy Number",
+        "policyDate": "Policy Date",
+        "preparedBy": "Policy Prepared By",
+        "safetyManager": "Safety Manager",
+        "owner": "Company Owner",
+        "officialBody": "Official Body",
+        "uploadFile": "Upload File"
+      },
+      "buttons": {
+        "savePolicy": "Save",
+        "reset": "Reset"
+      }
+    },
+    "safetyStructure": {
+      "title": "Safety Management Organizational Structure",
+      "Employees_List": " Employees List",
+      "Search_Employees": " Search Employees ",
+      "Add_New_Employee": " Add New Employee ",
+      "Employee": "Employee",
+      "Date": "Date",
+      "Role": "Role",
+      "Action": "Action",
+      "roles": {
+        "safetyManager": "Safety Manager",
+        "safetyEngineer": "Safety Engineer",
+        "safetyOfficer": "Safety Officer",
+        "safetySpecialist": "Safety Specialist",
+        "safetyTechnician": "Safety Technician"
+      },
+      "customRoles": {
+        "title": "Additional Custom Roles",
+        "roleName": "Role Name",
+        "employee": "Employee",
+        "addRole": "Add Custom Role"
+      },
+      "fields": {
+        "selectEmployee": "Select Employee",
+        "employeeImage": "Employee Image",
+        "certificates": "Certificates and Licenses (PDF/Images)"
+      },
+      "actions": {
+        "saveStructure": "Save Organizational Structure"
+      }
+    },
+    "licenses": {
+      "title": "Licenses",
+      "Licenses_List": "Licenses List",
+      "Search_Licenses": "Search Licenses",
+      "fields": {
+        "type": "License Type",
+        "number": "License Number",
+        "issuer": "Issuing Authority",
+        "expiryDate": "Expiry Date",
+        "status": "Status",
+        "licenseType": "License Type",
+        "licenseNumber": "License Number",
+        "issuingAuthority": "Issuing Authority",
+        "issueDate": "Issue Date",
+        "renewalDate": "Renewal Date",
+        "attachments": "License Attachments"
+      },
+      "placeholders": {
+        "select": "Select",
+        "licenseNumber": "Enter official license number"
+      },
+      "types": {
+        "civilDefense": "Civil Defense License",
+        "environmental": "Environmental License",
+        "wasteManagement": "Waste Management License",
+        "fireSystems": "Fire Systems License",
+        "ppe": "PPE License",
+        "modon": "Modon Permit",
+        "environmentalSafety": "Environmental Safety Permit",
+        "fireExtinguishers": "Fire Extinguishers License",
+        "other": "Other"
+      },
+      "statusOptions": {
+        "valid": "Valid",
+        "expired": "Expired",
+        "renewing": "Under Renewal",
+        "cancelled": "Cancelled"
+      },
+      "alerts": {
+        "renewal": "Renewal reminder (at least 1 month before expiry)"
+      },
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "pending": "Pending Renewal",
+        "cancelled": "Cancelled"
+      },
+      "validation": {
+        "licenseType": "Please select license type",
+        "licenseNumber": "License number is required",
+        "issuingAuthority": "Please select issuing authority",
+        "issueDate": "Issue date is required",
+        "expiryDate": "Expiry date is required",
+        "status": "Please select license status",
+        "attachments": "Please upload at least one file"
+      },
+      "actions": {
+        "register_license": "Register License",
+        "deleteTitle": "Remove License",
+        "deleteDescription": "Are you sure you want to delete this license?",
+        "save": "Save",
+        "cancel": "Cancel"
+      }
+    },
+    "contracts": {
+      "title": "Contract Registration",
+      "Contracts_List": "Contracts List",
+      "Search_Contracts": "Search Contracts",
+      "fields": {
+        "contractType": "Contract Type",
+        "contractingParty": "Contracting Party",
+        "contractNumber": "Contract Number",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "contractValue": "Contract Value",
+        "status": "Contract Status",
+        "attachments": "Contract Attachments",
+        "action": "Action",
+        "renewalWarning": "Renewal Warning"
+      },
+      "placeholders": {
+        "select": "Select from list",
+        "contractNumber": "Enter official contract number",
+        "searchPlaceholder": "Search Contracts..."
+      },
+      "types": {
+        "contractor": "Contractor Contract",
+        "supply": "Supply Contract",
+        "maintenance": "Maintenance Contract",
+        "consulting": "Consulting Contract",
+        "service": "Service Contract",
+        "other": "Other"
+      },
+      "status": {
+        "valid": "Valid",
+        "expired": "Expired",
+        "renewing": "Under Renewal",
+        "cancelled": "Cancelled"
+      },
+      "alerts": {
+        "renewal": "Renewal reminder (at least 1 month before expiry)"
+      },
+      "validation": {
+        "contractType": "Please select contract type",
+        "contractingParty": "Please select contracting party",
+        "contractNumber": "Contract number is required",
+        "startDate": "Start date is required",
+        "endDate": "End date is required",
+        "status": "Please select contract status",
+        "attachments": "Please upload at least one file (PDF, Word, Image)"
+      },
+      "actions": {
+        "register_contract": "Register Contract",
+        "deleteTitle": "Delete Contract",
+        "deleteDescription": "Are you sure you want to delete this contract?",
+        "save": "Save Contract",
+        "cancel": "Cancel"
+      }
+    },
+    "entities": {
+      "title": "External Entities Management",
+      "list_title": "Entities List",
+      "search_placeholder": "Search entities...",
+      "fields": {
+        "entityName": "Entity Name",
+        "entityType": "Entity Type",
+        "contactPerson": "Contact Person",
+        "phoneNumber": "Phone Number",
+        "email": "Email",
+        "username": "Username",
+        "permissions": "Permission Level",
+        "action": "Actions"
+      },
+      "types": {
+        "government": "Government Entity",
+        "regulatory": "Regulatory Body",
+        "other": "Other"
+      },
+      "validation": {
+        "entityName": "Entity name is required",
+        "entityType": "Please select the entity type",
+        "contactPerson": "Contact person name is required",
+        "phoneNumber": "Phone number is required",
+        "email": "Email address is required",
+        "emailInvalid": "Please enter a valid email address",
+        "permissions": "At least one permission must be selected"
+      },
+      "permission_labels": {
+        "view": "View Only",
+        "comment": "Comment",
+        "reply": "Reply",
+        "sign": "Sign",
+        "sending": "Sending"
+      },
+      "actions": {
+        "register": "Register Entity",
+        "save": "Save Entity",
+        "edit_entity": "Edit Entity",
+        "deleteTitle": "Delete Entity",
+        "deleteDescription": "Are you sure you want to delete this entity? This action cannot be undone."
+      }
+    },
+    "employees": {
+      "title": "Employee Management",
+      "list_title": "Employee List",
+      "search_placeholder": "Search by name, ID, or department...",
+      "fields": {
+        "employeeName": "Employee Name",
+        "employeeId": "Employee ID",
+        "department": "Department",
+        "jobTitle": "Job Title",
+        "hiringDate": "Hiring Date",
+        "nationalId": "National ID / Iqama",
+        "birthDate": "Birth Date / Age",
+        "gender": "Gender",
+        "bloodType": "Blood Type",
+        "healthStatus": "Health Status",
+        "drugTest": "Drug Test",
+        "performance": "Performance Rating",
+        "action": "Actions",
+        "records_and_behavior": "Records & Behavior"
+      },
+      "departments": {
+        "production": "Production",
+        "warehouse": "Warehouse",
+        "maintenance": "Maintenance",
+        "transport": "Transport",
+        "hr": "HR",
+        "engineering": "Engineering",
+        "hse": "HSE",
+        "training": "Training",
+        "cleaning": "Cleaning",
+        "security": "Security",
+        "labs": "Labs",
+        "finance": "Finance",
+        "marketing": "Marketing",
+        "sales": "Sales",
+        "other": "Other"
+      },
+      "health": {
+        "healthy": "Healthy",
+        "ill": "Ill",
+        "chronic": "Chronic Disease",
+        "positive": "Positive",
+        "negative": "Negative"
+      },
+      "medical_form": {
+        "title": "Health Status Form",
+        "chronic_question": "Do you suffer from any chronic diseases?",
+        "medication_question": "Do you take any medications regularly?",
+        "surgeries_question": "Have you had any previous surgeries?",
+        "allergies_question": "Do you have any allergies?",
+        "disabilities_question": "Do you have any motor or sensory disabilities?",
+        "work_injury_question": "Have you ever had a work injury?",
+        "insurance_question": "Do you have valid health insurance?"
+      },
+      "assignments": {
+        "title": "Job Assignment",
+        "role": "Job Role",
+        "start_date": "Start Date",
+        "end_date": "End Date",
+        "task_desc": "Task Description",
+        "execution_steps": "Execution Steps",
+        "signature": "E-Signature"
+      },
+      "actions": {
+        "register": "Register New Employee",
+        "save": "Save Data",
+        "edit": "Edit Employee",
+        "deleteTitle": "Delete Employee Record",
+        "deleteDescription": "Are you sure you want to delete this employee? This will remove all related records.",
+        "assign_task": "Assign Task",
+        "view_medical": "View Health History"
+      }
+    }
+  }
+}

@@ -1,0 +1,630 @@
+{
+  "navigation": {
+    "dashboards": "لوحات القيادة",
+    "crm": "إدارة علاقات العملاء",
+    "analytics": "تحليلات",
+    "eCommerce": "التجارة الإلكترونية",
+    "academy": "أكاديمية",
+    "logistics": "اللوجستية",
+    "frontPages": "الصفحات الأولى",
+    "landing": "الهبوط",
+    "pricing": "التسعير",
+    "payment": "قسط",
+    "checkout": "الدفع",
+    "helpCenter": "مركز المساعدة",
+    "appsPages": "التطبيقات والصفحات",
+    "apps": "تطبيقات",
+    "dashboard": "لوحة القيادة",
+    "products": "منتجات",
+    "list": "قائمة",
+    "add": "يضيف",
+    "category": "فئة",
+    "orders": "أوامر",
+    "details": "تفاصيل",
+    "customers": "العملاء",
+    "manageReviews": "إدارة المراجعات",
+    "referrals": "الإحالات",
+    "settings": "إعدادات",
+    "myCourses": "دوراتي",
+    "courseDetails": "تفاصيل الدورة",
+    "fleet": "أسطول",
+    "email": "البريد الإلكتروني",
+    "chat": "دردشة",
+    "calendar": "تقويم",
+    "kanban": "كانبان",
+    "invoice": "فاتورة",
+    "preview": "معاينة",
+    "edit": "يحرر",
+    "user": "المستعمل",
+    "view": "رأي",
+    "rolesPermissions": "الأدوار والأذونات",
+    "roles": "الأدوار",
+    "permissions": "أذونات",
+    "pages": "الصفحات",
+    "userProfile": "ملف تعريفي للمستخدم",
+    "accountSettings": "إعدادت الحساب",
+    "faq": "التعليمات",
+    "miscellaneous": "متفرقات",
+    "comingSoon": "قريبا",
+    "underMaintenance": "تحت الصيانة",
+    "pageNotFound404": "الصفحة غير موجودة - 404",
+    "notAuthorized401": "غير مصرح به - 401",
+    "authPages": "صفحات المصادقة",
+    "login": "تسجيل الدخول",
+    "loginV1": "تسجيل الدخول v1",
+    "loginV2": "تسجيل الدخول الإصدار 2",
+    "register": "يسجل",
+    "registerV1": "تسجيل الإصدار 1",
+    "registerV2": "تسجيل الإصدار 2",
+    "registerMultiSteps": "تسجيل متعدد الخطوات",
+    "verifyEmail": "التحقق من البريد الإلكتروني",
+    "verifyEmailV1": "التحقق من البريد الإلكتروني الإصدار 1",
+    "verifyEmailV2": "التحقق من البريد الإلكتروني الإصدار 2",
+    "forgotPassword": "هل نسيت كلمة السر",
+    "forgotPasswordV1": "نسيت كلمة المرور v1",
+    "forgotPasswordV2": "نسيت كلمة المرور v2",
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "resetPasswordV1": "إعادة تعيين كلمة المرور v1",
+    "resetPasswordV2": "إعادة تعيين كلمة المرور الإصدار 2",
+    "twoSteps": "خطوتين",
+    "twoStepsV1": "خطوتين v1",
+    "twoStepsV2": "خطوتان - الإصدار 2",
+    "wizardExamples": "أمثلة على المعالج",
+    "propertyListing": "قائمة الممتلكات",
+    "createDeal": "إنشاء صفقة",
+    "dialogExamples": "أمثلة الحوار",
+    "widgetExamples": "أمثلة القطعة",
+    "basic": "أساسي",
+    "advanced": "متقدم",
+    "statistics": "إحصائيات",
+    "gamification": "التلعيب",
+    "actions": "أجراءات",
+    "formsAndTables": "النماذج والجداول",
+    "formLayouts": "تخطيطات النموذج",
+    "formValidation": "التحقق من صحة النموذج",
+    "formWizard": "معالج النماذج",
+    "reactTable": "جدول رد الفعل",
+    "formELements": "عناصر النماذج",
+    "muiTables": "جداول MUI",
+    "chartsMisc": "الرسوم البيانية ومتفرقات",
+    "charts": "الرسوم البيانية",
+    "recharts": "يعيد رسم الخرائط",
+    "apex": "ذروة",
+    "foundation": "مؤسسة",
+    "components": "عناصر",
+    "menuExamples": "أمثلة القائمة",
+    "raiseSupport": "رفع الدعم",
+    "documentation": "توثيق",
+    "others": "آحرون",
+    "itemWithBadge": "العنصر مع شارة",
+    "externalLink": "رابط خارجي",
+    "menuLevels": "مستويات القائمة",
+    "menuLevel2": "مستوى القائمة 2",
+    "menuLevel3": "مستوى القائمة 3",
+    "disabledMenu": "قائمة المعوقين",
+    "modules": "الوحدات",
+    "module1_title": "إدارة بيانات الشركة والامتثال والتراخيص",
+    "module1_services": {
+      "company_info": "معلومات الشركة الأساسية",
+      "safety_policy": "إنشاء سياسة السلامة",
+      "safety_structure": "الهيكل الوظيفي لإدارة السلامة",
+      "licenses_management": "إدارة التراخيص",
+      "contracts_management": "إدارة العقود",
+      "external_entities_management": "إدارة الجهات الخارجية",
+      "employees_management": "إدارة بيانات الموظفين",
+      "roles_permissions": "الأدوار والصلاحيات",
+      "alerts_reminders_system": "نظام التنبيهات والتذكير"
+    },
+    "module2_title": "إدارة العمليات والسلامة الميدانية",
+    "module2_services": {
+      "work_permits": "إدارة تصاريح العمل",
+      "inspection": "التفتيش",
+      "audit_review": "المراجعة والتدقيق",
+      "ehs_management": "السلامة البيئية والصحة المهنية",
+      "confined_spaces": "إدارة الأماكن المغلقة",
+      "emergency_evacuation": "الطوارئ والإخلاء",
+      "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
+      "employee_observations": "مرئيات ومشاركات العاملين",
+      "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين"
+    },
+    "module4_title": "التدريب وبناء القدرات",
+    "module4_services": {
+      "training_programs": "إدارة برامج التدريب",
+      "training_planning": "تخطيط وجدولة التدريب",
+      "training_attendance": "إدارة حضور التدريب",
+      "training_certificates": "إدارة شهادات التدريب",
+      "training_evaluation": "تقييم التدريب"
+    },
+    "module5_title": "التقارير والملخصات",
+    "module5_services": {
+      "operational_reports": "التقارير التشغيلية العامة",
+      "incident_reports": "تقارير الحوادث",
+      "training_reports": "تقارير التدريب",
+      "executive_summaries": "الملخصات التنفيذية",
+      "dashboards_kpi": "لوحات المؤشرات ومتابعة الأداء"
+    },
+    "module6_title": "إدارة المخاطر وتحديد الأخطار",
+    "module6_services": {
+      "risk_register": "سجل المخاطر",
+      "hazard_identification": "تحديد الأخطار",
+      "risk_assessment": "تقييم المخاطر",
+      "controls_management": "إدارة الضوابط وإجراءات التحكم",
+      "job_risk_analysis": "تحليل مخاطر المهمة",
+      "risk_review_monitoring": "مراجعة ومتابعة المخاطر"
+    },
+    "dashboardComps": {
+      "complete_company_profile": " أكمل إنشاء ملف الشركة",
+      "company_profile_completion": "اكتمال ملف الشركة",
+      "profile_completion": "إكتمال الملف",
+      "Complete": "إكمال",
+      "licenses_status": "حالة التراخيص",
+      "contracts_status": "حالة العقود",
+      "expired": "منتهية",
+      "expiring_soon": "قريبة من الانتهاء"
+    }
+  },
+  "register": {
+    "title": "سجل للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",
+    "startWithUs": "ابدأ معنا",
+    "subtitle": "ابدأ في إدارة سلامة شركتك",
+    "fullName": "الاسم بالكامل",
+    "fullNameAr": "الاسم بالكامل عربي",
+    "gender": "النوع",
+    "genderType": {
+      "male": "ذكر",
+      "female": "أنثي"
+    },
+    "workEmail": "البريد الإلكتروني للعمل",
+    "phoneNumber": "رقم الهاتف",
+    "jobTitle": "المسمى الوظيفي",
+    "role": "الدور الوظيفي",
+    "department": "القسم",
+    "companyName": "اسم الشركة",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "agreeTo": "أوافق على",
+    "privacyPolicy": "سياسة الخصوصية والشروط",
+    "createAccount": "إنشاء حساب",
+    "alreadyHaveAccount": "هل لديك حساب بالفعل؟",
+    "signInInstead": "تسجيل الدخول بدلاً من ذلك",
+    "validation": {
+      "fullNameRequired": "الاسم الكامل مطلوب",
+      "fieldRequired": "هذا الحقل مطلوب",
+      "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح",
+      "departmentRequired": "القسم مطلوب",
+      "passwordMin": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+      "confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
+      "registrationSuccess": "تم إنشاء الحساب بنجاح، جاري التحويل...",
+      "loginError": "حدث خطأ أثناء تسجيل الدخول التلقائي",
+      "generalError": "حدث خطأ ما، يرجى المحاولة لاحقاً",
+      "passwordsDontMatch": "كلمة السر غير متطابقة",
+      "passwordWeak": "يجب أن تحتوي كلمة المرور على حرف كبير و صغير ورقم ورمز خاص",
+      "roleRequired": " الدور الوظيفي مطلوب"
+    }
+  },
+  "login": {
+    "welcomeBack": "مرحبًا بعودتك",
+    "title": "سجل الدخول للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",
+    "subtitle": "يرجى تسجيل الدخول إلى حسابك وابدأ رحلتك",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "هل نسيت كلمة المرور؟",
+    "loginButton": "تسجيل الدخول",
+    "joinOurSystem": "هل تريد الانضمام إلى نظامنا؟",
+    "createAccount": "إنشاء حساب",
+    "rememberMe": "تذكرني"
+  },
+  "forgotPassword": {
+    "title": "نسيت كلمة المرور",
+    "subtitle": "إعادة تعيين كلمة مرور حسابك",
+    "description": "أدخل بريدك الإلكتروني وسنرسل لك تعليمات لإعادة تعيين كلمة المرور",
+    "email": "البريد الإلكتروني",
+    "sendResetLink": "إرسال رابط إعادة التعيين",
+    "backToLogin": "العودة إلى تسجيل الدخول"
+  },
+  "dashboard": {
+    "tasksStatus": {
+      "title": "حالة المهام",
+      "name": "المهام",
+      "categories": [
+        "مفتوحة",
+        "جاري العمل",
+        "مغلقة"
+      ]
+    },
+    "safetyStatistics": {
+      "title": "إحصائيات السلامة",
+      "categories": [
+        "الحوادث",
+        "التحقيقات",
+        "التفتيش والمراجعة"
+      ]
+    },
+    "total": {
+      "name": "الإجمالي",
+      "labels": [
+        "مفتوحة / قائمة",
+        "منتهية"
+      ]
+    },
+    "trainingCoursesStatus": {
+      "title": "حالة الدورات التدريبية"
+    },
+    "statisticsCounts": {
+      "incidentsCount": "عدد الحوادث",
+      "investigationsCount": "عدد التحقيقات",
+      "inspectionsAuditsCount": "عدد التفتيش والمراجعة",
+      "directivesResponsesSentCount": "عدد التوجيهات والردود المرسلة"
+    },
+    "safetyOverviewCounts": {
+      "safetyEmployeesCount": "عدد موظفي السلامة",
+      "totalSafetyRoleEmployees": "إجمالي الموظفين في أدوار السلامة",
+      "linkedSafetyRoleEmployees": "عدد الموظفين المرتبطين بأدوار السلامة",
+      "externalEntitiesCount": "عدد الجهات الخارجية",
+      "totalRegisteredExternalEntities": "إجمالي الجهات الخارجية المسجلة",
+      "externalEntitiesRecordsCount": "عدد سجلات الجهات الخارجية",
+      "activeSafetyPolicies": "سياسات السلامة النشطة",
+      "effectivePolicyVersionsCount": "عدد إصدارات سياسات السلامة السارية",
+      "activePoliciesCount": "عدد السياسات بحالة \"ساري\"",
+      "injuriesCountAndTypes": "عدد الإصابات وأنواعها",
+      "sentDirectivesResponsesCount": "عدد التوجيهات والردود المرسلة"
+    }
+  },
+  "shared": {
+    "clickToUpload": "إضغط لرفع ملف",
+    "next": "التالي",
+    "pick": "إختر",
+    "clear": "مسح",
+    "Export": "تصدير",
+    "Print": "طباعة",
+    "Close": "إغلاق",
+    "No_data_available": "لا يوجد معلومات",
+    "Confirm": "تأكيد",
+    "Cancel": "إلغاء",
+    "mainPage": "الصفحة الرئيسية"
+  },
+  "module_1": {
+    "companyInfo": {
+      "title": "معلومات الشركة",
+      "subtitle": "اكمل ادخال معلومات الشركة الخاصة بك",
+      "companyName": "اسم الشركة",
+      "companyActivity": "نشاط الشركة",
+      "commercialRegister": "رقم السجل التجاري",
+      "industrialLicense": "رقم الرخصة الصناعية",
+      "companyAddress": "عنوان الشركة",
+      "city": "المدينة",
+      "region": "المنطقة",
+      "postalCode": "الرمز البريدي",
+      "mapLocation": "موقع الشركة على الخريطة",
+      "employeeCount": "عدد الموظفين",
+      "companyLogo": "شعار الشركة",
+      "submit": "حفظ البيانات",
+      "activities": {
+        "manufacturing": "تصنيع",
+        "services": "خدمات",
+        "trading": "تجارة"
+      },
+      "regions": {
+        "eastern": "المنطقة الشرقية",
+        "western": "المنطقة الغربية",
+        "central": "المنطقة الوسطى"
+      }
+    },
+    "safetyPolicy": {
+      "title": "سياسة السلامة",
+      "Policies_List": "قائمة السياسات",
+      "Search_Policies": "ابحث عن السياسات",
+      "Add_New_Policy": "إضافة سياسة سلامة",
+      "Edit_New_Policy": "تعديل سياسة سلامة",
+      "View": "عرض",
+      "Policy": "السياسة",
+      "Date": "التاريخ",
+      "Progress": "التقدم",
+      "Action": "الإجراء",
+      "tabs": {
+        "basic": "المعلومات الأساسية",
+        "risks": "المخاطر والخطط",
+        "operations": "متطلبات التشغيل",
+        "signatures": "التوقيعات"
+      },
+      "fields": {
+        "companyName": "اسم الشركة",
+        "companyLogo": "شعار الشركة",
+        "introduction": "المقدمة",
+        "vision": "الرؤية",
+        "goals": "الأهداف",
+        "values": "القيم",
+        "managementCommitments": "التزامات الإدارة",
+        "rightsAndDuties": "الحقوق والواجبات",
+        "riskManagementPlans": "خطط إدارة المخاطر",
+        "riskMatrix": "مصفوفة المخاطر",
+        "controlSystems": "أنظمة الرقابة",
+        "reviewSchedules": "جداول المراجعة",
+        "safetyRecords": "سجلات السلامة",
+        "contractRequirements": "اشتراطات العقود",
+        "performanceStandards": "معايير الأداء",
+        "trainingSystem": "نظام التدريب",
+        "communicationMethods": "أساليب التواصل",
+        "reportingSystem": "نظام الإبلاغ",
+        "ambulanceTeam": "فريق الإسعاف",
+        "policyNumber": "رقم السياسة",
+        "policyDate": "تاريخ السياسة",
+        "preparedBy": "معد السياسة",
+        "safetyManager": "مدير السلامة",
+        "owner": "صاحب الشركة",
+        "officialBody": "جهة رسمية",
+        "uploadFile": "رفع ملف"
+      },
+      "buttons": {
+        "savePolicy": "حفظ السياسة",
+        "reset": "إعادة تعيين"
+      }
+    },
+    "safetyStructure": {
+      "title": "الهيكل الوظيفي لإدارة السلامة",
+      "Employees_List": "قائمة الموظفين",
+      "Search_Employees": "بحث عن الموظفين",
+      "Add_New_Employee": "إضافة موظف جديد",
+      "Employee": "الموظف",
+      "Date": "التاريخ",
+      "Role": "الدور",
+      "Action": "الإجراء",
+      "roles": {
+        "safetyManager": "مدير السلامة",
+        "safetyEngineer": "مهندس السلامة",
+        "safetyOfficer": "ضابط السلامة",
+        "safetySpecialist": "أخصائي سلامة",
+        "safetyTechnician": "فني سلامة"
+      },
+      "customRoles": {
+        "title": "أدوار مخصصة إضافية",
+        "roleName": "اسم الدور",
+        "employee": "الموظف",
+        "addRole": "إضافة دور مخصص"
+      },
+      "fields": {
+        "selectEmployee": "اختر الموظف",
+        "employeeImage": "صورة الموظف",
+        "certificates": "الشهادات والرخص (PDF/صور)"
+      },
+      "actions": {
+        "saveStructure": "حفظ الهيكل التنظيمي"
+      }
+    },
+    "licenses": {
+      "title": "التراخيص",
+      "Licenses_List": "قائمة التراخيص",
+      "Search_Licenses": "بحث التراخيص",
+      "fields": {
+        "type": "نوع الترخيص",
+        "number": "رقم الترخيص",
+        "issuer": "الجهة المانحة",
+        "expiryDate": "تاريخ الانتهاء",
+        "status": "الحالة",
+        "licenseType": "نوع الترخيص",
+        "licenseNumber": "رقم الترخيص",
+        "issuingAuthority": "الجهة المانحة",
+        "issueDate": "تاريخ الإصدار",
+        "renewalDate": "تاريخ التجديد",
+        "attachments": "مرفقات الترخيص"
+      },
+      "placeholders": {
+        "select": "اختر",
+        "licenseNumber": "أدخل رقم الترخيص الرسمي"
+      },
+      "types": {
+        "civilDefense": "ترخيص الدفاع المدني",
+        "environmental": "ترخيص بيئي",
+        "wasteManagement": "ترخيص إدارة النفايات",
+        "fireSystems": "ترخيص أنظمة الإطفاء",
+        "ppe": "ترخيص معدات الوقاية الشخصية",
+        "modon": "تصريح مدن",
+        "environmentalSafety": "تصريح السلامة البيئية",
+        "fireExtinguishers": "ترخيص مطفيات الحريق",
+        "other": "أخرى"
+      },
+      "statusOptions": {
+        "valid": "ساري",
+        "expired": "منتهي",
+        "renewing": "قيد التجديد",
+        "cancelled": "ملغي"
+      },
+      "alerts": {
+        "renewal": "تنبيه قبل التجديد (قبل شهر على الأقل)"
+      },
+      "status": {
+        "active": "ساري",
+        "expired": "منتهي",
+        "pending": "قيد التجديد",
+        "cancelled": "ملغي"
+      },
+      "validation": {
+        "licenseType": "يرجى اختيار نوع الترخيص",
+        "licenseNumber": "رقم الترخيص مطلوب",
+        "issuingAuthority": "يرجى اختيار الجهة المانحة",
+        "issueDate": "تاريخ الإصدار مطلوب",
+        "expiryDate": "تاريخ الانتهاء مطلوب",
+        "status": "يرجى اختيار حالة الترخيص",
+        "attachments": "يرجى رفع ملف واحد على الأقل"
+      },
+      "actions": {
+        "register_license": "تسجيل ترخيص",
+        "deleteTitle": "إزالة ترخيص",
+        "deleteDescription": "هل أنت متأكد من حذف هذا الترخيص؟",
+        "save": "حفظ",
+        "cancel": "إلغاء"
+      }
+    },
+    "contracts": {
+      "title": "تسجيل عقد جديد",
+      "Contracts_List": "قائمة العقود",
+      "Search_Contracts": "بحث في العقود",
+      "fields": {
+        "contractType": "نوع العقد",
+        "contractingParty": "اسم الجهة المتعاقدة",
+        "contractNumber": "رقم العقد",
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "contractValue": "قيمة العقد",
+        "status": "حالة العقد",
+        "attachments": "مرفقات العقد",
+        "action": "إجراء",
+        "renewalWarning": "تنبيه التجديد"
+      },
+      "placeholders": {
+        "select": "اختر من القائمة",
+        "contractNumber": "أدخل رقم العقد الرسمي",
+        "searchPlaceholder": "ابحث عن عقد..."
+      },
+      "types": {
+        "contractor": "عقد مقاولات",
+        "supply": "عقد توريد",
+        "maintenance": "عقد صيانة",
+        "consulting": "عقد استشاري",
+        "service": "عقد خدمات",
+        "other": "أخرى"
+      },
+      "status": {
+        "valid": "ساري",
+        "expired": "منتهي",
+        "renewing": "قيد التجديد",
+        "cancelled": "ملغي"
+      },
+      "alerts": {
+        "renewal": "تنبيه: يجب البدء في إجراءات التجديد قبل شهر على الأقل من تاريخ الانتهاء."
+      },
+      "validation": {
+        "contractType": "يرجى اختيار نوع العقد",
+        "contractingParty": "يرجى اختيار الجهة المتعاقدة",
+        "contractNumber": "رقم العقد مطلوب",
+        "startDate": "تاريخ البداية مطلوب",
+        "endDate": "تاريخ النهاية مطلوب",
+        "status": "يرجى اختيار حالة العقد",
+        "attachments": "يرجى رفع ملف واحد على الأقل (PDF, Word, صورة)"
+      },
+      "actions": {
+        "register_contract": "تسجيل عقد",
+        "deleteTitle": "حذف العقد",
+        "deleteDescription": "هل أنت متأكد من رغبتك في حذف هذا العقد؟",
+        "save": "حفظ العقد",
+        "cancel": "إلغاء"
+      }
+    },
+    "entities": {
+      "title": "إدارة الجهات الخارجية الحكومية",
+      "list_title": "قائمة الجهات",
+      "search_placeholder": "بحث عن جهة...",
+      "fields": {
+        "entityName": "اسم الجهة",
+        "entityType": "نوع الجهة",
+        "contactPerson": "مسؤول الاتصال",
+        "phoneNumber": "رقم الهاتف",
+        "email": "البريد الإلكتروني",
+        "username": "مستخدم الجهة",
+        "permissions": "مستوى الصلاحيات",
+        "action": "الإجراءات"
+      },
+      "validation": {
+        "entityName": "اسم الجهة مطلوب",
+        "entityType": "يرجى اختيار نوع الجهة",
+        "contactPerson": "اسم مسؤول الاتصال مطلوب",
+        "phoneNumber": "رقم الهاتف مطلوب",
+        "email": "البريد الإلكتروني مطلوب",
+        "emailInvalid": "يرجى إدخال بريد إلكتروني صحيح",
+        "permissions": "يجب اختيار صلاحية واحدة على الأقل"
+      },
+      "types": {
+        "government": "جهة حكومية",
+        "regulatory": "جهة رقابية",
+        "other": "أخرى"
+      },
+      "permission_labels": {
+        "view": "مشاهدة فقط",
+        "comment": "تعليق",
+        "reply": "رد",
+        "sign": "توقيع",
+        "sending": "ارساليات من الجهة"
+      },
+      "actions": {
+        "register": "تسجيل جهة جديدة",
+        "edit_entity": "تعديل الجهة",
+        "save": "حفظ الجهة",
+        "deleteTitle": "حذف الجهة",
+        "deleteDescription": "هل أنت متأكد من حذف هذه الجهة؟ لا يمكن التراجع عن هذا الإجراء."
+      }
+    },
+    "employees": {
+      "title": "إدارة بيانات الموظفين",
+      "list_title": "قائمة الموظفين",
+      "search_placeholder": "ابحث بالاسم، الرقم الوظيفي، أو القسم...",
+      "fields": {
+        "employeeName": "اسم الموظف",
+        "employeeId": "الرقم الوظيفي",
+        "department": "الإدارة",
+        "jobTitle": "المسمى الوظيفي",
+        "hiringDate": "تاريخ التعيين",
+        "nationalId": "السجل المدني / الإقامة",
+        "birthDate": "تاريخ الميلاد / السن",
+        "gender": "الجنس",
+        "bloodType": "فصيلة الدم",
+        "healthStatus": "الحالة الصحية",
+        "drugTest": "تحليل المخدرات",
+        "performance": "تقييم الأداء",
+        "action": "الإجراءات",
+        "records_and_behavior": "السجلات والسلوك"
+      },
+      "departments": {
+        "production": "الإنتاج",
+        "warehouse": "المستودعات",
+        "maintenance": "الصيانة",
+        "transport": "النقل",
+        "hr": "شئون الموظفين",
+        "engineering": "القسم الهندسي",
+        "hse": "السلامة والصحة المهنية",
+        "training": "التدريب",
+        "cleaning": "إدارة النظافة",
+        "security": "الأمن",
+        "labs": "المختبرات والمعامل",
+        "finance": "الشئون المالية",
+        "marketing": "التسويق",
+        "sales": "المبيعات",
+        "other": "أخرى"
+      },
+      "health": {
+        "healthy": "معافى",
+        "ill": "مريض",
+        "chronic": "مريض بأمراض مزمنة",
+        "positive": "إيجابي",
+        "negative": "سلبي"
+      },
+      "medical_form": {
+        "title": "نموذج التاريخ المرضي",
+        "chronic_question": "هل تعاني من أي أمراض مزمنة؟",
+        "medication_question": "هل تتناول أي أدوية بانتظام؟",
+        "surgeries_question": "هل أجريت أي عمليات جراحية سابقة؟",
+        "allergies_question": "هل لديك أي حساسية؟",
+        "disabilities_question": "هل لديك أي إعاقات حركية أو حسية؟",
+        "work_injury_question": "هل سبق أن تعرضت لإصابة عمل؟",
+        "insurance_question": "هل لديك تأمين صحي ساري؟"
+      },
+      "assignments": {
+        "title": "توزيع المهام",
+        "role": "الدور الوظيفي",
+        "start_date": "تاريخ بدء المهمة",
+        "end_date": "تاريخ انتهاء المهمة",
+        "task_desc": "وصف المهام",
+        "execution_steps": "خطوات التنفيذ",
+        "signature": "التوقيع الإلكتروني"
+      },
+      "actions": {
+        "register": "تسجيل موظف جديد",
+        "save": "حفظ البيانات",
+        "edit": "تعديل بيانات موظف",
+        "deleteTitle": "حذف ملف الموظف",
+        "deleteDescription": "هل أنت متأكد من حذف هذا الموظف؟ سيؤدي ذلك لحذف كافة السجلات المرتبطة به.",
+        "assign_task": "تكليف بمهمة",
+        "view_medical": "عرض التاريخ المرضي"
+      }
+    }
+  }
+}
