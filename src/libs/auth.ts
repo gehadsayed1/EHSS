@@ -30,13 +30,16 @@ export const authOptions: NextAuthOptions = {
           // Check if response is OK and has content
           if (!res.ok) {
             console.log(`Authentication failed with status: ${res.status}`)
+
             return null
           }
 
           // Check if the response is actually JSON before parsing
           const contentType = res.headers.get('content-type')
+
           if (!contentType || !contentType.includes('application/json')) {
             console.log('Response is not JSON, content-type:', contentType)
+
             return null
           }
 
@@ -57,6 +60,7 @@ export const authOptions: NextAuthOptions = {
         } catch (e: any) {
           //throw new Error(e.message)
           console.log('Authentication error:', e)
+
           return null
         }
       }
