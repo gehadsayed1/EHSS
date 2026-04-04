@@ -54,7 +54,6 @@ const UserDropdown = () => {
   const router = useRouter()
   const { data: session } = useSession()
 
-  console.log(session)
   const { settings } = useSettings()
   const { lang: locale } = useParams()
 
@@ -109,7 +108,7 @@ const UserDropdown = () => {
         disablePortal
         placement='bottom-end'
         anchorEl={anchorRef.current}
-        className='min-is-[240px] !mbs-4 z-[1]'
+        className='min-is-[240px] mbs-4! z-1'
       >
         {({ TransitionProps, placement }) => (
           <Fade

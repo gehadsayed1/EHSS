@@ -93,10 +93,7 @@ const Login = ({ mode }: { mode: Mode }) => {
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
-  console.log(`${process.env.NEXT_PUBLIC_API_URL}`)
-
   const onSubmit: SubmitHandler<FormData> = async (data: FormData) => {
-    console.log(data)
 
     const res = await signIn('credentials', {
       email: data.email,
@@ -125,10 +122,10 @@ const Login = ({ mode }: { mode: Mode }) => {
   }
 
   return (
-    <div className='flex bs-full justify-center bg-[var(--c1-bg-color)]'>
+    <div className='flex bs-full justify-center bg-(--c1-bg-color)'>
       <div
         className={classnames(
-          'flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:!min-is-[unset] ',
+          'flex bs-full items-center justify-center flex-1 min-bs-dvh relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:min-is-[unset]! ',
           {
             'border-ie': settings.skin === 'bordered'
           }
@@ -149,16 +146,16 @@ const Login = ({ mode }: { mode: Mode }) => {
             ></div>
 
             {/* النص فوق الصورة */}
-            <div className='absolute top-[5rem] left-10 right-10 text-white z-10'>
+            <div className='absolute top-20 left-10 right-10 text-white z-10'>
               <h2 className='text-[2.4rem] font-bold mb-2'>{dictionary['login'].welcomeBack}</h2>
               <p className='text-[1rem] opacity-90'>{dictionary['login'].title}</p>
             </div>
           </div>
         </div>
       </div>
-      <div className='flex justify-center flex-1 items-center bs-full !min-is-full p-6 md:!min-is-[unset] md:p-12 '>
+      <div className='flex justify-center flex-1 items-center bs-full min-is-full! p-6 md:min-is-[unset]! md:p-12 '>
         <div className='flex flex-col gap-5 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset]'>
-          <div className=' block-start-5 sm:block-start-[33px] inline-start-6 sm:inline-start-[38px]'>
+          <div className=' block-start-5 sm:block-start-[33px] inline-start-6 sm:start-[38px]'>
             <Logo width={260} />
           </div>
           <div>

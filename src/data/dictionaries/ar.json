@@ -5,6 +5,7 @@
     "analytics": "تحليلات",
     "eCommerce": "التجارة الإلكترونية",
     "academy": "أكاديمية",
+    "training": "التدريب",
     "logistics": "اللوجستية",
     "frontPages": "الصفحات الأولى",
     "landing": "الهبوط",
@@ -626,5 +627,53 @@
         "view_medical": "عرض التاريخ المرضي"
       }
     }
+  },
+  "training": {
+    "stats": {
+      "totalPrograms": "إجمالي البرامج",
+      "activePrograms": "البرامج النشطة",
+      "totalSessions": "إجمالي الجلسات",
+      "attendanceRate": "معدل الحضور",
+      "totalCertificates": "إجمالي الشهادات",
+      "expiringCertificates": "الشهادات المنتهية"
+    },
+    "charts": {
+      "sessionsStatus": "حالة الجلسات",
+      "sessionsByStatus": "الجلسات حسب الحالة",
+      "programsByCategory": "البرامج حسب الفئة",
+      "programsDistribution": "توزيع البرامج عبر الفئات",
+      "certificatesByProgram": "الشهادات حسب البرنامج",
+      "certificatesDistribution": "توزيع الشهادات حسب البرنامج",
+      "attendanceOverview": "نظرة عامة على الحضور",
+      "attendanceDistribution": "توزيع الحاضر مقابل الغائب",
+      "numberOfPrograms": "عدد البرامج",
+      "numberOfCertificates": "عدد الشهادات",
+      "programs": "البرامج",
+      "certificates": "الشهادات"
+    },
+    "sessions": {
+      "completed": "مكتمل",
+      "inProgress": "قيد التنفيذ",
+      "scheduled": "مجدول",
+      "cancelled": "ملغي"
+    },
+    "attendance": {
+      "present": "حاضر",
+      "absent": "غائب"
+    },
+    "ratings": {
+      "title": "تقييمات التدريب",
+      "subtitle": "متوسط التقييمات من ملاحظات المشاركين",
+      "trainerRating": "تقييم المدرب",
+      "contentRating": "تقييم المحتوى",
+      "satisfaction": "إجمالي الرضا"
+    }
+  },
+  "unauthorized": {
+    "title": "الوصول محدود",
+    "message": "يجب عليك تسجيل الدخول للوصول إلى هذه الصفحة. يرجى تسجيل الدخول للمتابعة.",
+    "login": "تسجيل الدخول",
+    "home": "الرئيسية",
+    "help": "إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع مدير النظام."
   }
 }
