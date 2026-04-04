@@ -5,6 +5,7 @@
     "analytics": "Analytics",
     "eCommerce": "eCommerce",
     "academy": "Academy",
+    "training": "Training",
     "logistics": "Logistics",
     "frontPages": "Front Pages",
     "landing": "Landing",
@@ -626,5 +627,53 @@
         "view_medical": "View Health History"
       }
     }
+  },
+  "training": {
+    "stats": {
+      "totalPrograms": "Total Programs",
+      "activePrograms": "Active Programs",
+      "totalSessions": "Total Sessions",
+      "attendanceRate": "Attendance Rate",
+      "totalCertificates": "Total Certificates",
+      "expiringCertificates": "Expiring Certificates"
+    },
+    "charts": {
+      "sessionsStatus": "Sessions Status",
+      "sessionsByStatus": "Sessions by status",
+      "programsByCategory": "Programs by Category",
+      "programsDistribution": "Distribution of programs across categories",
+      "certificatesByProgram": "Certificates by Program",
+      "certificatesDistribution": "Distribution of certificates by program",
+      "attendanceOverview": "Attendance Overview",
+      "attendanceDistribution": "Present vs Absent distribution",
+      "numberOfPrograms": "Number of Programs",
+      "numberOfCertificates": "Number of Certificates",
+      "programs": "Programs",
+      "certificates": "Certificates"
+    },
+    "sessions": {
+      "completed": "Completed",
+      "inProgress": "In Progress",
+      "scheduled": "Scheduled",
+      "cancelled": "Cancelled"
+    },
+    "attendance": {
+      "present": "Present",
+      "absent": "Absent"
+    },
+    "ratings": {
+      "title": "Training Ratings",
+      "subtitle": "Average ratings from participant feedback",
+      "trainerRating": "Trainer Rating",
+      "contentRating": "Content Rating",
+      "satisfaction": "Overall Satisfaction"
+    }
+  },
+  "unauthorized": {
+    "title": "Access Restricted",
+    "message": "You need to be logged in to access this page. Please sign in to continue.",
+    "login": "Sign In",
+    "home": "Home",
+    "help": "If you believe this is an error, please contact your administrator."
   }
 }

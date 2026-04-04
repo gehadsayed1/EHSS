@@ -98,7 +98,8 @@ const Logo = ({
         width={width}
         height={height}
         alt='EHSS Logo'
-        loading='lazy'
+        loading='eager'
+        priority
       />
 
       {/* <LogoText
