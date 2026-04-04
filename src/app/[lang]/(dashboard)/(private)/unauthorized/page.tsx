@@ -1,3 +1,8 @@
+'use client'
+
+// React Imports
+import { useState, useEffect } from 'react'
+
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -9,19 +14,37 @@ import Box from '@mui/material/Box'
 import Link from 'next/link'
 import Logo from '@/components/layout/shared/Logo'
 
-// Util Imports
-import { getDictionary } from '@/utils/getDictionary'
-import { i18n } from '@/configs/i18n'
-
 // Type Imports
 import type { Locale } from '@/configs/i18n'
 
-const UnauthorizedPage = async ({ params }: { params: Promise<{ lang: string }> }) => {
-  const resolvedParams = await params
-  const lang: Locale = i18n.locales.includes(resolvedParams.lang as Locale) ? (resolvedParams.lang as Locale) : i18n.defaultLocale
-  
-  // Get dictionary
-  const dictionary = await getDictionary(lang)
+interface UnauthorizedPageProps {
+  params: Promise<{ lang: string }>
+}
+
+const UnauthorizedPage = ({ params }: UnauthorizedPageProps) => {
+  const [lang, setLang] = useState<Locale>('en')
+  const [dictionary, setDictionary] = useState<any>({})
+
+  useEffect(() => {
+    const initPage = async () => {
+      const resolvedParams = await params
+      const resolvedLang: Locale = ['en', 'ar'].includes(resolvedParams.lang) ? resolvedParams.lang as Locale : 'en'
+      
+      setLang(resolvedLang)
+      
+      // Get dictionary
+      try {
+        const dict = await import(`@/data/dictionaries/${resolvedLang}.json`)
+        setDictionary(dict.default)
+      } catch (error) {
+        console.error('Failed to load dictionary:', error)
+        // Fallback to empty dictionary
+        setDictionary({})
+      }
+    }
+
+    initPage()
+  }, [params])
 
   return (
     <div className='flex items-center justify-center min-bs-[100dvh] bg-backgroundDefault p-6'>
@@ -51,7 +74,7 @@ const UnauthorizedPage = async ({ params }: { params: Promise<{ lang: string }> 
           {/* Action Buttons */}
           <Box className='flex flex-col sm:flex-row gap-4 w-full max-w-xs'>
             <Button
-              component={Link}
+              LinkComponent={Link}
               href={`/${lang}/login`}
               variant='contained'
               className='flex-1'
@@ -61,7 +84,7 @@ const UnauthorizedPage = async ({ params }: { params: Promise<{ lang: string }> 
             </Button>
             
             <Button
-              component={Link}
+              LinkComponent={Link}
               href={`/${lang}/dashboards/dashboard`}
               variant='outlined'
               className='flex-1'
