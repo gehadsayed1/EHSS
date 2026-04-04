@@ -173,7 +173,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
           <SubMenu label={dictionary['navigation'].module4_title} icon={<i className='ri-building-2-line' />}>
             <MenuItem href={`/${locale}/apps/training/dashboard`}>
-              {dictionary['navigation'].dashboard}
+              {dictionary['navigation'].trainingStatistics}
             </MenuItem>
 
             <MenuItem href={`/${locale}/training-capacity-building/training-programs`}>
