@@ -1,8 +1,9 @@
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
 
 export const getDepartments = async () => {
   try {
-    const response = await axiosInstance.get('/api/departments')
+    const response = await axiosInstance.get(ENDPOINT_PATHS.departments)
 
     return response.data
   } catch (error) {

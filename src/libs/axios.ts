@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { getSession } from 'next-auth/react'
 import { getServerSession } from 'next-auth'
+
 import { authOptions } from './auth'
 
 const axiosInstance = axios.create({
@@ -13,7 +14,7 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(async config => {
   // Try server-side session first (for server components)
   let session = await getServerSession(authOptions)
-  
+
   // If no server session, try client-side session (for client components)
   if (!session) {
     session = await getSession()

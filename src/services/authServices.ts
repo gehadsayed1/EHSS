@@ -1,3 +1,4 @@
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
 
 export interface RegisterPayload {
@@ -12,7 +13,7 @@ export interface RegisterPayload {
 }
 
 export const registerUser = async (payload: RegisterPayload) => {
-  const response = await axiosInstance.post('/api/Auth/register', payload)
+  const response = await axiosInstance.post(ENDPOINT_PATHS.auth.register, payload)
 
   return response.data
 }

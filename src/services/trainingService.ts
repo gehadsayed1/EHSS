@@ -1,3 +1,4 @@
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
 
 export interface TrainingStatistics {
@@ -63,7 +64,7 @@ export interface TrainingStatisticsUI {
 export const getTrainingStatistics = async (): Promise<TrainingStatistics> => {
  
   try {
-    const response = await axiosInstance.get('/Training/statistics')
+    const response = await axiosInstance.get(ENDPOINT_PATHS.training.statistics)
 
     return response.data
   } catch (error: any) {
