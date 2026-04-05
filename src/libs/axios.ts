@@ -12,11 +12,13 @@ const axiosInstance = axios.create({
 })
 
 axiosInstance.interceptors.request.use(async config => {
-  // Try server-side session first (for server components)
-  let session = await getServerSession(authOptions)
+  let session
 
-  // If no server session, try client-side session (for client components)
-  if (!session) {
+  if (typeof window === 'undefined') {
+    // Server-side
+    session = await getServerSession(authOptions)
+  } else {
+    // Client-side
     session = await getSession()
   }
 

@@ -16,6 +16,18 @@ export default withAuth(
       return NextResponse.rewrite(url)
     }
 
+    if (!req.nextauth.token && req.nextUrl.pathname.startsWith('/ar/apps/risk')) {
+      const url = req.nextUrl.clone()
+      url.pathname = '/ar/unauthorized'
+      return NextResponse.rewrite(url)
+    }
+    
+    if (!req.nextauth.token && req.nextUrl.pathname.startsWith('/en/apps/risk')) {
+      const url = req.nextUrl.clone()
+      url.pathname = '/en/unauthorized'
+      return NextResponse.rewrite(url)
+    }
+
     return NextResponse.next()
   },
   {
@@ -28,6 +40,7 @@ export default withAuth(
 export const config = {
   matcher: [
     '/(dashboard)/(private)/:path*',
-    '/api/training/:path*'
+    '/api/training/:path*',
+    '/api/risk/:path*'
   ]
 }
