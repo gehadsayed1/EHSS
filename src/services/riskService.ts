@@ -86,6 +86,7 @@ export interface RiskDataType {
 export const getRisks = async (params: RiskParams = {}): Promise<RiskResponse> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.Risk.listing, { params })
+
     return response.data
   } catch (error) {
     console.error('Error fetching risks:', error)
@@ -96,6 +97,7 @@ export const getRisks = async (params: RiskParams = {}): Promise<RiskResponse> =
 export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataType> => {
   try {
     const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.create, payload)
+
     return response.data
   } catch (error) {
     console.error('Error adding risk:', error)
@@ -106,6 +108,7 @@ export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataT
 export const updateRisk = async (id: string, payload: Partial<RiskDataType>): Promise<RiskDataType> => {
   try {
     const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.listing}/${id}`, payload)
+
     return response.data
   } catch (error) {
     console.error('Error updating risk:', error)
