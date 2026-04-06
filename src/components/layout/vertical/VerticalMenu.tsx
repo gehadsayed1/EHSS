@@ -133,7 +133,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             </MenuItem>
           </SubMenu>
 
-          <SubMenu label={dictionary['navigation'].module2_title} icon={<i className='ri-safe-2-line' />}>
+          <SubMenu label={dictionary['navigation'].operationsSafety} icon={<i className='ri-safe-2-line' />}>
             <MenuItem href={`/${locale}/operations-safety/work-permits`}>
               {dictionary['navigation'].module2_services.work_permits}
             </MenuItem>
@@ -168,6 +168,24 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
             <MenuItem href={`/${locale}/operations-safety/safety-tasks-evaluation`}>
               {dictionary['navigation'].module2_services.safety_tasks_evaluation}
+            </MenuItem>
+          </SubMenu>
+
+          <SubMenu label={dictionary['navigation'].incidentsAndInvestigation} icon={<i className='ri-error-warning-line' />}>
+            <MenuItem href={`/${locale}/incidents`}>
+              {dictionary['navigation'].incidentList}
+            </MenuItem>
+            <MenuItem href={`/${locale}/incidents/report`}>
+              {dictionary['navigation'].reportIncident}
+            </MenuItem>
+            <MenuItem href={`/${locale}/investigations`}>
+              {dictionary['navigation'].investigations}
+            </MenuItem>
+            <MenuItem href={`/${locale}/corrective-actions`}>
+              {dictionary['navigation'].correctiveActions}
+            </MenuItem>
+            <MenuItem href={`/${locale}/incident-reports`}>
+              {dictionary['navigation'].incidentReports}
             </MenuItem>
           </SubMenu>
 
