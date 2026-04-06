@@ -1,0 +1,19 @@
+import type { Incident, IncidentListItem } from '@/types/incidents'
+
+/**
+ * Maps a full Incident object from the API to a lightweight IncidentListItem for the table.
+ * Excludes heavy nested data like injuries, witnesses, and investigations.
+ */
+export const mapIncidentToListItem = (item: Incident): IncidentListItem => {
+  return {
+    id: item.id,
+    incidentNumber: item.incidentNumber,
+    typeName: item.typeName,
+    typeColor: item.typeColor,
+    statusName: item.statusName,
+    statusColor: item.statusColor,
+    incidentDateTime: item.incidentDateTime,
+    location: item.location,
+    reportedByName: item.reportedByName
+  }
+}

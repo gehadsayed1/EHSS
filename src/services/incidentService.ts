@@ -1,0 +1,78 @@
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
+import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics } from '@/types/incidents'
+
+export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.statistics)
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching incident statistics:', error)
+    throw error
+  }
+}
+
+/**
+ * Fetches a paged list of incidents with filtering and sorting.
+ * Maps parameters to API naming conventions (PascalCase).
+ */
+export const getIncidentsPaged = async (params: GetIncidentsParams): Promise<PagedResult<IncidentListItem>> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.incident, {
+      params: {
+        Page: params.page,
+        PageSize: params.pageSize,
+        SearchTerm: params.searchTerm,
+        Status: params.status,
+        Type: params.type,
+        From: params.from,
+        To: params.to,
+        SortBy: params.sortBy,
+        SortOrder: params.sortOrder
+      }
+    })
+
+    const { items, ...meta } = response.data
+
+    return {
+      items: (items as Incident[]).map(mapIncidentToListItem),
+      ...meta
+    }
+  } catch (error) {
+    console.error('Error fetching paged incidents:', error)
+    throw error
+  }
+}
+
+export const getIncidents = async (): Promise<Incident[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.incident)
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching incidents:', error)
+    throw error
+  }
+}
+
+export const createIncident = async (data: any): Promise<Incident> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.incidents.create, data)
+
+    return response.data
+  } catch (error) {
+    console.error('Error creating incident:', error)
+    throw error
+  }
+}
+
+export const updateIncidentStatus = async (id: string, status: string): Promise<void> => {
+  try {
+    await axiosInstance.patch(`${ENDPOINT_PATHS.incidents.updateStatus.replace('{id}', id)}`, { status })
+  } catch (error) {
+    console.error('Error updating incident status:', error)
+    throw error
+  }
+}
