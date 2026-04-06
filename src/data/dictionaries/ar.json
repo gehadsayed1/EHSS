@@ -163,7 +163,13 @@
       "contracts_status": "حالة العقود",
       "expired": "منتهية",
       "expiring_soon": "قريبة من الانتهاء"
-    }
+    },
+    "operationsSafety": "إدارة العمليات والسلامة",
+    "incidents": "الحوادث",
+    "reportIncident": "تسجيل حادث",
+    "investigations": "التحقيقات",
+    "correctiveActions": "الإجراءات التصحيحية",
+    "incidentReports": "التقارير"
   },
   "register": {
     "title": "سجل للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",

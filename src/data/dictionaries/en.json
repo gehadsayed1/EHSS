@@ -163,7 +163,13 @@
       "contracts_status": "Contracts Status",
       "expired": "Expired",
       "expiring_soon": "Expiring Soon"
-    }
+    },
+    "operationsSafety": "Operations & Safety",
+    "incidents": "Incidents",
+    "reportIncident": "Report Incident",
+    "investigations": "Investigations",
+    "correctiveActions": "Corrective Actions",
+    "incidentReports": "Reports"
   },
   "register": {
     "title": "Sign up to access your dashboard and manage your system easily.",
