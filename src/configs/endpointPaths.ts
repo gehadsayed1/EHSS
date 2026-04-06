@@ -13,5 +13,8 @@ export const ENDPOINT_PATHS = {
     investigations: '/api/incidents/investigations',
     correctiveActions: '/api/incidents/corrective-actions',
     reports: '/api/incidents/reports'
+  },
+  Risk:{
+    listing: '/Risk'
   }
 }
