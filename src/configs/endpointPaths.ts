@@ -26,6 +26,15 @@ export const ENDPOINT_PATHS = {
     listing: '/Risk/paged',
     create: '/Risk'
   },
+  operationsSafety: {
+    inspections: '/Inspections',
+    inspectionTemplates: '/Inspections/templates',
+    sites: '/Sites',
+    departments: '/Departments',
+    inspectors: '/Users/get-inspector-users',
+    inspectionTypesSettings: '/Inspections/types',
+    inspectionChecklistsSettings: '/Inspections/Checklists'
+  },
   documentLibrary: {
     categories: {
       tree: '/DocumentLibrary/categories/tree',
