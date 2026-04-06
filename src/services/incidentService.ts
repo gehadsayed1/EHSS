@@ -1,7 +1,16 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
-import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, InjuryPayload } from '@/types/incidents'
+import type {
+  Incident,
+  GetIncidentsParams,
+  PagedResult,
+  IncidentListItem,
+  IncidentStatistics,
+  IncidentDetails,
+  Injury,
+  InjuryPayload
+} from '@/types/incidents'
 
 export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
   try {
