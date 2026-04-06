@@ -168,16 +168,16 @@ const RiskListTable = () => {
         page: pagination.pageIndex + 1,
         size: pagination.pageSize,
         search: globalFilter || undefined,
-        status: filters.status || undefined,
-        departmentId: filters.departmentId || undefined
+        ...(filters.status !== '' && { status: filters.status }),
+        ...(filters.departmentId !== '' && { departmentId: filters.departmentId })
       }
-      
+
       const response: RiskResponse = await getRisks(params)
-      
+
       // Handle different response structures
       let risksData: RiskDataType[]
       let totalRecords: number
-      
+
       if (Array.isArray(response)) {
         // Direct array response from external API
         risksData = response
@@ -190,11 +190,11 @@ const RiskListTable = () => {
         risksData = []
         totalRecords = 0
       }
-      
+
       setData(risksData)
       setFilteredData(risksData)
       setTotalRows(totalRecords)
-      
+
       // Extract unique statuses from response
       if (risksData && risksData.length > 0) {
         const uniqueStatuses = Array.from(
@@ -385,8 +385,8 @@ const RiskListTable = () => {
     <>
       <Card>
         <CardHeader title='Filters' />
-        <TableFilters 
-          setFilters={setFilters} 
+        <TableFilters
+          setFilters={setFilters}
           risksData={data}
           departments={departments}
           statuses={statuses}
