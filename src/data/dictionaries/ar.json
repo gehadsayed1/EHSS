@@ -165,6 +165,8 @@
       "expiring_soon": "قريبة من الانتهاء"
     },
     "operationsSafety": "إدارة العمليات والسلامة",
+    "incidentsAndInvestigation": "الحوادث والتحقيق",
+    "incidentList": "قائمة الحوادث",
     "incidents": "الحوادث",
     "reportIncident": "تسجيل حادث",
     "investigations": "التحقيقات",

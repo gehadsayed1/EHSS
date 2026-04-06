@@ -165,6 +165,8 @@
       "expiring_soon": "Expiring Soon"
     },
     "operationsSafety": "Operations & Safety",
+    "incidentsAndInvestigation": "Incidents & Investigation",
+    "incidentList": "Incident List",
     "incidents": "Incidents",
     "reportIncident": "Report Incident",
     "investigations": "Investigations",
