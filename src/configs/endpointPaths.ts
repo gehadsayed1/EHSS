@@ -5,6 +5,9 @@ export const ENDPOINT_PATHS = {
   auth: {
     register: '/api/Auth/register'
   },
-  departments: '/api/departments',
+  Risk:{
+    listing: '/Risk'
+  },
+  departments: '/Departments',
   roles: '/api/roles'
 }
