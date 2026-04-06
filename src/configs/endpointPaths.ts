@@ -3,18 +3,21 @@ export const ENDPOINT_PATHS = {
     statistics: '/Training/statistics'
   },
   auth: {
-    register: '/api/Auth/register'
+    register: '/Auth/register'
   },
-  departments: '/api/departments',
-  roles: '/api/roles',
+  departments: '/Departments',
+  roles: '/Roles',
   incidents: {
-    list: '/api/incidents',
-    report: '/api/incidents/report',
-    investigations: '/api/incidents/investigations',
-    correctiveActions: '/api/incidents/corrective-actions',
-    reports: '/api/incidents/reports'
+    incident: '/Incident/paged',
+    statistics: '/Incident/statistics',
+    create: '/Incident',
+    updateStatus: '/Incident/{id}/status',
+    report: '/Incident/report',
+    investigations: '/Incident/investigations',
+    correctiveActions: '/Incident/corrective-actions',
+    reports: '/Incident/reports'
   },
-  Risk:{
+  Risk: {
     listing: '/Risk'
   }
 }

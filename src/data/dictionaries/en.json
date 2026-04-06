@@ -174,7 +174,14 @@
     "reportIncident": "Report Incident",
     "investigations": "Investigations",
     "correctiveActions": "Corrective Actions",
-    "incidentReports": "Reports"
+    "incidentReports": "Reports",
+    "module3_title": "Incident & Investigation Management",
+    "module3_services": {
+      "incidents_list": "Incident List",
+      "report_incident": "Report Incident",
+      "investigations": "Investigations",
+      "corrective_actions": "Corrective Actions"
+    }
   },
   "register": {
     "title": "Sign up to access your dashboard and manage your system easily.",
@@ -294,7 +301,35 @@
     "No_data_available": "No data available",
     "Confirm": "Confirm",
     "Cancel": "Cancel",
-    "mainPage": "Main page"
+    "mainPage": "Main page",
+    "Search": "Search",
+    "Status": "Status",
+    "Type": "Type",
+    "Date": "Date",
+    "Location": "Location",
+    "ReportedBy": "Reported By",
+    "All": "All",
+    "FromDate": "From Date",
+    "ToDate": "To Date",
+    "Loading": "Loading...",
+    "Rows_Per_Page": "Rows per page:",
+    "of": "of"
+  },
+  "module_3": {
+    "incidents": {
+      "status": {
+        "underInvestigation": "Under Investigation",
+        "completed": "Completed",
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "types": {
+        "incident": "Incident",
+        "workInjury": "Work Injury",
+        "nearMiss": "Near Miss",
+        "propertyDamage": "Property Damage"
+      }
+    }
   },
   "module_1": {
     "companyInfo": {

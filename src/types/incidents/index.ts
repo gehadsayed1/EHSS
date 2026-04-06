@@ -1,9 +1,4 @@
-export interface Incident {
-  id: string
-  title: string
-  description: string
-  date: string
-  status: 'Open' | 'In Progress' | 'Closed'
-  severity: 'Low' | 'Medium' | 'High' | 'Critical'
-  reportedBy: string
-}
+export type { Incident, IncidentListItem } from './incident'
+export type { PagedResult } from './paged'
+export type { GetIncidentsParams } from './params'
+export type { IncidentStatistics } from './statistics'

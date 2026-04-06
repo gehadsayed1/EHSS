@@ -1,37 +1,69 @@
-import { useState, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
-import type { Incident } from '@/types/incidents'
-import { getIncidents } from '@/services/incidents.service'
+import type { GetIncidentsParams, IncidentListItem, PagedResult } from '@/types/incidents'
+import { getIncidentsPaged } from '@/services/incidentService'
 
-export const useIncidents = () => {
-  const [incidents, setIncidents] = useState<Incident[]>([])
+const DEFAULT_META: Omit<PagedResult<IncidentListItem>, 'items'> = {
+  totalCount: 0,
+  page: 1,
+  pageSize: 10,
+  totalPages: 0
+}
+
+export const useIncidents = (initialParams: GetIncidentsParams) => {
+  const [data, setData] = useState<IncidentListItem[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [params, setParams] = useState<GetIncidentsParams>(initialParams)
+  const [meta, setMeta] = useState(DEFAULT_META)
 
-  const fetchIncidents = async () => {
+  // Prevent stale closure issues and double-invocation in Strict Mode
+  const abortRef = useRef<AbortController | null>(null)
+
+  const fetchIncidents = useCallback(async (fetchParams: GetIncidentsParams) => {
+    // Cancel any in-flight request before starting a new one
+    abortRef.current?.abort()
+    abortRef.current = new AbortController()
+
     setLoading(true)
     setError(null)
 
     try {
-      const data = await getIncidents()
+      const result = await getIncidentsPaged(fetchParams)
+      const { items, ...resultMeta } = result
 
-      setIncidents(data)
+      setData(items)
+      setMeta(resultMeta)
     } catch (err: any) {
-      setError(err.message || 'Failed to fetch incidents')
+      if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+        setError(err.message || 'Failed to fetch incidents')
+      }
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
+  // Fetch whenever params change (including initial mount)
   useEffect(() => {
-    // Optionally fetch incidents on mount
-    // fetchIncidents()
+    fetchIncidents(params)
+
+    return () => {
+      abortRef.current?.abort()
+    }
+  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // updateParams only updates state — the useEffect above handles the fetch
+  const updateParams = useCallback((updates: Partial<GetIncidentsParams>) => {
+    setParams(prev => ({ ...prev, ...updates }))
   }, [])
 
   return {
-    incidents,
+    data,
     loading,
     error,
-    fetchIncidents
+    meta,
+    params,
+    updateParams,
+    refetch: () => fetchIncidents(params)
   }
 }

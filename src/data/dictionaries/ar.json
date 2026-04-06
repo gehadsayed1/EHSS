@@ -174,7 +174,14 @@
     "reportIncident": "تسجيل حادث",
     "investigations": "التحقيقات",
     "correctiveActions": "الإجراءات التصحيحية",
-    "incidentReports": "التقارير"
+    "incidentReports": "التقارير",
+    "module3_title": "إدارة الحوادث والتحقيق",
+    "module3_services": {
+      "incidents_list": "قائمة الحوادث",
+      "report_incident": "تسجيل حادث",
+      "investigations": "التحقيقات",
+      "corrective_actions": "الإجراءات التصحيحية"
+    }
   },
   "register": {
     "title": "سجل للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",
@@ -294,7 +301,35 @@
     "No_data_available": "لا يوجد معلومات",
     "Confirm": "تأكيد",
     "Cancel": "إلغاء",
-    "mainPage": "الصفحة الرئيسية"
+    "mainPage": "الصفحة الرئيسية",
+    "Search": "بحث",
+    "Status": "الحالة",
+    "Type": "النوع",
+    "Date": "التاريخ",
+    "Location": "الموقع",
+    "ReportedBy": "المُبلِّغ",
+    "All": "الكل",
+    "FromDate": "من تاريخ",
+    "ToDate": "إلى تاريخ",
+    "Loading": "جاري التحميل...",
+    "Rows_Per_Page": "الصفوف في الصفحة:",
+    "of": "من"
+  },
+  "module_3": {
+    "incidents": {
+      "status": {
+        "underInvestigation": "قيد التحقيق",
+        "completed": "مكتمل",
+        "open": "مفتوح",
+        "closed": "مغلق"
+      },
+      "types": {
+        "incident": "حادثة",
+        "workInjury": "إصابة عمل",
+        "nearMiss": "حادث وشيك",
+        "propertyDamage": "تلف ممتلكات"
+      }
+    }
   },
   "module_1": {
     "companyInfo": {
