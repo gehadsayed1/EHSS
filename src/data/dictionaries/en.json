@@ -130,7 +130,8 @@
       "emergency_evacuation": "Emergency & Evacuation Management",
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
       "employee_observations": "Employee Observations & Feedback",
-      "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation"
+      "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
+      "settings": "Settings"
     },
     "module4_title": "Training & Capacity Building",
     "module4_services": {
@@ -792,6 +793,52 @@
         "deleteDescription": "Are you sure you want to delete this employee? This will remove all related records.",
         "assign_task": "Assign Task",
         "view_medical": "View Health History"
+      }
+    }
+  },
+  "module_2": {
+    "inspections": {
+      "inspections": "Inspections",
+      "inspections-list": "Inspections List",
+      "inspection-number": "Number",
+      "inspection-type": "Type",
+      "inspection-location": "Location",
+      "inspection-inspector": "Inspector",
+      "inspection-date": "Date",
+      "inspection-status": "Status",
+      "add-new-inspection": "Add new inspection",
+      "search-inspections": "Search for inspections",
+      "template-name": "Template Name",
+      "scheduled-date": "Scheduled Date",
+      "inspection-department": "Inspection Department",
+      "inspection-statuses": {
+        "open": "Open",
+        "in-progress": "In Progress",
+        "pending": "Pending",
+        "closed": "Closed"
+      }
+    },
+    "settings": {
+      "inspection-types": {
+        "inspection-types-title": "Inspection Types Management",
+        "add-new-inspection-type": "Add new inspection type",
+        "edit-inspection-type": "Edit inspection type",
+        "inspection-types-list": "Inspection Types List",
+        "inspection-types-search": "Search for inspection types",
+        "inspection-type-name": "Name",
+        "inspection-type-status": "Status"
+      },
+      "inspection-checklists": {
+        "inspection-checklists-title": "Inspection Checklists Management",
+        "add-new-inspection-checklist": "Add new inspection checklist",
+        "edit-inspection-checklist": "Edit inspection checklist",
+        "inspection-checklists-search": "Search for inspection checklists",
+        "inspection-checklists-list": "Inspection checklists List",
+        "inspection-checklist-name": "Name",
+        "inspection-checklist-description": "Description",
+        "inspection-checklist-source": "Source",
+        "inspection-checklist-status": "Status",
+        "inspection-checklist-items-count": "Items Count"
       }
     }
   },

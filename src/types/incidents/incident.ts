@@ -49,7 +49,10 @@ export type Injury = InjuryDetails & {
   description?: string
 }
 
-export type InjuryPayload = Pick<Injury, 'personName' | 'jobTitle' | 'injuryType' | 'bodyArea' | 'firstAidType' | 'healthStatus'>
+export type InjuryPayload = Pick<
+  Injury,
+  'personName' | 'jobTitle' | 'injuryType' | 'bodyArea' | 'firstAidType' | 'healthStatus'
+>
 
 export type InvestigationDetails = {
   taskNumber: string

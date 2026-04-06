@@ -130,7 +130,8 @@
       "emergency_evacuation": "الطوارئ والإخلاء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
       "employee_observations": "مرئيات ومشاركات العاملين",
-      "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين"
+      "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين",
+      "settings": "الإعدادات"
     },
     "module4_title": "التدريب وبناء القدرات",
     "module4_services": {
@@ -792,6 +793,52 @@
         "deleteDescription": "هل أنت متأكد من حذف هذا الموظف؟ سيؤدي ذلك لحذف كافة السجلات المرتبطة به.",
         "assign_task": "تكليف بمهمة",
         "view_medical": "عرض التاريخ المرضي"
+      }
+    }
+  },
+  "module_2": {
+    "inspections": {
+      "inspections": "التفتيش",
+      "inspections-list": "قائمة التفتيش",
+      "inspection-number": "رقم التفتيش",
+      "inspection-type": "نوع التفتيش",
+      "inspection-location": "الموقع",
+      "inspection-inspector": "اسم المفتش",
+      "inspection-date": "التاريخ",
+      "inspection-status": "الحالة",
+      "add-new-inspection": "إضافة تفتيش جديد",
+      "search-inspections": "ابحث عن التفتيشات",
+      "template-name": "اسم النموذج",
+      "scheduled-date": "موعد التفتيش",
+      "inspection-department": "القسم",
+      "inspection-statuses": {
+        "open": "مفتوح",
+        "in-progress": "قيد التنفيذ",
+        "pending": "بانتظار التصليحات",
+        "closed": "مغلق"
+      }
+    },
+    "settings": {
+      "inspection-types": {
+        "inspection-types-title": "إدارة أنواع التفتيش",
+        "add-new-inspection-type": "إضافة نوع تفتيش جديد",
+        "edit-inspection-type": "تعديل نوع تفتيش حالي",
+        "inspection-types-list": "قائمة أنواع التفتيش",
+        "inspection-types-search": "ابحث عن أنواع التفتيش",
+        "inspection-type-name": "الاسم",
+        "inspection-type-status": "الحالة"
+      },
+      "inspection-checklists": {
+        "inspection-checklists-title": "إدارة قوائم التفتيش",
+        "add-new-inspection-checklist": "إضافة قائمة تفتيش جديدة",
+        "edit-inspection-checklist": "تعديل قائمة تفتيش حالية",
+        "inspection-checklists-search": "ابحث عن قوائم التفتيش",
+        "inspection-checklists-list": "قائمة قوائم التفتيش",
+        "inspection-checklist-name": "الاسم",
+        "inspection-checklist-description": "الوصف",
+        "inspection-checklist-source": "المصدر",
+        "inspection-checklist-status": "الحالة",
+        "inspection-checklist-items-count": "عدد الأسئلة"
       }
     }
   },
