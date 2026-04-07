@@ -1,7 +1,7 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
-import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics } from '@/types/incidents'
+import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, Witness } from '@/types/incidents'
 
 export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
   try {
@@ -73,6 +73,46 @@ export const updateIncidentStatus = async (id: string, status: string): Promise<
     await axiosInstance.patch(`${ENDPOINT_PATHS.incidents.updateStatus.replace('{id}', id)}`, { status })
   } catch (error) {
     console.error('Error updating incident status:', error)
+    throw error
+  }
+}
+
+export const getIncidentById = async (id: string): Promise<IncidentDetails> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.details.replace('{id}', id))
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching incident details:', error)
+    throw error
+  }
+}
+
+export const updateIncidentDetails = async (id: string, data: Partial<IncidentDetails>): Promise<void> => {
+  try {
+    await axiosInstance.put(ENDPOINT_PATHS.incidents.update.replace('{id}', id), data)
+  } catch (error) {
+    console.error('Error updating incident:', error)
+    throw error
+  }
+}
+
+export const addIncidentInjury = async (data: Partial<Injury>): Promise<Injury> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.incidents.injuries, data)
+    return response.data
+  } catch (error) {
+    console.error('Error adding injury:', error)
+    throw error
+  }
+}
+
+export const addIncidentWitness = async (data: Partial<Witness>): Promise<Witness> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.incidents.witnesses, data)
+    return response.data
+  } catch (error) {
+    console.error('Error adding witness:', error)
     throw error
   }
 }
