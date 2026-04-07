@@ -5,7 +5,7 @@ import { useEffect, useState, useMemo } from 'react'
 
 // Next Imports
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -55,6 +55,7 @@ import { getRisks } from '@/services/riskService'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -142,10 +143,85 @@ const RiskListTable = () => {
     departmentId: ''
   })
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
-  const [statuses, setStatuses] = useState<{ status: string; statusName: string }[]>([])
+  const [statuses, setStatuses] = useState<{ status: number; statusName: string }[]>([])
 
   // Hooks
   const { lang: locale } = useParams()
+  const dictionary = useDictionary()
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  
+  // Fallback translations to prevent runtime errors
+  const t: any = dictionary?.risk?.table || {
+    filters: 'Filters',
+    filter: {
+      status: 'Filter by Status',
+      department: 'Filter by Department',
+      allStatuses: 'All Statuses',
+      allDepartments: 'All Departments'
+    },
+    search: 'Search Risk',
+    addNew: 'Add New Risk',
+    export: 'Export',
+    noRisks: 'No risks available',
+    columns: {
+      riskNumber: 'Risk Number',
+      title: 'Title',
+      description: 'Description',
+      hazardIcon: 'Hazard Icon',
+      location: 'Location',
+      department: 'Department',
+      activity: 'Activity',
+      chemical: 'Chemical',
+      riskOwner: 'Risk Owner',
+      responsibleParty: 'Responsible Party',
+      status: 'Status',
+      dueDate: 'Due Date',
+      implemented: 'Implemented',
+      closed: 'Closed',
+      createdBy: 'Created By',
+      created: 'Created',
+      action: 'Action'
+    },
+    actions: {
+      view: 'View',
+      edit: 'Edit',
+      delete: 'Delete',
+      download: 'Download',
+      export: 'Export'
+    }
+  }
+
+  // Update URL with current state (excluding pagination)
+  const updateURL = () => {
+    const params = new URLSearchParams(searchParams.toString())
+    
+    // Remove pagination parameters from URL
+    params.delete('Page')
+    params.delete('PageSize')
+    
+    // Update filters with capital letters
+    if (filters.status) {
+      params.set('status', filters.status)
+    } else {
+      params.delete('status')
+    }
+    
+    if (filters.departmentId) {
+      params.set('departmentId', filters.departmentId)
+    } else {
+      params.delete('departmentId')
+    }
+    
+    if (globalFilter) {
+      params.set('SearchTerm', globalFilter)
+    } else {
+      params.delete('SearchTerm')
+    }
+    
+    const newURL = `${window.location.pathname}?${params.toString()}`
+    router.replace(newURL)
+  }
 
   // Fetch departments
   useEffect(() => {
@@ -165,31 +241,19 @@ const RiskListTable = () => {
     setLoading(true)
     try {
       const params: RiskParams = {
-        page: pagination.pageIndex + 1,
-        size: pagination.pageSize,
-        search: globalFilter || undefined,
+        Page: pagination.pageIndex + 1,
+        PageSize: pagination.pageSize,
+        SearchTerm: globalFilter || undefined,
         ...(filters.status !== '' && { status: filters.status }),
         ...(filters.departmentId !== '' && { departmentId: filters.departmentId })
       }
 
       const response: RiskResponse = await getRisks(params)
 
-      // Handle different response structures
-      let risksData: RiskDataType[]
-      let totalRecords: number
-
-      if (Array.isArray(response)) {
-        // Direct array response from external API
-        risksData = response
-        totalRecords = response.length
-      } else if (response && response.data && Array.isArray(response.data)) {
-        // Paginated response structure
-        risksData = response.data
-        totalRecords = response.total || response.data.length
-      } else {
-        risksData = []
-        totalRecords = 0
-      }
+      
+      // Use the backend response structure
+      const risksData = response.items || []
+      const totalRecords = response.totalCount || 0
 
       setData(risksData)
       setFilteredData(risksData)
@@ -214,6 +278,21 @@ const RiskListTable = () => {
       setLoading(false)
     }
   }
+
+  // Initialize state from URL on mount (excluding pagination)
+  useEffect(() => {
+    const status = searchParams.get('status') || ''
+    const departmentId = searchParams.get('departmentId') || ''
+    const search = searchParams.get('SearchTerm') || ''
+    
+    setFilters({ status, departmentId })
+    setGlobalFilter(search)
+  }, [])
+
+  // Update URL when filters and search change (excluding pagination)
+  useEffect(() => {
+    updateURL()
+  }, [filters, globalFilter])
 
   useEffect(() => {
     fetchRisks()
@@ -244,7 +323,7 @@ const RiskListTable = () => {
         )
       },
       columnHelper.accessor('riskNumber', {
-        header: 'Risk Number',
+        header: t.columns.riskNumber,
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.riskNumber}
@@ -252,7 +331,7 @@ const RiskListTable = () => {
         )
       }),
       columnHelper.accessor('title', {
-        header: 'Title',
+        header: t.columns.title,
         cell: ({ row }) => (
           <div className='flex flex-col'>
             <Typography className='font-medium' color='text.primary'>
@@ -264,8 +343,18 @@ const RiskListTable = () => {
           </div>
         )
       }),
+      columnHelper.accessor('description', {
+        header: t.columns.description,
+        cell: ({ row }) => (
+          <div className='max-w-xs'>
+            <Typography variant='body2' className='line-clamp-2'>
+              {row.original.description}
+            </Typography>
+          </div>
+        )
+      }),
       columnHelper.accessor('hazardIcon', {
-        header: 'Hazard Icon',
+        header: t.columns.hazardIcon,
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
             {row.original.hazardIconUrl ? (
@@ -279,24 +368,56 @@ const RiskListTable = () => {
           </div>
         )
       }),
+      columnHelper.accessor('locationName', {
+        header: t.columns.location,
+        cell: ({ row }) => (
+          <Typography variant='body2' color='text.primary'>
+            {row.original.locationName || '-'}
+          </Typography>
+        )
+      }),
       columnHelper.accessor('departmentName', {
-        header: 'Department',
+        header: t.columns.department,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.departmentName}
           </Typography>
         )
       }),
+      columnHelper.accessor('activityName', {
+        header: t.columns.activity,
+        cell: ({ row }) => (
+          <Typography variant='body2' color='text.primary'>
+            {row.original.activityName || '-'}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('chemicalProductIdentifier', {
+        header: t.columns.chemical,
+        cell: ({ row }) => (
+          <Typography variant='body2' color='text.primary'>
+            {row.original.chemicalProductIdentifier || '-'}
+          </Typography>
+        )
+      }),
       columnHelper.accessor('riskOwnerName', {
-        header: 'Risk Owner',
+        header: t.columns.riskOwner,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.riskOwnerName}
           </Typography>
         )
       }),
+      columnHelper.accessor('responsiblePartyName', {
+        header: t.columns.responsibleParty,
+        cell: ({ row }) => (
+          <Typography variant='body2' color='text.primary'>
+            {row.original.responsiblePartyName || '-'}
+          </Typography>
+        )
+      }),
       columnHelper.accessor('status', {
-        header: 'Status',
+        header: t.columns.status,
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
             <span className='text-lg'>{row.original.statusColor}</span>
@@ -311,15 +432,47 @@ const RiskListTable = () => {
         )
       }),
       columnHelper.accessor('implementationDueDate', {
-        header: 'Due Date',
+        header: t.columns.dueDate,
         cell: ({ row }) => (
           <Typography variant='body2'>
             {row.original.implementationDueDate ? new Date(row.original.implementationDueDate).toLocaleDateString() : '-'}
           </Typography>
         )
       }),
+      columnHelper.accessor('implementedAt', {
+        header: t.columns.implemented,
+        cell: ({ row }) => (
+          <Typography variant='body2'>
+            {row.original.implementedAt ? new Date(row.original.implementedAt).toLocaleDateString() : '-'}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('closedAt', {
+        header: t.columns.closed,
+        cell: ({ row }) => (
+          <Typography variant='body2'>
+            {row.original.closedAt ? new Date(row.original.closedAt).toLocaleDateString() : '-'}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('createdByName', {
+        header: t.columns.createdBy,
+        cell: ({ row }) => (
+          <Typography variant='body2' color='text.primary'>
+            {row.original.createdByName}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('createdAt', {
+        header: t.columns.created,
+        cell: ({ row }) => (
+          <Typography variant='body2'>
+            {new Date(row.original.createdAt).toLocaleDateString()}
+          </Typography>
+        )
+      }),
       columnHelper.accessor('action', {
-        header: 'Action',
+        header: t.columns.action,
         cell: ({ row }) => (
           <div className='flex items-center'>
             <IconButton onClick={() => console.log('View risk:', row.original.id)}>
@@ -336,12 +489,12 @@ const RiskListTable = () => {
               iconClassName='text-textSecondary'
               options={[
                 {
-                  text: 'Download',
+                  text: t.actions.download,
                   icon: 'ri-download-line',
                   menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
                 },
                 {
-                  text: 'Export',
+                  text: t.actions.export,
                   icon: 'ri-file-text-line',
                   menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
                 }
@@ -384,7 +537,7 @@ const RiskListTable = () => {
   return (
     <>
       <Card>
-        <CardHeader title='Filters' />
+        <CardHeader title={t.filters} />
         <TableFilters
           setFilters={setFilters}
           risksData={data}
@@ -399,17 +552,17 @@ const RiskListTable = () => {
             startIcon={<i className='ri-upload-2-line text-xl' />}
             className='max-sm:is-full'
           >
-            Export
+            {t.export}
           </Button>
           <div className='flex items-center gap-x-4 gap-4 flex-col max-sm:is-full sm:flex-row'>
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Risk'
+              placeholder={t.search}
               className='max-sm:is-full'
             />
             <Button variant='contained' onClick={() => setAddRiskOpen(!addRiskOpen)} className='max-sm:is-full'>
-              Add New Risk
+              {t.addNew}
             </Button>
           </div>
         </div>
@@ -447,11 +600,11 @@ const RiskListTable = () => {
                   </tr>
                 ))}
               </thead>
-              {table.getFilteredRowModel().rows.length === 0 ? (
+              {filteredData.length === 0 ? (
                 <tbody>
                   <tr>
                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                      No risks available
+                      {t.noRisks}
                     </td>
                   </tr>
                 </tbody>
@@ -494,7 +647,7 @@ const RiskListTable = () => {
         handleClose={() => setAddRiskOpen(!addRiskOpen)}
         departments={departments}
         users={[]} // You would fetch users from a service
-        statuses={statuses}
+        statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
         onSuccess={fetchRisks}
       />
     </>

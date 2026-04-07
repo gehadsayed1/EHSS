@@ -716,6 +716,48 @@
       "satisfaction": "إجمالي الرضا"
     }
   },
+  "risk": {
+    "table": {
+      "title": "قائمة المخاطر",
+      "filters": "الفلاتر",
+      "search": "بحث عن خطر",
+      "addNew": "إضافة خطر جديد",
+      "export": "تصدير",
+      "noRisks": "لا توجد مخاطر متاحة",
+      "columns": {
+        "riskNumber": "رقم الخطر",
+        "title": "العنوان",
+        "description": "الوصف",
+        "hazardIcon": "أيقونة الخطر",
+        "location": "الموقع",
+        "department": "القسم",
+        "activity": "النشاط",
+        "chemical": "المواد الكيميائية",
+        "riskOwner": "مالك الخطر",
+        "responsibleParty": "الطرف المسؤول",
+        "status": "الحالة",
+        "dueDate": "تاريخ الاستحقاق",
+        "implemented": "تم التنفيذ",
+        "closed": "مغلق",
+        "createdBy": "أنشأ بواسطة",
+        "created": "أنشئ في",
+        "action": "الإجراء"
+      },
+      "actions": {
+        "view": "عرض",
+        "edit": "تحرير",
+        "delete": "حذف",
+        "download": "تحميل",
+        "export": "تصدير"
+      },
+      "filter": {
+        "status": "تصفية حسب الحالة",
+        "department": "تصفية حسب القسم",
+        "allStatuses": "جميع الحالات",
+        "allDepartments": "جميع الأقسام"
+      }
+    }
+  },
   "unauthorized": {
     "title": "الوصول محدود",
     "message": "يجب عليك تسجيل الدخول للوصول إلى هذه الصفحة. يرجى تسجيل الدخول للمتابعة.",

@@ -18,6 +18,6 @@ export const ENDPOINT_PATHS = {
     reports: '/Incident/reports'
   },
   Risk: {
-    listing: '/Risk'
+    listing: '/Risk/paged'
   }
 }
