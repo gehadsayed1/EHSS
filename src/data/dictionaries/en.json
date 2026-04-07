@@ -748,6 +748,48 @@
       "satisfaction": "Overall Satisfaction"
     }
   },
+  "risk": {
+    "table": {
+      "title": "Risk List",
+      "filters": "Filters",
+      "search": "Search Risk",
+      "addNew": "Add New Risk",
+      "export": "Export",
+      "noRisks": "No risks available",
+      "columns": {
+        "riskNumber": "Risk Number",
+        "title": "Title",
+        "description": "Description",
+        "hazardIcon": "Hazard Icon",
+        "location": "Location",
+        "department": "Department",
+        "activity": "Activity",
+        "chemical": "Chemical",
+        "riskOwner": "Risk Owner",
+        "responsibleParty": "Responsible Party",
+        "status": "Status",
+        "dueDate": "Due Date",
+        "implemented": "Implemented",
+        "closed": "Closed",
+        "createdBy": "Created By",
+        "created": "Created",
+        "action": "Action"
+      },
+      "actions": {
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "download": "Download",
+        "export": "Export"
+      },
+      "filter": {
+        "status": "Filter by Status",
+        "department": "Filter by Department",
+        "allStatuses": "All Statuses",
+        "allDepartments": "All Departments"
+      }
+    }
+  },
   "unauthorized": {
     "title": "Access Restricted",
     "message": "You need to be logged in to access this page. Please sign in to continue.",
