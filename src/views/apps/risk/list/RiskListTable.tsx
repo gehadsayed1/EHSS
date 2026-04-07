@@ -56,6 +56,7 @@ import { getRisks } from '@/services/riskService'
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useRiskTableTranslations } from '@/hooks/useRiskTableTranslations'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -147,50 +148,9 @@ const RiskListTable = () => {
 
   // Hooks
   const { lang: locale } = useParams()
-  const dictionary = useDictionary()
+  const t = useRiskTableTranslations()
   const router = useRouter()
   const searchParams = useSearchParams()
-  
-  // Fallback translations to prevent runtime errors
-  const t: any = dictionary?.risk?.table || {
-    filters: 'Filters',
-    filter: {
-      status: 'Filter by Status',
-      department: 'Filter by Department',
-      allStatuses: 'All Statuses',
-      allDepartments: 'All Departments'
-    },
-    search: 'Search Risk',
-    addNew: 'Add New Risk',
-    export: 'Export',
-    noRisks: 'No risks available',
-    columns: {
-      riskNumber: 'Risk Number',
-      title: 'Title',
-      description: 'Description',
-      hazardIcon: 'Hazard Icon',
-      location: 'Location',
-      department: 'Department',
-      activity: 'Activity',
-      chemical: 'Chemical',
-      riskOwner: 'Risk Owner',
-      responsibleParty: 'Responsible Party',
-      status: 'Status',
-      dueDate: 'Due Date',
-      implemented: 'Implemented',
-      closed: 'Closed',
-      createdBy: 'Created By',
-      created: 'Created',
-      action: 'Action'
-    },
-    actions: {
-      view: 'View',
-      edit: 'Edit',
-      delete: 'Delete',
-      download: 'Download',
-      export: 'Export'
-    }
-  }
 
   // Update URL with current state (excluding pagination)
   const updateURL = () => {
