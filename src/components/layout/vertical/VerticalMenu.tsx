@@ -266,6 +266,18 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module6_services.risk_review_monitoring}
             </MenuItem>
           </SubMenu>
+
+          <SubMenu label={dictionary['navigation'].documentLibrary_title} icon={<i className='ri-book-open-line' />}>
+            <MenuItem href={`/${locale}/document-library`}>
+              {dictionary['navigation'].documentLibrary_services.documents}
+            </MenuItem>
+            <MenuItem href={`/${locale}/document-library/categories`}>
+              {dictionary['navigation'].documentLibrary_services.categories}
+            </MenuItem>
+            <MenuItem href={`/${locale}/document-library/dashboard`}>
+              {dictionary['navigation'].documentLibrary_services.dashboard}
+            </MenuItem>
+          </SubMenu>
         </MenuSection>
 
         {/* <MenuSection label={dictionary['navigation'].appsPages}>
