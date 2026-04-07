@@ -88,7 +88,7 @@ const UpgradePlan = () => {
                   </Typography>
                   <Typography variant='body2'>{item.cardNumber}</Typography>
                 </div>
-                <TextField name='cvv' label='CVV' size='small' className='is-20' />
+                <TextField name='cvv' label='CVV' size='small' className='is-20' inputProps={{ suppressHydrationWarning: true }} />
               </div>
             </div>
           ))}
@@ -98,8 +98,8 @@ const UpgradePlan = () => {
             </Typography>
           </div>
         </div>
-        <TextField fullWidth name='email' placeholder='Email Address' size='small' />
-        <Button variant='contained' color='primary' fullWidth>
+        <TextField fullWidth name='email' placeholder='Email Address' size='small' inputProps={{ suppressHydrationWarning: true }} />
+        <Button variant='contained' color='primary' fullWidth suppressHydrationWarning>
           Contact Now
         </Button>
       </CardContent>
