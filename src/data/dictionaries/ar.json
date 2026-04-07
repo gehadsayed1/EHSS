@@ -181,6 +181,12 @@
       "report_incident": "تسجيل حادث",
       "investigations": "التحقيقات",
       "corrective_actions": "الإجراءات التصحيحية"
+    },
+    "documentLibrary_title": "مكتبة الوثائق",
+    "documentLibrary_services": {
+      "documents": "الملفات",
+      "categories": "إدارة التصنيفات",
+      "dashboard": "لوحة التحكم"
     }
   },
   "register": {
@@ -330,6 +336,32 @@
         "propertyDamage": "تلف ممتلكات"
       }
     }
+  },
+  "documentLibrary": {
+    "categories": "إدارة التصنيفات",
+    "addCategory": "إضافة تصنيف",
+    "addSubCategory": "إضافة تصنيف فرعي",
+    "addSubCategoryUnder": "إضافة تصنيف فرعي تحت",
+    "editCategory": "تعديل التصنيف",
+    "categoryName": "اسم التصنيف",
+    "nameAr": "الاسم بالعربي",
+    "nameEn": "الاسم بالإنجليزي",
+    "order": "الترتيب",
+    "actions": "الإجراءات",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "noCategories": "لا توجد تصنيفات بعد",
+    "addFirstCategory": "أضف أول تصنيف",
+    "nameRequired": "الاسم الإنجليزي مطلوب",
+    "nameArRequired": "الاسم العربي مطلوب",
+    "categoryCreated": "تم إنشاء التصنيف بنجاح",
+    "categoryUpdated": "تم تحديث التصنيف بنجاح",
+    "categoryDeleted": "تم حذف التصنيف",
+    "confirmDelete": "تأكيد الحذف",
+    "deleteWarning": "هل أنت متأكد من حذف هذا التصنيف؟ لا يمكن التراجع عن هذا الإجراء.",
+    "fetchError": "حدث خطأ أثناء تحميل البيانات",
+    "saveError": "حدث خطأ أثناء الحفظ",
+    "deleteError": "حدث خطأ أثناء الحذف"
   },
   "module_1": {
     "companyInfo": {

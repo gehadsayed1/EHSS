@@ -22,6 +22,14 @@ export const ENDPOINT_PATHS = {
     witnesses: '/witnesses'
   },
   Risk: {
+    listing: '/Risk'
+  },
+  documentLibrary: {
+    categories: {
+      tree: '/DocumentLibrary/categories/tree',
+      base: '/DocumentLibrary/categories',
+      byId: (id: string) => `/DocumentLibrary/categories/${id}`
+    }
     listing: '/Risk/paged'
   }
 }
