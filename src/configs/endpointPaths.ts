@@ -29,7 +29,6 @@ export const ENDPOINT_PATHS = {
       tree: '/DocumentLibrary/categories/tree',
       base: '/DocumentLibrary/categories',
       byId: (id: string) => `/DocumentLibrary/categories/${id}`
-    },
-    listing: '/Risk/paged'
+    }
   }
 }
