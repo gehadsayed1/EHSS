@@ -10,7 +10,6 @@ import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import TablePagination from '@mui/material/TablePagination'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -136,33 +135,43 @@ const IncidentList = () => {
       columnHelper.accessor('typeName', {
         header: dictionary['shared'].Type,
         cell: ({ row }) => (
-          <Chip
-            label={row.original.typeName}
-            size='small'
-            sx={{
-              backgroundColor: `${row.original.typeColor}20`,
-              color: row.original.typeColor,
-              fontWeight: 600,
-              border: `1px solid ${row.original.typeColor}40`,
-              fontSize: '0.72rem'
-            }}
-          />
+          <span style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
+            padding: '3px 10px',
+            borderRadius: '100px',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            lineHeight: 1.5,
+            whiteSpace: 'nowrap',
+            backgroundColor: 'var(--mui-palette-action-selected)',
+            color: 'var(--mui-palette-text-primary)'
+          }}>
+            <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.typeColor}</span>
+            {row.original.typeName}
+          </span>
         )
       }),
       columnHelper.accessor('statusName', {
         header: dictionary['shared'].Status,
         cell: ({ row }) => (
-          <Chip
-            label={row.original.statusName}
-            size='small'
-            sx={{
-              backgroundColor: `${row.original.statusColor}20`,
-              color: row.original.statusColor,
-              fontWeight: 600,
-              border: `1px solid ${row.original.statusColor}40`,
-              fontSize: '0.72rem'
-            }}
-          />
+          <span style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
+            padding: '3px 10px',
+            borderRadius: '100px',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            lineHeight: 1.5,
+            whiteSpace: 'nowrap',
+            backgroundColor: 'var(--mui-palette-action-selected)',
+            color: 'var(--mui-palette-text-primary)'
+          }}>
+            <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
+            {row.original.statusName}
+          </span>
         )
       }),
       columnHelper.accessor('incidentDateTime', {
@@ -212,9 +221,16 @@ const IncidentList = () => {
                 {row.original.reportedByName?.charAt(0)?.toUpperCase() ?? '?'}
               </Typography>
             </Box>
-            <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', fontSize: '0.82rem' }}>
-              {row.original.reportedByName}
-            </Typography>
+            <Box>
+              <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', fontSize: '0.82rem' }}>
+                {row.original.reportedByName}
+              </Typography>
+              {row.original.reportedAt && (
+                <Typography variant='caption' sx={{ color: 'text.disabled', fontSize: '0.70rem' }}>
+                  {new Date(row.original.reportedAt).toLocaleDateString(locale as string)}
+                </Typography>
+              )}
+            </Box>
           </Box>
         )
       }),
@@ -308,12 +324,6 @@ const IncidentList = () => {
           alignItems: 'center',
           gap: 1.5,
           mb: 3,
-          px: 2,
-          py: 1.5,
-          borderRadius: 0,
-          bgcolor: 'background.paper',
-          border: '1px solid',
-          borderColor: 'divider',
           overflowX: 'auto'
         }}
       >
@@ -330,12 +340,14 @@ const IncidentList = () => {
           }}
           size='small'
           sx={{
-            minWidth: 200,
+            minWidth: 220,
             flexShrink: 0,
             '& .MuiOutlinedInput-root': {
-              borderRadius: 0,
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
               '& fieldset': { borderColor: 'divider' },
-              '&:hover fieldset': { borderColor: 'primary.main' }
+              '&:hover fieldset': { borderColor: 'primary.main' },
+              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
             }
           }}
         />
@@ -347,12 +359,14 @@ const IncidentList = () => {
           onChange={e => updateParams({ status: e.target.value })}
           SelectProps={{ displayEmpty: true }}
           sx={{
-            minWidth: 140,
+            minWidth: 150,
             flexShrink: 0,
             '& .MuiOutlinedInput-root': {
-              borderRadius: 0,
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
               '& fieldset': { borderColor: 'divider' },
-              '&:hover fieldset': { borderColor: 'primary.main' }
+              '&:hover fieldset': { borderColor: 'primary.main' },
+              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
             }
           }}
         >
@@ -368,12 +382,14 @@ const IncidentList = () => {
           onChange={e => updateParams({ type: e.target.value })}
           SelectProps={{ displayEmpty: true }}
           sx={{
-            minWidth: 140,
+            minWidth: 150,
             flexShrink: 0,
             '& .MuiOutlinedInput-root': {
-              borderRadius: 0,
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
               '& fieldset': { borderColor: 'divider' },
-              '&:hover fieldset': { borderColor: 'primary.main' }
+              '&:hover fieldset': { borderColor: 'primary.main' },
+              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
             }
           }}
         >
@@ -390,12 +406,14 @@ const IncidentList = () => {
             <TextField
               size='small'
               sx={{
-                minWidth: 130,
+                minWidth: 140,
                 flexShrink: 0,
                 '& .MuiOutlinedInput-root': {
-                  borderRadius: 0,
+                  borderRadius: '8px',
+                  bgcolor: 'action.hover',
                   '& fieldset': { borderColor: 'divider' },
-                  '&:hover fieldset': { borderColor: 'primary.main' }
+                  '&:hover fieldset': { borderColor: 'primary.main' },
+                  '&.Mui-focused fieldset': { borderColor: 'primary.main' }
                 }
               }}
             />
@@ -409,12 +427,14 @@ const IncidentList = () => {
             <TextField
               size='small'
               sx={{
-                minWidth: 130,
+                minWidth: 140,
                 flexShrink: 0,
                 '& .MuiOutlinedInput-root': {
-                  borderRadius: 0,
+                  borderRadius: '8px',
+                  bgcolor: 'action.hover',
                   '& fieldset': { borderColor: 'divider' },
-                  '&:hover fieldset': { borderColor: 'primary.main' }
+                  '&:hover fieldset': { borderColor: 'primary.main' },
+                  '&.Mui-focused fieldset': { borderColor: 'primary.main' }
                 }
               }}
             />
@@ -425,7 +445,7 @@ const IncidentList = () => {
       {/* Table */}
       <Box
         sx={{
-          borderRadius: 0,
+          borderRadius: 0.5,
           border: '1px solid',
           borderColor: 'divider',
           bgcolor: 'background.paper',

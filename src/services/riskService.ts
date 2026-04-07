@@ -2,51 +2,58 @@ import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 export interface RiskParams {
-  page?: number
-  size?: number
+  Page?: number
+  PageSize?: number
   status?: string
   departmentId?: string
-  search?: string
-  sortBy?: string
-  sortOrder?: 'asc' | 'desc'
+  SearchTerm?: string
+  SortBy?: string
+  SortOrder?: 'asc' | 'desc'
+  riskLevel?: number
 }
 
 export interface RiskResponse {
-  data: RiskDataType[]
-  total: number
+  items: RiskDataType[]
+  totalCount: number
   page: number
-  size: number
+  pageSize: number
   totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
 }
 
 export interface RiskDataType {
-  id: number
+  id: string
   riskNumber: string
   title: string
   titleAr: string
   description: string
   descriptionAr: string
   hazardIcon: string
-  hazardIconUrl: string
-  chemicalProductIdentifier: string
-  chemicalHazardIdentification: string
-  chemicalComposition: string
-  chemicalFirstAid: string
-  chemicalFireFighting: string
-  chemicalAccidentalRelease: string
-  chemicalHandlingStorage: string
-  chemicalExposureControls: string
-  chemicalPhysicalProperties: string
-  chemicalStabilityReactivity: string
-  chemicalToxicologicalInfo: string
-  chemicalEcologicalInfo: string
-  chemicalDisposal: string
-  chemicalTransportInfo: string
-  chemicalRegulatoryInfo: string
-  chemicalOtherInfo: string
-  chemicalSdsFileUrl: string
+  hazardIconUrl: string | null
+  chemicalProductIdentifier: string | null
+  chemicalHazardIdentification: string | null
+  chemicalComposition: string | null
+  chemicalFirstAid: string | null
+  chemicalFireFighting: string | null
+  chemicalAccidentalRelease: string | null
+  chemicalHandlingStorage: string | null
+  chemicalExposureControls: string | null
+  chemicalPhysicalProperties: string | null
+  chemicalStabilityReactivity: string | null
+  chemicalToxicologicalInfo: string | null
+  chemicalEcologicalInfo: string | null
+  chemicalDisposal: string | null
+  chemicalTransportInfo: string | null
+  chemicalRegulatoryInfo: string | null
+  chemicalOtherInfo: string | null
+  chemicalSdsFileUrl: string | null
+  locationId: string | null
+  locationName: string | null
   departmentId: string
   departmentName: string
+  activityId: string | null
+  activityName: string | null
   riskOwnerId: string
   riskOwnerName: string
   currentControls: string
@@ -57,14 +64,23 @@ export interface RiskDataType {
   requiredControlsAr: string
   responsiblePartyId: string
   responsiblePartyName: string
-  implementationDueDate: string
-  status: string
+  responsibleDepartmentId: string | null
+  responsibleDepartmentName: string | null
+  implementationDueDate: string | null
+  implementerSignature: string | null
+  implementedAt: string | null
+  safetyManagerSignature: string | null
+  closedAt: string | null
+  status: number
   statusName: string
   statusColor: string
+  assessments: any[]
+  controlMeasures: any[]
+  reviews: any[]
   createdById: string
   createdByName: string
   createdAt: string
-  updatedAt: string
+  updatedAt: string | null
 }
 
 export const getRisks = async (params: RiskParams = {}): Promise<RiskResponse> => {
@@ -87,7 +103,7 @@ export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataT
   }
 }
 
-export const updateRisk = async (id: number, payload: Partial<RiskDataType>): Promise<RiskDataType> => {
+export const updateRisk = async (id: string, payload: Partial<RiskDataType>): Promise<RiskDataType> => {
   try {
     const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.listing}/${id}`, payload)
     return response.data
@@ -97,7 +113,7 @@ export const updateRisk = async (id: number, payload: Partial<RiskDataType>): Pr
   }
 }
 
-export const deleteRisk = async (id: number): Promise<void> => {
+export const deleteRisk = async (id: string): Promise<void> => {
   try {
     await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.listing}/${id}`)
   } catch (error) {

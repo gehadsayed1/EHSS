@@ -15,7 +15,11 @@ export const ENDPOINT_PATHS = {
     report: '/Incident/report',
     investigations: '/Incident/investigations',
     correctiveActions: '/Incident/corrective-actions',
-    reports: '/Incident/reports'
+    reports: '/Incident/reports',
+    details: '/Incident/{id}',
+    update: '/Incident/{id}',
+    injuries: '/injuries',
+    witnesses: '/witnesses'
   },
   Risk: {
     listing: '/Risk'
@@ -26,5 +30,6 @@ export const ENDPOINT_PATHS = {
       base: '/DocumentLibrary/categories',
       byId: (id: string) => `/DocumentLibrary/categories/${id}`
     }
+    listing: '/Risk/paged'
   }
 }
