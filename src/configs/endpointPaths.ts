@@ -22,6 +22,6 @@ export const ENDPOINT_PATHS = {
     witnesses: '/witnesses'
   },
   Risk: {
-    listing: '/Risk'
+    listing: '/Risk/paged'
   }
 }
