@@ -48,7 +48,7 @@ import type { Locale } from '@configs/i18n'
 
 // Component Imports
 import TableFilters from './TableFilters'
-import AddRiskDrawer from './AddRiskDrawer'
+import AddRiskModal from './AddRiskModal'
 import OptionMenu from '@core/components/option-menu'
 import { getDepartments } from '@/services/departmentService'
 import { getRisks } from '@/services/riskService'
@@ -129,7 +129,14 @@ const columnHelper = createColumnHelper<RiskTypeWithAction>()
 const RiskListTable = () => {
   // States
   const [addRiskOpen, setAddRiskOpen] = useState(false)
+  const [selectedRisk, setSelectedRisk] = useState<RiskDataType | null>(null)
   const [rowSelection, setRowSelection] = useState({})
+
+  // Handlers
+  const handleModalClose = () => {
+    setAddRiskOpen(false)
+    setSelectedRisk(null)
+  }
   const [data, setData] = useState<RiskDataType[]>([])
   const [filteredData, setFilteredData] = useState<RiskDataType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -438,7 +445,10 @@ const RiskListTable = () => {
             <IconButton onClick={() => console.log('View risk:', row.original.id)}>
               <i className='ri-eye-line text-textSecondary' />
             </IconButton>
-            <IconButton onClick={() => console.log('Edit risk:', row.original.id)}>
+            <IconButton onClick={() => {
+              setSelectedRisk(row.original)
+              setAddRiskOpen(true)
+            }}>
               <i className='ri-edit-box-line text-textSecondary' />
             </IconButton>
             <IconButton onClick={() => console.log('Delete risk:', row.original.id)}>
@@ -521,7 +531,10 @@ const RiskListTable = () => {
               placeholder={t.search}
               className='max-sm:is-full'
             />
-            <Button variant='contained' onClick={() => setAddRiskOpen(!addRiskOpen)} className='max-sm:is-full'>
+            <Button variant='contained' onClick={() => {
+              setSelectedRisk(null)
+              setAddRiskOpen(true)
+            }} className='max-sm:is-full'>
               {t.addNew}
             </Button>
           </div>
@@ -602,9 +615,10 @@ const RiskListTable = () => {
           }}
         />
       </Card>
-      <AddRiskDrawer
+      <AddRiskModal
         open={addRiskOpen}
-        handleClose={() => setAddRiskOpen(!addRiskOpen)}
+        handleClose={handleModalClose}
+        riskData={selectedRisk}
         departments={departments}
         users={[]} // You would fetch users from a service
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
