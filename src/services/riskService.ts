@@ -95,7 +95,7 @@ export const getRisks = async (params: RiskParams = {}): Promise<RiskResponse> =
 
 export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataType> => {
   try {
-    const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.listing, payload)
+    const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.create, payload)
     return response.data
   } catch (error) {
     console.error('Error adding risk:', error)

@@ -21,7 +21,10 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error in Department API:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }

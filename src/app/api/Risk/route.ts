@@ -43,7 +43,10 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error in Risk API:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
@@ -71,7 +74,10 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating risk:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
@@ -107,7 +113,10 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     console.error('Error updating risk:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
@@ -141,7 +150,10 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     console.error('Error deleting risk:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
