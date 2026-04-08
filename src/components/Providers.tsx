@@ -1,4 +1,6 @@
 // Type Imports
+import { getServerSession } from 'next-auth'
+
 import type { ChildrenType, Direction } from '@core/types'
 
 // Context Imports
@@ -13,6 +15,7 @@ import AppReactToastify from '@/libs/styles/AppReactToastify'
 
 // Util Imports
 import { getMode, getSettingsFromCookie, getSystemMode } from '@core/utils/serverHelpers'
+import { authOptions } from '@/libs/auth'
 
 type Props = ChildrenType & {
   direction: Direction
@@ -26,13 +29,14 @@ const Providers = async (props: Props) => {
   const mode = await getMode()
   const settingsCookie = await getSettingsFromCookie()
   const systemMode = await getSystemMode()
+  const session = await getServerSession(authOptions)
 
   return (
     <NextAuthProvider basePath={process.env.NEXTAUTH_BASEPATH}>
       <VerticalNavProvider>
         <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
           <ThemeProvider direction={direction} systemMode={systemMode}>
-            <ReduxProvider>{children}</ReduxProvider>
+            <ReduxProvider session={session}>{children}</ReduxProvider>
             <AppReactToastify direction={direction} hideProgressBar />
           </ThemeProvider>
         </SettingsProvider>
