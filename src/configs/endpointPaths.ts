@@ -18,7 +18,8 @@ export const ENDPOINT_PATHS = {
     reports: '/Incident/reports',
     details: '/Incident/{id}',
     update: '/Incident/{id}',
-    injuries: '/injuries',
+    injuries: '/Incident/{incidentId}/injuries',
+    injuryById: '/Incident/injuries/{id}',
     witnesses: '/witnesses'
   },
   Risk: {

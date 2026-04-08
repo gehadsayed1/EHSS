@@ -96,7 +96,7 @@ const ShortcutsDropdown = ({ shortcuts }: { shortcuts: ShortcutsType[] }) => {
 
   return (
     <>
-      <IconButton ref={anchorRef} onClick={handleToggle} className='!text-textPrimary'>
+      <IconButton ref={anchorRef} onClick={handleToggle} className='!text-textPrimary' suppressHydrationWarning>
         <i className='ri-star-smile-line' />
       </IconButton>
       <Popper

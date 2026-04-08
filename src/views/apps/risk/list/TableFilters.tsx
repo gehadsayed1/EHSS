@@ -172,7 +172,7 @@ const TableFilters = ({ setFilters, risksData, departments = [], statuses = [] }
               fullWidth
               id='select-status'
               value={status}
-              onChange={(e: any) => setStatus(e.target.value)}
+              onChange={e => setStatus(e.target.value as string)}
               label={t.status}
               labelId='status-select'
               displayEmpty
