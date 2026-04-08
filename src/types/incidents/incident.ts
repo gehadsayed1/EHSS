@@ -47,6 +47,31 @@ export type InvestigationDetails = {
   statusColor: string
 }
 
+export type Injury = {
+  id?: string
+  incidentId: string
+  personName: string
+  jobTitle: string
+  injuryType: number
+  injuryTypeName: string
+  bodyArea: string
+  firstAidType: number
+  firstAidTypeName: string
+  healthStatus: number
+  healthStatusName: string
+  description?: string
+}
+
+export type Witness = {
+  id?: string
+  incidentId: string
+  name: string
+  contactNumber?: string
+  email?: string
+  statement?: string
+  witnessDate: string
+}
+
 export type IncidentDetails = {
   id: string
   incidentNumber: string

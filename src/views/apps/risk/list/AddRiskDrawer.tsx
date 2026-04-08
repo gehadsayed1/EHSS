@@ -89,7 +89,7 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
         requiredControls: riskData.requiredControls || '',
         requiredControlsAr: riskData.requiredControlsAr || '',
         implementationDueDate: riskData.implementationDueDate || '',
-        status: riskData.status || ''
+        status: String(riskData.status || '')
       })
     } else if (open) {
       setFormData({
@@ -115,10 +115,10 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
 
     try {
       if (isEdit && riskData) {
-        await updateRisk(riskData.id, formData)
+        await updateRisk(riskData.id, { ...formData, status: Number(formData.status) })
         console.log('Risk updated successfully')
       } else {
-        await addRisk(formData)
+        await addRisk({ ...formData, status: Number(formData.status) })
         console.log('Risk added successfully')
       }
       
@@ -137,6 +137,13 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
   }
 
   const handleInputChange = (field: keyof RiskData) => (event: React.ChangeEvent<HTMLInputElement | { name?: string; value: unknown }>) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: event.target.value
+    }))
+  }
+
+  const handleSelectChange = (field: keyof RiskData) => (event: any) => {
     setFormData(prev => ({
       ...prev,
       [field]: event.target.value
@@ -207,7 +214,7 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
                   fullWidth
                   id='department-select'
                   value={formData.departmentId}
-                  onChange={handleInputChange('departmentId')}
+                  onChange={handleSelectChange('departmentId')}
                   label='Department'
                   labelId='department-select'
                   required
@@ -227,7 +234,7 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
                   fullWidth
                   id='risk-owner-select'
                   value={formData.riskOwnerId}
-                  onChange={handleInputChange('riskOwnerId')}
+                  onChange={handleSelectChange('riskOwnerId')}
                   label='Risk Owner'
                   labelId='risk-owner-select'
                   required
@@ -297,7 +304,7 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
                   fullWidth
                   id='status-select'
                   value={formData.status}
-                  onChange={handleInputChange('status')}
+                  onChange={handleSelectChange('status')}
                   label='Status'
                   labelId='status-select'
                   required
