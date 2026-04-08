@@ -25,7 +25,13 @@ import SiteInfoSection from './components/SiteInfoSection'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import InvestigationsSection from './components/InvestigationsSection'
 
-const IncidentDetailsView = ({ id }: { id: string }) => {
+type IncidentDetailsViewProps = {
+  id: string
+  inModal?: boolean
+  onClose?: () => void
+}
+
+const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsViewProps) => {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
 
@@ -84,27 +90,41 @@ const IncidentDetailsView = ({ id }: { id: string }) => {
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Header with Breadcrumbs & Actions */}
       <Box>
-        <Breadcrumbs aria-label="breadcrumb" sx={{ mb: 2 }}>
-          <MuiLink 
-            component={Link} 
-            href={`/${locale}/incidents`} 
-            sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
-          >
-            <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
-            {dictionary['navigation']?.incidentsAndInvestigation || 'Incidents'}
-          </MuiLink>
-          <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
-            {incident.incidentNumber}
-          </Typography>
-        </Breadcrumbs>
+        {!inModal && (
+          <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
+            <MuiLink
+              component={Link}
+              href={`/${locale}/incidents`}
+              sx={{
+                color: 'text.secondary',
+                display: 'flex',
+                alignItems: 'center',
+                textDecoration: 'none',
+                '&:hover': { color: 'primary.main' }
+              }}
+            >
+              <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
+              {dictionary['navigation']?.incidentsAndInvestigation || 'Incidents'}
+            </MuiLink>
+            <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
+              {incident.incidentNumber}
+            </Typography>
+          </Breadcrumbs>
+        )}
 
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-            <IconButton 
-              onClick={() => window.history.back()} 
+            <IconButton
+              onClick={() => {
+                if (inModal) {
+                  onClose?.()
+                } else {
+                  window.history.back()
+                }
+              }}
               sx={{ bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
             >
-              <i className='ri-arrow-left-line' />
+              <i className={inModal ? 'tabler-x' : 'ri-arrow-left-line'} />
             </IconButton>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>

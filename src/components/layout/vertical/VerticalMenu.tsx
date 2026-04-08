@@ -175,7 +175,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             <MenuItem href={`/${locale}/incidents`}>
               {dictionary['navigation'].incidentList}
             </MenuItem>
-            <MenuItem href={`/${locale}/incidents/report`}>
+            <MenuItem href={`/${locale}/incidents`}>
               {dictionary['navigation'].reportIncident}
             </MenuItem>
             <MenuItem href={`/${locale}/investigations`}>

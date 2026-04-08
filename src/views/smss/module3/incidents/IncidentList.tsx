@@ -3,7 +3,7 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Typography from '@mui/material/Typography'
@@ -15,6 +15,8 @@ import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import Tooltip from '@mui/material/Tooltip'
 import Box from '@mui/material/Box'
+import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
@@ -35,6 +37,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useIncidents } from '@/hooks/useIncidents'
 import type { IncidentListItem } from '@/types/incidents'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import IncidentForm from '@/views/incidents/IncidentForm'
+import IncidentDetailsView from '@/views/incidents/details/IncidentDetailsView'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -101,14 +105,17 @@ const IncidentList = () => {
   const params = useParams()
   const { lang: locale } = params
   const dictionary = useDictionary()
-  const router = useRouter()
+  const [openReportDialog, setOpenReportDialog] = useState(false)
+  const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null)
 
   const {
     data,
     loading,
     meta,
     params: queryParams,
-    updateParams
+    updateParams,
+    refetch
   } = useIncidents({
     page: 1,
     pageSize: 10,
@@ -135,19 +142,21 @@ const IncidentList = () => {
       columnHelper.accessor('typeName', {
         header: dictionary['shared'].Type,
         cell: ({ row }) => (
-          <span style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            padding: '3px 10px',
-            borderRadius: '100px',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            lineHeight: 1.5,
-            whiteSpace: 'nowrap',
-            backgroundColor: 'var(--mui-palette-action-selected)',
-            color: 'var(--mui-palette-text-primary)'
-          }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '3px 10px',
+              borderRadius: '100px',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              lineHeight: 1.5,
+              whiteSpace: 'nowrap',
+              backgroundColor: 'var(--mui-palette-action-selected)',
+              color: 'var(--mui-palette-text-primary)'
+            }}
+          >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.typeColor}</span>
             {row.original.typeName}
           </span>
@@ -156,19 +165,21 @@ const IncidentList = () => {
       columnHelper.accessor('statusName', {
         header: dictionary['shared'].Status,
         cell: ({ row }) => (
-          <span style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            padding: '3px 10px',
-            borderRadius: '100px',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            lineHeight: 1.5,
-            whiteSpace: 'nowrap',
-            backgroundColor: 'var(--mui-palette-action-selected)',
-            color: 'var(--mui-palette-text-primary)'
-          }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '3px 10px',
+              borderRadius: '100px',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              lineHeight: 1.5,
+              whiteSpace: 'nowrap',
+              backgroundColor: 'var(--mui-palette-action-selected)',
+              color: 'var(--mui-palette-text-primary)'
+            }}
+          >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
             {row.original.statusName}
           </span>
@@ -242,7 +253,10 @@ const IncidentList = () => {
             <Tooltip title='View Details'>
               <IconButton
                 size='small'
-                onClick={() => router.push(`/${locale}/incidents/${row.original.id}`)}
+                onClick={() => {
+                  setSelectedIncidentId(row.original.id)
+                  setOpenDetailsDialog(true)
+                }}
                 sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'primary.lighter' } }}
               >
                 <i className='ri-eye-line' style={{ fontSize: 16 }} />
@@ -252,7 +266,7 @@ const IncidentList = () => {
         )
       })
     ],
-    [dictionary, locale, router]
+    [dictionary, locale]
   )
 
   const table = useReactTable({
@@ -301,9 +315,9 @@ const IncidentList = () => {
           variant='contained'
           size='large'
           startIcon={<i className='ri-add-line' />}
-          href={`/${locale}/incidents/report`}
+          onClick={() => setOpenReportDialog(true)}
           sx={{
-            borderRadius: 2,
+            borderRadius: 0.5,
             px: 4,
             py: 2,
             fontSize: '1rem',
@@ -315,6 +329,72 @@ const IncidentList = () => {
           {dictionary['navigation'].module3_services.report_incident}
         </Button>
       </Box>
+
+      <Dialog
+        open={openReportDialog}
+        onClose={(_, reason) => {
+          if (reason === 'backdropClick' || reason === 'escapeKeyDown') return
+        }}
+        disableEscapeKeyDown
+        fullWidth
+        maxWidth='md'
+        BackdropProps={{
+          sx: {
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)'
+          }
+        }}
+        PaperProps={{
+          sx: {
+            borderRadius: '6px',
+            boxShadow: '0 20px 60px rgba(2, 6, 23, 0.25)'
+          }
+        }}
+      >
+        <DialogContent sx={{ p: { xs: 3, sm: 5 } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4 }}>
+            <Typography variant='h5'>
+              {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
+            </Typography>
+            <IconButton onClick={() => setOpenReportDialog(false)} aria-label='close'>
+              <i className='tabler-x' />
+            </IconButton>
+          </Box>
+
+          <IncidentForm
+            onCancel={() => setOpenReportDialog(false)}
+            onSuccess={() => {
+              setOpenReportDialog(false)
+              refetch()
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={openDetailsDialog}
+        onClose={() => setOpenDetailsDialog(false)}
+        fullWidth
+        maxWidth='lg'
+        BackdropProps={{
+          sx: {
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)'
+          }
+        }}
+        PaperProps={{
+          sx: {
+            borderRadius: '6px',
+            boxShadow: '0 20px 60px rgba(2, 6, 23, 0.25)'
+          }
+        }}
+      >
+        <DialogContent sx={{ p: { xs: 2, sm: 3 } }}>
+          {selectedIncidentId && (
+            <IncidentDetailsView id={selectedIncidentId} inModal onClose={() => setOpenDetailsDialog(false)} />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Filters Bar */}
       <Box
@@ -544,7 +624,10 @@ const IncidentList = () => {
                     }}
                     onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                    onClick={() => router.push(`/${locale}/incidents/${row.original.id}`)}
+                    onClick={() => {
+                      setSelectedIncidentId(row.original.id)
+                      setOpenDetailsDialog(true)
+                    }}
                   >
                     {row.getVisibleCells().map(cell => (
                       <td
