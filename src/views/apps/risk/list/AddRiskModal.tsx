@@ -110,7 +110,6 @@ const AddRiskModal = ({
   // States
   const [currentStep, setCurrentStep] = useState(0)
   const [riskType, setRiskType] = useState<RiskType | null>(null)
-
   const [baseFormData, setBaseFormData] = useState<BaseRiskData>({
     title: '',
     titleAr: '',
@@ -185,9 +184,7 @@ const AddRiskModal = ({
         requiredControlsAr: riskData.requiredControlsAr || '',
         responsiblePartyId: riskData.responsiblePartyId || '',
         responsibleDepartmentId: riskData.responsibleDepartmentId || '',
-        implementationDueDate: riskData.implementationDueDate
-          ? new Date(riskData.implementationDueDate).toISOString().split('T')[0]
-          : '',
+        implementationDueDate: riskData.implementationDueDate ? new Date(riskData.implementationDueDate).toISOString().split('T')[0] : '',
         status: riskData.status ? String(riskData.status) : ''
       })
 
@@ -220,7 +217,6 @@ const AddRiskModal = ({
           status: String(riskData.status) || ''
         })
       }
-
       setCurrentStep(1) // Skip risk type selection in edit mode
     } else if (open) {
       // Reset form for new risk
@@ -308,19 +304,17 @@ const AddRiskModal = ({
     }
   }
 
-  const handleInputChange =
-    (field: string, formType: 'base' | 'chemical' | 'other' = 'base') =>
-    (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => {
-      const value = 'target' in event ? event.target.value : (event as any).value
+  const handleInputChange = (field: string, formType: 'base' | 'chemical' | 'other' = 'base') => (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => {
+    const value = 'target' in event ? event.target.value : (event as any).value
 
-      if (formType === 'base') {
-        setBaseFormData(prev => ({ ...prev, [field]: value }))
-      } else if (formType === 'chemical') {
-        setChemicalFormData(prev => ({ ...prev, [field]: value }))
-      } else {
-        setOtherFormData(prev => ({ ...prev, [field]: value }))
-      }
+    if (formType === 'base') {
+      setBaseFormData(prev => ({ ...prev, [field]: value }))
+    } else if (formType === 'chemical') {
+      setChemicalFormData(prev => ({ ...prev, [field]: value }))
+    } else {
+      setOtherFormData(prev => ({ ...prev, [field]: value }))
     }
+  }
 
   const getSteps = () => {
     if (isEdit) {
@@ -328,7 +322,6 @@ const AddRiskModal = ({
         ? ['Basic Information', 'Chemical Details', 'Review']
         : ['Basic Information', 'Risk Details', 'Review']
     }
-
     return ['Risk Type', 'Basic Information', riskType === 'chemical' ? 'Chemical Details' : 'Risk Details', 'Review']
   }
 
@@ -350,11 +343,9 @@ const AddRiskModal = ({
     if (currentStep === 0 && !isEdit) {
       return riskType !== null
     }
-
     if (currentStep === 1 || (currentStep === 0 && isEdit)) {
       return baseFormData.title.trim() !== ''
     }
-
     return true
   }
 
@@ -362,8 +353,8 @@ const AddRiskModal = ({
     <Modal
       open={open}
       onClose={handleClose}
-      aria-labelledby='add-risk-modal-title'
-      aria-describedby='add-risk-modal-description'
+      aria-labelledby="add-risk-modal-title"
+      aria-describedby="add-risk-modal-description"
     >
       <Box
         sx={{
@@ -396,14 +387,13 @@ const AddRiskModal = ({
         >
           <Box>
             <Typography variant='h5' sx={{ fontWeight: 700, mb: 0.5 }}>
-              {isEdit
-                ? dictionary['shared']?.EditRisk || 'Edit Risk'
-                : dictionary['shared']?.AddNewRisk || 'Add New Risk'}
+              {isEdit ? dictionary['shared']?.EditRisk || 'Edit Risk' : dictionary['shared']?.AddNewRisk || 'Add New Risk'}
             </Typography>
             <Typography variant='body2' sx={{ color: 'text.secondary' }}>
               {isEdit
                 ? dictionary['shared']?.EditDescription || 'Update risk information'
-                : dictionary['shared']?.AddDescription || 'Create a new risk assessment'}
+                : dictionary['shared']?.AddDescription || 'Create a new risk assessment'
+              }
             </Typography>
           </Box>
           <Tooltip title={dictionary['shared']?.Close}>
@@ -427,7 +417,7 @@ const AddRiskModal = ({
         {!isEdit && (
           <Box sx={{ px: 2, pt: 2 }}>
             <Stepper activeStep={currentStep} alternativeLabel>
-              {steps.map(label => (
+              {steps.map((label) => (
                 <Step key={label}>
                   <StepLabel>{label}</StepLabel>
                 </Step>
@@ -447,7 +437,7 @@ const AddRiskModal = ({
           <form onSubmit={handleSubmit}>
             {/* Risk Type Selection Step */}
             {currentStep === 0 && !isEdit && (
-              <Grid container spacing={3} justifyContent='center'>
+              <Grid container spacing={3} justifyContent="center">
                 <Grid size={{ xs: 12, md: 6 }}>
                   <Card
                     sx={{
@@ -633,7 +623,7 @@ const AddRiskModal = ({
                       id='location-select'
                       value={baseFormData.locationId}
                       onChange={handleInputChange('locationId', 'base')}
-                      label='Location'
+                      label="Location"
                       labelId='location-select'
                       sx={{
                         '& .MuiOutlinedInput-root': {
@@ -662,7 +652,7 @@ const AddRiskModal = ({
                       id='activity-select'
                       value={baseFormData.activityId}
                       onChange={handleInputChange('activityId', 'base')}
-                      label='Activity'
+                      label="Activity"
                       labelId='activity-select'
                       sx={{
                         '& .MuiOutlinedInput-root': {
@@ -691,7 +681,7 @@ const AddRiskModal = ({
                       id='responsible-party-select'
                       value={baseFormData.responsiblePartyId}
                       onChange={handleInputChange('responsiblePartyId', 'base')}
-                      label='Responsible Party'
+                      label="Responsible Party"
                       labelId='responsible-party-select'
                       sx={{
                         '& .MuiOutlinedInput-root': {
@@ -720,7 +710,7 @@ const AddRiskModal = ({
                       id='responsible-department-select'
                       value={baseFormData.responsibleDepartmentId}
                       onChange={handleInputChange('responsibleDepartmentId', 'base')}
-                      label='Responsible Department'
+                      label="Responsible Department"
                       labelId='responsible-department-select'
                       sx={{
                         '& .MuiOutlinedInput-root': {
@@ -742,7 +732,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Current Controls (English)'
+                    label="Current Controls (English)"
                     multiline
                     rows={2}
                     value={baseFormData.currentControls}
@@ -760,7 +750,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Current Controls (Arabic)'
+                    label="Current Controls (Arabic)"
                     multiline
                     rows={2}
                     value={baseFormData.currentControlsAr}
@@ -778,7 +768,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Exposure Mechanism (English)'
+                    label="Exposure Mechanism (English)"
                     multiline
                     rows={2}
                     value={baseFormData.exposureMechanism}
@@ -796,7 +786,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Exposure Mechanism (Arabic)'
+                    label="Exposure Mechanism (Arabic)"
                     multiline
                     rows={2}
                     value={baseFormData.exposureMechanismAr}
@@ -820,7 +810,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Hazard Icon'
+                    label="Hazard Icon"
                     value={chemicalFormData.hazardIcon}
                     onChange={handleInputChange('hazardIcon', 'chemical')}
                     sx={{
@@ -836,7 +826,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Hazard Icon URL'
+                    label="Hazard Icon URL"
                     value={chemicalFormData.hazardIconUrl}
                     onChange={handleInputChange('hazardIconUrl', 'chemical')}
                     sx={{
@@ -852,7 +842,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Chemical Product Identifier'
+                    label="Chemical Product Identifier"
                     value={chemicalFormData.chemicalProductIdentifier}
                     onChange={handleInputChange('chemicalProductIdentifier', 'chemical')}
                     sx={{
@@ -868,7 +858,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Chemical Hazard Identification'
+                    label="Chemical Hazard Identification"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalHazardIdentification}
@@ -886,7 +876,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Chemical Composition'
+                    label="Chemical Composition"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalComposition}
@@ -904,7 +894,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='First Aid Measures'
+                    label="First Aid Measures"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalFirstAid}
@@ -922,7 +912,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Fire Fighting Measures'
+                    label="Fire Fighting Measures"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalFireFighting}
@@ -940,7 +930,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Accidental Release Measures'
+                    label="Accidental Release Measures"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalAccidentalRelease}
@@ -958,7 +948,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Handling and Storage'
+                    label="Handling and Storage"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalHandlingStorage}
@@ -976,7 +966,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Exposure Controls'
+                    label="Exposure Controls"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalExposureControls}
@@ -994,7 +984,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Physical Properties'
+                    label="Physical Properties"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalPhysicalProperties}
@@ -1012,7 +1002,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Stability and Reactivity'
+                    label="Stability and Reactivity"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalStabilityReactivity}
@@ -1030,7 +1020,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Toxicological Information'
+                    label="Toxicological Information"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalToxicologicalInfo}
@@ -1048,7 +1038,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Ecological Information'
+                    label="Ecological Information"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalEcologicalInfo}
@@ -1066,7 +1056,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Disposal Considerations'
+                    label="Disposal Considerations"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalDisposal}
@@ -1084,7 +1074,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Transport Information'
+                    label="Transport Information"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalTransportInfo}
@@ -1102,7 +1092,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
-                    label='Regulatory Information'
+                    label="Regulatory Information"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalRegulatoryInfo}
@@ -1120,7 +1110,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Other Information'
+                    label="Other Information"
                     multiline
                     rows={3}
                     value={chemicalFormData.chemicalOtherInfo}
@@ -1138,10 +1128,10 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='SDS File URL'
+                    label="SDS File URL"
                     value={chemicalFormData.chemicalSdsFileUrl}
                     onChange={handleInputChange('chemicalSdsFileUrl', 'chemical')}
-                    placeholder='https://example.com/sds-file.pdf'
+                    placeholder="https://example.com/sds-file.pdf"
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         borderRadius: '8px',
@@ -1161,7 +1151,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Required Controls (English)'
+                    label="Required Controls (English)"
                     multiline
                     rows={3}
                     value={otherFormData.requiredControls}
@@ -1179,7 +1169,7 @@ const AddRiskModal = ({
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='Required Controls (Arabic)'
+                    label="Required Controls (Arabic)"
                     multiline
                     rows={3}
                     value={otherFormData.requiredControlsAr}
@@ -1198,7 +1188,7 @@ const AddRiskModal = ({
                   <TextField
                     fullWidth
                     type='date'
-                    label='Implementation Due Date'
+                    label="Implementation Due Date"
                     value={otherFormData.implementationDueDate}
                     onChange={handleInputChange('implementationDueDate', 'other')}
                     InputLabelProps={{
@@ -1261,27 +1251,19 @@ const AddRiskModal = ({
                       </Typography>
                       <Grid container spacing={2}>
                         <Grid size={{ xs: 12, md: 6 }}>
-                          <Typography variant='body2' color='text.secondary'>
-                            Title (EN):
-                          </Typography>
+                          <Typography variant='body2' color='text.secondary'>Title (EN):</Typography>
                           <Typography variant='body1'>{baseFormData.title}</Typography>
                         </Grid>
                         <Grid size={{ xs: 12, md: 6 }}>
-                          <Typography variant='body2' color='text.secondary'>
-                            Title (AR):
-                          </Typography>
+                          <Typography variant='body2' color='text.secondary'>Title (AR):</Typography>
                           <Typography variant='body1'>{baseFormData.titleAr}</Typography>
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <Typography variant='body2' color='text.secondary'>
-                            Description (EN):
-                          </Typography>
+                          <Typography variant='body2' color='text.secondary'>Description (EN):</Typography>
                           <Typography variant='body1'>{baseFormData.description}</Typography>
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <Typography variant='body2' color='text.secondary'>
-                            Description (AR):
-                          </Typography>
+                          <Typography variant='body2' color='text.secondary'>Description (AR):</Typography>
                           <Typography variant='body1'>{baseFormData.descriptionAr}</Typography>
                         </Grid>
                       </Grid>
@@ -1299,7 +1281,9 @@ const AddRiskModal = ({
                         </Typography>
                       )}
                       {riskType === 'other' && otherFormData.requiredControls && (
-                        <Typography variant='body1'>Required Controls: {otherFormData.requiredControls}</Typography>
+                        <Typography variant='body1'>
+                          Required Controls: {otherFormData.requiredControls}
+                        </Typography>
                       )}
                     </CardContent>
                   </Card>
@@ -1334,7 +1318,7 @@ const AddRiskModal = ({
               textTransform: 'none'
             }}
           >
-            {currentStep === 0 ? dictionary['shared']?.Cancel || 'Cancel' : dictionary['shared']?.Back || 'Back'}
+            {currentStep === 0 ? (dictionary['shared']?.Cancel || 'Cancel') : (dictionary['shared']?.Back || 'Back')}
           </Button>
 
           <Box sx={{ display: 'flex', gap: 2 }}>
@@ -1373,8 +1357,8 @@ const AddRiskModal = ({
                   ? dictionary['shared']?.Saving || 'Saving...'
                   : isEdit
                     ? dictionary['shared']?.Update || 'Update'
-                    : dictionary['shared']?.Add || 'Add'}{' '}
-                {dictionary['shared']?.Risk || 'Risk'}
+                    : dictionary['shared']?.Add || 'Add'
+                } {dictionary['shared']?.Risk || 'Risk'}
               </Button>
             )}
           </Box>
