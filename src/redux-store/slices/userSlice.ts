@@ -18,6 +18,7 @@ export const userSlice = createSlice({
     setUser: (state, action: PayloadAction<any>) => {
       state.data = action.payload
       state.status = 'succeeded'
+      console.log('user slice', state.data)
     },
 
     clearUser: state => {
@@ -29,3 +30,11 @@ export const userSlice = createSlice({
 
 export const { setUser, clearUser } = userSlice.actions
 export default userSlice.reducer
+
+export const selectCurrentUser = (state: any) => {
+  console.log('Full Redux State:', state)
+
+  return state.user?.data
+}
+
+export const selectUserStatus = (state: any) => state.user?.status

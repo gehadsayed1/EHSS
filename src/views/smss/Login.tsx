@@ -43,7 +43,7 @@ import { useSettings } from '@core/hooks/useSettings'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppDispatch } from '@/libs/redux/hooks'
-import { setUser } from '@/libs/redux/userSlice'
+import { setUser } from '@/redux-store/slices/userSlice'
 
 type ErrorType = {
   message: string[]
@@ -94,7 +94,6 @@ const Login = ({ mode }: { mode: Mode }) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   const onSubmit: SubmitHandler<FormData> = async (data: FormData) => {
-
     const res = await signIn('credentials', {
       email: data.email,
       password: data.password,
@@ -104,7 +103,9 @@ const Login = ({ mode }: { mode: Mode }) => {
     if (res && res.ok && res.error === null) {
       const session = await getSession()
 
-      if (session) dispatch(setUser(session))
+      if (session) {
+        dispatch(setUser(session))
+      }
 
       // Vars
       const redirectURL = searchParams.get('redirectTo') ?? '/'

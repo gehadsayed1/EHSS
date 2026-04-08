@@ -31,8 +31,6 @@ import '@/app/globals.css'
 
 // Generated Icon CSS Imports
 import '@assets/iconify-icons/generated-icons.css'
-import StoreProvider from '../storeProvider'
-import { authOptions } from '@/libs/auth'
 
 export const metadataa = {
   title: 'Materio - Material Design Next.js Admin Template',
@@ -57,41 +55,39 @@ const RootLayout = async (props: ChildrenType & { params: Promise<{ lang: string
   const headersList = await headers()
   const systemMode = await getSystemMode()
   const direction = i18n.langDirection[lang]
-  const session = await getServerSession(authOptions)
 
   return (
     <TranslationWrapper headersList={headersList} lang={lang}>
       <html id='__next' lang={lang} dir={direction} suppressHydrationWarning>
         <body className='flex is-full min-bs-full flex-auto flex-col'>
           <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
-          <StoreProvider session={session}>
-            {children}
-            <Toaster
-              position='bottom-right'
-              toastOptions={{
-                duration: 2000,
+
+          {children}
+          <Toaster
+            position='bottom-right'
+            toastOptions={{
+              duration: 2000,
+              style: {
+                background: '#333',
+                color: '#fff',
+                borderRadius: '8px',
+
+                padding: '16px'
+              },
+
+              success: {
                 style: {
-                  background: '#333',
-                  color: '#fff',
-                  borderRadius: '8px',
-
-                  padding: '16px'
-                },
-
-                success: {
-                  style: {
-                    background: 'green'
-                  }
-                },
-
-                error: {
-                  style: {
-                    background: 'red'
-                  }
+                  background: 'green'
                 }
-              }}
-            />
-          </StoreProvider>
+              },
+
+              error: {
+                style: {
+                  background: 'red'
+                }
+              }
+            }}
+          />
         </body>
       </html>
     </TranslationWrapper>
