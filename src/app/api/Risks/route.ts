@@ -146,7 +146,7 @@ export async function GET(request: NextRequest) {
         throw new Error(`External API error: ${response.status}`)
       }
     } catch (externalError) {
-      console.warn('External API failed, using fallback data:', externalError.message)
+      console.warn('External API failed, using fallback data:', externalError instanceof Error ? externalError.message : 'Unknown error')
       
       // Use fallback data with pagination and filtering
       let filteredData = fallbackRisks.filter(risk => {
@@ -200,7 +200,10 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error in Risks API:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
@@ -242,7 +245,10 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating risk:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
@@ -287,7 +293,10 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     console.error('Error updating risk:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
@@ -330,7 +339,10 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     console.error('Error deleting risk:', error)
     return NextResponse.json(
-      { error: 'Internal server error', message: error.message },
+      { 
+        error: 'Internal server error', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      },
       { status: 500 }
     )
   }
