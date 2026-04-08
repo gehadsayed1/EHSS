@@ -40,6 +40,15 @@ export type InjuryDetails = {
   healthStatusName: string
 }
 
+export type Injury = InjuryDetails & {
+  id: string
+  injuryType: number
+  firstAidType: number
+  healthStatus: number
+}
+
+export type InjuryPayload = Pick<Injury, 'personName' | 'jobTitle' | 'injuryType' | 'bodyArea' | 'firstAidType' | 'healthStatus'>
+
 export type InvestigationDetails = {
   taskNumber: string
   title: string

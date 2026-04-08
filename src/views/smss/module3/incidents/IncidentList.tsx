@@ -3,7 +3,7 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
 import Typography from '@mui/material/Typography'
@@ -38,7 +38,6 @@ import { useIncidents } from '@/hooks/useIncidents'
 import type { IncidentListItem } from '@/types/incidents'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import IncidentForm from '@/views/incidents/IncidentForm'
-import IncidentDetailsView from '@/views/incidents/details/IncidentDetailsView'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -104,10 +103,10 @@ const columnHelper = createColumnHelper<IncidentListItem>()
 const IncidentList = () => {
   const params = useParams()
   const { lang: locale } = params
+  const router = useRouter()
+  const localeValue = Array.isArray(locale) ? locale[0] : locale
   const dictionary = useDictionary()
   const [openReportDialog, setOpenReportDialog] = useState(false)
-  const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
-  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null)
 
   const {
     data,
@@ -254,8 +253,7 @@ const IncidentList = () => {
               <IconButton
                 size='small'
                 onClick={() => {
-                  setSelectedIncidentId(row.original.id)
-                  setOpenDetailsDialog(true)
+                  router.push(`/${localeValue}/incidents/${row.original.id}`)
                 }}
                 sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'primary.lighter' } }}
               >
@@ -266,7 +264,7 @@ const IncidentList = () => {
         )
       })
     ],
-    [dictionary, locale]
+    [dictionary, locale, localeValue, router]
   )
 
   const table = useReactTable({
@@ -368,31 +366,6 @@ const IncidentList = () => {
               refetch()
             }}
           />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={openDetailsDialog}
-        onClose={() => setOpenDetailsDialog(false)}
-        fullWidth
-        maxWidth='lg'
-        BackdropProps={{
-          sx: {
-            backgroundColor: 'rgba(15, 23, 42, 0.55)',
-            backdropFilter: 'blur(4px)'
-          }
-        }}
-        PaperProps={{
-          sx: {
-            borderRadius: '6px',
-            boxShadow: '0 20px 60px rgba(2, 6, 23, 0.25)'
-          }
-        }}
-      >
-        <DialogContent sx={{ p: { xs: 2, sm: 3 } }}>
-          {selectedIncidentId && (
-            <IncidentDetailsView id={selectedIncidentId} inModal onClose={() => setOpenDetailsDialog(false)} />
-          )}
         </DialogContent>
       </Dialog>
 
@@ -625,8 +598,7 @@ const IncidentList = () => {
                     onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                     onClick={() => {
-                      setSelectedIncidentId(row.original.id)
-                      setOpenDetailsDialog(true)
+                      router.push(`/${localeValue}/incidents/${row.original.id}`)
                     }}
                   >
                     {row.getVisibleCells().map(cell => (

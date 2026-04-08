@@ -225,7 +225,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
 
         <Box sx={{ p: 4 }}>
           {activeTab === 0 && <OverviewSection incident={incident} locale={locale as string} dictionary={dictionary} />}
-          {activeTab === 1 && <InjuriesSection injuries={incident.injuries || []} />}
+          {activeTab === 1 && <InjuriesSection incidentId={incident.id} />}
           {activeTab === 2 && <CausesSection incident={incident} />}
           {activeTab === 3 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
           {activeTab === 4 && <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />}
