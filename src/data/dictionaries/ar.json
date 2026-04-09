@@ -360,6 +360,7 @@
   },
   "documentLibrary": {
     "categories": "إدارة التصنيفات",
+    "dashboard": "لوحة التحكم",
     "addCategory": "إضافة تصنيف",
     "addSubCategory": "إضافة تصنيف فرعي",
     "addSubCategoryUnder": "إضافة تصنيف فرعي تحت",
@@ -382,7 +383,21 @@
     "deleteWarning": "هل أنت متأكد من حذف هذا التصنيف؟ لا يمكن التراجع عن هذا الإجراء.",
     "fetchError": "حدث خطأ أثناء تحميل البيانات",
     "saveError": "حدث خطأ أثناء الحفظ",
-    "deleteError": "حدث خطأ أثناء الحذف"
+    "deleteError": "حدث خطأ أثناء الحذف",
+    "totalCategories": "إجمالي التصنيفات",
+    "totalDocuments": "إجمالي الملفات",
+    "totalStorage": "حجم التخزين",
+    "totalUsages": "إجمالي الاستخدامات",
+    "fileTypeBreakdown": "توزيع أنواع الملفات",
+    "images": "صور",
+    "videos": "فيديو",
+    "other": "أخرى",
+    "mostUsedDocuments": "أكثر الملفات استخداماً",
+    "uses": "استخدام",
+    "categoryStats": "إحصائيات التصنيفات",
+    "documentCount": "عدد الملفات",
+    "totalSize": "الحجم الكلي",
+    "noData": "لا يوجد بيانات"
   },
   "module_1": {
     "companyInfo": {
