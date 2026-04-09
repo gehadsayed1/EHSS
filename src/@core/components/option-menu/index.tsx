@@ -75,7 +75,7 @@ const OptionMenu = (props: OptionsMenuType) => {
   return (
     <>
       <IconButtonWrapper tooltipProps={tooltipProps}>
-        <IconButton ref={anchorRef} size='small' onClick={handleToggle} {...iconButtonProps}>
+        <IconButton ref={anchorRef} size='small' onClick={handleToggle} {...iconButtonProps} suppressHydrationWarning>
           {typeof icon === 'string' ? (
             <i className={classnames(icon, iconClassName)} />
           ) : (icon as ReactNode) ? (

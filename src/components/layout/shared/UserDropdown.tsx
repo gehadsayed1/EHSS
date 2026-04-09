@@ -100,6 +100,7 @@ const UserDropdown = () => {
           src={session?.user?.image || ''}
           onClick={handleDropdownOpen}
           className='cursor-pointer bs-[38px] is-[38px]'
+          suppressHydrationWarning
         />
       </Badge>
       <Popper
@@ -159,6 +160,7 @@ const UserDropdown = () => {
                       endIcon={<i className='ri-logout-box-r-line' />}
                       onClick={handleUserLogout}
                       sx={{ '& .MuiButton-endIcon': { marginInlineStart: 1.5 } }}
+                      suppressHydrationWarning
                     >
                       Logout
                     </Button>

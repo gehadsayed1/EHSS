@@ -33,17 +33,17 @@ const CustomFormControl = styled(FormControl)(({ theme }) => ({
       backgroundColor: theme.palette.action.hover,
       '& .MuiOutlinedInput-notchedOutline': {
         borderColor: theme.palette.primary.main,
-        borderWidth: 2,
-      },
+        borderWidth: 2
+      }
     },
     '&.Mui-focused': {
       backgroundColor: theme.palette.background.paper,
       '& .MuiOutlinedInput-notchedOutline': {
         borderColor: theme.palette.primary.main,
         borderWidth: 2,
-        boxShadow: `0 0 0 3px ${theme.palette.primary.main}15`,
-      },
-    },
+        boxShadow: `0 0 0 3px ${theme.palette.primary.main}15`
+      }
+    }
   },
   '& .MuiInputLabel-root': {
     fontWeight: 500,
@@ -51,17 +51,17 @@ const CustomFormControl = styled(FormControl)(({ theme }) => ({
     backgroundColor: 'transparent',
     '&.Mui-focused': {
       color: theme.palette.primary.main,
-      fontWeight: 600,
+      fontWeight: 600
     },
     '&.MuiInputLabel-shrink': {
-      transform: 'translate(14px, -9px) scale(0.75)',
-    },
+      transform: 'translate(14px, -9px) scale(0.75)'
+    }
   },
   '& .MuiSelect-select': {
     padding: '16.5px 14px',
     fontSize: '0.875rem',
     fontWeight: 400,
-    backgroundColor: 'transparent',
+    backgroundColor: 'transparent'
   },
   '& .MuiMenuItem-root': {
     borderRadius: 6,
@@ -71,28 +71,28 @@ const CustomFormControl = styled(FormControl)(({ theme }) => ({
     transition: 'all 0.2s ease-in-out',
     '&:hover': {
       backgroundColor: theme.palette.primary.main + '15',
-      color: theme.palette.primary.main,
+      color: theme.palette.primary.main
     },
     '&.Mui-selected': {
       backgroundColor: theme.palette.primary.main + '20',
       color: theme.palette.primary.main,
       fontWeight: 500,
       '&:hover': {
-        backgroundColor: theme.palette.primary.main + '30',
-      },
-    },
-  },
+        backgroundColor: theme.palette.primary.main + '30'
+      }
+    }
+  }
 }))
 
 const CustomSelect = styled(Select)(({ theme }) => ({
   '& .MuiSelect-icon': {
     color: theme.palette.primary.main,
     fontSize: '1.25rem',
-    transition: 'transform 0.2s ease-in-out',
+    transition: 'transform 0.2s ease-in-out'
   },
   '&[aria-expanded="true"] .MuiSelect-icon': {
-    transform: 'rotate(180deg)',
-  },
+    transform: 'rotate(180deg)'
+  }
 }))
 
 // Alternative filled variant
@@ -102,25 +102,25 @@ const FilledFormControl = styled(FormControl)(({ theme }) => ({
     backgroundColor: theme.palette.action.hover,
     transition: 'all 0.2s ease-in-out',
     '&:hover': {
-      backgroundColor: theme.palette.action.selected,
+      backgroundColor: theme.palette.action.selected
     },
     '&.Mui-focused': {
       backgroundColor: theme.palette.background.paper,
-      borderBottomColor: theme.palette.primary.main,
-    },
+      borderBottomColor: theme.palette.primary.main
+    }
   },
   '& .MuiInputLabel-root': {
     fontWeight: 500,
     color: theme.palette.text.secondary,
     '&.Mui-focused': {
       color: theme.palette.primary.main,
-      fontWeight: 600,
-    },
+      fontWeight: 600
+    }
   },
   '& .MuiSelect-select': {
     padding: '20px 12px 8px',
     fontSize: '0.875rem',
-    fontWeight: 400,
+    fontWeight: 400
   },
   '& .MuiMenuItem-root': {
     borderRadius: 6,
@@ -130,20 +130,20 @@ const FilledFormControl = styled(FormControl)(({ theme }) => ({
     transition: 'all 0.2s ease-in-out',
     '&:hover': {
       backgroundColor: theme.palette.primary.main + '15',
-      color: theme.palette.primary.main,
+      color: theme.palette.primary.main
     },
     '&.Mui-selected': {
       backgroundColor: theme.palette.primary.main + '20',
       color: theme.palette.primary.main,
-      fontWeight: 500,
-    },
-  },
+      fontWeight: 500
+    }
+  }
 }))
 
 const TableFilters = ({ setFilters, risksData, departments = [], statuses = [] }: TableFiltersProps) => {
   // Hooks
   const dictionary = useDictionary()
-  
+
   // Fallback translations
   const t = dictionary?.risk?.table?.filter || {
     status: 'Filter by Status',
@@ -151,7 +151,7 @@ const TableFilters = ({ setFilters, risksData, departments = [], statuses = [] }
     allStatuses: 'All Statuses',
     allDepartments: 'All Departments'
   }
-  
+
   // States
   const [status, setStatus] = useState<string>('')
   const [departmentId, setDepartmentId] = useState<string>('')
@@ -164,10 +164,8 @@ const TableFilters = ({ setFilters, risksData, departments = [], statuses = [] }
     <CardContent>
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, sm: 4 }}>
-          <CustomFormControl fullWidth variant="outlined">
-            <InputLabel id='status-select'>
-              {t.status}
-            </InputLabel>
+          <CustomFormControl fullWidth variant='outlined'>
+            <InputLabel id='status-select'>{t.status}</InputLabel>
             <CustomSelect
               fullWidth
               id='select-status'
@@ -189,10 +187,8 @@ const TableFilters = ({ setFilters, risksData, departments = [], statuses = [] }
           </CustomFormControl>
         </Grid>
         <Grid size={{ xs: 12, sm: 4 }}>
-          <CustomFormControl fullWidth variant="outlined">
-            <InputLabel id='department-select'>
-              {t.department}
-            </InputLabel>
+          <CustomFormControl fullWidth variant='outlined'>
+            <InputLabel id='department-select'>{t.department}</InputLabel>
             <CustomSelect
               fullWidth
               id='select-department'
@@ -213,7 +209,7 @@ const TableFilters = ({ setFilters, risksData, departments = [], statuses = [] }
             </CustomSelect>
           </CustomFormControl>
         </Grid>
-              </Grid>
+      </Grid>
     </CardContent>
   )
 }
