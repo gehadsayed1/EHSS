@@ -8,6 +8,13 @@ import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
+import Typography from '@mui/material/Typography'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Box from '@mui/material/Box'
+
+// Hazard Icons Imports
+import { hazardIcons, getHazardIconOptions, getHazardIconByClass, type HazardIcon } from '@/data/hazardIcons'
 
 // Type Imports
 import type { BaseRiskData } from '../types'
@@ -48,6 +55,40 @@ const BasicInfoForm = ({
       '&.Mui-focused fieldset': { borderColor: 'primary.main' }
     }
   }
+
+  const handleSelectChange = (field: string) => (event: { target: { value: string } }) => {
+    const value = event.target.value
+    const syntheticEvent = {
+      target: { value: value, name: field }
+    }
+    onInputChange(field)(syntheticEvent)
+  }
+
+  const handleHazardIconChange = (event: { target: { value: string } }) => {
+    const iconClass = event.target.value
+    const selectedIcon = getHazardIconByClass(iconClass)
+    
+    if (selectedIcon) {
+      // Update main hazard icon field for dropdown display
+      const classEvent = {
+        target: { value: iconClass, name: 'hazardIcon' }
+      }
+      
+      // Auto-populate hazard icon fields
+      const iconEvent = {
+        target: { value: selectedIcon.icon, name: 'hazardIcon' }
+      }
+      const urlEvent = {
+        target: { value: selectedIcon.link, name: 'hazardIconUrl' }
+      }
+      
+      onInputChange('hazardIcon')(classEvent)
+      onInputChange('hazardIcon')(iconEvent)
+      onInputChange('hazardIconUrl')(urlEvent)
+    }
+  }
+
+  const hazardIconOptions = getHazardIconOptions()
 
   return (
     <Grid container spacing={3}>
@@ -92,6 +133,94 @@ const BasicInfoForm = ({
           sx={textFieldStyles}
         />
       </Grid>
+      
+      {/* Hazard Icon Selector */}
+      <Grid size={{ xs: 12 }}>
+        <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
+          Hazard Icon Selection
+        </Typography>
+        <FormControl fullWidth>
+          <InputLabel id="hazard-icon-select">Select Hazard Icon</InputLabel>
+          <Select
+            fullWidth
+            id="hazard-icon-select"
+            value={formData.hazardIcon || ''}
+            onChange={handleHazardIconChange}
+            label="Select Hazard Icon"
+            labelId="hazard-icon-select"
+            sx={selectStyles}
+          >
+            {hazardIconOptions.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography sx={{ fontSize: '1.5rem' }}>{option.icon}</Typography>
+                    <Box>
+                      <Typography variant="body2">{option.label}</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        Class {option.value}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </MenuItem>
+              ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      
+      {/* Auto-populated Icon Fields (Read-only) */}
+      <Grid size={{ xs: 12, md: 6 }}>
+        <TextField
+          fullWidth
+          label="Hazard Icon (Auto-populated)"
+          value={formData.hazardIcon || ''}
+          InputProps={{ readOnly: true }}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <TextField
+          fullWidth
+          label="Hazard Icon URL (Auto-populated)"
+          value={formData.hazardIconUrl || ''}
+          InputProps={{ readOnly: true }}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      
+      {/* SVG Image Preview */}
+      {formData.hazardIcon && (
+        <Grid size={{ xs: 12 }}>
+          <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
+            Hazard Icon Image Preview
+          </Typography>
+          <Box sx={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            p: 3, 
+            backgroundColor: '#f8f9fa', 
+            borderRadius: 2,
+            border: '1px solid #e9ecef'
+          }}>
+            <Box 
+              sx={{ 
+                width: 200, 
+                height: 200, 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                backgroundColor: 'white',
+                borderRadius: 2,
+                border: '1px solid #dee2e6',
+                overflow: 'hidden'
+              }}
+              dangerouslySetInnerHTML={{ 
+                __html: getHazardIconByClass(formData.hazardIcon)?.svg_string || '' 
+              }}
+            />
+          </Box>
+        </Grid>
+      )}
+      
       <Grid size={{ xs: 12, md: 6 }}>
         <FormControl fullWidth>
           <InputLabel id='department-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
@@ -101,7 +230,7 @@ const BasicInfoForm = ({
             fullWidth
             id='department-select'
             value={formData.departmentId}
-            onChange={(e) => onInputChange('departmentId')(e)}
+            onChange={handleSelectChange('departmentId')}
             label={dictionary['shared']?.Department || 'Department'}
             labelId='department-select'
             sx={selectStyles}
@@ -115,26 +244,15 @@ const BasicInfoForm = ({
         </FormControl>
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
-        <FormControl fullWidth>
-          <InputLabel id='risk-owner-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
-            {dictionary['shared']?.RiskOwner || 'Risk Owner'}
-          </InputLabel>
-          <Select
-            fullWidth
-            id='risk-owner-select'
-            value={formData.riskOwnerId}
-            onChange={(e) => onInputChange('riskOwnerId')(e)}
-            label={dictionary['shared']?.RiskOwner || 'Risk Owner'}
-            labelId='risk-owner-select'
-            sx={selectStyles}
-          >
-            {users.map(user => (
-              <MenuItem key={user.id} value={user.id}>
-                {user.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <TextField
+          fullWidth
+          label={dictionary['shared']?.RiskOwner || 'Risk Owner'}
+          multiline
+          rows={3}
+          value={formData.riskOwnerId || ''}
+          onChange={(e) => onInputChange('riskOwnerId')(e)}
+          sx={textFieldStyles}
+        />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <FormControl fullWidth>
@@ -145,7 +263,7 @@ const BasicInfoForm = ({
             fullWidth
             id='location-select'
             value={formData.locationId}
-            onChange={(e) => onInputChange('locationId')(e)}
+            onChange={handleSelectChange('locationId')}
             label="Location"
             labelId='location-select'
             sx={selectStyles}
@@ -167,7 +285,7 @@ const BasicInfoForm = ({
             fullWidth
             id='activity-select'
             value={formData.activityId}
-            onChange={(e) => onInputChange('activityId')(e)}
+            onChange={handleSelectChange('activityId')}
             label="Activity"
             labelId='activity-select'
             sx={selectStyles}
