@@ -8,7 +8,10 @@ import type {
   LibraryStatistics,
   LibraryDocument,
   UploadDocumentPayload,
-  UpdateDocumentPayload
+  UpdateDocumentPayload,
+  LibraryPickerSearchPayload,
+  LibraryPickerResult,
+  TrackDocumentPayload
 } from '@/types/smss/documentLibraryTypes'
 
 export const getCategoriesTree = async (): Promise<DocumentCategory[]> => {
@@ -76,4 +79,17 @@ export const deleteDocument = async (id: string): Promise<void> => {
 
 export const getDocumentDownloadUrl = (id: string): string => {
   return `${process.env.NEXT_PUBLIC_API_URL ?? ''}${ENDPOINT_PATHS.documentLibrary.documents.download(id)}`
+}
+
+export const pickerSearch = async (payload: LibraryPickerSearchPayload): Promise<LibraryPickerResult> => {
+  const response = await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.picker.search, payload)
+
+  return response.data
+}
+
+export const trackDocumentUsage = async (payload: TrackDocumentPayload): Promise<void> => {
+  await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.documents.track(payload.libraryDocumentId), {
+    sourceModule: payload.sourceModule,
+    sourceId: payload.sourceId
+  })
 }
