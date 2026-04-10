@@ -5,7 +5,10 @@ import type {
   DocumentCategory,
   CreateCategoryPayload,
   UpdateCategoryPayload,
-  LibraryStatistics
+  LibraryStatistics,
+  LibraryDocument,
+  UploadDocumentPayload,
+  UpdateDocumentPayload
 } from '@/types/smss/documentLibraryTypes'
 
 export const getCategoriesTree = async (): Promise<DocumentCategory[]> => {
@@ -38,4 +41,39 @@ export const getLibraryStatistics = async (): Promise<LibraryStatistics> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.documentLibrary.statistics)
 
   return response.data
+}
+
+export const getDocuments = async (): Promise<LibraryDocument[]> => {
+  const response = await axiosInstance.get(ENDPOINT_PATHS.documentLibrary.documents.base)
+
+  return response.data
+}
+
+export const uploadDocument = async (payload: UploadDocumentPayload): Promise<LibraryDocument> => {
+  const form = new FormData()
+
+  form.append('File', payload.file)
+  form.append('categoryId', payload.categoryId)
+  form.append('description', payload.description)
+  payload.tags.forEach((tag, i) => form.append(`tags[${i}]`, tag))
+
+  const response = await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.documents.base, form, {
+    headers: { 'Content-Type': undefined }
+  })
+
+  return response.data
+}
+
+export const updateDocument = async (id: string, payload: UpdateDocumentPayload): Promise<LibraryDocument> => {
+  const response = await axiosInstance.put(ENDPOINT_PATHS.documentLibrary.documents.byId(id), payload)
+
+  return response.data
+}
+
+export const deleteDocument = async (id: string): Promise<void> => {
+  await axiosInstance.delete(ENDPOINT_PATHS.documentLibrary.documents.byId(id))
+}
+
+export const getDocumentDownloadUrl = (id: string): string => {
+  return `${process.env.NEXT_PUBLIC_API_URL ?? ''}${ENDPOINT_PATHS.documentLibrary.documents.download(id)}`
 }
