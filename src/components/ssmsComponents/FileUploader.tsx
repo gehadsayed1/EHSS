@@ -109,7 +109,7 @@ const FileUploader = ({
         fullWidth
         label={label}
         placeholder={dictionary['shared']?.clickToUpload || 'اضغط للرفع'}
-        value={files.length > 0 ? `${files.length} ملفات مختارة` : ''}
+        value={files.length === 1 ? files[0].name : files.length > 1 ? `${files.length} files selected` : ''}
         slotProps={{
           input: {
             readOnly: true,

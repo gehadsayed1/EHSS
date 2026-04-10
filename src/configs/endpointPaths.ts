@@ -32,6 +32,12 @@ export const ENDPOINT_PATHS = {
       base: '/DocumentLibrary/categories',
       byId: (id: string) => `/DocumentLibrary/categories/${id}`
     },
+    documents: {
+      base: '/DocumentLibrary/documents',
+      byId: (id: string) => `/DocumentLibrary/documents/${id}`,
+      download: (id: string) => `/DocumentLibrary/documents/${id}/download`,
+      track: (id: string) => `/DocumentLibrary/documents/${id}/track`
+    },
     statistics: '/DocumentLibrary/statistics'
   }
 }
