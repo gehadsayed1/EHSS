@@ -33,8 +33,8 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import type { LibraryDocument, LibraryPickerItem } from '@/types/smss/documentLibraryTypes'
 import LibraryPickerModal from '@/components/ssmsComponents/LibraryPickerModal'
-import type { LibraryDocument } from '@/types/smss/documentLibraryTypes'
 
 export const SafetyPolicySchema = v.object({
   // المجموعة 1
@@ -102,14 +102,14 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
   // Library Picker state
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerTarget, setPickerTarget] = useState<string>('')
-  const [attachedFiles, setAttachedFiles] = useState<Record<string, LibraryDocument>>({})
+  const [attachedFiles, setAttachedFiles] = useState<Record<string, LibraryPickerItem>>({})
 
   const openPickerFor = (fieldKey: string) => {
     setPickerTarget(fieldKey)
     setPickerOpen(true)
   }
 
-  const handlePickerSelect = (item: LibraryDocument) => {
+  const handlePickerSelect = (item: LibraryPickerItem) => {
     setAttachedFiles(prev => ({ ...prev, [pickerTarget]: item }))
   }
 
@@ -478,6 +478,43 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                               />
                             </div>
                           )}
+                          <div className='flex items-start gap-2 mt-2'>
+                            <div className='flex-1'>
+                              <FileUploader
+                                label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
+                                acceptType='all'
+                              />
+                            </div>
+                            <Button
+                              variant='outlined'
+                              size='small'
+                              startIcon={<i className='ri-book-open-line' />}
+                              onClick={() => openPickerFor(fieldName)}
+                              sx={{ mt: 0.5, whiteSpace: 'nowrap' }}
+                            >
+                              من المكتبة
+                            </Button>
+                          </div>
+                          {attachedFiles[fieldName] && (
+                            <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
+                              <i className='ri-file-line text-primary' />
+                              <Typography variant='caption' className='flex-1 truncate'>
+                                {attachedFiles[fieldName].fileName}
+                              </Typography>
+                              <i
+                                className='ri-close-line text-error cursor-pointer'
+                                onClick={() =>
+                                  setAttachedFiles(prev => {
+                                    const next = { ...prev }
+
+                                    delete next[fieldName]
+
+                                    return next
+                                  })
+                                }
+                              />
+                            </div>
+                          )}
                         </div>
                       )
                     )}
@@ -530,27 +567,64 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                           >
                             من المكتبة
                           </Button>
-                        </div>
-                        {attachedFiles[fieldName] && (
-                          <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
-                            <i className='ri-file-line text-primary' />
-                            <Typography variant='caption' className='flex-1 truncate'>
-                              {attachedFiles[fieldName].fileName}
-                            </Typography>
-                            <i
-                              className='ri-close-line text-error cursor-pointer'
-                              onClick={() =>
-                                setAttachedFiles(prev => {
-                                  const next = { ...prev }
-
-                                  delete next[fieldName]
-
-                                  return next
-                                })
-                              }
-                            />
+                          <div className='flex items-start gap-2 mt-2'>
+                            <div className='flex-1'>
+                              <FileUploader
+                                label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
+                                acceptType='all'
+                              />
+                            </div>
+                            <Button
+                              variant='outlined'
+                              size='small'
+                              startIcon={<i className='ri-book-open-line' />}
+                              onClick={() => openPickerFor(fieldName)}
+                              sx={{ mt: 0.5, whiteSpace: 'nowrap' }}
+                            >
+                              من المكتبة
+                            </Button>
                           </div>
-                        )}
+                          {attachedFiles[fieldName] && (
+                            <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
+                              <i className='ri-file-line text-primary' />
+                              <Typography variant='caption' className='flex-1 truncate'>
+                                {attachedFiles[fieldName].fileName}
+                              </Typography>
+                              <i
+                                className='ri-close-line text-error cursor-pointer'
+                                onClick={() =>
+                                  setAttachedFiles(prev => {
+                                    const next = { ...prev }
+
+                                    delete next[fieldName]
+
+                                    return next
+                                  })
+                                }
+                              />
+                            </div>
+                          )}
+                          {attachedFiles[fieldName] && (
+                            <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
+                              <i className='ri-file-line text-primary' />
+                              <Typography variant='caption' className='flex-1 truncate'>
+                                {attachedFiles[fieldName].fileName}
+                              </Typography>
+                              <i
+                                className='ri-close-line text-error cursor-pointer'
+                                onClick={() =>
+                                  setAttachedFiles(prev => {
+                                    const next = { ...prev }
+
+                                    delete next[fieldName]
+
+                                    return next
+                                  })
+                                }
+                              />
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))}
                     <Controller
@@ -665,6 +739,13 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
           </TabContext>
         </DialogContent>
       </div>
+
+      <LibraryPickerModal
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onSelect={handlePickerSelect}
+        sourceModule='SafetyPolicy'
+      />
 
       <LibraryPickerModal
         open={pickerOpen}

@@ -81,6 +81,19 @@ export const getDocumentDownloadUrl = (id: string): string => {
   return `${process.env.NEXT_PUBLIC_API_URL ?? ''}${ENDPOINT_PATHS.documentLibrary.documents.download(id)}`
 }
 
+export const pickerSearch = async (payload: LibraryPickerSearchPayload): Promise<LibraryPickerResult> => {
+  const response = await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.picker.search, payload)
+
+  return response.data
+}
+
+export const trackDocumentUsage = async (payload: TrackDocumentPayload): Promise<void> => {
+  await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.documents.track(payload.libraryDocumentId), {
+    sourceModule: payload.sourceModule,
+    sourceId: payload.sourceId
+  })
+}
+
 export const downloadDocumentAsBlob = async (id: string): Promise<{ blob: Blob; filename: string }> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.documentLibrary.documents.download(id), {
     responseType: 'blob'

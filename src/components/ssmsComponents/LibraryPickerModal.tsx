@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -22,8 +22,8 @@ import {
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { getDocuments, trackDocumentUsage, getCategoriesTree } from '@/services/documentLibraryService'
-import type { LibraryDocument, DocumentCategory, DocumentFileType } from '@/types/smss/documentLibraryTypes'
+import { pickerSearch, trackDocumentUsage, getCategoriesTree } from '@/services/documentLibraryService'
+import type { LibraryPickerItem, DocumentCategory, DocumentFileType } from '@/types/smss/documentLibraryTypes'
 
 const FILE_TYPE_ICON: Record<string, string> = {
   PDF: 'ri-file-pdf-line text-error',
@@ -34,21 +34,10 @@ const FILE_TYPE_ICON: Record<string, string> = {
   Other: 'ri-file-line text-textSecondary'
 }
 
-const formatFileSize = (bytes: number): string => {
-  if (!bytes || bytes <= 0) return '—'
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-}
-
-const resolveFileTypeName = (item: LibraryDocument): string =>
-  item.fileTypeName || (item as any).fileType || 'Other'
-
 interface Props {
   open: boolean
   onClose: () => void
-  onSelect: (item: LibraryDocument) => void
+  onSelect: (item: LibraryPickerItem) => void
 
   /** اسم الوحدة التي تسحب من المكتبة (للتتبع) */
   sourceModule: string
@@ -79,7 +68,9 @@ const LibraryPickerModal = ({ open, onClose, onSelect, sourceModule, sourceId, f
   const { lang } = useParams()
   const isAr = lang === 'ar'
 
-  const [allDocs, setAllDocs] = useState<LibraryDocument[]>([])
+  const [items, setItems] = useState<LibraryPickerItem[]>([])
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
   const [loading, setLoading] = useState(false)
   const [selecting, setSelecting] = useState<string | null>(null)
 
@@ -93,49 +84,52 @@ const LibraryPickerModal = ({ open, onClose, onSelect, sourceModule, sourceId, f
 
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // فلترة client-side
-  const filtered = allDocs.filter(doc => {
-    const term = searchTerm.toLowerCase()
+  const doSearch = useCallback(async (term: string, catId: string, ft: DocumentFileType | '', p: number) => {
+    setLoading(true)
 
-    const matchSearch =
-      !term ||
-      doc.fileName.toLowerCase().includes(term) ||
-      doc.fileNameAr?.toLowerCase().includes(term) ||
-      doc.description.toLowerCase().includes(term) ||
-      doc.categoryName.toLowerCase().includes(term)
+    try {
+      const result = await pickerSearch({
+        searchTerm: term || undefined,
+        categoryId: catId || undefined,
+        fileType: ft || undefined,
+        page: p,
+        pageSize: PAGE_SIZE
+      })
 
-    const matchCategory = !categoryId || doc.categoryId === categoryId
+      setItems(result.items)
+      setTotalPages(result.totalPages)
+      setTotalCount(result.totalCount)
+    } catch {
+      setItems([])
+      setTotalPages(1)
+      setTotalCount(0)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
-    const matchType = !fileType || doc.fileTypeName === fileType
-
-    return matchSearch && matchCategory && matchType
-  })
-
-  const totalCount = filtered.length
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
-  const items: LibraryDocument[] = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-
-  // تحميل الكل مرة واحدة عند فتح النافذة
+  // تحميل التصنيفات مرة واحدة عند فتح النافذة
   useEffect(() => {
     if (!open) return
-    setLoading(true)
-    Promise.all([getDocuments(), getCategoriesTree()])
-      .then(([docs, cats]) => {
-        setAllDocs(docs)
-        setCategories(cats)
-      })
+    getCategoriesTree()
+      .then(data => setCategories(data))
       .catch(() => {})
-      .finally(() => setLoading(false))
   }, [open])
 
+  // بحث تلقائي عند تغيير الفلاتر
   useEffect(() => {
+    if (!open) return
+
     if (searchTimeout.current) clearTimeout(searchTimeout.current)
-    searchTimeout.current = setTimeout(() => setPage(1), 300)
+
+    searchTimeout.current = setTimeout(() => {
+      doSearch(searchTerm, categoryId, fileType, page)
+    }, 300)
 
     return () => {
       if (searchTimeout.current) clearTimeout(searchTimeout.current)
     }
-  }, [searchTerm, categoryId, fileType])
+  }, [open, searchTerm, categoryId, fileType, page, doSearch])
 
   // إعادة ضبط الحالة عند إغلاق النافذة
   useEffect(() => {
@@ -144,18 +138,18 @@ const LibraryPickerModal = ({ open, onClose, onSelect, sourceModule, sourceId, f
       setCategoryId('')
       setFileType(filterFileType ?? '')
       setPage(1)
-      setAllDocs([])
+      setItems([])
       setSelecting(null)
     }
   }, [open, filterFileType])
 
-  const handleSelect = async (item: LibraryDocument) => {
+  const handleSelect = async (item: LibraryPickerItem) => {
     setSelecting(item.id)
 
     try {
       await trackDocumentUsage({ libraryDocumentId: item.id, sourceModule, sourceId })
-    } catch (err: any) {
-      console.error('[LibraryPicker] track failed:', err?.response?.data ?? err?.message)
+    } catch {
+      // تتبع الاستخدام اختياري - لا نوقف العملية عند فشله
     } finally {
       setSelecting(null)
     }
@@ -321,7 +315,7 @@ const LibraryPickerModal = ({ open, onClose, onSelect, sourceModule, sourceId, f
                     onClick={() => handleSelect(item)}
                   >
                     <div className='flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--mui-palette-action-selected)] shrink-0'>
-                      <i className={`${FILE_TYPE_ICON[resolveFileTypeName(item)] || FILE_TYPE_ICON.Other} text-xl`} />
+                      <i className={`${FILE_TYPE_ICON[item.fileTypeName] || FILE_TYPE_ICON.Other} text-xl`} />
                     </div>
 
                     <div className='flex-1 min-w-0'>
@@ -338,11 +332,11 @@ const LibraryPickerModal = ({ open, onClose, onSelect, sourceModule, sourceId, f
                           variant='outlined'
                           sx={{ maxWidth: 120, '& .MuiChip-label': { overflow: 'hidden', textOverflow: 'ellipsis' } }}
                         />
-                        <Chip label={item.fileSizeFormatted || formatFileSize((item as any).fileSize)} size='small' />
+                        <Chip label={item.fileSizeFormatted} size='small' />
                         <Tooltip title={dl?.usageCount || 'عدد الاستخدامات'}>
                           <Chip
                             icon={<i className='ri-eye-line text-xs' />}
-                            label={item.usageCount ?? 0}
+                            label={item.usageCount}
                             size='small'
                             color='primary'
                             variant='outlined'
