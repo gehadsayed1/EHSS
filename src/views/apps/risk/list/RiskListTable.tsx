@@ -705,14 +705,14 @@ const RiskListTable = () => {
       {/* Table */}
       <Box
         sx={{
-          borderRadius: 0.5,
+          borderRadius: 1,
           border: '1px solid',
           borderColor: 'divider',
           bgcolor: 'background.paper',
           overflow: 'hidden'
         }}
       >
-        <Box sx={{ overflowX: 'auto' }}>
+        <Box sx={{ overflowX: 'auto', padding: '0 2px' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               {table.getHeaderGroups().map(headerGroup => (
@@ -721,7 +721,7 @@ const RiskListTable = () => {
                     <th
                       key={header.id}
                       style={{
-                        padding: '14px 16px',
+                        padding: '14px 18px',
                         textAlign: 'start',
                         fontSize: '1rem',
                         fontWeight: 700,
@@ -815,7 +815,7 @@ const RiskListTable = () => {
                       {row.getVisibleCells().map(cell => (
                         <td
                           key={cell.id}
-                          style={{ padding: '16px 16px', verticalAlign: 'middle' }}
+                          style={{ padding: '16px 18px', verticalAlign: 'middle' }}
                           onClick={e => {
                             // Prevent row click when clicking action buttons
                             if ((e.target as HTMLElement).closest('button')) e.stopPropagation()
