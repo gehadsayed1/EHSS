@@ -110,6 +110,7 @@ export const pickerSearch = async (payload: LibraryPickerSearchPayload): Promise
 
 export const trackDocumentUsage = async (payload: TrackDocumentPayload): Promise<void> => {
   await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.documents.track(payload.libraryDocumentId), {
+    libraryDocumentId: payload.libraryDocumentId,
     sourceModule: payload.sourceModule,
     sourceId: payload.sourceId
   })
