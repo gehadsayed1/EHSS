@@ -70,6 +70,43 @@ export interface CategoryStat {
   totalSize: number
 }
 
+export interface LibraryPickerItem {
+  id: string
+  fileName: string
+  fileNameAr?: string
+  fileUrl: string
+  fileType: string
+  fileTypeName: DocumentFileType
+  categoryName: string
+  categoryNameAr?: string
+  description: string
+  fileSize: number
+  fileSizeFormatted: string
+  usageCount: number
+}
+
+export interface LibraryPickerSearchPayload {
+  searchTerm?: string
+  categoryId?: string
+  fileType?: DocumentFileType | ''
+  page: number
+  pageSize: number
+}
+
+export interface LibraryPickerResult {
+  items: LibraryPickerItem[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+export interface TrackDocumentPayload {
+  libraryDocumentId: string
+  sourceModule: string
+  sourceId?: string
+}
+
 export interface LibraryStatistics {
   totalCategories: number
   activeCategories: number

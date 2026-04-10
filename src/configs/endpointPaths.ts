@@ -38,6 +38,9 @@ export const ENDPOINT_PATHS = {
       download: (id: string) => `/DocumentLibrary/documents/${id}/download`,
       track: (id: string) => `/DocumentLibrary/documents/${id}/track`
     },
-    statistics: '/DocumentLibrary/statistics'
+    statistics: '/DocumentLibrary/statistics',
+    picker: {
+      search: '/DocumentLibrary/picker/search'
+    }
   }
 }
