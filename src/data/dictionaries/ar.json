@@ -442,7 +442,8 @@
     "pickerTitle": "سحب من مكتبة الملفات",
     "results": "نتيجة",
     "usageCount": "عدد الاستخدامات",
-    "select": "اختر"
+    "select": "اختر",
+    "downloadError": "حدث خطأ أثناء تحميل الملف"
   },
   "module_1": {
     "companyInfo": {
