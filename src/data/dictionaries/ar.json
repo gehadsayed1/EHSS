@@ -324,23 +324,7 @@
       "pending": "قيد الانتظار",
       "inProgress": "قيد التنفيذ",
       "completed": "مكتمل"
-    }
-  },
-  "profile": {
-    "tasks": {
-      "tasks": "المهمات",
-      "task": "المهمة",
-      "leader": "القائد",
-      "team": "الفريق",
-      "progress": "التقدم",
-      "actions": "الإجراءات",
-      "searchTask": "ابحث عن مهمة...",
-      "allLeaders": "كل القادة",
-      "allStatus": "كل الحالات",
-      "pending": "قيد الانتظار",
-      "inProgress": "قيد التنفيذ",
-      "completed": "مكتمل"
-    }
+    },
     "Edit": "تعديل",
     "Add": "إضافة",
     "Risk": "المخاطرة",
@@ -362,6 +346,22 @@
     "EditDescription": "تحديث معلومات المخاطرة",
     "AddDescription": "إنشاء تقييم مخاطرة جديد",
     "Back": "رجوع"
+  },
+  "profile": {
+    "tasks": {
+      "tasks": "المهمات",
+      "task": "المهمة",
+      "leader": "القائد",
+      "team": "الفريق",
+      "progress": "التقدم",
+      "actions": "الإجراءات",
+      "searchTask": "ابحث عن مهمة...",
+      "allLeaders": "كل القادة",
+      "allStatus": "كل الحالات",
+      "pending": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل"
+    }
   },
   "module_3": {
     "incidents": {
