@@ -102,14 +102,14 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
   // Library Picker state
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerTarget, setPickerTarget] = useState<string>('')
-  const [attachedFiles, setAttachedFiles] = useState<Record<string, LibraryPickerItem>>({})
+  const [attachedFiles, setAttachedFiles] = useState<Record<string, LibraryDocument>>({})
 
   const openPickerFor = (fieldKey: string) => {
     setPickerTarget(fieldKey)
     setPickerOpen(true)
   }
 
-  const handlePickerSelect = (item: LibraryPickerItem) => {
+  const handlePickerSelect = (item: LibraryDocument) => {
     setAttachedFiles(prev => ({ ...prev, [pickerTarget]: item }))
   }
 
