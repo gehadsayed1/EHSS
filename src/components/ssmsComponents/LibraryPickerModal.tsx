@@ -154,8 +154,8 @@ const LibraryPickerModal = ({ open, onClose, onSelect, sourceModule, sourceId, f
 
     try {
       await trackDocumentUsage({ libraryDocumentId: item.id, sourceModule, sourceId })
-    } catch {
-      // تتبع الاستخدام اختياري - لا نوقف العملية عند فشله
+    } catch (err: any) {
+      console.error('[LibraryPicker] track failed:', err?.response?.data ?? err?.message)
     } finally {
       setSelecting(null)
     }
