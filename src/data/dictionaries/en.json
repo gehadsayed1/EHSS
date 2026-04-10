@@ -319,7 +319,28 @@
     "ToDate": "To Date",
     "Loading": "Loading...",
     "Rows_Per_Page": "Rows per page:",
-    "of": "of"
+    "of": "of",
+    "status": {
+      "pending": "Pending",
+      "inProgress": "In Progress",
+      "completed": "Completed"
+    }
+  },
+  "profile": {
+    "tasks": {
+      "tasks": "Tasks",
+      "task": "Task",
+      "leader": "Leader",
+      "team": "Team",
+      "progress": "Progress",
+      "actions": "Actions",
+      "searchTask": "Search Task...",
+      "allLeaders": "All Leaders",
+      "allStatus": "All Status",
+      "pending": "Pending",
+      "inProgress": "In Progress",
+      "completed": "Completed"
+    }
   },
   "module_3": {
     "incidents": {
