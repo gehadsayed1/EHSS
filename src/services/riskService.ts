@@ -116,6 +116,16 @@ export const updateRisk = async (id: string, payload: Partial<RiskDataType>): Pr
   }
 }
 
+export const getRiskById = async (id: string): Promise<RiskDataType> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.Risk.byId}/${id}`)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching risk by ID:', error)
+    throw error
+  }
+}
+
 export const deleteRisk = async (id: string): Promise<void> => {
   try {
     await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.listing}/${id}`)

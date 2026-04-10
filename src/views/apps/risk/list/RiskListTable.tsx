@@ -21,6 +21,9 @@ import CircularProgress from '@mui/material/CircularProgress'
 import { styled } from '@mui/material/styles'
 import TablePagination from '@mui/material/TablePagination'
 import Avatar from '@mui/material/Avatar'
+import Box from '@mui/material/Box'
+import InputAdornment from '@mui/material/InputAdornment'
+import MenuItem from '@mui/material/MenuItem'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
@@ -47,7 +50,6 @@ import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskServ
 import type { Locale } from '@configs/i18n'
 
 // Component Imports
-import TableFilters from './TableFilters'
 import AddRiskModal from './AddRiskModal'
 import OptionMenu from '@core/components/option-menu'
 import { getDepartments } from '@/services/departmentService'
@@ -301,7 +303,10 @@ const RiskListTable = () => {
       columnHelper.accessor('riskNumber', {
         header: t.columns.riskNumber,
         cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
+          <Typography
+            variant='body2'
+            sx={{ fontWeight: 700, color: 'primary.main', letterSpacing: '0.5px', fontFamily: 'monospace' }}
+          >
             {row.original.riskNumber}
           </Typography>
         )
@@ -309,25 +314,42 @@ const RiskListTable = () => {
       columnHelper.accessor('title', {
         header: t.columns.title,
         cell: ({ row }) => (
-          <div className='flex flex-col'>
-            <Typography className='font-medium' color='text.primary'>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, minWidth: 250 }}>
+            <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', lineHeight: 1.4 }}>
               {row.original.title}
             </Typography>
-            <Typography variant='body2' className='text-gray-500'>
-              {row.original.titleAr}
-            </Typography>
-          </div>
-        )
+            {row.original.titleAr && (
+              <Typography variant='caption' sx={{ color: 'text.secondary', lineHeight: 1.3 }}>
+                {row.original.titleAr}
+              </Typography>
+            )}
+          </Box>
+        ),
+        size: 300,
+        minSize: 250
       }),
       columnHelper.accessor('description', {
         header: t.columns.description,
         cell: ({ row }) => (
-          <div className='max-w-xs'>
-            <Typography variant='body2' className='line-clamp-2'>
+          <Box sx={{ maxWidth: 300 }}>
+            <Typography 
+              variant='body2' 
+              sx={{ 
+                color: 'text.secondary', 
+                lineHeight: 1.4,
+                overflow: 'hidden',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                textOverflow: 'ellipsis'
+              }}
+            >
               {row.original.description}
             </Typography>
-          </div>
-        )
+          </Box>
+        ),
+        size: 250,
+        minSize: 200
       }),
       columnHelper.accessor('hazardIcon', {
         header: t.columns.hazardIcon,
@@ -395,10 +417,24 @@ const RiskListTable = () => {
       columnHelper.accessor('status', {
         header: t.columns.status,
         cell: ({ row }) => (
-          <div className='flex items-center gap-2'>
-            <span className='text-lg'>{row.original.statusColor}</span>
-            <Chip variant='tonal' label={row.original.statusName} size='small' color='primary' className='capitalize' />
-          </div>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '3px 10px',
+              borderRadius: '100px',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              lineHeight: 1.5,
+              whiteSpace: 'nowrap',
+              backgroundColor: 'var(--mui-palette-action-selected)',
+              color: 'var(--mui-palette-text-primary)'
+            }}
+          >
+            <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
+            {row.original.statusName}
+          </span>
         )
       }),
       columnHelper.accessor('implementationDueDate', {
@@ -445,7 +481,13 @@ const RiskListTable = () => {
         header: t.columns.action,
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => console.log('View risk:', row.original.id)}>
+            <IconButton 
+              onClick={() => {
+                const riskDetailsUrl = getLocalizedUrl(`/apps/risk/${row.original.id}`, locale as Locale)
+                router.push(riskDetailsUrl)
+              }}
+              title={t.actions.view}
+            >
               <i className='ri-eye-line text-textSecondary' />
             </IconButton>
             <IconButton
@@ -453,10 +495,14 @@ const RiskListTable = () => {
                 setSelectedRisk(row.original)
                 setAddRiskOpen(true)
               }}
+              title={t.actions.edit}
             >
               <i className='ri-edit-box-line text-textSecondary' />
             </IconButton>
-            <IconButton onClick={() => console.log('Delete risk:', row.original.id)}>
+            <IconButton 
+              onClick={() => console.log('Delete risk:', row.original.id)}
+              title={t.actions.delete}
+            >
               <i className='ri-delete-bin-7-line text-textSecondary' />
             </IconButton>
             <OptionMenu
@@ -510,115 +556,300 @@ const RiskListTable = () => {
   })
 
   return (
-    <>
-      <Card>
-        <CardHeader title={t.filters} />
-        <TableFilters setFilters={setFilters} risksData={data} departments={departments} statuses={statuses} />
-        <Divider />
-        <div className='flex justify-between p-5 gap-4 flex-col items-start sm:flex-row sm:items-center'>
-          <Button
-            color='secondary'
-            variant='outlined'
-            startIcon={<i className='ri-upload-2-line text-xl' />}
-            className='max-sm:is-full'
-          >
-            {t.export}
-          </Button>
-          <div className='flex items-center gap-x-4 gap-4 flex-col max-sm:is-full sm:flex-row'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={t.search}
-              className='max-sm:is-full'
-            />
-            <Button
-              variant='contained'
-              onClick={() => {
-                setSelectedRisk(null)
-                setAddRiskOpen(true)
-              }}
-              className='max-sm:is-full'
-            >
-              {t.addNew}
-            </Button>
-          </div>
-        </div>
-        <div className='overflow-x-auto'>
-          {loading ? (
-            <div className='flex justify-center items-center p-10'>
-              <CircularProgress />
-            </div>
-          ) : (
-            <table className={tableStyles.table}>
-              <thead>
-                {table.getHeaderGroups().map(headerGroup => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map(header => (
-                      <th key={header.id}>
-                        {header.isPlaceholder ? null : (
-                          <>
-                            <div
-                              className={classnames({
-                                'flex items-center': header.column.getIsSorted(),
-                                'cursor-pointer select-none': header.column.getCanSort()
-                              })}
-                              onClick={header.column.getToggleSortingHandler()}
-                            >
-                              {flexRender(header.column.columnDef.header, header.getContext())}
-                              {{
-                                asc: <i className='ri-arrow-up-s-line text-xl' />,
-                                desc: <i className='ri-arrow-down-s-line text-xl' />
-                              }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                            </div>
-                          </>
-                        )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              {filteredData.length === 0 ? (
-                <tbody>
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                      {t.noRisks}
-                    </td>
-                  </tr>
-                </tbody>
-              ) : (
-                <tbody>
-                  {table
-                    .getRowModel()
-                    .rows.slice(0, table.getState().pagination.pageSize)
-                    .map(row => {
-                      return (
-                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                          {row.getVisibleCells().map(cell => (
-                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                          ))}
-                        </tr>
-                      )
-                    })}
-                </tbody>
-              )}
-            </table>
-          )}
-        </div>
-        <TablePagination
-          rowsPerPageOptions={[10, 25, 50]}
-          component='div'
-          className='border-bs'
-          count={totalRows}
-          rowsPerPage={pagination.pageSize}
-          page={pagination.pageIndex}
-          onPageChange={(_, page) => {
-            setPagination(prev => ({ ...prev, pageIndex: page }))
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      {/* Header */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
+        <Box>
+          <Typography variant='h5' sx={{ fontWeight: 700, mb: 0.5 }}>
+            {t.title}
+          </Typography>
+          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+            {t.filters}
+          </Typography>
+        </Box>
+        <Button
+          variant='contained'
+          size='large'
+          startIcon={<i className='ri-add-line' />}
+          onClick={() => {
+            setSelectedRisk(null)
+            setAddRiskOpen(true)
           }}
-          onRowsPerPageChange={e => {
-            setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 }))
+          sx={{
+            borderRadius: 0.5,
+            px: 4,
+            py: 2,
+            fontSize: '1rem',
+            textTransform: 'none',
+            fontWeight: 600,
+            boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
+          }}
+        >
+          {t.addNew}
+        </Button>
+      </Box>
+
+      {/* Filters Bar */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'nowrap',
+          alignItems: 'center',
+          gap: 1.5,
+          mb: 3,
+          overflowX: 'auto'
+        }}
+      >
+        <DebouncedInput
+          value={globalFilter ?? ''}
+          onChange={value => setGlobalFilter(String(value))}
+          placeholder={t.search}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position='start'>
+                <i className='ri-search-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: 18 }} />
+              </InputAdornment>
+            )
+          }}
+          size='small'
+          sx={{
+            minWidth: 220,
+            flexShrink: 0,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
+              '& fieldset': { borderColor: 'divider' },
+              '&:hover fieldset': { borderColor: 'primary.main' },
+              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
+            }
           }}
         />
-      </Card>
+
+        <TextField
+          select
+          size='small'
+          value={filters.status || ''}
+          onChange={e => setFilters(prev => ({ ...prev, status: e.target.value }))}
+          SelectProps={{ displayEmpty: true }}
+          sx={{
+            minWidth: 150,
+            flexShrink: 0,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
+              '& fieldset': { borderColor: 'divider' },
+              '&:hover fieldset': { borderColor: 'primary.main' },
+              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
+            }
+          }}
+        >
+          <MenuItem value=''>{t.columns.status}</MenuItem>
+          {statuses.map(status => (
+            <MenuItem key={status.status} value={status.status.toString()}>
+              {status.statusName}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        <TextField
+          select
+          size='small'
+          value={filters.departmentId || ''}
+          onChange={e => setFilters(prev => ({ ...prev, departmentId: e.target.value }))}
+          SelectProps={{ displayEmpty: true }}
+          sx={{
+            minWidth: 150,
+            flexShrink: 0,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
+              '& fieldset': { borderColor: 'divider' },
+              '&:hover fieldset': { borderColor: 'primary.main' },
+              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
+            }
+          }}
+        >
+          <MenuItem value=''>{t.columns.department}</MenuItem>
+          {departments.map(dept => (
+            <MenuItem key={dept.id} value={dept.id}>
+              {dept.name}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        <Button
+          color='secondary'
+          variant='outlined'
+          startIcon={<i className='ri-upload-2-line text-xl' />}
+          sx={{
+            minWidth: 120,
+            flexShrink: 0,
+            borderRadius: '8px',
+            bgcolor: 'action.hover',
+            borderColor: 'divider',
+            '&:hover': { borderColor: 'primary.main' }
+          }}
+        >
+          {t.export}
+        </Button>
+      </Box>
+      {/* Table */}
+      <Box
+        sx={{
+          borderRadius: 0.5,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+          overflow: 'hidden'
+        }}
+      >
+        <Box sx={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th
+                      key={header.id}
+                      style={{
+                        padding: '14px 16px',
+                        textAlign: 'start',
+                        fontSize: '1rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        color: 'var(--mui-palette-text-secondary)',
+                        borderBottom: '2px solid var(--mui-palette-divider)',
+                        background: 'var(--mui-palette-customColors-tableHeaderBg, var(--mui-palette-action-hover))',
+                        whiteSpace: 'nowrap',
+                        cursor: header.column.getCanSort() ? 'pointer' : 'default',
+                        userSelect: 'none'
+                      }}
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {header.column.getCanSort() && (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', opacity: 0.5, lineHeight: 0 }}>
+                              {{
+                                asc: <i className='ri-arrow-up-s-line' style={{ fontSize: 14, opacity: 1 }} />,
+                                desc: <i className='ri-arrow-down-s-line' style={{ fontSize: 14, opacity: 1 }} />
+                              }[header.column.getIsSorted() as 'asc' | 'desc'] ?? (
+                                <i className='ri-expand-up-down-line' style={{ fontSize: 13 }} />
+                              )}
+                            </Box>
+                          )}
+                        </Box>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: '50%',
+                          border: '3px solid',
+                          borderColor: 'primary.main',
+                          borderTopColor: 'transparent',
+                          animation: 'spin 0.8s linear infinite',
+                          '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                        }}
+                      />
+                      <Typography variant='body2' color='text.secondary'>
+                        Loading...
+                      </Typography>
+                    </Box>
+                  </td>
+                </tr>
+              ) : filteredData.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                      <i
+                        className='ri-file-search-line'
+                        style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
+                      />
+                      <Typography variant='body1' color='text.secondary' fontWeight={500}>
+                        {t.noRisks}
+                      </Typography>
+                    </Box>
+                  </td>
+                </tr>
+              ) : (
+                table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => (
+                    <tr
+                      key={row.id}
+                      style={{
+                        borderBottom: '1px solid var(--mui-palette-divider)',
+                        transition: 'background 0.15s',
+                        cursor: 'pointer'
+                      }}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
+                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                      onClick={() => {
+                        const riskDetailsUrl = getLocalizedUrl(`/apps/risk/${row.original.id}`, locale as Locale)
+                        router.push(riskDetailsUrl)
+                      }}
+                    >
+                      {row.getVisibleCells().map(cell => (
+                        <td
+                          key={cell.id}
+                          style={{ padding: '16px 16px', verticalAlign: 'middle' }}
+                          onClick={e => {
+                            // Prevent row click when clicking action buttons
+                            if ((e.target as HTMLElement).closest('button')) e.stopPropagation()
+                          }}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+              )}
+            </tbody>
+          </table>
+        </Box>
+
+        {/* Pagination */}
+        <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
+          <TablePagination
+            component='div'
+            count={totalRows}
+            page={pagination.pageIndex}
+            onPageChange={(_, page) => {
+              setPagination(prev => ({ ...prev, pageIndex: page }))
+            }}
+            rowsPerPage={pagination.pageSize}
+            onRowsPerPageChange={e => {
+              setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 }))
+            }}
+            rowsPerPageOptions={[10, 25, 50]}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
+            labelRowsPerPage='Rows per page'
+          />
+        </Box>
+      </Box>
       <AddRiskModal
         open={addRiskOpen}
         handleClose={handleModalClose}
@@ -628,7 +859,7 @@ const RiskListTable = () => {
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
         onSuccess={fetchRisks}
       />
-    </>
+    </Box>
   )
 }
 
