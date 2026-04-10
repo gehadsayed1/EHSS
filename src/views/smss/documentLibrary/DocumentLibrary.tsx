@@ -21,7 +21,9 @@ import {
   Chip,
   Tooltip,
   Grid,
-  InputAdornment
+  InputAdornment,
+  Breadcrumbs,
+  Link
 } from '@mui/material'
 import { toast } from 'react-toastify'
 
@@ -54,6 +56,41 @@ const FILE_TYPE_ICON: Record<string, string> = {
   Other: 'ri-file-line text-textSecondary'
 }
 
+// ---- Folder Card ----
+const FolderCard = ({
+  category,
+  onClick,
+  isAr
+}: {
+  category: DocumentCategory
+  onClick: () => void
+  isAr: boolean
+}) => {
+  const displayName = isAr ? category.nameAr || category.name : category.name
+
+  return (
+    <div
+      onClick={onClick}
+      className='flex flex-col items-center gap-2 p-4 rounded-xl border border-[var(--mui-palette-divider)] hover:border-primary hover:bg-[var(--mui-palette-action-hover)] transition-all cursor-pointer select-none group'
+      style={{ minHeight: 120 }}
+    >
+      <i
+        className='ri-folder-fill text-5xl'
+        style={{ color: 'var(--mui-palette-warning-main)', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))' }}
+      />
+      <Typography
+        variant='body2'
+        className='font-medium text-center line-clamp-2 group-hover:text-primary transition-colors'
+        title={displayName}
+        sx={{ lineHeight: 1.3, maxWidth: '100%' }}
+      >
+        {displayName}
+      </Typography>
+    </div>
+  )
+}
+
+// ---- Document Card ----
 const DocumentCard = ({
   doc,
   onEdit,
@@ -171,8 +208,10 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
   const [saving, setSaving] = useState(false)
   const [deleteDialogId, setDeleteDialogId] = useState<string | null>(null)
 
+  // navigation path: array of category IDs from root → current
+  const [navPath, setNavPath] = useState<string[]>([])
+
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterCategory, setFilterCategory] = useState('')
   const [filterType, setFilterType] = useState<DocumentFileType | ''>('')
 
   const [uploadForm, setUploadForm] = useState<UploadFormState>({ open: false })
@@ -218,7 +257,26 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
 
   const allCategories = flatCategories(categories)
 
-  const filteredDocuments = documents.filter(doc => {
+  // ---- navigation helpers ----
+  const currentCategoryId = navPath.length > 0 ? navPath[navPath.length - 1] : null
+  const currentCategory = currentCategoryId ? allCategories.find(c => c.id === currentCategoryId) : null
+
+  // folders shown at current level
+  const visibleFolders: DocumentCategory[] =
+    navPath.length === 0
+      ? categories
+      : (currentCategory?.subCategories ?? [])
+
+  // files shown at current level (only when inside a leaf or when searching)
+  const isSearching = !!(searchTerm || filterType)
+
+  const baseFiles = isSearching
+    ? documents
+    : currentCategoryId
+      ? documents.filter(doc => doc.categoryId === currentCategoryId)
+      : []
+
+  const filteredDocuments = baseFiles.filter(doc => {
     const term = searchTerm.toLowerCase()
 
     const matchSearch =
@@ -228,12 +286,47 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
       doc.description.toLowerCase().includes(term) ||
       doc.categoryName.toLowerCase().includes(term)
 
-    const matchCategory = !filterCategory || doc.categoryId === filterCategory || doc.categoryName === filterCategory
     const matchType = !filterType || doc.fileTypeName === filterType
 
-    return matchSearch && matchCategory && matchType
+    return matchSearch && matchType
   })
 
+  // show files section when: searching, OR inside a category that has no sub-categories, OR inside a sub-category
+  const showFiles = isSearching || (currentCategoryId !== null && visibleFolders.length === 0)
+
+  // breadcrumb labels
+  const breadcrumbItems = navPath.map(id => {
+    const cat = allCategories.find(c => c.id === id)
+
+    return { id, label: isAr ? cat?.nameAr || cat?.name || id : cat?.name || id }
+  })
+
+  const navigateTo = (id: string) => {
+    const cat = allCategories.find(c => c.id === id)
+
+    // if inside already, drill down; else start fresh from root
+    if (navPath.includes(id)) {
+      setNavPath(navPath.slice(0, navPath.indexOf(id) + 1))
+    } else {
+      // check if it's a child of current
+      setNavPath([...navPath, id])
+    }
+
+    // If leaf (no sub-categories) → show files
+    // nothing extra needed, visibleFolders will be empty
+    void cat
+  }
+
+  const navigateToIndex = (index: number) => {
+    // -1 = root
+    if (index < 0) {
+      setNavPath([])
+    } else {
+      setNavPath(navPath.slice(0, index + 1))
+    }
+  }
+
+  // ---- upload form ----
   const openUploadForm = (doc?: LibraryDocument) => {
     if (doc) {
       setFormData({
@@ -244,7 +337,7 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
       })
       setUploadForm({ open: true, editTarget: doc })
     } else {
-      setFormData({ categoryId: '', description: '', tags: '', file: null })
+      setFormData({ categoryId: currentCategoryId || '', description: '', tags: '', file: null })
       setUploadForm({ open: true })
     }
 
@@ -359,8 +452,8 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
           }
         />
         <CardContent>
-          {/* Filters */}
-          <div className='flex flex-wrap gap-3 mb-4'>
+          {/* Toolbar: search + type filter */}
+          <div className='flex flex-wrap items-center gap-3 mb-3'>
             <TextField
               placeholder={dl?.search || 'البحث في الملفات...'}
               size='small'
@@ -380,36 +473,6 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
             <TextField
               select
               size='small'
-              value={filterCategory}
-              sx={{ minWidth: 180 }}
-              slotProps={{
-                select: {
-                  displayEmpty: true,
-                  onChange: (e: any) => setFilterCategory(e.target.value),
-                  renderValue: (value: unknown) => {
-                    if (!value)
-                      return (
-                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>
-                          {dl?.filterByCategory || 'Category'}
-                        </span>
-                      )
-                    const cat = allCategories.find(c => c.id === value)
-
-                    return isAr ? cat?.nameAr || cat?.name : cat?.name
-                  }
-                }
-              }}
-            >
-              <MenuItem value=''>{dl?.all || 'الكل'}</MenuItem>
-              {allCategories.map(cat => (
-                <MenuItem key={cat.id} value={cat.id}>
-                  {isAr ? cat.nameAr || cat.name : cat.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              size='small'
               value={filterType}
               sx={{ minWidth: 150 }}
               slotProps={{
@@ -419,7 +482,7 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
                   renderValue: (value: unknown) => {
                     if (!value)
                       return (
-                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>{dl?.filterByType || 'Type'}</span>
+                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>{dl?.filterByType || 'النوع'}</span>
                       )
 
                     return value as string
@@ -434,13 +497,12 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
                 </MenuItem>
               ))}
             </TextField>
-            {(searchTerm || filterCategory || filterType) && (
+            {(searchTerm || filterType) && (
               <Button
                 size='small'
                 color='secondary'
                 onClick={() => {
                   setSearchTerm('')
-                  setFilterCategory('')
                   setFilterType('')
                 }}
               >
@@ -449,30 +511,148 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
             )}
           </div>
 
+          {/* Breadcrumb */}
+          <div
+            className='flex items-center gap-1 mb-4 px-3 py-2 rounded-lg'
+            style={{ background: 'var(--mui-palette-action-hover)' }}
+          >
+            <i className='ri-folder-open-line text-textSecondary text-sm' />
+            <Breadcrumbs
+              separator={<i className='ri-arrow-right-s-line text-textSecondary text-sm' />}
+              sx={{ '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' }, flex: 1 }}
+            >
+              <Link
+                component='button'
+                variant='body2'
+                underline='hover'
+                color={navPath.length === 0 ? 'text.primary' : 'text.secondary'}
+                onClick={() => navigateToIndex(-1)}
+                sx={{ fontWeight: navPath.length === 0 ? 600 : 400, cursor: 'pointer' }}
+              >
+                {dl?.libraryTitle || 'مكتبة الملفات'}
+              </Link>
+              {breadcrumbItems.map((item, index) => (
+                <Link
+                  key={item.id}
+                  component='button'
+                  variant='body2'
+                  underline='hover'
+                  color={index === breadcrumbItems.length - 1 ? 'text.primary' : 'text.secondary'}
+                  onClick={() => navigateToIndex(index)}
+                  sx={{
+                    fontWeight: index === breadcrumbItems.length - 1 ? 600 : 400,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </Breadcrumbs>
+            {navPath.length > 0 && (
+              <Tooltip title={isAr ? 'للأعلى' : 'Up'}>
+                <IconButton size='small' onClick={() => navigateToIndex(navPath.length - 2)} sx={{ ms: 'auto' }}>
+                  <i className='ri-arrow-up-line text-sm' />
+                </IconButton>
+              </Tooltip>
+            )}
+          </div>
+
           {loading ? (
             <div className='flex justify-center py-12'>
               <CircularProgress />
             </div>
-          ) : filteredDocuments.length === 0 ? (
-            <div className='flex flex-col items-center justify-center py-12 gap-3'>
-              <i className='ri-file-search-line text-5xl text-textSecondary' />
-              <Typography color='text.secondary'>{dl?.noDocuments || 'لا توجد ملفات'}</Typography>
-            </div>
           ) : (
-            <Grid container spacing={3}>
-              {filteredDocuments.map(doc => (
-                <Grid key={doc.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-                  <DocumentCard
-                    doc={doc}
-                    canManage={canManage}
-                    isAr={isAr}
-                    onEdit={openUploadForm}
-                    onDelete={id => setDeleteDialogId(id)}
-                    onDownload={handleDownload}
-                  />
-                </Grid>
-              ))}
-            </Grid>
+            <>
+              {/* Folders grid */}
+              {!isSearching && visibleFolders.length > 0 && (
+                <>
+                  {showFiles && (
+                    <Typography variant='caption' color='text.secondary' sx={{ mb: 1, display: 'block' }}>
+                      <i className='ri-folder-line me-1' />
+                      {isAr ? 'التصنيفات الفرعية' : 'Subcategories'}
+                    </Typography>
+                  )}
+                  <Grid container spacing={2} sx={{ mb: showFiles ? 4 : 0 }}>
+                    {visibleFolders.map(cat => (
+                      <Grid key={cat.id} size={{ xs: 6, sm: 4, md: 3, lg: 2 }}>
+                        <FolderCard category={cat} onClick={() => navigateTo(cat.id)} isAr={isAr} />
+                      </Grid>
+                    ))}
+                  </Grid>
+                </>
+              )}
+
+              {/* Files grid */}
+              {(showFiles || isSearching) && (
+                <>
+                  {isSearching ? (
+                    filteredDocuments.length === 0 ? (
+                      <div className='flex flex-col items-center justify-center py-12 gap-3'>
+                        <i className='ri-file-search-line text-5xl text-textSecondary' />
+                        <Typography color='text.secondary'>{dl?.noDocuments || 'لا توجد ملفات'}</Typography>
+                      </div>
+                    ) : (
+                      <>
+                        <Typography variant='caption' color='text.secondary' sx={{ mb: 1, display: 'block' }}>
+                          {filteredDocuments.length} {dl?.results || 'نتيجة'}
+                        </Typography>
+                        <Grid container spacing={3}>
+                          {filteredDocuments.map(doc => (
+                            <Grid key={doc.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+                              <DocumentCard
+                                doc={doc}
+                                canManage={canManage}
+                                isAr={isAr}
+                                onEdit={openUploadForm}
+                                onDelete={id => setDeleteDialogId(id)}
+                                onDownload={handleDownload}
+                              />
+                            </Grid>
+                          ))}
+                        </Grid>
+                      </>
+                    )
+                  ) : filteredDocuments.length === 0 && visibleFolders.length === 0 ? (
+                    <div className='flex flex-col items-center justify-center py-12 gap-3'>
+                      <i className='ri-file-search-line text-5xl text-textSecondary' />
+                      <Typography color='text.secondary'>{dl?.noDocuments || 'لا توجد ملفات'}</Typography>
+                    </div>
+                  ) : filteredDocuments.length > 0 ? (
+                    <>
+                      {visibleFolders.length > 0 && (
+                        <Typography variant='caption' color='text.secondary' sx={{ mb: 1, display: 'block' }}>
+                          <i className='ri-file-line me-1' />
+                          {isAr ? 'الملفات' : 'Files'} ({filteredDocuments.length})
+                        </Typography>
+                      )}
+                      <Grid container spacing={3}>
+                        {filteredDocuments.map(doc => (
+                          <Grid key={doc.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+                            <DocumentCard
+                              doc={doc}
+                              canManage={canManage}
+                              isAr={isAr}
+                              onEdit={openUploadForm}
+                              onDelete={id => setDeleteDialogId(id)}
+                              onDownload={handleDownload}
+                            />
+                          </Grid>
+                        ))}
+                      </Grid>
+                    </>
+                  ) : null}
+                </>
+              )}
+
+              {/* Empty root state */}
+              {!isSearching && navPath.length === 0 && categories.length === 0 && (
+                <div className='flex flex-col items-center justify-center py-12 gap-3'>
+                  <i className='ri-folder-open-line text-5xl text-textSecondary' />
+                  <Typography color='text.secondary'>{dl?.noCategories || 'لا توجد تصنيفات'}</Typography>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>
