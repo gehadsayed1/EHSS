@@ -34,7 +34,8 @@ export const ENDPOINT_PATHS = {
   },
   Risk: {
     listing: '/Risk/paged',
-    create: '/Risk'
+    create: '/Risk',
+    byId: '/Risk'
   },
   operationsSafety: {
     inspections: '/Inspections',
