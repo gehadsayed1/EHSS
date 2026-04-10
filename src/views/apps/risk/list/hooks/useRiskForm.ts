@@ -47,7 +47,11 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     chemicalTransportInfo: '',
     chemicalRegulatoryInfo: '',
     chemicalOtherInfo: '',
-    chemicalSdsFileUrl: ''
+    chemicalSdsFileUrl: '',
+    requiredControls: '',
+    requiredControlsAr: '',
+    implementationDueDate: '',
+    status: ''
   })
   
   const [otherFormData, setOtherFormData] = useState<Partial<OtherRiskData>>({})
@@ -95,7 +99,11 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
           chemicalDisposal: riskData.chemicalDisposal || '',
           chemicalTransportInfo: riskData.chemicalTransportInfo || '',
           chemicalRegulatoryInfo: riskData.chemicalRegulatoryInfo || '',
-          chemicalOtherInfo: riskData.chemicalOtherInfo || ''
+          chemicalOtherInfo: riskData.chemicalOtherInfo || '',
+          requiredControls: riskData.requiredControls || '',
+          requiredControlsAr: riskData.requiredControlsAr || '',
+          implementationDueDate: riskData.implementationDueDate || '',
+          status: String(riskData.status) || ''
         })
       } else {
         setOtherFormData({
@@ -150,7 +158,11 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
       chemicalDisposal: '',
       chemicalTransportInfo: '',
       chemicalRegulatoryInfo: '',
-      chemicalOtherInfo: ''
+      chemicalOtherInfo: '',
+      requiredControls: '',
+      requiredControlsAr: '',
+      implementationDueDate: '',
+      status: ''
     })
     setOtherFormData({
       requiredControls: '',
