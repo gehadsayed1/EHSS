@@ -34,7 +34,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import LibraryPickerModal from '@/components/ssmsComponents/LibraryPickerModal'
-import type { LibraryPickerItem } from '@/types/smss/documentLibraryTypes'
+import type { LibraryDocument } from '@/types/smss/documentLibraryTypes'
 
 export const SafetyPolicySchema = v.object({
   // المجموعة 1
@@ -102,14 +102,14 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
   // Library Picker state
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerTarget, setPickerTarget] = useState<string>('')
-  const [attachedFiles, setAttachedFiles] = useState<Record<string, LibraryPickerItem>>({})
+  const [attachedFiles, setAttachedFiles] = useState<Record<string, LibraryDocument>>({})
 
   const openPickerFor = (fieldKey: string) => {
     setPickerTarget(fieldKey)
     setPickerOpen(true)
   }
 
-  const handlePickerSelect = (item: LibraryPickerItem) => {
+  const handlePickerSelect = (item: LibraryDocument) => {
     setAttachedFiles(prev => ({ ...prev, [pickerTarget]: item }))
   }
 

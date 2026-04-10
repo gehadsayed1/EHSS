@@ -37,6 +37,14 @@ import {
 } from '@/services/documentLibraryService'
 import type { LibraryDocument, DocumentCategory, DocumentFileType } from '@/types/smss/documentLibraryTypes'
 
+const formatFileSize = (bytes: number): string => {
+  if (!bytes || bytes <= 0) return '—'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
 const FILE_TYPE_ICON: Record<string, string> = {
   PDF: 'ri-file-pdf-line text-error',
   Word: 'ri-file-word-line text-primary',
@@ -97,10 +105,10 @@ const DocumentCard = ({
               }}
             />
           </Tooltip>
-          <Chip label={doc.fileSizeFormatted} size='small' />
+          <Chip label={doc.fileSizeFormatted || formatFileSize((doc as any).fileSize)} size='small' />
           <Chip
             icon={<i className='ri-eye-line text-xs' />}
-            label={doc.usageCount}
+            label={doc.usageCount ?? 0}
             size='small'
             color='primary'
             variant='outlined'
