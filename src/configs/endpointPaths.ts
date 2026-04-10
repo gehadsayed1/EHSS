@@ -39,5 +39,13 @@ export const ENDPOINT_PATHS = {
       track: (id: string) => `/DocumentLibrary/documents/${id}/track`
     },
     statistics: '/DocumentLibrary/statistics'
+  },
+
+  companyData: {
+    companyInfo: {
+      base: `/Company`,
+      updateCompany: (id: string) => `Company/${id}`,
+      uploadLogo: (id: string) => `/Company/${id}/logo`
+    }
   }
 }
