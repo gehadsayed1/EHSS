@@ -438,7 +438,12 @@
     "categoryStats": "Category Statistics",
     "documentCount": "Document Count",
     "totalSize": "Total Size",
-    "noData": "No data available"
+    "noData": "No data available",
+    "pickerTitle": "Pick from Document Library",
+    "results": "result(s)",
+    "usageCount": "Usage Count",
+    "select": "Select",
+    "downloadError": "An error occurred while downloading the file"
   },
   "module_1": {
     "companyInfo": {

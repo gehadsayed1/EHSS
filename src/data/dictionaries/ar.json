@@ -438,7 +438,12 @@
     "categoryStats": "إحصائيات التصنيفات",
     "documentCount": "عدد الملفات",
     "totalSize": "الحجم الكلي",
-    "noData": "لا يوجد بيانات"
+    "noData": "لا يوجد بيانات",
+    "pickerTitle": "سحب من مكتبة الملفات",
+    "results": "نتيجة",
+    "usageCount": "عدد الاستخدامات",
+    "select": "اختر",
+    "downloadError": "حدث خطأ أثناء تحميل الملف"
   },
   "module_1": {
     "companyInfo": {
