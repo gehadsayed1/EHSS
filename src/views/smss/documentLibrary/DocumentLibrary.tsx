@@ -33,7 +33,7 @@ import {
   uploadDocument,
   updateDocument,
   deleteDocument,
-  getDocumentDownloadUrl
+  downloadDocumentAsBlob
 } from '@/services/documentLibraryService'
 import type { LibraryDocument, DocumentCategory, DocumentFileType } from '@/types/smss/documentLibraryTypes'
 
@@ -311,10 +311,21 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
     }
   }
 
-  const handleDownload = (id: string) => {
-    const url = getDocumentDownloadUrl(id)
+  const handleDownload = async (id: string) => {
+    try {
+      const { blob, filename } = await downloadDocumentAsBlob(id)
+      const objectUrl = URL.createObjectURL(blob)
+      const a = document.createElement('a')
 
-    window.open(url, '_blank')
+      a.href = objectUrl
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(objectUrl)
+    } catch (err: any) {
+      toast.error(err?.message || dl?.downloadError || 'حدث خطأ أثناء تحميل الملف')
+    }
   }
 
   return (

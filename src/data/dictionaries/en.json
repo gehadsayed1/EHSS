@@ -421,7 +421,8 @@
     "pickerTitle": "Pick from Document Library",
     "results": "result(s)",
     "usageCount": "Usage Count",
-    "select": "Select"
+    "select": "Select",
+    "downloadError": "An error occurred while downloading the file"
   },
   "module_1": {
     "companyInfo": {
