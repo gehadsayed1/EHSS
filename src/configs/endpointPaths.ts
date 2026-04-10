@@ -42,5 +42,12 @@ export const ENDPOINT_PATHS = {
     picker: {
       search: '/DocumentLibrary/picker/search'
     }
+  },
+  companyData: {
+    companyInfo: {
+      base: `/Company`,
+      updateCompany: (id: string) => `Company/${id}`,
+      uploadLogo: (id: string) => `/Company/${id}/logo`
+    }
   }
 }

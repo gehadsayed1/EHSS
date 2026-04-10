@@ -14,3 +14,5 @@ declare module '@assets/iconify-icons/generated-icons.css' {
   const content: any
   export default content
 }
+
+declare module 'leaflet/dist/leaflet.css'

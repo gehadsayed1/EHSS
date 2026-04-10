@@ -13,6 +13,8 @@ import * as v from 'valibot'
 
 import classNames from 'classnames'
 
+import { useMap } from 'react-leaflet'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useSettings } from '@/@core/hooks/useSettings'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
@@ -20,7 +22,7 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import type { ThemeColor } from '@/@core/types'
 import MapPicker, { DynamicMap, getAddressFromCoords } from '@/components/ssmsComponents/MapPicker'
 
-export const companyInfoSchema = v.object({
+export const companyInfoSchemaOld = v.object({
   latitude: v.optional(v.string()),
   longitude: v.optional(v.string()),
   companyName: v.pipe(v.string(), v.nonEmpty('Company name is required')),
@@ -51,6 +53,47 @@ export const companyInfoSchema = v.object({
   )
 })
 
+export const companyInfoSchema = v.object({
+  latitude: v.optional(v.string()),
+  longitude: v.optional(v.string()),
+  name: v.pipe(v.string(), v.nonEmpty('Company name is required')),
+  nameAr: v.pipe(v.string(), v.nonEmpty('Company name (Arabic) is required')),
+
+  commercialRegister: v.pipe(v.string(), v.nonEmpty('Commercial register is required')),
+
+  taxNumber: v.optional(v.string()),
+
+  industrialLicense: v.optional(v.string()),
+
+  activityId: v.pipe(v.number(), v.minValue(1, 'Company activity is required')),
+
+  address: v.optional(v.string()),
+  addressAr: v.pipe(v.string(), v.nonEmpty('Company address (Arabic) is required')),
+
+  cityId: v.optional(v.number()),
+  regionId: v.optional(v.number()),
+
+  postalCode: v.optional(v.string()),
+
+  mapLocation: v.optional(v.string()),
+
+  phoneNumber: v.optional(v.string()),
+
+  email: v.optional(v.string()),
+
+  website: v.optional(v.string()),
+
+  totalEmployees: v.optional(v.number()),
+
+  companyLogo: v.optional(
+    v.pipe(
+      v.instance(File, 'Please select a valid file'),
+      v.mimeType(['image/jpeg', 'image/png', 'image/webp'], 'Only JPEG, PNG and WebP are allowed'),
+      v.maxSize(1024 * 1024 * 5, 'Max file size is 5MB')
+    )
+  )
+})
+
 export type CompanyInfoSchema = v.InferInput<typeof companyInfoSchema>
 
 export default function CompanyInfo() {
@@ -71,16 +114,22 @@ export default function CompanyInfo() {
   } = useForm<CompanyInfoSchema>({
     resolver: valibotResolver(companyInfoSchema),
     defaultValues: {
-      companyName: '',
-      companyActivity: '',
+      name: '',
+      nameAr: '',
       commercialRegister: '',
+      taxNumber: '',
       industrialLicense: '',
-      companyAddress: '',
-      city: '',
-      region: '',
+      activityId: 0,
+      address: '',
+      addressAr: '',
+      cityId: 0,
+      regionId: 0,
       postalCode: '',
       mapLocation: '',
-      employeeCount: 0,
+      phoneNumber: '',
+      email: '',
+      website: '',
+      totalEmployees: 0,
       companyLogo: undefined,
       latitude: '',
       longitude: ''
@@ -132,6 +181,14 @@ export default function CompanyInfo() {
     initLocation()
   }, [setValue])
 
+  function ChangeView({ center }: { center: any }) {
+    const map = useMap()
+
+    map.setView(center, map.getZoom())
+
+    return null
+  }
+
   const handleMapUpdate = async (lat: number, lng: number) => {
     if (lat) setValue('latitude', lat as any)
     if (lng) setValue('longitude', lng as any)
@@ -142,6 +199,42 @@ export default function CompanyInfo() {
       setValue('mapLocation', address as any)
     }
   }
+
+  const options = [
+    {
+      label: dictionary['module_1'].companyInfo.activities.manufacturing,
+      value: 1
+    },
+    {
+      label: dictionary['module_1'].companyInfo.activities.services,
+      value: 2
+    },
+    {
+      label: dictionary['module_1'].companyInfo.activities.trading,
+      value: 3
+    }
+  ]
+
+  const cityOptions = [
+    { label: 'Cairo', value: 1 },
+    { label: 'Riyadh', value: 2 },
+    { label: 'Dubai', value: 3 }
+  ]
+
+  const regionOptions = [
+    {
+      label: dictionary['module_1'].companyInfo.regions.eastern,
+      value: 1
+    },
+    {
+      label: dictionary['module_1'].companyInfo.regions.western,
+      value: 2
+    },
+    {
+      label: dictionary['module_1'].companyInfo.regions.central,
+      value: 3
+    }
+  ]
 
   return (
     <div className='flex bs-full justify-center'>
@@ -174,49 +267,35 @@ export default function CompanyInfo() {
           >
             <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
               <Controller
-                name='companyName'
+                name='name'
                 control={control}
                 render={({ field }) => (
                   <TextField
                     {...field}
                     fullWidth
                     label={dictionary['module_1'].companyInfo.companyName}
-                    {...(errors.companyName && {
+                    {...(errors.name && {
                       error: true,
-                      helperText: errors.companyName.message
+                      helperText: errors.name.message
                     })}
                   />
                 )}
               />
-
               <Controller
-                name='companyActivity'
+                name='nameAr'
                 control={control}
                 render={({ field }) => (
-                  <Autocomplete
+                  <TextField
                     {...field}
-                    freeSolo={false}
-                    options={[
-                      dictionary['module_1'].companyInfo.activities.manufacturing,
-                      dictionary['module_1'].companyInfo.activities.services,
-                      dictionary['module_1'].companyInfo.activities.trading
-                    ]}
-                    onChange={(_, value) => field.onChange(value)}
-                    renderInput={params => (
-                      <TextField
-                        {...params}
-                        fullWidth
-                        label={dictionary['module_1'].companyInfo.companyActivity}
-                        {...(errors.city && {
-                          error: true,
-                          helperText: errors.city.message
-                        })}
-                      />
-                    )}
+                    fullWidth
+                    label={dictionary['module_1'].companyInfo.companyNameAr}
+                    {...(errors.nameAr && {
+                      error: true,
+                      helperText: errors.nameAr.message
+                    })}
                   />
                 )}
               />
-
               <Controller
                 name='commercialRegister'
                 control={control}
@@ -232,17 +311,73 @@ export default function CompanyInfo() {
                   />
                 )}
               />
-
               <Controller
-                name='industrialLicense'
+                name='taxNumber'
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} fullWidth label={dictionary['module_1'].companyInfo.industrialLicense} />
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label={dictionary['module_1'].companyInfo.taxNumber}
+                    {...(errors.taxNumber && {
+                      error: true,
+                      helperText: errors.taxNumber.message
+                    })}
+                  />
                 )}
               />
+
+              <Controller
+                name='activityId'
+                control={control}
+                render={({ field }) => (
+                  <Autocomplete
+                    value={options.find(opt => opt.value === field.value) || null}
+                    options={[
+                      { label: dictionary['module_1'].companyInfo.activities.manufacturing, value: 1 },
+                      { label: dictionary['module_1'].companyInfo.activities.services, value: 2 },
+                      { label: dictionary['module_1'].companyInfo.activities.trading, value: 3 }
+                    ]}
+                    getOptionLabel={option => option.label}
+                    isOptionEqualToValue={(option, value) => option.value === value.value}
+                    onChange={(_, value) => {
+                      field.onChange(value ? value.value : 0)
+                    }}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        fullWidth
+                        label={dictionary['module_1'].companyInfo.companyActivity}
+                        error={!!errors.activityId}
+                        helperText={errors.activityId?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
+
               <div className='md:col-span-2'>
                 <Controller
-                  name='companyAddress'
+                  name='addressAr'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      multiline
+                      rows={3}
+                      label={dictionary['module_1'].companyInfo.companyAddressAr}
+                      {...(errors.addressAr && {
+                        error: true,
+                        helperText: errors.addressAr.message
+                      })}
+                    />
+                  )}
+                />
+              </div>
+              <div className='md:col-span-2'>
+                <Controller
+                  name='address'
                   control={control}
                   render={({ field }) => (
                     <TextField
@@ -251,32 +386,33 @@ export default function CompanyInfo() {
                       multiline
                       rows={3}
                       label={dictionary['module_1'].companyInfo.companyAddress}
-                      {...(errors.companyAddress && {
+                      {...(errors.address && {
                         error: true,
-                        helperText: errors.companyAddress.message
+                        helperText: errors.address.message
                       })}
                     />
                   )}
                 />
               </div>
               <Controller
-                name='city'
+                name='cityId'
                 control={control}
                 render={({ field }) => (
                   <Autocomplete
-                    {...field}
-                    freeSolo={false}
-                    options={['Cairo', 'Riyadh', 'Dubai']}
-                    onChange={(_, value) => field.onChange(value)}
+                    options={cityOptions}
+                    value={cityOptions.find(opt => opt.value === field.value) || null}
+                    getOptionLabel={option => option.label}
+                    isOptionEqualToValue={(option, value) => option.value === value.value}
+                    onChange={(_, value) => {
+                      field.onChange(value ? value.value : 0)
+                    }}
                     renderInput={params => (
                       <TextField
                         {...params}
                         fullWidth
                         label={dictionary['module_1'].companyInfo.city}
-                        {...(errors.city && {
-                          error: true,
-                          helperText: errors.city.message
-                        })}
+                        error={!!errors.cityId}
+                        helperText={errors.cityId?.message}
                       />
                     )}
                   />
@@ -284,32 +420,30 @@ export default function CompanyInfo() {
               />
 
               <Controller
-                name='region'
+                name='regionId'
                 control={control}
                 render={({ field }) => (
                   <Autocomplete
-                    {...field}
-                    freeSolo={false}
-                    options={[
-                      dictionary['module_1'].companyInfo.regions.eastern,
-                      dictionary['module_1'].companyInfo.regions.western,
-                      dictionary['module_1'].companyInfo.regions.central
-                    ]}
-                    onChange={(_, value) => field.onChange(value)}
+                    options={regionOptions}
+                    value={regionOptions.find(opt => opt.value === field.value) || null}
+                    getOptionLabel={option => option.label}
+                    isOptionEqualToValue={(option, value) => option.value === value.value}
+                    onChange={(_, value) => {
+                      field.onChange(value ? value.value : 0)
+                    }}
                     renderInput={params => (
                       <TextField
                         {...params}
                         fullWidth
                         label={dictionary['module_1'].companyInfo.region}
-                        {...(errors.city && {
-                          error: true,
-                          helperText: errors.city.message
-                        })}
+                        error={!!errors.regionId}
+                        helperText={errors.regionId?.message}
                       />
                     )}
                   />
                 )}
               />
+
               <div className='md:col-span-2 grid'>
                 <div className='col-span-2 flex flex-col gap-1'>
                   <label className='text-sm font-medium text-[var(--mui-palette-text-secondary)]'>
@@ -366,7 +500,52 @@ export default function CompanyInfo() {
               />
 
               <Controller
-                name='employeeCount'
+                name='phoneNumber'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label={dictionary['module_1'].companyInfo.phoneNumber}
+                    {...(errors.phoneNumber && {
+                      error: true,
+                      helperText: errors.phoneNumber.message
+                    })}
+                  />
+                )}
+              />
+              <Controller
+                name='email'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label={dictionary['module_1'].companyInfo.email}
+                    {...(errors.email && {
+                      error: true,
+                      helperText: errors.email.message
+                    })}
+                  />
+                )}
+              />
+              <Controller
+                name='website'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label={dictionary['module_1'].companyInfo.website}
+                    {...(errors.website && {
+                      error: true,
+                      helperText: errors.website.message
+                    })}
+                  />
+                )}
+              />
+              <Controller
+                name='totalEmployees'
                 control={control}
                 render={({ field }) => (
                   <TextField
@@ -374,9 +553,9 @@ export default function CompanyInfo() {
                     type='number'
                     fullWidth
                     label={dictionary['module_1'].companyInfo.employeeCount}
-                    {...(errors.employeeCount && {
+                    {...(errors.totalEmployees && {
                       error: true,
-                      helperText: errors.employeeCount.message
+                      helperText: errors.totalEmployees.message
                     })}
                   />
                 )}
