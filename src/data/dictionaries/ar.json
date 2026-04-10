@@ -320,6 +320,27 @@
     "Loading": "جاري التحميل...",
     "Rows_Per_Page": "الصفوف في الصفحة:",
     "of": "من",
+    "status": {
+      "pending": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل"
+    }
+  },
+  "profile": {
+    "tasks": {
+      "tasks": "المهمات",
+      "task": "المهمة",
+      "leader": "القائد",
+      "team": "الفريق",
+      "progress": "التقدم",
+      "actions": "الإجراءات",
+      "searchTask": "ابحث عن مهمة...",
+      "allLeaders": "كل القادة",
+      "allStatus": "كل الحالات",
+      "pending": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل"
+    }
     "Edit": "تعديل",
     "Add": "إضافة",
     "Risk": "المخاطرة",
