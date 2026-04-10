@@ -48,7 +48,7 @@ import type { Locale } from '@configs/i18n'
 
 // Component Imports
 import TableFilters from './TableFilters'
-import AddRiskDrawer from './AddRiskDrawer'
+import AddRiskModal from './AddRiskModal'
 import OptionMenu from '@core/components/option-menu'
 import { getDepartments } from '@/services/departmentService'
 import { getRisks } from '@/services/riskService'
@@ -129,20 +129,32 @@ const columnHelper = createColumnHelper<RiskTypeWithAction>()
 const RiskListTable = () => {
   // States
   const [addRiskOpen, setAddRiskOpen] = useState(false)
+  const [selectedRisk, setSelectedRisk] = useState<RiskDataType | null>(null)
   const [rowSelection, setRowSelection] = useState({})
+
+  // Handlers
+  const handleModalClose = () => {
+    setAddRiskOpen(false)
+    setSelectedRisk(null)
+  }
+
   const [data, setData] = useState<RiskDataType[]>([])
   const [filteredData, setFilteredData] = useState<RiskDataType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [loading, setLoading] = useState(false)
+
   const [pagination, setPagination] = useState({
     pageIndex: 0,
     pageSize: 10
   })
+
   const [totalRows, setTotalRows] = useState(0)
+
   const [filters, setFilters] = useState({
     status: '',
     departmentId: ''
   })
+
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
   const [statuses, setStatuses] = useState<{ status: number; statusName: string }[]>([])
 
@@ -155,31 +167,32 @@ const RiskListTable = () => {
   // Update URL with current state (excluding pagination)
   const updateURL = () => {
     const params = new URLSearchParams(searchParams.toString())
-    
+
     // Remove pagination parameters from URL
     params.delete('Page')
     params.delete('PageSize')
-    
+
     // Update filters with capital letters
     if (filters.status) {
       params.set('status', filters.status)
     } else {
       params.delete('status')
     }
-    
+
     if (filters.departmentId) {
       params.set('departmentId', filters.departmentId)
     } else {
       params.delete('departmentId')
     }
-    
+
     if (globalFilter) {
       params.set('SearchTerm', globalFilter)
     } else {
       params.delete('SearchTerm')
     }
-    
+
     const newURL = `${window.location.pathname}?${params.toString()}`
+
     router.replace(newURL)
   }
 
@@ -188,17 +201,20 @@ const RiskListTable = () => {
     const fetchDepartments = async () => {
       try {
         const deptData = await getDepartments()
+
         setDepartments(deptData || [])
       } catch (error) {
         console.error('Error fetching departments:', error)
       }
     }
+
     fetchDepartments()
   }, [])
 
   // Fetch risks
   const fetchRisks = async () => {
     setLoading(true)
+
     try {
       const params: RiskParams = {
         Page: pagination.pageIndex + 1,
@@ -210,7 +226,6 @@ const RiskListTable = () => {
 
       const response: RiskResponse = await getRisks(params)
 
-      
       // Use the backend response structure
       const risksData = response.items || []
       const totalRecords = response.totalCount || 0
@@ -224,6 +239,7 @@ const RiskListTable = () => {
         const uniqueStatuses = Array.from(
           new Map(risksData.map(risk => [risk.status, { status: risk.status, statusName: risk.statusName }])).values()
         )
+
         setStatuses(uniqueStatuses)
       } else {
         setStatuses([])
@@ -244,7 +260,7 @@ const RiskListTable = () => {
     const status = searchParams.get('status') || ''
     const departmentId = searchParams.get('departmentId') || ''
     const search = searchParams.get('SearchTerm') || ''
-    
+
     setFilters({ status, departmentId })
     setGlobalFilter(search)
   }, [])
@@ -381,13 +397,7 @@ const RiskListTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
             <span className='text-lg'>{row.original.statusColor}</span>
-            <Chip
-              variant='tonal'
-              label={row.original.statusName}
-              size='small'
-              color='primary'
-              className='capitalize'
-            />
+            <Chip variant='tonal' label={row.original.statusName} size='small' color='primary' className='capitalize' />
           </div>
         )
       }),
@@ -395,7 +405,9 @@ const RiskListTable = () => {
         header: t.columns.dueDate,
         cell: ({ row }) => (
           <Typography variant='body2'>
-            {row.original.implementationDueDate ? new Date(row.original.implementationDueDate).toLocaleDateString() : '-'}
+            {row.original.implementationDueDate
+              ? new Date(row.original.implementationDueDate).toLocaleDateString()
+              : '-'}
           </Typography>
         )
       }),
@@ -426,9 +438,7 @@ const RiskListTable = () => {
       columnHelper.accessor('createdAt', {
         header: t.columns.created,
         cell: ({ row }) => (
-          <Typography variant='body2'>
-            {new Date(row.original.createdAt).toLocaleDateString()}
-          </Typography>
+          <Typography variant='body2'>{new Date(row.original.createdAt).toLocaleDateString()}</Typography>
         )
       }),
       columnHelper.accessor('action', {
@@ -438,7 +448,12 @@ const RiskListTable = () => {
             <IconButton onClick={() => console.log('View risk:', row.original.id)}>
               <i className='ri-eye-line text-textSecondary' />
             </IconButton>
-            <IconButton onClick={() => console.log('Edit risk:', row.original.id)}>
+            <IconButton
+              onClick={() => {
+                setSelectedRisk(row.original)
+                setAddRiskOpen(true)
+              }}
+            >
               <i className='ri-edit-box-line text-textSecondary' />
             </IconButton>
             <IconButton onClick={() => console.log('Delete risk:', row.original.id)}>
@@ -498,12 +513,7 @@ const RiskListTable = () => {
     <>
       <Card>
         <CardHeader title={t.filters} />
-        <TableFilters
-          setFilters={setFilters}
-          risksData={data}
-          departments={departments}
-          statuses={statuses}
-        />
+        <TableFilters setFilters={setFilters} risksData={data} departments={departments} statuses={statuses} />
         <Divider />
         <div className='flex justify-between p-5 gap-4 flex-col items-start sm:flex-row sm:items-center'>
           <Button
@@ -521,7 +531,14 @@ const RiskListTable = () => {
               placeholder={t.search}
               className='max-sm:is-full'
             />
-            <Button variant='contained' onClick={() => setAddRiskOpen(!addRiskOpen)} className='max-sm:is-full'>
+            <Button
+              variant='contained'
+              onClick={() => {
+                setSelectedRisk(null)
+                setAddRiskOpen(true)
+              }}
+              className='max-sm:is-full'
+            >
               {t.addNew}
             </Button>
           </div>
@@ -602,9 +619,10 @@ const RiskListTable = () => {
           }}
         />
       </Card>
-      <AddRiskDrawer
+      <AddRiskModal
         open={addRiskOpen}
-        handleClose={() => setAddRiskOpen(!addRiskOpen)}
+        handleClose={handleModalClose}
+        riskData={selectedRisk}
         departments={departments}
         users={[]} // You would fetch users from a service
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}

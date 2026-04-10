@@ -216,12 +216,12 @@ const NavSearch = () => {
   return (
     <>
       {isBreakpointReached || settings.layout === 'horizontal' ? (
-        <IconButton className='text-textPrimary' onClick={() => setOpen(true)}>
+        <IconButton className='text-textPrimary' onClick={() => setOpen(true)} suppressHydrationWarning>
           <i className='ri-search-line text-textPrimary' />
         </IconButton>
       ) : (
         <div className='flex items-center gap-2 cursor-pointer' onClick={() => setOpen(true)}>
-          <IconButton className='text-textPrimary' onClick={() => setOpen(true)}>
+          <IconButton className='text-textPrimary' onClick={() => setOpen(true)} suppressHydrationWarning>
             <i className='ri-search-line text-textPrimary' />
           </IconButton>
           <div className='whitespace-nowrap select-none text-textDisabled'>Search ⌘K</div>
@@ -232,7 +232,7 @@ const NavSearch = () => {
           <Title hidden />
           <Description hidden />
           <i className='ri-search-line' />
-          <CommandInput value={searchValue} onValueChange={setSearchValue} />
+          <CommandInput value={searchValue} onValueChange={setSearchValue} suppressHydrationWarning />
           <span className='text-textDisabled'>[esc]</span>
           <i className='ri-close-line cursor-pointer' onClick={() => setOpen(false)} />
         </div>

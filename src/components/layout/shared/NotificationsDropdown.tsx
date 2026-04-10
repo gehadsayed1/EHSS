@@ -172,7 +172,7 @@ const NotificationDropdown = ({ notifications }: { notifications: NotificationsT
 
   return (
     <>
-      <IconButton ref={anchorRef} onClick={handleToggle} className='!text-textPrimary'>
+      <IconButton ref={anchorRef} onClick={handleToggle} className='!text-textPrimary' suppressHydrationWarning>
         <Badge
           color='error'
           className='cursor-pointer'

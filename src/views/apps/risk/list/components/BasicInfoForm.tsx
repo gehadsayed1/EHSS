@@ -1,0 +1,275 @@
+// React Imports
+import { useDictionary } from '@/contexts/DictionaryContext'
+
+// MUI Imports
+import Grid from '@mui/material/Grid'
+import TextField from '@mui/material/TextField'
+import FormControl from '@mui/material/FormControl'
+import InputLabel from '@mui/material/InputLabel'
+import Select from '@mui/material/Select'
+import MenuItem from '@mui/material/MenuItem'
+
+// Type Imports
+import type { BaseRiskData } from '../types'
+
+type BasicInfoFormProps = {
+  formData: BaseRiskData
+  onInputChange: (field: string) => (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => void
+  departments: { id: string; name: string }[]
+  users: { id: string; name: string }[]
+  locations: { id: string; name: string }[]
+  activities: { id: string; name: string }[]
+}
+
+const BasicInfoForm = ({ 
+  formData, 
+  onInputChange, 
+  departments, 
+  users, 
+  locations, 
+  activities 
+}: BasicInfoFormProps) => {
+  const dictionary = useDictionary()
+
+  const textFieldStyles = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '8px',
+      '& fieldset': { borderColor: 'divider' },
+      '&:hover fieldset': { borderColor: 'primary.main' },
+      '&.Mui-focused fieldset': { borderColor: 'primary.main' }
+    }
+  }
+
+  const selectStyles = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '8px',
+      '& fieldset': { borderColor: 'divider' },
+      '&:hover fieldset': { borderColor: 'primary.main' },
+      '&.Mui-focused fieldset': { borderColor: 'primary.main' }
+    }
+  }
+
+  return (
+    <Grid container spacing={3}>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <TextField
+          fullWidth
+          label={dictionary['shared']?.TitleEn || 'Title (English)'}
+          value={formData.title}
+          onChange={(e) => onInputChange('title')(e)}
+          required
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <TextField
+          fullWidth
+          label={dictionary['shared']?.TitleAr || 'Title (Arabic)'}
+          value={formData.titleAr}
+          onChange={(e) => onInputChange('titleAr')(e)}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12 }}>
+        <TextField
+          fullWidth
+          label={dictionary['shared']?.DescriptionEn || 'Description (English)'}
+          multiline
+          rows={3}
+          value={formData.description}
+          onChange={(e) => onInputChange('description')(e)}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12 }}>
+        <TextField
+          fullWidth
+          label={dictionary['shared']?.DescriptionAr || 'Description (Arabic)'}
+          multiline
+          rows={3}
+          value={formData.descriptionAr}
+          onChange={(e) => onInputChange('descriptionAr')(e)}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel id='department-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
+            {dictionary['shared']?.Department || 'Department'}
+          </InputLabel>
+          <Select
+            fullWidth
+            id='department-select'
+            value={formData.departmentId}
+            onChange={(e) => onInputChange('departmentId')(e)}
+            label={dictionary['shared']?.Department || 'Department'}
+            labelId='department-select'
+            sx={selectStyles}
+          >
+            {departments.map(dept => (
+              <MenuItem key={dept.id} value={dept.id}>
+                {dept.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel id='risk-owner-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
+            {dictionary['shared']?.RiskOwner || 'Risk Owner'}
+          </InputLabel>
+          <Select
+            fullWidth
+            id='risk-owner-select'
+            value={formData.riskOwnerId}
+            onChange={(e) => onInputChange('riskOwnerId')(e)}
+            label={dictionary['shared']?.RiskOwner || 'Risk Owner'}
+            labelId='risk-owner-select'
+            sx={selectStyles}
+          >
+            {users.map(user => (
+              <MenuItem key={user.id} value={user.id}>
+                {user.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel id='location-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
+            Location
+          </InputLabel>
+          <Select
+            fullWidth
+            id='location-select'
+            value={formData.locationId}
+            onChange={(e) => onInputChange('locationId')(e)}
+            label="Location"
+            labelId='location-select'
+            sx={selectStyles}
+          >
+            {locations.map(location => (
+              <MenuItem key={location.id} value={location.id}>
+                {location.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel id='activity-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
+            Activity
+          </InputLabel>
+          <Select
+            fullWidth
+            id='activity-select'
+            value={formData.activityId}
+            onChange={(e) => onInputChange('activityId')(e)}
+            label="Activity"
+            labelId='activity-select'
+            sx={selectStyles}
+          >
+            {activities.map(activity => (
+              <MenuItem key={activity.id} value={activity.id}>
+                {activity.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel id='responsible-party-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
+            Responsible Party
+          </InputLabel>
+          <Select
+            fullWidth
+            id='responsible-party-select'
+            value={formData.responsiblePartyId}
+            onChange={(e) => onInputChange('responsiblePartyId')(e)}
+            label="Responsible Party"
+            labelId='responsible-party-select'
+            sx={selectStyles}
+          >
+            {users.map(user => (
+              <MenuItem key={user.id} value={user.id}>
+                {user.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel id='responsible-department-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
+            Responsible Department
+          </InputLabel>
+          <Select
+            fullWidth
+            id='responsible-department-select'
+            value={formData.responsibleDepartmentId}
+            onChange={(e) => onInputChange('responsibleDepartmentId')(e)}
+            label="Responsible Department"
+            labelId='responsible-department-select'
+            sx={selectStyles}
+          >
+            {departments.map(dept => (
+              <MenuItem key={dept.id} value={dept.id}>
+                {dept.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid size={{ xs: 12 }}>
+        <TextField
+          fullWidth
+          label="Current Controls (English)"
+          multiline
+          rows={2}
+          value={formData.currentControls}
+          onChange={(e) => onInputChange('currentControls')(e)}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12 }}>
+        <TextField
+          fullWidth
+          label="Current Controls (Arabic)"
+          multiline
+          rows={2}
+          value={formData.currentControlsAr}
+          onChange={(e) => onInputChange('currentControlsAr')(e)}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12 }}>
+        <TextField
+          fullWidth
+          label="Exposure Mechanism (English)"
+          multiline
+          rows={2}
+          value={formData.exposureMechanism}
+          onChange={(e) => onInputChange('exposureMechanism')(e)}
+          sx={textFieldStyles}
+        />
+      </Grid>
+      <Grid size={{ xs: 12 }}>
+        <TextField
+          fullWidth
+          label="Exposure Mechanism (Arabic)"
+          multiline
+          rows={2}
+          value={formData.exposureMechanismAr}
+          onChange={(e) => onInputChange('exposureMechanismAr')(e)}
+          sx={textFieldStyles}
+        />
+      </Grid>
+    </Grid>
+  )
+}
+
+export default BasicInfoForm

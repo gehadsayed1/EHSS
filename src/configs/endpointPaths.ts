@@ -18,17 +18,26 @@ export const ENDPOINT_PATHS = {
     reports: '/Incident/reports',
     details: '/Incident/{id}',
     update: '/Incident/{id}',
-    injuries: '/injuries',
+    injuries: '/Incident/{incidentId}/injuries',
+    injuryById: '/Incident/injuries/{id}',
     witnesses: '/witnesses'
   },
   Risk: {
-    listing: '/Risk/paged'
+    listing: '/Risk/paged',
+    create: '/Risk'
   },
   documentLibrary: {
     categories: {
       tree: '/DocumentLibrary/categories/tree',
       base: '/DocumentLibrary/categories',
       byId: (id: string) => `/DocumentLibrary/categories/${id}`
-    }
+    },
+    documents: {
+      base: '/DocumentLibrary/documents',
+      byId: (id: string) => `/DocumentLibrary/documents/${id}`,
+      download: (id: string) => `/DocumentLibrary/documents/${id}/download`,
+      track: (id: string) => `/DocumentLibrary/documents/${id}/track`
+    },
+    statistics: '/DocumentLibrary/statistics'
   }
 }

@@ -1,7 +1,7 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
-import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, Witness } from '@/types/incidents'
+import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, InjuryPayload } from '@/types/incidents'
 
 export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
   try {
@@ -97,22 +97,40 @@ export const updateIncidentDetails = async (id: string, data: Partial<IncidentDe
   }
 }
 
-export const addIncidentInjury = async (data: Partial<Injury>): Promise<Injury> => {
+export const getInjuries = async (incidentId: string): Promise<Injury[]> => {
   try {
-    const response = await axiosInstance.post(ENDPOINT_PATHS.incidents.injuries, data)
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.injuries.replace('{incidentId}', incidentId))
+
     return response.data
   } catch (error) {
-    console.error('Error adding injury:', error)
+    console.error('Error fetching injuries:', error)
     throw error
   }
 }
 
-export const addIncidentWitness = async (data: Partial<Witness>): Promise<Witness> => {
+export const createInjury = async (incidentId: string, data: InjuryPayload): Promise<void> => {
   try {
-    const response = await axiosInstance.post(ENDPOINT_PATHS.incidents.witnesses, data)
-    return response.data
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.injuries.replace('{incidentId}', incidentId), data)
   } catch (error) {
-    console.error('Error adding witness:', error)
+    console.error('Error creating injury:', error)
+    throw error
+  }
+}
+
+export const updateInjury = async (id: string, data: InjuryPayload): Promise<void> => {
+  try {
+    await axiosInstance.put(ENDPOINT_PATHS.incidents.injuryById.replace('{id}', id), data)
+  } catch (error) {
+    console.error('Error updating injury:', error)
+    throw error
+  }
+}
+
+export const deleteInjury = async (id: string): Promise<void> => {
+  try {
+    await axiosInstance.delete(ENDPOINT_PATHS.incidents.injuryById.replace('{id}', id))
+  } catch (error) {
+    console.error('Error deleting injury:', error)
     throw error
   }
 }
