@@ -43,7 +43,6 @@ export const ENDPOINT_PATHS = {
       search: '/DocumentLibrary/picker/search'
     }
   },
-
   companyData: {
     companyInfo: {
       base: `/Company`,
