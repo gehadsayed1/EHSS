@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -12,12 +12,13 @@ import * as v from 'valibot'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { createIncident } from '@/services/incidentService'
+import { getDepartments } from '@/services/departmentService'
 
 export const reportIncidentSchema = v.object({
   type: v.pipe(v.number('Type is required'), v.minValue(0, 'Type is required')),
   incidentDateTime: v.pipe(v.string(), v.nonEmpty('Date and time are required')),
   workStartTime: v.pipe(v.string(), v.nonEmpty('Work start time is required')),
-  location: v.pipe(v.string(), v.nonEmpty('Location is required')),
+  departmentId: v.pipe(v.string(), v.nonEmpty('Location is required')),
   description: v.pipe(v.string(), v.nonEmpty('Description is required'))
 })
 
@@ -35,6 +36,22 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   const { lang: locale } = params
 
   const [loading, setLoading] = useState(false)
+  const [departments, setDepartments] = useState<any[]>([])
+
+  useEffect(() => {
+    const fetchDepartments = async () => {
+      try {
+        const response = await getDepartments()
+        const data = Array.isArray(response) ? response : response.items || []
+
+        setDepartments(data)
+      } catch (error) {
+        console.error('Failed to fetch departments', error)
+      }
+    }
+
+    fetchDepartments()
+  }, [])
 
   const {
     control,
@@ -46,7 +63,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       type: '' as unknown as number,
       incidentDateTime: '',
       workStartTime: '',
-      location: '',
+      departmentId: '',
       description: ''
     }
   })
@@ -54,13 +71,16 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   const onSubmit = async (data: ReportIncidentSchema) => {
     setLoading(true)
 
+    const selectedDept = departments.find(d => d.id === data.departmentId)
+
     try {
       await createIncident({
         type: data.type,
         incidentDateTime: data.incidentDateTime,
         workStartTime: data.workStartTime,
-        location: data.location,
-        locationAr: data.location,
+        departmentId: data.departmentId,
+        location: selectedDept?.name || '',
+        locationAr: selectedDept?.nameAr || '',
         description: data.description,
         descriptionAr: data.description
       })
@@ -151,16 +171,26 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         />
 
         <Controller
-          name='location'
+          name='departmentId'
           control={control}
           render={({ field }) => (
             <TextField
               {...field}
+              select
               fullWidth
               label={dictionary['shared'].Location}
-              error={Boolean(errors.location)}
-              helperText={errors.location?.message}
-            />
+              error={Boolean(errors.departmentId)}
+              helperText={errors.departmentId?.message}
+            >
+              <MenuItem value='' disabled>
+                {dictionary['shared'].Location}
+              </MenuItem>
+              {departments.map(dept => (
+                <MenuItem key={dept.id} value={dept.id}>
+                  {locale === 'ar' ? dept.nameAr : dept.name}
+                </MenuItem>
+              ))}
+            </TextField>
           )}
         />
 

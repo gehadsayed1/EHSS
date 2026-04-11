@@ -387,7 +387,14 @@
     "CausesIdentified": "تحليل الأسباب الجذرية (RCA)",
     "CausesIdentificationDescription": "تحديد العوامل الأساسية",
     "AssignOfficer": "تعيين مسؤول",
-    "AssignOfficerSuccess": "تم تعيين المسؤول بنجاح"
+    "AssignOfficerSuccess": "تم تعيين المسؤول بنجاح",
+    "Decision": "القرار",
+    "RequiresInvestigation": "هل يتطلب الأمر تحقيقاً؟",
+    "Justification": "مبررات القرار",
+    "DecisionSavedSuccess": "تم حفظ القرار بنجاح",
+    "InvestigationRequired": "نعم (يتطلب تحقيق)",
+    "NoInvestigationRequired": "لا (لا يتطلب تحقيق)",
+    "SaveDecision": "حفظ القرار"
   },
   "profile": {
     "tasks": {

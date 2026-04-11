@@ -26,6 +26,7 @@ import WitnessesSection from './components/WitnessesSection'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import InvestigationsSection from './components/InvestigationsSection'
 import AssignOfficerModal from '@/components/ssmsComponents/AssignOfficerModal'
+import DecisionSection from './components/DecisionSection'
 
 type IncidentDetailsViewProps = {
   id: string
@@ -222,10 +223,17 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               label={(dictionary['shared'] as any)?.SiteInfo || 'Site Info'} 
             />
             <Tab 
-              icon={<i className='ri-search-eye-line' style={{ fontSize: 20 }} />} 
+              icon={<i className='ri-scales-3-line' style={{ fontSize: 20 }} />} 
               iconPosition="start" 
-              label={(dictionary['navigation'] as any)?.investigations || 'Investigations'} 
+              label={(dictionary['shared'] as any)?.Decision || 'Decision'} 
             />
+            {incident.requiresInvestigation && (
+              <Tab 
+                icon={<i className='ri-search-eye-line' style={{ fontSize: 20 }} />} 
+                iconPosition="start" 
+                label={(dictionary['navigation'] as any)?.investigations || 'Investigations'} 
+              />
+            )}
           </Tabs>
         </Box>
 
@@ -242,7 +250,10 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === 2 && <CausesSection incident={incident} />}
           {activeTab === 3 && <WitnessesSection incidentId={incident.id} />}
           {activeTab === 4 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
-          {activeTab === 5 && <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />}
+          {activeTab === 5 && <DecisionSection incident={incident} onSuccess={() => fetchIncident(false)} />}
+          {activeTab === 6 && incident.requiresInvestigation && (
+            <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />
+          )}
         </Box>
       </Box>
 
