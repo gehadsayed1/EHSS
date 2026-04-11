@@ -7,7 +7,7 @@ import { useParams } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import type { ButtonProps } from '@mui/material'
-import { Autocomplete, Button, TextField } from '@mui/material'
+import { Autocomplete, Button, CircularProgress, TextField } from '@mui/material'
 import { Building2 } from 'lucide-react'
 import * as v from 'valibot'
 
@@ -21,6 +21,15 @@ import FileUploader from '@/components/ssmsComponents/FileUploader'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import type { ThemeColor } from '@/@core/types'
 import MapPicker, { DynamicMap, getAddressFromCoords } from '@/components/ssmsComponents/MapPicker'
+import {
+  createCompany,
+  getActivities,
+  getCities,
+  getCompany,
+  getRegions,
+  updateCompany,
+  uploadCompanyLogo
+} from '@/services/(companyDataModule)/companyInfoService'
 
 export const companyInfoSchemaOld = v.object({
   latitude: v.optional(v.string()),
@@ -54,8 +63,8 @@ export const companyInfoSchemaOld = v.object({
 })
 
 export const companyInfoSchema = v.object({
-  latitude: v.optional(v.string()),
-  longitude: v.optional(v.string()),
+  latitude: v.optional(v.number()),
+  longitude: v.optional(v.number()),
   name: v.pipe(v.string(), v.nonEmpty('Company name is required')),
   nameAr: v.pipe(v.string(), v.nonEmpty('Company name (Arabic) is required')),
 
@@ -83,7 +92,7 @@ export const companyInfoSchema = v.object({
 
   website: v.optional(v.string()),
 
-  totalEmployees: v.optional(v.number()),
+  totalEmployees: v.optional(v.string()),
 
   companyLogo: v.optional(
     v.pipe(
@@ -97,19 +106,45 @@ export const companyInfoSchema = v.object({
 export type CompanyInfoSchema = v.InferInput<typeof companyInfoSchema>
 
 export default function CompanyInfo() {
-  const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
-    children,
-    color,
-    variant
-  })
+  const [activityOptions, setActivityOptions] = useState<{ label: string; value: number }[]>([])
+  const [regionOptions, setRegionOptions] = useState<{ label: string; value: number }[]>([])
+  const [cityOptions, setCityOptions] = useState<{ label: string; value: number }[]>([])
+  const [loading, setLoading] = useState(true)
+  const [existingCompanyId, setExistingCompanyId] = useState<string | null>(null)
 
   const dictionary = useDictionary()
   const { settings } = useSettings()
+
+  // CHECK IF THERE'S COMPANY
+  useEffect(() => {
+    const loadCompanyData = async () => {
+      try {
+        const companyData = await getCompany()
+
+        if (companyData && companyData.id) {
+          setExistingCompanyId(companyData.id)
+
+          reset({
+            ...companyData,
+            totalEmployees: String(companyData.totalEmployees ?? '0'),
+            activityId: companyData.activityId,
+            regionId: companyData.regionId,
+            cityId: companyData.cityId
+          })
+        }
+      } catch (error) {
+        console.error('No existing company found or error occurred')
+      }
+    }
+
+    loadCompanyData()
+  }, [])
 
   const {
     control,
     handleSubmit,
     setValue,
+    reset,
     formState: { errors }
   } = useForm<CompanyInfoSchema>({
     resolver: valibotResolver(companyInfoSchema),
@@ -129,15 +164,47 @@ export default function CompanyInfo() {
       phoneNumber: '',
       email: '',
       website: '',
-      totalEmployees: 0,
+      totalEmployees: '0',
       companyLogo: undefined,
-      latitude: '',
-      longitude: ''
+      latitude: 0,
+      longitude: 0
     }
   })
 
-  const onSubmit = (data: CompanyInfoSchema) => {
+  const onSubmit = async (data: CompanyInfoSchema) => {
     console.log(data)
+
+    try {
+      let companyId = existingCompanyId
+
+      if (companyId) {
+        await updateCompany(companyId, data)
+        console.log('Company updated successfully!')
+      } else {
+        const newCompany = await createCompany(data)
+
+        companyId = newCompany.id
+        setExistingCompanyId(companyId)
+        console.log('Company created successfully!')
+      }
+
+      if (data.companyLogo && companyId) {
+        const logoFormData = new FormData()
+
+        logoFormData.append('companyId', companyId)
+
+        logoFormData.append('logo', data.companyLogo)
+        console.log(Object.fromEntries(logoFormData.entries()))
+        await uploadCompanyLogo(companyId, logoFormData)
+        console.log('Company created and logo uploaded successfully!')
+      }
+    } catch (error) {
+      console.error('Workflow failed:', error)
+    }
+  }
+
+  const onError = (errors: any) => {
+    console.error('Form Errors:', errors)
   }
 
   const defaultPos: [number, number] = [30.0444, 31.2357]
@@ -145,8 +212,6 @@ export default function CompanyInfo() {
   const params = useParams()
 
   const { lang: locale } = params
-
-  console.log(locale)
 
   useEffect(() => {
     const initLocation = async () => {
@@ -181,13 +246,42 @@ export default function CompanyInfo() {
     initLocation()
   }, [setValue])
 
-  function ChangeView({ center }: { center: any }) {
-    const map = useMap()
+  useEffect(() => {
+    const fetchLookups = async () => {
+      try {
+        setLoading(true)
 
-    map.setView(center, map.getZoom())
+        const [activities, regions, cities] = await Promise.all([getActivities(), getRegions(), getCities()])
 
-    return null
-  }
+        setActivityOptions(
+          activities.map(item => ({
+            label: locale === 'ar' ? item.nameAr : item.name,
+            value: item.id
+          }))
+        )
+
+        setRegionOptions(
+          regions.map(item => ({
+            label: locale === 'ar' ? item.nameAr : item.name,
+            value: item.id
+          }))
+        )
+
+        setCityOptions(
+          cities.map(item => ({
+            label: locale === 'ar' ? item.nameAr : item.name,
+            value: item.id
+          }))
+        )
+      } catch (error) {
+        console.error('Failed to fetch lookups', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchLookups()
+  }, [locale])
 
   const handleMapUpdate = async (lat: number, lng: number) => {
     if (lat) setValue('latitude', lat as any)
@@ -199,42 +293,6 @@ export default function CompanyInfo() {
       setValue('mapLocation', address as any)
     }
   }
-
-  const options = [
-    {
-      label: dictionary['module_1'].companyInfo.activities.manufacturing,
-      value: 1
-    },
-    {
-      label: dictionary['module_1'].companyInfo.activities.services,
-      value: 2
-    },
-    {
-      label: dictionary['module_1'].companyInfo.activities.trading,
-      value: 3
-    }
-  ]
-
-  const cityOptions = [
-    { label: 'Cairo', value: 1 },
-    { label: 'Riyadh', value: 2 },
-    { label: 'Dubai', value: 3 }
-  ]
-
-  const regionOptions = [
-    {
-      label: dictionary['module_1'].companyInfo.regions.eastern,
-      value: 1
-    },
-    {
-      label: dictionary['module_1'].companyInfo.regions.western,
-      value: 2
-    },
-    {
-      label: dictionary['module_1'].companyInfo.regions.central,
-      value: 3
-    }
-  ]
 
   return (
     <div className='flex bs-full justify-center'>
@@ -262,10 +320,18 @@ export default function CompanyInfo() {
           <form
             noValidate
             autoComplete='off'
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, onError)}
             className='grid grid-cols-1 gap-5 p-6 m-auto flex-1 w-full max-w-[920px]'
           >
             <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+              <div className='relative md:col-span-2 flex py-1 items-center'>
+                <div className='flex-grow border-t border-gray-300'></div>
+                <span className='flex-shrink mx-4 text-gray-400 text-sm font-medium uppercase tracking-wider'>
+                  {dictionary['module_1'].companyInfo.companyInformation || 'Company Information'}
+                </span>
+                <div className='flex-grow border-t border-gray-300'></div>
+              </div>
+
               <Controller
                 name='name'
                 control={control}
@@ -332,12 +398,8 @@ export default function CompanyInfo() {
                 control={control}
                 render={({ field }) => (
                   <Autocomplete
-                    value={options.find(opt => opt.value === field.value) || null}
-                    options={[
-                      { label: dictionary['module_1'].companyInfo.activities.manufacturing, value: 1 },
-                      { label: dictionary['module_1'].companyInfo.activities.services, value: 2 },
-                      { label: dictionary['module_1'].companyInfo.activities.trading, value: 3 }
-                    ]}
+                    value={activityOptions.find(opt => opt.value === field.value) || null}
+                    options={activityOptions}
                     getOptionLabel={option => option.label}
                     isOptionEqualToValue={(option, value) => option.value === value.value}
                     onChange={(_, value) => {
@@ -350,11 +412,30 @@ export default function CompanyInfo() {
                         label={dictionary['module_1'].companyInfo.companyActivity}
                         error={!!errors.activityId}
                         helperText={errors.activityId?.message}
+                        slotProps={{
+                          input: {
+                            ...params.InputProps,
+                            endAdornment: (
+                              <>
+                                {loading ? <CircularProgress color='inherit' size={20} /> : null}
+                                {params.InputProps.endAdornment}
+                              </>
+                            )
+                          }
+                        }}
                       />
                     )}
                   />
                 )}
               />
+
+              <div className='relative md:col-span-2 flex py-1 items-center'>
+                <div className='flex-grow border-t border-gray-300'></div>
+                <span className='flex-shrink mx-4 text-gray-400 text-sm font-medium uppercase tracking-wider'>
+                  {dictionary['module_1'].companyInfo.companyAddress || 'Company Address'}
+                </span>
+                <div className='flex-grow border-t border-gray-300'></div>
+              </div>
 
               <div className='md:col-span-2'>
                 <Controller
@@ -413,6 +494,17 @@ export default function CompanyInfo() {
                         label={dictionary['module_1'].companyInfo.city}
                         error={!!errors.cityId}
                         helperText={errors.cityId?.message}
+                        slotProps={{
+                          input: {
+                            ...params.InputProps,
+                            endAdornment: (
+                              <>
+                                {loading ? <CircularProgress color='inherit' size={20} /> : null}
+                                {params.InputProps.endAdornment}
+                              </>
+                            )
+                          }
+                        }}
                       />
                     )}
                   />
@@ -438,6 +530,17 @@ export default function CompanyInfo() {
                         label={dictionary['module_1'].companyInfo.region}
                         error={!!errors.regionId}
                         helperText={errors.regionId?.message}
+                        slotProps={{
+                          input: {
+                            ...params.InputProps,
+                            endAdornment: (
+                              <>
+                                {loading ? <CircularProgress color='inherit' size={20} /> : null}
+                                {params.InputProps.endAdornment}
+                              </>
+                            )
+                          }
+                        }}
                       />
                     )}
                   />
@@ -498,6 +601,14 @@ export default function CompanyInfo() {
                   <TextField {...field} fullWidth label={dictionary['module_1'].companyInfo.postalCode} />
                 )}
               />
+
+              <div className='relative md:col-span-2 flex py-1 items-center'>
+                <div className='flex-grow border-t border-gray-300'></div>
+                <span className='flex-shrink mx-4 text-gray-400 text-sm font-medium uppercase tracking-wider'>
+                  {dictionary['module_1'].companyInfo.companyContactInfo || 'Company Contact'}
+                </span>
+                <div className='flex-grow border-t border-gray-300'></div>
+              </div>
 
               <Controller
                 name='phoneNumber'
