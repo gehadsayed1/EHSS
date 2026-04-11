@@ -185,3 +185,15 @@ export const assignOfficer = async (incidentId: string, officerId: string): Prom
     throw error
   }
 }
+
+export const decideInvestigation = async (
+  id: string,
+  data: { incidentId: string; requiresInvestigation: boolean; decisionJustification: string }
+): Promise<void> => {
+  try {
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.decideInvestigation.replace('{id}', id), data)
+  } catch (error) {
+    console.error('Error deciding investigation:', error)
+    throw error
+  }
+}

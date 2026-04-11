@@ -387,7 +387,14 @@
     "CausesIdentified": "Root Cause Analysis (RCA)",
     "CausesIdentificationDescription": "Identification of primary factors",
     "AssignOfficer": "Assign Officer",
-    "AssignOfficerSuccess": "Officer assigned successfully"
+    "AssignOfficerSuccess": "Officer assigned successfully",
+    "Decision": "Decision",
+    "RequiresInvestigation": "Requires Investigation?",
+    "Justification": "Decision Justification",
+    "DecisionSavedSuccess": "Decision saved successfully",
+    "InvestigationRequired": "Yes (Requires Investigation)",
+    "NoInvestigationRequired": "No (No Investigation)",
+    "SaveDecision": "Save Decision"
   },
   "profile": {
     "tasks": {
