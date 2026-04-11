@@ -468,6 +468,8 @@
       "email": "Email",
       "website": "Website",
       "submit": "Save",
+      "companyInformation": "Company Information",
+      "companyContactInfo": "Contact Information",
       "activities": {
         "manufacturing": "Manufacturing",
         "services": "Services",

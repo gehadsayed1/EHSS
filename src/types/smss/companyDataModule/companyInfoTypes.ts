@@ -1,4 +1,5 @@
 export type CompanyInfoType = {
+  id?: string
   name: string
   nameAr: string
   commercialRegister: string

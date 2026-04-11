@@ -468,6 +468,8 @@
       "email": "البريد الإلكتروني",
       "website": "الموقع الإلكتروني",
       "submit": "حفظ البيانات",
+      "companyInformation": "معلومات الشركة",
+      "companyContactInfo": "بيانات التواصل",
       "activities": {
         "manufacturing": "تصنيع",
         "services": "خدمات",

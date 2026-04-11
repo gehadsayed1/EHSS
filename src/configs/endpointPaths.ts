@@ -58,5 +58,10 @@ export const ENDPOINT_PATHS = {
       updateCompany: (id: string) => `Company/${id}`,
       uploadLogo: (id: string) => `/Company/${id}/logo`
     }
+  },
+  lookup: {
+    activities: '/Lookup/activities',
+    regions: '/Lookup/regions',
+    cities: '/Lookup/cities'
   }
 }
