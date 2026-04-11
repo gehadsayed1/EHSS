@@ -1,6 +1,7 @@
 // React Imports
 import { useDictionary } from '@/contexts/DictionaryContext'
 
+
 // MUI Imports
 import Grid from '@mui/material/Grid'
 import TextField from '@mui/material/TextField'
@@ -70,7 +71,7 @@ const OtherRiskForm = ({ formData, onInputChange, statuses }: OtherRiskFormProps
           label="Implementation Due Date"
           value={formData.implementationDueDate || ''}
           onChange={(e) => onInputChange('implementationDueDate')(e)}
-          InputLabelProps={{ 
+          InputLabelProps={{
             shrink: true,
             sx: { '&.Mui-focused': { color: 'primary.main' } }
           }}
