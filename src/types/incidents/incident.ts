@@ -14,6 +14,7 @@ export type Incident = {
   descriptionAr: string
   reportedByName: string
   reportedAt: string
+  directOfficerName: string
 }
 
 export type IncidentListItem = {
@@ -29,6 +30,7 @@ export type IncidentListItem = {
   location: string
   reportedByName: string
   reportedAt: string
+  directOfficerName: string
 }
 
 export type InjuryDetails = {
@@ -84,7 +86,9 @@ export type IncidentDetails = {
   description: string
   reportedByName: string
   directOfficerName: string
+  causes: number[]
   causesName: string[]
+  initialCauses: number[]
   initialCausesName: string[]
   recoveryAction: string
   equipmentRepaired: boolean
@@ -93,4 +97,10 @@ export type IncidentDetails = {
   requiresInvestigation: boolean
   injuries: InjuryDetails[]
   investigations: InvestigationDetails[]
+}
+
+export type UpdateIncidentCausesPayload = {
+  incidentNumber: string
+  causes: number[]
+  initialCauses: number[]
 }

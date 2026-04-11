@@ -15,6 +15,7 @@ import OverviewSection from './components/OverviewSection'
 import InjuriesSection from './components/InjuriesSection'
 import CausesSection from './components/CausesSection'
 import SiteInfoSection from './components/SiteInfoSection'
+import WitnessesSection from './components/WitnessesSection'
 
 
 
@@ -211,6 +212,11 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               label={(dictionary['shared'] as any)?.Causes || 'Causes'} 
             />
             <Tab 
+              icon={<i className='ri-group-line' style={{ fontSize: 20 }} />} 
+              iconPosition="start" 
+              label={(dictionary['navigation'] as any)?.witnesses || 'Witnesses'} 
+            />
+            <Tab 
               icon={<i className='ri-map-pin-line' style={{ fontSize: 20 }} />} 
               iconPosition="start" 
               label={(dictionary['shared'] as any)?.SiteInfo || 'Site Info'} 
@@ -227,8 +233,9 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === 0 && <OverviewSection incident={incident} locale={locale as string} dictionary={dictionary} />}
           {activeTab === 1 && <InjuriesSection incidentId={incident.id} />}
           {activeTab === 2 && <CausesSection incident={incident} />}
-          {activeTab === 3 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
-          {activeTab === 4 && <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />}
+          {activeTab === 3 && <WitnessesSection incidentId={incident.id} />}
+          {activeTab === 4 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
+          {activeTab === 5 && <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />}
         </Box>
       </Box>
     </Box>

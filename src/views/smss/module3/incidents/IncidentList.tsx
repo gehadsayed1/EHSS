@@ -38,6 +38,7 @@ import { useIncidents } from '@/hooks/useIncidents'
 import type { IncidentListItem } from '@/types/incidents'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import IncidentForm from '@/views/incidents/IncidentForm'
+import { format } from 'date-fns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -180,68 +181,84 @@ const IncidentList = () => {
             }}
           >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
-            {row.original.statusName}
+            {row.original.statusName || <Box sx={{ width: '100%', textAlign: 'center' }}>-</Box>}
           </span>
         )
       }),
       columnHelper.accessor('incidentDateTime', {
         header: dictionary['shared'].Date,
-        cell: ({ row }) => (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.2 }}>
+        cell: ({ row }) =>
+          row.original.incidentDateTime ? (
             <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', fontSize: '0.82rem' }}>
-              {new Date(row.original.incidentDateTime).toLocaleDateString(locale as string)}
+              {format(new Date(row.original.incidentDateTime), 'dd/MM/yyyy - HH:mm')}
             </Typography>
-            <Typography variant='caption' sx={{ color: 'text.disabled', fontSize: '0.72rem' }}>
-              {new Date(row.original.incidentDateTime).toLocaleTimeString(locale as string, {
-                hour: '2-digit',
-                minute: '2-digit'
-              })}
+          ) : (
+            <Typography variant='body2' sx={{ width: '100%', textAlign: 'center', color: 'text.disabled' }}>
+              -
             </Typography>
-          </Box>
-        )
+          )
       }),
       columnHelper.accessor('location', {
         header: dictionary['shared'].Location,
-        cell: ({ row }) => (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <i className='ri-map-pin-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
-            <Typography variant='body2' sx={{ color: 'text.secondary', fontSize: '0.82rem' }}>
-              {row.original.location}
+        cell: ({ row }) =>
+          row.original.location ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <i className='ri-map-pin-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
+              <Typography variant='body2' sx={{ color: 'text.secondary', fontSize: '0.82rem' }}>
+                {row.original.location}
+              </Typography>
+            </Box>
+          ) : (
+            <Typography variant='body2' sx={{ width: '100%', textAlign: 'center', color: 'text.disabled' }}>
+              -
             </Typography>
-          </Box>
-        )
+          )
       }),
       columnHelper.accessor('reportedByName', {
         header: dictionary['shared'].ReportedBy,
-        cell: ({ row }) => (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 30,
-                height: 30,
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Typography sx={{ color: '#fff', fontSize: '0.65rem', fontWeight: 700, lineHeight: 1 }}>
-                {row.original.reportedByName?.charAt(0)?.toUpperCase() ?? '?'}
-              </Typography>
-            </Box>
-            <Box>
+        cell: ({ row }) =>
+          row.original.reportedByName ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box
+                sx={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}
+              >
+                <Typography sx={{ color: '#fff', fontSize: '0.65rem', fontWeight: 700 }}>
+                  {row.original.reportedByName?.charAt(0)?.toUpperCase()}
+                </Typography>
+              </Box>
               <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', fontSize: '0.82rem' }}>
                 {row.original.reportedByName}
               </Typography>
-              {row.original.reportedAt && (
-                <Typography variant='caption' sx={{ color: 'text.disabled', fontSize: '0.70rem' }}>
-                  {new Date(row.original.reportedAt).toLocaleDateString(locale as string)}
-                </Typography>
-              )}
             </Box>
-          </Box>
+          ) : (
+            <Typography variant='body2' sx={{ width: '100%', textAlign: 'center', color: 'text.disabled' }}>
+              -
+            </Typography>
+          )
+      }),
+      columnHelper.accessor('directOfficerName', {
+        header: dictionary['shared'].DirectOfficer,
+        cell: ({ row }) => (
+          <Typography
+            variant='body2'
+            sx={{
+              color: 'text.secondary',
+              fontSize: '0.82rem',
+              width: '100%',
+              textAlign: row.original.directOfficerName ? 'start' : 'center'
+            }}
+          >
+            {row.original.directOfficerName || '-'}
+          </Typography>
         )
       }),
       columnHelper.display({
@@ -252,7 +269,8 @@ const IncidentList = () => {
             <Tooltip title='View Details'>
               <IconButton
                 size='small'
-                onClick={() => {
+                onClick={e => {
+                  e.stopPropagation()
                   router.push(`/${localeValue}/incidents/${row.original.id}`)
                 }}
                 sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'primary.lighter' } }}

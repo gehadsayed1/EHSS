@@ -1,16 +1,7 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
-import type {
-  Incident,
-  GetIncidentsParams,
-  PagedResult,
-  IncidentListItem,
-  IncidentStatistics,
-  IncidentDetails,
-  Injury,
-  InjuryPayload
-} from '@/types/incidents'
+import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, InjuryPayload, Witness, WitnessPayload } from '@/types/incidents'
 
 export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
   try {
@@ -140,6 +131,44 @@ export const deleteInjury = async (id: string): Promise<void> => {
     await axiosInstance.delete(ENDPOINT_PATHS.incidents.injuryById.replace('{id}', id))
   } catch (error) {
     console.error('Error deleting injury:', error)
+    throw error
+  }
+}
+
+export const getWitnesses = async (incidentId: string): Promise<Witness[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.witnesses.replace('{incidentId}', incidentId))
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching witnesses:', error)
+    throw error
+  }
+}
+
+export const createWitness = async (incidentId: string, data: WitnessPayload): Promise<void> => {
+  try {
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.witnesses.replace('{incidentId}', incidentId), data)
+  } catch (error) {
+    console.error('Error creating witness:', error)
+    throw error
+  }
+}
+
+export const updateWitness = async (id: string, data: WitnessPayload): Promise<void> => {
+  try {
+    await axiosInstance.put(ENDPOINT_PATHS.incidents.witnessById.replace('{id}', id), data)
+  } catch (error) {
+    console.error('Error updating witness:', error)
+    throw error
+  }
+}
+
+export const deleteWitness = async (id: string): Promise<void> => {
+  try {
+    await axiosInstance.delete(ENDPOINT_PATHS.incidents.witnessById.replace('{id}', id))
+  } catch (error) {
+    console.error('Error deleting witness:', error)
     throw error
   }
 }
