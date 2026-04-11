@@ -99,6 +99,7 @@ export type IncidentDetails = {
   hazardsRemoved: boolean
   financialLoss: number | null
   requiresInvestigation: boolean
+  decisionJustification?: string
   injuries: InjuryDetails[]
   investigations: InvestigationDetails[]
 }
