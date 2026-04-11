@@ -28,6 +28,9 @@ export type IncidentListItem = {
   statusColor: string
   incidentDateTime: string
   location: string
+  locationAr?: string
+  description?: string
+  descriptionAr?: string
   reportedByName: string
   reportedAt: string
   directOfficerName: string
@@ -84,6 +87,7 @@ export type IncidentDetails = {
   location: string
   locationAr: string
   description: string
+  descriptionAr: string
   reportedByName: string
   directOfficerName: string
   causes: number[]

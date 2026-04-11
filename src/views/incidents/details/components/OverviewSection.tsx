@@ -49,20 +49,20 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
 
       <DetailItem
         icon='ri-hashtag'
-        label='Incident Number'
+        label={dictionary?.module_3?.incidents?.items?.incidentNumber || 'Incident Number'}
         value={incident.incidentNumber}
         color='primary.main'
       />
 
       <DetailItem
         icon='ri-calendar-event-line'
-        label='Date & Time'
+        label={dictionary?.shared?.Date || 'Date & Time'}
         value={new Date(incident.incidentDateTime).toLocaleString(locale)}
       />
 
       <DetailItem
         icon='ri-error-warning-line'
-        label='Incident Type'
+        label={dictionary?.shared?.Type || 'Incident Type'}
         value={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography variant='body1' fontWeight={500}>{incident.typeName}</Typography>
@@ -73,7 +73,7 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
 
       <DetailItem
         icon='ri-flashlight-line'
-        label='Status'
+        label={dictionary?.shared?.Status || 'Status'}
         value={
           <Chip
             label={`${incident.statusColor} ${incident.statusName}`}
@@ -86,7 +86,7 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
 
       <DetailItem
         icon='ri-user-follow-line'
-        label='Reported By'
+        label={dictionary?.shared?.ReportedBy || 'Reported By'}
         value={incident.reportedByName}
       />
 
@@ -128,17 +128,17 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
 
       <DetailItem
         icon='ri-map-pin-line'
-        label='Location'
+        label={dictionary?.shared?.Location || 'Location'}
         value={locale === 'ar' && incident.locationAr ? incident.locationAr : incident.location}
       />
 
       <Box sx={{ gridColumn: { md: 'span 2' } }}>
         <DetailItem
           icon='ri-text-snippet'
-          label='Detailed Description'
+          label={dictionary?.shared?.details || 'Detailed Description'}
           value={
             <Typography variant='body1' sx={{ lineHeight: 1.7, color: 'text.secondary' }}>
-              {incident.description}
+              {locale === 'ar' && incident.descriptionAr ? incident.descriptionAr : incident.description}
             </Typography>
           }
         />

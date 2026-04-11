@@ -7,12 +7,13 @@ import { useParams, useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { Button, TextField, MenuItem, Box } from '@mui/material'
+import Typography from '@mui/material/Typography'
 import * as v from 'valibot'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { createIncident } from '@/services/incidentService'
-import { getDepartments } from '@/services/departmentService'
+import { getSites } from '@/services/departmentService'
 
 export const reportIncidentSchema = v.object({
   type: v.pipe(v.number('Type is required'), v.minValue(0, 'Type is required')),
@@ -36,21 +37,21 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   const { lang: locale } = params
 
   const [loading, setLoading] = useState(false)
-  const [departments, setDepartments] = useState<any[]>([])
+  const [sites, setSites] = useState<any[]>([])
 
   useEffect(() => {
-    const fetchDepartments = async () => {
+    const fetchSites = async () => {
       try {
-        const response = await getDepartments()
+        const response = await getSites()
         const data = Array.isArray(response) ? response : response.items || []
 
-        setDepartments(data)
+        setSites(data)
       } catch (error) {
-        console.error('Failed to fetch departments', error)
+        console.error('Failed to fetch sites', error)
       }
     }
 
-    fetchDepartments()
+    fetchSites()
   }, [])
 
   const {
@@ -71,7 +72,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   const onSubmit = async (data: ReportIncidentSchema) => {
     setLoading(true)
 
-    const selectedDept = departments.find(d => d.id === data.departmentId)
+    const selectedSite = sites.find(s => s.id === data.departmentId)
 
     try {
       await createIncident({
@@ -79,8 +80,8 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         incidentDateTime: data.incidentDateTime,
         workStartTime: data.workStartTime,
         departmentId: data.departmentId,
-        location: selectedDept?.name || '',
-        locationAr: selectedDept?.nameAr || '',
+        location: selectedSite?.name || '',
+        locationAr: selectedSite?.nameAr || '',
         description: data.description,
         descriptionAr: data.description
       })
@@ -107,6 +108,51 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
 
   return (
     <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          mb: 6,
+          animation: 'fadeInDown 0.6s ease-out'
+        }}
+      >
+        <Box
+          component='img'
+          src='/images/smss/incidents/report-header.png'
+          alt='Incident Report'
+          sx={{
+            width: 140,
+            height: 140,
+            objectFit: 'contain',
+            filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.2))',
+            mb: 2,
+            animation: 'float 3s ease-in-out infinite',
+            '@keyframes float': {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            '@keyframes fadeInDown': {
+              from: { opacity: 0, transform: 'translateY(-20px)' },
+              to: { opacity: 1, transform: 'translateY(0)' }
+            }
+          }}
+        />
+        <Typography
+          variant='h5'
+          sx={{
+            fontWeight: 800,
+            color: 'primary.main',
+            textTransform: 'uppercase',
+            letterSpacing: '1px',
+            textAlign: 'center'
+          }}
+        >
+          {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
+        </Typography>
+        <Box sx={{ width: 60, height: 4, bgcolor: 'primary.main', mt: 1, borderRadius: 2, opacity: 0.6 }} />
+      </Box>
+
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
         <Controller
           name='type'
@@ -185,9 +231,9 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               <MenuItem value='' disabled>
                 {dictionary['shared'].Location}
               </MenuItem>
-              {departments.map(dept => (
-                <MenuItem key={dept.id} value={dept.id}>
-                  {locale === 'ar' ? dept.nameAr : dept.name}
+              {sites.map(site => (
+                <MenuItem key={site.id} value={site.id}>
+                  {locale === 'ar' ? site.nameAr : site.name}
                 </MenuItem>
               ))}
             </TextField>
