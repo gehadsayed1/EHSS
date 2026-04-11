@@ -385,7 +385,9 @@
     "NoInitialCauses": "لم يتم تسجيل أسباب أولية.",
     "CausesUpdateSuccess": "تم تحديث أسباب الحادث بنجاح",
     "CausesIdentified": "تحليل الأسباب الجذرية (RCA)",
-    "CausesIdentificationDescription": "تحديد العوامل الأساسية"
+    "CausesIdentificationDescription": "تحديد العوامل الأساسية",
+    "AssignOfficer": "تعيين مسؤول",
+    "AssignOfficerSuccess": "تم تعيين المسؤول بنجاح"
   },
   "profile": {
     "tasks": {

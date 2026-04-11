@@ -25,6 +25,7 @@ import WitnessesSection from './components/WitnessesSection'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import InvestigationsSection from './components/InvestigationsSection'
+import AssignOfficerModal from '@/components/ssmsComponents/AssignOfficerModal'
 
 type IncidentDetailsViewProps = {
   id: string
@@ -41,26 +42,25 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const [error, setError] = useState<string | null>(null)
 
   const [activeTab, setActiveTab] = useState(0)
+  const [assignModalOpen, setAssignModalOpen] = useState(false)
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue)
   }
 
-  const fetchIncident = async () => {
+  const fetchIncident = async (showLoading = true) => {
     try {
-      setLoading(true)
+      if (showLoading) setLoading(true)
       const data = await getIncidentById(id)
 
       setIncident(data)
-
     } catch (err) {
-
       // @ts-ignore - Temporary bypass if Error key is not typed in the dictionary yet
       setError(dictionary['shared']?.Error || 'Failed to load incident details')
 
       console.error(err)
     } finally {
-      setLoading(false)
+      if (showLoading) setLoading(false)
     }
   }
 
@@ -230,7 +230,14 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         </Box>
 
         <Box sx={{ p: 4 }}>
-          {activeTab === 0 && <OverviewSection incident={incident} locale={locale as string} dictionary={dictionary} />}
+          {activeTab === 0 && (
+            <OverviewSection 
+              incident={incident} 
+              locale={locale as string} 
+              dictionary={dictionary} 
+              onAssignClick={() => setAssignModalOpen(true)}
+            />
+          )}
           {activeTab === 1 && <InjuriesSection incidentId={incident.id} />}
           {activeTab === 2 && <CausesSection incident={incident} />}
           {activeTab === 3 && <WitnessesSection incidentId={incident.id} />}
@@ -238,6 +245,14 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === 5 && <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />}
         </Box>
       </Box>
+
+      <AssignOfficerModal
+        open={assignModalOpen}
+        setOpen={setAssignModalOpen}
+        incidentId={incident.id}
+        incidentNumber={incident.incidentNumber}
+        onSuccess={() => fetchIncident(false)}
+      />
     </Box>
   )
 }

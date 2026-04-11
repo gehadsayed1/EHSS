@@ -1,4 +1,4 @@
-import { Typography, Box, Chip } from '@mui/material'
+import { Typography, Box, Chip, Button } from '@mui/material'
 
 import type { IncidentDetails } from '@/types/incidents'
 
@@ -6,6 +6,7 @@ type Props = {
   incident: IncidentDetails
   locale: string
   dictionary?: any
+  onAssignClick?: () => void
 }
 
 const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: string, label: string, value: React.ReactNode, color?: string }) => (
@@ -14,7 +15,7 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
       sx={{
         width: 38,
         height: 38,
-        
+
         bgcolor: 'action.hover',
         display: 'flex',
         alignItems: 'center',
@@ -42,7 +43,7 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
   </Box>
 )
 
-const OverviewSection = ({ incident, locale }: Props) => {
+const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props) => {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 6 }}>
 
@@ -91,8 +92,38 @@ const OverviewSection = ({ incident, locale }: Props) => {
 
       <DetailItem
         icon='ri-shield-user-line'
-        label='Direct Officer'
-        value={incident.directOfficerName || 'Not Assigned'}
+        label={dictionary?.shared?.DirectOfficer || 'Direct Officer'}
+
+        value={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Typography variant='body1' fontWeight={500}>
+              {incident.directOfficerName || dictionary?.shared?.No_data_available || 'Not Assigned'}
+            </Typography>
+
+            <Button
+              size='small'
+              variant='outlined'
+              color='primary'
+              startIcon={<i className='ri-user-add-line' />}
+              onClick={onAssignClick}
+              sx={{
+                px: 2,
+                height: 32,
+                fontSize: '0.8rem',
+                marginTop: 1,
+                borderRadius: '8px',
+                fontWeight: 600,
+                borderWidth: '1.5px',
+                '&:hover': {
+                  borderWidth: '1.5px',
+                  bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)'
+                }
+              }}
+            >
+              {dictionary?.shared?.AssignOfficer || 'Assign'}
+            </Button>
+          </Box>
+        }
       />
 
       <DetailItem
