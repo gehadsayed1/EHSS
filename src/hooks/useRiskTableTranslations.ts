@@ -19,6 +19,7 @@ const defaultRiskTableTranslations: RiskTableTranslations = {
     chemical: 'Chemical',
     riskOwner: 'Risk Owner',
     responsibleParty: 'Responsible Party',
+    responsibleDepartment: 'Responsible Department',
     status: 'Status',
     dueDate: 'Due Date',
     implemented: 'Implemented',
@@ -43,7 +44,7 @@ const defaultRiskTableTranslations: RiskTableTranslations = {
 };
 
 export const useRiskTableTranslations = (): RiskTableTranslations => {
-  const dictionary = useDictionary() as Dictionary;
+  const dictionary = useDictionary() as unknown as Dictionary;
   
   const translations = dictionary?.risk?.table;
   
@@ -52,14 +53,24 @@ export const useRiskTableTranslations = (): RiskTableTranslations => {
     return defaultRiskTableTranslations;
   }
   
+  // Ensure responsibleDepartment is present by merging with defaults
+  const mergedTranslations = {
+    ...defaultRiskTableTranslations,
+    ...translations,
+    columns: {
+      ...defaultRiskTableTranslations.columns,
+      ...translations?.columns
+    }
+  };
+  
   // Optional: Validate required keys exist
   const requiredKeys: (keyof RiskTableTranslations)[] = ['filters', 'search', 'addNew', 'export', 'noRisks'];
-  const missingKeys = requiredKeys.filter(key => !translations[key]);
+  const missingKeys = requiredKeys.filter(key => !mergedTranslations[key]);
   
   if (missingKeys.length > 0) {
     console.warn(`Missing translations: ${missingKeys.join(', ')}`);
-    return { ...defaultRiskTableTranslations, ...translations };
+    return mergedTranslations;
   }
   
-  return translations;
+  return mergedTranslations;
 };

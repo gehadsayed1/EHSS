@@ -22,8 +22,6 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     exposureMechanismAr: '',
     requiredControls: '',
     requiredControlsAr: '',
-    responsiblePartyId: '',
-    responsibleDepartmentId: '',
     implementationDueDate: '',
     status: ''
   })
@@ -186,7 +184,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
 
   const getFinalData = () => {
     if (riskType === 'chemical') {
-      return { ...baseFormData, ...chemicalFormData, isChemical: true, status: baseFormData.status ? Number(baseFormData.status) : undefined }
+      return { ...baseFormData, ...chemicalFormData, isChemical: true, status: chemicalFormData.status ? Number(chemicalFormData.status) : undefined }
     } else {
       return { ...baseFormData, ...otherFormData, isChemical: false, status: otherFormData.status ? Number(otherFormData.status) : undefined }
     }
