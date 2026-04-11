@@ -210,12 +210,14 @@ const IncidentList = () => {
       }),
       columnHelper.accessor('location', {
         header: dictionary['shared'].Location,
-        cell: ({ row }) =>
-          row.original.location ? (
+        cell: ({ row }) => {
+          const loc = locale === 'ar' && row.original.locationAr ? row.original.locationAr : row.original.location;
+
+          return loc ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <i className='ri-map-pin-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
               <Typography variant='body2' sx={{ color: 'text.secondary', fontSize: '0.82rem' }}>
-                {row.original.location}
+                {loc}
               </Typography>
             </Box>
           ) : (
@@ -223,6 +225,7 @@ const IncidentList = () => {
               -
             </Typography>
           )
+        }
       }),
       columnHelper.accessor('reportedByName', {
         header: dictionary['shared'].ReportedBy,
@@ -292,7 +295,7 @@ const IncidentList = () => {
         )
       })
     ],
-    [dictionary, locale, localeValue, router]
+    [dictionary, locale, localeValue, router, isMounted]
   )
 
   const table = useReactTable({
@@ -379,10 +382,7 @@ const IncidentList = () => {
         }}
       >
         <DialogContent sx={{ p: { xs: 3, sm: 5 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4 }}>
-            <Typography variant='h5'>
-              {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
-            </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mb: 4 }}>
             <IconButton onClick={() => setOpenReportDialog(false)} aria-label='close'>
               <i className='tabler-x' />
             </IconButton>

@@ -16,6 +16,9 @@ export const mapIncidentToListItem = (item: Incident): IncidentListItem => {
     statusColor: item.statusColor,
     incidentDateTime: item.incidentDateTime,
     location: item.location,
+    locationAr: item.locationAr,
+    description: item.description,
+    descriptionAr: item.descriptionAr,
     reportedByName: item.reportedByName,
     reportedAt: item.reportedAt,
     directOfficerName: item.directOfficerName

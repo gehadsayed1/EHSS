@@ -10,3 +10,13 @@ export const getDepartments = async () => {
     throw error
   }
 }
+export const getSites = async () => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.sites)
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching sites:', error)
+    throw error
+  }
+}

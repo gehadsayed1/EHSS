@@ -6,6 +6,7 @@ export const ENDPOINT_PATHS = {
     register: '/Auth/register'
   },
   departments: '/Departments',
+  sites: '/Sites/paged',
   roles: '/Roles',
   incidents: {
     incident: '/Incident/paged',
