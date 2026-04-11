@@ -172,3 +172,16 @@ export const deleteWitness = async (id: string): Promise<void> => {
     throw error
   }
 }
+
+export const assignOfficer = async (incidentId: string, officerId: string): Promise<void> => {
+  try {
+    const url = ENDPOINT_PATHS.incidents.assignOfficer
+      .replace('{id}', incidentId)
+      .replace('{officerId}', officerId)
+
+    await axiosInstance.post(url)
+  } catch (error) {
+    console.error('Error assigning officer:', error)
+    throw error
+  }
+}

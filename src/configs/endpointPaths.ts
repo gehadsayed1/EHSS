@@ -18,10 +18,14 @@ export const ENDPOINT_PATHS = {
     reports: '/Incident/reports',
     details: '/Incident/{id}',
     update: '/Incident/{id}',
+    assignOfficer: '/Incident/{id}/assign-officer/{officerId}',
     injuries: '/Incident/{incidentId}/injuries',
     injuryById: '/Incident/injuries/{id}',
     witnesses: '/Incident/{incidentId}/witnesses',
     witnessById: '/Incident/witnesses/{id}'
+  },
+  users: {
+    paged: '/Users/paged'
   },
   Risk: {
     listing: '/Risk/paged',

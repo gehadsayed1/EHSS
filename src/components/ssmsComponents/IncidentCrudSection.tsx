@@ -160,10 +160,13 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
   // Helper for translating with variables
   const t = (str: string, variables: Record<string, string>) => {
     let result = str
+
     Object.entries(variables).forEach(([key, value]) => {
       result = result.replace(`{${key}}`, value)
     })
+
     return result
+
   }
 
   return (
@@ -275,8 +278,8 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
 
       <Dialog open={formOpen} onClose={handleFormClose} fullWidth maxWidth='sm'>
         <DialogTitle>
-          {editingItem 
-            ? t(shared.EditEntity || 'Edit {entity}', { entity: entityLabel }) 
+          {editingItem
+            ? t(shared.EditEntity || 'Edit {entity}', { entity: entityLabel })
             : t(shared.AddEntity || 'Add {entity}', { entity: entityLabel })}
         </DialogTitle>
         <DialogContent>
@@ -297,6 +300,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                       disabled={field.disabled}
                       placeholder={field.placeholder}
                       error={Boolean(errors[field.name as keyof TPayload])}
+
                       helperText={(errors[field.name as keyof TPayload] as any)?.message}
                       onChange={e => {
                         const val = field.type === 'number' || field.type === 'select'
@@ -342,11 +346,11 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
         <DialogTitle>{t(shared.DeleteConfirmTitle || 'Delete {entity}', { entity: entityLabel })}</DialogTitle>
         <DialogContent>
           <Typography>
-            {deletingItem 
-              ? t(shared.DeleteConfirmMessage || 'Are you sure you want to delete {entity} record for {item}?', { 
-                  entity: entityLabel, 
-                  item: getItemName(deletingItem) 
-                }) 
+            {deletingItem
+              ? t(shared.DeleteConfirmMessage || 'Are you sure you want to delete {entity} record for {item}?', {
+                  entity: entityLabel,
+                  item: getItemName(deletingItem)
+                })
               : ''}
           </Typography>
         </DialogContent>

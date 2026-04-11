@@ -385,7 +385,9 @@
     "NoInitialCauses": "No initial causes recorded.",
     "CausesUpdateSuccess": "Incident causes updated successfully",
     "CausesIdentified": "Root Cause Analysis (RCA)",
-    "CausesIdentificationDescription": "Identification of primary factors"
+    "CausesIdentificationDescription": "Identification of primary factors",
+    "AssignOfficer": "Assign Officer",
+    "AssignOfficerSuccess": "Officer assigned successfully"
   },
   "profile": {
     "tasks": {

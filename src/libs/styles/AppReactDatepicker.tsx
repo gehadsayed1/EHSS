@@ -517,7 +517,7 @@ const AppReactDatepicker = (props: Props) => {
   const { boxProps, ...rest } = props
 
   return (
-    <StyledReactDatePicker {...boxProps}>
+    <StyledReactDatePicker {...boxProps} suppressHydrationWarning>
       <ReactDatePickerComponent popperPlacement='bottom-start' {...rest} />
     </StyledReactDatePicker>
   )

@@ -95,7 +95,7 @@ const DebouncedInput = ({
     return () => clearTimeout(timeout)
   }, [value, debounce])
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' suppressHydrationWarning />
 }
 
 // Stable column helper — defined once at module level to avoid re-render loops
@@ -108,6 +108,11 @@ const IncidentList = () => {
   const localeValue = Array.isArray(locale) ? locale[0] : locale
   const dictionary = useDictionary()
   const [openReportDialog, setOpenReportDialog] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const {
     data,
@@ -187,16 +192,21 @@ const IncidentList = () => {
       }),
       columnHelper.accessor('incidentDateTime', {
         header: dictionary['shared'].Date,
-        cell: ({ row }) =>
-          row.original.incidentDateTime ? (
+        cell: ({ row }) => {
+          if (!isMounted || !row.original.incidentDateTime) {
+            return (
+              <Typography variant='body2' sx={{ width: '100%', textAlign: 'center', color: 'text.disabled' }}>
+                -
+              </Typography>
+            )
+          }
+
+          return (
             <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', fontSize: '0.82rem' }}>
               {format(new Date(row.original.incidentDateTime), 'dd/MM/yyyy - HH:mm')}
             </Typography>
-          ) : (
-            <Typography variant='body2' sx={{ width: '100%', textAlign: 'center', color: 'text.disabled' }}>
-              -
-            </Typography>
           )
+        }
       }),
       columnHelper.accessor('location', {
         header: dictionary['shared'].Location,
@@ -307,7 +317,7 @@ const IncidentList = () => {
   })
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }} suppressHydrationWarning>
       {/* Header */}
       <Box
         sx={{
@@ -332,6 +342,7 @@ const IncidentList = () => {
           size='large'
           startIcon={<i className='ri-add-line' />}
           onClick={() => setOpenReportDialog(true)}
+          suppressHydrationWarning
           sx={{
             borderRadius: 0.5,
             px: 4,
