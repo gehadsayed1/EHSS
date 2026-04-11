@@ -48,11 +48,13 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type { ThemeColor } from '@core/types'
 import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
 import type { Locale } from '@configs/i18n'
+import { RiskStatus } from '@/types/risk/enums'
 
 // Component Imports
 import AddRiskModal from './AddRiskModal'
 import OptionMenu from '@core/components/option-menu'
 import { getDepartments } from '@/services/departmentService'
+import { getUsers } from '@/services/usersService'
 import { getRisks } from '@/services/riskService'
 
 // Util Imports
@@ -147,7 +149,7 @@ const RiskListTable = () => {
 
   const [pagination, setPagination] = useState({
     pageIndex: 0,
-    pageSize: 10
+    pageSize: 5
   })
 
   const [totalRows, setTotalRows] = useState(0)
@@ -158,6 +160,7 @@ const RiskListTable = () => {
   })
 
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
+  const [users, setUsers] = useState<{ id: string; name: string }[]>([])
   const [statuses, setStatuses] = useState<{ status: number; statusName: string }[]>([])
 
   // Hooks
@@ -198,7 +201,7 @@ const RiskListTable = () => {
     router.replace(newURL)
   }
 
-  // Fetch departments
+  // Fetch departments, users, and statuses
   useEffect(() => {
     const fetchDepartments = async () => {
       try {
@@ -210,7 +213,35 @@ const RiskListTable = () => {
       }
     }
 
+    const fetchUsers = async () => {
+      try {
+        const usersData = await getUsers()
+
+        setUsers((usersData || []).map(user => ({ id: user.id, name: user.fullName || user.userName || user.email || '' })))
+      } catch (error) {
+        console.error('Error fetching users:', error)
+      }
+    }
+
+    const fetchStatuses = async () => {
+      try {
+        // Use local enum instead of API call since /Risk/statuses endpoint doesn't exist
+        const statusesData = [
+          { status: RiskStatus.Open, statusName: 'Open' },
+          { status: RiskStatus.InProgress, statusName: 'InProgress' },
+          { status: RiskStatus.Monitored, statusName: 'Monitored' },
+          { status: RiskStatus.Closed, statusName: 'Closed' }
+        ]
+        setStatuses(statusesData)
+      } catch (error) {
+        console.error('Error setting statuses:', error)
+        setStatuses([])
+      }
+    }
+
     fetchDepartments()
+    fetchUsers()
+    fetchStatuses()
   }, [])
 
   // Fetch risks
@@ -218,11 +249,19 @@ const RiskListTable = () => {
     setLoading(true)
 
     try {
+      // Convert status enum value to string format expected by backend
+      const statusMap: { [key: string]: string } = {
+        '0': 'open',
+        '1': 'inprogress', 
+        '2': 'monitored',
+        '3': 'closed'
+      }
+
       const params: RiskParams = {
         Page: pagination.pageIndex + 1,
         PageSize: pagination.pageSize,
         SearchTerm: globalFilter || undefined,
-        ...(filters.status !== '' && { status: filters.status }),
+        ...(filters.status !== '' && { status: statusMap[filters.status] || filters.status }),
         ...(filters.departmentId !== '' && { departmentId: filters.departmentId })
       }
 
@@ -235,17 +274,6 @@ const RiskListTable = () => {
       setData(risksData)
       setFilteredData(risksData)
       setTotalRows(totalRecords)
-
-      // Extract unique statuses from response
-      if (risksData && risksData.length > 0) {
-        const uniqueStatuses = Array.from(
-          new Map(risksData.map(risk => [risk.status, { status: risk.status, statusName: risk.statusName }])).values()
-        )
-
-        setStatuses(uniqueStatuses)
-      } else {
-        setStatuses([])
-      }
     } catch (error) {
       console.error('Error fetching risks:', error)
       setData([])
@@ -406,15 +434,7 @@ const RiskListTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('responsiblePartyName', {
-        header: t.columns.responsibleParty,
-        cell: ({ row }) => (
-          <Typography variant='body2' color='text.primary'>
-            {row.original.responsiblePartyName || '-'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('status', {
+            columnHelper.accessor('status', {
         header: t.columns.status,
         cell: ({ row }) => (
           <span
@@ -435,32 +455,6 @@ const RiskListTable = () => {
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
             {row.original.statusName}
           </span>
-        )
-      }),
-      columnHelper.accessor('implementationDueDate', {
-        header: t.columns.dueDate,
-        cell: ({ row }) => (
-          <Typography variant='body2'>
-            {row.original.implementationDueDate
-              ? new Date(row.original.implementationDueDate).toLocaleDateString()
-              : '-'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('implementedAt', {
-        header: t.columns.implemented,
-        cell: ({ row }) => (
-          <Typography variant='body2'>
-            {row.original.implementedAt ? new Date(row.original.implementedAt).toLocaleDateString() : '-'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('closedAt', {
-        header: t.columns.closed,
-        cell: ({ row }) => (
-          <Typography variant='body2'>
-            {row.original.closedAt ? new Date(row.original.closedAt).toLocaleDateString() : '-'}
-          </Typography>
         )
       }),
       columnHelper.accessor('createdByName', {
@@ -844,7 +838,7 @@ const RiskListTable = () => {
             onRowsPerPageChange={e => {
               setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 }))
             }}
-            rowsPerPageOptions={[10, 25, 50]}
+            rowsPerPageOptions={[5, 10, 25, 50]}
             labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
             labelRowsPerPage='Rows per page'
           />
@@ -855,7 +849,7 @@ const RiskListTable = () => {
         handleClose={handleModalClose}
         riskData={selectedRisk}
         departments={departments}
-        users={[]} // You would fetch users from a service
+        users={users}
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
         onSuccess={fetchRisks}
       />

@@ -1,88 +1,237 @@
-import { Typography, Box, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Tooltip, Button } from '@mui/material'
+import { useState, useEffect } from 'react'
+import { Typography, Box, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Tooltip, Button, Dialog, DialogTitle, DialogContent } from '@mui/material'
 
 import type { RiskDataType } from '@/services/riskService'
+import { getUsers, type User } from '@/services/usersService'
+import { getDepartments } from '@/services/departmentService'
+import { getRiskControls, deleteRiskControl, type RiskControlResponse } from '@/services/riskControlsService'
+import { getControlTypeName } from '@/constants/controlTypes'
+import RiskControlsForm from './RiskControlsForm'
+import ControlDetailsDialog from './ControlDetailsDialog'
 
 type Props = {
   risk: RiskDataType
 }
 
 const ControlsSection = ({ risk }: Props) => {
-  const getControlStatusColor = (status: any) => {
-    const statusStr = typeof status === 'string' ? status.toLowerCase() : ''
-    switch (statusStr) {
-      case 'active':
-        return 'success'
-      case 'in progress':
-        return 'warning'
-      case 'pending':
-        return 'info'
-      case 'inactive':
-        return 'error'
-      default:
-        return 'default'
+  const [showForm, setShowForm] = useState(false)
+  const [showDetailsDialog, setShowDetailsDialog] = useState(false)
+  const [selectedControl, setSelectedControl] = useState<any>(null)
+  const [users, setUsers] = useState<User[]>([])
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
+  const [controls, setControls] = useState<RiskControlResponse[]>([])
+  const [loading, setLoading] = useState(true)
+
+  // Fetch controls when component mounts or risk ID changes
+  useEffect(() => {
+    const fetchControls = async () => {
+      try {
+        console.log('Fetching controls for risk:', risk.id)
+        const controlsData = await getRiskControls(risk.id)
+        console.log('Controls fetched:', controlsData?.length || 0)
+        setControls(controlsData || [])
+      } catch (error) {
+        console.error('Error fetching controls:', error)
+        setControls([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    if (risk.id) {
+      fetchControls()
+    }
+  }, [risk.id])
+
+  useEffect(() => {
+    const fetchLookupData = async () => {
+      try {
+        const [usersData, departmentsData] = await Promise.all([
+          getUsers(),
+          getDepartments()
+        ])
+        setUsers(usersData)
+        setDepartments(departmentsData)
+      } catch (error) {
+        console.error('Error fetching lookup data:', error)
+      }
+    }
+    fetchLookupData()
+  }, [])
+
+  
+  const getUserName = (userId: string) => {
+    const user = users.find(u => u.id === userId)
+    return user?.fullName || 'N/A'
+  }
+
+  const getDepartmentName = (departmentId: string) => {
+    const department = departments.find(d => d.id === departmentId)
+    return department?.name || 'N/A'
+  }
+
+  const refreshControls = async () => {
+  try {
+    console.log('Refreshing controls for risk:', risk.id)
+    const controlsData = await getRiskControls(risk.id)
+    console.log('Controls refreshed:', controlsData?.length || 0)
+    console.log('Controls data details:', controlsData?.map(c => ({
+      id: c.id,
+      responsibleUserId: c.responsibleUserId,
+      responsibleUserName: c.responsibleUserName
+    })))
+    setControls(controlsData || [])
+  } catch (error) {
+    console.error('Error refreshing controls:', error)
+  }
+}
+
+  const handleViewDetails = (control: any) => {
+    setSelectedControl(control)
+    setShowDetailsDialog(true)
+  }
+
+  const handleCloseDetails = () => {
+    setShowDetailsDialog(false)
+    setSelectedControl(null)
+  }
+
+  const handleEditControl = (control: any) => {
+    setSelectedControl(control)
+    setShowDetailsDialog(true)
+    // The dialog will show the edit button which opens the edit form
+  }
+
+  const handleDeleteControl = async (control: any) => {
+    if (!window.confirm('Are you sure you want to delete this control? This action cannot be undone.')) {
+      return
+    }
+
+    try {
+      console.log('Deleting control:', control.id)
+      await deleteRiskControl(control.id)
+      console.log('Control deleted successfully')
+      // Refresh the controls list
+      refreshControls()
+    } catch (error) {
+      console.error('Error deleting control:', error)
+      alert('Failed to delete control. Please try again.')
     }
   }
 
-  const getControlStatusBgColor = (status: any) => {
-    const statusStr = typeof status === 'string' ? status.toLowerCase() : ''
-    switch (statusStr) {
-      case 'active':
-        return 'var(--mui-palette-success-lighter)'
-      case 'in progress':
-        return 'var(--mui-palette-warning-lighter)'
-      case 'pending':
-        return 'var(--mui-palette-info-lighter)'
-      case 'inactive':
-        return 'var(--mui-palette-error-lighter)'
-      default:
-        return 'var(--mui-palette-action-selected)'
-    }
-  }
-
+if (loading) {
   return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
+      <Typography>Loading control measures...</Typography>
+    </Box>
+  )
+}
+
+return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-        <Typography variant='h6' fontWeight={600}>
-          Control Measures
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Typography variant='h6' fontWeight={600}>
+            Control Measures
+          </Typography>
+          <Chip 
+            label={controls.length} 
+            size="small" 
+            color="primary" 
+            variant="outlined"
+            sx={{ height: 24, fontSize: '0.75rem' }}
+          />
+        </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
-          <IconButton size='small' sx={{ color: 'text.secondary' }}>
+          <Button
+            variant="contained"
+            startIcon={<i className='ri-add-line' style={{ fontSize: 16 }} />}
+            onClick={() => setShowForm(true)}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 500,
+              px: 2,
+              py: 0.75,
+              borderRadius: 1,
+              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+              '&:hover': {
+                boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+                transform: 'translateY(-1px)'
+              },
+              transition: 'all 0.2s ease-in-out'
+            }}
+          >
+            Create Control
+          </Button>
+          <IconButton 
+            size='small' 
+            sx={{ 
+              color: 'text.secondary',
+              '&:hover': { 
+                color: 'primary.main',
+                bgcolor: 'action.hover'
+              }
+            }}
+            onClick={refreshControls}
+            title="Refresh Controls"
+          >
             <i className='ri-refresh-line' />
           </IconButton>
-          <IconButton size='small' sx={{ color: 'text.secondary' }}>
+          <IconButton 
+            size='small' 
+            sx={{ 
+              color: 'text.secondary',
+              '&:hover': { 
+                color: 'primary.main',
+                bgcolor: 'action.hover'
+              }
+            }}
+            title="Export Controls"
+          >
             <i className='ri-download-line' />
           </IconButton>
         </Box>
       </Box>
       
-      {risk.controlMeasures && risk.controlMeasures.length > 0 ? (
-        <TableContainer 
-          component={Paper} 
-          elevation={0}
-          sx={{ 
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            overflow: 'hidden'
-          }}
-        >
+      {controls.length > 0 ? (
+        <Box sx={{ overflowX: 'auto' }}>
+          <TableContainer 
+            component={Paper} 
+            elevation={0}
+            sx={{ 
+              border: '1px solid',
+              borderColor: 'grey.300',
+              borderRadius: 0,
+              overflow: 'hidden',
+              minWidth: 'max-content'
+            }}
+          >
           <Table>
             <TableHead>
               <TableRow sx={{ bgcolor: 'action.hover' }}>
                 <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Control Measure
+                  Control #
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Status
+                  Control Type
+                </TableCell>
+                                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
+                  Description
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Assigned To
+                  Responsible User
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Implementation Date
+                  Responsible Department
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Effectiveness
+                  Start Date
+                </TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
+                  Due Date
+                </TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
+                  Verification Status
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }} align="center">
                   Actions
@@ -90,38 +239,43 @@ const ControlsSection = ({ risk }: Props) => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {risk.controlMeasures.map((control: any, index: number) => (
+              {controls.map((control: any, index: number) => (
                 <TableRow 
-                  key={index}
+                  key={control.id || index}
                   sx={{ 
                     '&:hover': { bgcolor: 'action.hover' },
                     '&:last-child td': { border: 0 }
                   }}
                 >
                   <TableCell sx={{ py: 2.5 }}>
-                    <Box>
-                      <Typography variant='body2' fontWeight={500} sx={{ mb: 0.5 }}>
-                        {control.title || `Control Measure ${index + 1}`}
-                      </Typography>
-                      {control.description && (
-                        <Typography variant='caption' color='text.secondary' sx={{ display: 'block', lineHeight: 1.3 }}>
-                          {control.description.length > 80 ? `${control.description.substring(0, 80)}...` : control.description}
-                        </Typography>
-                      )}
-                    </Box>
+                    <Typography variant='body2' fontWeight={600} sx={{ fontSize: '0.82rem' }}>
+                      {control.controlNumber || `CTL-${index + 1}`}
+                    </Typography>
                   </TableCell>
                   <TableCell sx={{ py: 2.5 }}>
                     <Chip
-                      label={control.status || 'Active'}
+                      label={control.controlTypeName || getControlTypeName(control.controlType, 'en')}
                       size='small'
                       sx={{
-                        bgcolor: getControlStatusBgColor(control.status),
-                        color: 'text.primary',
+                        bgcolor: 'var(--mui-palette-primary-lighter)',
+                        color: 'primary.main',
                         fontWeight: 600,
                         fontSize: '0.75rem',
                         height: 24
                       }}
                     />
+                  </TableCell>
+                                    <TableCell sx={{ py: 2.5 }}>
+                    <Box>
+                      <Typography variant='body2' fontWeight={500} sx={{ mb: 0.5 }}>
+                        {control.description || control.controlDescription}
+                      </Typography>
+                      {control.descriptionAr && (
+                        <Typography variant='caption' color='text.secondary' sx={{ display: 'block', lineHeight: 1.3 }}>
+                          {control.descriptionAr}
+                        </Typography>
+                      )}
+                    </Box>
                   </TableCell>
                   <TableCell sx={{ py: 2.5 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -138,67 +292,102 @@ const ControlsSection = ({ risk }: Props) => {
                         }}
                       >
                         <Typography sx={{ color: '#fff', fontSize: '0.6rem', fontWeight: 700, lineHeight: 1 }}>
-                          {control.assignedTo?.charAt(0)?.toUpperCase() ?? '?'}
+                          {(control.responsibleUserName || getUserName(control.responsibleUserId))?.charAt(0)?.toUpperCase() || '?'}
                         </Typography>
                       </Box>
                       <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                        {control.assignedTo || 'N/A'}
+                        {control.responsibleUserName || getUserName(control.responsibleUserId)}
                       </Typography>
                     </Box>
                   </TableCell>
                   <TableCell sx={{ py: 2.5 }}>
-                    {control.implementationDate && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <i className='ri-building-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
+                      <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
+                        {control.responsibleDepartmentName || getDepartmentName(control.responsibleDepartmentId)}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                  <TableCell sx={{ py: 2.5 }}>
+                    {control.startDate && (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <i className='ri-calendar-check-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
+                        <i className='ri-calendar-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
                         <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                          {new Date(control.implementationDate).toLocaleDateString()}
+                          {new Date(control.startDate).toLocaleDateString()}
                         </Typography>
                       </Box>
                     )}
                   </TableCell>
                   <TableCell sx={{ py: 2.5 }}>
-                    {control.effectiveness && (
+                    {control.dueDate && (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ display: 'flex', gap: 0.25 }}>
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <i
-                              key={star}
-                              className={star <= parseInt(control.effectiveness) ? 'ri-star-fill' : 'ri-star-line'}
-                              style={{
-                                fontSize: 14,
-                                color: star <= parseInt(control.effectiveness) ? 'var(--mui-palette-warning-main)' : 'var(--mui-palette-action-disabled)'
-                              }}
-                            />
-                          ))}
-                        </Box>
-                        <Typography variant='body2' sx={{ fontSize: '0.82rem', ml: 0.5 }}>
-                          {control.effectiveness}/5
+                        <i className='ri-calendar-check-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
+                        <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
+                          {new Date(control.dueDate).toLocaleDateString()}
                         </Typography>
                       </Box>
                     )}
                   </TableCell>
+                  <TableCell sx={{ py: 2.5 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography sx={{ fontSize: '16px' }}>
+                        {control.verificationStatusColor || '⚪'}
+                      </Typography>
+                      <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
+                        {control.verificationStatusName || 'Not Verified'}
+                      </Typography>
+                    </Box>
+                  </TableCell>
                   <TableCell sx={{ py: 2.5 }} align="center">
-                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
                       <Tooltip title='View Details'>
-                        <IconButton
-                          size='small'
-                          sx={{ 
-                            color: 'text.secondary', 
-                            '&:hover': { color: 'primary.main', bgcolor: 'primary.lighter' } 
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          startIcon={<i className='ri-eye-line' style={{ fontSize: 14 }} />}
+                          onClick={() => handleViewDetails(control)}
+                          sx={{
+                            textTransform: 'none',
+                            fontSize: '0.75rem',
+                            fontWeight: 500,
+                            minWidth: 'auto',
+                            px: 2.5,
+                            py: 1,
+                            borderColor: 'primary.main',
+                            color: 'primary.main',
+                            '&:hover': {
+                              borderColor: 'primary.dark',
+                              bgcolor: 'primary.lighter',
+                              transform: 'translateY(-1px)',
+                              boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                            },
+                            transition: 'all 0.2s ease-in-out'
                           }}
                         >
-                          <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                        </IconButton>
+                          View
+                        </Button>
                       </Tooltip>
-                      <Tooltip title='Edit Control'>
+                      <Tooltip title='Delete Control'>
                         <IconButton
                           size='small'
+                          onClick={() => handleDeleteControl(control)}
                           sx={{ 
-                            color: 'text.secondary', 
-                            '&:hover': { color: 'warning.main', bgcolor: 'warning.lighter' } 
+                            color: 'error.main',
+                            border: '1px solid',
+                            borderColor: 'error.main',
+                            bgcolor: 'error.lighter',
+                            p: 1.25,
+                            '&:hover': { 
+                              color: 'error.dark',
+                              borderColor: 'error.dark',
+                              bgcolor: 'error.light',
+                              transform: 'translateY(-1px)',
+                              boxShadow: '0 2px 4px rgba(244,67,54,0.3)'
+                            },
+                            transition: 'all 0.2s ease-in-out'
                           }}
                         >
-                          <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
                         </IconButton>
                       </Tooltip>
                     </Box>
@@ -208,6 +397,7 @@ const ControlsSection = ({ risk }: Props) => {
             </TableBody>
           </Table>
         </TableContainer>
+        </Box>
       ) : (
         <Box 
           sx={{ 
@@ -229,7 +419,7 @@ const ControlsSection = ({ risk }: Props) => {
             No control measures have been implemented for this risk yet.
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
-            <Button variant='outlined' size='small' startIcon={<i className='ri-add-line' />}>
+            <Button variant='outlined' size='small' startIcon={<i className='ri-add-line' />} onClick={() => setShowForm(true)}>
               Add Control Measure
             </Button>
             <Button variant='text' size='small' startIcon={<i className='ri-refresh-line' />}>
@@ -238,6 +428,36 @@ const ControlsSection = ({ risk }: Props) => {
           </Box>
         </Box>
       )}
+
+      <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth="md" fullWidth>
+        <DialogTitle>Add Risk Control</DialogTitle>
+        <DialogContent>
+          <RiskControlsForm
+            riskId={risk.id}
+            onSuccess={async () => {
+              setShowForm(false)
+              await refreshControls()
+            }}
+            onControlsAdded={async (newControls) => {
+              setShowForm(false)
+              await refreshControls()
+            }}
+            onCancel={() => setShowForm(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <ControlDetailsDialog
+        open={showDetailsDialog}
+        onClose={handleCloseDetails}
+        control={selectedControl}
+        riskId={risk.id}
+        onControlDeleted={refreshControls}
+        onControlAdded={refreshControls}
+        onControlUpdated={(controlId?: string, preserveData?: { userId: string, userName: string }) => 
+    refreshControls(controlId, preserveData)
+  }
+      />
     </Box>
   )
 }

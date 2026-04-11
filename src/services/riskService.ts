@@ -134,3 +134,18 @@ export const deleteRisk = async (id: string): Promise<void> => {
     throw error
   }
 }
+
+export interface StatusOption {
+  status: number
+  statusName: string
+}
+
+export const getStatuses = async (): Promise<StatusOption[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.Risk.statuses)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching statuses:', error)
+    throw error
+  }
+}

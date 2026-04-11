@@ -537,78 +537,7 @@ const BasicInfoForm = ({
           </Select>
         </FormControl>
       </Grid>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <FormControl fullWidth>
-          <InputLabel id='responsible-party-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
-            Responsible Party
-          </InputLabel>
-          <Select
-            fullWidth
-            id='responsible-party-select'
-            value={formData.responsiblePartyId}
-            onChange={(e) => onInputChange('responsiblePartyId')(e)}
-            label="Responsible Party"
-            labelId='responsible-party-select'
-            sx={selectStyles}
-          >
-            {users.map(user => (
-              <MenuItem key={user.id} value={user.id}>
-                {user.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Grid>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <Autocomplete
-          fullWidth
-          options={apiDepartments}
-          loading={loadingDepartments}
-          getOptionLabel={(dept) => dept.name || ''}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          renderOption={(props, dept) => {
-            const { key, ...otherProps } = props
-            return (
-              <Box key={key} component="li" {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box>
-                  <Typography variant="body2">{dept.name}</Typography>
-                  {dept.description && (
-                    <Typography variant="caption" color="text.secondary" display="block">
-                      {dept.description}
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-            )
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Responsible Department"
-              placeholder="Search for a department..."
-              sx={textFieldStyles}
-            />
-          )}
-          value={apiDepartments.find(dept => dept.id === formData.responsibleDepartmentId) || null}
-          onChange={(_, newValue) => {
-            const event = {
-              target: { 
-                value: newValue?.id || '', 
-                name: 'responsibleDepartmentId' 
-              }
-            }
-            onInputChange('responsibleDepartmentId')(event)
-          }}
-          filterOptions={(options, { inputValue }) => {
-            const searchLower = inputValue.toLowerCase()
-            return options.filter(dept => 
-              dept.name?.toLowerCase().includes(searchLower) ||
-              dept.description?.toLowerCase().includes(searchLower)
-            )
-          }}
-        />
-      </Grid>
-      <Grid size={{ xs: 12 }}>
+            <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
           label="Current Controls (English)"
