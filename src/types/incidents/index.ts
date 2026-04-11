@@ -6,7 +6,8 @@ export type {
   InjuryDetails,
   InjuryPayload,
   InvestigationDetails,
-  Witness
+  Witness,
+  UpdateIncidentCausesPayload
 } from './incident'
 export type { PagedResult } from './paged'
 export type { GetIncidentsParams } from './params'

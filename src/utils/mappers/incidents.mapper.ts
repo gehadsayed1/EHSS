@@ -17,6 +17,7 @@ export const mapIncidentToListItem = (item: Incident): IncidentListItem => {
     incidentDateTime: item.incidentDateTime,
     location: item.location,
     reportedByName: item.reportedByName,
-    reportedAt: item.reportedAt
+    reportedAt: item.reportedAt,
+    directOfficerName: item.directOfficerName
   }
 }
