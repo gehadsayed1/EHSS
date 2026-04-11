@@ -8,6 +8,9 @@ export const ENDPOINT_PATHS = {
   departments: '/Departments',
   sites: '/Sites/paged',
   roles: '/Roles',
+  lookups: {
+    incidentCauses: '/Lookups/incident-causes'
+  },
   incidents: {
     incident: '/Incident/paged',
     statistics: '/Incident/statistics',
