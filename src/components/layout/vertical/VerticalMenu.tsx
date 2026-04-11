@@ -138,7 +138,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module2_services.work_permits}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/operations-safety/inspection`}>
+            <MenuItem href={`/${locale}/operations-safety/inspections`}>
               {dictionary['navigation'].module2_services.inspection}
             </MenuItem>
 
@@ -169,24 +169,21 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             <MenuItem href={`/${locale}/operations-safety/safety-tasks-evaluation`}>
               {dictionary['navigation'].module2_services.safety_tasks_evaluation}
             </MenuItem>
+
+            <MenuItem href={`/${locale}/operations-safety/settings`}>
+              {dictionary['navigation'].module2_services.settings}
+            </MenuItem>
           </SubMenu>
 
-          <SubMenu label={dictionary['navigation'].incidentsAndInvestigation} icon={<i className='ri-error-warning-line' />}>
-            <MenuItem href={`/${locale}/incidents`}>
-              {dictionary['navigation'].incidentList}
-            </MenuItem>
-            <MenuItem href={`/${locale}/incidents`}>
-              {dictionary['navigation'].reportIncident}
-            </MenuItem>
-            <MenuItem href={`/${locale}/investigations`}>
-              {dictionary['navigation'].investigations}
-            </MenuItem>
-            <MenuItem href={`/${locale}/corrective-actions`}>
-              {dictionary['navigation'].correctiveActions}
-            </MenuItem>
-            <MenuItem href={`/${locale}/incident-reports`}>
-              {dictionary['navigation'].incidentReports}
-            </MenuItem>
+          <SubMenu
+            label={dictionary['navigation'].incidentsAndInvestigation}
+            icon={<i className='ri-error-warning-line' />}
+          >
+            <MenuItem href={`/${locale}/incidents`}>{dictionary['navigation'].incidentList}</MenuItem>
+            <MenuItem href={`/${locale}/incidents/report`}>{dictionary['navigation'].reportIncident}</MenuItem>
+            <MenuItem href={`/${locale}/investigations`}>{dictionary['navigation'].investigations}</MenuItem>
+            <MenuItem href={`/${locale}/corrective-actions`}>{dictionary['navigation'].correctiveActions}</MenuItem>
+            <MenuItem href={`/${locale}/incident-reports`}>{dictionary['navigation'].incidentReports}</MenuItem>
           </SubMenu>
 
           <SubMenu label={dictionary['navigation'].module4_title} icon={<i className='ri-building-2-line' />}>
@@ -242,9 +239,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module6_services.risk_register}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/apps/risk/list`}>
-              {dictionary['navigation'].risks}
-            </MenuItem>
+            <MenuItem href={`/${locale}/apps/risk/list`}>{dictionary['navigation'].risks}</MenuItem>
 
             <MenuItem href={`/${locale}/risk-management/hazard-identification`}>
               {dictionary['navigation'].module6_services.hazard_identification}
