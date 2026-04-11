@@ -1,0 +1,288 @@
+/* eslint-disable */
+'use client'
+
+import { useEffect } from 'react'
+
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  Grid,
+  TextField,
+  Button,
+  Box,
+  Divider,
+  CardActions,
+  Switch,
+  FormControlLabel
+} from '@mui/material'
+import { Controller, useForm } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
+import * as v from 'valibot'
+import { CalendarRange, ListCheck } from 'lucide-react'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
+import {
+  addInspectionChecklist,
+  addInspectionType,
+  updateInspectionChecklist,
+  updateInspectionType
+} from '@/services/operationsSafetyServices'
+
+export const InspectionTypeSchema = v.object({
+  id: v.optional(v.string()),
+  name: v.pipe(v.string(), v.minLength(1, 'English name is required')),
+  nameAr: v.pipe(v.string(), v.minLength(1, 'الاسم بالعربي مطلوب')),
+  description: v.string(),
+  descriptionAr: v.string(),
+  source: v.string(),
+  isActive: v.boolean()
+})
+
+export type InspectionTypeSchemaType = v.InferOutput<typeof InspectionTypeSchema>
+
+type Props = {
+  open: boolean
+  setOpen: (open: boolean) => void
+  mode?: 'add' | 'edit'
+  initialData?: InspectionTypeSchemaType & { id?: string | number }
+  onSuccess?: () => void
+}
+
+const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }: Props) => {
+  const isEdit = mode === 'edit'
+  const isAdd = mode === 'add'
+  const dictionary = useDictionary()
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<InspectionTypeSchemaType>({
+    resolver: valibotResolver(InspectionTypeSchema),
+    defaultValues: {
+      id: undefined,
+      name: '',
+      nameAr: '',
+      description: '',
+      descriptionAr: '',
+      source: '',
+      isActive: true
+    }
+  })
+
+  useEffect(() => {
+    if (open) {
+      if (isEdit && initialData) {
+        reset(initialData)
+      } else if (isAdd) {
+        reset({
+          name: '',
+          nameAr: '',
+          description: '',
+          descriptionAr: '',
+          source: '',
+          isActive: true
+        })
+      }
+    }
+  }, [open, isEdit, initialData, reset, mode])
+
+  const handleClose = () => {
+    setOpen(false)
+  }
+
+  const onSubmit = async (data: InspectionTypeSchemaType) => {
+    try {
+      if (isAdd) {
+        const { isActive, ...addData } = data
+        const result = await addInspectionChecklist(addData)
+        onSuccess && onSuccess()
+
+        console.log('Successfully added:', result)
+      } else {
+        const id = initialData?.id
+
+        if (!id) {
+          console.error('No ID found for update')
+          return
+        }
+        const result = await updateInspectionChecklist(id, { ...data, id })
+        onSuccess && onSuccess()
+
+        console.log('Successfully updated:', result)
+      }
+      handleClose()
+    } catch (error) {
+      console.error('Submission error:', error)
+    }
+  }
+
+  return (
+    <Dialog
+      fullWidth
+      open={open}
+      onClose={handleClose}
+      maxWidth='md'
+      scroll='body'
+      sx={{ '& .MuiDialog-paper': { background: 'var(--c1-bg-color)' } }}
+    >
+      <div className='[background:var(--c1-bg-linear)]'>
+        <DialogTitle
+          sx={{ paddingTop: '40px' }}
+          variant='h4'
+          className='flex gap-3 justify-center items-center sm:pbe-10 sm:pli-16'
+        >
+          <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
+            <ListCheck className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+          </div>
+          <div className='max-sm:is-[80%] max-sm:text-center'>
+            {isAdd
+              ? dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist']
+              : dictionary['module_2'].settings['inspection-checklists']['edit-inspection-checklist']}
+          </div>
+        </DialogTitle>
+
+        <DialogContent sx={{ boxShadow: 0, p: 6 }}>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={5}>
+              {isEdit && (
+                <Grid size={{ xs: 12 }}>
+                  <Controller
+                    name='isActive'
+                    control={control}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        labelPlacement='start'
+                        label='Active Status'
+                        control={
+                          <Switch
+                            {...field}
+                            checked={field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                            color='primary'
+                            sx={{ transform: 'scale(1.2)', ml: 1 }}
+                          />
+                        }
+                        sx={{
+                          ml: 0,
+                          '& .MuiFormControlLabel-label': {
+                            fontSize: '1.1rem',
+                            color: 'text.secondary',
+                            fontWeight: 500
+                          }
+                        }}
+                      />
+                    )}
+                  />
+                </Grid>
+              )}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Controller
+                  name='nameAr'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      dir='rtl'
+                      label='الاسم (بالعربي)'
+                      error={!!errors.nameAr}
+                      helperText={errors.nameAr?.message}
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Controller
+                  name='name'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      label='Name (English)'
+                      error={!!errors.name}
+                      helperText={errors.name?.message}
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Controller
+                  name='source'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      dir='rtl'
+                      label='المصدر'
+                      error={!!errors.nameAr}
+                      helperText={errors.nameAr?.message}
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <Controller
+                  name='descriptionAr'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      multiline
+                      rows={2}
+                      dir='rtl'
+                      label='الوصف (بالعربي)'
+                      error={!!errors.descriptionAr}
+                      helperText={errors.descriptionAr?.message}
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <Controller
+                  name='description'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      multiline
+                      rows={2}
+                      label='Description (English)'
+                      error={!!errors.description}
+                      helperText={errors.description?.message}
+                    />
+                  )}
+                />
+              </Grid>
+            </Grid>
+
+            <Box sx={{ mt: 6 }}>
+              <Divider />
+              <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0 }}>
+                <Button type='submit' variant='contained' disabled={isSubmitting}>
+                  {isSubmitting ? 'Saving...' : 'Save'}
+                </Button>
+                <Button type='button' variant='outlined' color='secondary' onClick={handleClose}>
+                  Cancel
+                </Button>
+              </CardActions>
+            </Box>
+          </form>
+        </DialogContent>
+      </div>
+    </Dialog>
+  )
+}
+
+export default InspectionChecklistForm
