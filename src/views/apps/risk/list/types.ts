@@ -15,6 +15,8 @@ export type BaseRiskData = {
   exposureMechanismAr?: string
   requiredControls?: string
   requiredControlsAr?: string
+  responsiblePartyId?: string
+  responsibleDepartmentId?: string
   implementationDueDate?: string
   status?: string
   hazardIcon?: string

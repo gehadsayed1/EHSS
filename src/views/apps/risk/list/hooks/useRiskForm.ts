@@ -22,6 +22,8 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     exposureMechanismAr: '',
     requiredControls: '',
     requiredControlsAr: '',
+    responsiblePartyId: '',
+    responsibleDepartmentId: '',
     implementationDueDate: '',
     status: ''
   })

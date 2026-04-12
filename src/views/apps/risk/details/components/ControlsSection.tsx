@@ -454,9 +454,9 @@ return (
         riskId={risk.id}
         onControlDeleted={refreshControls}
         onControlAdded={refreshControls}
-        onControlUpdated={(controlId?: string, preserveData?: { userId: string, userName: string }) => 
-    refreshControls(controlId, preserveData)
-  }
+        onControlUpdated={async () => {
+      await refreshControls()
+    }}
       />
     </Box>
   )
