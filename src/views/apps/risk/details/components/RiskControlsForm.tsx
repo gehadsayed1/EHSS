@@ -232,6 +232,24 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onControlsAdded, onC
       }
     } catch (error) {
       console.error('Error saving control:', error)
+      
+      // Handle specific error types
+      if (error instanceof Error) {
+        if (error.message.includes('Authentication failed')) {
+          // Redirect to login or show authentication error
+          window.location.href = '/login'
+          return
+        }
+        if (error.message.includes('Network connection failed')) {
+          // Show network error message
+          alert('Network connection failed. Please check your internet connection and try again.')
+          return
+        }
+      }
+      
+      // Generic error handling
+      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred'
+      alert(`Failed to save risk control: ${errorMessage}`)
     } finally {
       setLoading(false)
     }
