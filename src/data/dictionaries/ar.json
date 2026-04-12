@@ -394,7 +394,14 @@
     "DecisionSavedSuccess": "تم حفظ القرار بنجاح",
     "InvestigationRequired": "نعم (يتطلب تحقيق)",
     "NoInvestigationRequired": "لا (لا يتطلب تحقيق)",
-    "SaveDecision": "حفظ القرار"
+    "SaveDecision": "حفظ القرار",
+    "CreateInvestigationTask": "إنشاء مهمة تحقيق",
+    "InvestigationTitle": "عنوان التحقيق",
+    "StartDate": "تاريخ البداية",
+    "DueDate": "تاريخ الاستحقاق",
+    "Investigator": "المحقق",
+    "TeamMembers": "أعضاء الفريق",
+    "InvestigationCreatedSuccess": "تم إنشاء مهمة التحقيق بنجاح"
   },
   "profile": {
     "tasks": {

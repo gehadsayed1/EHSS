@@ -1,7 +1,7 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
-import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, InjuryPayload, Witness, WitnessPayload } from '@/types/incidents'
+import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, InjuryPayload, Witness, WitnessPayload, InvestigationPayload } from '@/types/incidents'
 
 export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
   try {
@@ -234,6 +234,15 @@ export const decideInvestigation = async (
     await axiosInstance.post(ENDPOINT_PATHS.incidents.decideInvestigation.replace('{id}', id), data)
   } catch (error) {
     console.error('Error deciding investigation:', error)
+    throw error
+  }
+}
+
+export const createInvestigation = async (data: InvestigationPayload): Promise<void> => {
+  try {
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.investigations, data)
+  } catch (error) {
+    console.error('Error creating investigation:', error)
     throw error
   }
 }

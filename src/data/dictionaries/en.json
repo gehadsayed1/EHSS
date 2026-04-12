@@ -394,7 +394,14 @@
     "DecisionSavedSuccess": "Decision saved successfully",
     "InvestigationRequired": "Yes (Requires Investigation)",
     "NoInvestigationRequired": "No (No Investigation)",
-    "SaveDecision": "Save Decision"
+    "SaveDecision": "Save Decision",
+    "CreateInvestigationTask": "Create Investigation Task",
+    "InvestigationTitle": "Investigation Title",
+    "StartDate": "Start Date",
+    "DueDate": "Due Date",
+    "Investigator": "Investigator",
+    "TeamMembers": "Team Members",
+    "InvestigationCreatedSuccess": "Investigation task created successfully"
   },
   "profile": {
     "tasks": {

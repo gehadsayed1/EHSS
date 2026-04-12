@@ -252,7 +252,12 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === 4 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
           {activeTab === 5 && <DecisionSection incident={incident} onSuccess={() => fetchIncident(false)} />}
           {activeTab === 6 && incident.requiresInvestigation && (
-            <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />
+            <InvestigationsSection 
+              incidentId={incident.id}
+              investigations={incident.investigations || []} 
+              dictionary={dictionary} 
+              onSuccess={() => fetchIncident(false)}
+            />
           )}
         </Box>
       </Box>

@@ -122,3 +122,12 @@ export type UpdateIncidentCausesPayload = {
   causes: string // Stringified JSON
   initialCauses: string // Stringified JSON
 }
+
+export type InvestigationPayload = {
+  incidentId: string
+  title: string
+  startDate: string
+  dueDate: string
+  investigatorId: string
+  teamMembers: string[]
+}
