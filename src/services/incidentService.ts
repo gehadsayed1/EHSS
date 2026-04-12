@@ -1,7 +1,7 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
-import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, InjuryPayload, Witness, WitnessPayload } from '@/types/incidents'
+import type { Incident, GetIncidentsParams, PagedResult, IncidentListItem, IncidentStatistics, IncidentDetails, Injury, InjuryPayload, Witness } from '@/types/incidents'
 
 export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
   try {
@@ -146,7 +146,7 @@ export const getWitnesses = async (incidentId: string): Promise<Witness[]> => {
   }
 }
 
-export const createWitness = async (incidentId: string, data: WitnessPayload): Promise<void> => {
+export const createWitness = async (incidentId: string, data: Witness): Promise<void> => {
   try {
     await axiosInstance.post(ENDPOINT_PATHS.incidents.witnesses.replace('{incidentId}', incidentId), data)
   } catch (error) {
@@ -155,7 +155,7 @@ export const createWitness = async (incidentId: string, data: WitnessPayload): P
   }
 }
 
-export const updateWitness = async (id: string, data: WitnessPayload): Promise<void> => {
+export const updateWitness = async (id: string, data: Witness): Promise<void> => {
   try {
     await axiosInstance.put(ENDPOINT_PATHS.incidents.witnessById.replace('{id}', id), data)
   } catch (error) {

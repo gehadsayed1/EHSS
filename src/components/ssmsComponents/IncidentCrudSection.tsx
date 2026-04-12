@@ -299,9 +299,9 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                       rows={field.type === 'textarea' ? 3 : 1}
                       disabled={field.disabled}
                       placeholder={field.placeholder}
-                      error={Boolean(errors[field.name as keyof TPayload])}
+                      error={Boolean((errors as any)[field.name])}
 
-                      helperText={(errors[field.name as keyof TPayload] as any)?.message}
+                      helperText={(errors as any)[field.name]?.message}
                       onChange={e => {
                         const val = field.type === 'number' || field.type === 'select'
                           ? (isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value))
