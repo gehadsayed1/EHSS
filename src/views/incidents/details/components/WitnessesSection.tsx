@@ -1,7 +1,8 @@
-import { useDictionary } from '@/contexts/DictionaryContext'
 
 import { Typography } from '@mui/material'
 import * as v from 'valibot'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 import { useWitnesses } from '@/hooks/useWitnesses'
 import { createWitness, deleteWitness, updateWitness } from '@/services/incidentService'
@@ -41,11 +42,11 @@ const WitnessesSection = ({ incidentId }: Props) => {
     {
       header: shared.Statement || 'Statement',
       render: witness => (
-        <Typography variant='body2' sx={{ 
-          maxWidth: 300, 
-          overflow: 'hidden', 
-          textOverflow: 'ellipsis', 
-          whiteSpace: 'nowrap' 
+        <Typography variant='body2' sx={{
+          maxWidth: 300,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap'
         }}>
           {witness.statement}
         </Typography>

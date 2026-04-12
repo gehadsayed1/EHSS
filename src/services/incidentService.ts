@@ -88,11 +88,51 @@ export const getIncidentById = async (id: string): Promise<IncidentDetails> => {
   }
 }
 
+export type { RootCauseAnalysis } from '@/types/incidents'
+
 export const updateIncidentDetails = async (id: string, data: Partial<IncidentDetails>): Promise<void> => {
   try {
-    await axiosInstance.put(ENDPOINT_PATHS.incidents.update.replace('{id}', id), data)
+    // If we have causes/initialCauses as arrays, stringify them for the backend
+    const formattedData = {
+      ...data,
+      causes: Array.isArray(data.causes) ? JSON.stringify(data.causes) : data.causes,
+      initialCauses: Array.isArray(data.initialCauses) ? JSON.stringify(data.initialCauses) : data.initialCauses
+    }
+
+    await axiosInstance.put(ENDPOINT_PATHS.incidents.update.replace('{id}', id), formattedData)
   } catch (error) {
     console.error('Error updating incident:', error)
+    throw error
+  }
+}
+
+export const getInvestigationRootCauses = async (taskId: string): Promise<RootCauseAnalysis[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.rcaRootCauses.replace('{taskId}', taskId))
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching RCA:', error)
+    throw error
+  }
+}
+
+export const addInvestigationRootCause = async (taskId: string, data: RootCauseAnalysis): Promise<void> => {
+  try {
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.rcaRootCauses.replace('{taskId}', taskId), data)
+  } catch (error) {
+    console.error('Error adding RCA:', error)
+    throw error
+  }
+}
+
+export const deleteInvestigationRootCause = async (id: string): Promise<void> => {
+  try {
+    // Note: Analysis ID deletion path usually doesn't have taskId if it's a global root-causes delete
+    // Looking at Swagger: /api/Incident/root-causes/{analysisId}
+    await axiosInstance.delete(`/Incident/root-causes/${id}`)
+  } catch (error) {
+    console.error('Error deleting RCA:', error)
     throw error
   }
 }

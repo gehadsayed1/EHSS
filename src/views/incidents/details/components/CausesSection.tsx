@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+
 import { useParams } from 'next/navigation'
 
 import {
@@ -14,13 +15,21 @@ import {
   CircularProgress,
   Alert,
   Snackbar,
-  Skeleton
+  Skeleton,
+  Divider
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useUpdateIncident } from '@/hooks/useUpdateIncident'
 import { useIncidentCauses } from '@/hooks/useIncidentCauses'
-import type { IncidentDetails, UpdateIncidentCausesPayload } from '@/types/incidents'
+import type { IncidentDetails, RootCauseAnalysis } from '@/types/incidents'
+import IncidentCrudSection from '@/components/ssmsComponents/IncidentCrudSection'
+import {
+  getInvestigationRootCauses,
+  addInvestigationRootCause,
+  deleteInvestigationRootCause
+} from '@/services/incidentService'
+import UserPicker from '@/components/ssmsComponents/UserPicker'
 
 type Props = {
   incident: IncidentDetails
@@ -33,42 +42,121 @@ const CausesSection = ({ incident }: Props) => {
 
   const { causes, loading: causesLoading } = useIncidentCauses()
 
-  const [selectedCauses, setSelectedCauses] = useState<number[]>(incident.causes || [])
-  const [selectedInitialCauses, setSelectedInitialCauses] = useState<number[]>(incident.initialCauses || [])
+  // Helper to parse JSON string or use array
+  const parseCauses = (value: string | number[] | undefined) => {
+    if (!value) return []
+    if (Array.isArray(value)) return value
+
+    try {
+      const parsed = JSON.parse(value)
+
+      return Array.isArray(parsed) ? parsed : []
+    } catch (e) {
+      return []
+    }
+  }
+
+  const [selectedCauses, setSelectedCauses] = useState<number[]>(parseCauses(incident.causes))
+  const [selectedInitialCauses, setSelectedInitialCauses] = useState<number[]>(parseCauses(incident.initialCauses))
   const [showSnackbar, setShowSnackbar] = useState(false)
+
+  // Sync state if incident changes
+  useEffect(() => {
+    setSelectedCauses(parseCauses(incident.causes))
+    setSelectedInitialCauses(parseCauses(incident.initialCauses))
+  }, [incident.causes, incident.initialCauses])
 
   const { updateCauses, loading: saving, error } = useUpdateIncident(incident.id, () => {
     setShowSnackbar(true)
   })
 
+  // We use the first investigation's taskNumber astaskId for RCA
+  const taskId = incident.investigations?.[0]?.taskNumber
+
   const hasChanges = useMemo(() => {
-    const sortedOriginalCauses = [...(incident.causes || [])].sort().join(',')
+    const originalCauses = parseCauses(incident.causes)
+    const originalInitial = parseCauses(incident.initialCauses)
+
+    const sortedOriginalCauses = [...originalCauses].sort().join(',')
     const sortedSelectedCauses = [...selectedCauses].sort().join(',')
 
-    const sortedOriginalInitial = [...(incident.initialCauses || [])].sort().join(',')
+    const sortedOriginalInitial = [...originalInitial].sort().join(',')
     const sortedSelectedInitial = [...selectedInitialCauses].sort().join(',')
 
     return sortedOriginalCauses !== sortedSelectedCauses || sortedOriginalInitial !== sortedSelectedInitial
   }, [incident.causes, incident.initialCauses, selectedCauses, selectedInitialCauses])
 
   const handleSave = async () => {
-    const payload: UpdateIncidentCausesPayload = {
+    // Note: service now handles stringifying arrays if needed
+    const payload = {
       incidentNumber: incident.incidentNumber,
-      causes: selectedCauses,
-      initialCauses: selectedInitialCauses
+      causes: selectedCauses as any,
+      initialCauses: selectedInitialCauses as any
     }
 
     await updateCauses(payload)
   }
 
-  const getLabel = (cause: { nameEn: string; nameAr: string }) =>
-    locale === 'ar' ? cause.nameAr : cause.nameEn
+  const getLabel = (cause: { nameEn: string; nameAr: string }) => (locale === 'ar' ? cause.nameAr : cause.nameEn)
 
   const getLabelById = (id: number) => {
     const found = causes.find(c => c.id === id)
 
     return found ? getLabel(found) : String(id)
   }
+
+  const rcaColumns = [
+    {
+      header: 'Root Cause / السبب الجذري',
+      render: (item: RootCauseAnalysis) => (
+        <Typography variant='body2' fontWeight={600}>
+          {locale === 'ar' ? item.rootCauseAr || item.rootCause : item.rootCause}
+        </Typography>
+      )
+    },
+    {
+      header: 'Actual Causer / المتسبب',
+      render: (item: RootCauseAnalysis) => (locale === 'ar' ? item.actualCauserAr || item.actualCauser : item.actualCauser)
+    },
+    {
+      header: 'Requirement / المتطلبات',
+      render: (item: RootCauseAnalysis) =>
+        locale === 'ar' ? item.preventionRequirementAr || item.preventionRequirement : item.preventionRequirement
+    }
+  ]
+
+  const rcaFields = [
+    { name: 'rootCause', label: 'Root Cause (EN)', type: 'text', gridCols: 2 },
+    { name: 'rootCauseAr', label: 'السبب الجذري (AR)', type: 'text', gridCols: 2 },
+    { name: 'actualCauser', label: 'Actual Causer (EN)', type: 'text' },
+    { name: 'actualCauserAr', label: 'المتسبب الفعلي (AR)', type: 'text' },
+    {
+      name: 'category',
+      label: 'Category / الفئة',
+      type: 'select',
+      options: [
+        { value: 1, label: 'Unsafe Act' },
+        { value: 2, label: 'Unsafe Condition' },
+        { value: 3, label: 'Management System Failure' }
+      ]
+    },
+    {
+      name: 'responsiblePartyId',
+      label: 'Responsible Party / المسؤول',
+      type: 'custom',
+      render: (field: any, control: any, errors: any) => (
+        <UserPicker
+          label='Responsible Party / المسؤول'
+          value={field.value}
+          onChange={name => field.onChange(name)}
+          error={!!errors.responsiblePartyId}
+          helperText={errors.responsiblePartyId?.message}
+        />
+      )
+    },
+    { name: 'preventionRequirement', label: 'Prevention Requirement (EN)', type: 'textarea', gridCols: 2 },
+    { name: 'preventionRequirementAr', label: 'متطلبات الوقاية (AR)', type: 'textarea', gridCols: 2 }
+  ]
 
   return (
     <Box>
@@ -115,7 +203,7 @@ const CausesSection = ({ incident }: Props) => {
         </Alert>
       )}
 
-      <Grid container spacing={6}>
+      <Grid container spacing={6} sx={{ mb: 10 }}>
         {/* Initial Causes */}
         <Grid item xs={12} md={6}>
           <Box
@@ -223,13 +311,7 @@ const CausesSection = ({ incident }: Props) => {
                   renderValue={selected => (
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                       {selected.map(id => (
-                        <Chip
-                          key={id}
-                          label={getLabelById(id)}
-                          color='primary'
-                          size='small'
-                          sx={{ borderRadius: '4px' }}
-                        />
+                        <Chip key={id} label={getLabelById(id)} color='primary' size='small' sx={{ borderRadius: '4px' }} />
                       ))}
                     </Box>
                   )}
@@ -245,6 +327,44 @@ const CausesSection = ({ incident }: Props) => {
           </Box>
         </Grid>
       </Grid>
+
+      <Divider sx={{ my: 8 }} />
+
+      {/* Detailed RCA Section */}
+      {taskId ? (
+        <IncidentCrudSection<RootCauseAnalysis, RootCauseAnalysis>
+          incidentId={taskId}
+          title='Detailed Investigation Analysis / تحليل التحقيق المفصل'
+          icon='ri-search-eye-line'
+          iconBgColor='primary.lighter'
+          iconColor='primary.main'
+          addLabel='Add Analysis / إضافة تحليل'
+          entityLabel='RCA Entry'
+          columns={rcaColumns as any}
+          formSchema={{} as any} // Should define a schema for RCA
+          defaultFormValues={
+            {
+              rootCause: '',
+              rootCauseAr: '',
+              actualCauser: '',
+              actualCauserAr: '',
+              category: 1,
+              preventionRequirement: '',
+              preventionRequirementAr: '',
+              responsiblePartyId: ''
+            } as any
+          }
+          fields={rcaFields as any}
+          useData={getInvestigationRootCauses as any}
+          createService={addInvestigationRootCause as any}
+          updateService={async () => {}} // Not implemented in swagger yet
+          deleteService={deleteInvestigationRootCause}
+          getItemName={item => item.rootCause}
+          mapItemToFormValues={item => item}
+        />
+      ) : (
+        <Alert severity='info'>{shared.NoInvestigationsFound || 'No investigations found for this incident.'}</Alert>
+      )}
 
       <Snackbar
         open={showSnackbar}

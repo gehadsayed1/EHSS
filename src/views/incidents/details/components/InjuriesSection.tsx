@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 
-import { useDictionary } from '@/contexts/DictionaryContext'
-
-import { Chip, Typography } from '@mui/material'
 import * as v from 'valibot'
+import { Chip, Typography, Box } from '@mui/material'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 import { useInjuries } from '@/hooks/useInjuries'
 import { createInjury, deleteInjury, updateInjury } from '@/services/incidentService'
@@ -83,6 +83,9 @@ const mergeSelectOptions = (
   return Array.from(optionsMap.entries()).map(([value, label]) => ({ value, label }))
 }
 
+import UserPicker from '@/components/ssmsComponents/UserPicker'
+import BodyMap from '@/components/ssmsComponents/BodyMap'
+
 const InjuriesSection = ({ incidentId }: Props) => {
   const dictionary = useDictionary()
   const { data: injuries } = useInjuries(incidentId)
@@ -135,7 +138,19 @@ const InjuriesSection = ({ incidentId }: Props) => {
       header: shared.InjuryType || 'Injury Type',
       render: injury => <Chip label={injury.injuryTypeName} size='small' variant='outlined' sx={{ borderRadius: '4px' }} />
     },
-    { header: shared.BodyArea || 'Body Area', render: injury => injury.bodyArea },
+    {
+      header: shared.BodyArea || 'Body Area',
+      render: injury => {
+        try {
+          const parts = JSON.parse(injury.bodyArea || '[]')
+
+
+return Array.isArray(parts) ? parts.join(', ') : injury.bodyArea
+        } catch (e) {
+          return injury.bodyArea
+        }
+      }
+    },
     { header: shared.FirstAid || 'First Aid', render: injury => injury.firstAidTypeName },
     {
       header: shared.HealthStatus || 'Health Status',
@@ -158,12 +173,63 @@ const InjuriesSection = ({ incidentId }: Props) => {
   ]
 
   const fields: CrudFieldConfig<InjuryPayload>[] = [
-    { name: 'personName', label: shared.PersonName || 'Person Name', type: 'text' },
-    { name: 'jobTitle', label: shared.JobTitle || 'Job Title', type: 'text' },
-    { name: 'injuryType', label: shared.InjuryType || 'Injury Type', type: 'select', options: injuryTypeOptions },
-    { name: 'bodyArea', label: shared.BodyArea || 'Body Area', type: 'text' },
-    { name: 'firstAidType', label: shared.FirstAid || 'First Aid Type', type: 'select', options: firstAidTypeOptions },
-    { name: 'healthStatus', label: shared.HealthStatus || 'Health Status', type: 'select', options: healthStatusOptions }
+    {
+      name: 'bodyArea',
+      label: shared.BodyArea || 'Body Area',
+      type: 'custom',
+      gridCols: 12,
+      render: field => <BodyMap value={field.value} onChange={field.onChange} />
+    },
+    {
+      name: 'personName',
+      key: 'bodyAreaSummary',
+      label: 'Selected Areas / المناطق المحددة',
+      type: 'custom',
+      gridCols: 2,
+      render: (field, control) => {
+        const bodyAreaValue = control.getValues('bodyArea')
+        let selectedParts: string[] = []
+
+        try {
+          selectedParts = JSON.parse(bodyAreaValue || '[]')
+        } catch (e) {}
+
+        return (
+          <Box sx={{ p: 3, bgcolor: 'action.hover', borderRadius: '8px', border: '1px dashed', borderColor: 'divider' }}>
+            <Typography variant='caption' fontWeight={700} sx={{ display: 'block', mb: 1, textTransform: 'uppercase' }}>
+              Selected Areas / المناطق المحددة
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {selectedParts.length === 0 ? (
+                <Typography variant='body2' color='text.disabled' sx={{ fontStyle: 'italic' }}>
+                  No areas selected
+                </Typography>
+              ) : (
+                selectedParts.map(id => (
+                  <Chip
+                    key={id}
+                    label={id.replace(/_/g, ' ')}
+                    size='small'
+                    color='error'
+                    variant='tonal'
+                    onDelete={() => {
+                      const updated = selectedParts.filter(p => p !== id)
+
+                      control.setValue('bodyArea', JSON.stringify(updated))
+                    }}
+                  />
+                ))
+              )}
+            </Box>
+          </Box>
+        )
+      }
+    },
+    { name: 'personName', label: shared.PersonName || 'Person Name', type: 'text', gridCols: 2 },
+    { name: 'jobTitle', label: shared.JobTitle || 'Job Title', type: 'text', gridCols: 2 },
+    { name: 'injuryType', label: shared.InjuryType || 'Injury Type', type: 'select', options: injuryTypeOptions, gridCols: 2 },
+    { name: 'firstAidType', label: shared.FirstAid || 'First Aid Type', type: 'select', options: firstAidTypeOptions, gridCols: 2 },
+    { name: 'healthStatus', label: shared.HealthStatus || 'Health Status', type: 'select', options: healthStatusOptions, gridCols: 2 }
   ]
 
   return (
@@ -185,6 +251,7 @@ const InjuriesSection = ({ incidentId }: Props) => {
       updateService={updateInjury}
       deleteService={deleteInjury}
       getItemName={item => item.personName}
+      splitLayout={true}
       mapItemToFormValues={item => ({
         personName: item.personName,
         jobTitle: item.jobTitle,

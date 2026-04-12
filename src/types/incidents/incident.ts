@@ -90,9 +90,9 @@ export type IncidentDetails = {
   descriptionAr: string
   reportedByName: string
   directOfficerName: string
-  causes: number[]
+  causes: string | number[] // Backend JSON string or frontend array
   causesName: string[]
-  initialCauses: number[]
+  initialCauses: string | number[] // Backend JSON string or frontend array
   initialCausesName: string[]
   recoveryAction: string
   equipmentRepaired: boolean
@@ -104,8 +104,21 @@ export type IncidentDetails = {
   investigations: InvestigationDetails[]
 }
 
+export type RootCauseAnalysis = {
+  id?: string
+  taskId?: string
+  rootCause: string
+  rootCauseAr?: string
+  actualCauser: string
+  actualCauserAr?: string
+  category: number
+  preventionRequirement: string
+  preventionRequirementAr?: string
+  responsiblePartyId: string
+}
+
 export type UpdateIncidentCausesPayload = {
   incidentNumber: string
-  causes: number[]
-  initialCauses: number[]
+  causes: string // Stringified JSON
+  initialCauses: string // Stringified JSON
 }
