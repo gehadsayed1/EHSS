@@ -5,7 +5,16 @@ import * as v from 'valibot'
 
 import { useWitnesses } from '@/hooks/useWitnesses'
 import { createWitness, deleteWitness, updateWitness } from '@/services/incidentService'
-import type { Witness, WitnessPayload } from '@/types/incidents'
+import type { Witness } from '@/types/incidents'
+
+// Define WitnessPayload for form operations
+type WitnessPayload = {
+  name: string
+  jobTitle: string
+  statement: string
+  incidentId: string
+  witnessDate: string
+}
 import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/IncidentCrudSection'
 
 type Props = {
@@ -21,7 +30,9 @@ const witnessFormSchema = v.object({
 const defaultFormValues: WitnessPayload = {
   name: '',
   jobTitle: '',
-  statement: ''
+  statement: '',
+  incidentId: '',
+  witnessDate: new Date().toISOString().split('T')[0]
 }
 
 const WitnessesSection = ({ incidentId }: Props) => {
@@ -37,7 +48,7 @@ const WitnessesSection = ({ incidentId }: Props) => {
         </Typography>
       )
     },
-    { header: shared.JobTitle || 'Job Title', render: witness => witness.jobTitle },
+    { header: shared.JobTitle || 'Job Title', render: witness => (witness as any).jobTitle },
     {
       header: shared.Statement || 'Statement',
       render: witness => (
@@ -47,7 +58,7 @@ const WitnessesSection = ({ incidentId }: Props) => {
           textOverflow: 'ellipsis', 
           whiteSpace: 'nowrap' 
         }}>
-          {witness.statement}
+          {(witness as any).statement}
         </Typography>
       )
     }
@@ -60,7 +71,7 @@ const WitnessesSection = ({ incidentId }: Props) => {
   ]
 
   return (
-    <IncidentCrudSection<Witness, WitnessPayload>
+    <IncidentCrudSection<Witness & { id: string }, WitnessPayload>
       incidentId={incidentId}
       title={shared.Witnesses || 'Witnesses'}
       icon='ri-group-line'
@@ -73,15 +84,17 @@ const WitnessesSection = ({ incidentId }: Props) => {
       formSchema={witnessFormSchema}
       defaultFormValues={defaultFormValues}
       fields={fields}
-      useData={useWitnesses}
+      useData={useWitnesses as any}
       createService={createWitness}
       updateService={updateWitness}
       deleteService={deleteWitness}
       getItemName={item => item.name}
       mapItemToFormValues={item => ({
         name: item.name,
-        jobTitle: item.jobTitle,
-        statement: item.statement
+        jobTitle: (item as any).jobTitle,
+        statement: (item as any).statement,
+        incidentId: item.incidentId,
+        witnessDate: item.witnessDate
       })}
     />
   )

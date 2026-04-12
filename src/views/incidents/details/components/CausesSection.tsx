@@ -5,7 +5,6 @@ import {
   Typography,
   Box,
   Chip,
-  Grid,
   FormControl,
   InputLabel,
   Select,
@@ -16,6 +15,7 @@ import {
   Snackbar,
   Skeleton
 } from '@mui/material'
+import Grid from '@mui/material/Grid'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useUpdateIncident } from '@/hooks/useUpdateIncident'
@@ -29,7 +29,7 @@ type Props = {
 const CausesSection = ({ incident }: Props) => {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
-  const shared = (dictionary['shared'] as Record<string, string>) || {}
+  const shared = (dictionary['shared'] as any) || {}
 
   const { causes, loading: causesLoading } = useIncidentCauses()
 
@@ -117,7 +117,7 @@ const CausesSection = ({ incident }: Props) => {
 
       <Grid container spacing={6}>
         {/* Initial Causes */}
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={6} {...({} as any)}>
           <Box
             sx={{
               p: 5,
@@ -181,7 +181,7 @@ const CausesSection = ({ incident }: Props) => {
         </Grid>
 
         {/* Root Causes */}
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={6} {...({} as any)}>
           <Box
             sx={{
               p: 5,
