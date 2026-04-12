@@ -277,7 +277,8 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
       </Box>
 
       <Dialog open={formOpen} onClose={handleFormClose} fullWidth maxWidth='sm'>
-        <DialogTitle>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <i className={icon} style={{ fontSize: 24, color: 'var(--mui-palette-primary-main)' }} />
           {editingItem
             ? t(shared.EditEntity || 'Edit {entity}', { entity: entityLabel })
             : t(shared.AddEntity || 'Add {entity}', { entity: entityLabel })}
@@ -294,6 +295,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                       {...controllerField}
                       select={field.type === 'select'}
                       fullWidth
+                      variant='filled'
                       label={field.label}
                       multiline={field.type === 'textarea'}
                       rows={field.type === 'textarea' ? 3 : 1}

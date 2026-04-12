@@ -41,13 +41,18 @@ const input: Theme['components'] = {
       root: {
         borderRadius: '50px',
         backgroundColor: 'var(--c1-bg-color)',
+        border: '1px solid var(--mui-palette-divider)',
+        boxShadow: 'var(--mui-customShadows-xs)',
+        transition: 'all 0.2s ease-in-out',
         '&:hover': {
-          boxShadow: '0 0 16px rgb(var(--mui-palette-primary-mainChannel) / 0.1)',
-          backgroundColor: 'var(--c1-bg-color)'
+          boxShadow: 'var(--mui-customShadows-sm)',
+          backgroundColor: 'var(--c1-bg-color)',
+          borderColor: 'var(--mui-palette-action-active)'
         },
         '&.Mui-focused': {
           backgroundColor: 'var(--c1-bg-color)',
-          boxShadow: '0 0 16px rgb(var(--mui-palette-primary-mainChannel) / 0.1)'
+          borderColor: 'var(--mui-palette-primary-main)',
+          boxShadow: '0 0 0 3px rgb(var(--mui-palette-primary-mainChannel) / 0.12)'
         },
         '&:after': {
           borderBottom: '0px solid var(--mui-palette-text-secondary)'

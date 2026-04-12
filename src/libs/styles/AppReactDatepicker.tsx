@@ -7,6 +7,7 @@ import type { ComponentProps } from 'react'
 import type { BoxProps } from '@mui/material/Box'
 import Box from '@mui/material/Box'
 import { styled } from '@mui/material/styles'
+import Button from '@mui/material/Button'
 
 // Third-party Imports
 import ReactDatePickerComponent from 'react-datepicker'
@@ -518,7 +519,37 @@ const AppReactDatepicker = (props: Props) => {
 
   return (
     <StyledReactDatePicker {...boxProps} suppressHydrationWarning>
-      <ReactDatePickerComponent popperPlacement='bottom-start' {...rest} />
+      <ReactDatePickerComponent popperPlacement='bottom-start' {...rest}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            p: 2,
+            borderTop: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          <Button
+            size='small'
+            variant='contained'
+            onClick={() => {
+              if (rest.onChange) {
+                // @ts-ignore - Setting current date/time
+                rest.onChange(new Date(), null)
+              }
+            }}
+            sx={{
+              borderRadius: '50px',
+              textTransform: 'none',
+              fontWeight: 600,
+              px: 4
+            }}
+          >
+            Now / الآن
+          </Button>
+        </Box>
+      </ReactDatePickerComponent>
     </StyledReactDatePicker>
   )
 }

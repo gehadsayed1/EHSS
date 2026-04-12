@@ -148,7 +148,7 @@ const CausesSection = ({ incident }: Props) => {
             {causesLoading ? (
               <Skeleton variant='rectangular' height={56} sx={{ borderRadius: 1 }} />
             ) : (
-              <FormControl fullWidth>
+              <FormControl fullWidth variant='filled'>
                 <InputLabel id='initial-causes-label'>{shared.InitialCauses || 'Initial Causes'}</InputLabel>
                 <Select
                   labelId='initial-causes-label'
@@ -212,7 +212,7 @@ const CausesSection = ({ incident }: Props) => {
             {causesLoading ? (
               <Skeleton variant='rectangular' height={56} sx={{ borderRadius: 1 }} />
             ) : (
-              <FormControl fullWidth>
+              <FormControl fullWidth variant='filled'>
                 <InputLabel id='main-causes-label'>{shared.MainCauses || 'Root Causes'}</InputLabel>
                 <Select
                   labelId='main-causes-label'
@@ -220,10 +220,6 @@ const CausesSection = ({ incident }: Props) => {
                   value={selectedCauses}
                   onChange={e => setSelectedCauses(e.target.value as number[])}
                   label={shared.MainCauses || 'Root Causes'}
-                  sx={{
-                    bgcolor: 'background.paper',
-                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main' }
-                  }}
                   renderValue={selected => (
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                       {selected.map(id => (

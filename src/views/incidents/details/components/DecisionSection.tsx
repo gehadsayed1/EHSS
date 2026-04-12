@@ -212,16 +212,11 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
                       fullWidth
                       multiline
                       rows={4}
+                      variant='filled'
                       disabled={isDecisionSaved}
                       placeholder={dictionary['shared'].Justification}
                       error={Boolean(errors.decisionJustification)}
                       helperText={errors.decisionJustification?.message}
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 0,
-                          bgcolor: isDecisionSaved ? 'action.selected' : 'action.hover'
-                        }
-                      }}
                     />
                   )}
                 />

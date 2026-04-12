@@ -138,18 +138,21 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
             }
           }}
         />
-        <Typography
-          variant='h5'
-          sx={{
-            fontWeight: 800,
-            color: 'primary.main',
-            textTransform: 'uppercase',
-            letterSpacing: '1px',
-            textAlign: 'center'
-          }}
-        >
-          {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+          <i className='ri-file-add-line' style={{ fontSize: 28, color: 'var(--mui-palette-primary-main)' }} />
+          <Typography
+            variant='h5'
+            sx={{
+              fontWeight: 800,
+              color: 'primary.main',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              textAlign: 'center'
+            }}
+          >
+            {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
+          </Typography>
+        </Box>
         <Box sx={{ width: 60, height: 4, bgcolor: 'primary.main', mt: 1, borderRadius: 2, opacity: 0.6 }} />
       </Box>
 
@@ -162,6 +165,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               {...field}
               select
               fullWidth
+              variant='filled'
               label={dictionary['shared'].Type}
               error={Boolean(errors.type)}
               helperText={errors.type?.message}
@@ -186,6 +190,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               customInput={
                 <TextField
                   fullWidth
+                  variant='filled'
                   label={dictionary['shared'].Date}
                   error={Boolean(errors.incidentDateTime)}
                   helperText={errors.incidentDateTime?.message}
@@ -207,6 +212,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               customInput={
                 <TextField
                   fullWidth
+                  variant='filled'
                   label={`${dictionary['shared'].Date} (Work Start Time)`}
                   error={Boolean(errors.workStartTime)}
                   helperText={errors.workStartTime?.message}
@@ -224,6 +230,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               {...field}
               select
               fullWidth
+              variant='filled'
               label={dictionary['shared'].Location}
               error={Boolean(errors.departmentId)}
               helperText={errors.departmentId?.message}
@@ -250,6 +257,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
                 fullWidth
                 multiline
                 rows={4}
+                variant='filled'
                 label={(dictionary['shared'] as any)?.details || 'Description'}
                 error={Boolean(errors.description)}
                 helperText={errors.description?.message}
