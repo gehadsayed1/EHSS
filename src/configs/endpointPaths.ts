@@ -30,6 +30,7 @@ export const ENDPOINT_PATHS = {
     decideInvestigation: '/Incident/{id}/decide-investigation'
   },
   users: {
+    users: '/Users',
     paged: '/Users/paged'
   },
   Risk: {

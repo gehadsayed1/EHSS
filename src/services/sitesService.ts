@@ -18,7 +18,8 @@ export interface Site {
 export const getSites = async (): Promise<Site[]> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.sites)
-    return response.data
+    // Handle paginated response structure
+    return response.data?.items || response.data?.data || response.data || []
   } catch (error) {
     console.error('Error fetching sites:', error)
     throw error
