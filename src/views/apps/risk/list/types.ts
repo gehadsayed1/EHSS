@@ -19,6 +19,8 @@ export type BaseRiskData = {
   responsibleDepartmentId?: string
   implementationDueDate?: string
   status?: string
+  hazardIcon?: string
+  hazardIconUrl?: string
 }
 
 export type ChemicalRiskData = BaseRiskData & {

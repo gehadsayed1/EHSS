@@ -16,6 +16,7 @@ export interface RiskTableTranslations {
     chemical: string;
     riskOwner: string;
     responsibleParty: string;
+    responsibleDepartment?: string;
     status: string;
     dueDate: string;
     implemented: string;

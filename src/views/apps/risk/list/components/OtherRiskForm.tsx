@@ -10,6 +10,9 @@ import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
 
+// Enum Imports
+import { RiskStatus } from '@/types/risk/enums'
+
 // Type Imports
 import type { OtherRiskData } from '../types'
 
@@ -38,6 +41,14 @@ const OtherRiskForm = ({ formData, onInputChange, statuses }: OtherRiskFormProps
       '&:hover fieldset': { borderColor: 'primary.main' },
       '&.Mui-focused fieldset': { borderColor: 'primary.main' }
     }
+  }
+
+  const handleSelectChange = (field: string) => (event: { target: { value: string } }) => {
+    const value = event.target.value
+    const syntheticEvent = {
+      target: { value: value, name: field }
+    }
+    onInputChange(field)(syntheticEvent)
   }
 
   return (
@@ -86,15 +97,20 @@ const OtherRiskForm = ({ formData, onInputChange, statuses }: OtherRiskFormProps
           <Select
             fullWidth
             id='status-select'
-            value={formData.status || ''}
-            onChange={(e) => onInputChange('status')(e)}
+            value={formData.status !== undefined && formData.status !== '' ? String(formData.status) : ''}
+            onChange={handleSelectChange('status')}
             label={dictionary['shared']?.Status || 'Status'}
             labelId='status-select'
             sx={selectStyles}
           >
-            {statuses.map(status => (
-              <MenuItem key={status.status} value={status.status}>
-                {status.statusName}
+            {[
+              { value: String(RiskStatus.Open), label: RiskStatus.getEnglishName(RiskStatus.Open) },
+              { value: String(RiskStatus.InProgress), label: RiskStatus.getEnglishName(RiskStatus.InProgress) },
+              { value: String(RiskStatus.Monitored), label: RiskStatus.getEnglishName(RiskStatus.Monitored) },
+              { value: String(RiskStatus.Closed), label: RiskStatus.getEnglishName(RiskStatus.Closed) }
+            ].map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
               </MenuItem>
             ))}
           </Select>
