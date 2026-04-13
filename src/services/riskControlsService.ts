@@ -41,6 +41,9 @@ export interface RiskControlResponse {
   verificationMethodAr?: string
   createdAt: string
   updatedAt: string
+  // Optional fields returned by backend but not always present
+  controlNumber?: string
+  verificationStatus?: number
 }
 
 export const createRiskControl = async (payload: RiskControlData): Promise<RiskControlResponse> => {
@@ -61,12 +64,12 @@ export const createRiskControl = async (payload: RiskControlData): Promise<RiskC
         statusText: axiosError.response?.statusText,
         data: axiosError.response?.data
       })
-      
+
       // Handle specific authentication errors
       if (axiosError.response?.status === 401) {
         throw new Error('Authentication failed. Please log in again.')
       }
-      
+
       // Handle network errors
       if (axiosError.code === 'NETWORK_ERROR' || axiosError.message.includes('Network Error')) {
         throw new Error('Network connection failed. Please check your internet connection and try again.')

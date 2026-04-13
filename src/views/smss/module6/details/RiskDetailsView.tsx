@@ -205,7 +205,7 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
               label='Control Measures'
             />
             <Tab
-              icon={<i className='ri-clipboard-check-line' style={{ fontSize: 20 }} />}
+              icon={<i className='ri-survey-line' style={{ fontSize: 20 }} />}
               iconPosition='start'
               label='Assessments'
             />
@@ -220,7 +220,7 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
         <Box sx={{ p: 4 }}>
           {activeTab === 0 && <OverviewSection risk={risk} locale={locale as string} />}
           {activeTab === 1 && <ControlsSection risk={risk} />}
-          {activeTab === 2 && <AssessmentsSection assessments={risk.assessments || []} />}
+          {activeTab === 2 && <AssessmentsSection riskId={risk.id} />}
           {activeTab === 3 && <ReviewsSection reviews={risk.reviews || []} />}
         </Box>
       </Box>
