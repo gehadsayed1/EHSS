@@ -235,7 +235,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           </SubMenu>
 
           <SubMenu label={dictionary['navigation'].module6_title} icon={<i className='ri-asterisk' />}>
-            <MenuItem href={`/${locale}/risk-management/risk-register`}>
+            <MenuItem href={`/${locale}/risk-management/risk-listing`}>
               {dictionary['navigation'].module6_services.risk_register}
             </MenuItem>
 

@@ -93,7 +93,7 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
           <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
             <MuiLink
               component={Link}
-              href={`/${locale}/risk-management/risk-register`}
+              href={`/${locale}/risk-management/risk-listing`}
               sx={{
                 color: 'text.secondary',
                 display: 'flex',
