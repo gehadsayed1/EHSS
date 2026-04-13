@@ -312,10 +312,10 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                         control={control as any}
                         render={({ field: controllerField }) => {
                           if (field.type === 'custom' && field.render) {
-                            return field.render(controllerField, { getValues, setValue, control }, errors)
+                            return <>{field.render(controllerField, { getValues, setValue, control }, errors)}</>
                           }
 
-                          return null // Should be handled by custom render for split layout
+                          return <></> // Ensure an element is returned
                         }}
                       />
                     </Box>
@@ -337,7 +337,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                           control={control as any}
                           render={({ field: controllerField }) => {
                             if (field.type === 'custom' && field.render) {
-                              return field.render(controllerField, { getValues, setValue, control }, errors)
+                              return <>{field.render(controllerField, { getValues, setValue, control }, errors)}</>
                             }
 
                             return (
@@ -351,8 +351,8 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                                 rows={field.type === 'textarea' ? 3 : 1}
                                 disabled={field.disabled}
                                 placeholder={field.placeholder}
-                                error={Boolean(errors[field.name as keyof TPayload])}
-                                helperText={(errors[field.name as keyof TPayload] as any)?.message}
+                                error={Boolean((errors as any)[field.name])}
+                                helperText={((errors as any)[field.name] as any)?.message}
                                 onChange={e => {
                                   const val =
                                     field.type === 'number' || field.type === 'select'
@@ -388,7 +388,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                     control={control as any}
                     render={({ field: controllerField }) => {
                       if (field.type === 'custom' && field.render) {
-                        return field.render(controllerField, { getValues, setValue, control }, errors)
+                        return <>{field.render(controllerField, { getValues, setValue, control }, errors)}</>
                       }
 
                       return (
@@ -402,8 +402,8 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                           rows={field.type === 'textarea' ? 3 : 1}
                           disabled={field.disabled}
                           placeholder={field.placeholder}
-                          error={Boolean(errors[field.name as keyof TPayload])}
-                          helperText={(errors[field.name as keyof TPayload] as any)?.message}
+                          error={Boolean((errors as any)[field.name])}
+                          helperText={((errors as any)[field.name] as any)?.message}
                           onChange={e => {
                             const val =
                               field.type === 'number' || field.type === 'select'

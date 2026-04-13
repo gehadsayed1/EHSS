@@ -1,33 +1,15 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
-
 import {
   Typography,
   Box,
-  Button,
-  IconButton,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableCell,
-  TablePagination,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   TextField,
   FormControlLabel,
   Switch,
-  CircularProgress,
   Chip,
-  Divider
 } from '@mui/material'
-import { useForm, Controller } from 'react-hook-form'
-import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { toast } from 'react-hot-toast'
+
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useWitnesses } from '@/hooks/useWitnesses'
@@ -121,6 +103,7 @@ const WitnessesSection = ({ incidentId }: Props) => {
               checked={field.value}
               onChange={e => {
                 const checked = e.target.checked
+
                 field.onChange(checked)
 
                 // Clear fields when toggling
@@ -147,7 +130,7 @@ const WitnessesSection = ({ incidentId }: Props) => {
       label: shared.WitnessName || 'Witness Name',
       type: 'custom',
       gridCols: 12,
-      render: (field, { control, getValues }) => {
+      render: (field, { control, getValues, setValue }) => {
         const isEmp = getValues('isEmployee')
 
         if (isEmp) {
@@ -195,7 +178,7 @@ const WitnessesSection = ({ incidentId }: Props) => {
       label: shared.JobTitle || 'Job Title',
       type: 'custom',
       gridCols: 12,
-      render: (field, { control, getValues }) => {
+      render: (field, { control, getValues, setValue }) => {
         const isEmp = getValues('isEmployee')
 
         return (

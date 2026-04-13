@@ -332,7 +332,7 @@ const CausesSection = ({ incident }: Props) => {
 
       {/* Detailed RCA Section */}
       {taskId ? (
-        <IncidentCrudSection<RootCauseAnalysis, RootCauseAnalysis>
+        <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
           incidentId={taskId}
           title='Detailed Investigation Analysis / تحليل التحقيق المفصل'
           icon='ri-search-eye-line'

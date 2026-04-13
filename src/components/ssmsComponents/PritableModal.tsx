@@ -36,10 +36,10 @@ const PrintTableModal = ({ open, setOpen, tableRef }: PrintModalProps) => {
     const style = doc.createElement('style')
 
     style.textContent = `
-      body { 
-        font-family: 'Cairo', sans-serif; 
-        direction: ${currentDirection}; 
-        padding: 20px; 
+      body {
+        font-family: 'Cairo', sans-serif;
+        direction: ${currentDirection};
+        padding: 20px;
         text-align: ${currentDirection === 'rtl' ? 'right' : 'left'};
       }
       table { width: 100%; border-collapse: collapse; }
@@ -80,10 +80,10 @@ const PrintTableModal = ({ open, setOpen, tableRef }: PrintModalProps) => {
       </DialogContent>
       <DialogActions sx={{ p: 3 }}>
         <Button onClick={handlePrint} variant='contained'>
-          {dictionary['shared'].Print}{' '}
+          {(dictionary['shared'] as any).Print}{' '}
         </Button>
         <Button onClick={handleClose} color='inherit'>
-          {dictionary['shared'].Close}
+          {(dictionary['shared'] as any).Close}
         </Button>
       </DialogActions>
     </Dialog>
