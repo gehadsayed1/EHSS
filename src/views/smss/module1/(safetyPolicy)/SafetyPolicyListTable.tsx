@@ -23,18 +23,15 @@ import {
   getCoreRowModel,
   useReactTable,
   getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
+import type { FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, IconButton } from '@mui/material'
+import { Box, Button, IconButton, TablePagination } from '@mui/material'
 
 import type { ThemeColor } from '@core/types'
 
@@ -47,24 +44,8 @@ import SafetyPolicyFormTabs from './SafetyPolicyFormTabs'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-
-type ProjectListDataType = {
-  id: number
-  img: string
-  hours: string
-  totalTask: string
-  projectType: string
-  projectTitle: string
-  progressValue: number
-  progressColor: ThemeColor
-}
-type PolicyDataType = {
-  id: number
-  policy: string
-  date: string
-  progressValue: number
-  progressColor: ThemeColor
-}
+import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -74,86 +55,6 @@ declare module '@tanstack/table-core' {
     itemRank: RankingInfo
   }
 }
-
-const policiesTable: PolicyDataType[] = [
-  { id: 1, policy: 'Safety Guidelines', date: '2026-03-01', progressValue: 90, progressColor: 'success' },
-  { id: 2, policy: 'HR Compliance', date: '2026-02-20', progressValue: 45, progressColor: 'warning' },
-  { id: 3, policy: 'Data Privacy', date: '2026-01-15', progressValue: 10, progressColor: 'error' }
-]
-
-// Vars
-const projectTable: ProjectListDataType[] = [
-  {
-    id: 1,
-    hours: '18:42',
-    progressValue: 78,
-    totalTask: '122/240',
-    progressColor: 'success',
-    projectType: 'React Project',
-    projectTitle: 'BGC eCommerce App',
-    img: '/images/logos/react-bg.png'
-  },
-  {
-    id: 2,
-    hours: '20:42',
-    progressValue: 18,
-    totalTask: '9/56',
-    progressColor: 'error',
-    projectType: 'Figma Project',
-    projectTitle: 'Falcon Logo Design',
-    img: '/images/logos/figma-bg.png'
-  },
-  {
-    id: 3,
-    hours: '120:87',
-    progressValue: 62,
-    totalTask: '290/320',
-    progressColor: 'primary',
-    projectType: 'VueJs Project',
-    projectTitle: 'Dashboard Design',
-    img: '/images/logos/vue-bg.png'
-  },
-  {
-    id: 4,
-    hours: '89:19',
-    progressValue: 8,
-    totalTask: '7/63',
-    progressColor: 'error',
-    projectType: 'Xamarin Project',
-    projectTitle: 'Foodista Mobile App',
-    img: '/images/icons/mobile-bg.png'
-  },
-  {
-    id: 5,
-    hours: '230:10',
-    progressValue: 49,
-    totalTask: '120/186',
-    progressColor: 'warning',
-    projectType: 'Python Project',
-    projectTitle: 'Dojo React Project',
-    img: '/images/logos/python-bg.png'
-  },
-  {
-    id: 6,
-    hours: '342:41',
-    progressValue: 92,
-    totalTask: '99/109',
-    progressColor: 'success',
-    projectType: 'Sketch Project',
-    projectTitle: 'Blockchain Website',
-    img: '/images/logos/sketch-bg.png'
-  },
-  {
-    id: 7,
-    hours: '12:45',
-    progressValue: 88,
-    totalTask: '98/110',
-    progressColor: 'success',
-    projectType: 'HTML Project',
-    projectTitle: 'Hoffman Website',
-    img: '/images/logos/html-bg.png'
-  }
-]
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -213,41 +114,53 @@ const SafetyPolicyListTable = () => {
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[policiesTable])
-  const [globalFilter, setGlobalFilter] = useState('')
-  const columnHelper = createColumnHelper<PolicyDataType>()
 
-  const columns = useMemo<ColumnDef<PolicyDataType, any>[]>(
+  const columnHelper = createColumnHelper<SafetyPolicy>()
+
+  // استخدام الـ Custom Hook
+  const { data, loading, meta, params, updateParams } = useSafetyPolicy({
+    Page: 1,
+    PageSize: 10,
+    SortBy: 'policyNumber',
+    SortOrder: 'asc'
+  })
+
+  const columns = useMemo(
     () => [
-      columnHelper.accessor('policy', {
-        header: dictionary['module_1'].safetyPolicy.Policy,
-        cell: ({ row }) => {
-          return (
-            <Typography className='font-medium' color='text.primary'>
-              {row.original.policy}
-            </Typography>
-          )
-        }
+      columnHelper.accessor('policyNumber', {
+        header: dictionary['module_1'].safetyPolicy.policyNumber,
+        cell: info => <Typography color='text.primary'>{info.getValue()}</Typography>
       }),
-      columnHelper.accessor('date', {
-        header: dictionary['module_1'].safetyPolicy.Date,
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.date}</Typography>
+      columnHelper.accessor('version', {
+        header: dictionary['module_1'].safetyPolicy.version,
+        cell: info => <Typography>{info.getValue()}</Typography>
       }),
-      columnHelper.accessor('progressValue', {
-        header: dictionary['module_1'].safetyPolicy.Progress,
+      columnHelper.accessor('effectiveDate', {
+        header: dictionary['module_1'].safetyPolicy.effectiveDate,
+        cell: info => <Typography>{new Date(info.getValue()).toLocaleDateString('ar-EG')}</Typography>
+      }),
+      columnHelper.accessor('reviewDate', {
+        header: dictionary['module_1'].safetyPolicy.nextReviewDate,
+        cell: info => <Typography>{new Date(info.getValue()).toLocaleDateString('ar-EG')}</Typography>
+      }),
+      columnHelper.accessor('ownerDepartmentId', {
+        header: dictionary['module_1'].safetyPolicy.policyOwner,
+        cell: info => <Typography>{info.getValue()}</Typography>
+      }),
+
+      // هنا افترضت وجود حقل status في الـ API
+      columnHelper.accessor('pdfUrl' as any, {
+        header: dictionary['module_1'].safetyPolicy.policyStatus,
         cell: ({ row }) => (
-          <div className='flex flex-col gap-1'>
-            <Typography color='text.primary'>{`${row.original.progressValue}%`}</Typography>
-            <LinearProgress
-              color={row.original.progressColor}
-              value={row.original.progressValue}
-              variant='determinate'
-            />
+          <div className='flex items-center gap-1'>
+            <i className='ri-checkbox-circle-fill text-success' />
+            <Typography>{dictionary['module_1'].safetyPolicy.statusActive} </Typography>
           </div>
         )
       }),
-      columnHelper.accessor('id', {
-        header: dictionary['module_1'].safetyPolicy.Action,
+      columnHelper.display({
+        id: 'actions',
+        header: dictionary['module_1'].safetyPolicy.actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OpenDialogOnElementClick
@@ -274,80 +187,54 @@ const SafetyPolicyListTable = () => {
         )
       })
     ],
-    []
+    [dictionary]
   )
-
-  // Hooks
-  /* const columns = useMemo<ColumnDef<ProjectListDataType, any>[]>(
-    () => [
-      columnHelper.accessor('projectTitle', {
-        header: 'Project',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <CustomAvatar src={row.original.img} size={34} />
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.projectTitle}
-              </Typography>
-              <Typography variant='body2'>{row.original.projectType}</Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('totalTask', {
-        header: 'Total Task',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.totalTask}</Typography>
-      }),
-      columnHelper.accessor('progressValue', {
-        header: 'Progress',
-        cell: ({ row }) => (
-          <>
-            <Typography color='text.primary'>{`${row.original.progressValue}%`}</Typography>
-            <LinearProgress
-              color={row.original.progressColor}
-              value={row.original.progressValue}
-              variant='determinate'
-              className='is-full'
-            />
-          </>
-        )
-      }),
-      columnHelper.accessor('hours', {
-        header: 'Hours',
-        cell: ({ row }) => <Typography>{row.original.hours}</Typography>
-      })
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  ) */
 
   const table = useReactTable({
     data,
     columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
+    filterFns: { fuzzy: fuzzyFilter },
     state: {
-      rowSelection,
-      globalFilter
-    },
-    initialState: {
       pagination: {
-        pageSize: 7
+        pageIndex: (params.Page ?? 1) - 1,
+        pageSize: params.PageSize ?? 10
+      },
+      sorting: params.SortBy ? [{ id: params.SortBy, desc: params.SortOrder === 'desc' }] : []
+    },
+
+    onSortingChange: updater => {
+      const newSorting = typeof updater === 'function' ? updater(table.getState().sorting) : updater
+
+      if (newSorting.length > 0) {
+        updateParams({
+          SortBy: newSorting[0].id,
+          SortOrder: newSorting[0].desc ? 'desc' : 'asc'
+        })
       }
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
+
+    onPaginationChange: updater => {
+      const nextState =
+        typeof updater === 'function'
+          ? updater({
+              pageIndex: (params.Page ?? 1) - 1,
+              pageSize: params.PageSize ?? 10
+            })
+          : updater
+
+      updateParams({
+        Page: nextState.pageIndex + 1,
+        PageSize: nextState.pageSize
+      })
+    },
+
+    pageCount: meta.totalPages,
+    manualPagination: true,
+    manualSorting: true,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    getPaginationRowModel: getPaginationRowModel()
   })
 
   //EXPORT PDF
@@ -393,8 +280,13 @@ const SafetyPolicyListTable = () => {
         action={
           <div className='flex items-center gap-2'>
             <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
+              value={params.SearchTerm ?? ''}
+              onChange={value => {
+                updateParams({
+                  SearchTerm: String(value),
+                  Page: 1
+                })
+              }}
               placeholder={dictionary['module_1'].safetyPolicy.Search_Policies}
               className='min-w-[200px]'
             />
@@ -423,61 +315,104 @@ const SafetyPolicyListTable = () => {
           </div>
         }
       />
-      <div className='overflow-x-auto' ref={tableRef}>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='ri-arrow-up-s-line text-xl' />,
-                            desc: <i className='ri-arrow-down-s-line text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
+      <Box
+        sx={{
+          borderRadius: 0.2,
+          border: '1px solid',
+          borderColor: 'divider',
+
+          overflow: 'hidden'
+        }}
+      >
+        <div className='overflow-x-auto' ref={tableRef}>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='ri-arrow-up-s-line text-xl' />,
+                              desc: <i className='ri-arrow-down-s-line text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
             <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  {dictionary['shared'].No_data_available}
-                </td>
-              </tr>
+              {loading ? (
+                <tr>
+                  <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: '50%',
+                          border: '3px solid',
+                          borderColor: 'primary.main',
+                          borderTopColor: 'transparent',
+                          animation: 'spin 0.8s linear infinite',
+                          '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                        }}
+                      />
+                      <Typography variant='body2' color='text.secondary'>
+                        {dictionary['shared'].Loading}
+                      </Typography>
+                    </Box>
+                  </td>
+                </tr>
+              ) : data.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                      <i
+                        className='ri-file-search-line'
+                        style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
+                      />
+                      <Typography variant='body1' color='text.secondary' fontWeight={500}>
+                        {dictionary['shared'].No_data_available}
+                      </Typography>
+                    </Box>
+                  </td>
+                </tr>
+              ) : (
+                table.getRowModel().rows.map(row => (
+                  <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))
+              )}
             </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
+          </table>
+        </div>
+        <TablePagination
+          component='div'
+          count={meta.totalCount}
+          page={meta.page - 1}
+          rowsPerPage={meta.pageSize}
+          onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+          onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+          labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+        />
+      </Box>
     </Card>
   )
 }
