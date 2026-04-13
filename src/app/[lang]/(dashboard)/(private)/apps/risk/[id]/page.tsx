@@ -1,4 +1,4 @@
-import RiskDetailsView from '@/views/apps/risk/details/RiskDetailsView'
+import RiskDetailsView from '@/views/smss/module6/details/RiskDetailsView'
 
 type RiskDetailsPageProps = {
   params: Promise<{
