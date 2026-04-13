@@ -1,5 +1,5 @@
 // Component Imports
-import RiskList from '@views/apps/risk/list'
+import RiskList from '@/views/smss/module6/list'
 
 const RiskListApp = () => {
   return <RiskList />

@@ -4,7 +4,18 @@ import { useEffect, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import { CircularProgress, Box, Typography, Tabs, Tab, Button, IconButton, Breadcrumbs, Chip, Link as MuiLink } from '@mui/material'
+import {
+  CircularProgress,
+  Box,
+  Typography,
+  Tabs,
+  Tab,
+  Button,
+  IconButton,
+  Breadcrumbs,
+  Chip,
+  Link as MuiLink
+} from '@mui/material'
 
 import Link from '@/components/Link'
 
@@ -41,7 +52,6 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
       const data = await getRiskById(id)
 
       setRisk(data)
-
     } catch (err) {
       setError('Failed to load risk details')
       console.error(err)
@@ -68,7 +78,9 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
   if (error || !risk) {
     return (
       <Box sx={{ p: 4, textAlign: 'center' }}>
-        <Typography color='error' variant='h6'>{error || 'Risk not found'}</Typography>
+        <Typography color='error' variant='h6'>
+          {error || 'Risk not found'}
+        </Typography>
       </Box>
     )
   }
@@ -81,7 +93,7 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
           <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
             <MuiLink
               component={Link}
-              href={`/${locale}/apps/risk/list`}
+              href={`/${locale}/risk-management/risk-register`}
               sx={{
                 color: 'text.secondary',
                 display: 'flex',
@@ -118,16 +130,16 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
                 <Typography variant='h4' fontWeight={700} sx={{ letterSpacing: '-0.5px' }}>
                   {risk.riskNumber}
                 </Typography>
-                <Chip 
-                  label={risk.statusName} 
+                <Chip
+                  label={risk.statusName}
                   size='small'
-                  sx={{ 
-                    bgcolor: 'var(--mui-palette-primary-lighter)', 
+                  sx={{
+                    bgcolor: 'var(--mui-palette-primary-lighter)',
                     color: 'primary.main',
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     fontSize: '0.65rem'
-                  }} 
+                  }}
                 />
               </Box>
               <Typography variant='body2' color='text.secondary' sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -138,16 +150,16 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
           </Box>
 
           <Box sx={{ display: 'flex', gap: 2 }}>
-            <Button 
-              variant='outlined' 
-              color='secondary' 
+            <Button
+              variant='outlined'
+              color='secondary'
               startIcon={<i className='ri-printer-line' />}
               sx={{ borderRadius: 1 }}
             >
               Print
             </Button>
-            <Button 
-              variant='contained' 
+            <Button
+              variant='contained'
               startIcon={<i className='ri-share-forward-line' />}
               sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
             >
@@ -158,49 +170,49 @@ const RiskDetailsView = ({ id, inModal = false, onClose }: RiskDetailsViewProps)
       </Box>
 
       {/* Tabs Section */}
-      <Box 
-        sx={{ 
-          bgcolor: 'background.paper', 
-          borderRadius: 0.5, 
+      <Box
+        sx={{
+          bgcolor: 'background.paper',
+          borderRadius: 0.5,
           boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
           overflow: 'hidden'
         }}
       >
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2, pt: 1 }}>
-          <Tabs 
-            value={activeTab} 
-            onChange={handleTabChange} 
-            variant="scrollable" 
-            scrollButtons="auto"
-            sx={{ 
-              '& .MuiTab-root': { 
-                minHeight: 64, 
-                fontSize: '0.9rem', 
+          <Tabs
+            value={activeTab}
+            onChange={handleTabChange}
+            variant='scrollable'
+            scrollButtons='auto'
+            sx={{
+              '& .MuiTab-root': {
+                minHeight: 64,
+                fontSize: '0.9rem',
                 fontWeight: 600,
                 color: 'text.secondary',
                 '&.Mui-selected': { color: 'primary.main' }
-              } 
+              }
             }}
           >
-            <Tab 
-              icon={<i className='ri-file-info-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label='Overview' 
+            <Tab
+              icon={<i className='ri-file-info-line' style={{ fontSize: 20 }} />}
+              iconPosition='start'
+              label='Overview'
             />
-            <Tab 
-              icon={<i className='ri-shield-check-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label='Control Measures' 
+            <Tab
+              icon={<i className='ri-shield-check-line' style={{ fontSize: 20 }} />}
+              iconPosition='start'
+              label='Control Measures'
             />
-            <Tab 
-              icon={<i className='ri-clipboard-check-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label='Assessments' 
+            <Tab
+              icon={<i className='ri-clipboard-check-line' style={{ fontSize: 20 }} />}
+              iconPosition='start'
+              label='Assessments'
             />
-            <Tab 
-              icon={<i className='ri-search-eye-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label='Reviews' 
+            <Tab
+              icon={<i className='ri-search-eye-line' style={{ fontSize: 20 }} />}
+              iconPosition='start'
+              label='Reviews'
             />
           </Tabs>
         </Box>
