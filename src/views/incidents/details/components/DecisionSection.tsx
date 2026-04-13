@@ -24,7 +24,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { decideInvestigation } from '@/services/incidentService'
+import { decideInvestigation } from '@/services/incident'
 import { toast } from 'react-hot-toast'
 import type { IncidentDetails } from '@/types/incidents'
 

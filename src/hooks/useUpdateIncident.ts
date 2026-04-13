@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { updateIncidentDetails } from '@/services/incidentService'
+import { updateIncidentDetails } from '@/services/incident'
 import type { UpdateIncidentCausesPayload } from '@/types/incidents'
 
 export const useUpdateIncident = (id: string, onSuccess?: () => void) => {

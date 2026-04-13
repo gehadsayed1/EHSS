@@ -12,7 +12,7 @@ import * as v from 'valibot'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { createIncident } from '@/services/incidentService'
+import { createIncident } from '@/services/incident'
 import { getSites } from '@/services/departmentService'
 
 export const reportIncidentSchema = v.object({

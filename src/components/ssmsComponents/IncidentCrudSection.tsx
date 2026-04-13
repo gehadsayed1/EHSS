@@ -198,7 +198,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
               {title}
             </Typography>
             <Typography variant='body2' color='text.disabled'>
-              {shared.TotalCases || 'Total cases'}: {data.length}
+              {shared.TotalCases || 'Total cases'}: {data?.length || 0}
             </Typography>
           </Box>
         </Box>
@@ -243,7 +243,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                   </Box>
                 </TableCell>
               </TableRow>
-            ) : data.length === 0 ? (
+            ) : (data?.length || 0) === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length + 1}>
                   <Box sx={{ py: 8, textAlign: 'center' }}>
@@ -255,7 +255,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                 </TableCell>
               </TableRow>
             ) : (
-              data.map(item => (
+              (data || []).map(item => (
                 <TableRow key={item.id} hover>
                   {columns.map((col, index) => (
                     <TableCell key={index}>{col.render(item)}</TableCell>

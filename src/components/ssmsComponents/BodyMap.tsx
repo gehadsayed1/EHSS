@@ -2,100 +2,122 @@
 
 import { useState, useEffect } from 'react'
 
-import { Box, Typography, Button, Tooltip, Chip } from '@mui/material'
+import { Box, Typography, Button, ButtonGroup } from '@mui/material'
+
+import Body from "@mjcdev/react-body-highlighter"
+
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 interface BodyMapProps {
-  value?: string // JSON string of selected parts
+  value?: string // Comma-separated string of selected parts
   onChange: (value: string) => void
   label?: string
 }
 
-import { BODY_PARTS } from './BodyMapData'
-
 const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
+  const dictionary = useDictionary()
   const [selectedParts, setSelectedParts] = useState<string[]>([])
+  const [side, setSide] = useState<'front' | 'back'>('front')
 
   // Sync with prop value
   useEffect(() => {
     if (value) {
-      try {
-        const parsed = JSON.parse(value)
+      if (value.startsWith('[') && value.endsWith(']')) {
+        // Fallback for legacy JSON data
+        try {
+          const parsed = JSON.parse(value)
 
-        if (Array.isArray(parsed)) {
-          setSelectedParts(parsed)
-        }
-      } catch (e) {
-        console.error('Failed to parse body parts value', e)
+          if (Array.isArray(parsed)) {
+            setSelectedParts(parsed)
+
+            return
+          }
+        } catch (e) {}
       }
+
+      // Handle comma-separated string
+      setSelectedParts(value.split(',').filter(Boolean))
     } else {
       setSelectedParts([])
     }
   }, [value])
 
-  const togglePart = (partId: string) => {
-    const updated = selectedParts.includes(partId)
-      ? selectedParts.filter(p => p !== partId)
-      : [...selectedParts, partId]
+  const handleClick = (bodyPart: any) => {
+    const part = bodyPart.slug
+
+    if (!part) return
+
+    const updated = selectedParts.includes(part)
+      ? selectedParts.filter(p => p !== part)
+      : [...selectedParts, part]
 
     setSelectedParts(updated)
-    onChange(JSON.stringify(updated))
+    onChange(updated.join(','))
   }
 
   return (
     <Box sx={{ width: '100%' }}>
       {label && (
-        <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 2, color: 'text.secondary' }}>
+        <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 4, color: 'text.secondary', textAlign: 'center' }}>
           {label}
         </Typography>
       )}
 
       <Box sx={{
-        position: 'relative',
-        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 4,
+        p: 4,
         bgcolor: 'background.paper',
         borderRadius: '12px',
-        overflow: 'hidden',
         border: '1px solid',
-        borderColor: 'divider',
-        p: 2
+        borderColor: 'divider'
       }}>
-        {/* Main Body Map Image */}
-        <Box sx={{ position: 'relative', width: '100%', aspectRatio: '1/1', display: 'flex', alignItems: 'center' }}>
-          <img
-            src="/images/smss/incidents/body.png"
-            alt="Body Map"
-            style={{ width: '100%', objectFit: 'contain', display: 'block' }}
-          />
+        {/* Side Toggle Buttons */}
+        <ButtonGroup variant="outlined" size="small" aria-label="body side toggle">
+          <Button
+            variant={side === 'front' ? 'contained' : 'outlined'}
+            onClick={() => setSide('front')}
+            sx={{ px: 4 }}
+          >
+            {dictionary['shared']?.Front || 'Front'}
+          </Button>
+          <Button
+            variant={side === 'back' ? 'contained' : 'outlined'}
+            onClick={() => setSide('back')}
+            sx={{ px: 4 }}
+          >
+            {dictionary['shared']?.Back || 'Back'}
+          </Button>
+        </ButtonGroup>
 
-          {/* Overlay Clickable Areas */}
-          {BODY_PARTS.map(part => (
-            <Tooltip key={part.id} title={part.label} arrow>
-              <Box
-                onClick={() => togglePart(part.id)}
-                sx={{
-                  position: 'absolute',
-                  cursor: 'pointer',
-                  borderRadius: '4px',
-                  transition: 'all 0.1s ease',
-                  zIndex: 2,
-                  ...part.style,
-                  bgcolor: selectedParts.includes(part.id)
-                    ? 'rgba(255, 0, 0, 0.4)'
-                    : 'transparent',
-                  border: '1px solid',
-                  borderColor: selectedParts.includes(part.id)
-                    ? 'error.main'
-                    : 'rgba(255, 0, 0, 0.15)', // Persistent subtle border
-                  '&:hover': {
-                    bgcolor: 'rgba(255, 0, 0, 0.25)',
-                    borderColor: 'error.light',
-                    zIndex: 3
-                  }
-                }}
-              />
-            </Tooltip>
-          ))}
+        {/* Interactive Body Component */}
+        <Box sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          maxWidth: '100%',
+          overflow: 'hidden',
+          '& svg': {
+            maxWidth: '100%',
+            height: 'auto'
+          }
+        }}>
+          <Body
+            data={selectedParts.map(p => ({ slug: p as any, intensity: 2 }))}
+            onBodyPartClick={handleClick}
+            
+            side={side}
+            scale={1.5}
+          />
         </Box>
+
+        {/* Selection Status */}
+        {selectedParts.length > 0 && (
+          <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+            {dictionary['shared']?.SelectedAreas || 'Selected'}: {selectedParts.join(', ')}
+          </Typography>
+        )}
       </Box>
     </Box>
   )

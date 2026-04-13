@@ -15,6 +15,8 @@ import ReactDatePickerComponent from 'react-datepicker'
 // Styles
 import 'react-datepicker/dist/react-datepicker.css'
 
+import { useDictionary } from '@/contexts/DictionaryContext'
+
 type Props = ComponentProps<typeof ReactDatePickerComponent> & {
   boxProps?: BoxProps
 }
@@ -517,6 +519,8 @@ const AppReactDatepicker = (props: Props) => {
   // Props
   const { boxProps, ...rest } = props
 
+  const dictionary = useDictionary()
+
   return (
     <StyledReactDatePicker {...boxProps} suppressHydrationWarning>
       <ReactDatePickerComponent popperPlacement='bottom-start' {...rest}>
@@ -524,7 +528,7 @@ const AppReactDatepicker = (props: Props) => {
           sx={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'flex-end',
             p: 2,
             borderTop: '1px solid',
             borderColor: 'divider'
@@ -546,7 +550,10 @@ const AppReactDatepicker = (props: Props) => {
               px: 4
             }}
           >
-            Now / الآن
+            {
+              // @ts-ignore - The 'Now' property might not be typed in the dictionary yet
+              dictionary['shared']?.Now || 'Now'
+            }
           </Button>
         </Box>
       </ReactDatePickerComponent>

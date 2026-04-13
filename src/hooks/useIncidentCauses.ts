@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 
-import { getIncidentCauses } from '@/services/lookupService'
-import type { IncidentCause } from '@/services/lookupService'
+import { getIncidentCauses } from '@/services/incident/lookupService'
+import type { IncidentCause } from '@/services/incident/lookupService'
 
 export const useIncidentCauses = () => {
   const [causes, setCauses] = useState<IncidentCause[]>([])

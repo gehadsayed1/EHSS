@@ -28,7 +28,7 @@ import {
   getInvestigationRootCauses,
   addInvestigationRootCause,
   deleteInvestigationRootCause
-} from '@/services/incidentService'
+} from '@/services/incident'
 import UserPicker from '@/components/ssmsComponents/UserPicker'
 
 type Props = {

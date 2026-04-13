@@ -8,7 +8,7 @@ import { CircularProgress, Box, Typography, Tabs, Tab, Button, IconButton, Bread
 
 import Link from '@/components/Link'
 
-import { getIncidentById } from '@/services/incidentService'
+import { getIncidentById } from '@/services/incident'
 import type { IncidentDetails } from '@/types/incidents'
 
 import OverviewSection from './components/OverviewSection'
@@ -256,6 +256,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               incidentId={incident.id}
               investigations={incident.investigations || []} 
               dictionary={dictionary} 
+              locale={locale as string}
               onSuccess={() => fetchIncident(false)}
             />
           )}

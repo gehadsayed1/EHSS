@@ -5,7 +5,7 @@ export const ENDPOINT_PATHS = {
   auth: {
     register: '/Auth/register'
   },
-  departments: '/Departments',
+  departments: '/Departments/paged',
   sites: '/Sites/paged',
   roles: '/Roles',
   lookups: {
@@ -18,6 +18,7 @@ export const ENDPOINT_PATHS = {
     updateStatus: '/Incident/{id}/status',
     report: '/Incident/report',
     investigations: '/Incident/investigations',
+    investigationsPaged: '/Incident/investigations/paged',
     correctiveActions: '/Incident/corrective-actions',
     reports: '/Incident/reports',
     details: '/Incident/{id}',
@@ -26,6 +27,7 @@ export const ENDPOINT_PATHS = {
     injuries: '/Incident/{incidentId}/injuries',
     injuryById: '/Incident/injuries/{id}',
     witnesses: '/Incident/{incidentId}/witnesses',
+    witnessesPaged: '/Incident/{incidentId}/witnesses/paged',
     witnessById: '/Incident/witnesses/{id}',
     decideInvestigation: '/Incident/{id}/decide-investigation',
     rcaRootCauses: '/Incident/investigations/{taskId}/root-causes'
