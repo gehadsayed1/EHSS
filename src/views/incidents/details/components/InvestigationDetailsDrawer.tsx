@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+
 import {
   Drawer,
   Box,
@@ -11,6 +12,7 @@ import {
   Chip,
   Paper
 } from '@mui/material'
+
 import type { InvestigationDetails, RootCauseAnalysis } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import IncidentCrudSection from '@/components/ssmsComponents/IncidentCrudSection'
