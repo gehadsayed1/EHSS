@@ -74,13 +74,6 @@ export const ENDPOINT_PATHS = {
       uploadLogo: (id: string) => `/Company/${id}/logo`
     }
   },
-  companyData: {
-    companyInfo: {
-      base: `/Company`,
-      updateCompany: (id: string) => `Company/${id}`,
-      uploadLogo: (id: string) => `/Company/${id}/logo`
-    }
-  },
   lookup: {
     activities: '/Lookup/activities',
     regions: '/Lookup/regions',

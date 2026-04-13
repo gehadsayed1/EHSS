@@ -1,6 +1,7 @@
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
 import type { CompanyInfoType } from '@/types/smss/companyDataModule/companyInfoTypes'
+import type { ActivityType, CityType, RegionType } from '@/types/smss/lookupTypes'
 
 export const createCompany = async (data: any): Promise<CompanyInfoType> => {
   try {

@@ -14,11 +14,11 @@ export interface SafetyPolicy {
   id?: string
   policyNumber: string
   version: string
-  effectiveDate: string
-  reviewDate: string
+  effectiveDate?: string
+  reviewDate?: string
   ownerDepartmentId?: string
-  status: string
-  policyPdf: string
+  status?: string
+  policyPdf?: string
 
   //2
   companyName?: string
@@ -62,6 +62,7 @@ export interface SafetyPolicy {
 
   //4
   approvals?: SafetyPolicyApproval[]
+  pdfUrl?: string
 }
 
 export interface SafetyPolicyParams {

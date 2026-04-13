@@ -692,17 +692,17 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                               variant='outlined'
                               size='small'
                               startIcon={<i className='ri-book-open-line' />}
-                              onClick={() => openPickerFor(fieldName)}
+                              onClick={() => openPickerFor(baseName)}
                               sx={{ mt: 0.5, whiteSpace: 'nowrap' }}
                             >
                               من المكتبة
                             </Button>
                           </div>
-                          {attachedFiles[fieldName] && (
+                          {attachedFiles[baseName] && (
                             <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
                               <i className='ri-file-line text-primary' />
                               <Typography variant='caption' className='flex-1 truncate'>
-                                {attachedFiles[fieldName].fileName}
+                                {attachedFiles[baseName].fileName}
                               </Typography>
                               <i
                                 className='ri-close-line text-error cursor-pointer'
@@ -710,44 +710,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                                   setAttachedFiles(prev => {
                                     const next = { ...prev }
 
-                                    delete next[fieldName]
-
-                                    return next
-                                  })
-                                }
-                              />
-                            </div>
-                          )}
-                          <div className='flex items-start gap-2 mt-2'>
-                            <div className='flex-1'>
-                              <FileUploader
-                                label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
-                                acceptType='all'
-                              />
-                            </div>
-                            <Button
-                              variant='outlined'
-                              size='small'
-                              startIcon={<i className='ri-book-open-line' />}
-                              onClick={() => openPickerFor(fieldName)}
-                              sx={{ mt: 0.5, whiteSpace: 'nowrap' }}
-                            >
-                              من المكتبة
-                            </Button>
-                          </div>
-                          {attachedFiles[fieldName] && (
-                            <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
-                              <i className='ri-file-line text-primary' />
-                              <Typography variant='caption' className='flex-1 truncate'>
-                                {attachedFiles[fieldName].fileName}
-                              </Typography>
-                              <i
-                                className='ri-close-line text-error cursor-pointer'
-                                onClick={() =>
-                                  setAttachedFiles(prev => {
-                                    const next = { ...prev }
-
-                                    delete next[fieldName]
+                                    delete next[baseName]
 
                                     return next
                                   })
@@ -830,7 +793,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                             variant='outlined'
                             size='small'
                             startIcon={<i className='ri-book-open-line' />}
-                            onClick={() => openPickerFor(fieldName)}
+                            onClick={() => openPickerFor(baseName)}
                             sx={{ mt: 0.5, whiteSpace: 'nowrap' }}
                           >
                             من المكتبة
@@ -876,26 +839,6 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                                       const next = { ...prev }
 
                                       delete next[baseName]
-
-                                      return next
-                                    })
-                                  }
-                                />
-                              </div>
-                            )}
-                            {attachedFiles[fieldName] && (
-                              <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
-                                <i className='ri-file-line text-primary' />
-                                <Typography variant='caption' className='flex-1 truncate'>
-                                  {attachedFiles[fieldName].fileName}
-                                </Typography>
-                                <i
-                                  className='ri-close-line text-error cursor-pointer'
-                                  onClick={() =>
-                                    setAttachedFiles(prev => {
-                                      const next = { ...prev }
-
-                                      delete next[fieldName]
 
                                       return next
                                     })

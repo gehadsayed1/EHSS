@@ -115,38 +115,3 @@ export const trackDocumentUsage = async (payload: TrackDocumentPayload): Promise
     sourceId: payload.sourceId
   })
 }
-
-export const downloadDocumentAsBlob = async (id: string): Promise<{ blob: Blob; filename: string }> => {
-  const response = await axiosInstance.get(ENDPOINT_PATHS.documentLibrary.documents.download(id), {
-    responseType: 'blob'
-  })
-
-  const contentType: string = response.headers['content-type'] ?? ''
-
-  if (contentType.includes('application/json')) {
-    const text = await (response.data as Blob).text()
-    const json = JSON.parse(text)
-
-    throw new Error(json.message || 'File not found')
-  }
-
-  const disposition: string = response.headers['content-disposition'] ?? ''
-  const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)/i)
-  const filename = match ? decodeURIComponent(match[1].trim()) : `document-${id}`
-
-  return { blob: response.data, filename }
-}
-
-export const pickerSearch = async (payload: LibraryPickerSearchPayload): Promise<LibraryPickerResult> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.picker.search, payload)
-
-  return response.data
-}
-
-export const trackDocumentUsage = async (payload: TrackDocumentPayload): Promise<void> => {
-  await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.documents.track(payload.libraryDocumentId), {
-    libraryDocumentId: payload.libraryDocumentId,
-    sourceModule: payload.sourceModule,
-    sourceId: payload.sourceId
-  })
-}

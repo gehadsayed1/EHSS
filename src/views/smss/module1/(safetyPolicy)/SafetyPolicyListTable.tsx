@@ -137,11 +137,11 @@ const SafetyPolicyListTable = () => {
       }),
       columnHelper.accessor('effectiveDate', {
         header: dictionary['module_1'].safetyPolicy.effectiveDate,
-        cell: info => <Typography>{new Date(info.getValue()).toLocaleDateString('ar-EG')}</Typography>
+        cell: info => <Typography>{new Date(info.getValue()!).toLocaleDateString('ar-EG')}</Typography>
       }),
       columnHelper.accessor('reviewDate', {
         header: dictionary['module_1'].safetyPolicy.nextReviewDate,
-        cell: info => <Typography>{new Date(info.getValue()).toLocaleDateString('ar-EG')}</Typography>
+        cell: info => <Typography>{new Date(info.getValue()!).toLocaleDateString('ar-EG')}</Typography>
       }),
       columnHelper.accessor('ownerDepartmentId', {
         header: dictionary['module_1'].safetyPolicy.policyOwner,
