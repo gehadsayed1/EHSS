@@ -226,7 +226,7 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
         locationAr: data.locationAr || '',
         startDate: data.startDate ? new Date(data.startDate).toISOString() : '',
         dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : '',
-        investigatorId: data.investigator?.id?.toString() || '',
+        investigatorId: (data.investigator as any)?.id?.toString() || '',
         teamMembers: (data.teamMembers || []).map(mapUserToTeamMember)
       }
 
@@ -319,13 +319,13 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
           />
           <Tab
             value="InProgress"
-            label={dictionary['shared']?.InProgress || 'In Progress'}
+            label={(dictionary['shared'] as any)?.InProgress || 'In Progress'}
             icon={<i className='ri-settings-4-line' />}
             iconPosition="start"
           />
           <Tab
             value="Completed"
-            label={dictionary['shared']?.Completed || 'Completed'}
+            label={(dictionary['shared'] as any)?.Completed || 'Completed'}
             icon={<i className='ri-checkbox-circle-line' />}
             iconPosition="start"
           />

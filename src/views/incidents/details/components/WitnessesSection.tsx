@@ -166,12 +166,12 @@ const WitnessesSection = ({ incidentId }: Props) => {
               onChange={user => {
                 if (user) {
                   field.onChange(user.fullName || '')
-                  control._methods.setValue('jobTitle', user.jobTitle || '')
-                  control._methods.setValue('employeeId', user.id || '')
+                  setValue('jobTitle', user.jobTitle || '')
+                  setValue('employeeId', user.id || '')
                 } else {
                   field.onChange('')
-                  control._methods.setValue('jobTitle', '')
-                  control._methods.setValue('employeeId', '')
+                  setValue('jobTitle', '')
+                  setValue('employeeId', '')
                 }
               }}
             />

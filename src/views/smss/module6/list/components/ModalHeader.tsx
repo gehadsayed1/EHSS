@@ -38,7 +38,7 @@ const ModalHeader = ({ isEdit, onClose }: ModalHeaderProps) => {
           }
         </Typography>
       </Box>
-      <Tooltip title={dictionary['shared']?.Close}>
+      <Tooltip title={(dictionary['shared'] as any)?.Close || 'Close'}>
         <IconButton
           size='small'
           onClick={onClose}

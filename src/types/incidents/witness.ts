@@ -13,5 +13,5 @@ export type Witness = {
 
 export type WitnessPayload = Pick<
   Witness,
-  'name' | 'jobTitle' | 'statement' | 'isEmployee' | 'employeeId'
+  'name' | 'jobTitle' | 'statement' | 'isEmployee' | 'employeeId' | 'witnessDate'
 >
