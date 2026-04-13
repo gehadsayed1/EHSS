@@ -31,12 +31,14 @@ export type CrudColumn<TItem> = {
 
 export type CrudFieldConfig<TPayload> = {
   name: keyof TPayload
+  key?: string
   label: string
-  type: 'text' | 'select' | 'textarea' | 'number'
+  type: 'text' | 'select' | 'textarea' | 'number' | 'custom'
   options?: { value: string | number; label: string }[]
   gridCols?: number
   disabled?: boolean
   placeholder?: string
+  render?: (field: any, control: any, errors: any) => React.ReactNode
 }
 
 interface Props<TItem extends { id: string }, TPayload extends object> {
@@ -59,6 +61,7 @@ interface Props<TItem extends { id: string }, TPayload extends object> {
   deleteService: (id: string) => Promise<void>
   getItemName: (item: TItem) => string
   mapItemToFormValues: (item: TItem) => TPayload
+  splitLayout?: boolean
 }
 
 const IncidentCrudSection = <TItem extends { id: string }, TPayload extends object>({
@@ -80,7 +83,8 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
   updateService,
   deleteService,
   getItemName,
-  mapItemToFormValues
+  mapItemToFormValues,
+  splitLayout = false
 }: Props<TItem, TPayload>) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
@@ -96,6 +100,8 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
     control,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     formState: { errors }
   } = useForm<TPayload>({
     // @ts-ignore - Generic form values and schema
@@ -192,7 +198,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
               {title}
             </Typography>
             <Typography variant='body2' color='text.disabled'>
-              {shared.TotalCases || 'Total cases'}: {data.length}
+              {shared.TotalCases || 'Total cases'}: {data?.length || 0}
             </Typography>
           </Box>
         </Box>
@@ -237,7 +243,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                   </Box>
                 </TableCell>
               </TableRow>
-            ) : data.length === 0 ? (
+            ) : (data?.length || 0) === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length + 1}>
                   <Box sx={{ py: 8, textAlign: 'center' }}>
@@ -249,7 +255,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                 </TableCell>
               </TableRow>
             ) : (
-              data.map(item => (
+              (data || []).map(item => (
                 <TableRow key={item.id} hover>
                   {columns.map((col, index) => (
                     <TableCell key={index}>{col.render(item)}</TableCell>
@@ -276,50 +282,153 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
         </Table>
       </Box>
 
-      <Dialog open={formOpen} onClose={handleFormClose} fullWidth maxWidth='sm'>
-        <DialogTitle>
+      <Dialog open={formOpen} onClose={handleFormClose} fullWidth maxWidth={splitLayout ? 'lg' : 'sm'}>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <i className={icon} style={{ fontSize: 24, color: 'var(--mui-palette-primary-main)' }} />
           {editingItem
             ? t(shared.EditEntity || 'Edit {entity}', { entity: entityLabel })
             : t(shared.AddEntity || 'Add {entity}', { entity: entityLabel })}
         </DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3, pt: 1 }}>
-            {fields.map(field => (
-              <Box key={field.name as string} sx={{ gridColumn: field.gridCols ? `span ${field.gridCols}` : 'span 1' }}>
-                <Controller
-                  name={field.name as any}
-                  control={control as any}
-                  render={({ field: controllerField }) => (
-                    <TextField
-                      {...controllerField}
-                      select={field.type === 'select'}
-                      fullWidth
-                      label={field.label}
-                      multiline={field.type === 'textarea'}
-                      rows={field.type === 'textarea' ? 3 : 1}
-                      disabled={field.disabled}
-                      placeholder={field.placeholder}
-                      error={Boolean((errors as any)[field.name])}
+        <DialogContent sx={{ pb: 6 }}>
+          {splitLayout ? (
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 8, pt: 2 }}>
+              {/* Left Panel: Large visual fields (e.g., Body Map) */}
+              <Box
+                sx={{
+                  flex: { md: 1.3 },
+                  width: '100%',
+                  borderRight: { md: '1px solid' },
+                  borderColor: 'divider',
+                  pr: { md: 8 }
+                }}
+              >
+                {fields
+                  .filter(f => f.gridCols === 12 || f.type === 'custom')
+                  .filter(f => f.name === 'bodyArea') // Specifically target bodyArea for the left
+                  .map(field => (
+                    <Box key={(field.key || field.name) as string} sx={{ mb: 4 }}>
+                      <Controller
+                        name={field.name as any}
+                        control={control as any}
+                        render={({ field: controllerField }) => {
+                          if (field.type === 'custom' && field.render) {
+                            return field.render(controllerField, { getValues, setValue, control }, errors)
+                          }
 
-                      helperText={(errors as any)[field.name]?.message}
-                      onChange={e => {
-                        const val = field.type === 'number' || field.type === 'select'
-                          ? (isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value))
-                          : e.target.value;
-                        controllerField.onChange(val);
-                      }}
-                    >
-                      {field.type === 'select' && field.options?.map(opt => (
-                        <MenuItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
+                          return null // Should be handled by custom render for split layout
+                        }}
+                      />
+                    </Box>
+                  ))}
               </Box>
-            ))}
-          </Box>
+
+              {/* Right Panel: Standard form fields */}
+              <Box sx={{ flex: 1 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3 }}>
+                  {fields
+                    .filter(f => f.name !== 'bodyArea')
+                    .map(field => (
+                      <Box
+                        key={(field.key || field.name) as string}
+                        sx={{ gridColumn: field.gridCols ? `span ${field.gridCols}` : 'span 1' }}
+                      >
+                        <Controller
+                          name={field.name as any}
+                          control={control as any}
+                          render={({ field: controllerField }) => {
+                            if (field.type === 'custom' && field.render) {
+                              return field.render(controllerField, { getValues, setValue, control }, errors)
+                            }
+
+                            return (
+                              <TextField
+                                {...controllerField}
+                                select={field.type === 'select'}
+                                fullWidth
+                                variant='filled'
+                                label={field.label}
+                                multiline={field.type === 'textarea'}
+                                rows={field.type === 'textarea' ? 3 : 1}
+                                disabled={field.disabled}
+                                placeholder={field.placeholder}
+                                error={Boolean(errors[field.name as keyof TPayload])}
+                                helperText={(errors[field.name as keyof TPayload] as any)?.message}
+                                onChange={e => {
+                                  const val =
+                                    field.type === 'number' || field.type === 'select'
+                                      ? isNaN(Number(e.target.value))
+                                        ? e.target.value
+                                        : Number(e.target.value)
+                                      : e.target.value
+
+                                  controllerField.onChange(val)
+                                }}
+                              >
+                                {field.type === 'select' &&
+                                  field.options?.map(opt => (
+                                    <MenuItem key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </MenuItem>
+                                  ))}
+                              </TextField>
+                            )
+                          }}
+                        />
+                      </Box>
+                    ))}
+                </Box>
+              </Box>
+            </Box>
+          ) : (
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3, pt: 1 }}>
+              {fields.map(field => (
+                <Box key={(field.key || field.name) as string} sx={{ gridColumn: field.gridCols ? `span ${field.gridCols}` : 'span 1' }}>
+                  <Controller
+                    name={field.name as any}
+                    control={control as any}
+                    render={({ field: controllerField }) => {
+                      if (field.type === 'custom' && field.render) {
+                        return field.render(controllerField, { getValues, setValue, control }, errors)
+                      }
+
+                      return (
+                        <TextField
+                          {...controllerField}
+                          select={field.type === 'select'}
+                          fullWidth
+                          variant='filled'
+                          label={field.label}
+                          multiline={field.type === 'textarea'}
+                          rows={field.type === 'textarea' ? 3 : 1}
+                          disabled={field.disabled}
+                          placeholder={field.placeholder}
+                          error={Boolean(errors[field.name as keyof TPayload])}
+                          helperText={(errors[field.name as keyof TPayload] as any)?.message}
+                          onChange={e => {
+                            const val =
+                              field.type === 'number' || field.type === 'select'
+                                ? isNaN(Number(e.target.value))
+                                  ? e.target.value
+                                  : Number(e.target.value)
+                                : e.target.value
+
+                            controllerField.onChange(val)
+                          }}
+                        >
+                          {field.type === 'select' &&
+                            field.options?.map(opt => (
+                              <MenuItem key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </MenuItem>
+                            ))}
+                        </TextField>
+                      )
+                    }}
+                  />
+                </Box>
+              ))}
+            </Box>
+          )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
           <Button variant='outlined' color='secondary' onClick={handleFormClose} disabled={saving}>

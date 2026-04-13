@@ -8,7 +8,7 @@ import { CircularProgress, Box, Typography, Tabs, Tab, Button, IconButton, Bread
 
 import Link from '@/components/Link'
 
-import { getIncidentById } from '@/services/incidentService'
+import { getIncidentById } from '@/services/incident'
 import type { IncidentDetails } from '@/types/incidents'
 
 import OverviewSection from './components/OverviewSection'
@@ -252,7 +252,13 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === 4 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
           {activeTab === 5 && <DecisionSection incident={incident} onSuccess={() => fetchIncident(false)} />}
           {activeTab === 6 && incident.requiresInvestigation && (
-            <InvestigationsSection investigations={incident.investigations || []} dictionary={dictionary} />
+            <InvestigationsSection 
+              incidentId={incident.id}
+              investigations={incident.investigations || []} 
+              dictionary={dictionary} 
+              locale={locale as string}
+              onSuccess={() => fetchIncident(false)}
+            />
           )}
         </Box>
       </Box>

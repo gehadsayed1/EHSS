@@ -1,4 +1,4 @@
-import { getInjuries } from '@/services/incidentService'
+import { getInjuries } from '@/services/incident'
 import type { Injury } from '@/types/incidents'
 import { useIncidentCrudList } from './useIncidentCrudList'
 

@@ -1,20 +1,39 @@
-import { useDictionary } from '@/contexts/DictionaryContext'
+'use client'
 
-import { Typography } from '@mui/material'
+import React, { useState, useEffect, useCallback } from 'react'
+
+import {
+  Typography,
+  Box,
+  Button,
+  IconButton,
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableCell,
+  TablePagination,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  FormControlLabel,
+  Switch,
+  CircularProgress,
+  Chip,
+  Divider
+} from '@mui/material'
+import { useForm, Controller } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
+import { toast } from 'react-hot-toast'
 
+import { useDictionary } from '@/contexts/DictionaryContext'
 import { useWitnesses } from '@/hooks/useWitnesses'
-import { createWitness, deleteWitness, updateWitness } from '@/services/incidentService'
-import type { Witness } from '@/types/incidents'
-
-// Define WitnessPayload for form operations
-type WitnessPayload = {
-  name: string
-  jobTitle: string
-  statement: string
-  incidentId: string
-  witnessDate: string
-}
+import { createWitness, deleteWitness, updateWitness } from '@/services/incident'
+import type { Witness, WitnessPayload } from '@/types/incidents'
+import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/IncidentCrudSection'
 
 type Props = {
@@ -22,16 +41,20 @@ type Props = {
 }
 
 const witnessFormSchema = v.object({
-  name: v.pipe(v.string(), v.nonEmpty('Name is required')),
-  jobTitle: v.pipe(v.string(), v.nonEmpty('Job title is required')),
-  statement: v.pipe(v.string(), v.nonEmpty('Statement is required'))
+  name: v.string(),
+  jobTitle: v.optional(v.string(), ''),
+  statement: v.pipe(v.string(), v.nonEmpty('Statement is required')),
+  isEmployee: v.boolean(),
+  employeeId: v.optional(v.string(), ''),
+  witnessDate: v.optional(v.string(), new Date().toISOString().split('T')[0])
 })
 
 const defaultFormValues: WitnessPayload = {
   name: '',
   jobTitle: '',
   statement: '',
-  incidentId: '',
+  isEmployee: false,
+  employeeId: '',
   witnessDate: new Date().toISOString().split('T')[0]
 }
 
@@ -48,26 +71,152 @@ const WitnessesSection = ({ incidentId }: Props) => {
         </Typography>
       )
     },
-    { header: shared.JobTitle || 'Job Title', render: witness => (witness as any).jobTitle },
+    {
+      header: shared.JobTitle || 'Job Title',
+      render: witness => (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Typography variant='body2' color='text.secondary'>
+            {witness.jobTitle || (witness.isEmployee ? '' : '-')}
+          </Typography>
+          {witness.isEmployee && (
+            <Chip
+              label={shared.IsEmployee || 'Employee'}
+              size='small'
+              color='primary'
+              variant='tonal'
+              sx={{ height: 18, fontSize: '0.65rem' }}
+            />
+          )}
+        </Box>
+      )
+    },
     {
       header: shared.Statement || 'Statement',
       render: witness => (
-        <Typography variant='body2' sx={{ 
-          maxWidth: 300, 
-          overflow: 'hidden', 
-          textOverflow: 'ellipsis', 
-          whiteSpace: 'nowrap' 
-        }}>
-          {(witness as any).statement}
+        <Typography
+          variant='body2'
+          sx={{
+            maxWidth: 300,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap'
+          }}
+        >
+          {witness.statement}
         </Typography>
       )
     }
   ]
 
   const fields: CrudFieldConfig<WitnessPayload>[] = [
-    { name: 'name', label: shared.WitnessName || 'Witness Name', type: 'text' },
-    { name: 'jobTitle', label: shared.JobTitle || 'Job Title', type: 'text' },
-    { name: 'statement', label: shared.Statement || 'Witness Statement', type: 'textarea', gridCols: 2 }
+    {
+      name: 'isEmployee',
+      label: shared.IsEmployee || 'Is Employee',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, { setValue }) => (
+        <FormControlLabel
+          control={
+            <Switch
+              checked={field.value}
+              onChange={e => {
+                const checked = e.target.checked
+                field.onChange(checked)
+
+                // Clear fields when toggling
+                setValue('name', '')
+                setValue('jobTitle', '')
+                setValue('employeeId', '')
+              }}
+              color='primary'
+            />
+          }
+          label={
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <i className={field.value ? 'ri-user-star-line' : 'ri-user-line'} style={{ fontSize: 18 }} />
+              <Typography variant='body2' fontWeight={600}>
+                {field.value ? shared.IsEmployee || 'Internal Employee' : shared.ExternalWitness || 'External Witness'}
+              </Typography>
+            </Box>
+          }
+        />
+      )
+    },
+    {
+      name: 'name',
+      label: shared.WitnessName || 'Witness Name',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, { control, getValues }) => {
+        const isEmp = getValues('isEmployee')
+
+        if (isEmp) {
+          const selectedUser = field.value
+            ? {
+                id: getValues('employeeId'),
+                fullName: field.value,
+                jobTitle: getValues('jobTitle')
+              }
+            : null
+
+          return (
+            <UserAutocomplete
+              label={shared.SelectEmployee || 'Select Employee'}
+              value={selectedUser}
+              onChange={user => {
+                if (user) {
+                  field.onChange(user.fullName || '')
+                  control._methods.setValue('jobTitle', user.jobTitle || '')
+                  control._methods.setValue('employeeId', user.id || '')
+                } else {
+                  field.onChange('')
+                  control._methods.setValue('jobTitle', '')
+                  control._methods.setValue('employeeId', '')
+                }
+              }}
+            />
+          )
+        }
+
+        return (
+          <TextField
+            {...field}
+            fullWidth
+            variant='filled'
+            label={shared.WitnessName || 'Witness Name'}
+            error={Boolean(control._formState.errors.name)}
+            helperText={(control._formState.errors.name as any)?.message}
+          />
+        )
+      }
+    },
+    {
+      name: 'jobTitle',
+      label: shared.JobTitle || 'Job Title',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, { control, getValues }) => {
+        const isEmp = getValues('isEmployee')
+
+        return (
+          <TextField
+            {...field}
+            fullWidth
+            variant='filled'
+            label={shared.JobTitle || 'Job Title'}
+            disabled={isEmp}
+            error={Boolean(control._formState.errors.jobTitle)}
+            helperText={(control._formState.errors.jobTitle as any)?.message}
+          />
+        )
+      }
+    },
+    {
+      name: 'statement',
+      label: shared.Statement || 'Statement',
+      type: 'textarea',
+      gridCols: 12
+    }
   ]
 
   return (
@@ -91,10 +240,11 @@ const WitnessesSection = ({ incidentId }: Props) => {
       getItemName={item => item.name}
       mapItemToFormValues={item => ({
         name: item.name,
-        jobTitle: (item as any).jobTitle,
-        statement: (item as any).statement,
-        incidentId: item.incidentId,
-        witnessDate: item.witnessDate
+        jobTitle: item.jobTitle || '',
+        statement: item.statement || '',
+        isEmployee: item.isEmployee || false,
+        employeeId: item.employeeId || '',
+        witnessDate: item.witnessDate || new Date().toISOString().split('T')[0]
       })}
     />
   )

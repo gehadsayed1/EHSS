@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typography } from '@mui/material'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import UserSelect from './UserSelect'
-import { assignOfficer } from '@/services/incidentService'
+import { assignOfficer } from '@/services/incident'
 import { toast } from 'react-hot-toast'
 
 type Props = {

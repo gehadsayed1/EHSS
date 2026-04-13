@@ -1,3 +1,6 @@
+import type { InjuryDetails } from './injury'
+import type { InvestigationDetails } from './investigation'
+
 export type Incident = {
   id: string
   incidentNumber: string
@@ -36,46 +39,6 @@ export type IncidentListItem = {
   directOfficerName: string
 }
 
-export type InjuryDetails = {
-  personName: string
-  jobTitle: string
-  injuryTypeName: string
-  bodyArea: string
-  firstAidTypeName: string
-  healthStatusName: string
-}
-
-export type Injury = InjuryDetails & {
-  id: string
-  injuryType: number
-  firstAidType: number
-  healthStatus: number
-  incidentId?: string
-  description?: string
-}
-
-export type InjuryPayload = Pick<
-  Injury,
-  'personName' | 'jobTitle' | 'injuryType' | 'bodyArea' | 'firstAidType' | 'healthStatus'
->
-
-export type InvestigationDetails = {
-  taskNumber: string
-  title: string
-  statusName: string
-  statusColor: string
-}
-
-export type Witness = {
-  id?: string
-  incidentId: string
-  name: string
-  contactNumber?: string
-  email?: string
-  statement?: string
-  witnessDate: string
-}
-
 export type IncidentDetails = {
   id: string
   incidentNumber: string
@@ -90,9 +53,9 @@ export type IncidentDetails = {
   descriptionAr: string
   reportedByName: string
   directOfficerName: string
-  causes: number[]
+  causes: string | number[] // Backend JSON string or frontend array
   causesName: string[]
-  initialCauses: number[]
+  initialCauses: string | number[] // Backend JSON string or frontend array
   initialCausesName: string[]
   recoveryAction: string
   equipmentRepaired: boolean
@@ -106,6 +69,6 @@ export type IncidentDetails = {
 
 export type UpdateIncidentCausesPayload = {
   incidentNumber: string
-  causes: number[]
-  initialCauses: number[]
+  causes: string // Stringified JSON
+  initialCauses: string // Stringified JSON
 }

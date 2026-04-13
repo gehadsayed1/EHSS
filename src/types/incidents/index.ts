@@ -2,13 +2,30 @@ export type {
   Incident,
   IncidentListItem,
   IncidentDetails,
-  Injury,
-  InjuryDetails,
-  InjuryPayload,
-  InvestigationDetails,
-  Witness,
   UpdateIncidentCausesPayload
 } from './incident'
+
+export type {
+  Injury,
+  InjuryDetails,
+  InjuryPayload
+} from './injury'
+
+export type {
+  InvestigationDetails,
+  InvestigationPayload,
+  TeamMemberObject
+} from './investigation'
+
+export type {
+  Witness,
+  WitnessPayload
+} from './witness'
+
+export type {
+  RootCauseAnalysis
+} from './rootCause'
+
 export type { PagedResult } from './paged'
 export type { GetIncidentsParams } from './params'
 export type { IncidentStatistics } from './statistics'

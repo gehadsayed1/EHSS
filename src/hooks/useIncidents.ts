@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 
 import type { GetIncidentsParams, IncidentListItem, PagedResult } from '@/types/incidents'
-import { getIncidentsPaged } from '@/services/incidentService'
+import { getIncidentsPaged } from '@/services/incident'
 
 const DEFAULT_META: Omit<PagedResult<IncidentListItem>, 'items'> = {
   totalCount: 0,

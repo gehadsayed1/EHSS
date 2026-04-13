@@ -24,7 +24,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { decideInvestigation } from '@/services/incidentService'
+import { decideInvestigation } from '@/services/incident'
 import { toast } from 'react-hot-toast'
 import type { IncidentDetails } from '@/types/incidents'
 
@@ -212,16 +212,11 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
                       fullWidth
                       multiline
                       rows={4}
+                      variant='filled'
                       disabled={isDecisionSaved}
                       placeholder={dictionary['shared'].Justification}
                       error={Boolean(errors.decisionJustification)}
                       helperText={errors.decisionJustification?.message}
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 0,
-                          bgcolor: isDecisionSaved ? 'action.selected' : 'action.hover'
-                        }
-                      }}
                     />
                   )}
                 />
