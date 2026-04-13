@@ -530,6 +530,20 @@
       }
     },
     "safetyPolicy": {
+      "policyNumber": "رقم السياسة",
+      "version": "الإصدار",
+      "effectiveDate": "تاريخ الاعتماد",
+      "nextReviewDate": "تاريخ المراجعة القادمة",
+      "policyOwner": "مالك السياسة",
+      "policyStatus": "حالة السياسة",
+      "statusActive": "نشطة",
+      "statusInactive": "غير نشطة",
+      "actions": "العمليات",
+      "signature": "التوقيع",
+      "reviewDate": "تاريخ المراجعة القادمة",
+      "status": "حالة السياسة",
+      "policyPdf": "ملف السياسة (PDF)",
+      "approverName": "اسم الموقع/المعتمد",
       "title": "سياسة السلامة",
       "Policies_List": "قائمة السياسات",
       "Search_Policies": "ابحث عن السياسات",
@@ -542,6 +556,7 @@
       "Action": "الإجراء",
       "tabs": {
         "basic": "المعلومات الأساسية",
+        "mainInfo": "السياسة الرئيسية",
         "risks": "المخاطر والخطط",
         "operations": "متطلبات التشغيل",
         "signatures": "التوقيعات"
@@ -572,7 +587,15 @@
         "safetyManager": "مدير السلامة",
         "owner": "صاحب الشركة",
         "officialBody": "جهة رسمية",
-        "uploadFile": "رفع ملف"
+        "uploadFile": "رفع ملف",
+        "objectives": "الأهداف",
+        "auditSchedules": "جداول التدقيق",
+        "performanceCriteria": "معايير الأداء",
+        "firstAidTeam": "فريق الإسعافات الأولية",
+        "preparedBySign": "توقيع معد السياسة",
+        "safetyManagerSign": "توقيع مدير السلامة",
+        "ownerSign": "توقيع صاحب الشركة",
+        "officialBodySign": "توقيع الجهة الرسمية"
       },
       "buttons": {
         "savePolicy": "حفظ السياسة",

@@ -530,6 +530,20 @@
       }
     },
     "safetyPolicy": {
+      "policyNumber": "Policy Number",
+      "version": "Version",
+      "effectiveDate": "Effective Date",
+      "nextReviewDate": "Next Review Date",
+      "policyOwner": "Policy Owner",
+      "policyStatus": "Policy Status",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "actions": "Actions",
+      "signature": "Signature",
+      "reviewDate": "Next Review Date",
+      "status": "Policy Status",
+      "policyPdf": "Policy File (PDF)",
+      "approverName": "Approver Name",
       "title": "Safety Policy",
       "Policies_List": "Policies List",
       "Search_Policies": "Search Policies",
@@ -542,6 +556,7 @@
       "Action": "Action",
       "tabs": {
         "basic": "Basic Information",
+        "mainInfo": "Main Policy",
         "risks": "Risks & Plans",
         "operations": "Operational Requirements",
         "signatures": "Signatures"
@@ -572,7 +587,15 @@
         "safetyManager": "Safety Manager",
         "owner": "Company Owner",
         "officialBody": "Official Body",
-        "uploadFile": "Upload File"
+        "uploadFile": "Upload File",
+        "objectives": "Objectives",
+        "auditSchedules": "Audit Schedules",
+        "performanceCriteria": "Performance Criteria",
+        "firstAidTeam": "First Aid Team",
+        "preparedBySign": "Prepared By Signature",
+        "safetyManagerSign": "Safety Manager Signature",
+        "ownerSign": "Company Owner Signature",
+        "officialBodySign": "Official Body Signature"
       },
       "buttons": {
         "savePolicy": "Save",
