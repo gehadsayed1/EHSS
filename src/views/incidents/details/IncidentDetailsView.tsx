@@ -27,6 +27,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import InvestigationsSection from './components/InvestigationsSection'
 import AssignOfficerModal from '@/components/ssmsComponents/incidents/AssignOfficerModal'
 import DecisionSection from './components/DecisionSection'
+import CorrectiveActionsSection from './components/CorrectiveActionsSection'
 
 type IncidentDetailsViewProps = {
   id: string
@@ -234,6 +235,11 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
                 label={(dictionary['navigation'] as any)?.investigations || 'Investigations'} 
               />
             )}
+            <Tab 
+                icon={<i className='ri-checkbox-circle-line' style={{ fontSize: 20 }} />} 
+                iconPosition="start" 
+                label={(dictionary['shared'] as any)?.CorrectiveActions || 'Corrective Actions'} 
+              />
           </Tabs>
         </Box>
 
@@ -258,6 +264,12 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               dictionary={dictionary} 
               locale={locale as string}
               onSuccess={() => fetchIncident(false)}
+            />
+          )}
+          {activeTab === (incident.requiresInvestigation ? 7 : 6) && (
+            <CorrectiveActionsSection 
+              incidentId={incident.id} 
+              locale={locale as string}
             />
           )}
         </Box>

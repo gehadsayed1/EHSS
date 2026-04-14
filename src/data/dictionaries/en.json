@@ -425,7 +425,12 @@
     "JobTitleEn": "Job Title (EN)",
     "JobTitleAr": "Job Title (AR)",
     "EmployeeID": "Employee ID",
-    "Register": "Register"
+    "Register": "Register",
+    "CorrectiveActions": "Corrective Actions",
+    "ActionNumber": "Action Number",
+    "ActionType": "Action Type",
+    "AssignedTo": "Assigned To",
+    "NoCorrectiveActions": "No corrective actions recorded for this incident."
   },
   "profile": {
     "tasks": {

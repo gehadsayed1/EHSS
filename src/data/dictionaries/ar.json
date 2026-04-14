@@ -425,7 +425,12 @@
     "JobTitleEn": "المسمى الوظيفي (EN)",
     "JobTitleAr": "المسمى الوظيفي (AR)",
     "EmployeeID": "الرقم الوظيفي",
-    "Register": "تسجيل"
+    "Register": "تسجيل",
+    "CorrectiveActions": "الإجراءات التصحيحية",
+    "ActionNumber": "رقم الإجراء",
+    "ActionType": "نوع الإجراء",
+    "AssignedTo": "المسؤول عن التنفيذ",
+    "NoCorrectiveActions": "لا توجد إجراءات تصحيحية مسجلة لهذا الحادث."
   },
   "profile": {
     "tasks": {
