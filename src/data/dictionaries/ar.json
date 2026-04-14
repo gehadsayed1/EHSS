@@ -628,6 +628,14 @@
       "buttons": {
         "savePolicy": "حفظ السياسة",
         "reset": "إعادة تعيين"
+      },
+      "tooltips": {
+        "edit": "تعديل السياسة",
+        "view": "عرض التفاصيل",
+        "activate": "تفعيل السياسة",
+        "archive": "أرشفة السياسة",
+        "downloadPdf": "تحميل ملف PDF",
+        "delete": "حذف السياسة"
       }
     },
     "safetyStructure": {
