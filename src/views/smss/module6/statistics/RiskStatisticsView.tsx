@@ -114,9 +114,10 @@ const RiskStatisticsView = () => {
   }, [])
 
   // ── Donut: Risks by Status ──────────────────────────────────────────────────
-  const statusItems = Array.isArray(data?.risksByStatus) ? data.risksByStatus : []
-  const statusSeries = statusItems.map(i => i.count)
-  const statusLabels = statusItems.map(i => i.label)
+  const statusItems =
+    data?.risksByStatus && typeof data.risksByStatus === 'object' ? Object.entries(data.risksByStatus) : []
+  const statusSeries = statusItems.map(([, v]) => v)
+  const statusLabels = statusItems.map(([k]) => k)
 
   const donutOptions: ApexOptions = {
     chart: { type: 'donut' },
@@ -141,8 +142,10 @@ const RiskStatisticsView = () => {
     'عالي جداً': '#7B0000'
   }
 
-  const levelLabels = Array.isArray(data?.risksByLevel) ? data.risksByLevel.map(i => i.label) : []
-  const levelSeries = Array.isArray(data?.risksByLevel) ? data.risksByLevel.map(i => i.count) : []
+  const levelEntries =
+    data?.risksByLevel && typeof data.risksByLevel === 'object' ? Object.entries(data.risksByLevel) : []
+  const levelLabels = levelEntries.map(([k]) => k)
+  const levelSeries = levelEntries.map(([, v]) => v)
   const levelBarColors = levelLabels.map(l => levelColors[l] ?? '#008FFB')
 
   const levelBarOptions: ApexOptions = {
@@ -158,8 +161,10 @@ const RiskStatisticsView = () => {
   }
 
   // ── Horizontal Bar: Risks by Department ────────────────────────────────────
-  const deptLabels = Array.isArray(data?.risksByDepartment) ? data.risksByDepartment.map(i => i.label) : []
-  const deptSeries = Array.isArray(data?.risksByDepartment) ? data.risksByDepartment.map(i => i.count) : []
+  const deptEntries =
+    data?.risksByDepartment && typeof data.risksByDepartment === 'object' ? Object.entries(data.risksByDepartment) : []
+  const deptLabels = deptEntries.map(([k]) => k)
+  const deptSeries = deptEntries.map(([, v]) => v)
 
   const deptBarOptions: ApexOptions = {
     chart: { type: 'bar', toolbar: { show: false } },
@@ -204,7 +209,7 @@ const RiskStatisticsView = () => {
           { label: 'Total Controls', key: 'totalControls', icon: 'ri-shield-check-line', color: '#775DD0' },
           { label: 'Verified Controls', key: 'verifiedControls', icon: 'ri-verified-badge-line', color: '#00E396' },
           { label: 'Total Hazards', key: 'totalHazards', icon: 'ri-alert-line', color: '#FF4560' },
-          { label: 'Total JSAs', key: 'totalJsas', icon: 'ri-file-list-3-line', color: '#008FFB' }
+          { label: 'Total JSAs', key: 'totalJSAs', icon: 'ri-file-list-3-line', color: '#008FFB' }
         ].map(card => (
           <Grid key={card.key} size={{ xs: 12, sm: 6, md: 3 }}>
             <StatCard
@@ -343,19 +348,19 @@ const RiskStatisticsView = () => {
                   <>
                     <ProgressRow
                       label='Approved'
-                      value={data?.approvedJsas ?? 0}
-                      total={data?.totalJsas ?? 0}
+                      value={data?.approvedJSAs ?? 0}
+                      total={data?.totalJSAs ?? 0}
                       color='#00E396'
                     />
                     <ProgressRow
                       label='Draft'
-                      value={data?.draftJsas ?? 0}
-                      total={data?.totalJsas ?? 0}
+                      value={data?.draftJSAs ?? 0}
+                      total={data?.totalJSAs ?? 0}
                       color='#FEB019'
                     />
                     <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
                       <Typography variant='h5' fontWeight={700}>
-                        {data?.totalJsas ?? 0}
+                        {data?.totalJSAs ?? 0}
                       </Typography>
                       <Typography variant='caption' color='text.secondary'>
                         Total JSAs

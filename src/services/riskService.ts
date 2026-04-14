@@ -156,12 +156,12 @@ export interface RiskStatisticsResponse {
   totalControls: number
   verifiedControls: number
   notVerifiedControls: number
-  totalJsas: number
-  approvedJsas: number
-  draftJsas: number
-  risksByStatus: RiskStatisticsGroupItem[]
-  risksByLevel: RiskStatisticsGroupItem[]
-  risksByDepartment: RiskStatisticsGroupItem[]
+  totalJSAs: number
+  approvedJSAs: number
+  draftJSAs: number
+  risksByStatus: Record<string, number>
+  risksByLevel: Record<string, number>
+  risksByDepartment: Record<string, number>
 }
 
 export const getRiskStatistics = async (): Promise<RiskStatisticsResponse> => {
