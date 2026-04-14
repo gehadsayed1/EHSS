@@ -1,0 +1,85 @@
+'use client'
+
+import { useState } from 'react'
+import { Button, CircularProgress, Tooltip } from '@mui/material'
+import { useSession } from 'next-auth/react'
+import { verifyControl } from '@/services/riskControlsService'
+
+// 0 = Not Verified, 1 = In Progress, 2 = Verified
+const NEXT_STATUS: Record<number, { status: number; labelEn: string; labelAr: string; color: 'warning' | 'success' }> =
+  {
+    0: { status: 1, labelEn: 'Start Verification', labelAr: 'بدء التحقق', color: 'warning' },
+    1: { status: 2, labelEn: 'Mark as Verified', labelAr: 'تم التحقق', color: 'success' }
+  }
+
+type Props = {
+  controlId: string
+  currentStatus: number
+  onSuccess: (controlId: string, newStatus: number) => void
+  onError?: (msg: string) => void
+}
+
+const VerifyControlButton = ({ controlId, currentStatus, onSuccess, onError }: Props) => {
+  const { data: session } = useSession()
+  const [loading, setLoading] = useState(false)
+
+  const next = NEXT_STATUS[currentStatus]
+
+  // Already verified — show disabled badge
+  if (!next) {
+    return (
+      <Button
+        size='small'
+        variant='contained'
+        color='success'
+        disabled
+        startIcon={<i className='ri-checkbox-circle-line' style={{ fontSize: 13 }} />}
+        sx={{ textTransform: 'none', fontSize: '0.72rem', fontWeight: 600, px: 1.5, py: 0.75 }}
+      >
+        Verified / محقق
+      </Button>
+    )
+  }
+
+  const handleClick = async () => {
+    if (!session?.user?.id) {
+      onError?.('No active session. Please log in again.')
+      return
+    }
+    setLoading(true)
+    try {
+      await verifyControl(controlId, next.status, session.user.id)
+      onSuccess(controlId, next.status)
+    } catch {
+      onError?.('Failed to update verification status.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Tooltip title={`${next.labelEn} / ${next.labelAr}`}>
+      <span>
+        <Button
+          size='small'
+          variant='outlined'
+          color={next.color}
+          onClick={handleClick}
+          disabled={loading}
+          startIcon={
+            loading ? (
+              <CircularProgress size={11} color='inherit' />
+            ) : (
+              <i className={next.status === 1 ? 'ri-time-line' : 'ri-checkbox-circle-line'} style={{ fontSize: 13 }} />
+            )
+          }
+          sx={{ textTransform: 'none', fontSize: '0.72rem', fontWeight: 600, px: 1.5, py: 0.75 }}
+        >
+          {next.labelEn}
+        </Button>
+      </span>
+    </Tooltip>
+  )
+}
+
+export default VerifyControlButton

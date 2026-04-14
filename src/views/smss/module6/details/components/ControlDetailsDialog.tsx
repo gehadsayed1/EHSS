@@ -112,7 +112,7 @@ const SubDialog = ({
         justifyContent: 'space-between'
       }}
     >
-      <Typography variant='h6' fontWeight={700} color='white'>
+      <Typography component='span' variant='h6' fontWeight={700} color='white'>
         {title}
       </Typography>
       <IconButton
@@ -210,7 +210,7 @@ const ControlDetailsDialog = ({
               <i className='ri-shield-check-line' style={{ fontSize: 20, color: '#fff' }} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant='h6' fontWeight={700} color='white' sx={{ lineHeight: 1.3 }}>
+              <Typography component='span' variant='h6' fontWeight={700} color='white' sx={{ lineHeight: 1.3 }}>
                 Control Details
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>

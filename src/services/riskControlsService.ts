@@ -44,6 +44,25 @@ export interface RiskControlResponse {
   // Optional fields returned by backend but not always present
   controlNumber?: string
   verificationStatus?: number
+  verificationStatusName?: string
+  verificationStatusColor?: string
+  verifiedBySignature?: string
+  verifiedAt?: string
+}
+
+export interface VerifyControlPayload {
+  controlId: string
+  status: number
+  signature: string
+}
+
+export interface VerifyControlResponse {
+  id: string
+  verificationStatus: number
+  verificationStatusName?: string
+  verificationStatusColor?: string
+  verifiedBySignature?: string
+  verifiedAt?: string
 }
 
 export const createRiskControl = async (payload: RiskControlData): Promise<RiskControlResponse> => {
@@ -145,4 +164,15 @@ export const deleteRiskControl = async (id: string): Promise<void> => {
     }
     throw error
   }
+}
+
+export const verifyControl = async (
+  controlId: string,
+  status: number,
+  signature: string
+): Promise<VerifyControlResponse> => {
+  const url = `${ENDPOINT_PATHS.Risk.controls}/${controlId}/verify`
+  const payload: VerifyControlPayload = { controlId, status, signature }
+  const response = await axiosInstance.post(url, payload)
+  return response.data
 }
