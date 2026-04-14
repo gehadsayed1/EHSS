@@ -37,3 +37,8 @@ export type {
 export type { PagedResult } from './paged'
 export type { GetIncidentsParams } from './params'
 export type { IncidentStatistics } from './statistics'
+
+export type {
+  CorrectiveAction,
+  CorrectiveActionPagedResponse
+} from './capa'
