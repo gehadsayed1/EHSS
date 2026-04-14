@@ -429,7 +429,13 @@
     "ActionNumber": "Action Number",
     "ActionType": "Action Type",
     "AssignedTo": "Assigned To",
-    "NoCorrectiveActions": "No corrective actions recorded for this incident."
+    "NoCorrectiveActions": "No corrective actions recorded for this incident.",
+    "CloseIncident": "Close Incident",
+    "CloseConfirmTitle": "Close Incident Confirmation",
+    "CloseConfirmMessage": "Are you sure you want to close this incident? This action cannot be undone.",
+    "CloseNotes": "Closure Notes (Optional)",
+    "CloseIncidentSuccess": "Incident closed successfully",
+    "InvestigationPendingWarning": "This incident cannot be closed because there are pending investigations."
   },
   "profile": {
     "tasks": {

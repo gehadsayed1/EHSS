@@ -429,7 +429,13 @@
     "ActionNumber": "رقم الإجراء",
     "ActionType": "نوع الإجراء",
     "AssignedTo": "المسؤول عن التنفيذ",
-    "NoCorrectiveActions": "لا توجد إجراءات تصحيحية مسجلة لهذا الحادث."
+    "NoCorrectiveActions": "لا توجد إجراءات تصحيحية مسجلة لهذا الحادث.",
+    "CloseIncident": "إغلاق الحادث",
+    "CloseConfirmTitle": "تأكيد إغلاق الحادث",
+    "CloseConfirmMessage": "هل أنت متأكد من رغبتك في إغلاق هذا الحادث؟ لا يمكن التراجع عن هذا الإجراء.",
+    "CloseNotes": "ملاحظات الإغلاق (اختياري)",
+    "CloseIncidentSuccess": "تم إغلاق الحادث بنجاح",
+    "InvestigationPendingWarning": "لا يمكن إغلاق هذا الحادث لوجود تحقيقات لم تكتمل بعد."
   },
   "profile": {
     "tasks": {

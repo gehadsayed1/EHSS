@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import { CircularProgress, Box, Typography, Tabs, Tab, Button, IconButton, Breadcrumbs, Chip, Link as MuiLink } from '@mui/material'
+import { CircularProgress, Box, Typography, Tabs, Tab, Button, IconButton, Breadcrumbs, Chip, Link as MuiLink , Tooltip } from '@mui/material'
 
 import Link from '@/components/Link'
 
@@ -28,6 +28,8 @@ import InvestigationsSection from './components/InvestigationsSection'
 import AssignOfficerModal from '@/components/ssmsComponents/incidents/AssignOfficerModal'
 import DecisionSection from './components/DecisionSection'
 import CorrectiveActionsSection from './components/CorrectiveActionsSection'
+import CloseIncidentModal from '@/components/ssmsComponents/incidents/CloseIncidentModal'
+
 
 type IncidentDetailsViewProps = {
   id: string
@@ -45,6 +47,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
 
   const [activeTab, setActiveTab] = useState(0)
   const [assignModalOpen, setAssignModalOpen] = useState(false)
+  const [closeModalOpen, setCloseModalOpen] = useState(false)
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue)
@@ -134,16 +137,16 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
                 <Typography variant='h4' fontWeight={700} sx={{ letterSpacing: '-0.5px' }}>
                   {incident.incidentNumber}
                 </Typography>
-                <Chip 
-                  label={incident.statusName} 
+                <Chip
+                  label={incident.statusName}
                   size='small'
-                  sx={{ 
-                    bgcolor: 'var(--mui-palette-primary-lighter)', 
+                  sx={{
+                    bgcolor: 'var(--mui-palette-primary-lighter)',
                     color: 'primary.main',
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     fontSize: '0.65rem'
-                  }} 
+                  }}
                 />
               </Box>
               <Typography variant='body2' color='text.secondary' sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -154,101 +157,122 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           </Box>
 
           <Box sx={{ display: 'flex', gap: 2 }}>
-            <Button 
-              variant='outlined' 
-              color='secondary' 
+            <Button
+              variant='outlined'
+              color='secondary'
               startIcon={<i className='ri-printer-line' />}
               sx={{ borderRadius: 1 }}
             >
               {dictionary['shared']?.Print || 'Print'}
             </Button>
-            <Button 
-              variant='contained' 
+            <Button
+              variant='contained'
               startIcon={<i className='ri-share-forward-line' />}
               sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
             >
               {dictionary['shared']?.Export || 'Export'}
             </Button>
+
+            {incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
+              <Tooltip title={
+                incident.requiresInvestigation && incident.investigations?.some(inv => !['مكتمل', 'مغلق', 'Completed', 'Closed'].includes(inv.statusName))
+                ? (dictionary['shared'] as any)?.InvestigationPendingWarning || 'Investigation pending'
+                : ''
+              }>
+                <span>
+                  <Button
+                    variant='contained'
+                    color='error'
+                    startIcon={<i className='ri-lock-password-line' />}
+                    sx={{ borderRadius: 1 }}
+                    onClick={() => setCloseModalOpen(true)}
+                    disabled={incident.requiresInvestigation && incident.investigations?.some(inv => !['مكتمل', 'مغلق', 'Completed', 'Closed'].includes(inv.statusName))}
+                  >
+                    {dictionary['shared']?.CloseIncident || 'Close Incident'}
+                  </Button>
+                </span>
+              </Tooltip>
+            )}
           </Box>
         </Box>
       </Box>
 
       {/* Tabs Section */}
-      <Box 
-        sx={{ 
-          bgcolor: 'background.paper', 
-          borderRadius: 0.5, 
+      <Box
+        sx={{
+          bgcolor: 'background.paper',
+          borderRadius: 0.5,
           boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
           overflow: 'hidden'
         }}
       >
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2, pt: 1 }}>
-          <Tabs 
-            value={activeTab} 
-            onChange={handleTabChange} 
-            variant="scrollable" 
+          <Tabs
+            value={activeTab}
+            onChange={handleTabChange}
+            variant="scrollable"
             scrollButtons="auto"
-            sx={{ 
-              '& .MuiTab-root': { 
-                minHeight: 64, 
-                fontSize: '0.9rem', 
+            sx={{
+              '& .MuiTab-root': {
+                minHeight: 64,
+                fontSize: '0.9rem',
                 fontWeight: 600,
                 color: 'text.secondary',
                 '&.Mui-selected': { color: 'primary.main' }
-              } 
+              }
             }}
           >
-            <Tab 
-              icon={<i className='ri-file-info-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label={(dictionary['shared'] as any)?.Overview || 'Overview'} 
+            <Tab
+              icon={<i className='ri-file-info-line' style={{ fontSize: 20 }} />}
+              iconPosition="start"
+              label={(dictionary['shared'] as any)?.Overview || 'Overview'}
             />
-            <Tab 
-              icon={<i className='ri-pulse-fill' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label={(dictionary['navigation'] as any)?.injuries || 'Injuries'} 
+            <Tab
+              icon={<i className='ri-pulse-fill' style={{ fontSize: 20 }} />}
+              iconPosition="start"
+              label={(dictionary['navigation'] as any)?.injuries || 'Injuries'}
             />
-            <Tab 
-              icon={<i className='ri-shield-star-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label={(dictionary['shared'] as any)?.Causes || 'Causes'} 
+            <Tab
+              icon={<i className='ri-shield-star-line' style={{ fontSize: 20 }} />}
+              iconPosition="start"
+              label={(dictionary['shared'] as any)?.Causes || 'Causes'}
             />
-            <Tab 
-              icon={<i className='ri-group-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label={(dictionary['navigation'] as any)?.witnesses || 'Witnesses'} 
+            <Tab
+              icon={<i className='ri-group-line' style={{ fontSize: 20 }} />}
+              iconPosition="start"
+              label={(dictionary['navigation'] as any)?.witnesses || 'Witnesses'}
             />
-            <Tab 
-              icon={<i className='ri-map-pin-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label={(dictionary['shared'] as any)?.SiteInfo || 'Site Info'} 
+            <Tab
+              icon={<i className='ri-map-pin-line' style={{ fontSize: 20 }} />}
+              iconPosition="start"
+              label={(dictionary['shared'] as any)?.SiteInfo || 'Site Info'}
             />
-            <Tab 
-              icon={<i className='ri-scales-3-line' style={{ fontSize: 20 }} />} 
-              iconPosition="start" 
-              label={(dictionary['shared'] as any)?.Decision || 'Decision'} 
+            <Tab
+              icon={<i className='ri-scales-3-line' style={{ fontSize: 20 }} />}
+              iconPosition="start"
+              label={(dictionary['shared'] as any)?.Decision || 'Decision'}
             />
             {incident.requiresInvestigation && (
-              <Tab 
-                icon={<i className='ri-search-eye-line' style={{ fontSize: 20 }} />} 
-                iconPosition="start" 
-                label={(dictionary['navigation'] as any)?.investigations || 'Investigations'} 
+              <Tab
+                icon={<i className='ri-search-eye-line' style={{ fontSize: 20 }} />}
+                iconPosition="start"
+                label={(dictionary['navigation'] as any)?.investigations || 'Investigations'}
               />
             )}
-            <Tab 
-                icon={<i className='ri-checkbox-circle-line' style={{ fontSize: 20 }} />} 
-                iconPosition="start" 
-                label={(dictionary['shared'] as any)?.CorrectiveActions || 'Corrective Actions'} 
+            <Tab
+                icon={<i className='ri-checkbox-circle-line' style={{ fontSize: 20 }} />}
+                iconPosition="start"
+                label={(dictionary['shared'] as any)?.CorrectiveActions || 'Corrective Actions'}
               />
           </Tabs>
         </Box>
 
         <Box sx={{ p: 4 }}>
           {activeTab === 0 && (
-            <OverviewSection 
-              incident={incident} 
-              locale={locale as string} 
-              dictionary={dictionary} 
+            <OverviewSection
+              incident={incident}
+              locale={locale as string}
+              dictionary={dictionary}
               onAssignClick={() => setAssignModalOpen(true)}
             />
           )}
@@ -258,17 +282,17 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === 4 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
           {activeTab === 5 && <DecisionSection incident={incident} onSuccess={() => fetchIncident(false)} />}
           {activeTab === 6 && incident.requiresInvestigation && (
-            <InvestigationsSection 
+            <InvestigationsSection
               incidentId={incident.id}
-              investigations={incident.investigations || []} 
-              dictionary={dictionary} 
+              investigations={incident.investigations || []}
+              dictionary={dictionary}
               locale={locale as string}
               onSuccess={() => fetchIncident(false)}
             />
           )}
           {activeTab === (incident.requiresInvestigation ? 7 : 6) && (
-            <CorrectiveActionsSection 
-              incidentId={incident.id} 
+            <CorrectiveActionsSection
+              incidentId={incident.id}
               locale={locale as string}
             />
           )}
@@ -281,6 +305,14 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         incidentId={incident.id}
         incidentNumber={incident.incidentNumber}
         onSuccess={() => fetchIncident(false)}
+      />
+
+      <CloseIncidentModal
+        open={closeModalOpen}
+        setOpen={setCloseModalOpen}
+        incidentId={incident.id}
+        incidentNumber={incident.incidentNumber}
+        onSuccess={() => fetchIncident(true)}
       />
     </Box>
   )
