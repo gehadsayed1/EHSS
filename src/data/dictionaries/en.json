@@ -628,6 +628,14 @@
       "buttons": {
         "savePolicy": "Save",
         "reset": "Reset"
+      },
+      "tooltips": {
+        "edit": "Edit Policy",
+        "view": "View Details",
+        "activate": "Activate Policy",
+        "archive": "Archive Policy",
+        "downloadPdf": "Download PDF",
+        "delete": "Delete Policy"
       }
     },
     "safetyStructure": {

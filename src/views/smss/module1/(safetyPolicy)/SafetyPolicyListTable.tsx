@@ -31,7 +31,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Box, Button, IconButton, TablePagination } from '@mui/material'
+import { Box, Button, IconButton, TablePagination, Tooltip } from '@mui/material'
 
 import type { ThemeColor } from '@core/types'
 
@@ -46,6 +46,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
+import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
+import { ConfirmationDialog } from './ConfirmationDialog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -118,12 +120,30 @@ const SafetyPolicyListTable = () => {
   const columnHelper = createColumnHelper<SafetyPolicy>()
 
   // استخدام الـ Custom Hook
-  const { data, loading, meta, params, updateParams } = useSafetyPolicy({
+  const { data, loading, meta, params, updateParams , refetch } = useSafetyPolicy({
     Page: 1,
     PageSize: 10,
     SortBy: 'policyNumber',
     SortOrder: 'asc'
   })
+
+  const handleDownloadPdf = async (id: string) => {
+    try {
+      const response = await safetyPolicyService.getPolicyPdf(id);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.setAttribute('download', `policy-${id}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error("PDF Download failed", error);
+    }
+  };
 
   const columns = useMemo(
     () => [
@@ -161,31 +181,98 @@ const SafetyPolicyListTable = () => {
       columnHelper.display({
         id: 'actions',
         header: dictionary['module_1'].safetyPolicy.actions,
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                onClick: () => {},
-                className: 'text-primary',
-                children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
-              }}
-              dialog={SafetyPolicyFormTabs}
-              dialogProps={{ mode: 'edit' }}
-            />
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                onClick: () => {},
-                className: 'text-primary',
-                children: <i className='ri-eye-line text-textPrimary' />
-              }}
-              dialog={SafetyPolicyFormTabs}
-              dialogProps={{ mode: 'view' }}
-            />
-          </div>
-        )
-      })
+        cell: ({ row }) => {
+          const policyId = row.original.id;
+
+          
+          return(
+            <div className='flex items-center gap-1'>
+              {/* Edit */}
+              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.edit}>
+                <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    className: 'text-primary',
+                    children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
+                  }}
+                  dialog={SafetyPolicyFormTabs}
+                  dialogProps={{ mode: 'edit', data: row.original }}
+                />
+                </span>
+              </Tooltip>
+
+              {/* View */}
+              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.view}>
+                <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    className: 'text-primary',
+                    children: <i className='ri-eye-line text-textPrimary' />
+                  }}
+                  dialog={SafetyPolicyFormTabs}
+                  dialogProps={{ mode: 'view', data: row.original }}
+                />
+                </span>
+              </Tooltip>
+
+              {/* Toggle Activation */}
+              <Tooltip 
+                title={row.original.status === 'active' 
+                  ? dictionary['module_1'].safetyPolicy.tooltips.archive 
+                  : dictionary['module_1'].safetyPolicy.tooltips.activate}
+              ><span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    children: <i className={`ri-checkbox-circle-line ${row.original.status === 'active' ? 'text-success' : 'text-textSecondary'}`} />
+                  }}
+                  dialog={ConfirmationDialog}
+                  dialogProps={{ 
+                    type: 'patch',
+                    action: row.original.status === 'active' ? 'archive' : 'activate',
+                    id: policyId,
+                    title: row.original.status === 'active' 
+                      ? dictionary['module_1'].safetyPolicy.tooltips.archive 
+                      : dictionary['module_1'].safetyPolicy.tooltips.activate,
+                    refetch // تأكد من تمريرها لتحديث الجدول
+                  }}
+                />
+                </span>
+              </Tooltip>
+
+              {/* Download PDF */}
+              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.downloadPdf}>
+                <IconButton 
+                  onClick={() => handleDownloadPdf(policyId as string)}
+                  className='text-error'
+                >
+                  <i className='ri-file-pdf-line' />
+                </IconButton>
+              </Tooltip>
+
+              {/* Delete */}
+              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.delete}>
+                <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    children: <i className='ri-delete-bin-7-line text-error' />
+                  }}
+                  dialog={ConfirmationDialog}
+                  dialogProps={{ 
+                    type: 'delete',
+                    id: policyId,
+                    title: dictionary['module_1'].safetyPolicy.tooltips.delete,
+                    refetch
+                  }}
+                />
+                </span>
+              </Tooltip>
+            </div>
+          )}
+        })
     ],
     [dictionary]
   )
