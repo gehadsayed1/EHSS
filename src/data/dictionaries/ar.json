@@ -156,7 +156,8 @@
       "risk_assessment": "تقييم المخاطر",
       "controls_management": "إدارة الضوابط وإجراءات التحكم",
       "job_risk_analysis": "تحليل مخاطر المهمة",
-      "risk_review_monitoring": "مراجعة ومتابعة المخاطر"
+      "risk_review_monitoring": "مراجعة ومتابعة المخاطر",
+      "risk_statistics": "إحصائيات المخاطر"
     },
     "dashboardComps": {
       "complete_company_profile": " أكمل إنشاء ملف الشركة",

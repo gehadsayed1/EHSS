@@ -1,15 +1,13 @@
-import RiskDetailsView from '@/views/smss/module6/details/RiskDetailsView'
+import { redirect } from 'next/navigation'
 
-type RiskDetailsPageProps = {
-  params: Promise<{
-    id: string
-    lang: string
-  }>
+type Props = {
+  params: Promise<{ id: string; lang: string }>
 }
 
-const RiskDetailsPage = async ({ params }: RiskDetailsPageProps) => {
-  const { id } = await params
-  return <RiskDetailsView id={id} />
+const RiskDetailsPage = async ({ params }: Props) => {
+  const { id, lang } = await params
+
+  redirect(`/${lang}/apps/risk/${id}/overview`)
 }
 
 export default RiskDetailsPage

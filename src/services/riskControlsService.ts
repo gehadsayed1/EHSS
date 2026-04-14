@@ -41,6 +41,28 @@ export interface RiskControlResponse {
   verificationMethodAr?: string
   createdAt: string
   updatedAt: string
+  // Optional fields returned by backend but not always present
+  controlNumber?: string
+  verificationStatus?: number
+  verificationStatusName?: string
+  verificationStatusColor?: string
+  verifiedBySignature?: string
+  verifiedAt?: string
+}
+
+export interface VerifyControlPayload {
+  controlId: string
+  status: number
+  signature: string
+}
+
+export interface VerifyControlResponse {
+  id: string
+  verificationStatus: number
+  verificationStatusName?: string
+  verificationStatusColor?: string
+  verifiedBySignature?: string
+  verifiedAt?: string
 }
 
 export const createRiskControl = async (payload: RiskControlData): Promise<RiskControlResponse> => {
@@ -61,12 +83,12 @@ export const createRiskControl = async (payload: RiskControlData): Promise<RiskC
         statusText: axiosError.response?.statusText,
         data: axiosError.response?.data
       })
-      
+
       // Handle specific authentication errors
       if (axiosError.response?.status === 401) {
         throw new Error('Authentication failed. Please log in again.')
       }
-      
+
       // Handle network errors
       if (axiosError.code === 'NETWORK_ERROR' || axiosError.message.includes('Network Error')) {
         throw new Error('Network connection failed. Please check your internet connection and try again.')
@@ -142,4 +164,15 @@ export const deleteRiskControl = async (id: string): Promise<void> => {
     }
     throw error
   }
+}
+
+export const verifyControl = async (
+  controlId: string,
+  status: number,
+  signature: string
+): Promise<VerifyControlResponse> => {
+  const url = `${ENDPOINT_PATHS.Risk.controls}/${controlId}/verify`
+  const payload: VerifyControlPayload = { controlId, status, signature }
+  const response = await axiosInstance.post(url, payload)
+  return response.data
 }

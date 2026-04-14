@@ -42,7 +42,9 @@ export const ENDPOINT_PATHS = {
     byId: '/Risk',
     controls: '/Risk/controls',
     risks: '/Risk/risks',
-    statuses: '/Risk/statuses'
+    statuses: '/Risk/statuses',
+    assessments: '/Risk/assessments',
+    statistics: '/Risk/statistics'
   },
   operationsSafety: {
     inspections: '/Inspections',

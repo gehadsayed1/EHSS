@@ -156,7 +156,8 @@
       "risk_assessment": "Risk Assessment",
       "controls_management": "Controls & Mitigation Management",
       "job_risk_analysis": "Job Risk Analysis (JRA)",
-      "risk_review_monitoring": "Risk Review & Monitoring"
+      "risk_review_monitoring": "Risk Review & Monitoring",
+      "risk_statistics": "Risk Statistics"
     },
     "dashboardComps": {
       "complete_company_profile": "Complete Company Profile",
