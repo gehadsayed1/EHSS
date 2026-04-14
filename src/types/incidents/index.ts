@@ -14,7 +14,15 @@ export type {
 export type {
   InvestigationDetails,
   InvestigationPayload,
-  TeamMemberObject
+  TeamMemberObject,
+  InterviewPayload,
+  InterviewItem,
+  W5HType,
+  APIInterviewQuestion,
+  APIInterviewAnswer,
+  QuestionFormItem,
+  CategoryFormItem,
+  InterviewFormValues
 } from './investigation'
 
 export type {

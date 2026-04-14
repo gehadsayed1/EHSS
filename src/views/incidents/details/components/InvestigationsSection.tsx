@@ -40,6 +40,7 @@ import { createInvestigation, getInvestigations } from '@/services/incident'
 import { getDepartments, getSites } from '@/services/departmentService'
 import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import InvestigationDetailsDrawer from './InvestigationDetailsDrawer'
 
 type Props = {
   incidentId: string
@@ -71,6 +72,9 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [statusFilter, setStatusFilter] = useState('')
+
+  const [selectedInv, setSelectedInv] = useState<InvestigationDetails | null>(null)
+  const [showDetails, setShowDetails] = useState(false)
 
   const [departments, setDepartments] = useState<any[]>([])
   const [sites, setSites] = useState<any[]>([])
@@ -360,6 +364,9 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
                   <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
                     {dictionary['shared']?.Status || 'Status'}
                   </TableCell>
+                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                    {dictionary['shared']?.Actions || 'Actions'}
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -409,6 +416,25 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
                           }}
                         />
                       </Box>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        size='small'
+                        variant='outlined'
+                        startIcon={<i className='ri-file-list-3-line' />}
+                        onClick={() => {
+                          setSelectedInv(inv)
+                          setShowDetails(true)
+                        }}
+                        sx={{ 
+                          textTransform: 'none', 
+                          fontWeight: 600,
+                          borderRadius: '8px',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        {locale === 'ar' ? 'إكمال الإجراءات' : 'View Details'}
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -671,7 +697,7 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
               </Grid>
             </Grid>
           </DialogContent>
-          <DialogActions sx={{ px: 5, pt: 4, pb: 6, bgcolor: 'action.hover' }}>
+          <DialogActions sx={{ padding: '17px 32px !important', bgcolor: 'action.hover' }}>
             <Button color='secondary' onClick={() => setShowForm(false)} disabled={loading}>
               {dictionary['shared']?.Cancel || 'Cancel'}
             </Button>
@@ -686,6 +712,13 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
           </DialogActions>
         </form>
       </Dialog>
+
+      <InvestigationDetailsDrawer
+        open={showDetails}
+        onClose={() => setShowDetails(false)}
+        investigation={selectedInv}
+        locale={locale}
+      />
     </Box>
   )
 }

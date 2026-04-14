@@ -139,7 +139,11 @@ return options.find(opt => opt.id === val) || null
           onClose={() => setOpen(false)}
           options={options}
           loading={loading}
-          value={multiple ? value || [] : value || null}
+          value={
+            multiple 
+              ? (Array.isArray(value) ? value.map(v => typeof v === 'string' ? getOptionByValue(v) : v).filter(Boolean) : [])
+              : (typeof value === 'string' ? getOptionByValue(value) : value || null)
+          }
           getOptionLabel={option => option.fullName || ''}
           isOptionEqualToValue={(option, val) => option.id === val.id}
           onChange={(_, newValue) => {
@@ -181,7 +185,7 @@ return options.find(opt => opt.id === val) || null
             color='primary'
             onClick={() => setRegisterOpen(true)}
             sx={{
-              mt: 6, // Adjusted to align with the center of the input field body
+              mt: '12px',
               bgcolor: 'primary.lighter',
               color: 'primary.main',
               width: 45,

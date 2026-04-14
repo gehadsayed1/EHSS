@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 
 type FetchItems<TItem> = (incidentId: string) => Promise<TItem[]>
 
@@ -9,6 +9,12 @@ export const useIncidentCrudList = <TItem,>(
 ) => {
   const [data, setData] = useState<TItem[]>([])
   const [loading, setLoading] = useState(false)
+  const fetchItemsRef = useRef(fetchItems)
+
+  // Update ref whenever fetchItems changes
+  useEffect(() => {
+    fetchItemsRef.current = fetchItems
+  }, [fetchItems])
 
   const refetch = useCallback(async () => {
     if (!incidentId) {
@@ -20,7 +26,7 @@ export const useIncidentCrudList = <TItem,>(
     setLoading(true)
 
     try {
-      const items = await fetchItems(incidentId)
+      const items = await fetchItemsRef.current(incidentId)
 
       setData(items)
     } catch (error) {
@@ -28,11 +34,12 @@ export const useIncidentCrudList = <TItem,>(
     } finally {
       setLoading(false)
     }
-  }, [entityLabel, fetchItems, incidentId])
+  }, [entityLabel, incidentId])
 
   useEffect(() => {
     refetch()
   }, [refetch])
+
 
   return {
     data,

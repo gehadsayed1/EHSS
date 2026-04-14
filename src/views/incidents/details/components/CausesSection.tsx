@@ -23,7 +23,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useUpdateIncident } from '@/hooks/useUpdateIncident'
 import { useIncidentCauses } from '@/hooks/useIncidentCauses'
 import type { IncidentDetails, RootCauseAnalysis } from '@/types/incidents'
-import IncidentCrudSection from '@/components/ssmsComponents/IncidentCrudSection'
+import IncidentCrudSection from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import {
   getInvestigationRootCauses,
   addInvestigationRootCause,
@@ -105,60 +105,8 @@ const CausesSection = ({ incident }: Props) => {
     return found ? getLabel(found) : String(id)
   }
 
-  const rcaColumns = [
-    {
-      header: 'Root Cause / السبب الجذري',
-      render: (item: RootCauseAnalysis) => (
-        <Typography variant='body2' fontWeight={600}>
-          {locale === 'ar' ? item.rootCauseAr || item.rootCause : item.rootCause}
-        </Typography>
-      )
-    },
-    {
-      header: 'Actual Causer / المتسبب',
-      render: (item: RootCauseAnalysis) => (locale === 'ar' ? item.actualCauserAr || item.actualCauser : item.actualCauser)
-    },
-    {
-      header: 'Requirement / المتطلبات',
-      render: (item: RootCauseAnalysis) =>
-        locale === 'ar' ? item.preventionRequirementAr || item.preventionRequirement : item.preventionRequirement
-    }
-  ]
-
-  const rcaFields = [
-    { name: 'rootCause', label: 'Root Cause (EN)', type: 'text', gridCols: 2 },
-    { name: 'rootCauseAr', label: 'السبب الجذري (AR)', type: 'text', gridCols: 2 },
-    { name: 'actualCauser', label: 'Actual Causer (EN)', type: 'text' },
-    { name: 'actualCauserAr', label: 'المتسبب الفعلي (AR)', type: 'text' },
-    {
-      name: 'category',
-      label: 'Category / الفئة',
-      type: 'select',
-      options: [
-        { value: 1, label: 'Unsafe Act' },
-        { value: 2, label: 'Unsafe Condition' },
-        { value: 3, label: 'Management System Failure' }
-      ]
-    },
-    {
-      name: 'responsiblePartyId',
-      label: 'Responsible Party / المسؤول',
-      type: 'custom',
-      render: (field: any, control: any, errors: any) => (
-        <UserPicker
-          label='Responsible Party / المسؤول'
-          value={field.value}
-          onChange={name => field.onChange(name)}
-          error={!!errors.responsiblePartyId}
-          helperText={errors.responsiblePartyId?.message}
-        />
-      )
-    },
-    { name: 'preventionRequirement', label: 'Prevention Requirement (EN)', type: 'textarea', gridCols: 2 },
-    { name: 'preventionRequirementAr', label: 'متطلبات الوقاية (AR)', type: 'textarea', gridCols: 2 }
-  ]
-
   return (
+
     <Box>
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 6 }}>
@@ -330,42 +278,6 @@ const CausesSection = ({ incident }: Props) => {
 
       <Divider sx={{ my: 8 }} />
 
-      {/* Detailed RCA Section */}
-      {taskId ? (
-        <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
-          incidentId={taskId}
-          title='Detailed Investigation Analysis / تحليل التحقيق المفصل'
-          icon='ri-search-eye-line'
-          iconBgColor='primary.lighter'
-          iconColor='primary.main'
-          addLabel='Add Analysis / إضافة تحليل'
-          entityLabel='RCA Entry'
-          columns={rcaColumns as any}
-          formSchema={{} as any} // Should define a schema for RCA
-          defaultFormValues={
-            {
-              rootCause: '',
-              rootCauseAr: '',
-              actualCauser: '',
-              actualCauserAr: '',
-              category: 1,
-              preventionRequirement: '',
-              preventionRequirementAr: '',
-              responsiblePartyId: ''
-            } as any
-          }
-          fields={rcaFields as any}
-          useData={getInvestigationRootCauses as any}
-          createService={addInvestigationRootCause as any}
-          updateService={async () => {}} // Not implemented in swagger yet
-          deleteService={deleteInvestigationRootCause}
-          getItemName={item => item.rootCause}
-          mapItemToFormValues={item => item}
-        />
-      ) : (
-        <Alert severity='info'>{shared.NoInvestigationsFound || 'No investigations found for this incident.'}</Alert>
-      )}
-
       <Snackbar
         open={showSnackbar}
         autoHideDuration={6000}
@@ -377,6 +289,7 @@ const CausesSection = ({ incident }: Props) => {
         </Alert>
       </Snackbar>
     </Box>
+
   )
 }
 
