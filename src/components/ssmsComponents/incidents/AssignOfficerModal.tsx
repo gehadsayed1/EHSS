@@ -1,11 +1,14 @@
 'use client'
 
 import React, { useState } from 'react'
+
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typography } from '@mui/material'
-import { useDictionary } from '@/contexts/DictionaryContext'
-import UserSelect from './UserSelect'
-import { assignOfficer } from '@/services/incident'
+
 import { toast } from 'react-hot-toast'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
+import UserSelect from '../UserSelect'
+import { assignOfficer } from '@/services/incident'
 
 type Props = {
   open: boolean
@@ -29,6 +32,7 @@ const AssignOfficerModal = ({ open, setOpen, incidentId, incidentNumber, onSucce
     if (!selectedOfficerId) return
 
     setLoading(true)
+
     try {
       await assignOfficer(incidentId, selectedOfficerId)
       toast.success(dictionary['shared'].AssignOfficerSuccess || 'Officer assigned successfully')

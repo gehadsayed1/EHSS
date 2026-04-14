@@ -139,7 +139,11 @@ return options.find(opt => opt.id === val) || null
           onClose={() => setOpen(false)}
           options={options}
           loading={loading}
-          value={multiple ? value || [] : value || null}
+          value={
+            multiple 
+              ? (Array.isArray(value) ? value.map(v => typeof v === 'string' ? getOptionByValue(v) : v).filter(Boolean) : [])
+              : (typeof value === 'string' ? getOptionByValue(value) : value || null)
+          }
           getOptionLabel={option => option.fullName || ''}
           isOptionEqualToValue={(option, val) => option.id === val.id}
           onChange={(_, newValue) => {

@@ -11,7 +11,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useInjuries } from '@/hooks/useInjuries'
 import { createInjury, deleteInjury, updateInjury } from '@/services/incident'
 import type { Injury, InjuryPayload } from '@/types/incidents'
-import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/IncidentCrudSection'
+import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import { BODY_PARTS_MAP_AR, BODY_PARTS_MAP_EN, BODY_PARTS_REVERSE_MAP_ALL } from '@/data/bodyPartsData'
 
 type Props = {
@@ -90,7 +90,7 @@ const mergeSelectOptions = (
 }
 
 
-import BodyMap from '@/components/ssmsComponents/BodyMap'
+import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
 
 interface BodyAreaSummaryProps {
   control: Control<InjuryPayload>

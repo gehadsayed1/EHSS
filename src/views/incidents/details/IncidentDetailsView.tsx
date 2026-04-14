@@ -25,7 +25,7 @@ import WitnessesSection from './components/WitnessesSection'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import InvestigationsSection from './components/InvestigationsSection'
-import AssignOfficerModal from '@/components/ssmsComponents/AssignOfficerModal'
+import AssignOfficerModal from '@/components/ssmsComponents/incidents/AssignOfficerModal'
 import DecisionSection from './components/DecisionSection'
 
 type IncidentDetailsViewProps = {

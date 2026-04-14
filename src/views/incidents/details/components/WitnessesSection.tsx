@@ -16,7 +16,7 @@ import { useWitnesses } from '@/hooks/useWitnesses'
 import { createWitness, deleteWitness, updateWitness } from '@/services/incident'
 import type { Witness, WitnessPayload } from '@/types/incidents'
 import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
-import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/IncidentCrudSection'
+import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 
 type Props = {
   incidentId: string

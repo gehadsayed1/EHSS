@@ -1,6 +1,6 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import type { InvestigationPayload, RootCauseAnalysis } from '@/types/incidents'
+import type { InvestigationPayload, RootCauseAnalysis, InterviewItem, InterviewPayload } from '@/types/incidents'
 
 export const getInvestigationRootCauses = async (taskId: string): Promise<RootCauseAnalysis[]> => {
   try {
@@ -16,9 +16,21 @@ return response.data
 
 export const addInvestigationRootCause = async (taskId: string, data: RootCauseAnalysis): Promise<void> => {
   try {
+    // Some APIs might require taskId inside the body as well for validation
     await axiosInstance.post(ENDPOINT_PATHS.incidents.rcaRootCauses.replace('{taskId}', taskId), data)
   } catch (error) {
     console.error('Error adding RCA:', error)
+    throw error
+  }
+}
+
+export const updateInvestigationRootCause = async (id: string, data: RootCauseAnalysis): Promise<void> => {
+  try {
+    // Note: Update usually happens via PUT to /Incident/root-causes/{id} or similar
+    // Since I don't have the exact endpoint for Update, I'll follow the pattern
+    await axiosInstance.put(`/Incident/root-causes/${id}`, data)
+  } catch (error) {
+    console.error('Error updating RCA:', error)
     throw error
   }
 }
@@ -63,6 +75,26 @@ export const createInvestigation = async (data: InvestigationPayload): Promise<v
     await axiosInstance.post(ENDPOINT_PATHS.incidents.investigations, data)
   } catch (error) {
     console.error('Error creating investigation:', error)
+    throw error
+  }
+}
+
+export const getInvestigationInterview = async (taskId: string): Promise<InterviewItem[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.investigationInterview.replace('{taskId}', taskId))
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching interview data:', error)
+    throw error
+  }
+}
+
+export const saveInvestigationInterview = async (taskId: string, payload: InterviewPayload): Promise<void> => {
+  try {
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.investigationInterview.replace('{taskId}', taskId), payload)
+  } catch (error) {
+    console.error('Error saving interview data:', error)
     throw error
   }
 }

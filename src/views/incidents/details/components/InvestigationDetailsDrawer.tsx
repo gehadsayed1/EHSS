@@ -10,17 +10,25 @@ import {
   Divider,
   Grid,
   Chip,
-  Paper
+  Paper,
+  Tabs,
+  Tab
 } from '@mui/material'
+
+import * as v from 'valibot'
 
 import type { InvestigationDetails, RootCauseAnalysis } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import IncidentCrudSection from '@/components/ssmsComponents/IncidentCrudSection'
+import IncidentCrudSection from '@/components/ssmsComponents/incidents/IncidentCrudSection'
+import InterviewSection from './InterviewSection'
+import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import { useRootCauses } from '@/hooks/useRootCauses'
 import {
   addInvestigationRootCause,
+  updateInvestigationRootCause,
   deleteInvestigationRootCause
 } from '@/services/incident'
+
 
 type Props = {
   open: boolean
@@ -32,6 +40,26 @@ type Props = {
 const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
+  const [tabValue, setTabValue] = React.useState(0)
+
+  // Define schema inside to handle localization if needed, or outside for performance
+  // Given user prefers simple fixes, I'll place it where it's safe.
+  const rcaFormSchema = v.object({
+    rootCause: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'السبب الجذري مطلوب' : 'Root Cause is required')),
+    rootCauseAr: v.optional(v.string(), ''),
+    actualCauser: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المتسبب مطلوب' : 'Actual Causer is required')),
+    actualCauserAr: v.optional(v.string(), ''),
+    category: v.pipe(v.number(), v.minValue(1, 'Category is required')),
+    preventionRequirement: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'متطلبات الوقاية مطلوبة' : 'Prevention Requirement is required')),
+    preventionRequirementAr: v.optional(v.string(), ''),
+    responsiblePartyId: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المسؤول مطلوب' : 'Responsible Party is required'))
+  })
+
+  // Call hook unconditionally to satisfy React rules of Hooks
+  const checkRcaData = investigation?.rootCauseAnalysis || []
+
+  // We use useRootCauses here to initialize the data and get the mock refetch handler
+  const rcaDataInfo = useRootCauses(investigation?.incidentId || '', checkRcaData)
 
   if (!investigation) return null
 
@@ -69,7 +97,20 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
         { value: 3, label: 'Management System Failure' }
       ]
     },
-    { name: 'responsiblePartyId', label: locale === 'ar' ? 'المسؤول' : 'Responsible Party', type: 'text' },
+    {
+      name: 'responsiblePartyId',
+      label: locale === 'ar' ? 'المسؤول' : 'Responsible Party',
+      type: 'custom',
+      render: (field: any, _: any, errors: any) => (
+        <UserAutocomplete
+          label={locale === 'ar' ? 'المسؤول' : 'Responsible Party'}
+          value={field.value} // Passing the ID string or object
+          onChange={(val: any) => field.onChange(val?.id || '')}
+          error={Boolean(errors?.responsiblePartyId)}
+          helperText={errors?.responsiblePartyId?.message}
+        />
+      )
+    },
     { name: 'preventionRequirement', label: locale === 'ar' ? 'متطلبات الوقاية (EN)' : 'Prevention Requirement (EN)', type: 'textarea', gridCols: 2 },
     { name: 'preventionRequirementAr', label: locale === 'ar' ? 'متطلبات الوقاية' : 'Prevention Requirement (AR)', type: 'textarea', gridCols: 2 }
   ]
@@ -79,7 +120,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
       anchor='right'
       open={open}
       onClose={onClose}
-      PaperProps={{ sx: { width: { xs: '100%', sm: 600, md: 800 }, p: 0 } }}
+      PaperProps={{ sx: { width: { xs: '100%', sm: 800, md: 1000, lg: 1200 }, p: 0 } }}
     >
       <Box sx={{ p: 6, display: 'flex', flexDirection: 'column', height: '100%' }}>
         {/* Header */}
@@ -97,80 +138,154 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
           </IconButton>
         </Box>
 
-        {/* Basic Info */}
-        <Paper variant='outlined' sx={{ p: 4, mb: 8, bgcolor: 'action.hover', borderStyle: 'dashed' }}>
-          <Grid container spacing={4}>
-            <Grid item xs={12} sm={6} {...({} as any)}>
-              <Typography variant='caption' color='text.disabled' sx={{ textTransform: 'uppercase', fontWeight: 700 }}>
-                {shared.Title || 'Title'}
-              </Typography>
-              <Typography variant='body2' fontWeight={600}>
-                {locale === 'ar' ? investigation.titleAr || investigation.title : investigation.title}
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} {...({} as any)}>
-              <Typography variant='caption' color='text.disabled' sx={{ textTransform: 'uppercase', fontWeight: 700 }}>
-                {shared.Location || 'Location'}
-              </Typography>
-              <Typography variant='body2' fontWeight={600}>
-                {locale === 'ar' ? investigation.locationAr || investigation.location : investigation.location}
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} {...({} as any)}>
-              <Typography variant='caption' color='text.disabled' sx={{ textTransform: 'uppercase', fontWeight: 700 }}>
-                {shared.Investigator || 'Investigator'}
-              </Typography>
-              <Typography variant='body2' fontWeight={600}>
-                {investigation.investigatorName || '-'}
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} {...({} as any)}>
-              <Typography variant='caption' color='text.disabled' sx={{ textTransform: 'uppercase', fontWeight: 700 }}>
-                {shared.Status || 'Status'}
-              </Typography>
-              <Box sx={{ mt: 0.5 }}>
-                <Chip
-                  label={investigation.statusName}
-                  size='small'
-                  sx={{ fontWeight: 700, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}
-                />
+        {/* Basic Info Summary Cards */}
+        <Grid container spacing={3} sx={{ mb: 8 }}>
+          {[
+            {
+              icon: 'ri-text',
+              color: 'primary',
+              label: shared.Title || 'Title',
+              value: locale === 'ar' ? investigation.titleAr || investigation.title : investigation.title
+            },
+            {
+              icon: 'ri-map-pin-2-line',
+              color: 'info',
+              label: shared.Location || 'Location',
+              value: locale === 'ar' ? investigation.locationAr || investigation.location : investigation.location
+            },
+            {
+              icon: 'ri-user-search-line',
+              color: 'warning',
+              label: shared.Investigator || 'Investigator',
+              value: investigation.investigatorName || '-'
+            },
+            {
+              icon: 'ri-flag-line',
+              color: 'success',
+              label: shared.Status || 'Status',
+              value: investigation.statusName,
+              isChip: true,
+              chipColor: investigation.statusColor
+            }
+          ].map((item, idx) => (
+            <Grid item xs={12} sm={6} md={3} key={idx} {...({} as any)}>
+              <Box
+                sx={{
+                  p: 4,
+                  height: '100%',
+                  bgcolor: 'background.paper',
+                  borderRadius: '12px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 1.5,
+                  transition: 'all 0.2s',
+                  '&:hover': {
+                    borderColor: `${item.color}.main`,
+                    boxShadow: theme => theme.shadows[2],
+                    transform: 'translateY(-2px)'
+                  }
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, color: 'text.disabled' }}>
+                  <Box
+                    sx={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: '6px',
+                      bgcolor: `${item.color}.lighterOpacity`,
+                      color: `${item.color}.main`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 14
+                    }}
+                  >
+                    <i className={item.icon} />
+                  </Box>
+                  <Typography variant='caption' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    {item.label}
+                  </Typography>
+                </Box>
+                {item.isChip ? (
+                  <Box>
+                    <Chip
+                      label={item.value}
+                      size='small'
+                      sx={{
+                        fontWeight: 700,
+                        bgcolor: `${item.color}.lighterOpacity`,
+                        color: `${item.color}.main`,
+                        borderRadius: '6px',
+                        border: 'none',
+                        height: 24,
+                        fontSize: '0.75rem'
+                      }}
+                    />
+                  </Box>
+                ) : (
+                  <Typography variant='body2' fontWeight={600} color='text.primary' sx={{ 
+                    overflow: 'hidden', 
+                    textOverflow: 'ellipsis', 
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical'
+                  }}>
+                    {item.value}
+                  </Typography>
+                )}
               </Box>
             </Grid>
-          </Grid>
-        </Paper>
+          ))}
+        </Grid>
 
-        <Divider sx={{ mb: 8 }} />
+        <Divider sx={{ mb: 4 }} />
 
-        {/* RCA Section */}
-        <Box sx={{ flex: 1, overflow: 'auto' }}>
-          <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
-            incidentId={investigation.taskNumber}
-            title={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'}
-            icon='ri-focus-3-line'
-            iconBgColor='primary.lighter'
-            iconColor='primary.main'
-            addLabel={locale === 'ar' ? 'إضافة تحليل' : 'Add Analysis'}
-            entityLabel={locale === 'ar' ? 'تحليل' : 'RCA Entry'}
-            columns={rcaColumns as any}
-            formSchema={{} as any} // Should define a schema
-            defaultFormValues={{
-              rootCause: '',
-              rootCauseAr: '',
-              actualCauser: '',
-              actualCauserAr: '',
-              category: 1,
-              preventionRequirement: '',
-              preventionRequirementAr: '',
-              responsiblePartyId: ''
-            } as any}
-            fields={rcaFields as any}
-            useData={useRootCauses as any}
-            createService={addInvestigationRootCause as any}
-            updateService={async () => {}} // Not implemented
-            deleteService={deleteInvestigationRootCause}
-            getItemName={item => item.rootCause}
-            mapItemToFormValues={item => item}
-          />
+        {/* Tabs for Separation */}
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
+          <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)}>
+            <Tab label={locale === 'ar' ? 'تحليل 5W + H' : '5W + H Analysis'} />
+            <Tab label={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'} />
+          </Tabs>
+        </Box>
+
+        {/* Tab Content Section */}
+        <Box sx={{ flex: 1, overflow: 'auto', mt: 4 }}>
+          {tabValue === 0 && (
+            <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} />
+          )}
+
+          {tabValue === 1 && (
+            <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
+              incidentId={investigation.incidentId}
+              title={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'}
+              icon='ri-focus-3-line'
+              iconBgColor='primary.lighter'
+              iconColor='primary.main'
+              addLabel={locale === 'ar' ? 'إضافة تحليل' : 'Add Analysis'}
+              entityLabel={locale === 'ar' ? 'تحليل' : 'RCA Entry'}
+              columns={rcaColumns as any}
+              formSchema={rcaFormSchema}
+              defaultFormValues={{
+                rootCause: '',
+                rootCauseAr: '',
+                actualCauser: '',
+                actualCauserAr: '',
+                category: 1,
+                preventionRequirement: '',
+                preventionRequirementAr: '',
+                responsiblePartyId: ''
+              } as any}
+              fields={rcaFields as any}
+              useData={() => rcaDataInfo}
+              createService={(id, data) => addInvestigationRootCause(id, { ...data, taskId: investigation.id || id })}
+              updateService={updateInvestigationRootCause}
+              deleteService={deleteInvestigationRootCause}
+              getItemName={item => item.rootCause}
+              mapItemToFormValues={item => item}
+            />
+          )}
         </Box>
       </Box>
     </Drawer>

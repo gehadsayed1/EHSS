@@ -418,15 +418,23 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
                       </Box>
                     </TableCell>
                     <TableCell>
-                      <IconButton
+                      <Button
                         size='small'
+                        variant='outlined'
+                        startIcon={<i className='ri-file-list-3-line' />}
                         onClick={() => {
                           setSelectedInv(inv)
                           setShowDetails(true)
                         }}
+                        sx={{ 
+                          textTransform: 'none', 
+                          fontWeight: 600,
+                          borderRadius: '8px',
+                          whiteSpace: 'nowrap'
+                        }}
                       >
-                        <i className='ri-file-list-3-line' />
-                      </IconButton>
+                        {locale === 'ar' ? 'إكمال الإجراءات' : 'View Details'}
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

@@ -23,7 +23,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useUpdateIncident } from '@/hooks/useUpdateIncident'
 import { useIncidentCauses } from '@/hooks/useIncidentCauses'
 import type { IncidentDetails, RootCauseAnalysis } from '@/types/incidents'
-import IncidentCrudSection from '@/components/ssmsComponents/IncidentCrudSection'
+import IncidentCrudSection from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import {
   getInvestigationRootCauses,
   addInvestigationRootCause,
