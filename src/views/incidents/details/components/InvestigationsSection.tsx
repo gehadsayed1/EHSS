@@ -689,7 +689,7 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
               </Grid>
             </Grid>
           </DialogContent>
-          <DialogActions sx={{ px: 5, pt: 4, pb: 6, bgcolor: 'action.hover' }}>
+          <DialogActions sx={{ padding: '17px 32px !important', bgcolor: 'action.hover' }}>
             <Button color='secondary' onClick={() => setShowForm(false)} disabled={loading}>
               {dictionary['shared']?.Cancel || 'Cancel'}
             </Button>

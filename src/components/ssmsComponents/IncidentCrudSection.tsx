@@ -102,6 +102,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
     reset,
     getValues,
     setValue,
+    watch,
     formState: { errors }
   } = useForm<TPayload>({
     // @ts-ignore - Generic form values and schema
@@ -312,7 +313,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                         control={control as any}
                         render={({ field: controllerField }) => {
                           if (field.type === 'custom' && field.render) {
-                            return <>{field.render(controllerField, { getValues, setValue, control }, errors)}</>
+                            return <>{field.render(controllerField, { getValues, setValue, control, watch }, errors)}</>
                           }
 
                           return <></> // Ensure an element is returned
@@ -337,7 +338,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                           control={control as any}
                           render={({ field: controllerField }) => {
                             if (field.type === 'custom' && field.render) {
-                              return <>{field.render(controllerField, { getValues, setValue, control }, errors)}</>
+                              return <>{field.render(controllerField, { getValues, setValue, control, watch }, errors)}</>
                             }
 
                             return (
@@ -388,7 +389,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                     control={control as any}
                     render={({ field: controllerField }) => {
                       if (field.type === 'custom' && field.render) {
-                        return <>{field.render(controllerField, { getValues, setValue, control }, errors)}</>
+                        return <>{field.render(controllerField, { getValues, setValue, control, watch }, errors)}</>
                       }
 
                       return (

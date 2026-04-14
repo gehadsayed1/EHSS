@@ -181,7 +181,7 @@ return options.find(opt => opt.id === val) || null
             color='primary'
             onClick={() => setRegisterOpen(true)}
             sx={{
-              mt: 6, // Adjusted to align with the center of the input field body
+              mt: '12px',
               bgcolor: 'primary.lighter',
               color: 'primary.main',
               width: 45,

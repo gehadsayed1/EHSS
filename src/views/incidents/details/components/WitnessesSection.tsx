@@ -97,32 +97,54 @@ const WitnessesSection = ({ incidentId }: Props) => {
       type: 'custom',
       gridCols: 12,
       render: (field, { setValue }) => (
-        <FormControlLabel
-          control={
-            <Switch
-              checked={field.value}
-              onChange={e => {
-                const checked = e.target.checked
-
-                field.onChange(checked)
-
-                // Clear fields when toggling
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, width: '100%', py: 2 }}>
+          <Typography 
+            variant='body1' 
+            fontWeight={!field.value ? 700 : 400} 
+            color={!field.value ? 'primary.main' : 'text.secondary'}
+            sx={{ cursor: 'pointer' }}
+            onClick={() => {
+              if (field.value) {
+                field.onChange(false)
                 setValue('name', '')
                 setValue('jobTitle', '')
                 setValue('employeeId', '')
-              }}
-              color='primary'
-            />
-          }
-          label={
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <i className={field.value ? 'ri-user-star-line' : 'ri-user-line'} style={{ fontSize: 18 }} />
-              <Typography variant='body2' fontWeight={600}>
-                {field.value ? shared.IsEmployee || 'Internal Employee' : shared.ExternalWitness || 'External Witness'}
-              </Typography>
-            </Box>
-          }
-        />
+              }
+            }}
+          >
+            {shared.ExternalWitness || 'External Witness'}
+          </Typography>
+          <Switch
+            checked={field.value}
+            onChange={e => {
+              const checked = e.target.checked
+
+              field.onChange(checked)
+
+              // Clear fields when toggling
+              setValue('name', '')
+              setValue('jobTitle', '')
+              setValue('employeeId', '')
+            }}
+            color='primary'
+          />
+          <Typography 
+            variant='body1' 
+            fontWeight={field.value ? 700 : 400} 
+            color={field.value ? 'primary.main' : 'text.secondary'}
+            sx={{ cursor: 'pointer' }}
+            onClick={() => {
+              if (!field.value) {
+                field.onChange(true)
+                setValue('name', '')
+                setValue('jobTitle', '')
+                setValue('employeeId', '')
+              }
+            }}
+          >
+            {shared.IsEmployee || 'Internal Employee'}
+          </Typography>
+        </Box>
       )
     },
     {
@@ -130,8 +152,8 @@ const WitnessesSection = ({ incidentId }: Props) => {
       label: shared.WitnessName || 'Witness Name',
       type: 'custom',
       gridCols: 12,
-      render: (field, { control, getValues, setValue }) => {
-        const isEmp = getValues('isEmployee')
+      render: (field, { control, getValues, setValue, watch }) => {
+        const isEmp = watch('isEmployee')
 
         if (isEmp) {
           const selectedUser = field.value
@@ -178,8 +200,8 @@ const WitnessesSection = ({ incidentId }: Props) => {
       label: shared.JobTitle || 'Job Title',
       type: 'custom',
       gridCols: 12,
-      render: (field, { control, getValues, setValue }) => {
-        const isEmp = getValues('isEmployee')
+      render: (field, { control, getValues, setValue, watch }) => {
+        const isEmp = watch('isEmployee')
 
         return (
           <TextField
