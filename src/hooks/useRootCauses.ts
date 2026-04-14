@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react'
+
 import type { RootCauseAnalysis } from '@/types/incidents'
 
-export const useRootCauses = (incidentId: string, initialData?: RootCauseAnalysis[]) => {
+export const useRootCauses = (taskId: string, initialData?: RootCauseAnalysis[]) => {
   // We avoid network fetching because GET throws 405 Method Not Allowed
   const [data, setData] = useState<(RootCauseAnalysis & { id: string })[]>((initialData as any) || [])
   const [loading, setLoading] = useState(false)
@@ -10,6 +11,7 @@ export const useRootCauses = (incidentId: string, initialData?: RootCauseAnalysi
   const refetch = useCallback(async () => {
     setLoading(true)
     setTimeout(() => setLoading(false), 500)
+
     // In a real scenario without GET, we rely on parent refresh or full page reload
   }, [])
 

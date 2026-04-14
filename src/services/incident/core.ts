@@ -122,3 +122,12 @@ export const assignOfficer = async (incidentId: string, officerId: string): Prom
     throw error
   }
 }
+
+export const closeIncident = async (id: string, notes?: string): Promise<void> => {
+  try {
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.close.replace('{id}', id), { id, notes })
+  } catch (error) {
+    console.error('Error closing incident:', error)
+    throw error
+  }
+}

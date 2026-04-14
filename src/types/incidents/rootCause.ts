@@ -1,6 +1,7 @@
 export type RootCauseAnalysis = {
   id?: string
   taskId?: string
+  incidentId?: string
   rootCause: string
   rootCauseAr?: string
   actualCauser: string

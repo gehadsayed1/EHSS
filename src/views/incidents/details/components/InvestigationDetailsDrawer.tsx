@@ -59,7 +59,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
   const checkRcaData = investigation?.rootCauseAnalysis || []
 
   // We use useRootCauses here to initialize the data and get the mock refetch handler
-  const rcaDataInfo = useRootCauses(investigation?.incidentId || '', checkRcaData)
+  const rcaDataInfo = useRootCauses(investigation?.id || '', checkRcaData)
 
   if (!investigation) return null
 
@@ -258,7 +258,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
 
           {tabValue === 1 && (
             <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
-              incidentId={investigation.incidentId}
+              incidentId={investigation.id}
               title={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'}
               icon='ri-focus-3-line'
               iconBgColor='primary.lighter'
@@ -279,7 +279,15 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
               } as any}
               fields={rcaFields as any}
               useData={() => rcaDataInfo}
-              createService={(id, data) => addInvestigationRootCause(id, { ...data, taskId: investigation.id || id })}
+              createService={(id, data) => {
+                if (!id) throw new Error('Missing Task ID for RCA')
+
+                return addInvestigationRootCause(id, {
+                  ...data,
+                  taskId: id,
+                  incidentId: investigation.incidentId
+                })
+              }}
               updateService={updateInvestigationRootCause}
               deleteService={deleteInvestigationRootCause}
               getItemName={item => item.rootCause}

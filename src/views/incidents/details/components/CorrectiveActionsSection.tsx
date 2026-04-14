@@ -1,6 +1,6 @@
 'use client'
 
-import { Typography, Box, Chip } from '@mui/material'
+import { Typography, Box, Chip, CircularProgress } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useCorrectiveActions } from '@/hooks/useCorrectiveActions'
@@ -19,8 +19,11 @@ const CorrectiveActionsSection = ({ incidentId, locale }: Props) => {
 
   if (loading) {
     return (
-      <Box sx={{ py: 10, textAlign: 'center' }}>
-        <Typography color='text.secondary'>{shared.Loading || 'Loading...'}</Typography>
+      <Box sx={{ py: 15, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+        <CircularProgress size={30} />
+        <Typography color='text.secondary' variant='h6'>
+          {shared.Loading || 'Loading...'}
+        </Typography>
       </Box>
     )
   }

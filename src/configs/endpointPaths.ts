@@ -31,7 +31,8 @@ export const ENDPOINT_PATHS = {
     witnessById: '/Incident/witnesses/{id}',
     decideInvestigation: '/Incident/{id}/decide-investigation',
     rcaRootCauses: '/Incident/investigations/{taskId}/root-causes',
-    investigationInterview: '/Incident/investigations/{taskId}/interview'
+    investigationInterview: '/Incident/investigations/{taskId}/interview',
+    close: '/Incident/{id}/close'
   },
   users: {
     users: '/Users',
