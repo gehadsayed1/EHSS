@@ -35,9 +35,10 @@ type Props = {
   onClose: () => void
   investigation: InvestigationDetails | null
   locale: string
+  onSuccess?: () => void
 }
 
-const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Props) => {
+const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSuccess }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const [tabValue, setTabValue] = React.useState(0)
@@ -78,7 +79,19 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
     },
     {
       header: locale === 'ar' ? 'المسؤول' : 'Responsible',
-      render: (item: RootCauseAnalysis) => item.responsiblePartyId || '-'
+      render: (item: RootCauseAnalysis) => {
+        const member = investigation?.teamMembers?.find(m => m.employeeId === item.responsiblePartyId)
+
+        return member ? (locale === 'ar' ? member.nameAr || member.name : member.name) : item.responsiblePartyId || '-'
+      }
+    },
+    {
+      header: locale === 'ar' ? 'متطلبات الوقاية' : 'Prevention Requirement',
+      render: (item: RootCauseAnalysis) => (
+        <Typography variant='body2' sx={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {locale === 'ar' ? item.preventionRequirementAr || item.preventionRequirement : item.preventionRequirement}
+        </Typography>
+      )
     }
   ]
 
@@ -258,6 +271,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
 
           {tabValue === 1 && (
             <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
+              key={`${investigation.id}-${rcaDataInfo.data.length}`}
               incidentId={investigation.id}
               title={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'}
               icon='ri-focus-3-line'
@@ -279,17 +293,24 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale }: Pr
               } as any}
               fields={rcaFields as any}
               useData={() => rcaDataInfo}
-              createService={(id, data) => {
+              createService={async (id, data) => {
                 if (!id) throw new Error('Missing Task ID for RCA')
 
-                return addInvestigationRootCause(id, {
+                await addInvestigationRootCause(id, {
                   ...data,
                   taskId: id,
                   incidentId: investigation.incidentId
                 })
+                onSuccess?.()
               }}
-              updateService={updateInvestigationRootCause}
-              deleteService={deleteInvestigationRootCause}
+              updateService={async (id, data) => {
+                await updateInvestigationRootCause(id, data)
+                onSuccess?.()
+              }}
+              deleteService={async id => {
+                await deleteInvestigationRootCause(id)
+                onSuccess?.()
+              }}
               getItemName={item => item.rootCause}
               mapItemToFormValues={item => item}
             />
