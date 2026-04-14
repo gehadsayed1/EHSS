@@ -8,6 +8,37 @@ import type { Adapter } from 'next-auth/adapters'
 
 const prisma = new PrismaClient()
 
+async function refreshAccessToken(token: any) {
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/Auth/refresh-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        accessToken: token.accessToken,
+        refreshToken: token.refreshToken
+      })
+    })
+
+    const refreshedTokens = await response.json()
+
+    if (!response.ok) throw refreshedTokens
+
+    return {
+      ...token,
+      accessToken: refreshedTokens.token,
+      accessTokenExpires: Date.parse(refreshedTokens.expiresAt),
+      refreshToken: refreshedTokens.refreshToken ?? token.refreshToken
+    }
+  } catch (error) {
+    console.log('Error refreshing access token', error)
+
+    return {
+      ...token,
+      error: 'RefreshAccessTokenError'
+    }
+  }
+}
+
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
 
@@ -83,10 +114,12 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
+        const apiResponse = user as any
         const userData = (user as any).user || user
 
         token.accessToken = (user as any).token
-
+        token.accessTokenExpires = Date.parse(apiResponse.expiresAt)
+        token.refreshToken = apiResponse.refreshToken
         token.id = userData.id
         token.email = userData.email
         token.fullName = userData.fullName
@@ -104,12 +137,19 @@ export const authOptions: NextAuthOptions = {
         token.roles = userData.roles
       }
 
-      return token
+      if (Date.now() < (token.accessTokenExpires as number) - 30 * 1000) {
+        return token
+      }
+
+      // 3. لو الـ Token انتهى، نجدده
+      return refreshAccessToken(token)
     },
 
     async session({ session, token }) {
       if (token) {
         session.accessToken = token.accessToken
+        session.refreshToken = token.refreshToken
+
         session.user = {
           ...session.user,
           id: token.id,

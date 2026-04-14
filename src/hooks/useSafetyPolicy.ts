@@ -84,9 +84,9 @@ export const useSafetyPolicy = (initialParams: SafetyPolicyParams) => {
     setError(null)
 
     try {
-      const response = await safetyPolicyService.getPagedPolicies(fetchParams)
+      const response = (await safetyPolicyService.getPagedPolicies(fetchParams)) as { data: any }
 
-      const { data: items, totalCount, page, pageSize, totalPages } = response.data
+      const { items, totalCount, page, pageSize, totalPages } = response.data
 
       setData(items || [])
       setMeta({
@@ -95,11 +95,6 @@ export const useSafetyPolicy = (initialParams: SafetyPolicyParams) => {
         pageSize: pageSize || fetchParams.PageSize || 10,
         totalPages: totalPages || 0
       })
-
-      if (!items) {
-        setData(MOCK_SAFETY_POLICIES)
-        setMeta({ totalCount: 3, page: 1, pageSize: 10, totalPages: 1 })
-      }
     } catch (err: any) {
       if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
         setError(err.message || 'Failed to fetch safety policies')
@@ -115,7 +110,7 @@ export const useSafetyPolicy = (initialParams: SafetyPolicyParams) => {
     return () => {
       abortRef.current?.abort()
     }
-  }, [params, fetchPolicies])
+  }, [params])
 
   const updateParams = useCallback((updates: Partial<SafetyPolicyParams>) => {
     setParams(prev => ({ ...prev, ...updates }))
