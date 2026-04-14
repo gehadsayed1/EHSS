@@ -718,6 +718,7 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
         onClose={() => setShowDetails(false)}
         investigation={selectedInv}
         locale={locale}
+        onSuccess={() => fetchFilteredInvestigations(statusFilter, page, pageSize)}
       />
     </Box>
   )
