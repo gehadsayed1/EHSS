@@ -1,0 +1,393 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+
+import dynamic from 'next/dynamic'
+
+import { Box, Card, CardContent, CardHeader, Grid, LinearProgress, Skeleton, Typography } from '@mui/material'
+import type { ApexOptions } from 'apexcharts'
+
+import { getRiskStatistics } from '@/services/riskService'
+import type { RiskStatisticsResponse } from '@/services/riskService'
+
+const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
+
+// ─── Stat Card ───────────────────────────────────────────────────────────────
+
+type StatCardProps = {
+  label: string
+  value: number
+  icon: string
+  color: string
+  loading: boolean
+}
+
+const StatCard = ({ label, value, icon, color, loading }: StatCardProps) => (
+  <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+    <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 3, p: 3, '&:last-child': { pb: 3 } }}>
+      <Box
+        sx={{
+          width: 52,
+          height: 52,
+          borderRadius: 2,
+          bgcolor: `${color}18`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0
+        }}
+      >
+        <i className={icon} style={{ fontSize: 26, color }} />
+      </Box>
+      <Box>
+        {loading ? (
+          <>
+            <Skeleton width={60} height={32} />
+            <Skeleton width={100} height={18} />
+          </>
+        ) : (
+          <>
+            <Typography variant='h4' fontWeight={700} lineHeight={1.2}>
+              {value ?? 0}
+            </Typography>
+            <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+              {label}
+            </Typography>
+          </>
+        )}
+      </Box>
+    </CardContent>
+  </Card>
+)
+
+// ─── Progress Row ─────────────────────────────────────────────────────────────
+
+type ProgressRowProps = { label: string; value: number; total: number; color: string }
+
+const ProgressRow = ({ label, value, total, color }: ProgressRowProps) => {
+  const pct = total > 0 ? Math.round((value / total) * 100) : 0
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+        <Typography variant='body2'>{label}</Typography>
+        <Typography variant='body2' fontWeight={600}>
+          {value}{' '}
+          <Typography component='span' variant='caption' color='text.secondary'>
+            ({pct}%)
+          </Typography>
+        </Typography>
+      </Box>
+      <LinearProgress
+        variant='determinate'
+        value={pct}
+        sx={{
+          height: 8,
+          borderRadius: 4,
+          bgcolor: 'action.hover',
+          '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 }
+        }}
+      />
+    </Box>
+  )
+}
+
+// ─── Chart Skeleton ───────────────────────────────────────────────────────────
+
+const ChartSkeleton = ({ height = 280 }: { height?: number }) => (
+  <Box sx={{ p: 2 }}>
+    <Skeleton variant='rectangular' width='100%' height={height} sx={{ borderRadius: 2 }} />
+  </Box>
+)
+
+// ─── Main View ────────────────────────────────────────────────────────────────
+
+const RiskStatisticsView = () => {
+  const [data, setData] = useState<RiskStatisticsResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getRiskStatistics()
+      .then(setData)
+      .catch(() => setError('Failed to load statistics'))
+      .finally(() => setLoading(false))
+  }, [])
+
+  // ── Donut: Risks by Status ──────────────────────────────────────────────────
+  const statusItems = Array.isArray(data?.risksByStatus) ? data.risksByStatus : []
+  const statusSeries = statusItems.map(i => i.count)
+  const statusLabels = statusItems.map(i => i.label)
+
+  const donutOptions: ApexOptions = {
+    chart: { type: 'donut' },
+    labels: statusLabels,
+    colors: ['#FF4560', '#FEB019', '#00E396', '#008FFB', '#775DD0'],
+    legend: { position: 'bottom', fontSize: '13px' },
+    dataLabels: { enabled: true, formatter: (val: number) => `${Math.round(val)}%` },
+    plotOptions: { pie: { donut: { size: '65%' } } },
+    stroke: { width: 0 },
+    tooltip: { y: { formatter: (val: number) => `${val} risks` } }
+  }
+
+  // ── Bar: Risks by Level ─────────────────────────────────────────────────────
+  const levelColors: Record<string, string> = {
+    Low: '#00E396',
+    منخفض: '#00E396',
+    Medium: '#FEB019',
+    متوسط: '#FEB019',
+    High: '#FF4560',
+    عالي: '#FF4560',
+    'Very High': '#7B0000',
+    'عالي جداً': '#7B0000'
+  }
+
+  const levelLabels = Array.isArray(data?.risksByLevel) ? data.risksByLevel.map(i => i.label) : []
+  const levelSeries = Array.isArray(data?.risksByLevel) ? data.risksByLevel.map(i => i.count) : []
+  const levelBarColors = levelLabels.map(l => levelColors[l] ?? '#008FFB')
+
+  const levelBarOptions: ApexOptions = {
+    chart: { type: 'bar', toolbar: { show: false } },
+    plotOptions: { bar: { borderRadius: 6, columnWidth: '50%', distributed: true } },
+    colors: levelBarColors,
+    xaxis: { categories: levelLabels, labels: { style: { fontSize: '13px' } } },
+    yaxis: { labels: { formatter: (v: number) => String(Math.round(v)) } },
+    legend: { show: false },
+    dataLabels: { enabled: true },
+    grid: { borderColor: 'var(--mui-palette-divider)' },
+    tooltip: { y: { formatter: (val: number) => `${val} risks` } }
+  }
+
+  // ── Horizontal Bar: Risks by Department ────────────────────────────────────
+  const deptLabels = Array.isArray(data?.risksByDepartment) ? data.risksByDepartment.map(i => i.label) : []
+  const deptSeries = Array.isArray(data?.risksByDepartment) ? data.risksByDepartment.map(i => i.count) : []
+
+  const deptBarOptions: ApexOptions = {
+    chart: { type: 'bar', toolbar: { show: false } },
+    plotOptions: { bar: { horizontal: true, borderRadius: 4, barHeight: '60%' } },
+    colors: ['#008FFB'],
+    xaxis: { categories: deptLabels, labels: { formatter: (v: string) => String(Math.round(Number(v))) } },
+    dataLabels: { enabled: true },
+    grid: { borderColor: 'var(--mui-palette-divider)' },
+    tooltip: { y: { formatter: (val: number) => `${val} risks` } }
+  }
+
+  if (error) {
+    return (
+      <Box sx={{ p: 6, textAlign: 'center' }}>
+        <i className='ri-error-warning-line' style={{ fontSize: 48, color: 'var(--mui-palette-error-main)' }} />
+        <Typography color='error' variant='h6' sx={{ mt: 2 }}>
+          {error}
+        </Typography>
+      </Box>
+    )
+  }
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {/* Page Title */}
+      <Box>
+        <Typography variant='h4' fontWeight={700}>
+          Risk Statistics
+        </Typography>
+        <Typography variant='body2' color='text.secondary'>
+          Overview of all risk metrics and distributions
+        </Typography>
+      </Box>
+
+      {/* ── Summary Cards ── */}
+      <Grid container spacing={3}>
+        {[
+          { label: 'Total Risks', key: 'totalRisks', icon: 'ri-shield-line', color: '#008FFB' },
+          { label: 'Open Risks', key: 'openRisks', icon: 'ri-error-warning-line', color: '#FF4560' },
+          { label: 'In Progress', key: 'inProgressRisks', icon: 'ri-loader-4-line', color: '#FEB019' },
+          { label: 'Closed Risks', key: 'closedRisks', icon: 'ri-checkbox-circle-line', color: '#00E396' },
+          { label: 'Total Controls', key: 'totalControls', icon: 'ri-shield-check-line', color: '#775DD0' },
+          { label: 'Verified Controls', key: 'verifiedControls', icon: 'ri-verified-badge-line', color: '#00E396' },
+          { label: 'Total Hazards', key: 'totalHazards', icon: 'ri-alert-line', color: '#FF4560' },
+          { label: 'Total JSAs', key: 'totalJsas', icon: 'ri-file-list-3-line', color: '#008FFB' }
+        ].map(card => (
+          <Grid key={card.key} size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={card.label}
+              value={(data as any)?.[card.key] ?? 0}
+              icon={card.icon}
+              color={card.color}
+              loading={loading}
+            />
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* ── Charts Row ── */}
+      <Grid container spacing={3}>
+        {/* Donut: by Status */}
+        <Grid size={{ xs: 12, md: 5 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+            <CardHeader title='Risks by Status' />
+            <CardContent>
+              {loading ? (
+                <ChartSkeleton />
+              ) : statusSeries.length > 0 ? (
+                <AppReactApexCharts
+                  type='donut'
+                  height={300}
+                  width='100%'
+                  series={statusSeries}
+                  options={donutOptions}
+                />
+              ) : (
+                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>No data available</Box>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Bar: by Level */}
+        <Grid size={{ xs: 12, md: 7 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+            <CardHeader title='Risks by Level' />
+            <CardContent>
+              {loading ? (
+                <ChartSkeleton />
+              ) : levelSeries.length > 0 ? (
+                <AppReactApexCharts
+                  type='bar'
+                  height={300}
+                  width='100%'
+                  series={[{ name: 'Risks', data: levelSeries }]}
+                  options={levelBarOptions}
+                />
+              ) : (
+                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>No data available</Box>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* ── Department Chart + Metrics ── */}
+      <Grid container spacing={3}>
+        {/* Horizontal Bar: by Department */}
+        <Grid size={{ xs: 12, md: 7 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <CardHeader title='Risks by Department' />
+            <CardContent>
+              {loading ? (
+                <ChartSkeleton height={320} />
+              ) : deptSeries.length > 0 ? (
+                <AppReactApexCharts
+                  type='bar'
+                  height={Math.max(280, deptLabels.length * 44)}
+                  width='100%'
+                  series={[{ name: 'Risks', data: deptSeries }]}
+                  options={deptBarOptions}
+                />
+              ) : (
+                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>No data available</Box>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Controls + JSA Metrics */}
+        <Grid size={{ xs: 12, md: 5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, height: '100%' }}>
+            {/* Controls Verification */}
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
+              <CardHeader title='Controls Verification' />
+              <CardContent>
+                {loading ? (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <Skeleton height={24} />
+                    <Skeleton height={24} />
+                    <Skeleton height={24} />
+                  </Box>
+                ) : (
+                  <>
+                    <ProgressRow
+                      label='Verified'
+                      value={data?.verifiedControls ?? 0}
+                      total={data?.totalControls ?? 0}
+                      color='#00E396'
+                    />
+                    <ProgressRow
+                      label='Not Verified'
+                      value={data?.notVerifiedControls ?? 0}
+                      total={data?.totalControls ?? 0}
+                      color='#FF4560'
+                    />
+                    <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
+                      <Typography variant='h5' fontWeight={700}>
+                        {data?.totalControls ?? 0}
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        Total Controls
+                      </Typography>
+                    </Box>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* JSA Summary */}
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
+              <CardHeader title='JSA Summary' />
+              <CardContent>
+                {loading ? (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <Skeleton height={24} />
+                    <Skeleton height={24} />
+                    <Skeleton height={24} />
+                  </Box>
+                ) : (
+                  <>
+                    <ProgressRow
+                      label='Approved'
+                      value={data?.approvedJsas ?? 0}
+                      total={data?.totalJsas ?? 0}
+                      color='#00E396'
+                    />
+                    <ProgressRow
+                      label='Draft'
+                      value={data?.draftJsas ?? 0}
+                      total={data?.totalJsas ?? 0}
+                      color='#FEB019'
+                    />
+                    <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
+                      <Typography variant='h5' fontWeight={700}>
+                        {data?.totalJsas ?? 0}
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        Total JSAs
+                      </Typography>
+                    </Box>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </Box>
+        </Grid>
+      </Grid>
+
+      {/* ── Hazards Summary ── */}
+      <Grid container spacing={3}>
+        {[
+          { label: 'Total Hazards', value: data?.totalHazards ?? 0, icon: 'ri-alert-line', color: '#FF4560' },
+          { label: 'Open Hazards', value: data?.openHazards ?? 0, icon: 'ri-error-warning-line', color: '#FEB019' },
+          {
+            label: 'Closed Hazards',
+            value: data?.closedHazards ?? 0,
+            icon: 'ri-checkbox-circle-line',
+            color: '#00E396'
+          }
+        ].map(card => (
+          <Grid key={card.label} size={{ xs: 12, sm: 4 }}>
+            <StatCard label={card.label} value={card.value} icon={card.icon} color={card.color} loading={loading} />
+          </Grid>
+        ))}
+      </Grid>
+    </Box>
+  )
+}
+
+export default RiskStatisticsView

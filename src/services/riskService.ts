@@ -135,6 +135,45 @@ export const deleteRisk = async (id: string): Promise<void> => {
   }
 }
 
+export interface RiskStatisticsGroupItem {
+  label: string
+  count: number
+}
+
+export interface RiskStatisticsResponse {
+  totalRisks: number
+  openRisks: number
+  inProgressRisks: number
+  monitoredRisks: number
+  closedRisks: number
+  lowRisks: number
+  mediumRisks: number
+  highRisks: number
+  veryHighRisks: number
+  totalHazards: number
+  openHazards: number
+  closedHazards: number
+  totalControls: number
+  verifiedControls: number
+  notVerifiedControls: number
+  totalJsas: number
+  approvedJsas: number
+  draftJsas: number
+  risksByStatus: RiskStatisticsGroupItem[]
+  risksByLevel: RiskStatisticsGroupItem[]
+  risksByDepartment: RiskStatisticsGroupItem[]
+}
+
+export const getRiskStatistics = async (): Promise<RiskStatisticsResponse> => {
+  try {
+    const response = await axiosInstance.get('/Risk/statistics')
+    return response.data
+  } catch (error) {
+    console.error('Error fetching risk statistics:', error)
+    throw error
+  }
+}
+
 export interface StatusOption {
   status: number
   statusName: string
