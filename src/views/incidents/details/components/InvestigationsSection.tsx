@@ -96,11 +96,32 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
       })
 
       if (response && (response as any).items) {
-        setInvestigations((response as any).items)
-        setTotalCount((response as any).totalCount || (response as any).items.length)
+        const items = (response as any).items as InvestigationDetails[]
+
+        setInvestigations(items)
+        setTotalCount((response as any).totalCount || items.length)
+
+        // Sync selectedInv if the drawer is open
+        if (selectedInv) {
+          const updated = items.find(inv => inv.id === selectedInv.id)
+
+          if (updated) {
+            setSelectedInv(updated)
+          }
+        }
       } else if (Array.isArray(response)) {
-        setInvestigations(response)
-        setTotalCount(response.length)
+        const items = response as InvestigationDetails[]
+
+        setInvestigations(items)
+        setTotalCount(items.length)
+
+        if (selectedInv) {
+          const updated = items.find(inv => inv.id === selectedInv.id)
+
+          if (updated) {
+            setSelectedInv(updated)
+          }
+        }
       }
     } catch (error) {
       console.error('Failed to fetch filtered investigations', error)
@@ -718,6 +739,7 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
         onClose={() => setShowDetails(false)}
         investigation={selectedInv}
         locale={locale}
+        onSuccess={() => fetchFilteredInvestigations(statusFilter, page, pageSize)}
       />
     </Box>
   )

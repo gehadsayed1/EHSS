@@ -1,6 +1,13 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import type { InvestigationPayload, RootCauseAnalysis, InterviewItem, InterviewPayload } from '@/types/incidents'
+import type { 
+  InvestigationPayload, 
+  RootCauseAnalysis, 
+  InterviewItem, 
+  InterviewPayload,
+  FieldInvestigationPayload,
+  InvestigationDetails
+} from '@/types/incidents'
 
 export const getInvestigationRootCauses = async (taskId: string): Promise<RootCauseAnalysis[]> => {
   try {
@@ -95,6 +102,56 @@ export const saveInvestigationInterview = async (taskId: string, payload: Interv
     await axiosInstance.post(ENDPOINT_PATHS.incidents.investigationInterview.replace('{taskId}', taskId), payload)
   } catch (error) {
     console.error('Error saving interview data:', error)
+    throw error
+  }
+}
+
+export const getInvestigationById = async (id: string): Promise<InvestigationDetails> => {
+  try {
+    const response = await axiosInstance.get(`/Incident/investigations/${id}`)
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching investigation by id:', error)
+    throw error
+  }
+}
+
+export const saveFieldInvestigation = async (taskId: string, payload: FieldInvestigationPayload): Promise<void> => {
+  try {
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.fieldInvestigation.replace('{id}', taskId), payload)
+  } catch (error) {
+    console.error('Error saving field investigation:', error)
+    throw error
+  }
+}
+
+export const uploadInvestigationAttachments = async (taskId: string, files: File[]): Promise<void> => {
+  try {
+    const uploadPromises = files.map(file => {
+      const formData = new FormData()
+
+      formData.append('file', file)
+
+      return axiosInstance.post(ENDPOINT_PATHS.incidents.fieldAttachments.replace('{id}', taskId), formData, {
+        headers: { 'Content-Type': undefined }
+      })
+    })
+
+    await Promise.all(uploadPromises)
+  } catch (error) {
+    console.error('Failed to upload investigation attachments:', error)
+    throw error
+  }
+}
+
+export const getInvestigationAttachments = async (taskId: string): Promise<any[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.fieldAttachments.replace('{id}', taskId))
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching attachments:', error)
     throw error
   }
 }

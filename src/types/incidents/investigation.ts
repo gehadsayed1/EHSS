@@ -1,3 +1,5 @@
+import type { Witness } from './witness'
+
 export type TeamMemberObject = {
   name: string
   nameAr: string
@@ -28,6 +30,31 @@ export type InvestigationDetails = {
   teamMembers: TeamMemberObject[]
   interviewAnswers: APIInterviewAnswer[]
   rootCauseAnalysis: any[]
+  fieldInvestigation?: FieldInvestigationDetails
+  attachments?: any[]
+}
+
+export type NewWitness = {
+  name: string
+  statement: string
+}
+
+export type FieldInvestigationDetails = {
+  fieldVisitDate: string
+  fieldNotes: string
+  siteSketch: string
+  witnessesToReinterview: Witness[]
+  newWitnesses: NewWitness[]
+}
+
+export type FieldInvestigationPayload = {
+  taskId: string
+  fieldVisitDate: string
+  fieldNotes: string
+  fieldNotesAr: string
+  siteSketch: string
+  witnessIdsToReinterview: string[]
+  newWitnesses: string[]
 }
 
 export type InvestigationPayload = {

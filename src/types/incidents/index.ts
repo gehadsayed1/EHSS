@@ -22,7 +22,10 @@ export type {
   APIInterviewAnswer,
   QuestionFormItem,
   CategoryFormItem,
-  InterviewFormValues
+  InterviewFormValues,
+  FieldInvestigationPayload,
+  FieldInvestigationDetails,
+  NewWitness
 } from './investigation'
 
 export type {
@@ -37,3 +40,8 @@ export type {
 export type { PagedResult } from './paged'
 export type { GetIncidentsParams } from './params'
 export type { IncidentStatistics } from './statistics'
+
+export type {
+  CorrectiveAction,
+  CorrectiveActionPagedResponse
+} from './capa'
