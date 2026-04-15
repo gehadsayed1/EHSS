@@ -1,13 +1,24 @@
 import { Typography, Box, Chip, Avatar } from '@mui/material'
 
 import type { RiskDataType } from '@/services/riskService'
+import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 
 type Props = {
   risk: RiskDataType
   locale: string
 }
 
-const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: string, label: string, value: React.ReactNode, color?: string }) => (
+const DetailItem = ({
+  icon,
+  label,
+  value,
+  color = 'text.secondary'
+}: {
+  icon: string
+  label: string
+  value: React.ReactNode
+  color?: string
+}) => (
   <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start' }}>
     <Box
       sx={{
@@ -24,7 +35,10 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
       <i className={icon} style={{ fontSize: 20 }} />
     </Box>
     <Box>
-      <Typography variant='caption' sx={{ color: 'text.disabled', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}>
+      <Typography
+        variant='caption'
+        sx={{ color: 'text.disabled', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}
+      >
         {label}
       </Typography>
       <Box sx={{ mt: 0.5 }}>
@@ -41,15 +55,11 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
 )
 
 const OverviewSection = ({ risk, locale }: Props) => {
+  const lifecycle = getRiskLifecycleStatus(risk)
+
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 6 }}>
-
-      <DetailItem
-        icon='ri-hashtag'
-        label='Risk Number'
-        value={risk.riskNumber}
-        color='primary.main'
-      />
+      <DetailItem icon='ri-hashtag' label='Risk Number' value={risk.riskNumber} color='primary.main' />
 
       <DetailItem
         icon='ri-calendar-event-line'
@@ -69,7 +79,9 @@ const OverviewSection = ({ risk, locale }: Props) => {
                 {risk.hazardIcon?.charAt(0) || 'H'}
               </Avatar>
             )}
-            <Typography variant='body1' fontWeight={500}>{risk.hazardIcon}</Typography>
+            <Typography variant='body1' fontWeight={500}>
+              {risk.hazardIcon}
+            </Typography>
           </Box>
         }
       />
@@ -79,7 +91,7 @@ const OverviewSection = ({ risk, locale }: Props) => {
         label='Status'
         value={
           <Chip
-            label={`${risk.statusColor} ${risk.statusName}`}
+            label={`${lifecycle.statusColor} ${lifecycle.statusName}`}
             size='small'
             variant='outlined'
             sx={{ fontWeight: 600, borderRadius: '4px' }}
@@ -87,37 +99,16 @@ const OverviewSection = ({ risk, locale }: Props) => {
         }
       />
 
-      <DetailItem
-        icon='ri-user-follow-line'
-        label='Created By'
-        value={risk.createdByName}
-      />
+      <DetailItem icon='ri-user-follow-line' label='Created By' value={risk.createdByName} />
 
-      <DetailItem
-        icon='ri-shield-user-line'
-        label='Risk Owner'
-        value={risk.riskOwnerName}
-      />
+      <DetailItem icon='ri-shield-user-line' label='Risk Owner' value={risk.riskOwnerName} />
 
-      <DetailItem
-        icon='ri-map-pin-line'
-        label='Location'
-        value={risk.locationName || 'Not Specified'}
-      />
+      <DetailItem icon='ri-map-pin-line' label='Location' value={risk.locationName || 'Not Specified'} />
 
-      <DetailItem
-        icon='ri-building-line'
-        label='Department'
-        value={risk.departmentName}
-      />
+      <DetailItem icon='ri-building-line' label='Department' value={risk.departmentName} />
 
-      <DetailItem
-        icon='ri-settings-3-line'
-        label='Activity'
-        value={risk.activityName || 'Not Specified'}
-      />
+      <DetailItem icon='ri-settings-3-line' label='Activity' value={risk.activityName || 'Not Specified'} />
 
-      
       {risk.implementationDueDate && (
         <DetailItem
           icon='ri-calendar-check-line'
@@ -195,11 +186,11 @@ const OverviewSection = ({ risk, locale }: Props) => {
             value={
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                 {risk.controlMeasures.map((control: any, index: number) => (
-                  <Box 
-                    key={control.id || index} 
-                    sx={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
+                  <Box
+                    key={control.id || index}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
                       gap: 2,
                       p: 1.5,
                       bgcolor: 'action.hover',
@@ -216,7 +207,7 @@ const OverviewSection = ({ risk, locale }: Props) => {
                         {control.controlTypeName || 'Unknown Type'}
                       </Typography>
                     </Box>
-                    
+
                     <Box sx={{ flex: 1, display: 'flex', gap: 3 }}>
                       {control.responsibleUserName && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -225,7 +216,8 @@ const OverviewSection = ({ risk, locale }: Props) => {
                               width: 24,
                               height: 24,
                               borderRadius: '50%',
-                              background: 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
+                              background:
+                                'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -246,10 +238,13 @@ const OverviewSection = ({ risk, locale }: Props) => {
                           </Box>
                         </Box>
                       )}
-                      
+
                       {control.responsibleDepartmentName && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <i className='ri-building-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: 16 }} />
+                          <i
+                            className='ri-building-line'
+                            style={{ color: 'var(--mui-palette-text-disabled)', fontSize: 16 }}
+                          />
                           <Box>
                             <Typography variant='caption' sx={{ color: 'text.disabled', display: 'block' }}>
                               Department
@@ -268,7 +263,6 @@ const OverviewSection = ({ risk, locale }: Props) => {
           />
         </Box>
       )}
-
     </Box>
   )
 }

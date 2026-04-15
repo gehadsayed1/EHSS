@@ -22,10 +22,13 @@ import {
 } from '@mui/material'
 import { getAllReviewsPaged, deleteReview } from '@/services/riskReviewService'
 import type { RiskReviewResponse } from '@/services/riskReviewService'
-import { ReviewStatus } from '@/types/risk/enums'
+import { getRiskById } from '@/services/riskService'
+import type { RiskDataType } from '@/services/riskService'
+import { getRiskLifecycleStatus, isRiskClosed } from '@/utils/riskLifecycle'
 
 const RiskReviewMonitoringView = () => {
   const [items, setItems] = useState<RiskReviewResponse[]>([])
+  const [riskMap, setRiskMap] = useState<Record<string, RiskDataType>>({})
   const [totalCount, setTotalCount] = useState(0)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
@@ -41,8 +44,20 @@ const RiskReviewMonitoringView = () => {
     setLoading(true)
     try {
       const res = await getAllReviewsPaged({ Page: page + 1, PageSize: pageSize, SearchTerm: search || undefined })
-      setItems(res.items || [])
+      const reviews = res.items || []
+      setItems(reviews)
       setTotalCount(res.totalCount || 0)
+
+      // Fetch parent risks for all unique riskRegisterIds in parallel
+      const uniqueRiskIds = [...new Set(reviews.map(r => r.riskRegisterId).filter(Boolean))]
+      const results = await Promise.allSettled(uniqueRiskIds.map(id => getRiskById(id)))
+      const map: Record<string, RiskDataType> = {}
+      results.forEach((result, idx) => {
+        if (result.status === 'fulfilled') {
+          map[uniqueRiskIds[idx]] = result.value
+        }
+      })
+      setRiskMap(map)
     } catch {
       setSnackbar({ open: true, message: 'Failed to load reviews.', severity: 'error' })
     } finally {
@@ -245,29 +260,80 @@ const RiskReviewMonitoringView = () => {
                       )}
                     </TableCell>
                     <TableCell sx={{ py: 2 }}>
-                      <Chip
-                        label={r.statusName || ReviewStatus.getEnglishName(r.status as ReviewStatus)}
-                        size='small'
-                        color={r.status === ReviewStatus.Closed ? 'default' : 'success'}
-                        sx={{ fontWeight: 600, fontSize: '0.75rem' }}
-                      />
+                      {(() => {
+                        const parentRisk = riskMap[r.riskRegisterId]
+                        if (!parentRisk) {
+                          return <Chip label='—' size='small' sx={{ fontWeight: 600, fontSize: '0.75rem' }} />
+                        }
+                        const lifecycle = getRiskLifecycleStatus(parentRisk)
+                        const colorMap: Record<number, 'default' | 'success' | 'warning' | 'error'> = {
+                          0: 'success', // Open
+                          1: 'warning', // InProgress
+                          2: 'warning', // Monitored
+                          3: 'default' // Closed
+                        }
+                        return (
+                          <Chip
+                            label={`${lifecycle.statusColor} ${lifecycle.statusName}`}
+                            size='small'
+                            color={colorMap[lifecycle.status] ?? 'default'}
+                            sx={{ fontWeight: 600, fontSize: '0.75rem' }}
+                          />
+                        )
+                      })()}
                     </TableCell>
                     <TableCell sx={{ py: 2 }} align='center'>
-                      <Tooltip title='Delete'>
-                        <IconButton
-                          size='small'
-                          onClick={() => handleDelete(r)}
-                          sx={{
-                            color: 'text.secondary',
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            p: 1.25,
-                            '&:hover': { color: 'error.main', borderColor: 'error.main', bgcolor: 'error.lighter' }
-                          }}
-                        >
-                          <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                        </IconButton>
-                      </Tooltip>
+                      {(() => {
+                        const parentRisk = riskMap[r.riskRegisterId]
+                        const riskIsClosed = parentRisk ? isRiskClosed(parentRisk) : false
+
+                        if (riskIsClosed) {
+                          return (
+                            <Tooltip title='Risk is closed — no actions allowed'>
+                              <Box
+                                sx={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 0.75,
+                                  px: 1.5,
+                                  py: 0.75,
+                                  borderRadius: 1,
+                                  bgcolor: 'action.disabledBackground',
+                                  border: '1px solid',
+                                  borderColor: 'divider',
+                                  cursor: 'not-allowed'
+                                }}
+                              >
+                                <i
+                                  className='ri-lock-2-line'
+                                  style={{ fontSize: 13, color: 'var(--mui-palette-text-disabled)' }}
+                                />
+                                <Typography variant='caption' sx={{ color: 'text.disabled', fontWeight: 600 }}>
+                                  Locked
+                                </Typography>
+                              </Box>
+                            </Tooltip>
+                          )
+                        }
+
+                        return (
+                          <Tooltip title='Delete'>
+                            <IconButton
+                              size='small'
+                              onClick={() => handleDelete(r)}
+                              sx={{
+                                color: 'text.secondary',
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                p: 1.25,
+                                '&:hover': { color: 'error.main', borderColor: 'error.main', bgcolor: 'error.lighter' }
+                              }}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                            </IconButton>
+                          </Tooltip>
+                        )
+                      })()}
                     </TableCell>
                   </TableRow>
                 ))}

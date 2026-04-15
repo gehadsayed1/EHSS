@@ -77,3 +77,18 @@ export const closeRisk = async (riskRegisterId: string, payload: CloseRiskPayloa
   const response = await axiosInstance.post(`/Risk/${riskRegisterId}/close`, payload)
   return response.data
 }
+
+/** Reopen a closed risk by sending the full risk payload with status reset to 0 */
+export const reopenRisk = async (risk: import('@/services/riskService').RiskDataType): Promise<any> => {
+  const response = await axiosInstance.put(`/Risk/${risk.id}`, {
+    ...risk,
+    status: 0,
+    closedAt: null,
+    safetyManagerSignature: null,
+    // arrays are not part of the update payload
+    assessments: undefined,
+    controlMeasures: undefined,
+    reviews: undefined
+  })
+  return response.data
+}
