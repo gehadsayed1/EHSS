@@ -1,0 +1,124 @@
+'use client'
+
+import { useState, useRef } from 'react'
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  Typography,
+  Box,
+  Alert,
+  CircularProgress
+} from '@mui/material'
+import SignatureCanvas from 'react-signature-canvas'
+import { approveJSA } from '@/services/jsaService'
+import type { JSAResponse } from '@/services/jsaService'
+
+type Props = {
+  open: boolean
+  jsaId: string
+  onClose: () => void
+  onSuccess: (updated: JSAResponse) => void
+}
+
+const JSAApproveDialog = ({ open, jsaId, onClose, onSuccess }: Props) => {
+  const sigRef = useRef<SignatureCanvas>(null)
+  const [expiryDate, setExpiryDate] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const handleApprove = async () => {
+    setError(null)
+    if (!sigRef.current || sigRef.current.isEmpty()) {
+      setError('Signature is required to approve.')
+      return
+    }
+    const signature = sigRef.current.toDataURL('image/png')
+    setSaving(true)
+    try {
+      const result = await approveJSA(jsaId, { signature, expiryDate: expiryDate || undefined })
+      onSuccess(result)
+      onClose()
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || 'Failed to approve JSA.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleClose = () => {
+    if (!saving) {
+      setError(null)
+      setExpiryDate('')
+      sigRef.current?.clear()
+      onClose()
+    }
+  }
+
+  return (
+    <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
+      <DialogTitle>Approve JSA</DialogTitle>
+      <DialogContent>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          {error && (
+            <Alert severity='error' onClose={() => setError(null)}>
+              {error}
+            </Alert>
+          )}
+          <TextField
+            label='Expiry Date (optional)'
+            type='date'
+            size='small'
+            value={expiryDate}
+            onChange={e => setExpiryDate(e.target.value)}
+            InputLabelProps={{ shrink: true }}
+          />
+          <Box>
+            <Typography variant='body2' fontWeight={600} sx={{ mb: 1 }}>
+              Signature *
+            </Typography>
+            <Box
+              sx={{
+                border: '1px solid',
+                borderColor: 'grey.400',
+                borderRadius: 1,
+                overflow: 'hidden',
+                bgcolor: '#fff'
+              }}
+            >
+              <SignatureCanvas
+                ref={sigRef}
+                penColor='#1a1a1a'
+                canvasProps={{ width: 460, height: 160, style: { display: 'block' } }}
+              />
+            </Box>
+            <Button size='small' variant='text' onClick={() => sigRef.current?.clear()} sx={{ mt: 0.5 }}>
+              Clear Signature
+            </Button>
+          </Box>
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={handleClose} disabled={saving}>
+          Cancel
+        </Button>
+        <Button
+          variant='contained'
+          color='success'
+          onClick={handleApprove}
+          disabled={saving}
+          startIcon={
+            saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-checkbox-circle-line' />
+          }
+        >
+          Approve
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
+export default JSAApproveDialog

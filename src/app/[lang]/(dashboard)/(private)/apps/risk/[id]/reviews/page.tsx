@@ -1,12 +1,12 @@
 'use client'
 
-import { useRiskDetail } from '@/views/smss/module6/details/RiskDetailContext'
+import { useParams } from 'next/navigation'
 import ReviewsSection from '@/views/smss/module6/details/components/ReviewsSection'
 
 const ReviewsPage = () => {
-  const risk = useRiskDetail()
+  const { id } = useParams<{ id: string }>()
 
-  return <ReviewsSection reviews={risk.reviews ?? []} />
+  return <ReviewsSection riskId={id} />
 }
 
 export default ReviewsPage

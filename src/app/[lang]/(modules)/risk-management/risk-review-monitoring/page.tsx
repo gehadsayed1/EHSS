@@ -1,7 +1,7 @@
-import ComingSoon from '@/views/smss/module6/ComingSoon'
+import RiskReviewMonitoringView from '@/views/smss/module6/reviews/RiskReviewMonitoringView'
 
 const RiskReviewMonitoringPage = () => {
-  return <ComingSoon title='Risk Review & Monitoring' />
+  return <RiskReviewMonitoringView />
 }
 
 export default RiskReviewMonitoringPage

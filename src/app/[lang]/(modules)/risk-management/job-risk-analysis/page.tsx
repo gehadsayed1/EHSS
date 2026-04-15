@@ -1,7 +1,7 @@
-import ComingSoon from '@/views/smss/module6/ComingSoon'
+import JSAListTable from '@/views/smss/module6/jsa/JSAListTable'
 
 const JobRiskAnalysisPage = () => {
-  return <ComingSoon title='Job Risk Analysis' />
+  return <JSAListTable />
 }
 
 export default JobRiskAnalysisPage
