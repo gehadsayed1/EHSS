@@ -12,7 +12,8 @@ import {
   Chip,
   Paper,
   Tabs,
-  Tab
+  Tab,
+  Tooltip
 } from '@mui/material'
 
 import * as v from 'valibot'
@@ -21,8 +22,10 @@ import type { InvestigationDetails, RootCauseAnalysis } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import IncidentCrudSection from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import InterviewSection from './InterviewSection'
+import FieldInvestigationSection from './FieldInvestigationSection'
 import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import { useRootCauses } from '@/hooks/useRootCauses'
+import { LikelihoodLevel, SeverityLevel, RiskLevel } from '@/types/risk/enums'
 import {
   addInvestigationRootCause,
   updateInvestigationRootCause,
@@ -51,6 +54,8 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
     actualCauser: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المتسبب مطلوب' : 'Actual Causer is required')),
     actualCauserAr: v.optional(v.string(), ''),
     category: v.pipe(v.number(), v.minValue(1, 'Category is required')),
+    likelihood: v.optional(v.number(), 0),
+    severity: v.optional(v.number(), 0),
     preventionRequirement: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'متطلبات الوقاية مطلوبة' : 'Prevention Requirement is required')),
     preventionRequirementAr: v.optional(v.string(), ''),
     responsiblePartyId: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المسؤول مطلوب' : 'Responsible Party is required'))
@@ -80,9 +85,71 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
     {
       header: locale === 'ar' ? 'المسؤول' : 'Responsible',
       render: (item: RootCauseAnalysis) => {
-        const member = investigation?.teamMembers?.find(m => m.employeeId === item.responsiblePartyId)
+        const member = investigation?.teamMembers?.find(
+          m => 
+            m.employeeId?.toLowerCase() === item.responsiblePartyId?.toLowerCase() ||
+            m.idNumber?.toLowerCase() === item.responsiblePartyId?.toLowerCase()
+        ) || (investigation?.investigatorId?.toLowerCase() === item.responsiblePartyId?.toLowerCase()
+          ? { name: investigation?.investigatorName, nameAr: investigation?.investigatorName }
+          : null)
 
-        return member ? (locale === 'ar' ? member.nameAr || member.name : member.name) : item.responsiblePartyId || '-'
+        const displayName = member 
+          ? (locale === 'ar' ? (member as any).nameAr || member.name : member.name) 
+          : item.responsiblePartyId || '-'
+
+        return (
+          <Typography variant='body2' fontWeight={600} color='text.primary'>
+            {displayName}
+          </Typography>
+        )
+      }
+    },
+    {
+      header: locale === 'ar' ? 'تقييم المخاطر' : 'Risk Assessment',
+      render: (item: any) => {
+        const l = item.likelihood || 0
+        const s = item.severity || 0
+        const score = (l + 1) * (s + 1)
+        
+        let rLevel = RiskLevel.Low
+        if (score > 15) rLevel = RiskLevel.VeryHigh
+        else if (score > 8) rLevel = RiskLevel.High
+        else if (score > 4) rLevel = RiskLevel.Medium
+
+        return (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Tooltip title={locale === 'ar' ? 'الاحتمالية' : 'Likelihood'}>
+                <Chip 
+                  label={locale === 'ar' ? LikelihoodLevel.getArabicName(l) : LikelihoodLevel.getEnglishName(l)} 
+                  size='small' 
+                  variant='outlined' 
+                  sx={{ height: 20, fontSize: '0.65rem' }} 
+                />
+              </Tooltip>
+              <Tooltip title={locale === 'ar' ? 'الشدة' : 'Severity'}>
+                <Chip 
+                  label={locale === 'ar' ? SeverityLevel.getArabicName(s) : SeverityLevel.getEnglishName(s)} 
+                  size='small' 
+                  variant='outlined' 
+                  sx={{ height: 20, fontSize: '0.65rem' }} 
+                />
+              </Tooltip>
+            </Box>
+            <Chip 
+              label={`${RiskLevel.getEmoji(rLevel)} ${locale === 'ar' ? RiskLevel.getArabicName(rLevel) : RiskLevel.getEnglishName(rLevel)}`}
+              size='small'
+              sx={{ 
+                height: 22, 
+                fontSize: '0.7rem', 
+                fontWeight: 700,
+                bgcolor: `${RiskLevel.getColor(rLevel)}.lighterOpacity`,
+                color: `${RiskLevel.getColor(rLevel)}.main`,
+                border: 'none'
+              }}
+            />
+          </Box>
+        )
       }
     },
     {
@@ -123,6 +190,24 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
           helperText={errors?.responsiblePartyId?.message}
         />
       )
+    },
+    {
+      name: 'likelihood',
+      label: locale === 'ar' ? 'احتمالية التكرار' : 'Likelihood of Recurrence',
+      type: 'select',
+      options: LikelihoodLevel.getAllLevels().map(l => ({ 
+        value: l.value, 
+        label: locale === 'ar' ? l.arabicName : l.englishName 
+      }))
+    },
+    {
+      name: 'severity',
+      label: locale === 'ar' ? 'شدة الأثر' : 'Severity of Consequence',
+      type: 'select',
+      options: SeverityLevel.getAllLevels().map(s => ({ 
+        value: s.value, 
+        label: locale === 'ar' ? s.arabicName : s.englishName 
+      }))
     },
     { name: 'preventionRequirement', label: locale === 'ar' ? 'متطلبات الوقاية (EN)' : 'Prevention Requirement (EN)', type: 'textarea', gridCols: 2 },
     { name: 'preventionRequirementAr', label: locale === 'ar' ? 'متطلبات الوقاية' : 'Prevention Requirement (AR)', type: 'textarea', gridCols: 2 }
@@ -181,7 +266,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
               chipColor: investigation.statusColor
             }
           ].map((item, idx) => (
-            <Grid item xs={12} sm={6} md={3} key={idx} {...({} as any)}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={idx}>
               <Box
                 sx={{
                   p: 4,
@@ -258,6 +343,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
         {/* Tabs for Separation */}
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
           <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)}>
+            <Tab label={locale === 'ar' ? 'التحقيق الميداني' : 'Field Investigation'} />
             <Tab label={locale === 'ar' ? 'تحليل 5W + H' : '5W + H Analysis'} />
             <Tab label={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'} />
           </Tabs>
@@ -266,10 +352,19 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
         {/* Tab Content Section */}
         <Box sx={{ flex: 1, overflow: 'auto', mt: 4 }}>
           {tabValue === 0 && (
-            <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} />
+            <FieldInvestigationSection
+              taskId={investigation.id}
+              incidentId={investigation.incidentId}
+              locale={locale}
+              initialData={investigation.fieldInvestigation}
+            />
           )}
 
           {tabValue === 1 && (
+            <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} />
+          )}
+
+          {tabValue === 2 && (
             <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
               key={`${investigation.id}-${rcaDataInfo.data.length}`}
               incidentId={investigation.id}

@@ -22,7 +22,10 @@ export type {
   APIInterviewAnswer,
   QuestionFormItem,
   CategoryFormItem,
-  InterviewFormValues
+  InterviewFormValues,
+  FieldInvestigationPayload,
+  FieldInvestigationDetails,
+  NewWitness
 } from './investigation'
 
 export type {
