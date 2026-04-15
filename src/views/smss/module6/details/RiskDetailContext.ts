@@ -2,9 +2,14 @@ import { createContext, useContext } from 'react'
 
 import type { RiskDataType } from '@/services/riskService'
 
-const RiskDetailContext = createContext<RiskDataType | null>(null)
+export interface RiskDetailContextValue {
+  risk: RiskDataType
+  refreshRisk: () => void
+}
 
-export const useRiskDetail = () => {
+const RiskDetailContext = createContext<RiskDetailContextValue | null>(null)
+
+export const useRiskDetail = (): RiskDetailContextValue => {
   const ctx = useContext(RiskDetailContext)
   if (!ctx) throw new Error('useRiskDetail must be used inside RiskDetailLayout')
   return ctx

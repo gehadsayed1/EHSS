@@ -1,230 +1,745 @@
-import { Typography, Box, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Tooltip, Button } from '@mui/material'
+'use client'
 
-type Props = {
-  reviews: any[]
+import { useState, useEffect } from 'react'
+import {
+  Box,
+  Typography,
+  Chip,
+  IconButton,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Alert,
+  Snackbar,
+  Tooltip,
+  CircularProgress,
+  useTheme,
+  alpha
+} from '@mui/material'
+
+import { getReviews, deleteReview, reopenRisk } from '@/services/riskReviewService'
+import type { RiskReviewResponse } from '@/services/riskReviewService'
+import { getRiskLifecycleStatus, isRiskClosed } from '@/utils/riskLifecycle'
+import { useRiskDetail } from '../RiskDetailContext'
+import ReviewForm from '@/views/smss/module6/reviews/ReviewForm'
+import CloseReviewDialog from '@/views/smss/module6/reviews/CloseReviewDialog'
+import { useSession } from 'next-auth/react'
+
+// ─── Effectiveness config ─────────────────────────────────────────────────────
+const effConfig = (val: number, isDark: boolean) => {
+  const list = [
+    {
+      accent: isDark ? '#4ade80' : '#16a34a',
+      bg: isDark ? 'rgba(74,222,128,0.12)' : 'rgba(22,163,74,0.08)',
+      label: 'Effective',
+      icon: 'ri-checkbox-circle-fill'
+    },
+    {
+      accent: isDark ? '#fbbf24' : '#d97706',
+      bg: isDark ? 'rgba(251,191,36,0.12)' : 'rgba(217,119,6,0.08)',
+      label: 'Partially Effective',
+      icon: 'ri-error-warning-fill'
+    },
+    {
+      accent: isDark ? '#f87171' : '#dc2626',
+      bg: isDark ? 'rgba(248,113,113,0.12)' : 'rgba(220,38,38,0.08)',
+      label: 'Not Effective',
+      icon: 'ri-close-circle-fill'
+    }
+  ]
+  return list[val] ?? list[2]
 }
 
-const ReviewsSection = ({ reviews }: Props) => {
-  const getStatusColor = (status: any) => {
-    const statusStr = typeof status === 'string' ? status.toLowerCase() : ''
-    switch (statusStr) {
-      case 'completed':
-        return 'success'
-      case 'in progress':
-        return 'warning'
-      case 'pending':
-        return 'info'
-      case 'overdue':
-        return 'error'
-      default:
-        return 'default'
+// ─── Timeline node ────────────────────────────────────────────────────────────
+const TimelineNode = ({ accent, icon, isClosed }: { accent: string; icon: string; isClosed: boolean }) => {
+  const theme = useTheme()
+  return (
+    <Box
+      sx={{
+        width: 36,
+        height: 36,
+        borderRadius: '50%',
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: isClosed ? alpha(theme.palette.text.disabled, 0.15) : alpha(accent, 0.18),
+        border: `2px solid ${isClosed ? alpha(theme.palette.text.disabled, 0.3) : alpha(accent, 0.5)}`,
+        zIndex: 1,
+        position: 'relative',
+        background: isClosed
+          ? undefined
+          : `radial-gradient(circle at 35% 35%, ${alpha(accent, 0.25)}, ${alpha(accent, 0.08)})`
+      }}
+    >
+      <i
+        className={isClosed ? 'ri-lock-2-fill' : icon}
+        style={{ fontSize: 16, color: isClosed ? theme.palette.text.disabled : accent }}
+      />
+    </Box>
+  )
+}
+
+// ─── Single review entry ──────────────────────────────────────────────────────
+const ReviewEntry = ({
+  review,
+  index,
+  total,
+  isClosed,
+  onDelete
+}: {
+  review: RiskReviewResponse
+  index: number
+  total: number
+  isClosed: boolean
+  onDelete: (r: RiskReviewResponse) => void
+}) => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
+  const eff = effConfig(review.effectivenessResult, isDark)
+  const isLast = index === total - 1
+  const reviewDate = new Date(review.reviewDate)
+  const nextDate = review.nextReviewDate ? new Date(review.nextReviewDate) : null
+  const isOverdue = nextDate && nextDate < new Date() && !isClosed
+
+  return (
+    <Box sx={{ display: 'flex', gap: 0, position: 'relative' }}>
+      {/* ── Left: node + line ── */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mr: 2, flexShrink: 0 }}>
+        <TimelineNode accent={eff.accent} icon={eff.icon} isClosed={isClosed} />
+        {!isLast && (
+          <Box
+            sx={{
+              width: '2px',
+              flex: 1,
+              minHeight: 32,
+              mt: '2px',
+              background: `linear-gradient(to bottom, ${alpha(eff.accent, 0.35)} 0%, ${alpha(eff.accent, 0.06)} 100%)`
+            }}
+          />
+        )}
+      </Box>
+
+      {/* ── Right: content ── */}
+      <Box sx={{ flex: 1, pb: isLast ? 0 : 4, minWidth: 0 }}>
+        {/* Top row: date pill + review id + badges + delete */}
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1.5, mt: 0.5 }}>
+          {/* Date pill */}
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.5,
+              px: 1.25,
+              py: 0.35,
+              borderRadius: 5,
+              bgcolor: alpha(eff.accent, 0.12)
+            }}
+          >
+            <i className='ri-calendar-line' style={{ fontSize: 12, color: eff.accent }} />
+            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: eff.accent, lineHeight: 1 }}>
+              {reviewDate.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
+            </Typography>
+          </Box>
+
+          {/* Review number */}
+          <Typography variant='caption' sx={{ color: 'text.disabled', fontSize: '0.7rem' }}>
+            {review.reviewNumber}
+          </Typography>
+
+          {/* Spacer */}
+          <Box sx={{ flex: 1 }} />
+
+          {/* Effectiveness chip */}
+          <Chip
+            icon={<i className={eff.icon} style={{ fontSize: 11, color: eff.accent, marginLeft: 5 }} />}
+            label={eff.label}
+            size='small'
+            sx={{
+              height: 22,
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              bgcolor: alpha(eff.accent, 0.1),
+              color: eff.accent,
+              border: `1px solid ${alpha(eff.accent, 0.25)}`,
+              '& .MuiChip-icon': { marginLeft: '4px' }
+            }}
+          />
+
+          {/* Update required */}
+          {review.requiresUpdate && (
+            <Chip
+              label='Update Required'
+              size='small'
+              sx={{
+                height: 22,
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                bgcolor: alpha(isDark ? '#fbbf24' : '#d97706', 0.1),
+                color: isDark ? '#fbbf24' : '#d97706',
+                border: `1px solid ${alpha(isDark ? '#fbbf24' : '#d97706', 0.25)}`
+              }}
+            />
+          )}
+
+          {/* Action */}
+          {isClosed ? (
+            <Tooltip title='Risk is closed — delete not permitted'>
+              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, opacity: 0.45 }}>
+                <i className='ri-lock-line' style={{ fontSize: 13, color: theme.palette.text.disabled }} />
+              </Box>
+            </Tooltip>
+          ) : (
+            <Tooltip title='Delete'>
+              <IconButton
+                size='small'
+                onClick={() => onDelete(review)}
+                sx={{
+                  p: 0.5,
+                  color: 'text.disabled',
+                  '&:hover': { color: 'error.main', bgcolor: alpha(theme.palette.error.main, 0.08) }
+                }}
+              >
+                <i className='ri-delete-bin-line' style={{ fontSize: 13 }} />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+
+        {/* Reviewer row */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+          <Box
+            sx={{
+              width: 24,
+              height: 24,
+              borderRadius: '50%',
+              flexShrink: 0,
+              background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <Typography sx={{ color: '#fff', fontSize: '0.55rem', fontWeight: 700, lineHeight: 1 }}>
+              {review.reviewedByName?.charAt(0)?.toUpperCase() ?? '?'}
+            </Typography>
+          </Box>
+          <Typography variant='body2' fontWeight={600} sx={{ fontSize: '0.82rem' }}>
+            {review.reviewedByName}
+          </Typography>
+          <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.7rem' }}>
+            · {reviewDate.toLocaleDateString(undefined, { weekday: 'long' })}
+          </Typography>
+        </Box>
+
+        {/* Next review row */}
+        {nextDate && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.5 }}>
+            <i
+              className={isOverdue ? 'ri-alarm-warning-line' : 'ri-calendar-check-line'}
+              style={{ fontSize: 13, color: isOverdue ? theme.palette.error.main : theme.palette.success.main }}
+            />
+            <Typography
+              variant='caption'
+              sx={{ fontSize: '0.75rem', color: isOverdue ? 'error.main' : 'text.secondary' }}
+            >
+              Next review:&nbsp;
+              <strong>
+                {nextDate.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
+              </strong>
+              {isOverdue && <span style={{ marginLeft: 4, fontWeight: 700 }}>· Overdue</span>}
+            </Typography>
+          </Box>
+        )}
+
+        {/* Notes + Actions */}
+        {(review.effectivenessNotes || review.newActions) && (
+          <Box
+            sx={{
+              mt: 1,
+              pl: 1.5,
+              borderLeft: `2px solid ${alpha(eff.accent, 0.2)}`,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1
+            }}
+          >
+            {review.effectivenessNotes && (
+              <Box>
+                <Typography
+                  variant='caption'
+                  sx={{
+                    color: 'text.disabled',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    fontSize: '0.62rem'
+                  }}
+                >
+                  Notes
+                </Typography>
+                <Typography
+                  variant='body2'
+                  sx={{ color: 'text.secondary', lineHeight: 1.65, fontSize: '0.82rem', mt: 0.25 }}
+                >
+                  {review.effectivenessNotes}
+                </Typography>
+              </Box>
+            )}
+            {review.newActions && (
+              <Box>
+                <Typography
+                  variant='caption'
+                  sx={{
+                    color: 'text.disabled',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    fontSize: '0.62rem'
+                  }}
+                >
+                  New Actions
+                </Typography>
+                <Typography
+                  variant='body2'
+                  sx={{ color: 'text.secondary', lineHeight: 1.65, fontSize: '0.82rem', mt: 0.25 }}
+                >
+                  {review.newActions}
+                </Typography>
+              </Box>
+            )}
+          </Box>
+        )}
+      </Box>
+    </Box>
+  )
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
+const ReviewsSection = () => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
+  const { risk, refreshRisk } = useRiskDetail()
+  const isClosed = isRiskClosed(risk)
+  const { data: session } = useSession()
+  const closedByName = session?.user?.fullName || session?.user?.name || risk.riskOwnerName
+
+  const [reviews, setReviews] = useState<RiskReviewResponse[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showForm, setShowForm] = useState(false)
+  const [closeRiskOpen, setCloseRiskOpen] = useState(false)
+  const [reopenOpen, setReopenOpen] = useState(false)
+  const [reopening, setReopening] = useState(false)
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
+
+  const fetchReviews = async () => {
+    try {
+      const data = await getReviews(risk.id)
+      setReviews((data || []).sort((a, b) => new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime()))
+    } catch {
+      setReviews([])
+    } finally {
+      setLoading(false)
     }
   }
 
-  const getStatusBgColor = (status: any) => {
-    const statusStr = typeof status === 'string' ? status.toLowerCase() : ''
-    switch (statusStr) {
-      case 'completed':
-        return 'var(--mui-palette-success-lighter)'
-      case 'in progress':
-        return 'var(--mui-palette-warning-lighter)'
-      case 'pending':
-        return 'var(--mui-palette-info-lighter)'
-      case 'overdue':
-        return 'var(--mui-palette-error-lighter)'
-      default:
-        return 'var(--mui-palette-action-selected)'
+  useEffect(() => {
+    fetchReviews()
+  }, [risk.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleDelete = async (review: RiskReviewResponse) => {
+    if (!window.confirm('Delete this review? This cannot be undone.')) return
+    try {
+      await deleteReview(review.id)
+      setSnackbar({ open: true, message: 'Review deleted.', severity: 'success' })
+      await fetchReviews()
+      refreshRisk()
+    } catch {
+      setSnackbar({ open: true, message: 'Failed to delete review.', severity: 'error' })
     }
+  }
+
+  const handleFormSuccess = async () => {
+    setShowForm(false)
+    setSnackbar({ open: true, message: 'Review created.', severity: 'success' })
+    await fetchReviews()
+    refreshRisk()
+  }
+
+  const handleCloseRiskSuccess = async () => {
+    setCloseRiskOpen(false)
+    setSnackbar({ open: true, message: 'Risk closed successfully.', severity: 'success' })
+    await fetchReviews()
+    refreshRisk()
+  }
+
+  const handleReopen = async () => {
+    setReopening(true)
+    try {
+      await reopenRisk(risk)
+      setReopenOpen(false)
+      setSnackbar({ open: true, message: 'Risk reopened successfully.', severity: 'success' })
+      await fetchReviews()
+      refreshRisk()
+    } catch (err: any) {
+      setSnackbar({
+        open: true,
+        message: err?.response?.data?.message || err?.message || 'Failed to reopen risk.',
+        severity: 'error'
+      })
+    } finally {
+      setReopening(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200, gap: 2 }}>
+        <CircularProgress size={20} />
+        <Typography color='text.secondary'>Loading reviews…</Typography>
+      </Box>
+    )
   }
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-        <Typography variant='h6' fontWeight={600}>
-          Risk Reviews
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <IconButton size='small' sx={{ color: 'text.secondary' }}>
-            <i className='ri-refresh-line' />
-          </IconButton>
-          <IconButton size='small' sx={{ color: 'text.secondary' }}>
-            <i className='ri-download-line' />
-          </IconButton>
-        </Box>
-      </Box>
-      
-      {reviews && reviews.length > 0 ? (
-        <TableContainer 
-          component={Paper} 
-          elevation={0}
-          sx={{ 
-            border: '1px solid',
-            borderColor: 'divider',
+      {/* ── Closed banner ── */}
+      {isClosed && (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+            px: 2.5,
+            py: 1.5,
+            mb: 3,
             borderRadius: 2,
-            overflow: 'hidden'
+            flexWrap: 'wrap',
+            bgcolor: alpha(theme.palette.error.main, isDark ? 0.12 : 0.06),
+            border: `1px solid ${alpha(theme.palette.error.main, 0.2)}`
           }}
         >
-          <Table>
-            <TableHead>
-              <TableRow sx={{ bgcolor: 'action.hover' }}>
-                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Review Title
-                </TableCell>
-                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Status
-                </TableCell>
-                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Reviewer
-                </TableCell>
-                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Review Date
-                </TableCell>
-                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
-                  Next Review
-                </TableCell>
-                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }} align="center">
-                  Actions
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {reviews.map((review: any, index: number) => (
-                <TableRow 
-                  key={index}
-                  sx={{ 
-                    '&:hover': { bgcolor: 'action.hover' },
-                    '&:last-child td': { border: 0 }
-                  }}
-                >
-                  <TableCell sx={{ py: 2.5 }}>
-                    <Box>
-                      <Typography variant='body2' fontWeight={500} sx={{ mb: 0.5 }}>
-                        {review.title || `Review ${index + 1}`}
-                      </Typography>
-                      {review.findings && (
-                        <Typography variant='caption' color='text.secondary' sx={{ display: 'block', lineHeight: 1.3 }}>
-                          {review.findings.length > 80 ? `${review.findings.substring(0, 80)}...` : review.findings}
-                        </Typography>
-                      )}
-                    </Box>
-                  </TableCell>
-                  <TableCell sx={{ py: 2.5 }}>
-                    <Chip
-                      label={review.status || 'Completed'}
-                      size='small'
-                      sx={{
-                        bgcolor: getStatusBgColor(review.status),
-                        color: 'text.primary',
-                        fontWeight: 600,
-                        fontSize: '0.75rem',
-                        height: 24
-                      }}
-                    />
-                  </TableCell>
-                  <TableCell sx={{ py: 2.5 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Box
-                        sx={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: '50%',
-                          background: 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0
-                        }}
-                      >
-                        <Typography sx={{ color: '#fff', fontSize: '0.6rem', fontWeight: 700, lineHeight: 1 }}>
-                          {review.reviewer?.charAt(0)?.toUpperCase() ?? '?'}
-                        </Typography>
-                      </Box>
-                      <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                        {review.reviewer || 'N/A'}
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                  <TableCell sx={{ py: 2.5 }}>
-                    {review.reviewDate && (
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <i className='ri-calendar-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
-                        <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                          {new Date(review.reviewDate).toLocaleDateString()}
-                        </Typography>
-                      </Box>
-                    )}
-                  </TableCell>
-                  <TableCell sx={{ py: 2.5 }}>
-                    {review.nextReviewDate && (
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <i className='ri-calendar-check-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }} />
-                        <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                          {new Date(review.nextReviewDate).toLocaleDateString()}
-                        </Typography>
-                      </Box>
-                    )}
-                  </TableCell>
-                  <TableCell sx={{ py: 2.5 }} align="center">
-                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                      <Tooltip title='View Details'>
-                        <IconButton
-                          size='small'
-                          sx={{ 
-                            color: 'text.secondary', 
-                            '&:hover': { color: 'primary.main', bgcolor: 'primary.lighter' } 
-                          }}
-                        >
-                          <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title='Edit Review'>
-                        <IconButton
-                          size='small'
-                          sx={{ 
-                            color: 'text.secondary', 
-                            '&:hover': { color: 'warning.main', bgcolor: 'warning.lighter' } 
-                          }}
-                        >
-                          <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      ) : (
-        <Box 
-          sx={{ 
-            textAlign: 'center', 
-            py: 8,
-            border: '2px dashed',
-            borderColor: 'divider',
-            borderRadius: 2,
-            bgcolor: 'action.hover'
-          }}
-        >
-          <Box sx={{ mb: 2 }}>
-            <i className='ri-search-eye-line' style={{ fontSize: 48, color: 'var(--mui-palette-text-disabled)' }} />
+          <i className='ri-lock-2-fill' style={{ fontSize: 18, color: theme.palette.error.main, flexShrink: 0 }} />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant='body2' fontWeight={700} color='error.main'>
+              Risk Closed
+            </Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {risk.closedAt
+                ? `Closed on ${new Date(risk.closedAt).toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })} · Reviews can still be added for audit purposes.`
+                : 'Reviews can still be added for audit purposes.'}
+            </Typography>
           </Box>
-          <Typography variant='h6' color='text.secondary' sx={{ mb: 1 }}>
-            No Risk Reviews Found
-          </Typography>
-          <Typography variant='body2' color='text.disabled' sx={{ mb: 3 }}>
-            No risk reviews have been conducted for this risk yet.
-          </Typography>
-          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
-            <Button variant='outlined' size='small' startIcon={<i className='ri-add-line' />}>
-              Add Review
-            </Button>
-            <Button variant='text' size='small' startIcon={<i className='ri-refresh-line' />}>
-              Refresh
-            </Button>
+          <Button
+            variant='outlined'
+            size='small'
+            startIcon={<i className='ri-lock-unlock-line' style={{ fontSize: 13 }} />}
+            onClick={() => setReopenOpen(true)}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.78rem',
+              borderRadius: 1.5,
+              px: 2,
+              borderColor: alpha(theme.palette.success.main, 0.5),
+              color: 'success.main',
+              '&:hover': { borderColor: 'success.main', bgcolor: alpha(theme.palette.success.main, 0.08) }
+            }}
+          >
+            Reopen Risk
+          </Button>
+        </Box>
+      )}
+
+      {/* ── Closure signature ── */}
+      {isClosed && risk.safetyManagerSignature && (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 2.5,
+            px: 2.5,
+            py: 2,
+            mb: 3,
+            borderRadius: 2,
+            bgcolor: alpha(theme.palette.background.paper, isDark ? 0.5 : 1),
+            border: `1px solid ${alpha(theme.palette.divider, 0.6)}`
+          }}
+        >
+          {/* Icon */}
+          <Box
+            sx={{
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              mt: 0.25
+            }}
+          >
+            <i className='ri-pen-nib-line' style={{ fontSize: 17, color: theme.palette.primary.main }} />
+          </Box>
+
+          {/* Content */}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              variant='caption'
+              sx={{
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+                fontSize: '0.65rem',
+                color: 'text.disabled',
+                display: 'block',
+                mb: 1
+              }}
+            >
+              Closure Signature
+            </Typography>
+            <Box
+              sx={{
+                display: 'inline-block',
+                p: 1.5,
+                borderRadius: 1.5,
+                bgcolor: '#fff',
+                border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                lineHeight: 0
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={risk.safetyManagerSignature}
+                alt='Closure signature'
+                style={{ maxHeight: 72, maxWidth: 220, display: 'block', objectFit: 'contain' }}
+              />
+            </Box>
+            {risk.closedAt && (
+              <Typography
+                variant='caption'
+                color='text.disabled'
+                sx={{ display: 'block', mt: 0.75, fontSize: '0.7rem' }}
+              >
+                Signed by <strong>{closedByName}</strong>
+                {' · '}
+                {new Date(risk.closedAt!).toLocaleDateString(undefined, {
+                  day: '2-digit',
+                  month: 'long',
+                  year: 'numeric'
+                })}
+              </Typography>
+            )}
           </Box>
         </Box>
       )}
+
+      {/* ── Header ── */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 1.5
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Typography variant='h6' fontWeight={700}>
+            Review Timeline
+          </Typography>
+          <Chip
+            label={`${reviews.length} review${reviews.length !== 1 ? 's' : ''}`}
+            size='small'
+            color='primary'
+            variant='outlined'
+            sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600 }}
+          />
+          {isClosed && (
+            <Chip
+              icon={<i className='ri-lock-line' style={{ fontSize: 11, marginLeft: 5 }} />}
+              label='Closed'
+              size='small'
+              sx={{
+                height: 22,
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                bgcolor: alpha(theme.palette.error.main, 0.1),
+                color: 'error.main',
+                border: `1px solid ${alpha(theme.palette.error.main, 0.25)}`
+              }}
+            />
+          )}
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button
+            variant='contained'
+            size='small'
+            startIcon={<i className='ri-add-line' style={{ fontSize: 14 }} />}
+            onClick={() => setShowForm(true)}
+            sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: 1.5, fontSize: '0.8rem' }}
+          >
+            Add Review
+          </Button>
+          {!isClosed && (
+            <Button
+              variant='outlined'
+              size='small'
+              color='error'
+              startIcon={<i className='ri-lock-line' style={{ fontSize: 14 }} />}
+              onClick={() => setCloseRiskOpen(true)}
+              sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: 1.5, fontSize: '0.8rem' }}
+            >
+              Close Risk
+            </Button>
+          )}
+          <Tooltip title='Refresh'>
+            <IconButton size='small' sx={{ color: 'text.secondary' }} onClick={fetchReviews}>
+              <i className='ri-refresh-line' style={{ fontSize: 16 }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      </Box>
+
+      {/* ── Timeline ── */}
+      {reviews.length > 0 ? (
+        <Box sx={{ pl: 0.5 }}>
+          {reviews.map((r, i) => (
+            <ReviewEntry
+              key={r.id ?? i}
+              review={r}
+              index={i}
+              total={reviews.length}
+              isClosed={isClosed}
+              onDelete={handleDelete}
+            />
+          ))}
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            textAlign: 'center',
+            py: 8,
+            borderRadius: 2,
+            border: `2px dashed ${theme.palette.divider}`,
+            bgcolor: alpha(theme.palette.action.hover, 0.4)
+          }}
+        >
+          <Box
+            sx={{
+              width: 52,
+              height: 52,
+              borderRadius: '50%',
+              mx: 'auto',
+              mb: 2,
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <i className='ri-search-eye-line' style={{ fontSize: 26, color: theme.palette.primary.main }} />
+          </Box>
+          <Typography variant='h6' color='text.secondary' sx={{ mb: 0.75 }}>
+            No Reviews Yet
+          </Typography>
+          <Typography variant='body2' color='text.disabled' sx={{ mb: 3 }}>
+            Start the review timeline by adding the first review.
+          </Typography>
+          <Button
+            variant='outlined'
+            size='small'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => setShowForm(true)}
+            sx={{ textTransform: 'none', borderRadius: 1.5 }}
+          >
+            Add First Review
+          </Button>
+        </Box>
+      )}
+
+      {/* ── Dialogs ── */}
+      <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth='md' fullWidth>
+        <DialogTitle>Add Review</DialogTitle>
+        <DialogContent>
+          <ReviewForm riskId={risk.id} onSuccess={handleFormSuccess} onCancel={() => setShowForm(false)} />
+        </DialogContent>
+      </Dialog>
+
+      <CloseReviewDialog
+        open={closeRiskOpen}
+        riskId={risk.id}
+        onClose={() => setCloseRiskOpen(false)}
+        onSuccess={handleCloseRiskSuccess}
+      />
+
+      <Dialog open={reopenOpen} onClose={() => !reopening && setReopenOpen(false)} maxWidth='xs' fullWidth>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              bgcolor: alpha(theme.palette.success.main, 0.12),
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
+          >
+            <i className='ri-lock-unlock-line' style={{ fontSize: 17, color: theme.palette.success.main }} />
+          </Box>
+          Reopen Risk
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.7 }}>
+            This will reopen <strong>{risk.riskNumber}</strong> and restore it to an active lifecycle state. All
+            existing reviews will be preserved.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+          <Button
+            variant='outlined'
+            size='small'
+            onClick={() => setReopenOpen(false)}
+            disabled={reopening}
+            sx={{ textTransform: 'none', borderRadius: 1.5 }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant='contained'
+            size='small'
+            color='success'
+            onClick={handleReopen}
+            disabled={reopening}
+            startIcon={
+              reopening ? (
+                <CircularProgress size={13} color='inherit' />
+              ) : (
+                <i className='ri-lock-unlock-line' style={{ fontSize: 13 }} />
+              )
+            }
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5 }}
+          >
+            {reopening ? 'Reopening…' : 'Confirm Reopen'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
+        <Alert severity={snackbar.severity} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   )
 }
