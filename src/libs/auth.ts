@@ -14,7 +14,6 @@ async function refreshAccessToken(token: any) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        accessToken: token.accessToken,
         refreshToken: token.refreshToken
       })
     })
@@ -25,9 +24,9 @@ async function refreshAccessToken(token: any) {
 
     return {
       ...token,
-      accessToken: refreshedTokens.token,
-      accessTokenExpires: Date.parse(refreshedTokens.expiresAt),
-      refreshToken: refreshedTokens.refreshToken ?? token.refreshToken
+      accessToken: refreshedTokens.data.token,
+      accessTokenExpires: Date.parse(refreshedTokens.data.expiresAt),
+      refreshToken: refreshedTokens.data.refreshToken ?? token.refreshToken
     }
   } catch (error) {
     console.log('Error refreshing access token', error)
@@ -104,7 +103,7 @@ export const authOptions: NextAuthOptions = {
 
   session: {
     strategy: 'jwt',
-    maxAge: 24 * 60 * 60
+    maxAge: 30 * 24 * 60 * 60
   },
 
   pages: {

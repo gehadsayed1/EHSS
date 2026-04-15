@@ -48,6 +48,9 @@ import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTy
 import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { ConfirmationDialog } from './ConfirmationDialog'
+import { SafetyApprovalsDialog } from './SafetyApprovalsDialog'
+import { SafetyDistributeDialog } from './SafetyDistributeDialog'
+import OptionMenu from '@/@core/components/option-menu'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -88,20 +91,36 @@ const DebouncedInput = ({
     setValue(initialValue)
   }, [initialValue])
 
+  const hasMounted = useRef(false)
+
   useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true
+
+      return
+    }
+
     const timeout = setTimeout(() => {
       onChange(value)
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+  return (
+    <TextField
+      {...props}
+      value={value}
+      onChange={e => setValue(e.target.value)}
+      size='small'
+      suppressHydrationWarning
+    />
+  )
 }
 
 // Column Definitions
 //const columnHelper = createColumnHelper<ProjectListDataType>()
+const columnHelper = createColumnHelper<SafetyPolicy>()
 
 const SafetyPolicyListTable = () => {
   const dictionary = useDictionary()
@@ -117,10 +136,15 @@ const SafetyPolicyListTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
 
-  const columnHelper = createColumnHelper<SafetyPolicy>()
-
   // استخدام الـ Custom Hook
-  const { data, loading, meta, params, updateParams , refetch } = useSafetyPolicy({
+  const {
+    data,
+    loading,
+    meta,
+    params: queryParams,
+    updateParams,
+    refetch
+  } = useSafetyPolicy({
     Page: 1,
     PageSize: 10,
     SortBy: 'policyNumber',
@@ -129,21 +153,29 @@ const SafetyPolicyListTable = () => {
 
   const handleDownloadPdf = async (id: string) => {
     try {
-      const response = await safetyPolicyService.getPolicyPdf(id);
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      
-      const link = document.createElement('a');
+      const response = await safetyPolicyService.getPolicyPdf(id)
+      const blob = new Blob([response.data], { type: 'application/pdf' })
+      const url = window.URL.createObjectURL(blob)
 
-      link.href = url;
-      link.setAttribute('download', `policy-${id}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const link = document.createElement('a')
+
+      link.href = url
+      link.setAttribute('download', `policy-${id}.pdf`)
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
     } catch (error) {
-      console.error("PDF Download failed", error);
+      console.error('PDF Download failed', error)
     }
-  };
+  }
+
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [selectedPolicyId, setSelectedPolicyId] = useState<string | null>(null)
+
+  const handleOpenDialog = (id: string, setter: (val: boolean) => void) => {
+    setSelectedPolicyId(id)
+    setter(true)
+  }
 
   const columns = useMemo(
     () => [
@@ -182,146 +214,178 @@ const SafetyPolicyListTable = () => {
         id: 'actions',
         header: dictionary['module_1'].safetyPolicy.actions,
         cell: ({ row }) => {
-          const policyId = row.original.id;
+          const policyId = row.original.id
+          const isActive = row.original.status === 'active'
 
-          
-          return(
-            <div className='flex items-center gap-1'>
-              {/* Edit */}
-              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.edit}>
-                <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    className: 'text-primary',
-                    children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
-                  }}
-                  dialog={SafetyPolicyFormTabs}
-                  dialogProps={{ mode: 'edit', data: row.original }}
-                />
-                </span>
-              </Tooltip>
+          return (
+            <>
+              <div className='flex items-center gap-1'>
+                {/* 1. Edit - بره */}
+                <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.edit}>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        className: 'text-primary',
+                        children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
+                      }}
+                      dialog={SafetyPolicyFormTabs}
+                      dialogProps={{ mode: 'edit', data: row.original }}
+                    />
+                  </span>
+                </Tooltip>
 
-              {/* View */}
-              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.view}>
-                <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    className: 'text-primary',
-                    children: <i className='ri-eye-line text-textPrimary' />
-                  }}
-                  dialog={SafetyPolicyFormTabs}
-                  dialogProps={{ mode: 'view', data: row.original }}
-                />
-                </span>
-              </Tooltip>
+                {/* 2. View - بره */}
+                <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.view}>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        className: 'text-primary',
+                        children: <i className='ri-eye-line text-textPrimary' />
+                      }}
+                      dialog={SafetyPolicyFormTabs}
+                      dialogProps={{ mode: 'view', data: row.original }}
+                    />
+                  </span>
+                </Tooltip>
 
-              {/* Toggle Activation */}
-              <Tooltip 
-                title={row.original.status === 'active' 
-                  ? dictionary['module_1'].safetyPolicy.tooltips.archive 
-                  : dictionary['module_1'].safetyPolicy.tooltips.activate}
-              ><span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    children: <i className={`ri-checkbox-circle-line ${row.original.status === 'active' ? 'text-success' : 'text-textSecondary'}`} />
-                  }}
-                  dialog={ConfirmationDialog}
-                  dialogProps={{ 
-                    type: 'patch',
-                    action: row.original.status === 'active' ? 'archive' : 'activate',
-                    id: policyId,
-                    title: row.original.status === 'active' 
-                      ? dictionary['module_1'].safetyPolicy.tooltips.archive 
-                      : dictionary['module_1'].safetyPolicy.tooltips.activate,
-                    refetch // تأكد من تمريرها لتحديث الجدول
-                  }}
-                />
-                </span>
-              </Tooltip>
-
-              {/* Download PDF */}
-              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.downloadPdf}>
-                <IconButton 
-                  onClick={() => handleDownloadPdf(policyId as string)}
-                  className='text-error'
+                {/* 3. Toggle Activation - بره */}
+                <Tooltip
+                  title={
+                    isActive
+                      ? dictionary['module_1'].safetyPolicy.tooltips.archive
+                      : dictionary['module_1'].safetyPolicy.tooltips.activate
+                  }
                 >
-                  <i className='ri-file-pdf-line' />
-                </IconButton>
-              </Tooltip>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        children: (
+                          <i
+                            className={`ri-checkbox-circle-line ${isActive ? 'text-success' : 'text-textSecondary'}`}
+                          />
+                        )
+                      }}
+                      dialog={ConfirmationDialog}
+                      dialogProps={{
+                        type: 'patch',
+                        action: isActive ? 'archive' : 'activate',
+                        id: policyId,
+                        title: isActive
+                          ? dictionary['module_1'].safetyPolicy.tooltips.archive
+                          : dictionary['module_1'].safetyPolicy.tooltips.activate,
+                        refetch
+                      }}
+                    />
+                  </span>
+                </Tooltip>
 
-              {/* Delete */}
-              <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.delete}>
-                <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    children: <i className='ri-delete-bin-7-line text-error' />
-                  }}
-                  dialog={ConfirmationDialog}
-                  dialogProps={{ 
-                    type: 'delete',
-                    id: policyId,
-                    title: dictionary['module_1'].safetyPolicy.tooltips.delete,
-                    refetch
-                  }}
+                {/* 3. Distribution - توزيع السياسة */}
+                <Tooltip title='توزيع السياسة'>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        children: <i className='ri-share-forward-line text-textSecondary' />
+                      }}
+                      dialog={SafetyDistributeDialog}
+                      dialogProps={{ policyId }}
+                    />
+                  </span>
+                </Tooltip>
+
+                {/* 4. Approval - إضافة اعتماد */}
+                <Tooltip title='إضافة اعتماد'>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        children: <i className='ri-check-double-line text-textSecondary' />
+                      }}
+                      dialog={SafetyApprovalsDialog}
+                      dialogProps={{ policyId, refetch }}
+                    />
+                  </span>
+                </Tooltip>
+                {/* 4. Option Menu - الحاجات اللي جوه */}
+                <OptionMenu
+                  iconClassName='text-textSecondary'
+                  options={[
+                    {
+                      text: dictionary['module_1'].safetyPolicy.tooltips.downloadPdf,
+                      icon: <i className='ri-file-pdf-line' />,
+                      menuItemProps: {
+                        onClick: () => handleDownloadPdf(policyId as string),
+                        className: 'text-error'
+                      }
+                    },
+                    { divider: true },
+                    {
+                      text: dictionary['module_1'].safetyPolicy.tooltips.delete,
+                      icon: <i className='ri-delete-bin-7-line' />,
+                      menuItemProps: {
+                        onClick: () => handleOpenDialog(policyId as string, setIsDeleteOpen),
+                        className: 'text-error'
+                      }
+                    }
+                  ]}
                 />
-                </span>
-              </Tooltip>
-            </div>
-          )}
-        })
+              </div>
+            </>
+          )
+        },
+        enableSorting: false
+      })
     ],
     [dictionary]
   )
+
+  const pagination = useMemo(
+    () => ({
+      pageIndex: (queryParams.Page ?? 1) - 1,
+      pageSize: queryParams.PageSize ?? 10
+    }),
+    [queryParams.Page, queryParams.PageSize]
+  )
+
+  const sorting = useMemo(() => {
+    return queryParams.SortBy ? [{ id: queryParams.SortBy, desc: queryParams.SortOrder === 'desc' }] : []
+  }, [queryParams.SortBy, queryParams.SortOrder])
 
   const table = useReactTable({
     data,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
     state: {
-      pagination: {
-        pageIndex: (params.Page ?? 1) - 1,
-        pageSize: params.PageSize ?? 10
-      },
-      sorting: params.SortBy ? [{ id: params.SortBy, desc: params.SortOrder === 'desc' }] : []
+      sorting
     },
 
     onSortingChange: updater => {
       const newSorting = typeof updater === 'function' ? updater(table.getState().sorting) : updater
 
       if (newSorting.length > 0) {
+        const newSortBy = newSorting[0].id
+        const newSortOrder = newSorting[0].desc ? 'desc' : 'asc'
+
+        // 🔥 الحل هنا
+        if (newSortBy === queryParams.SortBy && newSortOrder === queryParams.SortOrder) {
+          return
+        }
+
         updateParams({
-          SortBy: newSorting[0].id,
-          SortOrder: newSorting[0].desc ? 'desc' : 'asc'
+          SortBy: newSortBy,
+          SortOrder: newSortOrder
         })
       }
     },
 
-    onPaginationChange: updater => {
-      const nextState =
-        typeof updater === 'function'
-          ? updater({
-              pageIndex: (params.Page ?? 1) - 1,
-              pageSize: params.PageSize ?? 10
-            })
-          : updater
-
-      updateParams({
-        Page: nextState.pageIndex + 1,
-        PageSize: nextState.pageSize
-      })
-    },
-
-    pageCount: meta.totalPages,
     manualPagination: true,
     manualSorting: true,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel()
+    getSortedRowModel: getSortedRowModel()
   })
 
   //EXPORT PDF
@@ -367,7 +431,7 @@ const SafetyPolicyListTable = () => {
         action={
           <div className='flex items-center gap-2'>
             <DebouncedInput
-              value={params.SearchTerm ?? ''}
+              value={queryParams.SearchTerm ?? ''}
               onChange={value => {
                 updateParams({
                   SearchTerm: String(value),
@@ -500,6 +564,15 @@ const SafetyPolicyListTable = () => {
           labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
         />
       </Box>
+
+      <ConfirmationDialog
+        open={isDeleteOpen}
+        setOpen={setIsDeleteOpen}
+        type='delete'
+        id={selectedPolicyId}
+        title={dictionary['module_1'].safetyPolicy.tooltips.delete}
+        refetch={refetch}
+      />
     </Card>
   )
 }

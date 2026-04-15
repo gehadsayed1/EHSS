@@ -110,7 +110,7 @@ export const useSafetyPolicy = (initialParams: SafetyPolicyParams) => {
     return () => {
       abortRef.current?.abort()
     }
-  }, [params])
+  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateParams = useCallback((updates: Partial<SafetyPolicyParams>) => {
     setParams(prev => ({ ...prev, ...updates }))
