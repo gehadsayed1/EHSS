@@ -7,6 +7,7 @@ import type {
   PagedResponse
 } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import axiosInstance from '@/libs/axios'
+import type { ApprovalType } from '@/views/smss/module1/(safetyPolicy)/SafetyApprovalsDialog'
 
 const API_BASE_URL = '/SafetyPolicy'
 
@@ -49,6 +50,11 @@ const safetyPolicyService = {
   // POST /api/SafetyPolicy/distribute
   distributePolicy: (payload: DistributePolicyPayload) => {
     return axiosInstance.post(`${API_BASE_URL}/distribute`, payload)
+  },
+
+  // POST /api/SafetyPolicy/{id}/approvals
+  addApproval: (id: string, payload: ApprovalType) => {
+    return axiosInstance.post(`${API_BASE_URL}/${id}/approvals`, payload)
   },
 
   // GET /api/SafetyPolicy/{id}/pdf
