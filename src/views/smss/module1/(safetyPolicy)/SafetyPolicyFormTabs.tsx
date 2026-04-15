@@ -95,7 +95,7 @@ import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
 }) */
 export const SafetyPolicySchema = v.object({
   companyName: v.optional(v.string()),
-  companyLogo: v.nullish( 
+  companyLogo: v.nullish(
     v.pipe(
       v.instance(File, 'Please select a valid file'),
       v.mimeType(['image/jpeg', 'image/png', 'image/webp'], 'Only JPEG, PNG and WebP are allowed'),
@@ -172,19 +172,20 @@ type SafetyPolicyFormTabsProps = {
   open: boolean
   setOpen: (open: boolean) => void
   mode?: 'edit' | 'view'
+  refetch: () => void
 }
 
-const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyFormTabsProps) => {
+const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyPolicyFormTabsProps) => {
   const isView = mode === 'view'
   const params = useParams()
 
   const { lang: locale } = params
-  const { refetch } = useSafetyPolicy({ Page: 1, PageSize: 10 });
+
   const dictionary = useDictionary()
   const [loading, setLoading] = useState(true)
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [depsOptions, setDepsOptions] = useState<DepartmentType[]>([])
-  
+
   const [tabValue, setTabValue] = useState('basic')
 
   // Library Picker state
@@ -206,23 +207,24 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
   }
 
   useEffect(() => {
-      const fetchDeps = async () => {
-        try {
-          setLoading(true)
-  
-          const [dep] = await Promise.all([getDepartments()])
-  
-          setDepsOptions(dep)
-  
-        } catch (error) {
-          console.error('Failed to fetch Deps', error)
-        } finally {
-          setLoading(false)
-        }
+    const fetchDeps = async () => {
+      try {
+        setLoading(true)
+
+        const [dep] = await Promise.all([getDepartments()])
+
+        setDepsOptions(dep)
+      } catch (error) {
+        console.error('Failed to fetch Deps', error)
+      } finally {
+        setLoading(false)
       }
-  
-      fetchDeps()
-    }, [locale])
+    }
+
+    if (!open) return
+
+    fetchDeps()
+  }, [locale, open])
 
   /* const handleTabChange = async (event: SyntheticEvent, newValue: string) => {
     const fieldsByTab: Record<string, (keyof SafetyPolicySchema)[]> = {
@@ -314,7 +316,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
       companyName: '',
       companyLogo: undefined,
       effectiveDate: new Date().toISOString(),
-      status : '',
+      status: '',
       reviewDate: '',
       ownerDepartmentId: '',
 
@@ -356,45 +358,34 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
   const tabOrder = ['basic', 'company', 'risks', 'signatures']
 
   const fieldsByTab: Record<string, (keyof SafetyPolicySchema)[]> = {
-      basic: [
-        'policyNumber',
-        'version',
-        'effectiveDate',
-        'reviewDate',
-        'ownerDepartmentId',
-        'status',
-        'policyPdf',
-        
-      ],
-      company: [
-        'companyName',
-        'companyLogo',
-        'introductionAr',
-        'visionAr',
-        'objectivesAr',
-        'valuesAr',
-        'managementCommitmentsAr',
-        'rightsAndDutiesAr',
-        'communicationMethodsAr'
-      ],
-      risks: [
-        'riskManagementPlansAr',
-        'riskMatrixAr',
-        'controlSystemsAr',
-        'auditSchedulesAr',
-        'safetyRecordsAr',
-        'contractRequirementsAr',
-        'performanceCriteriaAr',
-        'trainingSystemAr',
-        'reportingSystemAr',
-        'firstAidTeamAr'
-      ],
-      signatures: ['approvals']
-    }
+    basic: ['policyNumber', 'version', 'effectiveDate', 'reviewDate', 'ownerDepartmentId', 'status', 'policyPdf'],
+    company: [
+      'companyName',
+      'companyLogo',
+      'introductionAr',
+      'visionAr',
+      'objectivesAr',
+      'valuesAr',
+      'managementCommitmentsAr',
+      'rightsAndDutiesAr',
+      'communicationMethodsAr'
+    ],
+    risks: [
+      'riskManagementPlansAr',
+      'riskMatrixAr',
+      'controlSystemsAr',
+      'auditSchedulesAr',
+      'safetyRecordsAr',
+      'contractRequirementsAr',
+      'performanceCriteriaAr',
+      'trainingSystemAr',
+      'reportingSystemAr',
+      'firstAidTeamAr'
+    ],
+    signatures: ['approvals']
+  }
 
   const handleTabChange = async (event: SyntheticEvent, newValue: string) => {
-    
-
     const currentIndex = tabOrder.indexOf(tabValue)
     const nextIndex = tabOrder.indexOf(newValue)
 
@@ -412,12 +403,11 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
 
       currentFields.forEach(field => {
         if (errors[field]) {
-          console.log(`Field [${field}] has error:`, errors[field].message);
+          console.log(`Field [${field}] has error:`, errors[field].message)
         }
-      });
+      })
     }
   }
-
 
   const handleSaveAndNext = async () => {
     //const isTabValid = true
@@ -443,25 +433,24 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
 
   const onFinalSubmit = async (data: SafetyPolicySchema) => {
     console.log('Final Data to Server:', data)
-    setIsSubmitting(true);
+    setIsSubmitting(true)
 
     try {
-      const response = await safetyPolicyService.createPolicy(data as any);
+      const response = await safetyPolicyService.createPolicy(data as any)
 
       if (response.status === 200 || response.status === 201) {
-        console.log('تم حفظ السياسة بالكامل بنجاح!');
+        console.log('تم حفظ السياسة بالكامل بنجاح!')
         console.log(response.data)
-        
-        await refetch(); 
-        handleClose();
+
+        await refetch()
+        handleClose()
       }
     } catch (error: any) {
-      console.error('Error saving policy:', error);
-      console.log('حدث خطأ أثناء الحفظ: ' + (error.response?.data?.message || error.message));
+      console.error('Error saving policy:', error)
+      console.log('حدث خطأ أثناء الحفظ: ' + (error.response?.data?.message || error.message))
     } finally {
-      setIsSubmitting(false); 
+      setIsSubmitting(false)
     }
-
   }
 
   return (
@@ -669,7 +658,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                       control={control}
                       render={({ field: { onChange, value, ...field }, fieldState }) => {
                         const selectedDepartment = depsOptions.find((dep: DepartmentType) => dep.id === value) || null
-        
+
                         return (
                           <Autocomplete
                             {...field}
@@ -688,7 +677,6 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                                 placeholder={locale === 'ar' ? 'اختر القسم' : 'Select department'}
                                 error={!!fieldState.error}
                                 helperText={fieldState.error?.message}
-                                
                               />
                             )}
                           />
@@ -755,9 +743,8 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                                 rows={3}
                                 sx={{
                                   '& .MuiFilledInput-root': {
-                                    borderRadius: '24px', 
-                                  },
-
+                                    borderRadius: '24px'
+                                  }
                                 }}
                                 label={`${dictionary['module_1'].safetyPolicy.fields[baseName as keyof typeof dictionary.module_1.safetyPolicy.fields]} (العربية)`}
                                 error={!!fieldState.error}
@@ -777,8 +764,8 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                                 rows={3}
                                 sx={{
                                   '& .MuiFilledInput-root': {
-                                    borderRadius: '24px', 
-                                  },
+                                    borderRadius: '24px'
+                                  }
                                 }}
                                 label={`${dictionary['module_1'].safetyPolicy.fields[baseName as keyof typeof dictionary.module_1.safetyPolicy.fields]} (English)`}
                                 error={!!fieldState.error}
@@ -787,44 +774,44 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                             )}
                           />
                           <div className='md:col-span-2'>
-                          <div className='flex items-center gap-2 mt-2'>
-                            <div className='flex-1'>
-                              <FileUploader
-                                label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
-                                acceptType='all'
-                              />
+                            <div className='flex items-center gap-2 mt-2'>
+                              <div className='flex-1'>
+                                <FileUploader
+                                  label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
+                                  acceptType='all'
+                                />
+                              </div>
+                              <Button
+                                variant='outlined'
+                                size='small'
+                                startIcon={<i className='ri-book-open-line' />}
+                                onClick={() => openPickerFor(baseName)}
+                                sx={{ mt: '24px', whiteSpace: 'nowrap', borderRadius: 1 }}
+                              >
+                                من المكتبة
+                              </Button>
                             </div>
-                            <Button
-                              variant='outlined'
-                              size='small'
-                              startIcon={<i className='ri-book-open-line' />}
-                              onClick={() => openPickerFor(baseName)}
-                              sx={{ mt: '24px', whiteSpace: 'nowrap' , borderRadius: 1}}
-                            >
-                              من المكتبة
-                            </Button>
+                            {attachedFiles[baseName] && (
+                              <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
+                                <i className='ri-file-line text-primary' />
+                                <Typography variant='caption' className='flex-1 truncate'>
+                                  {attachedFiles[baseName].fileName}
+                                </Typography>
+                                <i
+                                  className='ri-close-line text-error cursor-pointer'
+                                  onClick={() =>
+                                    setAttachedFiles(prev => {
+                                      const next = { ...prev }
+
+                                      delete next[baseName]
+
+                                      return next
+                                    })
+                                  }
+                                />
+                              </div>
+                            )}
                           </div>
-                          {attachedFiles[baseName] && (
-                            <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
-                              <i className='ri-file-line text-primary' />
-                              <Typography variant='caption' className='flex-1 truncate'>
-                                {attachedFiles[baseName].fileName}
-                              </Typography>
-                              <i
-                                className='ri-close-line text-error cursor-pointer'
-                                onClick={() =>
-                                  setAttachedFiles(prev => {
-                                    const next = { ...prev }
-
-                                    delete next[baseName]
-
-                                    return next
-                                  })
-                                }
-                              />
-                            </div>
-                          )}
-                        </div>
                         </div>
                       )
                     )}
@@ -910,7 +897,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
                               size='small'
                               startIcon={<i className='ri-book-open-line' />}
                               onClick={() => openPickerFor(baseName)}
-                              sx={{ mt: '24px', whiteSpace: 'nowrap' , borderRadius: 1}}
+                              sx={{ mt: '24px', whiteSpace: 'nowrap', borderRadius: 1 }}
                             >
                               من المكتبة
                             </Button>
@@ -991,19 +978,18 @@ const SafetyPolicyFormTabs = ({ open, setOpen, mode = 'edit' }: SafetyPolicyForm
 
               <Divider />
               <CardActions sx={{ justifyContent: 'end' }}>
-                <Button 
-                  type='button' 
-                  variant='contained' 
+                <Button
+                  type='button'
+                  variant='contained'
                   onClick={handleSaveAndNext}
-                  disabled={isSubmitting} 
-                  startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : null}
+                  disabled={isSubmitting}
+                  startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
                 >
-                  {isSubmitting 
-                    ? dictionary['shared']?.Loading || 'جاري الحفظ...' 
-                    : (tabValue === 'signatures'
-                        ? dictionary['module_1'].safetyPolicy.buttons.savePolicy
-                        : dictionary['shared'].next)
-                  }
+                  {isSubmitting
+                    ? dictionary['shared']?.Loading || 'جاري الحفظ...'
+                    : tabValue === 'signatures'
+                      ? dictionary['module_1'].safetyPolicy.buttons.savePolicy
+                      : dictionary['shared'].next}
                 </Button>
                 <Button type='button' variant='outlined' color='secondary' onClick={() => reset()}>
                   {dictionary['module_1'].safetyPolicy.buttons.reset}
