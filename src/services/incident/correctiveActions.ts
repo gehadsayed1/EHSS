@@ -24,3 +24,24 @@ export const getCorrectiveActions = async ({
     throw error
   }
 }
+
+export type CreateCorrectiveActionPayload = {
+  incidentId: string
+  investigationTaskId?: string | null
+  description: string
+  descriptionAr?: string
+  actionType: number
+  assignmentType: 'User' | 'Department'
+  assignedToUserId?: string | null
+  assignedToDepartmentId?: string | null
+  dueDate: string
+  priority: number
+}
+
+export const createCorrectiveAction = async (
+  payload: CreateCorrectiveActionPayload
+): Promise<CorrectiveAction> => {
+  const response = await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActions, payload)
+
+  return response.data
+}

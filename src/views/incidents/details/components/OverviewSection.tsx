@@ -144,6 +144,42 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
         />
       </Box>
 
+      {incident.recoveryAction && (
+        <Box sx={{ gridColumn: { md: 'span 2' } }}>
+          <DetailItem
+            icon='ri-shield-flash-line'
+            label={dictionary?.shared?.RecoveryAction || 'Immediate Recovery Action'}
+            value={incident.recoveryAction}
+          />
+        </Box>
+      )}
+
+      <DetailItem
+        icon={incident.hazardsRemoved ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'}
+        label={dictionary?.shared?.HazardsRemoved || 'Hazards Removed?'}
+        value={incident.hazardsRemoved ? (dictionary?.shared?.Yes || 'Yes') : (dictionary?.shared?.No || 'No')}
+        color={incident.hazardsRemoved ? 'success.main' : 'warning.main'}
+      />
+
+      {incident.financialLoss !== null && incident.financialLoss !== undefined && (
+        <DetailItem
+          icon='ri-money-dollar-circle-line'
+          label={dictionary?.shared?.FinancialLoss || 'Estimated Loss'}
+          value={`${incident.financialLoss.toLocaleString()} ${locale === 'ar' ? 'ر.س' : 'SAR'}`}
+          color='error.main'
+        />
+      )}
+
+      {(incident.typeName?.includes('Property') || incident.typeName?.includes('تلف')) && (
+         <DetailItem
+          icon='ri-tools-line'
+          label={dictionary?.shared?.EquipmentRepaired || 'Asset Repaired?'}
+          value={incident.equipmentRepaired ? (dictionary?.shared?.Yes || 'Yes') : (dictionary?.shared?.No || 'No')}
+          color={incident.equipmentRepaired ? 'success.main' : 'warning.main'}
+        />
+      )}
+
+
     </Box>
   )
 }

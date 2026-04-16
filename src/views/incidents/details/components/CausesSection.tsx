@@ -66,7 +66,11 @@ const CausesSection = ({ incident }: Props) => {
     setSelectedInitialCauses(parseCauses(incident.initialCauses))
   }, [incident.causes, incident.initialCauses])
 
-  const { updateCauses, loading: saving, error } = useUpdateIncident(incident.id, () => {
+  const {
+    updateCauses,
+    loading: saving,
+    error
+  } = useUpdateIncident(incident.id, () => {
     setShowSnackbar(true)
   })
 
@@ -85,6 +89,9 @@ const CausesSection = ({ incident }: Props) => {
 
     return sortedOriginalCauses !== sortedSelectedCauses || sortedOriginalInitial !== sortedSelectedInitial
   }, [incident.causes, incident.initialCauses, selectedCauses, selectedInitialCauses])
+
+  const initialCausesList = useMemo(() => causes.filter(c => c.type === 2), [causes])
+  const rootCausesList = useMemo(() => causes.filter(c => c.type === 1), [causes])
 
   const handleSave = async () => {
     // Note: service now handles stringifying arrays if needed
@@ -106,7 +113,6 @@ const CausesSection = ({ incident }: Props) => {
   }
 
   return (
-
     <Box>
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 6 }}>
@@ -153,39 +159,43 @@ const CausesSection = ({ incident }: Props) => {
 
       <Grid container spacing={6} sx={{ mb: 10 }}>
         {/* Initial Causes */}
-        <Grid item xs={12} md={6} {...({} as any)}>
+        <Grid item md={8} {...({} as any)}>
           <Box
             sx={{
-              p: 5,
-              borderRadius: '12px',
+              p: 6,
+              borderRadius: '16px',
               bgcolor: 'action.hover',
               border: '1px solid',
               borderColor: 'divider',
-              height: '100%'
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column'
             }}
           >
             <Typography
-              variant='subtitle2'
+              variant='h6'
               color='warning.main'
               sx={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 1.5,
-                mb: 4,
-                fontWeight: 700,
+                mb: 5,
+                fontWeight: 800,
                 textTransform: 'uppercase',
                 letterSpacing: '1px'
               }}
             >
-              <i className='ri-list-check' style={{ fontSize: 20 }} />
+              <i className='ri-list-check' style={{ fontSize: 24 }} />
               {shared.InitialCauses || 'Initial Contributing Factors'}
             </Typography>
 
             {causesLoading ? (
-              <Skeleton variant='rectangular' height={56} sx={{ borderRadius: 1 }} />
+              <Skeleton variant='rectangular' height={70} sx={{ borderRadius: 1 }} />
             ) : (
-              <FormControl fullWidth variant='filled'>
-                <InputLabel id='initial-causes-label'>{shared.InitialCauses || 'Initial Causes'}</InputLabel>
+              <FormControl fullWidth variant='filled' sx={{ '& .MuiInputBase-root': { minHeight: 70 } }}>
+                <InputLabel id='initial-causes-label' sx={{ fontSize: '1rem' }}>
+                  {shared.InitialCauses || 'Initial Causes'}
+                </InputLabel>
                 <Select
                   labelId='initial-causes-label'
                   multiple
@@ -193,20 +203,20 @@ const CausesSection = ({ incident }: Props) => {
                   onChange={e => setSelectedInitialCauses(e.target.value as number[])}
                   label={shared.InitialCauses || 'Initial Causes'}
                   renderValue={selected => (
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, py: 1 }}>
                       {selected.map(id => (
                         <Chip
                           key={id}
                           label={getLabelById(id)}
-                          size='small'
-                          sx={{ borderRadius: '4px', bgcolor: 'background.paper' }}
+                          sx={{ borderRadius: '6px', bgcolor: 'background.paper', fontWeight: 600 }}
                         />
                       ))}
                     </Box>
                   )}
+                  sx={{ fontSize: '1rem' }}
                 >
-                  {causes.map(cause => (
-                    <MenuItem key={cause.id} value={cause.id}>
+                  {initialCausesList.map(cause => (
+                    <MenuItem key={cause.id} value={cause.id} sx={{ py: 2, fontSize: '1rem' }}>
                       {getLabel(cause)}
                     </MenuItem>
                   ))}
@@ -220,36 +230,40 @@ const CausesSection = ({ incident }: Props) => {
         <Grid item xs={12} md={6} {...({} as any)}>
           <Box
             sx={{
-              p: 5,
-              borderRadius: '12px',
+              p: 6,
+              borderRadius: '16px',
               bgcolor: 'primary.lighter',
               border: '1px solid',
               borderColor: 'primary.main',
-              height: '100%'
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column'
             }}
           >
             <Typography
-              variant='subtitle2'
+              variant='h6'
               color='primary.main'
               sx={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 1.5,
-                mb: 4,
-                fontWeight: 700,
+                mb: 5,
+                fontWeight: 800,
                 textTransform: 'uppercase',
                 letterSpacing: '1px'
               }}
             >
-              <i className='ri-focus-3-line' style={{ fontSize: 20 }} />
+              <i className='ri-focus-3-line' style={{ fontSize: 24 }} />
               {shared.MainCauses || 'Main Root Causes'}
             </Typography>
 
             {causesLoading ? (
-              <Skeleton variant='rectangular' height={56} sx={{ borderRadius: 1 }} />
+              <Skeleton variant='rectangular' height={70} sx={{ borderRadius: 1 }} />
             ) : (
-              <FormControl fullWidth variant='filled'>
-                <InputLabel id='main-causes-label'>{shared.MainCauses || 'Root Causes'}</InputLabel>
+              <FormControl fullWidth variant='filled' sx={{ '& .MuiInputBase-root': { minHeight: 70 } }}>
+                <InputLabel id='main-causes-label' sx={{ fontSize: '1rem' }}>
+                  {shared.MainCauses || 'Root Causes'}
+                </InputLabel>
                 <Select
                   labelId='main-causes-label'
                   multiple
@@ -257,15 +271,21 @@ const CausesSection = ({ incident }: Props) => {
                   onChange={e => setSelectedCauses(e.target.value as number[])}
                   label={shared.MainCauses || 'Root Causes'}
                   renderValue={selected => (
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, py: 1 }}>
                       {selected.map(id => (
-                        <Chip key={id} label={getLabelById(id)} color='primary' size='small' sx={{ borderRadius: '4px' }} />
+                        <Chip
+                          key={id}
+                          label={getLabelById(id)}
+                          color='primary'
+                          sx={{ borderRadius: '6px', fontWeight: 600 }}
+                        />
                       ))}
                     </Box>
                   )}
+                  sx={{ fontSize: '1rem' }}
                 >
-                  {causes.map(cause => (
-                    <MenuItem key={cause.id} value={cause.id}>
+                  {rootCausesList.map(cause => (
+                    <MenuItem key={cause.id} value={cause.id} sx={{ py: 2, fontSize: '1rem' }}>
                       {getLabel(cause)}
                     </MenuItem>
                   ))}
@@ -289,7 +309,6 @@ const CausesSection = ({ incident }: Props) => {
         </Alert>
       </Snackbar>
     </Box>
-
   )
 }
 

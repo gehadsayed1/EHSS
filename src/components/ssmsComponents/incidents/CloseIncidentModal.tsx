@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 
 import {
   Dialog,
@@ -8,9 +8,11 @@ import {
   Button,
   TextField,
   Typography,
-  CircularProgress
-, Box } from '@mui/material'
+  CircularProgress,
+  Box
+} from '@mui/material'
 
+import SignatureCanvas from 'react-signature-canvas'
 import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -29,19 +31,39 @@ const CloseIncidentModal = ({ open, setOpen, incidentId, incidentNumber, onSucce
   const shared = (dictionary['shared'] as any) || {}
 
   const [notes, setNotes] = useState('')
+  const [lessonsLearned, setLessonsLearned] = useState('')
   const [loading, setLoading] = useState(false)
+  const sigCanvas = useRef<SignatureCanvas>(null)
 
   const handleClose = () => {
     if (loading) return
     setOpen(false)
     setNotes('')
+    setLessonsLearned('')
+    sigCanvas.current?.clear()
+  }
+
+  const handleClearSignature = () => {
+    sigCanvas.current?.clear()
   }
 
   const handleSubmit = async () => {
+    if (!lessonsLearned.trim()) {
+      toast.error(shared.LessonsLearnedRequired || 'Lessons learned is required')
+      return
+    }
+
+    if (!sigCanvas.current || sigCanvas.current.isEmpty()) {
+      toast.error(shared.SignatureRequired || 'Please add signature before closing')
+      return
+    }
+
+    const signature = sigCanvas.current.getTrimmedCanvas().toDataURL('image/png')
+
     setLoading(true)
 
     try {
-      await closeIncident(incidentId, notes)
+      await closeIncident(incidentId, incidentNumber, notes, lessonsLearned, signature)
       toast.success(shared.CloseIncidentSuccess || 'Incident closed successfully')
       onSuccess()
       setOpen(false)
@@ -68,15 +90,58 @@ const CloseIncidentModal = ({ open, setOpen, incidentId, incidentNumber, onSucce
             {incidentNumber}
           </Typography>
         </Box>
-        <TextField
-          fullWidth
-          multiline
-          rows={4}
-          variant='filled'
-          label={shared.CloseNotes || 'Closure Notes (Optional)'}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
+
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <TextField
+            fullWidth
+            multiline
+            rows={2}
+            variant='filled'
+            label={shared.CloseNotes || 'Closure Notes (Optional)'}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+
+          <TextField
+            fullWidth
+            required
+            multiline
+            rows={3}
+            variant='filled'
+            label={shared.LessonsLearned || 'Lessons Learned'}
+            value={lessonsLearned}
+            onChange={(e) => setLessonsLearned(e.target.value)}
+            placeholder={shared.LessonsLearnedRequired || 'Lessons learned is required'}
+          />
+
+          <Box>
+            <Typography variant='body2' sx={{ mb: 1, fontWeight: 500 }}>
+              {shared.Signature || 'Digital Signature'} <span style={{ color: 'var(--mui-palette-error-main)' }}>*</span>
+            </Typography>
+            <Box
+              sx={{
+                border: '1px solid var(--mui-palette-divider)',
+                borderRadius: 1,
+                bgcolor: 'background.paper',
+                overflow: 'hidden'
+              }}
+            >
+              <SignatureCanvas
+                ref={sigCanvas}
+                penColor='black'
+                canvasProps={{
+                  width: 550,
+                  height: 150,
+                  className: 'sigCanvas',
+                  style: { width: '100%', height: '150px' }
+                }}
+              />
+            </Box>
+            <Button size='small' color='secondary' onClick={handleClearSignature} sx={{ mt: 1 }}>
+              {shared.ClearSignature || 'Clear Signature'}
+            </Button>
+          </Box>
+        </Box>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 3 }}>
         <Button variant='outlined' color='secondary' onClick={handleClose} disabled={loading}>
