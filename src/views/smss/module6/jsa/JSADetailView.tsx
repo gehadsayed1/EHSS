@@ -5,25 +5,20 @@ import { useRouter, useParams } from 'next/navigation'
 import {
   Box,
   Typography,
-  Chip,
   Button,
   CircularProgress,
   Alert,
   Snackbar,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
   Breadcrumbs,
   Link as MuiLink,
-  Divider,
   Stack,
   Dialog,
   DialogTitle,
-  DialogContent
+  DialogContent,
+  Card,
+  CardContent,
+  Divider,
+  Chip
 } from '@mui/material'
 import Link from '@/components/Link'
 import { getJSAById, expireJSA } from '@/services/jsaService'
@@ -33,14 +28,13 @@ import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMap
 import type { JSARiskSummary } from '@/types/jsa/index'
 import JSAApproveDialog from './JSAApproveDialog'
 import JSAForm from './JSAForm'
+import JSAStatusChip from './components/JSAStatusChip'
+import JSAMetaGrid from './components/JSAMetaGrid'
+import JSARiskSummaryBar from './components/JSARiskSummaryBar'
+import JSAStepAccordion from './components/JSAStepAccordion'
+import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
 
 type Props = { id: string }
-
-const statusChipColor = (status: number): 'default' | 'success' | 'error' => {
-  if (status === JSATaskStatus.Approved) return 'success'
-  if (status === JSATaskStatus.Expired) return 'error'
-  return 'default'
-}
 
 const JSADetailView = ({ id }: Props) => {
   const router = useRouter()
@@ -50,9 +44,9 @@ const JSADetailView = ({ id }: Props) => {
   const [loading, setLoading] = useState(true)
   const [approveOpen, setApproveOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [riskSummary, setRiskSummary] = useState<JSARiskSummary | null>(null)
-  // Signature is not returned by GET — stored client-side after approval
-  // Initialised in useEffect to avoid SSR localStorage crash
   const [approvalSignature, setApprovalSignature] = useState<string | null>(null)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -86,112 +80,122 @@ const JSADetailView = ({ id }: Props) => {
     if (stored) setApprovalSignature(stored)
   }, [id])
 
-  const handleExpire = async () => {
-    if (!window.confirm('Delete this JSA? This cannot be undone.')) return
+  // Delete handler (unchanged business logic)
+  const handleDeleteConfirm = async () => {
+    setDeleting(true)
     try {
       await expireJSA(id)
       setSnackbar({ open: true, message: 'JSA deleted.', severity: 'success' })
+      setDeleteOpen(false)
       setTimeout(() => router.push(`/${locale}/risk-management/job-risk-analysis`), 1200)
     } catch {
       setSnackbar({ open: true, message: 'Failed to delete JSA.', severity: 'error' })
+    } finally {
+      setDeleting(false)
     }
   }
 
+  // ── Loading ──
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 12 }}>
         <CircularProgress />
       </Box>
     )
   }
 
+  // ── Not found ──
   if (!jsa) {
-    return <Alert severity='error'>JSA not found.</Alert>
+    return (
+      <Alert severity='error' sx={{ borderRadius: 2 }}>
+        JSA not found or failed to load.
+      </Alert>
+    )
   }
 
+  const isDraft = jsa.status === JSATaskStatus.Draft
+  const isApproved = jsa.status === JSATaskStatus.Approved
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      {/* Breadcrumb */}
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      {/* ── Breadcrumb ── */}
       <Breadcrumbs>
         <MuiLink
           component={Link}
           href={`/${locale}/risk-management/job-risk-analysis`}
           sx={{ color: 'text.secondary', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 0.5 }}
         >
-          <i className='ri-home-8-line' style={{ fontSize: 16 }} />
+          <i className='ri-home-8-line' style={{ fontSize: 15 }} />
           Job Safety Analysis
         </MuiLink>
-        <Typography color='text.primary' fontWeight={500}>
+        <Typography color='text.primary' variant='body2' fontWeight={500}>
           {jsa.jsaNumber}
         </Typography>
       </Breadcrumbs>
 
-      {/* Header */}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: 1, p: 3, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
-        <Box
-          sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+      {/* ── Sticky Header Card ── */}
+      <Card
+        elevation={0}
+        sx={{
+          border: '1px solid',
+          borderColor: 'divider',
+          position: 'sticky',
+          top: 64,
+          zIndex: 10,
+          bgcolor: 'background.paper'
+        }}
+      >
+        <CardContent
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 2,
+            py: '20px !important'
+          }}
         >
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+          {/* Left: title + chip + number */}
+          <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.5 }}>
               <Typography variant='h5' fontWeight={700}>
                 {jsa.taskName}
               </Typography>
-              <Chip
-                label={jsa.statusName}
-                color={statusChipColor(jsa.status)}
-                size='small'
-                sx={{ fontWeight: 700, fontSize: '0.75rem' }}
-              />
-              <Typography variant='caption' color='text.disabled'>
-                {jsa.jsaNumber}
-              </Typography>
+              <JSAStatusChip status={jsa.status as JSATaskStatus} />
             </Box>
             {jsa.taskNameAr && (
-              <Typography variant='body2' color='text.secondary' dir='rtl'>
+              <Typography variant='body2' color='text.secondary' dir='rtl' sx={{ mb: 0.5 }}>
                 {jsa.taskNameAr}
               </Typography>
             )}
-            <Box sx={{ display: 'flex', gap: 3, mt: 1.5, flexWrap: 'wrap' }}>
-              {jsa.locationName && (
-                <Typography variant='body2' color='text.secondary'>
-                  <i className='ri-map-pin-line' style={{ marginRight: 4 }} />
-                  {jsa.locationName}
-                </Typography>
+            <Typography variant='caption' color='text.disabled'>
+              {jsa.jsaNumber}
+              {isApproved && jsa.approvedByName && (
+                <>
+                  {' '}
+                  · Approved by {jsa.approvedByName}
+                  {jsa.approvedAt && ` on ${new Date(jsa.approvedAt).toLocaleDateString()}`}
+                </>
               )}
-              {jsa.departmentName && (
-                <Typography variant='body2' color='text.secondary'>
-                  <i className='ri-building-line' style={{ marginRight: 4 }} />
-                  {jsa.departmentName}
-                </Typography>
-              )}
-              {jsa.expiryDate && (
-                <Typography variant='body2' color='text.secondary'>
-                  <i className='ri-calendar-close-line' style={{ marginRight: 4 }} />
-                  Expires: {new Date(jsa.expiryDate).toLocaleDateString()}
-                </Typography>
-              )}
-            </Box>
-            {jsa.status === JSATaskStatus.Approved && jsa.approvedByName && (
-              <Typography variant='body2' color='success.main' sx={{ mt: 1 }}>
-                <i className='ri-checkbox-circle-line' style={{ marginRight: 4 }} />
-                Approved by {jsa.approvedByName}
-                {jsa.approvedAt && ` on ${new Date(jsa.approvedAt).toLocaleDateString()}`}
-              </Typography>
-            )}
+            </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+
+          {/* Right: action buttons */}
+          <Stack direction='row' spacing={1} flexWrap='wrap'>
             <Button
               variant='outlined'
+              size='small'
               startIcon={<i className='ri-arrow-left-line' />}
               onClick={() => router.push(`/${locale}/risk-management/job-risk-analysis`)}
               sx={{ textTransform: 'none' }}
             >
               Back
             </Button>
-            {jsa.status === JSATaskStatus.Draft && (
+            {isDraft && (
               <Button
                 variant='outlined'
                 color='warning'
+                size='small'
                 startIcon={<i className='ri-edit-line' />}
                 onClick={() => setEditOpen(true)}
                 sx={{ textTransform: 'none' }}
@@ -199,10 +203,11 @@ const JSADetailView = ({ id }: Props) => {
                 Edit
               </Button>
             )}
-            {jsa.status === JSATaskStatus.Draft && (
+            {isDraft && (
               <Button
                 variant='contained'
                 color='success'
+                size='small'
                 startIcon={<i className='ri-checkbox-circle-line' />}
                 onClick={() => setApproveOpen(true)}
                 sx={{ textTransform: 'none' }}
@@ -210,292 +215,151 @@ const JSADetailView = ({ id }: Props) => {
                 Approve
               </Button>
             )}
-            {(jsa.status === JSATaskStatus.Draft || jsa.status === JSATaskStatus.Approved) && (
+            {(isDraft || isApproved) && (
               <Button
                 variant='outlined'
                 color='error'
+                size='small'
                 startIcon={<i className='ri-delete-bin-line' />}
-                onClick={handleExpire}
+                onClick={() => setDeleteOpen(true)}
                 sx={{ textTransform: 'none' }}
               >
-                Delete JSA
+                Delete
               </Button>
             )}
-          </Box>
-        </Box>
-      </Box>
+          </Stack>
+        </CardContent>
+      </Card>
 
-      {/* Approval Card — shown whenever JSA is Approved */}
-      {jsa.status === JSATaskStatus.Approved && (
-        <Box
+      {/* ── Meta Info Grid ── */}
+      <JSAMetaGrid jsa={jsa} />
+
+      {/* ── Risk Summary Bar ── */}
+      {riskSummary && <JSARiskSummaryBar stepsCount={jsa.steps?.length ?? 0} summary={riskSummary} />}
+
+      {/* ── Approval Details (shown when approved) ── */}
+      {isApproved && (
+        <Card
+          elevation={0}
           sx={{
-            bgcolor: 'background.paper',
-            borderRadius: 1,
-            p: 3,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
             border: '1px solid',
-            borderColor: 'success.light'
+            borderColor: 'success.light',
+            borderLeft: '4px solid',
+            borderLeftColor: 'success.main'
           }}
         >
-          <Typography
-            variant='subtitle2'
-            fontWeight={700}
-            color='success.dark'
-            sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
-          >
-            <i className='ri-checkbox-circle-line' style={{ fontSize: 18 }} />
-            Approval Details
-          </Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-            <Box>
-              <Typography variant='caption' color='text.secondary' display='block'>
-                Approved By
-              </Typography>
-              <Typography variant='body2' fontWeight={600}>
-                {jsa.approvedByName ?? '—'}
-              </Typography>
-            </Box>
-            <Box>
-              <Typography variant='caption' color='text.secondary' display='block'>
-                Approved At
-              </Typography>
-              <Typography variant='body2' fontWeight={600}>
-                {jsa.approvedAt ? new Date(jsa.approvedAt).toLocaleString() : '—'}
-              </Typography>
-            </Box>
-            {jsa.expiryDate && (
+          <CardContent sx={{ py: '20px !important' }}>
+            <Typography
+              variant='subtitle2'
+              fontWeight={700}
+              color='success.dark'
+              sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
+            >
+              <i className='ri-checkbox-circle-line' style={{ fontSize: 17 }} />
+              Approval Details
+            </Typography>
+
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' }, gap: 2 }}>
               <Box>
-                <Typography variant='caption' color='text.secondary' display='block'>
-                  Expiry Date
+                <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
+                  Approved By
                 </Typography>
                 <Typography variant='body2' fontWeight={600}>
-                  {new Date(jsa.expiryDate).toLocaleDateString()}
+                  {jsa.approvedByName ?? '—'}
                 </Typography>
               </Box>
+              <Box>
+                <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
+                  Approved At
+                </Typography>
+                <Typography variant='body2' fontWeight={600}>
+                  {jsa.approvedAt ? new Date(jsa.approvedAt).toLocaleString() : '—'}
+                </Typography>
+              </Box>
+              {jsa.expiryDate && (
+                <Box>
+                  <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
+                    Expiry Date
+                  </Typography>
+                  <Typography variant='body2' fontWeight={600}>
+                    {new Date(jsa.expiryDate).toLocaleDateString()}
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+
+            {/* Signature */}
+            {approvalSignature && (
+              <>
+                <Divider sx={{ my: 2 }} />
+                <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 1 }}>
+                  Approver Signature
+                </Typography>
+                <Box
+                  sx={{
+                    display: 'inline-block',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 1,
+                    p: 1,
+                    bgcolor: 'background.paper'
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={approvalSignature}
+                    alt='Approver signature'
+                    style={{ height: 80, maxWidth: 280, display: 'block', objectFit: 'contain' }}
+                  />
+                </Box>
+              </>
             )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ── Steps (Accordion) ── */}
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+        <CardContent sx={{ pb: '16px !important' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
+            <i className='ri-list-check-2' style={{ fontSize: 20, opacity: 0.6 }} />
+            <Typography variant='h6' fontWeight={600}>
+              Steps
+            </Typography>
+            <Chip
+              label={jsa.steps?.length ?? 0}
+              size='small'
+              color='primary'
+              variant='tonal'
+              sx={{ fontWeight: 700 }}
+            />
           </Box>
 
-          {/* Signature — stored locally after approval (not returned by GET) */}
-          {approvalSignature && (
-            <Box sx={{ mt: 2 }}>
-              <Divider sx={{ mb: 2 }} />
-              <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 1 }}>
-                Approver Signature
+          {jsa.steps && jsa.steps.length > 0 ? (
+            <Box>
+              {jsa.steps.map((step, i) => (
+                <JSAStepAccordion key={step.id ?? i} step={step} defaultExpanded={i === 0} />
+              ))}
+            </Box>
+          ) : (
+            <Box
+              sx={{
+                py: 5,
+                textAlign: 'center',
+                border: '1px dashed',
+                borderColor: 'divider',
+                borderRadius: 1
+              }}
+            >
+              <Typography variant='body2' color='text.disabled'>
+                No steps defined for this JSA.
               </Typography>
-              <Box
-                sx={{
-                  display: 'inline-block',
-                  border: '1px solid',
-                  borderColor: 'grey.300',
-                  borderRadius: 1,
-                  p: 1,
-                  bgcolor: '#fff'
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={approvalSignature}
-                  alt='Approver signature'
-                  style={{ height: 80, maxWidth: 280, display: 'block', objectFit: 'contain' }}
-                />
-              </Box>
             </Box>
           )}
-        </Box>
-      )}
+        </CardContent>
+      </Card>
 
-      {/* Risk Summary — computed at runtime, not persisted */}
-      {riskSummary && (
-        <Box
-          sx={{
-            bgcolor: 'background.paper',
-            borderRadius: 1,
-            p: 3,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-            gap: 2
-          }}
-        >
-          {[
-            { label: 'Total Steps', value: jsa.steps?.length ?? 0, icon: 'ri-list-check-2' },
-            { label: 'Total Hazards', value: riskSummary.totalHazards, icon: 'ri-alert-line' },
-            { label: 'Total Controls', value: riskSummary.totalControls, icon: 'ri-shield-check-line' },
-            { label: 'PPE Types', value: riskSummary.totalRequiredPPE.length, icon: 'ri-hard-hat-line' }
-          ].map(stat => (
-            <Box key={stat.label} sx={{ textAlign: 'center' }}>
-              <i className={stat.icon} style={{ fontSize: 22, opacity: 0.6 }} />
-              <Typography variant='h5' fontWeight={700} sx={{ mt: 0.5 }}>
-                {stat.value}
-              </Typography>
-              <Typography variant='caption' color='text.secondary'>
-                {stat.label}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-      )}
-
-      {/* Steps */}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: 1, p: 3, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-          <Typography variant='h6' fontWeight={600}>
-            Steps
-          </Typography>
-          <Chip label={jsa.steps?.length ?? 0} size='small' color='primary' variant='outlined' />
-        </Box>
-
-        {jsa.steps && jsa.steps.length > 0 ? (
-          <Stack spacing={2}>
-            {jsa.steps.map((step, i) => (
-              <Box
-                key={step.id ?? i}
-                sx={{ border: '1px solid', borderColor: 'grey.300', borderRadius: 1, overflow: 'hidden' }}
-              >
-                {/* Step header */}
-                <Box sx={{ bgcolor: 'action.hover', px: 2, py: 1.5, display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box
-                    sx={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: '50%',
-                      bgcolor: 'primary.main',
-                      color: '#fff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      flexShrink: 0
-                    }}
-                  >
-                    {step.stepNumber}
-                  </Box>
-                  <Box>
-                    <Typography variant='body2' fontWeight={600}>
-                      {step.description}
-                    </Typography>
-                    {step.descriptionAr && (
-                      <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
-                        {step.descriptionAr}
-                      </Typography>
-                    )}
-                  </Box>
-                </Box>
-
-                {/* Hazards */}
-                {step.hazards && step.hazards.length > 0 ? (
-                  <Box sx={{ p: 2 }}>
-                    <TableContainer
-                      component={Paper}
-                      elevation={0}
-                      sx={{ border: '1px solid', borderColor: 'grey.200' }}
-                    >
-                      <Table size='small'>
-                        <TableHead>
-                          <TableRow sx={{ bgcolor: 'error.lighter' }}>
-                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
-                              Hazard Type
-                            </TableCell>
-                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
-                              Description
-                            </TableCell>
-                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
-                              Controls
-                            </TableCell>
-                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
-                              Required PPE
-                            </TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {step.hazards.map((hazard, hi) => (
-                            <TableRow key={hazard.id ?? hi} sx={{ '&:last-child td': { border: 0 } }}>
-                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
-                                <Typography variant='body2' color='error.main' fontWeight={500}>
-                                  {hazard.hazardType || '—'}
-                                </Typography>
-                                {hazard.hazardTypeAr && (
-                                  <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
-                                    {hazard.hazardTypeAr}
-                                  </Typography>
-                                )}
-                              </TableCell>
-                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
-                                <Typography variant='body2'>{hazard.description || '—'}</Typography>
-                                {hazard.descriptionAr && (
-                                  <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
-                                    {hazard.descriptionAr}
-                                  </Typography>
-                                )}
-                              </TableCell>
-                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
-                                {hazard.controls && hazard.controls.length > 0 ? (
-                                  <Stack spacing={0.5}>
-                                    {hazard.controls.map((ctrl, ci) => (
-                                      <Box key={ctrl.id ?? ci}>
-                                        <Chip
-                                          label={ctrl.controlTypeName}
-                                          size='small'
-                                          color='success'
-                                          variant='outlined'
-                                          sx={{ fontSize: '0.7rem', mb: 0.25 }}
-                                        />
-                                        <Typography variant='caption' display='block'>
-                                          {ctrl.description}
-                                        </Typography>
-                                      </Box>
-                                    ))}
-                                  </Stack>
-                                ) : (
-                                  <Typography variant='caption' color='text.disabled'>
-                                    None
-                                  </Typography>
-                                )}
-                              </TableCell>
-                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
-                                {hazard.controls.flatMap(c => c.requiredPPE).length > 0 ? (
-                                  <Stack direction='row' flexWrap='wrap' gap={0.5}>
-                                    {[...new Set(hazard.controls.flatMap(c => c.requiredPPE))].map(ppe => (
-                                      <Chip
-                                        key={ppe}
-                                        label={ppe}
-                                        size='small'
-                                        variant='outlined'
-                                        sx={{ fontSize: '0.7rem' }}
-                                      />
-                                    ))}
-                                  </Stack>
-                                ) : (
-                                  <Typography variant='caption' color='text.disabled'>
-                                    —
-                                  </Typography>
-                                )}
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
-                  </Box>
-                ) : (
-                  <Box sx={{ px: 2, py: 1.5 }}>
-                    <Typography variant='caption' color='text.disabled'>
-                      No hazards defined for this step.
-                    </Typography>
-                  </Box>
-                )}
-              </Box>
-            ))}
-          </Stack>
-        ) : (
-          <Typography variant='body2' color='text.disabled'>
-            No steps defined.
-          </Typography>
-        )}
-      </Box>
-
-      {/* Edit Dialog */}
+      {/* ── Edit Dialog (unchanged) ── */}
       <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth='lg' fullWidth>
         <DialogTitle>Edit JSA — {jsa.jsaNumber}</DialogTitle>
         <DialogContent sx={{ pt: 2 }}>
@@ -504,14 +368,14 @@ const JSADetailView = ({ id }: Props) => {
             onSuccess={updated => {
               applyJSA(updated)
               setEditOpen(false)
-              setSnackbar({ open: true, message: 'JSA updated.', severity: 'success' })
+              setSnackbar({ open: true, message: 'JSA updated successfully.', severity: 'success' })
             }}
             onCancel={() => setEditOpen(false)}
           />
         </DialogContent>
       </Dialog>
 
-      {/* Approve Dialog */}
+      {/* ── Approve Dialog (unchanged) ── */}
       <JSAApproveDialog
         open={approveOpen}
         jsaId={id}
@@ -521,12 +385,32 @@ const JSADetailView = ({ id }: Props) => {
           setApprovalSignature(signature)
           localStorage.setItem(`jsa-sig-${id}`, signature)
           setApproveOpen(false)
-          setSnackbar({ open: true, message: 'JSA approved.', severity: 'success' })
+          setSnackbar({ open: true, message: 'JSA approved successfully.', severity: 'success' })
         }}
       />
 
-      <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
-        <Alert severity={snackbar.severity} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
+      {/* ── Delete Confirm Dialog ── */}
+      <JSADeleteConfirmDialog
+        open={deleteOpen}
+        jsaNumber={jsa.jsaNumber}
+        deleting={deleting}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDeleteConfirm}
+      />
+
+      {/* ── Snackbar ── */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          variant='filled'
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          sx={{ width: '100%' }}
+        >
           {snackbar.message}
         </Alert>
       </Snackbar>
