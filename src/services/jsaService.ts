@@ -53,6 +53,8 @@ export interface JSAResponse {
   approvedById: string | null
   approvedByName: string | null
   approvedAt: string | null
+  approverSignature: string | null
+  signature: string | null
   expiryDate: string | null
   steps: JSAStepResponse[]
   createdById: string
@@ -105,6 +107,20 @@ export interface JSACreateData {
 
 export interface JSAUpdateData extends JSACreateData {
   id: string
+  // Read-only fields the PUT endpoint requires back in the body
+  jsaNumber?: string
+  status?: number
+  statusName?: string
+  statusColor?: string
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: string | null
+  locationName?: string | null
+  departmentName?: string | null
+  createdById?: string
+  createdByName?: string
+  createdAt?: string
+  updatedAt?: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -132,12 +148,13 @@ export interface JSAPagedResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Approve payload
+// Approve payload — POST /api/Risk/jsas/{id}/approve
 // ---------------------------------------------------------------------------
 
 export interface JSAApprovePayload {
+  jsaTaskId: string
+  expiryDate?: string | null
   signature: string
-  expiryDate?: string
 }
 
 // ---------------------------------------------------------------------------
@@ -160,6 +177,8 @@ export const createJSA = async (payload: JSACreateData): Promise<JSAResponse> =>
 }
 
 export const updateJSA = async (id: string, payload: JSAUpdateData): Promise<JSAResponse> => {
+  // PUT expects the full JSA object — merge the update payload with the
+  // read-only fields the backend requires back in the body.
   const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.jsa}/${id}`, payload)
   return response.data
 }
@@ -173,9 +192,8 @@ export const approveJSA = async (id: string, payload: JSAApprovePayload): Promis
   return response.data
 }
 
-export const expireJSA = async (id: string): Promise<JSAResponse> => {
-  const response = await axiosInstance.post(`${ENDPOINT_PATHS.Risk.jsa}/${id}/expire`, {})
-  return response.data
+export const expireJSA = async (id: string): Promise<void> => {
+  await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.jsa}/${id}`)
 }
 
 // ---------------------------------------------------------------------------
@@ -190,4 +208,33 @@ export const getJSADomain = async (id: string): Promise<JSAAggregate> => {
 export const getJSARiskSummary = async (id: string): Promise<JSARiskSummary> => {
   const domain = await getJSADomain(id)
   return computeJSARiskSummary(domain)
+}
+
+// ---------------------------------------------------------------------------
+// Hazard Registry — GET /Risk/hazards
+// ---------------------------------------------------------------------------
+
+export interface HazardListItem {
+  id: string
+  hazardNumber?: string
+  hazardType: string
+  hazardTypeAr: string
+  description: string
+  descriptionAr: string
+  statusName?: string
+  statusColor?: string
+  riskRegisterId?: string | null
+}
+
+export const getHazardsList = async (): Promise<HazardListItem[]> => {
+  const response = await axiosInstance.get(ENDPOINT_PATHS.Risk.hazards)
+  return response.data?.items ?? response.data ?? []
+}
+
+// ---------------------------------------------------------------------------
+// Risk linkage — POST /Risk/hazards/{hazardId}/link/{riskId}
+// ---------------------------------------------------------------------------
+
+export const linkHazardToRisk = async (hazardId: string, riskId: string): Promise<void> => {
+  await axiosInstance.post(`${ENDPOINT_PATHS.Risk.hazards}/${hazardId}/link/${riskId}`)
 }

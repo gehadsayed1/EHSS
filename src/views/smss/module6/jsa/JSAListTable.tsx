@@ -24,11 +24,15 @@ import {
   TablePagination,
   CircularProgress,
   Alert,
-  Snackbar
+  Snackbar,
+  Dialog,
+  DialogTitle,
+  DialogContent
 } from '@mui/material'
 import { getJSAPaged, deleteJSA } from '@/services/jsaService'
 import type { JSAResponse, JSAPagedParams } from '@/services/jsaService'
 import { JSATaskStatus } from '@/types/risk/enums'
+import JSAForm from './JSAForm'
 
 const STATUS_OPTIONS = [
   { value: '', label: 'All Statuses' },
@@ -54,6 +58,7 @@ const JSAListTable = () => {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<number | ''>('')
+  const [editTarget, setEditTarget] = useState<JSAResponse | null>(null)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -281,6 +286,23 @@ const JSAListTable = () => {
                           </IconButton>
                         </Tooltip>
                         {jsa.status === JSATaskStatus.Draft && (
+                          <Tooltip title='Edit'>
+                            <IconButton
+                              size='small'
+                              onClick={() => setEditTarget(jsa)}
+                              sx={{
+                                color: 'warning.main',
+                                border: '1px solid',
+                                borderColor: 'warning.main',
+                                bgcolor: 'warning.lighter',
+                                p: 1.25
+                              }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 14 }} />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {jsa.status === JSATaskStatus.Draft && (
                           <Tooltip title='Delete'>
                             <IconButton
                               size='small'
@@ -318,6 +340,24 @@ const JSAListTable = () => {
           />
         </>
       )}
+
+      <Dialog open={!!editTarget} onClose={() => setEditTarget(null)} maxWidth='lg' fullWidth>
+        <DialogTitle>Edit JSA — {editTarget?.jsaNumber}</DialogTitle>
+        <DialogContent sx={{ pt: 2 }}>
+          {editTarget && (
+            <JSAForm
+              editJSA={editTarget}
+              onSuccess={updated => {
+                setEditTarget(null)
+                setSnackbar({ open: true, message: 'JSA updated.', severity: 'success' })
+                // Refresh the row in-place
+                setItems(prev => prev.map(item => (item.id === updated.id ? updated : item)))
+              }}
+              onCancel={() => setEditTarget(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
         <Alert severity={snackbar.severity} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>

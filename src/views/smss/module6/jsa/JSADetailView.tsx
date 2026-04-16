@@ -19,11 +19,11 @@ import {
   Paper,
   Breadcrumbs,
   Link as MuiLink,
+  Divider,
+  Stack,
   Dialog,
   DialogTitle,
-  DialogContent,
-  Divider,
-  Stack
+  DialogContent
 } from '@mui/material'
 import Link from '@/components/Link'
 import { getJSAById, expireJSA } from '@/services/jsaService'
@@ -32,6 +32,7 @@ import { JSATaskStatus } from '@/types/risk/enums'
 import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMapper'
 import type { JSARiskSummary } from '@/types/jsa/index'
 import JSAApproveDialog from './JSAApproveDialog'
+import JSAForm from './JSAForm'
 
 type Props = { id: string }
 
@@ -48,7 +49,11 @@ const JSADetailView = ({ id }: Props) => {
   const [jsa, setJsa] = useState<JSAResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [approveOpen, setApproveOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
   const [riskSummary, setRiskSummary] = useState<JSARiskSummary | null>(null)
+  // Signature is not returned by GET — stored client-side after approval
+  // Initialised in useEffect to avoid SSR localStorage crash
+  const [approvalSignature, setApprovalSignature] = useState<string | null>(null)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -76,14 +81,19 @@ const JSADetailView = ({ id }: Props) => {
     fetchJSA()
   }, [fetchJSA])
 
+  useEffect(() => {
+    const stored = localStorage.getItem(`jsa-sig-${id}`)
+    if (stored) setApprovalSignature(stored)
+  }, [id])
+
   const handleExpire = async () => {
-    if (!window.confirm('Mark this JSA as Expired?')) return
+    if (!window.confirm('Delete this JSA? This cannot be undone.')) return
     try {
-      const updated = await expireJSA(id)
-      applyJSA(updated)
-      setSnackbar({ open: true, message: 'JSA marked as expired.', severity: 'success' })
+      await expireJSA(id)
+      setSnackbar({ open: true, message: 'JSA deleted.', severity: 'success' })
+      setTimeout(() => router.push(`/${locale}/risk-management/job-risk-analysis`), 1200)
     } catch {
-      setSnackbar({ open: true, message: 'Failed to expire JSA.', severity: 'error' })
+      setSnackbar({ open: true, message: 'Failed to delete JSA.', severity: 'error' })
     }
   }
 
@@ -180,6 +190,17 @@ const JSADetailView = ({ id }: Props) => {
             </Button>
             {jsa.status === JSATaskStatus.Draft && (
               <Button
+                variant='outlined'
+                color='warning'
+                startIcon={<i className='ri-edit-line' />}
+                onClick={() => setEditOpen(true)}
+                sx={{ textTransform: 'none' }}
+              >
+                Edit
+              </Button>
+            )}
+            {jsa.status === JSATaskStatus.Draft && (
+              <Button
                 variant='contained'
                 color='success'
                 startIcon={<i className='ri-checkbox-circle-line' />}
@@ -189,20 +210,99 @@ const JSADetailView = ({ id }: Props) => {
                 Approve
               </Button>
             )}
-            {jsa.status === JSATaskStatus.Approved && (
+            {(jsa.status === JSATaskStatus.Draft || jsa.status === JSATaskStatus.Approved) && (
               <Button
                 variant='outlined'
                 color='error'
-                startIcon={<i className='ri-time-line' />}
+                startIcon={<i className='ri-delete-bin-line' />}
                 onClick={handleExpire}
                 sx={{ textTransform: 'none' }}
               >
-                Mark Expired
+                Delete JSA
               </Button>
             )}
           </Box>
         </Box>
       </Box>
+
+      {/* Approval Card — shown whenever JSA is Approved */}
+      {jsa.status === JSATaskStatus.Approved && (
+        <Box
+          sx={{
+            bgcolor: 'background.paper',
+            borderRadius: 1,
+            p: 3,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+            border: '1px solid',
+            borderColor: 'success.light'
+          }}
+        >
+          <Typography
+            variant='subtitle2'
+            fontWeight={700}
+            color='success.dark'
+            sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
+          >
+            <i className='ri-checkbox-circle-line' style={{ fontSize: 18 }} />
+            Approval Details
+          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+            <Box>
+              <Typography variant='caption' color='text.secondary' display='block'>
+                Approved By
+              </Typography>
+              <Typography variant='body2' fontWeight={600}>
+                {jsa.approvedByName ?? '—'}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant='caption' color='text.secondary' display='block'>
+                Approved At
+              </Typography>
+              <Typography variant='body2' fontWeight={600}>
+                {jsa.approvedAt ? new Date(jsa.approvedAt).toLocaleString() : '—'}
+              </Typography>
+            </Box>
+            {jsa.expiryDate && (
+              <Box>
+                <Typography variant='caption' color='text.secondary' display='block'>
+                  Expiry Date
+                </Typography>
+                <Typography variant='body2' fontWeight={600}>
+                  {new Date(jsa.expiryDate).toLocaleDateString()}
+                </Typography>
+              </Box>
+            )}
+          </Box>
+
+          {/* Signature — stored locally after approval (not returned by GET) */}
+          {approvalSignature && (
+            <Box sx={{ mt: 2 }}>
+              <Divider sx={{ mb: 2 }} />
+              <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 1 }}>
+                Approver Signature
+              </Typography>
+              <Box
+                sx={{
+                  display: 'inline-block',
+                  border: '1px solid',
+                  borderColor: 'grey.300',
+                  borderRadius: 1,
+                  p: 1,
+                  bgcolor: '#fff'
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={approvalSignature}
+                  alt='Approver signature'
+                  style={{ height: 80, maxWidth: 280, display: 'block', objectFit: 'contain' }}
+                />
+              </Box>
+            </Box>
+          )}
+        </Box>
+      )}
 
       {/* Risk Summary — computed at runtime, not persisted */}
       {riskSummary && (
@@ -395,13 +495,31 @@ const JSADetailView = ({ id }: Props) => {
         )}
       </Box>
 
+      {/* Edit Dialog */}
+      <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth='lg' fullWidth>
+        <DialogTitle>Edit JSA — {jsa.jsaNumber}</DialogTitle>
+        <DialogContent sx={{ pt: 2 }}>
+          <JSAForm
+            editJSA={jsa}
+            onSuccess={updated => {
+              applyJSA(updated)
+              setEditOpen(false)
+              setSnackbar({ open: true, message: 'JSA updated.', severity: 'success' })
+            }}
+            onCancel={() => setEditOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
       {/* Approve Dialog */}
       <JSAApproveDialog
         open={approveOpen}
         jsaId={id}
         onClose={() => setApproveOpen(false)}
-        onSuccess={updated => {
+        onSuccess={(updated, signature) => {
           applyJSA(updated)
+          setApprovalSignature(signature)
+          localStorage.setItem(`jsa-sig-${id}`, signature)
           setApproveOpen(false)
           setSnackbar({ open: true, message: 'JSA approved.', severity: 'success' })
         }}
