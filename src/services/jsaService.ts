@@ -1,5 +1,7 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMapper'
+import type { JSAAggregate, JSARiskSummary } from '@/types/jsa/index'
 
 export interface JSAStepData {
   sequence: number
@@ -111,4 +113,29 @@ export const approveJSA = async (id: string, payload: JSAApprovePayload): Promis
 export const expireJSA = async (id: string): Promise<JSAResponse> => {
   const response = await axiosInstance.post(`${ENDPOINT_PATHS.Risk.jsa}/${id}/expire`, {})
   return response.data
+}
+
+// ---------------------------------------------------------------------------
+// Domain-model convenience wrappers
+// These do NOT change the API contract — they map wire responses to the
+// internal domain model for consumers that prefer typed domain objects.
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetches a JSA by id and returns it as a typed domain aggregate.
+ * The underlying API call and response structure are unchanged.
+ */
+export const getJSADomain = async (id: string): Promise<JSAAggregate> => {
+  const wire = await getJSAById(id)
+  return mapJSAResponseToDomain(wire)
+}
+
+/**
+ * Fetches a JSA by id and returns its computed risk summary.
+ * Computed at runtime — NOT persisted, NOT part of the API response.
+ * Prepared for future Risk Scoring Engine integration.
+ */
+export const getJSARiskSummary = async (id: string): Promise<JSARiskSummary> => {
+  const domain = await getJSADomain(id)
+  return computeJSARiskSummary(domain)
 }

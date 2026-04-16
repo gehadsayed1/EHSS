@@ -29,6 +29,8 @@ import { getJSAById, expireJSA } from '@/services/jsaService'
 import type { JSAResponse } from '@/services/jsaService'
 import { JSATaskStatus } from '@/types/risk/enums'
 import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
+import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMapper'
+import type { JSARiskSummary } from '@/types/jsa/index'
 import JSAApproveDialog from './JSAApproveDialog'
 import JSAForm from './JSAForm'
 
@@ -48,6 +50,7 @@ const JSADetailView = ({ id }: Props) => {
   const [loading, setLoading] = useState(true)
   const [approveOpen, setApproveOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
+  const [riskSummary, setRiskSummary] = useState<JSARiskSummary | null>(null)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -59,6 +62,8 @@ const JSADetailView = ({ id }: Props) => {
     try {
       const data = await getJSAById(id)
       setJsa(data)
+      // Compute risk summary from domain model — runtime only, not persisted
+      setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(data)))
     } catch {
       setSnackbar({ open: true, message: 'Failed to load JSA.', severity: 'error' })
     } finally {
@@ -75,6 +80,7 @@ const JSADetailView = ({ id }: Props) => {
     try {
       const updated = await expireJSA(id)
       setJsa(updated)
+      setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(updated)))
       setSnackbar({ open: true, message: 'JSA marked as expired.', severity: 'success' })
     } catch {
       setSnackbar({ open: true, message: 'Failed to expire JSA.', severity: 'error' })
@@ -215,6 +221,52 @@ const JSADetailView = ({ id }: Props) => {
         )}
       </Box>
 
+      {/* Risk Summary Panel — computed at runtime, not persisted */}
+      {riskSummary && (
+        <Box
+          sx={{
+            bgcolor: 'background.paper',
+            borderRadius: 1,
+            p: 3,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+            gap: 2
+          }}
+        >
+          {[
+            { label: 'Total Steps', value: jsa.steps?.length ?? 0, icon: 'ri-list-check-2' },
+            { label: 'Total Hazards', value: riskSummary.totalHazards, icon: 'ri-alert-line' },
+            { label: 'Total Controls', value: riskSummary.totalControls, icon: 'ri-shield-check-line' },
+            { label: 'Avg Risk Score', value: riskSummary.averageRiskScore, icon: 'ri-bar-chart-line' }
+          ].map(stat => (
+            <Box key={stat.label} sx={{ textAlign: 'center' }}>
+              <i className={stat.icon} style={{ fontSize: 22, opacity: 0.6 }} />
+              <Typography variant='h5' fontWeight={700} sx={{ mt: 0.5 }}>
+                {stat.value}
+              </Typography>
+              <Typography variant='caption' color='text.secondary'>
+                {stat.label}
+              </Typography>
+            </Box>
+          ))}
+          <Box sx={{ textAlign: 'center' }}>
+            <i className='ri-fire-line' style={{ fontSize: 22, opacity: 0.6 }} />
+            <Box sx={{ mt: 0.5 }}>
+              <Chip
+                label={getRiskLevelLabel(riskSummary.overallRiskLevel)}
+                size='small'
+                color={getRiskLevelMuiColor(riskSummary.overallRiskLevel)}
+                sx={{ fontWeight: 700 }}
+              />
+            </Box>
+            <Typography variant='caption' color='text.secondary'>
+              Overall Risk
+            </Typography>
+          </Box>
+        </Box>
+      )}
+
       {/* Steps Table */}
       <Box sx={{ bgcolor: 'background.paper', borderRadius: 1, p: 3, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -311,6 +363,7 @@ const JSADetailView = ({ id }: Props) => {
         onClose={() => setApproveOpen(false)}
         onSuccess={updated => {
           setJsa(updated)
+          setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(updated)))
           setSnackbar({ open: true, message: 'JSA approved.', severity: 'success' })
         }}
       />
@@ -323,6 +376,7 @@ const JSADetailView = ({ id }: Props) => {
             editJSA={jsa}
             onSuccess={updated => {
               setJsa(updated)
+              setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(updated)))
               setEditOpen(false)
               setSnackbar({ open: true, message: 'JSA updated.', severity: 'success' })
             }}
