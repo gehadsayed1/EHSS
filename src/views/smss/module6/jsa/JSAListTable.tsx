@@ -195,8 +195,8 @@ const JSAListTable = () => {
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
                   {[
-                    'Title',
-                    'Activity',
+                    'JSA #',
+                    'Task Name',
                     'Location',
                     'Department',
                     'Status',
@@ -221,24 +221,30 @@ const JSAListTable = () => {
                     key={jsa.id}
                     sx={{ '&:hover': { bgcolor: 'action.hover' }, '&:last-child td': { border: 0 } }}
                   >
+                    {/* JSA # */}
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant='caption' color='text.disabled'>
+                        {jsa.jsaNumber}
+                      </Typography>
+                    </TableCell>
+                    {/* Task Name */}
                     <TableCell sx={{ py: 2 }}>
                       <Typography variant='body2' fontWeight={600}>
-                        {jsa.title}
+                        {jsa.taskName}
                       </Typography>
-                      {jsa.titleAr && (
-                        <Typography variant='caption' color='text.secondary'>
-                          {jsa.titleAr}
+                      {jsa.taskNameAr && (
+                        <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                          {jsa.taskNameAr}
                         </Typography>
                       )}
                     </TableCell>
+                    {/* Location */}
                     <TableCell sx={{ py: 2 }}>
-                      <Typography variant='body2'>{jsa.activity}</Typography>
+                      <Typography variant='body2'>{jsa.locationName ?? '—'}</Typography>
                     </TableCell>
+                    {/* Department */}
                     <TableCell sx={{ py: 2 }}>
-                      <Typography variant='body2'>{jsa.location}</Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant='body2'>{jsa.departmentName}</Typography>
+                      <Typography variant='body2'>{jsa.departmentName ?? '—'}</Typography>
                     </TableCell>
                     <TableCell sx={{ py: 2 }}>
                       <Chip

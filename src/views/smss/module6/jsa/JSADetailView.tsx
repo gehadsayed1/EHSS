@@ -22,17 +22,16 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  Divider
+  Divider,
+  Stack
 } from '@mui/material'
 import Link from '@/components/Link'
 import { getJSAById, expireJSA } from '@/services/jsaService'
 import type { JSAResponse } from '@/services/jsaService'
 import { JSATaskStatus } from '@/types/risk/enums'
-import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
 import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMapper'
 import type { JSARiskSummary } from '@/types/jsa/index'
 import JSAApproveDialog from './JSAApproveDialog'
-import JSAForm from './JSAForm'
 
 type Props = { id: string }
 
@@ -49,7 +48,6 @@ const JSADetailView = ({ id }: Props) => {
   const [jsa, setJsa] = useState<JSAResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [approveOpen, setApproveOpen] = useState(false)
-  const [editOpen, setEditOpen] = useState(false)
   const [riskSummary, setRiskSummary] = useState<JSARiskSummary | null>(null)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -57,13 +55,16 @@ const JSADetailView = ({ id }: Props) => {
     severity: 'success'
   })
 
+  const applyJSA = (data: JSAResponse) => {
+    setJsa(data)
+    setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(data)))
+  }
+
   const fetchJSA = useCallback(async () => {
     setLoading(true)
     try {
       const data = await getJSAById(id)
-      setJsa(data)
-      // Compute risk summary from domain model — runtime only, not persisted
-      setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(data)))
+      applyJSA(data)
     } catch {
       setSnackbar({ open: true, message: 'Failed to load JSA.', severity: 'error' })
     } finally {
@@ -79,8 +80,7 @@ const JSADetailView = ({ id }: Props) => {
     if (!window.confirm('Mark this JSA as Expired?')) return
     try {
       const updated = await expireJSA(id)
-      setJsa(updated)
-      setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(updated)))
+      applyJSA(updated)
       setSnackbar({ open: true, message: 'JSA marked as expired.', severity: 'success' })
     } catch {
       setSnackbar({ open: true, message: 'Failed to expire JSA.', severity: 'error' })
@@ -112,7 +112,7 @@ const JSADetailView = ({ id }: Props) => {
           Job Safety Analysis
         </MuiLink>
         <Typography color='text.primary' fontWeight={500}>
-          {jsa.title}
+          {jsa.jsaNumber}
         </Typography>
       </Breadcrumbs>
 
@@ -124,33 +124,36 @@ const JSADetailView = ({ id }: Props) => {
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
               <Typography variant='h5' fontWeight={700}>
-                {jsa.title}
+                {jsa.taskName}
               </Typography>
               <Chip
-                label={JSATaskStatus.getEnglishName(jsa.status as JSATaskStatus)}
+                label={jsa.statusName}
                 color={statusChipColor(jsa.status)}
                 size='small'
                 sx={{ fontWeight: 700, fontSize: '0.75rem' }}
               />
+              <Typography variant='caption' color='text.disabled'>
+                {jsa.jsaNumber}
+              </Typography>
             </Box>
-            {jsa.titleAr && (
+            {jsa.taskNameAr && (
               <Typography variant='body2' color='text.secondary' dir='rtl'>
-                {jsa.titleAr}
+                {jsa.taskNameAr}
               </Typography>
             )}
             <Box sx={{ display: 'flex', gap: 3, mt: 1.5, flexWrap: 'wrap' }}>
-              <Typography variant='body2' color='text.secondary'>
-                <i className='ri-map-pin-line' style={{ marginRight: 4 }} />
-                {jsa.location}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                <i className='ri-building-line' style={{ marginRight: 4 }} />
-                {jsa.departmentName}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                <i className='ri-tools-line' style={{ marginRight: 4 }} />
-                {jsa.activity}
-              </Typography>
+              {jsa.locationName && (
+                <Typography variant='body2' color='text.secondary'>
+                  <i className='ri-map-pin-line' style={{ marginRight: 4 }} />
+                  {jsa.locationName}
+                </Typography>
+              )}
+              {jsa.departmentName && (
+                <Typography variant='body2' color='text.secondary'>
+                  <i className='ri-building-line' style={{ marginRight: 4 }} />
+                  {jsa.departmentName}
+                </Typography>
+              )}
               {jsa.expiryDate && (
                 <Typography variant='body2' color='text.secondary'>
                   <i className='ri-calendar-close-line' style={{ marginRight: 4 }} />
@@ -176,26 +179,15 @@ const JSADetailView = ({ id }: Props) => {
               Back
             </Button>
             {jsa.status === JSATaskStatus.Draft && (
-              <>
-                <Button
-                  variant='outlined'
-                  color='warning'
-                  startIcon={<i className='ri-edit-line' />}
-                  onClick={() => setEditOpen(true)}
-                  sx={{ textTransform: 'none' }}
-                >
-                  Edit
-                </Button>
-                <Button
-                  variant='contained'
-                  color='success'
-                  startIcon={<i className='ri-checkbox-circle-line' />}
-                  onClick={() => setApproveOpen(true)}
-                  sx={{ textTransform: 'none' }}
-                >
-                  Approve
-                </Button>
-              </>
+              <Button
+                variant='contained'
+                color='success'
+                startIcon={<i className='ri-checkbox-circle-line' />}
+                onClick={() => setApproveOpen(true)}
+                sx={{ textTransform: 'none' }}
+              >
+                Approve
+              </Button>
             )}
             {jsa.status === JSATaskStatus.Approved && (
               <Button
@@ -210,18 +202,9 @@ const JSADetailView = ({ id }: Props) => {
             )}
           </Box>
         </Box>
-
-        {jsa.description && (
-          <>
-            <Divider sx={{ my: 2 }} />
-            <Typography variant='body2' color='text.secondary'>
-              {jsa.description}
-            </Typography>
-          </>
-        )}
       </Box>
 
-      {/* Risk Summary Panel — computed at runtime, not persisted */}
+      {/* Risk Summary — computed at runtime, not persisted */}
       {riskSummary && (
         <Box
           sx={{
@@ -230,7 +213,7 @@ const JSADetailView = ({ id }: Props) => {
             p: 3,
             boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
             gap: 2
           }}
         >
@@ -238,7 +221,7 @@ const JSADetailView = ({ id }: Props) => {
             { label: 'Total Steps', value: jsa.steps?.length ?? 0, icon: 'ri-list-check-2' },
             { label: 'Total Hazards', value: riskSummary.totalHazards, icon: 'ri-alert-line' },
             { label: 'Total Controls', value: riskSummary.totalControls, icon: 'ri-shield-check-line' },
-            { label: 'Avg Risk Score', value: riskSummary.averageRiskScore, icon: 'ri-bar-chart-line' }
+            { label: 'PPE Types', value: riskSummary.totalRequiredPPE.length, icon: 'ri-hard-hat-line' }
           ].map(stat => (
             <Box key={stat.label} sx={{ textAlign: 'center' }}>
               <i className={stat.icon} style={{ fontSize: 22, opacity: 0.6 }} />
@@ -250,24 +233,10 @@ const JSADetailView = ({ id }: Props) => {
               </Typography>
             </Box>
           ))}
-          <Box sx={{ textAlign: 'center' }}>
-            <i className='ri-fire-line' style={{ fontSize: 22, opacity: 0.6 }} />
-            <Box sx={{ mt: 0.5 }}>
-              <Chip
-                label={getRiskLevelLabel(riskSummary.overallRiskLevel)}
-                size='small'
-                color={getRiskLevelMuiColor(riskSummary.overallRiskLevel)}
-                sx={{ fontWeight: 700 }}
-              />
-            </Box>
-            <Typography variant='caption' color='text.secondary'>
-              Overall Risk
-            </Typography>
-          </Box>
         </Box>
       )}
 
-      {/* Steps Table */}
+      {/* Steps */}
       <Box sx={{ bgcolor: 'background.paper', borderRadius: 1, p: 3, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
           <Typography variant='h6' fontWeight={600}>
@@ -275,80 +244,150 @@ const JSADetailView = ({ id }: Props) => {
           </Typography>
           <Chip label={jsa.steps?.length ?? 0} size='small' color='primary' variant='outlined' />
         </Box>
+
         {jsa.steps && jsa.steps.length > 0 ? (
-          <Box sx={{ overflowX: 'auto' }}>
-            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'grey.300' }}>
-              <Table size='small'>
-                <TableHead>
-                  <TableRow sx={{ bgcolor: 'action.hover' }}>
-                    {['#', 'Description', 'Hazards', 'Controls', 'Likelihood', 'Severity', 'Risk Level'].map(h => (
-                      <TableCell key={h} sx={{ fontWeight: 600, fontSize: '0.8rem', py: 1.5 }}>
-                        {h}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {jsa.steps.map((step, i) => {
-                    const score = calcRiskScore(step.likelihoodLevel, step.severityLevel)
-                    const level = calcRiskLevel(score)
-                    return (
-                      <TableRow
-                        key={step.id ?? i}
-                        sx={{ '&:last-child td': { border: 0 }, '&:hover': { bgcolor: 'action.hover' } }}
-                      >
-                        <TableCell sx={{ py: 1.5 }}>
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: 24,
-                              height: 24,
-                              borderRadius: '50%',
-                              bgcolor: 'primary.main',
-                              color: '#fff',
-                              fontSize: '0.7rem',
-                              fontWeight: 700
-                            }}
-                          >
-                            {step.sequence}
-                          </Box>
-                        </TableCell>
-                        <TableCell sx={{ py: 1.5 }}>
-                          <Typography variant='body2'>{step.description}</Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1.5 }}>
-                          <Typography variant='body2' color='error.main'>
-                            {step.hazards}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1.5 }}>
-                          <Typography variant='body2' color='success.main'>
-                            {step.controls}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1.5 }}>
-                          <Typography variant='body2'>{step.likelihoodLevel}</Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1.5 }}>
-                          <Typography variant='body2'>{step.severityLevel}</Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1.5 }}>
-                          <Chip
-                            label={`${getRiskLevelLabel(level)} (${score})`}
-                            size='small'
-                            color={getRiskLevelMuiColor(level)}
-                            sx={{ fontWeight: 600, fontSize: '0.75rem' }}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Box>
+          <Stack spacing={2}>
+            {jsa.steps.map((step, i) => (
+              <Box
+                key={step.id ?? i}
+                sx={{ border: '1px solid', borderColor: 'grey.300', borderRadius: 1, overflow: 'hidden' }}
+              >
+                {/* Step header */}
+                <Box sx={{ bgcolor: 'action.hover', px: 2, py: 1.5, display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Box
+                    sx={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: '50%',
+                      bgcolor: 'primary.main',
+                      color: '#fff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      flexShrink: 0
+                    }}
+                  >
+                    {step.stepNumber}
+                  </Box>
+                  <Box>
+                    <Typography variant='body2' fontWeight={600}>
+                      {step.description}
+                    </Typography>
+                    {step.descriptionAr && (
+                      <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                        {step.descriptionAr}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+
+                {/* Hazards */}
+                {step.hazards && step.hazards.length > 0 ? (
+                  <Box sx={{ p: 2 }}>
+                    <TableContainer
+                      component={Paper}
+                      elevation={0}
+                      sx={{ border: '1px solid', borderColor: 'grey.200' }}
+                    >
+                      <Table size='small'>
+                        <TableHead>
+                          <TableRow sx={{ bgcolor: 'error.lighter' }}>
+                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
+                              Hazard Type
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
+                              Description
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
+                              Controls
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark' }}>
+                              Required PPE
+                            </TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {step.hazards.map((hazard, hi) => (
+                            <TableRow key={hazard.id ?? hi} sx={{ '&:last-child td': { border: 0 } }}>
+                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
+                                <Typography variant='body2' color='error.main' fontWeight={500}>
+                                  {hazard.hazardType || '—'}
+                                </Typography>
+                                {hazard.hazardTypeAr && (
+                                  <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                                    {hazard.hazardTypeAr}
+                                  </Typography>
+                                )}
+                              </TableCell>
+                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
+                                <Typography variant='body2'>{hazard.description || '—'}</Typography>
+                                {hazard.descriptionAr && (
+                                  <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                                    {hazard.descriptionAr}
+                                  </Typography>
+                                )}
+                              </TableCell>
+                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
+                                {hazard.controls && hazard.controls.length > 0 ? (
+                                  <Stack spacing={0.5}>
+                                    {hazard.controls.map((ctrl, ci) => (
+                                      <Box key={ctrl.id ?? ci}>
+                                        <Chip
+                                          label={ctrl.controlTypeName}
+                                          size='small'
+                                          color='success'
+                                          variant='outlined'
+                                          sx={{ fontSize: '0.7rem', mb: 0.25 }}
+                                        />
+                                        <Typography variant='caption' display='block'>
+                                          {ctrl.description}
+                                        </Typography>
+                                      </Box>
+                                    ))}
+                                  </Stack>
+                                ) : (
+                                  <Typography variant='caption' color='text.disabled'>
+                                    None
+                                  </Typography>
+                                )}
+                              </TableCell>
+                              <TableCell sx={{ py: 1.5, verticalAlign: 'top' }}>
+                                {hazard.controls.flatMap(c => c.requiredPPE).length > 0 ? (
+                                  <Stack direction='row' flexWrap='wrap' gap={0.5}>
+                                    {[...new Set(hazard.controls.flatMap(c => c.requiredPPE))].map(ppe => (
+                                      <Chip
+                                        key={ppe}
+                                        label={ppe}
+                                        size='small'
+                                        variant='outlined'
+                                        sx={{ fontSize: '0.7rem' }}
+                                      />
+                                    ))}
+                                  </Stack>
+                                ) : (
+                                  <Typography variant='caption' color='text.disabled'>
+                                    —
+                                  </Typography>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </Box>
+                ) : (
+                  <Box sx={{ px: 2, py: 1.5 }}>
+                    <Typography variant='caption' color='text.disabled'>
+                      No hazards defined for this step.
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
+            ))}
+          </Stack>
         ) : (
           <Typography variant='body2' color='text.disabled'>
             No steps defined.
@@ -362,28 +401,11 @@ const JSADetailView = ({ id }: Props) => {
         jsaId={id}
         onClose={() => setApproveOpen(false)}
         onSuccess={updated => {
-          setJsa(updated)
-          setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(updated)))
+          applyJSA(updated)
+          setApproveOpen(false)
           setSnackbar({ open: true, message: 'JSA approved.', severity: 'success' })
         }}
       />
-
-      {/* Edit Dialog */}
-      <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth='lg' fullWidth>
-        <DialogTitle>Edit JSA</DialogTitle>
-        <DialogContent>
-          <JSAForm
-            editJSA={jsa}
-            onSuccess={updated => {
-              setJsa(updated)
-              setRiskSummary(computeJSARiskSummary(mapJSAResponseToDomain(updated)))
-              setEditOpen(false)
-              setSnackbar({ open: true, message: 'JSA updated.', severity: 'success' })
-            }}
-            onCancel={() => setEditOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
 
       <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
         <Alert severity={snackbar.severity} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
