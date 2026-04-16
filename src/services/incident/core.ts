@@ -103,7 +103,7 @@ export const updateIncidentDetails = async (id: string, data: Partial<IncidentDe
       initialCauses: Array.isArray(data.initialCauses) ? JSON.stringify(data.initialCauses) : data.initialCauses
     }
 
-    await axiosInstance.put(ENDPOINT_PATHS.incidents.update.replace('{id}', id), formattedData)
+    await axiosInstance.put(ENDPOINT_PATHS.incidents.update.replace('{id}', id), { model: formattedData })
   } catch (error) {
     console.error('Error updating incident:', error)
     throw error
@@ -123,11 +123,38 @@ export const assignOfficer = async (incidentId: string, officerId: string): Prom
   }
 }
 
-export const closeIncident = async (id: string, notes?: string): Promise<void> => {
+export const closeIncident = async (id: string, incidentNumber: string, notes: string, lessonsLearned: string, signature: string): Promise<void> => {
   try {
-    await axiosInstance.post(ENDPOINT_PATHS.incidents.close.replace('{id}', id), { id, notes })
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.close.replace('{id}', id), {
+      incidentId: id,
+      incidentNumber,
+      notes,
+      lessonsLearned,
+      signature
+    })
   } catch (error) {
     console.error('Error closing incident:', error)
+    throw error
+  }
+}
+export const exportIncidentReport = async (id: string, incidentNumber: string): Promise<void> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.incidents.details.replace('{id}', id)}/export/pdf`, {
+      responseType: 'blob'
+    })
+
+    const blob = new Blob([response.data], { type: 'application/pdf' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    link.href = url
+    link.setAttribute('download', `Incident-Report-${incidentNumber}.pdf`)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+  } catch (error) {
+    console.error('Error exporting incident report:', error)
     throw error
   }
 }

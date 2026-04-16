@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -8,7 +8,8 @@ import { CircularProgress, Box, Typography, Tabs, Tab, Button, IconButton, Bread
 
 import Link from '@/components/Link'
 
-import { getIncidentById } from '@/services/incident'
+import { getIncidentById, exportIncidentReport } from '@/services/incident'
+import { toast } from 'react-hot-toast'
 import type { IncidentDetails } from '@/types/incidents'
 
 import OverviewSection from './components/OverviewSection'
@@ -48,6 +49,27 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const [activeTab, setActiveTab] = useState(0)
   const [assignModalOpen, setAssignModalOpen] = useState(false)
   const [closeModalOpen, setCloseModalOpen] = useState(false)
+  const investigationsData = useMemo(() => incident?.investigations || [], [incident?.investigations])
+
+  const [exporting, setExporting] = useState(false)
+
+  const handleExport = async () => {
+    if (!incident) return
+    setExporting(true)
+
+    try {
+      await exportIncidentReport(incident.id, incident.incidentNumber)
+      toast.success(dictionary['shared']?.ExportSuccess || 'Report exported successfully')
+    } catch (err) {
+      toast.error(dictionary['shared']?.ExportError || 'Failed to export report')
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const handlePrint = () => {
+    window.print()
+  }
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue)
@@ -100,7 +122,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
             <MuiLink
               component={Link}
-              href={`/${locale}/incidents`}
+              href={`/${locale}/smss/module3/incidents-list`}
               sx={{
                 color: 'text.secondary',
                 display: 'flex',
@@ -110,7 +132,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               }}
             >
               <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
-              {dictionary['navigation']?.incidentsAndInvestigation || 'Incidents'}
+              {dictionary['navigation']?.incidentsAndInvestigation || (locale === 'ar' ? 'البلاغات والتحقيق' : 'Incidents')}
             </MuiLink>
             <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
               {incident.incidentNumber}
@@ -160,17 +182,19 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
             <Button
               variant='outlined'
               color='secondary'
-              startIcon={<i className='ri-printer-line' />}
+              onClick={handlePrint}
               sx={{ borderRadius: 1 }}
             >
-              {dictionary['shared']?.Print || 'Print'}
+              {dictionary['shared']?.Print || (locale === 'ar' ? 'طباعة' : 'Print')}
             </Button>
             <Button
               variant='contained'
-              startIcon={<i className='ri-share-forward-line' />}
+              startIcon={exporting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-share-forward-line' />}
+              onClick={handleExport}
+              disabled={exporting}
               sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
             >
-              {dictionary['shared']?.Export || 'Export'}
+              {exporting ? (dictionary['shared']?.Exporting || 'Exporting...') : (dictionary['shared']?.Export || (locale === 'ar' ? 'تصدير' : 'Export'))}
             </Button>
 
             {incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
@@ -284,12 +308,13 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === 6 && incident.requiresInvestigation && (
             <InvestigationsSection
               incidentId={incident.id}
-              investigations={incident.investigations || []}
+              investigations={investigationsData}
               dictionary={dictionary}
               locale={locale as string}
               onSuccess={() => fetchIncident(false)}
             />
           )}
+
           {activeTab === (incident.requiresInvestigation ? 7 : 6) && (
             <CorrectiveActionsSection
               incidentId={incident.id}

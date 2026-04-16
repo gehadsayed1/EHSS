@@ -9,8 +9,13 @@ export const useRootCauses = (taskId: string, initialData?: RootCauseAnalysis[])
 
   // Sync with initialData whenever it changes (e.g. from parent refresh)
   useEffect(() => {
-    setData((initialData as any) || [])
+    if (initialData) {
+      setData(initialData as any)
+    } else {
+      setData(prev => (prev.length > 0 ? [] : prev))
+    }
   }, [initialData])
+
 
   // Mock refetch to just return existing state
   const refetch = useCallback(async () => {

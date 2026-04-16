@@ -58,20 +58,24 @@ type FormValues = {
   attachments: File[]
 }
 
-const FieldInvestigationSchema = v.object({
-  fieldVisitDate: v.nullable(v.date('التاريخ مطلوب')),
-  fieldNotes: v.pipe(v.string(), v.nonEmpty('الملاحظات مطلوبة')),
-  fieldNotesAr: v.optional(v.string(), ''),
-  siteSketch: v.any(),
-  witnessIdsToReinterview: v.array(v.string()),
-  newWitnesses: v.array(
-    v.object({
-      name: v.pipe(v.string(), v.nonEmpty('الاسم مطلوب')),
-      statement: v.pipe(v.string(), v.nonEmpty('الإفادة مطلوبة'))
-    })
-  ),
-  attachments: v.array(v.any())
-})
+const getFieldInvestigationSchema = (dictionary: any) => {
+  const shared = (dictionary['shared'] as any) || {}
+
+  return v.object({
+    fieldVisitDate: v.nullable(v.date(shared.FieldDateRequired || 'التاريخ مطلوب')),
+    fieldNotes: v.pipe(v.string(), v.nonEmpty(shared.FieldNotesRequired || 'الملاحظات مطلوبة')),
+    fieldNotesAr: v.optional(v.string(), ''),
+    siteSketch: v.any(),
+    witnessIdsToReinterview: v.array(v.string()),
+    newWitnesses: v.array(
+      v.object({
+        name: v.pipe(v.string(), v.nonEmpty(shared.WitnessNameRequired || 'الاسم مطلوب')),
+        statement: v.pipe(v.string(), v.nonEmpty(shared.StatementRequired || 'الإفادة مطلوبة'))
+      })
+    ),
+    attachments: v.array(v.any())
+  })
+}
 
 const SectionHeader = ({ icon, title, subtitle, color }: { icon: string, title: string, subtitle?: string, color: string, locale: string }) => (
   <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 3 }}>
@@ -114,7 +118,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
     reset,
     formState: { errors }
   } = useForm<FormValues>({
-    resolver: valibotResolver(FieldInvestigationSchema as any),
+    resolver: valibotResolver(getFieldInvestigationSchema(dictionary) as any),
     defaultValues: {
       fieldVisitDate: null,
       fieldNotes: '',
@@ -230,12 +234,10 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 8, gap: 4, flexWrap: 'wrap' }}>
         <Box>
           <Typography variant='h5' fontWeight={800} sx={{ letterSpacing: '-0.5px', mb: 1 }}>
-            {locale === 'ar' ? 'أنشطة التحقيق الميداني' : 'Field Investigation Activities'}
+            {shared.FieldInvestigationActivities}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ maxWidth: 600 }}>
-            {locale === 'ar'
-              ? 'تسجيل الملاحظات الميدانية والرسم الكروكي للموقع مع إعادة مقابلة الشهود'
-              : 'Recording field observations, site sketch, and witness re-interviews'}
+            {shared.FieldInvestigationDescription}
           </Typography>
         </Box>
         <Button
@@ -252,7 +254,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
             fontWeight: 700
           }}
         >
-          {shared.Save || 'حفظ'}
+          {shared.Save || shared.Update || 'Save'}
         </Button>
       </Box>
 
@@ -261,8 +263,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
         <Grid size={{ xs: 12 }}>
           <SectionHeader
             icon='ri-map-pin-user-line'
-            title={locale === 'ar' ? 'زيارة الموقع والملاحظات' : 'Site Visit & Notes'}
-            subtitle={locale === 'ar' ? 'تاريخ الزيارة والملاحظات الفنية للحادث' : 'Visit date and technical notes of the incident'}
+            title={shared.SiteVisitNotes}
+            subtitle={shared.SiteVisitDescription}
             color='primary'
             locale={locale}
           />
@@ -291,7 +293,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                           <TextField
                             fullWidth
                             variant='filled'
-                            label={locale === 'ar' ? 'تاريخ زيارة الموقع' : 'Field Visit Date'}
+                            label={shared.FieldVisitDate}
                             error={!!errors.fieldVisitDate}
                             helperText={errors.fieldVisitDate?.message as string}
                             InputProps={{
@@ -318,7 +320,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                         multiline
                         rows={3}
                         variant='filled'
-                        label={locale === 'ar' ? 'ملاحظات التحقيق الميداني (EN)' : 'Field Investigation Notes (EN)'}
+                        label={shared.FieldNotesEN}
                         error={!!errors.fieldNotes}
                         helperText={errors.fieldNotes?.message as string}
                       />
@@ -336,7 +338,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                         multiline
                         rows={3}
                         variant='filled'
-                        label={locale === 'ar' ? 'ملاحظات التحقيق الميداني' : 'Field Investigation Notes (AR)'}
+                        label={shared.FieldNotesAR}
                         error={!!errors.fieldNotesAr}
                         helperText={errors.fieldNotesAr?.message as string}
                       />
@@ -347,7 +349,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                   <Divider sx={{ my: 2, borderStyle: 'dashed' }} />
                   <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 3, mt: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
                     <i className='ri-artboard-2-line color-primary' />
-                    {locale === 'ar' ? 'الرسم الكروكي الهندسي' : 'Engineering Site Sketch'}
+                    {shared.EngineeringSiteSketch}
                   </Typography>
                   <Grid container spacing={4} alignItems='center'>
                     <Grid size={{ xs: 12, md: initialData?.siteSketch ? 8 : 12 }}>
@@ -358,7 +360,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                           <FileUploader
                             value={field.value as any}
                             onChange={field.onChange}
-                            label={locale === 'ar' ? 'ارفاق ملف الرسم الكروكي للموقع' : 'Upload Site Engineering Sketch'}
+                            label={shared.UploadSiteSketch}
                             acceptType='image'
                           />
                         )}
@@ -377,7 +379,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                           }}
                         >
                           <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 2, fontWeight: 600 }}>
-                            {locale === 'ar' ? 'الرسم المرفوع حالياً' : 'Current Uploaded Sketch'}
+                            {shared.CurrentUploadedSketch}
                           </Typography>
                           <Box
                             component='img'
@@ -408,8 +410,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
         <Grid size={{ xs: 12 }}>
           <SectionHeader
             icon='ri-parentheses-line'
-            title={locale === 'ar' ? 'إعادة مقابلة الشهود' : 'Witness Re-Interview'}
-            subtitle={locale === 'ar' ? 'تحديث إفادات الشهود الحاليين أو إضافة شهود جدد' : 'Upate statements of current witnesses or add new ones'}
+            title={shared.WitnessReInterview}
+            subtitle={shared.WitnessReInterviewDescription}
             color='warning'
             locale={locale}
           />
@@ -426,7 +428,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
               <Grid container spacing={6}>
                 <Grid size={{ xs: 12 }}>
                   <FormControl fullWidth variant='filled' error={!!errors.witnessIdsToReinterview}>
-                    <InputLabel id='witness-select-label'>{locale === 'ar' ? 'اختر الشهود لإعادة مقابلتهم' : 'Select Witnesses to Re-interview'}</InputLabel>
+                    <InputLabel id='witness-select-label'>{shared.SelectWitnessesReInterview}</InputLabel>
                     <Controller
                       name='witnessIdsToReinterview'
                       control={control}
@@ -435,7 +437,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                           {...field}
                           labelId='witness-select-label'
                           multiple
-                          input={<OutlinedInput label={locale === 'ar' ? 'اختر الشهود لإعادة مقابلتهم' : 'Select Witnesses to Re-interview'} />}
+                          input={<OutlinedInput label={shared.SelectWitnessesReInterview as string} />}
                           renderValue={selected => (
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                               {selected.map(value => {
@@ -471,7 +473,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                       <i className='ri-user-follow-line text-warning' />
                       <Typography variant='subtitle2' fontWeight={700}>
-                        {locale === 'ar' ? 'شهود تم رصدهم أثناء الزيارة الميدانية' : 'New Witnesses Observed During Visit'}
+                        {shared.NewWitnessesObserved}
                       </Typography>
                     </Box>
                     <Button
@@ -482,7 +484,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                       color='warning'
                       sx={{ borderRadius: '8px', fontWeight: 600 }}
                     >
-                      {locale === 'ar' ? 'إضافة شاهد ميداني' : 'Add Field Witness'}
+                      {shared.AddFieldWitness}
                     </Button>
                   </Box>
 
@@ -502,7 +504,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                               '&:hover': { borderColor: 'warning.main', bgcolor: 'action.selected' }
                             }}
                           >
-                            <Tooltip title={locale === 'ar' ? 'حذف' : 'Delete'}>
+                            <Tooltip title={shared.Delete || 'Delete'}>
                               <IconButton
                                 size='small'
                                 color='error'
@@ -529,8 +531,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                                       {...field}
                                       fullWidth
                                       variant='filled'
-                                      label={locale === 'ar' ? 'اسم الشاهد' : 'Witness Name'}
-                                      placeholder={locale === 'ar' ? 'الاسم بالكامل' : 'Full Name'}
+                                      label={shared.WitnessName}
+                                      placeholder={shared.FullName}
                                       error={!!errors.newWitnesses?.[index]?.name}
                                     />
                                   )}
@@ -545,8 +547,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                                       {...field}
                                       fullWidth
                                       variant='filled'
-                                      label={locale === 'ar' ? 'إفادة الشاهد الميدانية' : 'Field Statement'}
-                                      placeholder={locale === 'ar' ? 'ماذا أفاد الشاهد في موقع الحدث...' : 'What the witness stated at the incident site...'}
+                                      label={shared.FieldStatement}
+                                      placeholder={shared.StatementPlaceholder || '...'}
                                       error={!!errors.newWitnesses?.[index]?.statement}
                                     />
                                   )}
@@ -562,7 +564,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                   {fields.length === 0 && (
                     <Box sx={{ textAlign: 'center', py: 8, border: '2px dashed', borderColor: 'divider', borderRadius: '16px', bgcolor: 'action.hover' }}>
                       <Typography variant='body2' color='text.disabled'>
-                         {locale === 'ar' ? 'لم يتم إضافة شهود ميدانيين بعد' : 'No field witnesses added yet'}
+                         {shared.NoFieldWitnesses}
                       </Typography>
                     </Box>
                   )}
@@ -576,8 +578,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
         <Grid size={{ xs: 12 }}>
           <SectionHeader
             icon='ri-movie-line'
-            title={locale === 'ar' ? 'المرفقات الميدانية' : 'Field Attachments'}
-            subtitle={locale === 'ar' ? 'صور وفيديوهات توثيقية من موقع التحقيق' : 'Documentary photos and videos from the investigation site'}
+            title={shared.FieldAttachments}
+            subtitle={shared.FieldAttachmentsDescription}
             color='info'
             locale={locale}
           />
@@ -598,7 +600,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                     multiple
                     value={field.value}
                     onChange={field.onChange}
-                    label={locale === 'ar' ? 'رفع صور أو فيديوهات للتوثيق الميداني' : 'Upload Photos or Videos for Field Documentation'}
+                    label={shared.UploadFieldAttachments}
                     acceptType='all'
                   />
                 )}
@@ -608,7 +610,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                 <Box sx={{ mt: 8 }}>
                   <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
                     <i className='ri-gallery-line text-info' />
-                    {locale === 'ar' ? 'معرض المرفقات الموثقة:' : 'Documented Attachments Gallery:'}
+                    {shared.AttachmentsGallery}
                   </Typography>
                   <Grid container spacing={4}>
                     {serverAttachments.map((att, idx) => {
@@ -664,7 +666,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                                 transition: 'opacity 0.3s'
                               }}
                             >
-                              <Tooltip title={locale === 'ar' ? 'عرض المرفق' : 'View Attachment'}>
+                              <Tooltip title={shared.ViewAttachment}>
                                 <Avatar
                                   component='a'
                                   href={att.url || att.filePath}

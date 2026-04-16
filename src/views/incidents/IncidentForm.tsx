@@ -6,9 +6,10 @@ import { useParams, useRouter } from 'next/navigation'
 
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { Button, TextField, MenuItem, Box } from '@mui/material'
+import { Button, TextField, MenuItem, Box, FormControlLabel, Switch } from '@mui/material'
 import Typography from '@mui/material/Typography'
 import * as v from 'valibot'
+
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -20,10 +21,16 @@ export const reportIncidentSchema = v.object({
   incidentDateTime: v.pipe(v.string(), v.nonEmpty('Date and time are required')),
   workStartTime: v.pipe(v.string(), v.nonEmpty('Work start time is required')),
   departmentId: v.pipe(v.string(), v.nonEmpty('Location is required')),
-  description: v.pipe(v.string(), v.nonEmpty('Description is required'))
+  description: v.pipe(v.string(), v.nonEmpty('Description is required')),
+  recoveryAction: v.optional(v.string()),
+  hazardsRemoved: v.optional(v.boolean()),
+  financialLoss: v.optional(v.string()),
+  equipmentRepaired: v.optional(v.boolean())
 })
 
 export type ReportIncidentSchema = v.InferInput<typeof reportIncidentSchema>
+
+
 
 type IncidentFormProps = {
   onCancel?: () => void
@@ -38,6 +45,8 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
 
   const [loading, setLoading] = useState(false)
   const [sites, setSites] = useState<any[]>([])
+
+  const shared = (dictionary['shared'] as any) || {}
 
   useEffect(() => {
     const fetchSites = async () => {
@@ -57,6 +66,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   const {
     control,
     handleSubmit,
+    watch,
     formState: { errors }
   } = useForm<ReportIncidentSchema>({
     resolver: valibotResolver(reportIncidentSchema),
@@ -65,11 +75,18 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       incidentDateTime: '',
       workStartTime: '',
       departmentId: '',
-      description: ''
+      description: '',
+      recoveryAction: '',
+      hazardsRemoved: false,
+      financialLoss: '',
+      equipmentRepaired: false
     }
   })
 
+  const incidentType = watch('type')
+
   const onSubmit = async (data: ReportIncidentSchema) => {
+
     setLoading(true)
 
     const selectedSite = sites.find(s => s.id === data.departmentId)
@@ -83,7 +100,11 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         location: selectedSite?.name || '',
         locationAr: selectedSite?.nameAr || '',
         description: data.description,
-        descriptionAr: data.description
+        descriptionAr: data.description,
+        recoveryAction: data.recoveryAction,
+        hazardsRemoved: data.hazardsRemoved,
+        financialLoss: data.financialLoss ? Number(data.financialLoss) : undefined,
+        equipmentRepaired: data.equipmentRepaired
       })
 
       if (onSuccess) {
@@ -97,6 +118,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       setLoading(false)
     }
   }
+
 
   const handleCancel = () => {
     if (onCancel) {
@@ -151,7 +173,9 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
             }}
           >
             {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
+
           </Typography>
+
         </Box>
         <Box sx={{ width: 60, height: 4, bgcolor: 'primary.main', mt: 1, borderRadius: 2, opacity: 0.6 }} />
       </Box>
@@ -246,6 +270,66 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
             </TextField>
           )}
         />
+
+        {/* Dynamic Fields */}
+        <Box sx={{ gridColumn: { md: 'span 2' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
+          <Controller
+            name='recoveryAction'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                fullWidth
+                variant='filled'
+                label={shared.RecoveryAction || 'Immediate Recovery Action'}
+              />
+            )}
+          />
+
+          <Controller
+            name='hazardsRemoved'
+            control={control}
+            render={({ field }) => (
+              <FormControlLabel
+                control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                label={shared.HazardsRemoved || 'Hazards Removed from site?'}
+                sx={{ ml: 0, width: '100%', height: '100%', bgcolor: 'action.hover', borderRadius: '4px', px: 2 }}
+              />
+            )}
+          />
+        </Box>
+
+        {/* Property Damage Specific Fields */}
+        {incidentType === 3 && (
+          <Box sx={{ gridColumn: { md: 'span 2' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, animation: 'fadeIn 0.3s ease-in' }}>
+            <Controller
+              name='financialLoss'
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  fullWidth
+                  type='number'
+                  variant='filled'
+                  label={shared.FinancialLoss || 'Estimated Financial Loss'}
+                />
+              )}
+            />
+
+            <Controller
+              name='equipmentRepaired'
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                  label={shared.EquipmentRepaired || 'Asset/Equipment Repaired?'}
+                  sx={{ ml: 0, width: '100%', height: '100%', bgcolor: 'action.hover', borderRadius: '4px', px: 2 }}
+                />
+              )}
+            />
+          </Box>
+        )}
+
 
         <Box sx={{ gridColumn: { md: 'span 2' } }}>
           <Controller

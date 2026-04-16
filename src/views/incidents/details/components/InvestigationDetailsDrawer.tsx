@@ -61,11 +61,13 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
     responsiblePartyId: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المسؤول مطلوب' : 'Responsible Party is required'))
   })
 
-  // Call hook unconditionally to satisfy React rules of Hooks
-  const checkRcaData = investigation?.rootCauseAnalysis || []
+  // Memoize data and ID to prevent infinite re-render loops
+  const rcaData = React.useMemo(() => investigation?.rootCauseAnalysis || [], [investigation?.rootCauseAnalysis])
+  const taskId = React.useMemo(() => investigation?.id || '', [investigation?.id])
 
   // We use useRootCauses here to initialize the data and get the mock refetch handler
-  const rcaDataInfo = useRootCauses(investigation?.id || '', checkRcaData)
+  const rcaDataInfo = useRootCauses(taskId, rcaData)
+
 
   if (!investigation) return null
 
