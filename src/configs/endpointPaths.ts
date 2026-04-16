@@ -7,6 +7,8 @@ export const ENDPOINT_PATHS = {
   },
   departments: '/Departments/paged',
   sites: '/Sites/paged',
+  employees: '/Employees/paged',
+  externalEntities: '/ExternalEntities/entities/paged',
   roles: '/Roles',
   lookups: {
     incidentCauses: '/Lookups/incident-causes'

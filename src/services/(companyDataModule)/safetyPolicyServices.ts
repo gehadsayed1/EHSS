@@ -17,6 +17,11 @@ const safetyPolicyService = {
     return axiosInstance.get<PagedResponse<SafetyPolicy>>(`${API_BASE_URL}/paged`, { params })
   },
 
+  // GET POLICY BY ID
+  getPolicyById: (id: string) => {
+    return axiosInstance.get<SafetyPolicy>(`${API_BASE_URL}/${id}`)
+  },
+
   // GET /api/SafetyPolicy/{activityid}/sections/paged
   getPolicySections: (activityId: string, params: any) => {
     return axiosInstance.get(`${API_BASE_URL}/${activityId}/sections/paged`, { params })

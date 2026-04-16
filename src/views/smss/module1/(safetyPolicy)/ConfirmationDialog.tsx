@@ -6,50 +6,58 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 
+import { CircularProgress } from '@mui/material'
+
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
-export const ConfirmationDialog = ({ open, setOpen , id, type, action, title, refetch }: any) => {
-  const [loading, setLoading] = useState(false);
+export const ConfirmationDialog = ({ open, setOpen, id, type, action, title, refetch }: any) => {
+  const [loading, setLoading] = useState(false)
+  const dictionary = useDictionary().module_1.safetyPolicy
 
-    const handleClose = () => {
-        setOpen(false)
-    }
+  const handleClose = () => {
+    setOpen(false)
+  }
 
   const handleConfirm = async () => {
-    setLoading(true);
+    setLoading(true)
 
     try {
       if (type === 'delete') {
-        await safetyPolicyService.deletePolicy(id);
+        await safetyPolicyService.deletePolicy(id)
       } else if (type === 'patch') {
-        if (action === 'activate') await safetyPolicyService.activatePolicy(id);
-        if (action === 'archive') await safetyPolicyService.archivePolicy(id);
+        if (action === 'activate') await safetyPolicyService.activatePolicy(id)
+        if (action === 'archive') await safetyPolicyService.archivePolicy(id)
       }
-      
-      await refetch(); // تحديث الجدول بعد العملية
-      handleClose();
+
+      await refetch() // تحديث الجدول بعد العملية
+      handleClose()
     } catch (error) {
-      console.error("Action failed", error);
+      console.error('Action failed', error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   return (
     <Dialog open={open} maxWidth='sm' fullWidth onClose={handleClose}>
-      <DialogTitle>{title}</DialogTitle>
-      <DialogContent>هل أنت متأكد من تنفيذ هذا الإجراء؟</DialogContent>
+      <DialogTitle>{title || dictionary.confirmation.title}</DialogTitle>
+
+      <DialogContent className='pt-4'>{dictionary.confirmation.message}</DialogContent>
+
       <DialogActions>
-        <Button onClick={handleClose}>إلغاء</Button>
-        <Button 
-          onClick={handleConfirm} 
-          variant="contained" 
+        <Button onClick={handleClose}>{dictionary.confirmation.cancel}</Button>
+
+        <Button
+          onClick={handleConfirm}
+          variant='contained'
           color={type === 'delete' ? 'error' : 'primary'}
           disabled={loading}
+          startIcon={loading && <CircularProgress size={20} color='inherit' />}
         >
-          {loading ? 'جاري...' : 'تأكيد'}
+          {loading ? dictionary.confirmation.processing : dictionary.confirmation.confirm}
         </Button>
       </DialogActions>
     </Dialog>
-  );
-};
+  )
+}
