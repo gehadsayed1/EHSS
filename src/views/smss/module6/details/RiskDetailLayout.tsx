@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { useParams, usePathname, useRouter } from 'next/navigation'
 
@@ -23,6 +23,7 @@ import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 
 import RiskDetailContext from './RiskDetailContext'
+import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 
 type Props = {
   id: string
@@ -45,7 +46,7 @@ const RiskDetailLayout = ({ id, children }: Props) => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const fetchRisk = useCallback(() => {
     if (!id) return
     setLoading(true)
     getRiskById(id)
@@ -54,7 +55,10 @@ const RiskDetailLayout = ({ id, children }: Props) => {
       .finally(() => setLoading(false))
   }, [id])
 
-  // Derive active tab from URL
+  useEffect(() => {
+    fetchRisk()
+  }, [fetchRisk])
+
   const activeSlug = TABS.find(t => pathname.endsWith(`/${t.slug}`))?.slug ?? 'overview'
 
   const handleTabChange = (_: React.SyntheticEvent, slug: string) => {
@@ -79,8 +83,10 @@ const RiskDetailLayout = ({ id, children }: Props) => {
     )
   }
 
+  const lifecycle = getRiskLifecycleStatus(risk)
+
   return (
-    <RiskDetailContext.Provider value={risk}>
+    <RiskDetailContext.Provider value={{ risk, refreshRisk: fetchRisk }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {/* Header */}
         <Box>
@@ -120,7 +126,7 @@ const RiskDetailLayout = ({ id, children }: Props) => {
                     {risk.riskNumber}
                   </Typography>
                   <Chip
-                    label={risk.statusName}
+                    label={`${lifecycle.statusColor} ${lifecycle.statusName}`}
                     size='small'
                     sx={{
                       bgcolor: 'var(--mui-palette-primary-lighter)',

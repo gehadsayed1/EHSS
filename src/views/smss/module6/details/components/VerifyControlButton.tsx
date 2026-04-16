@@ -34,7 +34,7 @@ const VerifyControlButton = ({ controlId, currentStatus, onSuccess, onError }: P
         color='success'
         disabled
         startIcon={<i className='ri-checkbox-circle-line' style={{ fontSize: 13 }} />}
-        sx={{ textTransform: 'none', fontSize: '0.72rem', fontWeight: 600, px: 1.5, py: 0.75 }}
+        sx={{ textTransform: 'none', fontSize: '0.72rem', fontWeight: 600, width: 110, height: 32, px: 0 }}
       >
         Verified / محقق
       </Button>
@@ -73,7 +73,7 @@ const VerifyControlButton = ({ controlId, currentStatus, onSuccess, onError }: P
               <i className={next.status === 1 ? 'ri-time-line' : 'ri-checkbox-circle-line'} style={{ fontSize: 13 }} />
             )
           }
-          sx={{ textTransform: 'none', fontSize: '0.72rem', fontWeight: 600, px: 1.5, py: 0.75 }}
+          sx={{ textTransform: 'none', fontSize: '0.72rem', fontWeight: 600, width: 110, height: 32, px: 0 }}
         >
           {next.labelEn}
         </Button>

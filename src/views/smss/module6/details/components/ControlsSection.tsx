@@ -238,8 +238,7 @@ const ControlsSection = ({ risk }: Props) => {
               border: '1px solid',
               borderColor: 'grey.300',
               borderRadius: 0,
-              overflow: 'hidden',
-              minWidth: 'max-content'
+              overflow: 'auto'
             }}
           >
             <Table>
@@ -247,7 +246,9 @@ const ControlsSection = ({ risk }: Props) => {
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
                   <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>Control #</TableCell>
                   <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>Control Type</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>Description</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2, width: 200, maxWidth: 200 }}>
+                    Description
+                  </TableCell>
                   <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>Responsible User</TableCell>
                   <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>Responsible Department</TableCell>
                   <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>Start Date</TableCell>
@@ -285,18 +286,18 @@ const ControlsSection = ({ risk }: Props) => {
                         }}
                       />
                     </TableCell>
-                    <TableCell sx={{ py: 2.5 }}>
+                    <TableCell sx={{ py: 2.5, maxWidth: 180 }}>
                       <Box>
-                        <Typography variant='body2' fontWeight={500} sx={{ mb: 0.5 }}>
-                          {control.description || control.controlDescription}
+                        <Typography variant='body2' fontWeight={500} sx={{ mb: 0.25, fontSize: '0.82rem' }}>
+                          {(control.description || control.controlDescription || '').length > 50
+                            ? `${(control.description || control.controlDescription || '').slice(0, 50)}…`
+                            : control.description || control.controlDescription}
                         </Typography>
                         {control.descriptionAr && (
-                          <Typography
-                            variant='caption'
-                            color='text.secondary'
-                            sx={{ display: 'block', lineHeight: 1.3 }}
-                          >
-                            {control.descriptionAr}
+                          <Typography variant='caption' color='text.secondary' sx={{ lineHeight: 1.3 }}>
+                            {control.descriptionAr.length > 50
+                              ? `${control.descriptionAr.slice(0, 50)}…`
+                              : control.descriptionAr}
                           </Typography>
                         )}
                       </Box>
@@ -391,7 +392,7 @@ const ControlsSection = ({ risk }: Props) => {
                         )
                       })()}
                     </TableCell>
-                    <TableCell sx={{ py: 2.5 }} align='center'>
+                    <TableCell sx={{ py: 2, width: 360 }} align='center'>
                       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
                         <VerifyControlButton
                           controlId={control.id}
@@ -403,51 +404,43 @@ const ControlsSection = ({ risk }: Props) => {
                           <Button
                             variant='outlined'
                             size='small'
-                            startIcon={<i className='ri-eye-line' style={{ fontSize: 14 }} />}
+                            startIcon={<i className='ri-eye-line' style={{ fontSize: 13 }} />}
                             onClick={() => handleViewDetails(control)}
                             sx={{
                               textTransform: 'none',
-                              fontSize: '0.75rem',
-                              fontWeight: 500,
-                              minWidth: 'auto',
-                              px: 2.5,
-                              py: 1,
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              width: 90,
+                              height: 32,
+                              px: 0,
                               borderColor: 'primary.main',
                               color: 'primary.main',
-                              '&:hover': {
-                                borderColor: 'primary.dark',
-                                bgcolor: 'primary.lighter',
-                                transform: 'translateY(-1px)',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                              },
-                              transition: 'all 0.2s ease-in-out'
+                              '&:hover': { borderColor: 'primary.dark', bgcolor: 'primary.lighter' }
                             }}
                           >
                             View
                           </Button>
                         </Tooltip>
                         <Tooltip title='Delete Control'>
-                          <IconButton
+                          <Button
+                            variant='outlined'
                             size='small'
+                            startIcon={<i className='ri-delete-bin-line' style={{ fontSize: 13 }} />}
                             onClick={() => handleDeleteControl(control)}
                             sx={{
-                              color: 'error.main',
-                              border: '1px solid',
+                              textTransform: 'none',
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              width: 90,
+                              height: 32,
+                              px: 0,
                               borderColor: 'error.main',
-                              bgcolor: 'error.lighter',
-                              p: 1.25,
-                              '&:hover': {
-                                color: 'error.dark',
-                                borderColor: 'error.dark',
-                                bgcolor: 'error.light',
-                                transform: 'translateY(-1px)',
-                                boxShadow: '0 2px 4px rgba(244,67,54,0.3)'
-                              },
-                              transition: 'all 0.2s ease-in-out'
+                              color: 'error.main',
+                              '&:hover': { borderColor: 'error.dark', bgcolor: 'error.lighter' }
                             }}
                           >
-                            <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                          </IconButton>
+                            Delete
+                          </Button>
                         </Tooltip>
                       </Box>
                     </TableCell>
