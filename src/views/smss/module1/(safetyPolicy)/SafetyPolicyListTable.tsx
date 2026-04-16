@@ -51,6 +51,7 @@ import { ConfirmationDialog } from './ConfirmationDialog'
 import { SafetyApprovalsDialog } from './SafetyApprovalsDialog'
 import { SafetyDistributeDialog } from './SafetyDistributeDialog'
 import OptionMenu from '@/@core/components/option-menu'
+import SafetyPolicyViewDialog from './SafetyPolicyViewDialog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -195,7 +196,7 @@ const SafetyPolicyListTable = () => {
         header: dictionary['module_1'].safetyPolicy.nextReviewDate,
         cell: info => <Typography>{new Date(info.getValue()!).toLocaleDateString('ar-EG')}</Typography>
       }),
-      columnHelper.accessor('ownerDepartmentId', {
+      columnHelper.accessor('ownerDepartmentName', {
         header: dictionary['module_1'].safetyPolicy.policyOwner,
         cell: info => <Typography>{info.getValue()}</Typography>
       }),
@@ -220,8 +221,19 @@ const SafetyPolicyListTable = () => {
           return (
             <>
               <div className='flex items-center gap-1'>
-                {/* 1. Edit - بره */}
-                <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.edit}>
+                {/* 1. Edit  */}
+                <Tooltip
+                  title={dictionary['module_1'].safetyPolicy.tooltips.edit}
+                  slotProps={{
+                    popper: {
+                      sx: {
+                        zIndex: 1000,
+
+                        pointerEvents: 'none'
+                      }
+                    }
+                  }}
+                >
                   <span>
                     <OpenDialogOnElementClick
                       element={IconButton}
@@ -230,13 +242,24 @@ const SafetyPolicyListTable = () => {
                         children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
                       }}
                       dialog={SafetyPolicyFormTabs}
-                      dialogProps={{ mode: 'edit', data: row.original }}
+                      dialogProps={{ mode: 'edit', data: row.original, policyId: policyId }}
                     />
                   </span>
                 </Tooltip>
 
-                {/* 2. View - بره */}
-                <Tooltip title={dictionary['module_1'].safetyPolicy.tooltips.view}>
+                {/* 2. View  */}
+                <Tooltip
+                  title={dictionary['module_1'].safetyPolicy.tooltips.view}
+                  slotProps={{
+                    popper: {
+                      sx: {
+                        zIndex: 1000,
+
+                        pointerEvents: 'none'
+                      }
+                    }
+                  }}
+                >
                   <span>
                     <OpenDialogOnElementClick
                       element={IconButton}
@@ -244,19 +267,28 @@ const SafetyPolicyListTable = () => {
                         className: 'text-primary',
                         children: <i className='ri-eye-line text-textPrimary' />
                       }}
-                      dialog={SafetyPolicyFormTabs}
-                      dialogProps={{ mode: 'view', data: row.original }}
+                      dialog={SafetyPolicyViewDialog}
+                      dialogProps={{ policyId: policyId }}
                     />
                   </span>
                 </Tooltip>
 
-                {/* 3. Toggle Activation - بره */}
+                {/* 3. Toggle Activation  */}
                 <Tooltip
                   title={
                     isActive
                       ? dictionary['module_1'].safetyPolicy.tooltips.archive
                       : dictionary['module_1'].safetyPolicy.tooltips.activate
                   }
+                  slotProps={{
+                    popper: {
+                      sx: {
+                        zIndex: 1000,
+
+                        pointerEvents: 'none'
+                      }
+                    }
+                  }}
                 >
                   <span>
                     <OpenDialogOnElementClick
@@ -283,7 +315,18 @@ const SafetyPolicyListTable = () => {
                 </Tooltip>
 
                 {/* 3. Distribution - توزيع السياسة */}
-                <Tooltip title='توزيع السياسة'>
+                <Tooltip
+                  title={dictionary['module_1'].safetyPolicy.safetyDistribution}
+                  slotProps={{
+                    popper: {
+                      sx: {
+                        zIndex: 1000,
+
+                        pointerEvents: 'none'
+                      }
+                    }
+                  }}
+                >
                   <span>
                     <OpenDialogOnElementClick
                       element={IconButton}
@@ -297,7 +340,18 @@ const SafetyPolicyListTable = () => {
                 </Tooltip>
 
                 {/* 4. Approval - إضافة اعتماد */}
-                <Tooltip title='إضافة اعتماد'>
+                <Tooltip
+                  title={dictionary['module_1'].safetyPolicy.safetyAddApproval}
+                  slotProps={{
+                    popper: {
+                      sx: {
+                        zIndex: 1000,
+
+                        pointerEvents: 'none'
+                      }
+                    }
+                  }}
+                >
                   <span>
                     <OpenDialogOnElementClick
                       element={IconButton}
@@ -309,7 +363,7 @@ const SafetyPolicyListTable = () => {
                     />
                   </span>
                 </Tooltip>
-                {/* 4. Option Menu - الحاجات اللي جوه */}
+
                 <OptionMenu
                   iconClassName='text-textSecondary'
                   options={[

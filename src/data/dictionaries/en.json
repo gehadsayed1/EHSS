@@ -596,6 +596,68 @@
       "Date": "Date",
       "Progress": "Progress",
       "Action": "Action",
+      "safetyDistribution": "Policy Distribution",
+      "safetyAddApproval": "Add Approval",
+      "policyApproval": {
+        "dialogTitle": "Add Policy Approval",
+        "approverName": "Approver Name",
+        "approverTitle": "Job Title",
+        "roleEn": "Role (EN)",
+        "roleAr": "Role (AR)",
+        "displayOrder": "Display Order",
+        "cancel": "Cancel",
+        "save": "Save Approval",
+        "saving": "Saving...",
+        "validation": {
+          "roleRequired": "Role is required",
+          "roleArRequired": "Arabic role is required",
+          "nameRequired": "Name is required",
+          "titleRequired": "Title is required",
+          "orderMin": "Order must be at least 0"
+        }
+      },
+      "policyDistribution": {
+        "dialogTitle": "Policy Distribution",
+        "notes": "Notes",
+        "cancel": "Cancel",
+        "sendNotifications": "Send Notifications",
+        "departments": "Departments",
+        "employees": "Employees",
+        "externalEntities": "External Entities",
+        "validation": {
+          "policyIdRequired": "Policy ID is required"
+        }
+      },
+      "safetyPolicyView": {
+        "title": "View Policy",
+        "basicInfo": "Basic Information",
+        "policyNumber": "Policy Number",
+        "version": "Version",
+        "status": "Status",
+        "department": "Department",
+        "content": "Content",
+        "arabic": "Arabic",
+        "english": "English",
+        "attachments": "Attachments",
+        "approvals": "Approvals",
+        "signed": "Signed",
+        "notSigned": "Not Signed",
+        "distribution": "Distribution",
+        "departmentsCount": "Departments: ",
+        "employeesCount": "Employees: ",
+        "entitiesCount": "External Entities: ",
+        "notes": "Notes",
+        "close": "Close",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "confirmation": {
+        "title": "Confirm Action",
+        "message": "Are you sure you want to perform this action?",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "processing": "Processing..."
+      },
       "tabs": {
         "basic": "Basic Information",
         "mainInfo": "Main Policy",

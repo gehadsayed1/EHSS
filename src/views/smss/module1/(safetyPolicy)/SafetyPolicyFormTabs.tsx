@@ -44,6 +44,7 @@ import { getDepartments } from '@/services/departmentService'
 import type { DepartmentType } from '@/types/smss/module1Types'
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
+import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
 /* export const SafetyPolicySchema = v.object({
   // المجموعة 1
@@ -155,13 +156,17 @@ export const SafetyPolicySchema = v.object({
   firstAidTeam: v.optional(v.string()),
   firstAidTeamAr: v.optional(v.string()),
 
-  approvals: v.array(
-    v.object({
-      approverRole: v.string(),
-      approverName: v.string(),
-      signatureUrl: v.optional(v.string()),
-      approvedAt: v.optional(v.string())
-    })
+  approvals: v.optional(
+    v.array(
+      v.object({
+        approverRole: v.optional(v.string()),
+        approverName: v.optional(v.string()),
+
+        signature: v.optional(v.any()),
+        signatureUrl: v.optional(v.string()),
+        approvedAt: v.optional(v.string())
+      })
+    )
   ),
 
   pdfUrl: v.optional(v.string())
@@ -173,9 +178,10 @@ type SafetyPolicyFormTabsProps = {
   setOpen: (open: boolean) => void
   mode?: 'edit' | 'view'
   refetch: () => void
+  policyId: string
 }
 
-const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyPolicyFormTabsProps) => {
+const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' }: SafetyPolicyFormTabsProps) => {
   const isView = mode === 'view'
   const params = useParams()
 
@@ -185,6 +191,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyP
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [depsOptions, setDepsOptions] = useState<DepartmentType[]>([])
+  const [policy, setPolicy] = useState<SafetyPolicy | null>(null)
 
   const [tabValue, setTabValue] = useState('basic')
 
@@ -226,84 +233,10 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyP
     fetchDeps()
   }, [locale, open])
 
-  /* const handleTabChange = async (event: SyntheticEvent, newValue: string) => {
-    const fieldsByTab: Record<string, (keyof SafetyPolicySchema)[]> = {
-      basic: ['companyName', 'introduction', 'vision', 'goals', 'values', 'managementCommitments', 'rightsAndDuties'],
-      risks: ['riskManagementPlans', 'riskMatrix', 'controlSystems', 'reviewSchedules', 'safetyRecords'],
-      operations: [
-        'contractRequirements',
-        'performanceStandards',
-        'trainingSystem',
-        'reportingSystem',
-        'ambulanceTeam',
-        'communicationMethods'
-      ]
-    }
-
-    const currentFields = fieldsByTab[tabValue]
-
-    const tabOrder = ['basic', 'risks', 'operations', 'signatures']
-    const currentIndex = tabOrder.indexOf(tabValue)
-    const nextIndex = tabOrder.indexOf(newValue)
-
-    
-    console.log(nextIndex, +currentIndex)
-
-    if (nextIndex <= +currentIndex) {
-      setTabValue(newValue)
-      console.log(newValue)
-    } else {
-      //const valid = await trigger(currentFields)
-      const valid = true
-
-      if (valid) setTabValue(newValue)
-    }
-  } */
-
-  /* const {
-    control,
-    handleSubmit,
-    reset,
-    trigger,
-    formState: { errors }
-  } = useForm<SafetyPolicySchema>({
-    resolver: valibotResolver(SafetyPolicySchema),
-    mode: 'onChange',
-    defaultValues: {
-      companyName: '',
-      companyLogo: undefined,
-      introduction: '',
-      vision: '',
-      goals: '',
-      values: '',
-      managementCommitments: '',
-      rightsAndDuties: '',
-      riskManagementPlans: '',
-      riskMatrix: '',
-      controlSystems: '',
-      reviewSchedules: '',
-      safetyRecords: '',
-      contractRequirements: '',
-      performanceStandards: '',
-      trainingSystem: '',
-      communicationMethods: '',
-      reportingSystem: '',
-      ambulanceTeam: '',
-      policyNumber: '',
-      policyDate: null,
-      preparedBy: '',
-      preparedBySignature: null,
-      safetyManager: '',
-      safetyManagerSignature: null,
-      owner: '',
-      ownerSignature: null,
-      officialBody: '',
-      officialBodySignature: null
-    }
-  }) */
   const {
     control,
     handleSubmit,
+    getValues,
     reset,
     trigger,
     formState: { errors }
@@ -355,6 +288,44 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyP
     }
   })
 
+  useEffect(() => {
+    const fetchPolicy = async (id: string) => {
+      try {
+        const policyResponse = await safetyPolicyService.getPolicyById(id)
+
+        if (policyResponse && policyResponse.data) {
+          setPolicy(policyResponse.data)
+          const defaultValues = { type: 'standard', status: '' }
+          const currentValues = getValues()
+
+          const cleanIncomingData = Object.fromEntries(
+            Object.entries(policyResponse.data).filter(
+              ([_, value]) => value !== null && value !== undefined && value !== ''
+            )
+          )
+
+          reset(
+            {
+              ...defaultValues,
+              ...currentValues,
+              ...cleanIncomingData
+            },
+            {
+              keepDefaultValues: true
+            }
+          )
+          console.log('policy', policyId)
+          console.log('policy', policyResponse.data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch policy', error)
+      }
+    }
+
+    if (policyId && open) {
+      fetchPolicy(policyId)
+    }
+  }, [open, policyId, reset, getValues])
   const tabOrder = ['basic', 'company', 'risks', 'signatures']
 
   const fieldsByTab: Record<string, (keyof SafetyPolicySchema)[]> = {
@@ -427,6 +398,11 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyP
         handleSubmit(onFinalSubmit)()
       }
     } else {
+      currentFields.forEach(field => {
+        if (errors[field]) {
+          console.log(`Field [${field}] has error:`, errors[field].message)
+        }
+      })
       console.log('يوجد أخطاء في التاب الحالية')
     }
   }
@@ -442,7 +418,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyP
         console.log('تم حفظ السياسة بالكامل بنجاح!')
         console.log(response.data)
 
-        await refetch()
+        refetch()
         handleClose()
       }
     } catch (error: any) {
@@ -452,6 +428,21 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, mode = 'edit' }: SafetyP
       setIsSubmitting(false)
     }
   }
+
+  useEffect(() => {
+    if (!open) {
+      const defaultValues = { type: 'standard', status: '' }
+
+      reset(
+        {
+          ...defaultValues
+        },
+        {
+          keepDefaultValues: true
+        }
+      )
+    }
+  }, [open, reset])
 
   return (
     <Dialog
