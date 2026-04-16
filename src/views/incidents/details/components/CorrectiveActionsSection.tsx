@@ -19,11 +19,15 @@ import {
   Select,
   ToggleButton,
   ToggleButtonGroup,
+<<<<<<< HEAD
   Autocomplete,
   TablePagination,
   IconButton,
   Menu,
   ListItemIcon
+=======
+  Autocomplete
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
 
@@ -33,6 +37,7 @@ import { useForm, Controller } from 'react-hook-form'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useCorrectiveActions } from '@/hooks/useCorrectiveActions'
+<<<<<<< HEAD
 import {
   createCorrectiveAction,
   updateCorrectiveAction,
@@ -40,6 +45,9 @@ import {
   completeCorrectiveAction,
   approveCorrectiveAction
 } from '@/services/incident/correctiveActions'
+=======
+import { createCorrectiveAction } from '@/services/incident'
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
 import UserPicker from '@/components/ssmsComponents/UserPicker'
 import { getDepartments } from '@/services/departmentService'
 import type { CorrectiveAction } from '@/types/incidents'
@@ -57,7 +65,6 @@ type FormValues = {
   priority: number | ''
   assignmentType: 'User' | 'Department'
   assignedToUserName: string
-  assignedToUserId?: string
   assignedToDepartmentId: string
   dueDate: Date | null
 }
@@ -79,6 +86,7 @@ const getPriorityColor = (priority: number) =>
   PRIORITIES.find(p => p.id === priority)?.color || 'default'
 
 const getStatusColor = (status: number) => {
+<<<<<<< HEAD
   const map: Record<number, string> = {
     0: 'success', // New
     1: 'success', // Assigned / New
@@ -88,6 +96,9 @@ const getStatusColor = (status: number) => {
     5: 'error',   // Rejected / Closed
     6: 'default'
   }
+=======
+  const map: Record<number, string> = { 1: 'default', 2: 'info', 3: 'success', 4: 'error' }
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
 
   return (map[status] || 'default') as any
 }
@@ -155,6 +166,7 @@ const DepartmentPicker = ({ label, value, onChange, locale }: {
   )
 }
 
+<<<<<<< HEAD
 const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
@@ -180,12 +192,25 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
   const [openApproveModal, setOpenApproveModal] = useState(false)
   const [signature, setSignature] = useState('')
 
+=======
+const CorrectiveActionsSection = ({ incidentId, locale }: Props) => {
+  const dictionary = useDictionary()
+  const shared = (dictionary['shared'] as any) || {}
+
+  const { items, loading, refetch } = useCorrectiveActions({ incidentId })
+  const [openDialog, setOpenDialog] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
   const {
     control,
     handleSubmit,
     reset,
     watch,
+<<<<<<< HEAD
     setValue,
+=======
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
     formState: { errors }
   } = useForm<FormValues>({
     defaultValues: {
@@ -195,7 +220,10 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
       priority: '',
       assignmentType: 'User',
       assignedToUserName: '',
+<<<<<<< HEAD
       assignedToUserId: '',
+=======
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
       assignedToDepartmentId: '',
       dueDate: null
     }
@@ -203,6 +231,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
 
   const assignmentType = watch('assignmentType')
 
+<<<<<<< HEAD
   const handleOpen = (action?: CorrectiveAction) => {
     if (action) {
       setSelectedAction(action)
@@ -224,11 +253,17 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
 
     setOpenDialog(true)
   }
+=======
+  const handleOpen = () => setOpenDialog(true)
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
 
   const handleClose = () => {
     if (submitting) return
     setOpenDialog(false)
+<<<<<<< HEAD
     setSelectedAction(null)
+=======
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
     reset()
   }
 
@@ -254,14 +289,20 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
     setSubmitting(true)
 
     try {
+<<<<<<< HEAD
       const payload = {
         investigationTaskId,
+=======
+      await createCorrectiveAction({
+        incidentId,
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
         description: data.description,
         descriptionAr: data.descriptionAr,
         actionType: data.actionType as number,
         priority: data.priority as number,
         assignmentType: data.assignmentType,
 
+<<<<<<< HEAD
         // UserPicker returns full name; send as assignedToUserId with ID fallback
         assignedToUserId: data.assignmentType === 'User' ? (data as any).assignedToUserId : null,
         assignedToDepartmentId: data.assignmentType === 'Department' ? data.assignedToDepartmentId : null,
@@ -282,12 +323,24 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
 
       refetch()
       handleClose()
+=======
+        // UserPicker returns full name; send as assignedToUserId with name fallback
+        assignedToUserId: data.assignmentType === 'User' ? data.assignedToUserName : null,
+        assignedToDepartmentId: data.assignmentType === 'Department' ? data.assignedToDepartmentId : null,
+        dueDate: (data.dueDate as Date).toISOString().split('T')[0]
+      })
+
+      toast.success(shared.ActionCreatedSuccess || 'Corrective action created successfully')
+      handleClose()
+      refetch()
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
     } catch (error: any) {
       toast.error(error?.response?.data?.message || shared.Error || 'Failed to create corrective action')
     } finally {
       setSubmitting(false)
     }
   }
+<<<<<<< HEAD
 
   const handleDelete = async () => {
     if (!actionMenuAction) return
@@ -316,7 +369,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
     setSubmitting(true)
 
     try {
-      await completeCorrectiveAction(actionMenuAction.id, { 
+      await completeCorrectiveAction(actionMenuAction.id, {
         completionSignature: signature,
         id: actionMenuAction.id,
         actionNumber: actionMenuAction.actionNumber
@@ -352,6 +405,8 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
       setSubmitting(false)
     }
   }
+=======
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
 
   if (loading) {
     return (
@@ -396,7 +451,11 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
         <Button
           variant='contained'
           startIcon={<i className='ri-add-line' />}
+<<<<<<< HEAD
           onClick={() => handleOpen()}
+=======
+          onClick={handleOpen}
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
           sx={{ borderRadius: '10px', fontWeight: 700 }}
         >
           {shared.AddAction || (locale === 'ar' ? 'إضافة إجراء' : 'Add Action')}
@@ -414,7 +473,11 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
             variant='outlined'
             size='small'
             startIcon={<i className='ri-add-line' />}
+<<<<<<< HEAD
             onClick={() => handleOpen()}
+=======
+            onClick={handleOpen}
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
             sx={{ mt: 3, borderRadius: '8px' }}
           >
             {shared.AddFirstAction || (locale === 'ar' ? 'أضف أول إجراء' : 'Add First Action')}
@@ -716,10 +779,14 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                         <Box sx={{ flex: 1 }}>
                           <UserPicker
                             value={field.value}
+<<<<<<< HEAD
                             onChange={(name, _, id) => {
                               field.onChange(name)
                               if (id) setValue('assignedToUserId' as any, id)
                             }}
+=======
+                            onChange={(name) => field.onChange(name)}
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
                             label={locale === 'ar' ? 'اختر المسؤول' : 'Select Assignee'}
                           />
                         </Box>
@@ -762,6 +829,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
           </Button>
         </DialogActions>
       </Dialog>
+<<<<<<< HEAD
 
       {/* Delete Confirmation Modal */}
       <Dialog open={openDeleteModal} onClose={() => setOpenDeleteModal(false)} maxWidth='xs' fullWidth>
@@ -814,6 +882,8 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
         </DialogActions>
       </Dialog>
 
+=======
+>>>>>>> 91d3c5a (feat: implement incident reporting system with form validation, service integration, and dashboard views)
     </Box>
   )
 }

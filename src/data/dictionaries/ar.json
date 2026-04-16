@@ -482,13 +482,16 @@
     "FillRequiredFields": "يرجى تعبئة جميع الحقول المطلوبة",
     "AssignedToRequired": "يرجى تحديد الشخص المسؤول",
     "DepartmentRequired": "يرجى تحديد القسم",
+    "WitnessName": "اسم الشاهد",
     "FullName": "الاسم بالكامل",
     "StatementPlaceholder": "ماذا أفاد الشاهد في موقع الحدث...",
     "FieldDateRequired": "التاريخ مطلوب",
     "FieldNotesRequired": "الملاحظات مطلوبة",
     "WitnessNameRequired": "اسم الشاهد مطلوب",
-    "StatementRequired": "الإفادة مطلوبة"
+    "StatementRequired": "الإفادة مطلوبة",
+    "Delete": "حذف"
   },
+
   "profile": {
     "tasks": {
       "tasks": "المهمات",

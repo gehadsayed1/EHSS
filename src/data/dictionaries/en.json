@@ -482,13 +482,16 @@
     "FillRequiredFields": "Please fill in all required fields",
     "AssignedToRequired": "Please select an assignee",
     "DepartmentRequired": "Please select a department",
+    "WitnessName": "Witness Name",
     "FullName": "Full Name",
     "StatementPlaceholder": "What the witness stated at the incident site...",
     "FieldDateRequired": "Date is required",
     "FieldNotesRequired": "Notes are required",
     "WitnessNameRequired": "Witness name is required",
-    "StatementRequired": "Statement is required"
+    "StatementRequired": "Statement is required",
+    "Delete": "Delete"
   },
+
   "profile": {
     "tasks": {
       "tasks": "Tasks",
