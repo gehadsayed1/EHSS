@@ -39,7 +39,7 @@ import {
 import AddRiskModal from './AddRiskModal'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
-import { getRisks, deleteRisk } from '@/services/riskService'
+import { getRisks, deleteRisk, getRiskById } from '@/services/riskService'
 import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
 import { RiskStatus } from '@/types/risk/enums'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
@@ -130,6 +130,22 @@ const RiskListTable = () => {
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
+
+  const [editLoadingId, setEditLoadingId] = useState<string | null>(null)
+
+  const handleEditClick = async (risk: RiskDataType) => {
+    setEditLoadingId(risk.id)
+    try {
+      // Fetch full detail so chemical fields (null in paged listing) are populated
+      const full = await getRiskById(risk.id)
+      setSelectedRisk(full)
+      setAddRiskOpen(true)
+    } catch {
+      showSnackbar('Failed to load risk details for editing', 'error')
+    } finally {
+      setEditLoadingId(null)
+    }
+  }
 
   const handleDeleteClick = (risk: RiskDataType) => {
     setDeleteDialog({ open: true, risk, deleting: false })
@@ -486,11 +502,23 @@ const RiskListTable = () => {
                         )}
                       </TableCell>
 
-                      {/* Risk owner */}
+                      {/* Risk owner — show department if departmentally owned, else user */}
                       <TableCell sx={{ py: 2 }}>
-                        <Typography variant='body2' noWrap>
-                          {risk.riskOwnerName || '—'}
-                        </Typography>
+                        {risk.responsibleDepartmentName ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' noWrap>
+                              {risk.responsibleDepartmentName}
+                            </Typography>
+                          </Box>
+                        ) : (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' noWrap>
+                              {risk.riskOwnerName || '—'}
+                            </Typography>
+                          </Box>
+                        )}
                       </TableCell>
 
                       {/* Status */}
@@ -539,13 +567,15 @@ const RiskListTable = () => {
                           <Tooltip title={t.actions.edit} arrow>
                             <IconButton
                               size='small'
-                              onClick={() => {
-                                setSelectedRisk(risk)
-                                setAddRiskOpen(true)
-                              }}
+                              onClick={() => handleEditClick(risk)}
+                              disabled={editLoadingId === risk.id}
                               sx={{ color: 'warning.main' }}
                             >
-                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                              {editLoadingId === risk.id ? (
+                                <CircularProgress size={14} color='inherit' />
+                              ) : (
+                                <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                              )}
                             </IconButton>
                           </Tooltip>
                           <Tooltip title={t.actions.delete} arrow>

@@ -489,44 +489,6 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
       </Typography>
 
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12 }}>
-          <TextField
-            fullWidth
-            multiline
-            minRows={3}
-            label='Required Controls (English)'
-            value={formData.requiredControls || ''}
-            onChange={e => onInputChange('requiredControls')(e)}
-            InputLabelProps={{ shrink: true }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '8px',
-                '& fieldset': { borderColor: 'divider' },
-                '&:hover fieldset': { borderColor: 'primary.main' },
-                '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-              }
-            }}
-          />
-        </Grid>
-        <Grid size={{ xs: 12 }}>
-          <TextField
-            fullWidth
-            multiline
-            minRows={3}
-            label='Required Controls (Arabic)'
-            value={formData.requiredControlsAr || ''}
-            onChange={e => onInputChange('requiredControlsAr')(e)}
-            InputLabelProps={{ shrink: true }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '8px',
-                '& fieldset': { borderColor: 'divider' },
-                '&:hover fieldset': { borderColor: 'primary.main' },
-                '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-              }
-            }}
-          />
-        </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
           <TextField
             fullWidth

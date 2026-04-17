@@ -20,7 +20,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
 // Hazard Icons Imports
-import { getHazardIconOptions, getHazardIconByClass } from '@/data/hazardIcons'
+import { getHazardIconOptions, getHazardIconByClass, hazardIcons } from '@/data/hazardIcons'
 
 // Services Imports
 import { getUsers, type User } from '@/services/usersService'
@@ -52,7 +52,24 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
   const [loadingDepartments, setLoadingDepartments] = useState(false)
   const [apiActivities, setApiActivities] = useState<Activity[]>([])
   const [loadingActivities, setLoadingActivities] = useState(false)
-  const [selectedHazardClass, setSelectedHazardClass] = useState<string>('')
+  // Derive the hazard class from the stored URL so the Select shows the correct
+  // option on edit. hazardIcons use `link` as the unique URL key.
+  const deriveClassFromUrl = (url: string | undefined): string => {
+    if (!url) return ''
+    const match = hazardIcons.find(i => i.link === url)
+    return match?.class ?? ''
+  }
+
+  const [selectedHazardClass, setSelectedHazardClass] = useState<string>(() =>
+    deriveClassFromUrl(formData.hazardIconUrl)
+  )
+
+  // Keep selectedHazardClass in sync when formData changes (e.g. modal opens for a different risk)
+  useEffect(() => {
+    const cls = deriveClassFromUrl(formData.hazardIconUrl)
+    setSelectedHazardClass(cls)
+  }, [formData.hazardIconUrl])
+
   const [ownershipType, setOwnershipType] = useState<'department' | 'user'>(() => {
     // On edit: if responsibleDepartmentId is set, default to department; else user
     if (formData.responsibleDepartmentId) return 'department'
@@ -240,7 +257,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           <Select
             fullWidth
             id='hazard-icon-select'
-            value={formData.hazardIcon || ''}
+            value={selectedHazardClass}
             onChange={handleHazardIconChange}
             label='Select Hazard Icon'
             labelId='hazard-icon-select'
@@ -279,9 +296,12 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           <Card
             sx={{
               borderRadius: 3,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              border: '1px solid',
+              borderColor: 'divider',
+              boxShadow: 'none',
               overflow: 'hidden',
               transition: 'all 0.3s ease-in-out',
+              bgcolor: 'background.paper',
               '&:hover': {
                 boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
                 transform: 'translateY(-2px)'
@@ -299,11 +319,12 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: 'grey.50',
+                    bgcolor: 'action.hover',
                     borderRadius: 2,
                     border: '2px dashed',
-                    borderColor: 'grey.300',
-                    overflow: 'hidden'
+                    borderColor: 'divider',
+                    overflow: 'hidden',
+                    flexShrink: 0
                   }}
                 >
                   <img
@@ -315,7 +336,6 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
                       objectFit: 'contain'
                     }}
                     onError={e => {
-                      // Fallback to emoji if image fails to load
                       const target = e.target as HTMLImageElement
                       target.style.display = 'none'
                       const parent = target.parentElement
@@ -327,7 +347,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
                         fallback.style.justifyContent = 'center'
                         fallback.style.width = '100%'
                         fallback.style.height = '100%'
-                        fallback.textContent = getHazardIconByClass(formData.hazardIcon || '')?.icon || 'H'
+                        fallback.textContent = getHazardIconByClass(selectedHazardClass)?.icon || 'H'
                         parent.appendChild(fallback)
                       }
                     }}
@@ -341,9 +361,8 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
                   </Typography>
 
                   <Stack spacing={1.5}>
-                    {/* Icon Class */}
                     <Box>
-                      <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5 }}>
+                      <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5, display: 'block' }}>
                         Classification
                       </Typography>
                       <Chip
@@ -355,9 +374,8 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
                       />
                     </Box>
 
-                    {/* Icon URL */}
                     <Box>
-                      <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5 }}>
+                      <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5, display: 'block' }}>
                         Image URL
                       </Typography>
                       <Typography
@@ -382,10 +400,14 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
             sx={{
               p: 3,
               border: '2px dashed',
-              borderColor: 'grey.300',
+              borderColor: 'divider',
               borderRadius: 2,
               textAlign: 'center',
-              backgroundColor: 'grey.50'
+              bgcolor: 'action.hover',
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
           >
             <Typography variant='body2' color='text.secondary'>
@@ -398,6 +420,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       {/* ── Risk Owner (Department) ── */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
+          key={`dept-${apiDepartments.length}`}
           fullWidth
           options={apiDepartments}
           loading={loadingDepartments}
@@ -443,6 +466,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       {/* ── Risk Owner (User) ── */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
+          key={`riskOwner-${apiUsers.length}`}
           fullWidth
           options={apiUsers}
           loading={loadingUsers}
@@ -551,6 +575,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           {/* Department field */}
           {ownershipType === 'department' && (
             <Autocomplete
+              key={`respDept-${apiDepartments.length}`}
               fullWidth
               options={apiDepartments}
               loading={loadingDepartments}
@@ -603,6 +628,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           {/* User field */}
           {ownershipType === 'user' && (
             <Autocomplete
+              key={`respUser-${apiUsers.length}`}
               fullWidth
               options={apiUsers}
               loading={loadingUsers}
@@ -659,6 +685,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
+          key={`location-${apiSites.length}`}
           fullWidth
           options={apiSites}
           loading={loadingSites}
@@ -708,11 +735,12 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
+          key={`activity-${apiActivities.length}`}
           fullWidth
           options={apiActivities}
           loading={loadingActivities}
           getOptionLabel={a => `${a.name} — ${a.nameAr}`}
-          isOptionEqualToValue={(o, v) => o.id === v.id}
+          isOptionEqualToValue={(o, v) => String(o.id) === String(v.id)}
           renderOption={(props, a) => {
             const { key, ...otherProps } = props
             return (
@@ -737,28 +765,6 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
               target: { value: newValue ? String(newValue.id) : '', name: 'activityId' }
             })
           }}
-        />
-      </Grid>
-      <Grid size={{ xs: 12 }}>
-        <TextField
-          fullWidth
-          label='Current Controls (English)'
-          multiline
-          rows={2}
-          value={formData.currentControls}
-          onChange={e => onInputChange('currentControls')(e)}
-          sx={textFieldStyles}
-        />
-      </Grid>
-      <Grid size={{ xs: 12 }}>
-        <TextField
-          fullWidth
-          label='Current Controls (Arabic)'
-          multiline
-          rows={2}
-          value={formData.currentControlsAr}
-          onChange={e => onInputChange('currentControlsAr')(e)}
-          sx={textFieldStyles}
         />
       </Grid>
       <Grid size={{ xs: 12 }}>

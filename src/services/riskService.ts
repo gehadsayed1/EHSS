@@ -107,7 +107,7 @@ export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataT
 
 export const updateRisk = async (id: string, payload: Partial<RiskDataType>): Promise<RiskDataType> => {
   try {
-    const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.create}/${id}`, payload)
+    const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.byId}/${id}`, payload)
 
     return response.data
   } catch (error) {
@@ -128,7 +128,7 @@ export const getRiskById = async (id: string): Promise<RiskDataType> => {
 
 export const deleteRisk = async (id: string): Promise<void> => {
   try {
-    await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.listing}/${id}`)
+    await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.byId}/${id}`)
   } catch (error) {
     console.error('Error deleting risk:', error)
     throw error
