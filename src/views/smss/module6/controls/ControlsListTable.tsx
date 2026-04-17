@@ -234,7 +234,7 @@ const ControlsListTable = () => {
               label='Control Type'
               value={controlTypeFilter}
               onChange={e => {
-                const v = e.target.value as string
+                const v = e.target.value as unknown as string
                 setControlTypeFilter(v === '' ? '' : Number(v))
                 setPage(0)
               }}
@@ -254,7 +254,7 @@ const ControlsListTable = () => {
               label='Verification'
               value={verificationFilter}
               onChange={e => {
-                const v = e.target.value
+                const v = e.target.value as unknown as string
                 setVerificationFilter(v === '' ? '' : Number(v))
                 setPage(0)
               }}
