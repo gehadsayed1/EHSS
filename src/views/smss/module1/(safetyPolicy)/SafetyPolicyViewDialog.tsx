@@ -200,9 +200,15 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
                         {item.signatureImageUrl && (
                           <Box
                             component='img'
-                            src={item.signatureImageUrl}
+                            src={`${process.env.NEXT_PUBLIC_DATABASE_URL}${item.signatureImageUrl}`}
                             alt='signature'
-                            sx={{ height: 60, mt: 1, display: 'block' }}
+                            sx={{
+                              height: 60,
+                              mt: 1,
+                              display: 'block',
+                              objectFit: 'contain',
+                              backgroundColor: 'transparent'
+                            }}
                           />
                         )}
                         <Box mt={1}>

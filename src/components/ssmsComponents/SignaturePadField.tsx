@@ -34,7 +34,11 @@ const SignaturePadField = ({ value, onChange, disabled }: Props) => {
 
   useEffect(() => {
     if (value && sigRef.current) {
-      sigRef.current.fromDataURL(value)
+      if (sigRef.current.isEmpty()) {
+        sigRef.current.fromDataURL(value)
+      }
+    } else if (!value && sigRef.current) {
+      sigRef.current.clear()
     }
   }, [value])
 

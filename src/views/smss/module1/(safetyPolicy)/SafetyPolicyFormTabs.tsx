@@ -27,8 +27,6 @@ import TabContext from '@mui/lab/TabContext'
 import TabList from '@mui/lab/TabList'
 import TabPanel from '@mui/lab/TabPanel'
 
-import * as v from 'valibot'
-
 import { valibotResolver } from '@hookform/resolvers/valibot'
 
 import { Shield } from 'lucide-react'
@@ -44,7 +42,8 @@ import { getDepartments } from '@/services/departmentService'
 import type { DepartmentType } from '@/types/smss/module1Types'
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
-import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import { SafetyPolicySchema } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import { getRoles } from '@/services/rolesService'
 
 /* export const SafetyPolicySchema = v.object({
   // المجموعة 1
@@ -94,84 +93,6 @@ import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTy
   officialBody: v.pipe(v.string(), v.minLength(1, 'اسم الجهة الرسمية مطلوب')),
   officialBodySignature: v.nullable(v.any())
 }) */
-export const SafetyPolicySchema = v.object({
-  companyName: v.optional(v.string()),
-  companyLogo: v.nullish(
-    v.pipe(
-      v.instance(File, 'Please select a valid file'),
-      v.mimeType(['image/jpeg', 'image/png', 'image/webp'], 'Only JPEG, PNG and WebP are allowed'),
-      v.maxSize(1024 * 1024 * 5, 'Max file size is 5MB')
-    )
-  ),
-
-  // المعلومات الأساسية (POL-YYYY-###)
-  policyNumber: v.pipe(v.string(), v.minLength(1, 'رقم السياسة مطلوب')),
-  version: v.pipe(v.string(), v.minLength(1, 'الإصدار مطلوب')),
-  effectiveDate: v.pipe(v.string(), v.minLength(1, 'تاريخ الاعتماد مطلوب')),
-  reviewDate: v.pipe(v.string(), v.minLength(1, 'تاريخ المراجعة مطلوب')),
-  ownerDepartmentId: v.pipe(v.string(), v.minLength(1, 'مالك السياسة مطلوب')),
-  status: v.pipe(v.string(), v.minLength(1, 'حالة السياسة مطلوبة')),
-  policyPdf: v.pipe(
-    v.any(),
-    v.check(file => file instanceof File && file.size > 0, 'ملف السياسة مطلوب'),
-
-    v.check(file => file instanceof File && file.size <= 1 * 1024 * 1024, 'حجم الملف يجب أن يكون أقل من 1 ميجابايت'),
-
-    v.check(file => file instanceof File && file.type === 'application/pdf', 'يجب رفع ملف بصيغة PDF فقط')
-  ),
-  introduction: v.string(),
-  introductionAr: v.pipe(v.string(), v.minLength(1, 'المقدمة مطلوبة')),
-  vision: v.string(),
-  visionAr: v.pipe(v.string(), v.minLength(1, 'الرؤية مطلوبة')),
-  objectives: v.string(),
-  objectivesAr: v.pipe(v.string(), v.minLength(1, 'الأهداف مطلوبة')),
-  values: v.string(),
-  valuesAr: v.pipe(v.string(), v.minLength(1, 'القيم مطلوبة')),
-  managementCommitments: v.string(),
-  managementCommitmentsAr: v.pipe(v.string(), v.minLength(1, 'التزامات الإدارة مطلوبة')),
-  rightsAndDuties: v.string(),
-  rightsAndDutiesAr: v.pipe(v.string(), v.minLength(1, 'الحقوق والواجبات مطلوبة')),
-
-  riskManagementPlans: v.optional(v.string()),
-  riskManagementPlansAr: v.optional(v.string()),
-  riskMatrix: v.optional(v.string()),
-  riskMatrixAr: v.optional(v.string()),
-  controlSystems: v.optional(v.string()),
-  controlSystemsAr: v.optional(v.string()),
-  auditSchedules: v.optional(v.string()),
-  auditSchedulesAr: v.optional(v.string()),
-  safetyRecords: v.optional(v.string()),
-  safetyRecordsAr: v.optional(v.string()),
-
-  contractRequirements: v.optional(v.string()),
-  contractRequirementsAr: v.optional(v.string()),
-  performanceCriteria: v.optional(v.string()),
-  performanceCriteriaAr: v.optional(v.string()),
-  trainingSystem: v.optional(v.string()),
-  trainingSystemAr: v.optional(v.string()),
-  communicationMethods: v.optional(v.string()),
-  communicationMethodsAr: v.optional(v.string()),
-  reportingSystem: v.optional(v.string()),
-  reportingSystemAr: v.optional(v.string()),
-  firstAidTeam: v.optional(v.string()),
-  firstAidTeamAr: v.optional(v.string()),
-
-  approvals: v.optional(
-    v.array(
-      v.object({
-        approverRole: v.optional(v.string()),
-        approverName: v.optional(v.string()),
-
-        signature: v.optional(v.any()),
-        signatureUrl: v.optional(v.string()),
-        approvedAt: v.optional(v.string())
-      })
-    )
-  ),
-
-  pdfUrl: v.optional(v.string())
-})
-export type SafetyPolicySchema = v.InferInput<typeof SafetyPolicySchema>
 
 type SafetyPolicyFormTabsProps = {
   open: boolean
@@ -191,7 +112,8 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [depsOptions, setDepsOptions] = useState<DepartmentType[]>([])
-  const [policy, setPolicy] = useState<SafetyPolicy | null>(null)
+  const [rolesOptions, setRolesOptions] = useState<any[]>([])
+  const [policy, setPolicy] = useState<SafetyPolicySchema | null>(null)
 
   const [tabValue, setTabValue] = useState('basic')
 
@@ -218,9 +140,10 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
       try {
         setLoading(true)
 
-        const [dep] = await Promise.all([getDepartments()])
+        const [dep, roles] = await Promise.all([getDepartments(), getRoles()])
 
         setDepsOptions(dep)
+        setRolesOptions(roles)
       } catch (error) {
         console.error('Failed to fetch Deps', error)
       } finally {
@@ -237,6 +160,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
     control,
     handleSubmit,
     getValues,
+    setValue,
     reset,
     trigger,
     formState: { errors }
@@ -280,10 +204,10 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
       firstAidTeamAr: '',
 
       approvals: [
-        { approverRole: 'PreparedBy', approverName: '' },
-        { approverRole: 'SafetyManager', approverName: '' },
-        { approverRole: 'Owner', approverName: '' },
-        { approverRole: 'OfficialBody', approverName: '' }
+        { approverTitle: 'PreparedBy', approverName: '' },
+        { approverTitle: 'SafetyManager', approverName: '' },
+        { approverTitle: 'Owner', approverName: '' },
+        { approverTitle: 'OfficialBody', approverName: '' }
       ]
     }
   })
@@ -329,7 +253,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
   const tabOrder = ['basic', 'company', 'risks', 'signatures']
 
   const fieldsByTab: Record<string, (keyof SafetyPolicySchema)[]> = {
-    basic: ['policyNumber', 'version', 'effectiveDate', 'reviewDate', 'ownerDepartmentId', 'status', 'policyPdf'],
+    basic: ['policyNumber', 'version', 'effectiveDate', 'reviewDate', 'ownerDepartmentId', 'status', 'pdfUrl'],
     company: [
       'companyName',
       'companyLogo',
@@ -407,11 +331,46 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
     }
   }
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+
+      reader.readAsDataURL(file)
+      reader.onload = () => resolve(reader.result as string)
+      reader.onerror = error => reject(error)
+    })
+  }
+
   const onFinalSubmit = async (data: SafetyPolicySchema) => {
     console.log('Final Data to Server:', data)
+
+    const processedApprovals = data.approvals?.map((approval, index) => {
+      return {
+        ...approval,
+        approvedAt: new Date().toISOString(),
+        displayOrder: String(index + 1)
+      }
+    })
+
     setIsSubmitting(true)
 
     try {
+      let base64String = ''
+
+      if (data.pdfUrl instanceof File) {
+        base64String = await fileToBase64(data.pdfUrl)
+      } else if (typeof data.pdfUrl === 'string') {
+        base64String = data.pdfUrl
+      }
+
+      const finalPayload = {
+        ...data,
+        pdfUrl: base64String,
+        approvals: processedApprovals
+      }
+
+      console.log('Final finalPayload:', finalPayload)
+
       const response = await safetyPolicyService.createPolicy(data as any)
 
       if (response.status === 200 || response.status === 201) {
@@ -676,7 +635,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                     />
                     <div className='md:col-span-2'>
                       <Controller
-                        name='policyPdf'
+                        name='pdfUrl'
                         control={control}
                         render={({ field, fieldState }) => (
                           <FileUploader
@@ -694,7 +653,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
 
                 <TabPanel value='company'>
                   <div className='grid grid-cols-1 gap-5'>
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+                    {/* <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
                       <Controller
                         name='companyName'
                         control={control}
@@ -717,7 +676,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                           />
                         )}
                       />
-                    </div>
+                    </div> */}
 
                     {['introduction', 'vision', 'objectives', 'values', 'managementCommitments', 'rightsAndDuties'].map(
                       baseName => (
@@ -922,9 +881,9 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
 
                 <TabPanel value='signatures'>
                   <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                    {['preparedBySign', 'safetyManagerSign', 'ownerSign', 'officialBodySign'].map((key, index) => (
+                    {['preparedBy', 'safetyManager', 'owner', 'officialBody'].map((key, index) => (
                       <div key={key} className='p-4 border border-dashed rounded-lg space-y-4'>
-                        {/* عنوان القسم (توقيع معد السياسة، إلخ) */}
+                        {/* عنوان القسم مستخرج من القاموس */}
                         <Typography variant='h6' color='primary' className='mb-2'>
                           {
                             dictionary['module_1'].safetyPolicy.fields[
@@ -933,6 +892,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                           }
                         </Typography>
 
+                        {/* حقل الاسم */}
                         <Controller
                           name={`approvals.${index}.approverName` as any}
                           control={control}
@@ -941,7 +901,6 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                               {...field}
                               fullWidth
                               label={dictionary['module_1'].safetyPolicy.approverName}
-                              placeholder='أدخل الاسم هنا...'
                               error={!!fieldState.error}
                               helperText={fieldState.error?.message}
                             />
@@ -949,14 +908,55 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                         />
 
                         <Controller
-                          name={`approvals.${index}.signature` as any}
+                          name={`approvals.${index}.approverRole` as any}
+                          control={control}
+                          render={({ field, fieldState }) => (
+                            <Autocomplete
+                              fullWidth
+                              options={rolesOptions || []}
+                              getOptionLabel={option => (typeof option === 'string' ? option : option.name || '')}
+                              value={rolesOptions.find((r: any) => r.name === field.value) || field.value || null}
+                              freeSolo
+                              renderOption={(props, option) => (
+                                <li {...props} key={option.id || option.name}>
+                                  {option.name}
+                                </li>
+                              )}
+                              onChange={(_, data) => {
+                                const role = typeof data === 'string' ? { name: data } : data
+
+                                field.onChange(role.name)
+                                setValue(`approvals.${index}.approverRoleAr`, role.name, { shouldValidate: true })
+                              }}
+                              renderInput={params => (
+                                <TextField
+                                  {...params}
+                                  label='اختر الوظيفة'
+                                  error={!!fieldState.error}
+                                  helperText={fieldState.error?.message}
+                                />
+                              )}
+                            />
+                          )}
+                        />
+
+                        {/* حقل التوقيع */}
+                        <Controller
+                          name={`approvals.${index}.signatureImageBase64` as any}
                           control={control}
                           render={({ field, fieldState }) => (
                             <div>
                               <Typography variant='caption' sx={{ mb: 1, display: 'block' }}>
                                 {dictionary['module_1'].safetyPolicy.signature}
                               </Typography>
-                              <SignaturePadField value={field.value} onChange={field.onChange} />
+                              <SignaturePadField
+                                value={field.value}
+                                onChange={data => {
+                                  if (data !== field.value) {
+                                    field.onChange(data)
+                                  }
+                                }}
+                              />
                               {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
                             </div>
                           )}
