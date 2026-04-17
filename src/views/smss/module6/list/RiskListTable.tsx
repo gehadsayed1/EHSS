@@ -464,19 +464,29 @@ const RiskListTable = () => {
 
                       {/* Status */}
                       <TableCell sx={{ py: 2 }}>
-                        <Chip
-                          label={lifecycle.statusName}
-                          size='small'
-                          variant='tonal'
-                          color={
-                            lifecycle.statusName === 'Open'
-                              ? 'success'
-                              : lifecycle.statusName === 'Closed'
-                                ? 'error'
-                                : 'warning'
-                          }
-                          sx={{ fontWeight: 600 }}
-                        />
+                        <Box
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 0.75,
+                            px: 1.25,
+                            py: 0.5,
+                            borderRadius: '100px',
+                            bgcolor: 'action.selected',
+                            border: '1px solid',
+                            borderColor: 'divider'
+                          }}
+                        >
+                          <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+                          <Typography
+                            variant='caption'
+                            fontWeight={600}
+                            color='text.primary'
+                            sx={{ whiteSpace: 'nowrap' }}
+                          >
+                            {lifecycle.statusName}
+                          </Typography>
+                        </Box>
                       </TableCell>
 
                       {/* Created */}
