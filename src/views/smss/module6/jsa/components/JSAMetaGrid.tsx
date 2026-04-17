@@ -40,7 +40,7 @@ const JSAMetaGrid = ({ jsa }: Props) => {
       <CardContent sx={{ py: '20px !important' }}>
         <Grid container spacing={3}>
           {items.map(item => (
-            <Grid item xs={6} sm={3} key={item.label}>
+            <Grid size={{ xs: 6, sm: 3 }} key={item.label}>
               <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.5 }}>
                 {item.label}
               </Typography>
