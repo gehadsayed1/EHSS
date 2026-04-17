@@ -1,0 +1,490 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+
+import { useRouter, useParams } from 'next/navigation'
+
+import classNames from 'classnames'
+import { HeartPulse, Trash2, Plus, RefreshCw } from 'lucide-react'
+import { Controller, useForm } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
+import * as v from 'valibot'
+
+import Typography from '@mui/material/Typography'
+import Card from '@mui/material/Card'
+import CardHeader from '@mui/material/CardHeader'
+import CardContent from '@mui/material/CardContent'
+import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
+import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import TextField from '@mui/material/TextField'
+
+import { useSettings } from '@/@core/hooks/useSettings'
+import { useDictionary } from '@/contexts/DictionaryContext'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
+import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+
+import type { FirstAidItem } from '@/services/firstAidService'
+import { getBoxItems, addItem, updateItem, deleteItem, restockItem } from '@/services/firstAidService'
+
+type Props = { boxId: string }
+
+type ItemFormValues = {
+  name: string
+  nameAr: string
+  requiredQuantity: number
+  availableQuantity: number
+  expiryDate: string
+}
+
+type RestockFormValues = {
+  quantityAdded: number
+  signature: string
+}
+
+const ItemDialog = ({
+  open,
+  onClose,
+  onSave,
+  initial,
+  t
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: (data: ItemFormValues) => Promise<void>
+  initial?: FirstAidItem
+  t: any
+}) => {
+  const schema = v.object({
+    name: v.pipe(v.string(), v.nonEmpty(t.items.validation.name)),
+    nameAr: v.pipe(v.string(), v.nonEmpty(t.items.validation.name_ar)),
+    requiredQuantity: v.pipe(v.number(), v.minValue(1, t.items.validation.required_quantity)),
+    availableQuantity: v.pipe(v.number(), v.minValue(0, t.items.validation.available_quantity)),
+    expiryDate: v.pipe(v.string(), v.nonEmpty(t.items.validation.expiry_date))
+  })
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<ItemFormValues>({
+    resolver: valibotResolver(schema),
+    defaultValues: {
+      name: initial?.name ?? '',
+      nameAr: initial?.nameAr ?? '',
+      requiredQuantity: initial?.requiredQuantity ?? 1,
+      availableQuantity: initial?.availableQuantity ?? 1,
+      expiryDate: initial?.expiryDate?.split('T')[0] ?? ''
+    }
+  })
+
+  useEffect(() => {
+    if (open) {
+      reset({
+        name: initial?.name ?? '',
+        nameAr: initial?.nameAr ?? '',
+        requiredQuantity: initial?.requiredQuantity ?? 1,
+        availableQuantity: initial?.availableQuantity ?? 1,
+        expiryDate: initial?.expiryDate?.split('T')[0] ?? ''
+      })
+    }
+  }, [open, initial, reset])
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
+      <DialogTitle>{initial ? t.items.edit_title : t.items.add_title}</DialogTitle>
+      <form onSubmit={handleSubmit(onSave)}>
+        <DialogContent className='flex flex-col gap-4 pt-2'>
+          <Controller
+            name='name'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                label={t.items.fields.name}
+                error={!!errors.name}
+                helperText={errors.name?.message}
+                {...field}
+              />
+            )}
+          />
+          <Controller
+            name='nameAr'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                label={t.items.fields.name_ar}
+                error={!!errors.nameAr}
+                helperText={errors.nameAr?.message}
+                {...field}
+              />
+            )}
+          />
+          <div className='grid grid-cols-2 gap-3'>
+            <Controller
+              name='requiredQuantity'
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  fullWidth
+                  type='number'
+                  label={t.items.fields.required_quantity}
+                  error={!!errors.requiredQuantity}
+                  helperText={errors.requiredQuantity?.message}
+                  {...field}
+                  onChange={e => field.onChange(Number(e.target.value))}
+                />
+              )}
+            />
+            <Controller
+              name='availableQuantity'
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  fullWidth
+                  type='number'
+                  label={t.items.fields.available_quantity}
+                  error={!!errors.availableQuantity}
+                  helperText={errors.availableQuantity?.message}
+                  {...field}
+                  onChange={e => field.onChange(Number(e.target.value))}
+                />
+              )}
+            />
+          </div>
+          <Controller
+            name='expiryDate'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                type='date'
+                label={t.items.fields.expiry_date}
+                InputLabelProps={{ shrink: true }}
+                error={!!errors.expiryDate}
+                helperText={errors.expiryDate?.message}
+                {...field}
+              />
+            )}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} variant='outlined' color='secondary'>
+            {t.items.actions.cancel}
+          </Button>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
+            {t.items.actions.save}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  )
+}
+
+const RestockDialog = ({
+  open,
+  onClose,
+  onSave,
+  item,
+  t
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: (data: RestockFormValues) => Promise<void>
+  item: FirstAidItem | null
+  t: any
+}) => {
+  const schema = v.object({
+    quantityAdded: v.pipe(v.number(), v.minValue(1, t.items.validation.quantity_to_add)),
+    signature: v.pipe(v.string(), v.nonEmpty(t.items.validation.signature))
+  })
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<RestockFormValues>({
+    resolver: valibotResolver(schema),
+    defaultValues: { quantityAdded: 1, signature: '' }
+  })
+
+  useEffect(() => {
+    if (open) reset({ quantityAdded: 1, signature: '' })
+  }, [open, reset])
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
+      <DialogTitle>{t.items.restock_title}</DialogTitle>
+      <form onSubmit={handleSubmit(onSave)}>
+        <DialogContent className='flex flex-col gap-4 pt-2'>
+          {item && (
+            <Typography variant='body2' color='text.secondary'>
+              {item.name} — {t.items.fields.available_quantity}: {item.availableQuantity} / {item.requiredQuantity}
+            </Typography>
+          )}
+          <Controller
+            name='quantityAdded'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                type='number'
+                label={t.items.fields.quantity_to_add}
+                error={!!errors.quantityAdded}
+                helperText={errors.quantityAdded?.message}
+                {...field}
+                onChange={e => field.onChange(Number(e.target.value))}
+              />
+            )}
+          />
+          <div>
+            <Typography variant='body2' className='mb-1'>
+              {t.items.fields.signature}
+            </Typography>
+            <Controller
+              name='signature'
+              control={control}
+              render={({ field }) => <SignaturePadField value={field.value} onChange={field.onChange} />}
+            />
+            {errors.signature && (
+              <Typography variant='caption' color='error'>
+                {errors.signature.message}
+              </Typography>
+            )}
+          </div>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} variant='outlined' color='secondary'>
+            {t.items.actions.cancel}
+          </Button>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
+            {t.items.actions.save}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  )
+}
+
+const ItemsManagement = ({ boxId }: Props) => {
+  const dictionary = useDictionary()
+  const { settings } = useSettings()
+  const router = useRouter()
+  const params = useParams()
+  const { lang: locale } = params
+
+  const t = dictionary['first_aid']
+
+  const [items, setItems] = useState<FirstAidItem[]>([])
+  const [itemDialogOpen, setItemDialogOpen] = useState(false)
+  const [restockDialogOpen, setRestockDialogOpen] = useState(false)
+  const [selectedItem, setSelectedItem] = useState<FirstAidItem | null>(null)
+
+  const loadItems = () => {
+    getBoxItems(boxId)
+      .then(setItems)
+      .catch(() => setItems([]))
+  }
+
+  useEffect(() => {
+    loadItems()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boxId])
+
+  const handleSaveItem = async (data: ItemFormValues) => {
+    if (selectedItem) {
+      await updateItem(selectedItem.id, data)
+    } else {
+      await addItem(boxId, data)
+    }
+
+    loadItems()
+    setItemDialogOpen(false)
+    setSelectedItem(null)
+  }
+
+  const handleRestock = async (data: RestockFormValues) => {
+    if (!selectedItem) return
+    await restockItem(selectedItem.id, { itemId: selectedItem.id, ...data })
+    loadItems()
+    setRestockDialogOpen(false)
+    setSelectedItem(null)
+  }
+
+  const handleDelete = async (itemId: string) => {
+    await deleteItem(itemId)
+    loadItems()
+  }
+
+  const getItemStatus = (item: FirstAidItem) => {
+    if (item.isExpired) return { label: t.items.status.expired, color: 'error' as const }
+    if (item.isExpiringSoon) return { label: t.items.status.expiring_soon, color: 'warning' as const }
+    if (item.isLowStock) return { label: t.items.status.low_stock, color: 'warning' as const }
+
+    return { label: t.items.status.ok, color: 'success' as const }
+  }
+
+  return (
+    <div className='flex bs-full justify-center'>
+      <div
+        className={classNames(
+          'flex bs-full items-start justify-center flex-1 relative md:!min-is-[unset] [background:var(--c1-bg-linear)]',
+          { 'border-ie': settings.skin === 'bordered' }
+        )}
+      >
+        <div className='flex flex-1 flex-col'>
+          <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
+            <div className='flex justify-between items-center'>
+              <div className='flex items-center gap-3'>
+                <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
+                  <HeartPulse className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+                </div>
+                <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>{t.items.title}</h1>
+              </div>
+              <Button
+                variant='outlined'
+                color='secondary'
+                onClick={() => router.push(`/${locale}/first-aid/boxes/${boxId}`)}
+              >
+                {dictionary['shared'].mainPage}
+              </Button>
+            </div>
+          </div>
+
+          <div className='p-6 pt-0'>
+            <Card sx={{ boxShadow: 0 }}>
+              <CardHeader
+                title={t.items.list_title}
+                action={
+                  <Button
+                    variant='contained'
+                    startIcon={<Plus size={16} />}
+                    onClick={() => {
+                      setSelectedItem(null)
+                      setItemDialogOpen(true)
+                    }}
+                  >
+                    {t.items.actions.add}
+                  </Button>
+                }
+              />
+              <CardContent>
+                {items.length === 0 ? (
+                  <Typography className='text-center py-6' color='text.secondary'>
+                    {dictionary['shared'].No_data_available}
+                  </Typography>
+                ) : (
+                  <div className='flex flex-col gap-3'>
+                    {items.map(item => {
+                      const status = getItemStatus(item)
+
+                      return (
+                        <div
+                          key={item.id}
+                          className='flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--mui-palette-action-hover)] transition-colors'
+                        >
+                          <div className='flex-1'>
+                            <Typography className='font-medium'>{item.name}</Typography>
+                            <Typography variant='body2' color='text.secondary'>
+                              {item.nameAr}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary'>
+                              {t.items.fields.expiry_date}: {new Date(item.expiryDate).toLocaleDateString()}
+                            </Typography>
+                          </div>
+
+                          <div className='flex items-center gap-4'>
+                            <div className='text-end'>
+                              <Typography variant='body2' color='text.secondary'>
+                                {t.items.fields.available_quantity}
+                              </Typography>
+                              <Typography className='font-medium'>
+                                {item.availableQuantity} / {item.requiredQuantity}
+                              </Typography>
+                            </div>
+                            <Chip label={status.label} color={status.color} size='small' />
+                            <div className='flex gap-1'>
+                              <IconButton
+                                size='small'
+                                className='text-info'
+                                title={t.items.actions.restock}
+                                onClick={() => {
+                                  setSelectedItem(item)
+                                  setRestockDialogOpen(true)
+                                }}
+                              >
+                                <RefreshCw size={16} />
+                              </IconButton>
+                              <IconButton
+                                size='small'
+                                className='text-warning'
+                                onClick={() => {
+                                  setSelectedItem(item)
+                                  setItemDialogOpen(true)
+                                }}
+                              >
+                                <i className='ri-edit-box-line text-[18px]' />
+                              </IconButton>
+                              <OpenDialogOnElementClick
+                                element={IconButton}
+                                elementProps={{
+                                  size: 'small',
+                                  className: 'text-error',
+                                  children: <Trash2 size={16} />
+                                }}
+                                dialog={ConfirmDialog}
+                                dialogProps={{
+                                  title: t.items.actions.deleteTitle,
+                                  description: t.items.actions.deleteDescription,
+                                  onConfirm: () => handleDelete(item.id),
+                                  icon: Trash2,
+                                  btnColor: 'error'
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      <ItemDialog
+        open={itemDialogOpen}
+        onClose={() => {
+          setItemDialogOpen(false)
+          setSelectedItem(null)
+        }}
+        onSave={handleSaveItem}
+        initial={selectedItem ?? undefined}
+        t={t}
+      />
+
+      <RestockDialog
+        open={restockDialogOpen}
+        onClose={() => {
+          setRestockDialogOpen(false)
+          setSelectedItem(null)
+        }}
+        onSave={handleRestock}
+        item={selectedItem}
+        t={t}
+      />
+    </div>
+  )
+}
+
+export default ItemsManagement

@@ -265,6 +265,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             </MenuItem>
           </SubMenu>
 
+          <SubMenu label={dictionary['navigation'].first_aid} icon={<i className='ri-first-aid-kit-line' />}>
+            <MenuItem href={`/${locale}/first-aid/dashboard`}>{dictionary['navigation'].firstAidDashboard}</MenuItem>
+
+            <MenuItem href={`/${locale}/first-aid/boxes`}>{dictionary['navigation'].firstAidBoxes}</MenuItem>
+
+            <MenuItem href={`/${locale}/first-aid/alerts`}>{dictionary['navigation'].firstAidAlerts}</MenuItem>
+          </SubMenu>
+
           <SubMenu label={dictionary['navigation'].documentLibrary_title} icon={<i className='ri-book-open-line' />}>
             <MenuItem href={`/${locale}/document-library`}>
               {dictionary['navigation'].documentLibrary_services.documents}
