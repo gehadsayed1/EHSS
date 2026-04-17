@@ -196,7 +196,7 @@ const SafetyPolicyListTable = () => {
         header: dictionary['module_1'].safetyPolicy.nextReviewDate,
         cell: info => <Typography>{new Date(info.getValue()!).toLocaleDateString('ar-EG')}</Typography>
       }),
-      columnHelper.accessor('ownerDepartmentName', {
+      columnHelper.accessor('ownerDepartmentId', {
         header: dictionary['module_1'].safetyPolicy.policyOwner,
         cell: info => <Typography>{info.getValue()}</Typography>
       }),
@@ -268,7 +268,7 @@ const SafetyPolicyListTable = () => {
                         children: <i className='ri-eye-line text-textPrimary' />
                       }}
                       dialog={SafetyPolicyViewDialog}
-                      dialogProps={{ policyId: policyId }}
+                      dialogProps={{ policyId: policyId, refetch: refetch }}
                     />
                   </span>
                 </Tooltip>
