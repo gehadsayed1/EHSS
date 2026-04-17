@@ -1,861 +1,695 @@
 'use client'
 
-// React Imports
-import { useEffect, useState, useMemo } from 'react'
-
-// Next Imports
-import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
-
-// MUI Imports
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import Divider from '@mui/material/Divider'
-import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
-import IconButton from '@mui/material/IconButton'
-import CircularProgress from '@mui/material/CircularProgress'
-import { styled } from '@mui/material/styles'
-import TablePagination from '@mui/material/TablePagination'
-import Avatar from '@mui/material/Avatar'
-import Box from '@mui/material/Box'
-import InputAdornment from '@mui/material/InputAdornment'
-import MenuItem from '@mui/material/MenuItem'
-import type { TextFieldProps } from '@mui/material/TextField'
-
-// Third-party Imports
-import classnames from 'classnames'
-import { rankItem } from '@tanstack/match-sorter-utils'
 import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
-  getPaginationRowModel,
-  getSortedRowModel
-} from '@tanstack/react-table'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-
-// Type Imports
-import type { ThemeColor } from '@core/types'
-import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
-import type { Locale } from '@configs/i18n'
-import { RiskStatus } from '@/types/risk/enums'
-import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
-
-// Component Imports
+  Box,
+  Typography,
+  Button,
+  TextField,
+  MenuItem,
+  IconButton,
+  Tooltip,
+  CircularProgress,
+  TablePagination,
+  InputAdornment,
+  Card,
+  CardContent,
+  Divider,
+  Chip,
+  Avatar,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Alert,
+  Snackbar,
+  FormControl,
+  InputLabel,
+  Select,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
+} from '@mui/material'
 import AddRiskModal from './AddRiskModal'
-import OptionMenu from '@core/components/option-menu'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
-import { getRisks } from '@/services/riskService'
-
-// Util Imports
+import { getRisks, deleteRisk, getRiskById } from '@/services/riskService'
+import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
+import { RiskStatus } from '@/types/risk/enums'
+import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useRiskTableTranslations } from '@/hooks/useRiskTableTranslations'
+import type { Locale } from '@configs/i18n'
 
-// Style Imports
-import tableStyles from '@core/styles/table.module.css'
+// ─── Empty state ──────────────────────────────────────────────────────────────
 
-declare module '@tanstack/table-core' {
-  interface FilterFns {
-    fuzzy: FilterFn<unknown>
-  }
-  interface FilterMeta {
-    itemRank: RankingInfo
-  }
-}
+const EmptyState = ({ hasFilters, onCreateClick }: { hasFilters: boolean; onCreateClick: () => void }) => (
+  <Card
+    elevation={0}
+    sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, textAlign: 'center', py: 8, px: 3 }}
+  >
+    <Box
+      sx={{
+        width: 64,
+        height: 64,
+        borderRadius: '50%',
+        bgcolor: 'action.hover',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        mb: 2
+      }}
+    >
+      <i className='ri-file-search-line' style={{ fontSize: 32, opacity: 0.4 }} />
+    </Box>
+    <Typography variant='h6' fontWeight={600} color='text.secondary' sx={{ mb: 1 }}>
+      {hasFilters ? 'No Results Found' : 'No Risks Registered'}
+    </Typography>
+    <Typography variant='body2' color='text.disabled' sx={{ mb: 3, maxWidth: 340, mx: 'auto' }}>
+      {hasFilters
+        ? "Try adjusting your search or filter to find what you're looking for."
+        : 'Start by adding your first risk to the register.'}
+    </Typography>
+    {!hasFilters && (
+      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
+        Add Risk
+      </Button>
+    )}
+  </Card>
+)
 
-type RiskTypeWithAction = RiskDataType & {
-  action?: string
-}
+const LoadingState = () => (
+  <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 10 }}>
+    <CircularProgress size={36} />
+  </Box>
+)
 
-type StatusType = {
-  [key: string]: ThemeColor
-}
-
-// Styled Components
-const Icon = styled('i')({})
-
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
-  const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
-
-  // Return if the item should be filtered in/out
-  return itemRank.passed
-}
-
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
-}
-
-// Column Definitions
-const columnHelper = createColumnHelper<RiskTypeWithAction>()
+// ─── Component ────────────────────────────────────────────────────────────────
 
 const RiskListTable = () => {
-  // States
-  const [addRiskOpen, setAddRiskOpen] = useState(false)
-  const [selectedRisk, setSelectedRisk] = useState<RiskDataType | null>(null)
-  const [rowSelection, setRowSelection] = useState({})
-
-  // Handlers
-  const handleModalClose = () => {
-    setAddRiskOpen(false)
-    setSelectedRisk(null)
-  }
-
-  const [data, setData] = useState<RiskDataType[]>([])
-  const [filteredData, setFilteredData] = useState<RiskDataType[]>([])
-  const [globalFilter, setGlobalFilter] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  const [pagination, setPagination] = useState({
-    pageIndex: 0,
-    pageSize: 5
-  })
-
-  const [totalRows, setTotalRows] = useState(0)
-
-  const [filters, setFilters] = useState({
-    status: '',
-    departmentId: ''
-  })
-
-  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
-  const [users, setUsers] = useState<{ id: string; name: string }[]>([])
-  const [statuses, setStatuses] = useState<{ status: number; statusName: string }[]>([])
-
-  // Hooks
   const { lang: locale } = useParams()
-  const t = useRiskTableTranslations()
   const router = useRouter()
   const searchParams = useSearchParams()
+  const t = useRiskTableTranslations()
 
-  // Update URL with current state (excluding pagination)
-  const updateURL = () => {
-    const params = new URLSearchParams(searchParams.toString())
+  // ── State ──
+  const [addRiskOpen, setAddRiskOpen] = useState(false)
+  const [selectedRisk, setSelectedRisk] = useState<RiskDataType | null>(null)
+  const [data, setData] = useState<RiskDataType[]>([])
+  const [totalRows, setTotalRows] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [filters, setFilters] = useState({ status: '', departmentId: '' })
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
+  const [users, setUsers] = useState<{ id: string; name: string }[]>([])
+  const [statuses] = useState([
+    { status: RiskStatus.Open, statusName: 'Open' },
+    { status: RiskStatus.InProgress, statusName: 'InProgress' },
+    { status: RiskStatus.Monitored, statusName: 'Monitored' },
+    { status: RiskStatus.Closed, statusName: 'Closed' }
+  ])
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; risk: RiskDataType | null; deleting: boolean }>({
+    open: false,
+    risk: null,
+    deleting: false
+  })
 
-    // Remove pagination parameters from URL
-    params.delete('Page')
-    params.delete('PageSize')
+  const showSnackbar = (message: string, severity: 'success' | 'error') =>
+    setSnackbar({ open: true, message, severity })
 
-    // Update filters with capital letters
-    if (filters.status) {
-      params.set('status', filters.status)
-    } else {
-      params.delete('status')
+  const [editLoadingId, setEditLoadingId] = useState<string | null>(null)
+
+  const handleEditClick = async (risk: RiskDataType) => {
+    setEditLoadingId(risk.id)
+    try {
+      // Fetch full detail so chemical fields (null in paged listing) are populated
+      const full = await getRiskById(risk.id)
+      setSelectedRisk(full)
+      setAddRiskOpen(true)
+    } catch {
+      showSnackbar('Failed to load risk details for editing', 'error')
+    } finally {
+      setEditLoadingId(null)
     }
-
-    if (filters.departmentId) {
-      params.set('departmentId', filters.departmentId)
-    } else {
-      params.delete('departmentId')
-    }
-
-    if (globalFilter) {
-      params.set('SearchTerm', globalFilter)
-    } else {
-      params.delete('SearchTerm')
-    }
-
-    const newURL = `${window.location.pathname}?${params.toString()}`
-
-    router.replace(newURL)
   }
 
-  // Fetch departments, users, and statuses
+  const handleDeleteClick = (risk: RiskDataType) => {
+    setDeleteDialog({ open: true, risk, deleting: false })
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteDialog.risk) return
+    setDeleteDialog(d => ({ ...d, deleting: true }))
+    try {
+      await deleteRisk(deleteDialog.risk.id)
+      showSnackbar('Risk deleted successfully', 'success')
+      fetchRisks()
+    } catch {
+      showSnackbar('Failed to delete risk', 'error')
+    } finally {
+      setDeleteDialog({ open: false, risk: null, deleting: false })
+    }
+  }
+
+  // ── Lookups ──
   useEffect(() => {
-    const fetchDepartments = async () => {
-      try {
-        const deptData = await getDepartments()
-
-        setDepartments(deptData || [])
-      } catch (error) {
-        console.error('Error fetching departments:', error)
-      }
-    }
-
-    const fetchUsers = async () => {
-      try {
-        const usersData = await getUsers()
-
+    getDepartments()
+      .then(d => setDepartments(d || []))
+      .catch(() => {})
+    getUsers()
+      .then(u =>
         setUsers(
-          (usersData || []).map(user => ({ id: user.id, name: user.fullName || user.userName || user.email || '' }))
+          (u || []).map((user: any) => ({ id: user.id, name: user.fullName || user.userName || user.email || '' }))
         )
-      } catch (error) {
-        console.error('Error fetching users:', error)
-      }
-    }
-
-    const fetchStatuses = async () => {
-      try {
-        // Use local enum instead of API call since /Risk/statuses endpoint doesn't exist
-        const statusesData = [
-          { status: RiskStatus.Open, statusName: 'Open' },
-          { status: RiskStatus.InProgress, statusName: 'InProgress' },
-          { status: RiskStatus.Monitored, statusName: 'Monitored' },
-          { status: RiskStatus.Closed, statusName: 'Closed' }
-        ]
-        setStatuses(statusesData)
-      } catch (error) {
-        console.error('Error setting statuses:', error)
-        setStatuses([])
-      }
-    }
-
-    fetchDepartments()
-    fetchUsers()
-    fetchStatuses()
+      )
+      .catch(() => {})
   }, [])
 
-  // Fetch risks
+  // ── Init from URL ──
+  useEffect(() => {
+    setFilters({
+      status: searchParams.get('status') || '',
+      departmentId: searchParams.get('departmentId') || ''
+    })
+    setGlobalFilter(searchParams.get('SearchTerm') || '')
+  }, [])
+
+  // ── Fetch ──
   const fetchRisks = async () => {
     setLoading(true)
-
+    const statusMap: Record<string, string> = { '0': 'open', '1': 'inprogress', '2': 'monitored', '3': 'closed' }
     try {
-      // Convert status enum value to string format expected by backend
-      const statusMap: { [key: string]: string } = {
-        '0': 'open',
-        '1': 'inprogress',
-        '2': 'monitored',
-        '3': 'closed'
-      }
-
       const params: RiskParams = {
-        Page: pagination.pageIndex + 1,
-        PageSize: pagination.pageSize,
+        Page: page + 1,
+        PageSize: pageSize,
         SearchTerm: globalFilter || undefined,
         ...(filters.status !== '' && { status: statusMap[filters.status] || filters.status }),
         ...(filters.departmentId !== '' && { departmentId: filters.departmentId })
       }
-
       const response: RiskResponse = await getRisks(params)
-
-      // Use the backend response structure
-      const risksData = response.items || []
-      const totalRecords = response.totalCount || 0
-
-      setData(risksData)
-      setFilteredData(risksData)
-      setTotalRows(totalRecords)
-    } catch (error) {
-      console.error('Error fetching risks:', error)
+      setData(response.items || [])
+      setTotalRows(response.totalCount || 0)
+    } catch {
       setData([])
-      setFilteredData([])
       setTotalRows(0)
-      setStatuses([])
     } finally {
       setLoading(false)
     }
   }
 
-  // Initialize state from URL on mount (excluding pagination)
-  useEffect(() => {
-    const status = searchParams.get('status') || ''
-    const departmentId = searchParams.get('departmentId') || ''
-    const search = searchParams.get('SearchTerm') || ''
-
-    setFilters({ status, departmentId })
-    setGlobalFilter(search)
-  }, [])
-
-  // Update URL when filters and search change (excluding pagination)
-  useEffect(() => {
-    updateURL()
-  }, [filters, globalFilter])
-
   useEffect(() => {
     fetchRisks()
-  }, [pagination.pageIndex, pagination.pageSize, filters, globalFilter])
+  }, [page, pageSize, filters, globalFilter])
 
-  const columns = useMemo<ColumnDef<RiskTypeWithAction, any>[]>(
-    () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-      columnHelper.accessor('riskNumber', {
-        header: t.columns.riskNumber,
-        cell: ({ row }) => (
-          <Typography
-            variant='body2'
-            sx={{ fontWeight: 700, color: 'primary.main', letterSpacing: '0.5px', fontFamily: 'monospace' }}
-          >
-            {row.original.riskNumber}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('title', {
-        header: t.columns.title,
-        cell: ({ row }) => (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, minWidth: 250 }}>
-            <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', lineHeight: 1.4 }}>
-              {row.original.title}
-            </Typography>
-            {row.original.titleAr && (
-              <Typography variant='caption' sx={{ color: 'text.secondary', lineHeight: 1.3 }}>
-                {row.original.titleAr}
-              </Typography>
-            )}
-          </Box>
-        ),
-        size: 300,
-        minSize: 250
-      }),
-      columnHelper.accessor('description', {
-        header: t.columns.description,
-        cell: ({ row }) => (
-          <Box sx={{ maxWidth: 300 }}>
-            <Typography
-              variant='body2'
-              sx={{
-                color: 'text.secondary',
-                lineHeight: 1.4,
-                overflow: 'hidden',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                textOverflow: 'ellipsis'
-              }}
-            >
-              {row.original.description}
-            </Typography>
-          </Box>
-        ),
-        size: 250,
-        minSize: 200
-      }),
-      columnHelper.accessor('hazardIcon', {
-        header: t.columns.hazardIcon,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-2'>
-            {row.original.hazardIconUrl ? (
-              <Avatar src={row.original.hazardIconUrl} alt={row.original.hazardIcon} sx={{ width: 32, height: 32 }} />
-            ) : (
-              <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.main' }}>
-                {row.original.hazardIcon?.charAt(0) || 'H'}
-              </Avatar>
-            )}
-            <Typography variant='body2'>{row.original.hazardIcon}</Typography>
-          </div>
-        )
-      }),
-      columnHelper.accessor('locationName', {
-        header: t.columns.location,
-        cell: ({ row }) => (
-          <Typography variant='body2' color='text.primary'>
-            {row.original.locationName || '-'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('departmentName', {
-        header: t.columns.department,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.departmentName}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('activityName', {
-        header: t.columns.activity,
-        cell: ({ row }) => (
-          <Typography variant='body2' color='text.primary'>
-            {row.original.activityName || '-'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('chemicalProductIdentifier', {
-        header: t.columns.chemical,
-        cell: ({ row }) => (
-          <Typography variant='body2' color='text.primary'>
-            {row.original.chemicalProductIdentifier || '-'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('riskOwnerName', {
-        header: t.columns.riskOwner,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.riskOwnerName}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('status', {
-        header: t.columns.status,
-        cell: ({ row }) => {
-          const lifecycle = getRiskLifecycleStatus(row.original)
-          return (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '3px 10px',
-                borderRadius: '100px',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                lineHeight: 1.5,
-                whiteSpace: 'nowrap',
-                backgroundColor: 'var(--mui-palette-action-selected)',
-                color: 'var(--mui-palette-text-primary)'
-              }}
-            >
-              <span style={{ fontSize: 14, lineHeight: 1 }}>{lifecycle.statusColor}</span>
-              {lifecycle.statusName}
-            </span>
-          )
-        }
-      }),
-      columnHelper.accessor('createdByName', {
-        header: t.columns.createdBy,
-        cell: ({ row }) => (
-          <Typography variant='body2' color='text.primary'>
-            {row.original.createdByName}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('createdAt', {
-        header: t.columns.created,
-        cell: ({ row }) => (
-          <Typography variant='body2'>{new Date(row.original.createdAt).toLocaleDateString()}</Typography>
-        )
-      }),
-      columnHelper.accessor('action', {
-        header: t.columns.action,
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            <IconButton
-              onClick={() => {
-                const riskDetailsUrl = getLocalizedUrl(`/apps/risk/${row.original.id}`, locale as Locale)
-                router.push(riskDetailsUrl)
-              }}
-              title={t.actions.view}
-            >
-              <i className='ri-eye-line text-textSecondary' />
-            </IconButton>
-            <IconButton
-              onClick={() => {
-                setSelectedRisk(row.original)
-                setAddRiskOpen(true)
-              }}
-              title={t.actions.edit}
-            >
-              <i className='ri-edit-box-line text-textSecondary' />
-            </IconButton>
-            <IconButton onClick={() => console.log('Delete risk:', row.original.id)} title={t.actions.delete}>
-              <i className='ri-delete-bin-7-line text-textSecondary' />
-            </IconButton>
-            <OptionMenu
-              iconButtonProps={{ size: 'medium' }}
-              iconClassName='text-textSecondary'
-              options={[
-                {
-                  text: t.actions.download,
-                  icon: 'ri-download-line',
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                },
-                {
-                  text: t.actions.export,
-                  icon: 'ri-file-text-line',
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                }
-              ]}
-            />
-          </div>
-        ),
-        enableSorting: false
-      })
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, filteredData]
-  )
-
-  const table = useReactTable({
-    data: filteredData,
-    columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
-    state: {
-      rowSelection,
-      globalFilter,
-      pagination
-    },
-    pageCount: Math.ceil(totalRows / pagination.pageSize),
-    enableRowSelection: true,
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    onPaginationChange: setPagination,
-    manualPagination: true,
-    manualFiltering: true
-  })
+  const hasFilters = !!globalFilter || !!filters.status || !!filters.departmentId
+  const navigateTo = (id: string) => router.push(getLocalizedUrl(`/apps/risk/${id}`, locale as Locale))
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-      {/* Header */}
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 3,
-          flexWrap: 'wrap',
-          gap: 2
-        }}
-      >
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      {/* ── Page Header ── */}
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant='h5' sx={{ fontWeight: 700, mb: 0.5 }}>
+          <Typography variant='h5' fontWeight={700}>
             {t.title}
           </Typography>
-          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
             {t.filters}
           </Typography>
         </Box>
         <Button
           variant='contained'
-          size='large'
           startIcon={<i className='ri-add-line' />}
           onClick={() => {
             setSelectedRisk(null)
             setAddRiskOpen(true)
           }}
-          sx={{
-            borderRadius: 0.5,
-            px: 4,
-            py: 2,
-            fontSize: '1rem',
-            textTransform: 'none',
-            fontWeight: 600,
-            boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
-          }}
+          sx={{ textTransform: 'none', fontWeight: 600 }}
         >
           {t.addNew}
         </Button>
       </Box>
 
-      {/* Filters Bar */}
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'nowrap',
-          alignItems: 'center',
-          gap: 1.5,
-          mb: 3,
-          overflowX: 'auto'
-        }}
-      >
-        <DebouncedInput
-          value={globalFilter ?? ''}
-          onChange={value => setGlobalFilter(String(value))}
-          placeholder={t.search}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position='start'>
-                <i className='ri-search-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: 18 }} />
-              </InputAdornment>
-            )
-          }}
-          size='small'
-          sx={{
-            minWidth: 220,
-            flexShrink: 0,
-            '& .MuiOutlinedInput-root': {
-              borderRadius: '8px',
-              bgcolor: 'action.hover',
-              '& fieldset': { borderColor: 'divider' },
-              '&:hover fieldset': { borderColor: 'primary.main' },
-              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-            }
+      {/* ── Filter Card ── */}
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+        <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
+          <TextField
+            size='small'
+            placeholder={t.search}
+            value={globalFilter}
+            onChange={e => {
+              setGlobalFilter(e.target.value)
+              setPage(0)
+            }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='ri-search-line' style={{ fontSize: 16, opacity: 0.5 }} />
+                </InputAdornment>
+              )
+            }}
+            sx={{ flex: 1, minWidth: 220 }}
+          />
+
+          <FormControl size='small' sx={{ minWidth: 155 }}>
+            <InputLabel>{t.columns.status}</InputLabel>
+            <Select
+              label={t.columns.status}
+              value={filters.status}
+              onChange={e => {
+                setFilters(p => ({ ...p, status: e.target.value }))
+                setPage(0)
+              }}
+            >
+              <MenuItem value=''>All Statuses</MenuItem>
+              {statuses.map(s => (
+                <MenuItem key={s.status} value={s.status.toString()}>
+                  {s.statusName}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl size='small' sx={{ minWidth: 165 }}>
+            <InputLabel>{t.columns.department}</InputLabel>
+            <Select
+              label={t.columns.department}
+              value={filters.departmentId}
+              onChange={e => {
+                setFilters(p => ({ ...p, departmentId: e.target.value }))
+                setPage(0)
+              }}
+            >
+              <MenuItem value=''>All Departments</MenuItem>
+              {departments.map(d => (
+                <MenuItem key={d.id} value={d.id}>
+                  {d.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <Tooltip title='Refresh'>
+            <IconButton onClick={fetchRisks} size='small' sx={{ color: 'text.secondary' }}>
+              <i className='ri-refresh-line' />
+            </IconButton>
+          </Tooltip>
+
+          {!loading && (
+            <>
+              <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
+              <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
+                {totalRows} result{totalRows !== 1 ? 's' : ''}
+              </Typography>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* ── Table / Empty / Loading ── */}
+      {loading ? (
+        <LoadingState />
+      ) : data.length === 0 ? (
+        <EmptyState
+          hasFilters={hasFilters}
+          onCreateClick={() => {
+            setSelectedRisk(null)
+            setAddRiskOpen(true)
           }}
         />
+      ) : (
+        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+          <TableContainer component={Paper} elevation={0}>
+            <Table>
+              <TableHead>
+                <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '0.8rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      py: 1.75
+                    }}
+                  >
+                    Risk
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '0.8rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      py: 1.75
+                    }}
+                  >
+                    Scope
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '0.8rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      py: 1.75
+                    }}
+                  >
+                    Hazard
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '0.8rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      py: 1.75
+                    }}
+                  >
+                    Owner
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '0.8rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      py: 1.75
+                    }}
+                  >
+                    Status
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '0.8rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      py: 1.75
+                    }}
+                  >
+                    Created
+                  </TableCell>
+                  <TableCell
+                    align='center'
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '0.8rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      py: 1.75,
+                      width: 100
+                    }}
+                  >
+                    Actions
+                  </TableCell>
+                </TableRow>
+              </TableHead>
 
-        <TextField
-          select
-          size='small'
-          value={filters.status || ''}
-          onChange={e => setFilters(prev => ({ ...prev, status: e.target.value }))}
-          SelectProps={{ displayEmpty: true }}
-          sx={{
-            minWidth: 150,
-            flexShrink: 0,
-            '& .MuiOutlinedInput-root': {
-              borderRadius: '8px',
-              bgcolor: 'action.hover',
-              '& fieldset': { borderColor: 'divider' },
-              '&:hover fieldset': { borderColor: 'primary.main' },
-              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-            }
-          }}
-        >
-          <MenuItem value=''>{t.columns.status}</MenuItem>
-          {statuses.map(status => (
-            <MenuItem key={status.status} value={status.status.toString()}>
-              {status.statusName}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <TextField
-          select
-          size='small'
-          value={filters.departmentId || ''}
-          onChange={e => setFilters(prev => ({ ...prev, departmentId: e.target.value }))}
-          SelectProps={{ displayEmpty: true }}
-          sx={{
-            minWidth: 150,
-            flexShrink: 0,
-            '& .MuiOutlinedInput-root': {
-              borderRadius: '8px',
-              bgcolor: 'action.hover',
-              '& fieldset': { borderColor: 'divider' },
-              '&:hover fieldset': { borderColor: 'primary.main' },
-              '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-            }
-          }}
-        >
-          <MenuItem value=''>{t.columns.department}</MenuItem>
-          {departments.map(dept => (
-            <MenuItem key={dept.id} value={dept.id}>
-              {dept.name}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Button
-          color='secondary'
-          variant='outlined'
-          startIcon={<i className='ri-upload-2-line text-xl' />}
-          sx={{
-            minWidth: 120,
-            flexShrink: 0,
-            borderRadius: '8px',
-            bgcolor: 'action.hover',
-            borderColor: 'divider',
-            '&:hover': { borderColor: 'primary.main' }
-          }}
-        >
-          {t.export}
-        </Button>
-      </Box>
-      {/* Table */}
-      <Box
-        sx={{
-          borderRadius: 1,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          overflow: 'hidden'
-        }}
-      >
-        <Box sx={{ overflowX: 'auto', padding: '0 2px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              {table.getHeaderGroups().map(headerGroup => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <th
-                      key={header.id}
-                      style={{
-                        padding: '14px 18px',
-                        textAlign: 'start',
-                        fontSize: '1rem',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                        color: 'var(--mui-palette-text-secondary)',
-                        borderBottom: '2px solid var(--mui-palette-divider)',
-                        background: 'var(--mui-palette-customColors-tableHeaderBg, var(--mui-palette-action-hover))',
-                        whiteSpace: 'nowrap',
-                        cursor: header.column.getCanSort() ? 'pointer' : 'default',
-                        userSelect: 'none'
-                      }}
-                      onClick={header.column.getToggleSortingHandler()}
+              <TableBody>
+                {data.map(risk => {
+                  const lifecycle = getRiskLifecycleStatus(risk)
+                  return (
+                    <TableRow
+                      key={risk.id}
+                      hover
+                      onClick={() => navigateTo(risk.id)}
+                      sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
                     >
-                      {header.isPlaceholder ? null : (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {header.column.getCanSort() && (
-                            <Box sx={{ display: 'flex', flexDirection: 'column', opacity: 0.5, lineHeight: 0 }}>
-                              {{
-                                asc: <i className='ri-arrow-up-s-line' style={{ fontSize: 14, opacity: 1 }} />,
-                                desc: <i className='ri-arrow-down-s-line' style={{ fontSize: 14, opacity: 1 }} />
-                              }[header.column.getIsSorted() as 'asc' | 'desc'] ?? (
-                                <i className='ri-expand-up-down-line' style={{ fontSize: 13 }} />
-                              )}
-                            </Box>
-                          )}
-                        </Box>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                      <Box
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: '50%',
-                          border: '3px solid',
-                          borderColor: 'primary.main',
-                          borderTopColor: 'transparent',
-                          animation: 'spin 0.8s linear infinite',
-                          '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
-                        }}
-                      />
-                      <Typography variant='body2' color='text.secondary'>
-                        Loading...
-                      </Typography>
-                    </Box>
-                  </td>
-                </tr>
-              ) : filteredData.length === 0 ? (
-                <tr>
-                  <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-                      <i
-                        className='ri-file-search-line'
-                        style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
-                      />
-                      <Typography variant='body1' color='text.secondary' fontWeight={500}>
-                        {t.noRisks}
-                      </Typography>
-                    </Box>
-                  </td>
-                </tr>
-              ) : (
-                table
-                  .getRowModel()
-                  .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => (
-                    <tr
-                      key={row.id}
-                      style={{
-                        borderBottom: '1px solid var(--mui-palette-divider)',
-                        transition: 'background 0.15s',
-                        cursor: 'pointer'
-                      }}
-                      onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
-                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                      onClick={() => {
-                        const riskDetailsUrl = getLocalizedUrl(`/apps/risk/${row.original.id}`, locale as Locale)
-                        router.push(riskDetailsUrl)
-                      }}
-                    >
-                      {row.getVisibleCells().map(cell => (
-                        <td
-                          key={cell.id}
-                          style={{ padding: '16px 18px', verticalAlign: 'middle' }}
-                          onClick={e => {
-                            // Prevent row click when clicking action buttons
-                            if ((e.target as HTMLElement).closest('button')) e.stopPropagation()
+                      {/* Risk number + title */}
+                      <TableCell sx={{ py: 2, maxWidth: 300 }}>
+                        <Typography
+                          variant='caption'
+                          color='primary.main'
+                          fontWeight={700}
+                          sx={{ fontFamily: 'monospace', display: 'block', mb: 0.25 }}
+                        >
+                          {risk.riskNumber}
+                        </Typography>
+                        <Typography variant='body2' fontWeight={600} noWrap>
+                          {risk.title}
+                        </Typography>
+                        {risk.titleAr && (
+                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
+                            {risk.titleAr}
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Scope: location + department */}
+                      <TableCell sx={{ py: 2, minWidth: 160 }}>
+                        {risk.locationName && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
+                            <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' color='text.secondary' noWrap>
+                              {risk.locationName}
+                            </Typography>
+                          </Box>
+                        )}
+                        {risk.departmentName && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' color='text.secondary' noWrap>
+                              {risk.departmentName}
+                            </Typography>
+                          </Box>
+                        )}
+                        {!risk.locationName && !risk.departmentName && (
+                          <Typography variant='body2' color='text.disabled'>
+                            —
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Hazard icon */}
+                      <TableCell sx={{ py: 2 }}>
+                        {risk.hazardIconUrl ? (
+                          <Avatar src={risk.hazardIconUrl} alt={risk.hazardIcon} sx={{ width: 32, height: 32 }} />
+                        ) : risk.hazardIcon ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <Avatar
+                              sx={{
+                                width: 28,
+                                height: 28,
+                                bgcolor: 'warning.lighter',
+                                color: 'warning.main',
+                                fontSize: '0.75rem',
+                                fontWeight: 700
+                              }}
+                            >
+                              {risk.hazardIcon.charAt(0)}
+                            </Avatar>
+                            <Typography variant='caption' color='text.secondary' noWrap>
+                              {risk.hazardIcon}
+                            </Typography>
+                          </Box>
+                        ) : (
+                          <Typography variant='body2' color='text.disabled'>
+                            —
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Risk owner — show department if departmentally owned, else user */}
+                      <TableCell sx={{ py: 2 }}>
+                        {risk.responsibleDepartmentName ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' noWrap>
+                              {risk.responsibleDepartmentName}
+                            </Typography>
+                          </Box>
+                        ) : (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' noWrap>
+                              {risk.riskOwnerName || '—'}
+                            </Typography>
+                          </Box>
+                        )}
+                      </TableCell>
+
+                      {/* Status */}
+                      <TableCell sx={{ py: 2 }}>
+                        <Box
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 0.75,
+                            px: 1.25,
+                            py: 0.5,
+                            borderRadius: '100px',
+                            bgcolor: 'action.selected',
+                            border: '1px solid',
+                            borderColor: 'divider'
                           }}
                         >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))
-              )}
-            </tbody>
-          </table>
-        </Box>
+                          <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+                          <Typography
+                            variant='caption'
+                            fontWeight={600}
+                            color='text.primary'
+                            sx={{ whiteSpace: 'nowrap' }}
+                          >
+                            {lifecycle.statusName}
+                          </Typography>
+                        </Box>
+                      </TableCell>
 
-        {/* Pagination */}
-        <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
+                      {/* Created */}
+                      <TableCell sx={{ py: 2 }}>
+                        <Typography variant='body2'>{new Date(risk.createdAt).toLocaleDateString()}</Typography>
+                        <Typography variant='caption' color='text.disabled' display='block'>
+                          {risk.createdByName}
+                        </Typography>
+                      </TableCell>
+
+                      {/* Actions */}
+                      <TableCell align='center' sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
+                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                          <Tooltip title={t.actions.view} arrow>
+                            <IconButton size='small' onClick={() => navigateTo(risk.id)} sx={{ color: 'primary.main' }}>
+                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title={t.actions.edit} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => handleEditClick(risk)}
+                              disabled={editLoadingId === risk.id}
+                              sx={{ color: 'warning.main' }}
+                            >
+                              {editLoadingId === risk.id ? (
+                                <CircularProgress size={14} color='inherit' />
+                              ) : (
+                                <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title={t.actions.delete} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => handleDeleteClick(risk)}
+                              sx={{ color: 'error.main' }}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <Divider />
+
           <TablePagination
             component='div'
             count={totalRows}
-            page={pagination.pageIndex}
-            onPageChange={(_, page) => {
-              setPagination(prev => ({ ...prev, pageIndex: page }))
-            }}
-            rowsPerPage={pagination.pageSize}
+            page={page}
+            onPageChange={(_, p) => setPage(p)}
+            rowsPerPage={pageSize}
             onRowsPerPageChange={e => {
-              setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 }))
+              setPageSize(Number(e.target.value))
+              setPage(0)
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
-            labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
-            labelRowsPerPage='Rows per page'
+            sx={{ borderTop: 0 }}
           />
-        </Box>
-      </Box>
+        </Card>
+      )}
+
+      {/* ── Add / Edit Modal (unchanged) ── */}
       <AddRiskModal
         open={addRiskOpen}
-        handleClose={handleModalClose}
+        handleClose={() => {
+          setAddRiskOpen(false)
+          setSelectedRisk(null)
+        }}
         riskData={selectedRisk}
         departments={departments}
         users={users}
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
-        onSuccess={fetchRisks}
+        onSuccess={() => {
+          fetchRisks()
+          showSnackbar(selectedRisk ? 'Risk updated successfully' : 'Risk created successfully', 'success')
+        }}
       />
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          variant='filled'
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+
+      {/* ── Delete Confirmation Dialog ── */}
+      <Dialog
+        open={deleteDialog.open}
+        onClose={() => !deleteDialog.deleting && setDeleteDialog({ open: false, risk: null, deleting: false })}
+        maxWidth='xs'
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>Delete Risk</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to delete{' '}
+            <strong>
+              {deleteDialog.risk?.riskNumber} — {deleteDialog.risk?.title}
+            </strong>
+            ? This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button
+            variant='outlined'
+            color='secondary'
+            onClick={() => setDeleteDialog({ open: false, risk: null, deleting: false })}
+            disabled={deleteDialog.deleting}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleDeleteConfirm}
+            disabled={deleteDialog.deleting}
+            startIcon={
+              deleteDialog.deleting ? (
+                <CircularProgress size={14} color='inherit' />
+              ) : (
+                <i className='ri-delete-bin-line' />
+              )
+            }
+          >
+            {deleteDialog.deleting ? 'Deleting…' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }
