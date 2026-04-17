@@ -318,6 +318,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           {activeTab === (incident.requiresInvestigation ? 7 : 6) && (
             <CorrectiveActionsSection
               incidentId={incident.id}
+              investigationTaskId={investigationsData?.[0]?.id || ''}
               locale={locale as string}
             />
           )}

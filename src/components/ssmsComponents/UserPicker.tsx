@@ -23,7 +23,7 @@ import { getUsersPaged, createUser } from '@/services/userService'
 interface UserPickerProps {
   label: string
   value: string
-  onChange: (value: string, jobTitle?: string) => void
+  onChange: (value: string, jobTitle?: string, id?: string) => void
   error?: boolean
   helperText?: string
 }
@@ -89,6 +89,7 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
       })
 
       // Select the newly created user's name
+      // Note: If createUser started returning an id, we could pass it here.
       onChange(newUser.fullName, newUser.jobTitle)
       setRegisterOpen(false)
       setNewUser({
@@ -122,7 +123,7 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
           value={value || ''}
           onChange={(_, newValue) => {
             if (typeof newValue === 'object' && newValue !== null) {
-              onChange(newValue.fullName, newValue.jobTitle)
+              onChange(newValue.fullName, newValue.jobTitle, newValue.id)
             } else if (typeof newValue === 'string') {
               onChange(newValue)
             }
