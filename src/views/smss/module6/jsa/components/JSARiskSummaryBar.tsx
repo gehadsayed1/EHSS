@@ -39,7 +39,7 @@ const JSARiskSummaryBar = ({ stepsCount, summary }: Props) => {
       <CardContent sx={{ py: '16px !important' }}>
         <Grid container>
           {stats.map((stat, index) => (
-            <Grid item xs={6} sm={3} key={stat.label}>
+            <Grid size={{ xs: 6, sm: 3 }} key={stat.label}>
               <Box
                 sx={{
                   textAlign: 'center',
