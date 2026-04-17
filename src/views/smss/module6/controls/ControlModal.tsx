@@ -288,7 +288,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
             {/* ── Risk & Control Type ── */}
             <SectionCard icon='ri-links-line' title='Risk & Control Classification' color='primary'>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={8}>
+                <Grid size={{ xs: 12, sm: 8 }}>
                   <Autocomplete
                     options={risks}
                     loading={loadingLookups}
@@ -331,7 +331,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     )}
                   />
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl size='small' fullWidth disabled={isEdit}>
                     <InputLabel>Control Type</InputLabel>
                     <Select
@@ -358,7 +358,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
             {/* ── Description ── */}
             <SectionCard icon='ri-file-text-line' title='Description' color='warning'>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label='Description (EN)'
                     size='small'
@@ -371,7 +371,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     placeholder='Describe the control measure…'
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label='Description (AR)'
                     size='small'
@@ -390,7 +390,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
             {/* ── Responsibility & Dates ── */}
             <SectionCard icon='ri-user-settings-line' title='Responsibility & Timeline' color='info'>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Autocomplete
                     options={users}
                     loading={loadingLookups}
@@ -416,7 +416,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     )}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Autocomplete
                     options={departments}
                     loading={loadingLookups}
@@ -442,7 +442,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     )}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label='Start Date'
                     size='small'
@@ -461,7 +461,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label='Due Date'
                     size='small'
@@ -485,7 +485,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
             {/* ── Verification ── */}
             <SectionCard icon='ri-checkbox-circle-line' title='Verification Method' color='success'>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label='Verification Method (EN)'
                     size='small'
@@ -497,7 +497,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     placeholder='How will this control be verified?'
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label='Verification Method (AR)'
                     size='small'
