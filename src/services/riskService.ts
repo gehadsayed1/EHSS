@@ -107,7 +107,7 @@ export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataT
 
 export const updateRisk = async (id: string, payload: Partial<RiskDataType>): Promise<RiskDataType> => {
   try {
-    const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.listing}/${id}`, payload)
+    const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.create}/${id}`, payload)
 
     return response.data
   } catch (error) {

@@ -10,6 +10,7 @@ import Box from '@mui/material/Box'
 import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
+import Alert from '@mui/material/Alert'
 
 // Component Imports
 import RiskTypeSelector from './components/RiskTypeSelector'
@@ -28,23 +29,24 @@ import { useFormValidation } from './hooks/useFormValidation'
 import type { RiskModalProps } from './types'
 import { addRisk, updateRisk } from '@/services/riskService'
 
-const AddRiskModal = ({ 
-  open, 
-  handleClose, 
-  riskData, 
-  departments = [], 
-  users = [], 
+const AddRiskModal = ({
+  open,
+  handleClose,
+  riskData,
+  departments = [],
+  users = [],
   locations = [],
   activities = [],
-  statuses = [], 
-  onSuccess 
+  statuses = [],
+  onSuccess
 }: RiskModalProps) => {
   // States
   const [loading, setLoading] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   // Hooks
   const { lang: locale } = useParams()
-  
+
   const {
     currentStep,
     setCurrentStep,
@@ -77,25 +79,29 @@ const AddRiskModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+    setSubmitError(null)
 
     try {
       const finalData = getFinalData()
-      
+
       if (isEdit && riskData) {
         await updateRisk(riskData.id, finalData)
-        console.log('Risk updated successfully')
       } else {
         await addRisk(finalData)
-        console.log('Risk added successfully')
       }
-      
+
       if (onSuccess) {
         onSuccess()
       }
-      
+
       handleClose()
-    } catch (error) {
-      console.error('Error saving risk:', error)
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.message ||
+        error?.response?.data?.title ||
+        error?.message ||
+        'An unexpected error occurred. Please try again.'
+      setSubmitError(msg)
     } finally {
       setLoading(false)
     }
@@ -106,7 +112,7 @@ const AddRiskModal = ({
       setCurrentStep(currentStep + 1)
     }
   }
-  
+
   const handleBack = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1)
@@ -117,8 +123,8 @@ const AddRiskModal = ({
     <Modal
       open={open}
       onClose={handleClose}
-      aria-labelledby="add-risk-modal-title"
-      aria-describedby="add-risk-modal-description"
+      aria-labelledby='add-risk-modal-title'
+      aria-describedby='add-risk-modal-description'
     >
       <Box
         sx={{
@@ -144,7 +150,7 @@ const AddRiskModal = ({
         {!isEdit && (
           <Box sx={{ px: 2, pt: 2 }}>
             <Stepper activeStep={currentStep} alternativeLabel>
-              {steps.map((label) => (
+              {steps.map(label => (
                 <Step key={label}>
                   <StepLabel>{label}</StepLabel>
                 </Step>
@@ -161,13 +167,15 @@ const AddRiskModal = ({
             p: 2
           }}
         >
+          {submitError && (
+            <Alert severity='error' onClose={() => setSubmitError(null)} sx={{ mb: 2 }}>
+              {submitError}
+            </Alert>
+          )}
           <form onSubmit={handleSubmit}>
             {/* Risk Type Selection Step */}
             {currentStep === 0 && !isEdit && (
-              <RiskTypeSelector 
-                selectedRiskType={riskType}
-                onRiskTypeSelect={setRiskType}
-              />
+              <RiskTypeSelector selectedRiskType={riskType} onRiskTypeSelect={setRiskType} />
             )}
 
             {/* Basic Information Step */}
@@ -184,19 +192,12 @@ const AddRiskModal = ({
 
             {/* Chemical Risk Details Step */}
             {currentStep === 2 && riskType === 'chemical' && (
-              <ChemicalRiskForm
-                formData={chemicalFormData}
-                onInputChange={handleInputChange('chemical')}
-              />
+              <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
             )}
 
             {/* Other Risk Details Step */}
             {currentStep === 2 && riskType === 'other' && (
-              <OtherRiskForm
-                formData={otherFormData}
-                onInputChange={handleInputChange('other')}
-                statuses={statuses}
-              />
+              <OtherRiskForm formData={otherFormData} onInputChange={handleInputChange('other')} statuses={statuses} />
             )}
 
             {/* Review Step */}

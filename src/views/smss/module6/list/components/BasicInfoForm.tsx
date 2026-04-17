@@ -14,13 +14,13 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Box from '@mui/material/Box'
 import Autocomplete from '@mui/material/Autocomplete'
-import CardMedia from '@mui/material/CardMedia'
 import Chip from '@mui/material/Chip'
-import Avatar from '@mui/material/Avatar'
 import Stack from '@mui/material/Stack'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
 // Hazard Icons Imports
-import { hazardIcons, getHazardIconOptions, getHazardIconByClass, type HazardIcon } from '@/data/hazardIcons'
+import { getHazardIconOptions, getHazardIconByClass } from '@/data/hazardIcons'
 
 // Services Imports
 import { getUsers, type User } from '@/services/usersService'
@@ -53,6 +53,11 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
   const [apiActivities, setApiActivities] = useState<Activity[]>([])
   const [loadingActivities, setLoadingActivities] = useState(false)
   const [selectedHazardClass, setSelectedHazardClass] = useState<string>('')
+  const [ownershipType, setOwnershipType] = useState<'department' | 'user'>(() => {
+    // On edit: if responsibleDepartmentId is set, default to department; else user
+    if (formData.responsibleDepartmentId) return 'department'
+    return 'user'
+  })
 
   // Fetch users from API
   useEffect(() => {
@@ -169,6 +174,17 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
   }
 
   const hazardIconOptions = getHazardIconOptions()
+
+  const handleOwnershipTypeChange = (_: React.MouseEvent<HTMLElement>, newType: 'department' | 'user' | null) => {
+    if (!newType) return // prevent deselection
+    setOwnershipType(newType)
+    // Clear the opposite field when switching
+    if (newType === 'department') {
+      onInputChange('responsiblePartyId')({ target: { value: '', name: 'responsiblePartyId' } })
+    } else {
+      onInputChange('responsibleDepartmentId')({ target: { value: '', name: 'responsibleDepartmentId' } })
+    }
+  }
 
   return (
     <Grid container spacing={3}>
@@ -379,6 +395,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
         )}
       </Grid>
 
+      {/* ── Risk Owner (Department) ── */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
           fullWidth
@@ -411,13 +428,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           )}
           value={apiDepartments.find(dept => dept.id === formData.departmentId) || null}
           onChange={(_, newValue) => {
-            const event = {
-              target: {
-                value: newValue?.id || '',
-                name: 'departmentId'
-              }
-            }
-            onInputChange('departmentId')(event)
+            onInputChange('departmentId')({ target: { value: newValue?.id || '', name: 'departmentId' } })
           }}
           filterOptions={(options, { inputValue }) => {
             const searchLower = inputValue.toLowerCase()
@@ -428,6 +439,8 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           }}
         />
       </Grid>
+
+      {/* ── Risk Owner (User) ── */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
           fullWidth
@@ -461,13 +474,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           )}
           value={apiUsers.find(user => user.id === formData.riskOwnerId) || null}
           onChange={(_, newValue) => {
-            const event = {
-              target: {
-                value: newValue?.id || '',
-                name: 'riskOwnerId'
-              }
-            }
-            onInputChange('riskOwnerId')(event)
+            onInputChange('riskOwnerId')({ target: { value: newValue?.id || '', name: 'riskOwnerId' } })
           }}
           filterOptions={(options, { inputValue }) => {
             const searchLower = inputValue.toLowerCase()
@@ -480,6 +487,175 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
             )
           }}
         />
+      </Grid>
+
+      {/* ── Responsible Party — Ownership Section ── */}
+      <Grid size={{ xs: 12 }}>
+        <Box
+          sx={{
+            p: 2.5,
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 2,
+            bgcolor: 'background.default'
+          }}
+        >
+          {/* Section header */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+            <Box>
+              <Typography variant='subtitle2' fontWeight={700} color='text.primary'>
+                Responsible Party
+              </Typography>
+              <Typography variant='caption' color='text.secondary'>
+                Assign responsibility to a department or a specific user — not both
+              </Typography>
+            </Box>
+            {ownershipType === 'department' && formData.responsibleDepartmentId && (
+              <Chip
+                label='Department assigned'
+                size='small'
+                color='primary'
+                variant='tonal'
+                icon={<i className='ri-building-line' style={{ fontSize: 14 }} />}
+              />
+            )}
+            {ownershipType === 'user' && formData.responsiblePartyId && (
+              <Chip
+                label='User assigned'
+                size='small'
+                color='success'
+                variant='tonal'
+                icon={<i className='ri-user-line' style={{ fontSize: 14 }} />}
+              />
+            )}
+          </Box>
+
+          {/* Toggle selector */}
+          <ToggleButtonGroup
+            value={ownershipType}
+            exclusive
+            onChange={handleOwnershipTypeChange}
+            size='small'
+            sx={{ mb: 2.5 }}
+          >
+            <ToggleButton value='department' sx={{ px: 2.5, textTransform: 'none', fontWeight: 600 }}>
+              <i className='ri-building-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
+              Assign to Department
+            </ToggleButton>
+            <ToggleButton value='user' sx={{ px: 2.5, textTransform: 'none', fontWeight: 600 }}>
+              <i className='ri-user-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
+              Assign to User
+            </ToggleButton>
+          </ToggleButtonGroup>
+
+          {/* Department field */}
+          {ownershipType === 'department' && (
+            <Autocomplete
+              fullWidth
+              options={apiDepartments}
+              loading={loadingDepartments}
+              getOptionLabel={dept => dept.name || ''}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              renderOption={(props, dept) => {
+                const { key, ...otherProps } = props
+                return (
+                  <Box key={key} component='li' {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box>
+                      <Typography variant='body2'>{dept.name}</Typography>
+                      {dept.description && (
+                        <Typography variant='caption' color='text.secondary' display='block'>
+                          {dept.description}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  label='Responsible Department'
+                  placeholder='Search for a department...'
+                  helperText='Assigning to a department will override individual user assignment'
+                  FormHelperTextProps={{ sx: { color: 'warning.main' } }}
+                  sx={textFieldStyles}
+                />
+              )}
+              value={apiDepartments.find(dept => dept.id === formData.responsibleDepartmentId) || null}
+              onChange={(_, newValue) => {
+                onInputChange('responsibleDepartmentId')({
+                  target: { value: newValue?.id || '', name: 'responsibleDepartmentId' }
+                })
+                // Enforce mutual exclusion
+                onInputChange('responsiblePartyId')({ target: { value: '', name: 'responsiblePartyId' } })
+              }}
+              filterOptions={(options, { inputValue }) => {
+                const searchLower = inputValue.toLowerCase()
+                return options.filter(
+                  dept =>
+                    dept.name?.toLowerCase().includes(searchLower) ||
+                    dept.description?.toLowerCase().includes(searchLower)
+                )
+              }}
+            />
+          )}
+
+          {/* User field */}
+          {ownershipType === 'user' && (
+            <Autocomplete
+              fullWidth
+              options={apiUsers}
+              loading={loadingUsers}
+              getOptionLabel={user => `${user.fullName} (${user.fullNameAr})`}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              renderOption={(props, user) => {
+                const { key, ...otherProps } = props
+                return (
+                  <Box key={key} component='li' {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box>
+                      <Typography variant='body2'>{user.fullName}</Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        {user.fullNameAr}
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary' display='block'>
+                        {user.email} {user.jobTitle && `· ${user.jobTitle}`}
+                      </Typography>
+                    </Box>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  label='Responsible User'
+                  placeholder='Search for a user...'
+                  helperText='Select a user only if no department is assigned'
+                  sx={textFieldStyles}
+                />
+              )}
+              value={apiUsers.find(user => user.id === formData.responsiblePartyId) || null}
+              onChange={(_, newValue) => {
+                onInputChange('responsiblePartyId')({
+                  target: { value: newValue?.id || '', name: 'responsiblePartyId' }
+                })
+                // Enforce mutual exclusion
+                onInputChange('responsibleDepartmentId')({
+                  target: { value: '', name: 'responsibleDepartmentId' }
+                })
+              }}
+              filterOptions={(options, { inputValue }) => {
+                const searchLower = inputValue.toLowerCase()
+                return options.filter(
+                  user =>
+                    user.fullName.toLowerCase().includes(searchLower) ||
+                    user.fullNameAr.toLowerCase().includes(searchLower) ||
+                    user.email.toLowerCase().includes(searchLower) ||
+                    user.jobTitle?.toLowerCase().includes(searchLower)
+                )
+              }}
+            />
+          )}
+        </Box>
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete

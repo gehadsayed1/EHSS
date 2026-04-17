@@ -27,7 +27,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     implementationDueDate: '',
     status: ''
   })
-  
+
   const [chemicalFormData, setChemicalFormData] = useState<Partial<ChemicalRiskData>>({
     hazardIcon: '',
     hazardIconUrl: '',
@@ -53,7 +53,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     implementationDueDate: '',
     status: ''
   })
-  
+
   const [otherFormData, setOtherFormData] = useState<Partial<OtherRiskData>>({})
 
   useEffect(() => {
@@ -74,12 +74,14 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         exposureMechanismAr: riskData.exposureMechanismAr || '',
         requiredControls: riskData.requiredControls || '',
         requiredControlsAr: riskData.requiredControlsAr || '',
-        responsiblePartyId: riskData.responsiblePartyId || '',
+        responsiblePartyId: riskData.responsibleDepartmentId ? '' : riskData.responsiblePartyId || '',
         responsibleDepartmentId: riskData.responsibleDepartmentId || '',
-        implementationDueDate: riskData.implementationDueDate ? new Date(riskData.implementationDueDate).toISOString().split('T')[0] : '',
+        implementationDueDate: riskData.implementationDueDate
+          ? new Date(riskData.implementationDueDate).toISOString().split('T')[0]
+          : '',
         status: riskData.status ? String(riskData.status) : ''
       })
-      
+
       if (riskData.isChemical) {
         setChemicalFormData({
           hazardIcon: riskData.hazardIcon || '',
@@ -172,23 +174,60 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     })
   }, [])
 
-  const handleInputChange = (formType: 'base' | 'chemical' | 'other' = 'base') => (field: string) => (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => {
-    const value = event && 'target' in event ? event.target.value : (event as any).value
-    
-    if (formType === 'base') {
-      setBaseFormData(prev => ({ ...prev, [field]: value }))
-    } else if (formType === 'chemical') {
-      setChemicalFormData(prev => ({ ...prev, [field]: value }))
-    } else {
-      setOtherFormData(prev => ({ ...prev, [field]: value }))
+  const handleInputChange =
+    (formType: 'base' | 'chemical' | 'other' = 'base') =>
+    (field: string) =>
+    (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => {
+      const value = event && 'target' in event ? event.target.value : (event as any).value
+
+      if (formType === 'base') {
+        setBaseFormData(prev => ({ ...prev, [field]: value }))
+      } else if (formType === 'chemical') {
+        setChemicalFormData(prev => ({ ...prev, [field]: value }))
+      } else {
+        setOtherFormData(prev => ({ ...prev, [field]: value }))
+      }
     }
-  }
 
   const getFinalData = () => {
+    // Enforce responsible party mutual exclusion: department takes priority
+    const responsiblePartyId = baseFormData.responsibleDepartmentId ? null : baseFormData.responsiblePartyId || null
+    const responsibleDepartmentId = baseFormData.responsibleDepartmentId || null
+
+    // Nullify empty optional ID fields so backend receives null, not ''
+    const base = {
+      ...baseFormData,
+      locationId: baseFormData.locationId || null,
+      activityId: baseFormData.activityId || null,
+      departmentId: baseFormData.departmentId || null,
+      riskOwnerId: baseFormData.riskOwnerId || null,
+      responsiblePartyId,
+      responsibleDepartmentId
+    }
+
     if (riskType === 'chemical') {
-      return { ...baseFormData, ...chemicalFormData, isChemical: true, status: chemicalFormData.status ? Number(chemicalFormData.status) : undefined }
+      // Destructure fields from chemicalFormData that belong to base to avoid overwriting
+      const { requiredControls, requiredControlsAr, implementationDueDate, status, ...chemicalOnly } = chemicalFormData
+      return {
+        ...base,
+        ...chemicalOnly,
+        requiredControls: requiredControls || base.requiredControls || null,
+        requiredControlsAr: requiredControlsAr || base.requiredControlsAr || null,
+        implementationDueDate: implementationDueDate || base.implementationDueDate || null,
+        isChemical: true,
+        status: status ? Number(status) : base.status ? Number(base.status) : undefined
+      }
     } else {
-      return { ...baseFormData, ...otherFormData, isChemical: false, status: otherFormData.status ? Number(otherFormData.status) : undefined }
+      const { requiredControls, requiredControlsAr, implementationDueDate, status, ...otherOnly } = otherFormData
+      return {
+        ...base,
+        ...otherOnly,
+        requiredControls: requiredControls || base.requiredControls || null,
+        requiredControlsAr: requiredControlsAr || base.requiredControlsAr || null,
+        implementationDueDate: implementationDueDate || base.implementationDueDate || null,
+        isChemical: false,
+        status: status ? Number(status) : base.status ? Number(base.status) : undefined
+      }
     }
   }
 

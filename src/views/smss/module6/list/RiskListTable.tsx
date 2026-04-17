@@ -29,12 +29,17 @@ import {
   Snackbar,
   FormControl,
   InputLabel,
-  Select
+  Select,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material'
 import AddRiskModal from './AddRiskModal'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
-import { getRisks } from '@/services/riskService'
+import { getRisks, deleteRisk } from '@/services/riskService'
 import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
 import { RiskStatus } from '@/types/risk/enums'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
@@ -117,6 +122,32 @@ const RiskListTable = () => {
     message: '',
     severity: 'success'
   })
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; risk: RiskDataType | null; deleting: boolean }>({
+    open: false,
+    risk: null,
+    deleting: false
+  })
+
+  const showSnackbar = (message: string, severity: 'success' | 'error') =>
+    setSnackbar({ open: true, message, severity })
+
+  const handleDeleteClick = (risk: RiskDataType) => {
+    setDeleteDialog({ open: true, risk, deleting: false })
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteDialog.risk) return
+    setDeleteDialog(d => ({ ...d, deleting: true }))
+    try {
+      await deleteRisk(deleteDialog.risk.id)
+      showSnackbar('Risk deleted successfully', 'success')
+      fetchRisks()
+    } catch {
+      showSnackbar('Failed to delete risk', 'error')
+    } finally {
+      setDeleteDialog({ open: false, risk: null, deleting: false })
+    }
+  }
 
   // ── Lookups ──
   useEffect(() => {
@@ -517,6 +548,15 @@ const RiskListTable = () => {
                               <i className='ri-edit-line' style={{ fontSize: 16 }} />
                             </IconButton>
                           </Tooltip>
+                          <Tooltip title={t.actions.delete} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => handleDeleteClick(risk)}
+                              sx={{ color: 'error.main' }}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
                         </Box>
                       </TableCell>
                     </TableRow>
@@ -555,7 +595,10 @@ const RiskListTable = () => {
         departments={departments}
         users={users}
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
-        onSuccess={fetchRisks}
+        onSuccess={() => {
+          fetchRisks()
+          showSnackbar(selectedRisk ? 'Risk updated successfully' : 'Risk created successfully', 'success')
+        }}
       />
 
       <Snackbar
@@ -573,6 +616,50 @@ const RiskListTable = () => {
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      {/* ── Delete Confirmation Dialog ── */}
+      <Dialog
+        open={deleteDialog.open}
+        onClose={() => !deleteDialog.deleting && setDeleteDialog({ open: false, risk: null, deleting: false })}
+        maxWidth='xs'
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>Delete Risk</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to delete{' '}
+            <strong>
+              {deleteDialog.risk?.riskNumber} — {deleteDialog.risk?.title}
+            </strong>
+            ? This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button
+            variant='outlined'
+            color='secondary'
+            onClick={() => setDeleteDialog({ open: false, risk: null, deleting: false })}
+            disabled={deleteDialog.deleting}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleDeleteConfirm}
+            disabled={deleteDialog.deleting}
+            startIcon={
+              deleteDialog.deleting ? (
+                <CircularProgress size={14} color='inherit' />
+              ) : (
+                <i className='ri-delete-bin-line' />
+              )
+            }
+          >
+            {deleteDialog.deleting ? 'Deleting…' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }
