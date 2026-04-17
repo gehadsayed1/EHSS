@@ -135,7 +135,7 @@ const ChartSkeleton = ({ height = 280 }: { height?: number }) => (
 // ─── Main View ────────────────────────────────────────────────────────────────
 
 const IncidentDashboardView = () => {
-  const { dictionary } = useDictionary()
+  const dictionary = useDictionary()
   const theme = useTheme()
   const [data, setData] = useState<IncidentStatistics | null>(null)
   const [loading, setLoading] = useState(true)

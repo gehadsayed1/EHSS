@@ -396,7 +396,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
         <Button
           variant='contained'
           startIcon={<i className='ri-add-line' />}
-          onClick={handleOpen}
+          onClick={() => handleOpen()}
           sx={{ borderRadius: '10px', fontWeight: 700 }}
         >
           {shared.AddAction || (locale === 'ar' ? 'إضافة إجراء' : 'Add Action')}
@@ -414,7 +414,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
             variant='outlined'
             size='small'
             startIcon={<i className='ri-add-line' />}
-            onClick={handleOpen}
+            onClick={() => handleOpen()}
             sx={{ mt: 3, borderRadius: '8px' }}
           >
             {shared.AddFirstAction || (locale === 'ar' ? 'أضف أول إجراء' : 'Add First Action')}

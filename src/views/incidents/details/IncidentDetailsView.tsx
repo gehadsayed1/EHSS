@@ -59,9 +59,9 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
 
     try {
       await exportIncidentReport(incident.id, incident.incidentNumber)
-      toast.success(dictionary['shared']?.ExportSuccess || 'Report exported successfully')
+      toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Report exported successfully')
     } catch (err) {
-      toast.error(dictionary['shared']?.ExportError || 'Failed to export report')
+      toast.error((dictionary['shared'] as any)?.ExportError || 'Failed to export report')
     } finally {
       setExporting(false)
     }
@@ -194,7 +194,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               disabled={exporting}
               sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
             >
-              {exporting ? (dictionary['shared']?.Exporting || 'Exporting...') : (dictionary['shared']?.Export || (locale === 'ar' ? 'تصدير' : 'Export'))}
+              {exporting ? ((dictionary['shared'] as any)?.Exporting || 'Exporting...') : ((dictionary['shared'] as any)?.Export || (locale === 'ar' ? 'تصدير' : 'Export'))}
             </Button>
 
             {incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
