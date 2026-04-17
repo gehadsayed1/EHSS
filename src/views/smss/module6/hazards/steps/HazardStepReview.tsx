@@ -1,0 +1,176 @@
+'use client'
+
+import { Box, Typography, Paper, Chip } from '@mui/material'
+import type { HazardFormState } from '../types'
+
+const CONTROL_LABELS: Record<number, string> = {
+  0: 'Elimination',
+  1: 'Substitution',
+  2: 'Engineering Controls',
+  3: 'Administrative Controls',
+  4: 'PPE'
+}
+
+type Props = { form: HazardFormState }
+
+const ReviewField = ({ label, value, dir }: { label: string; value?: string | null; dir?: 'rtl' }) => (
+  <Box>
+    <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
+      {label}
+    </Typography>
+    <Typography variant='body2' fontWeight={600} dir={dir}>
+      {value || <span style={{ opacity: 0.35, fontWeight: 400 }}>—</span>}
+    </Typography>
+  </Box>
+)
+
+const ReviewSection = ({
+  icon,
+  title,
+  color,
+  children
+}: {
+  icon: string
+  title: string
+  color: string
+  children: React.ReactNode
+}) => (
+  <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+    <Box
+      sx={{
+        px: 2.5,
+        py: 1.5,
+        bgcolor: `${color}.lighter`,
+        borderRadius: '8px 8px 0 0',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1
+      }}
+    >
+      <i className={icon} style={{ fontSize: 15, color: `var(--mui-palette-${color}-main)` }} />
+      <Typography variant='subtitle2' fontWeight={700} color={`${color}.dark`}>
+        {title}
+      </Typography>
+    </Box>
+    <Box sx={{ p: 3 }}>{children}</Box>
+  </Paper>
+)
+
+const HazardStepReview = ({ form }: Props) => (
+  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+      <Box
+        sx={{
+          width: 36,
+          height: 36,
+          borderRadius: 1.5,
+          bgcolor: 'primary.lighter',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+      >
+        <i className='ri-eye-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+      </Box>
+      <Box>
+        <Typography variant='h6' fontWeight={700}>
+          Review & Submit
+        </Typography>
+        <Typography variant='caption' color='text.secondary'>
+          Confirm all details before saving
+        </Typography>
+      </Box>
+    </Box>
+
+    {/* Identity */}
+    <ReviewSection icon='ri-alert-line' title='Hazard Identity' color='warning'>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2.5 }}>
+        <ReviewField label='Hazard Type (EN)' value={form.hazardType} />
+        <ReviewField label='Hazard Type (AR)' value={form.hazardTypeAr} dir='rtl' />
+        <ReviewField label='Description (EN)' value={form.description} />
+        <ReviewField label='Description (AR)' value={form.descriptionAr} dir='rtl' />
+        {form.taskOrProcess && <ReviewField label='Task / Process (EN)' value={form.taskOrProcess} />}
+        {form.taskOrProcessAr && <ReviewField label='Task / Process (AR)' value={form.taskOrProcessAr} dir='rtl' />}
+        {form.potentialConsequence && (
+          <ReviewField label='Potential Consequence (EN)' value={form.potentialConsequence} />
+        )}
+        {form.potentialConsequenceAr && (
+          <ReviewField label='Potential Consequence (AR)' value={form.potentialConsequenceAr} dir='rtl' />
+        )}
+      </Box>
+    </ReviewSection>
+
+    {/* Classification */}
+    <ReviewSection icon='ri-map-pin-2-line' title='Classification' color='primary'>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2.5 }}>
+        <ReviewField label='Location' value={form.locationId ? 'Selected' : null} />
+        <ReviewField label='Source' value={form.source} />
+        <ReviewField label='Status' value={['Open', 'In Progress', 'Monitored', 'Closed'][form.status]} />
+      </Box>
+    </ReviewSection>
+
+    {/* Risk Link */}
+    {form.linkedRisk && (
+      <ReviewSection icon='ri-links-line' title='Linked Risk' color='info'>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Chip
+            label={form.linkedRisk.riskNumber}
+            size='small'
+            color='info'
+            variant='tonal'
+            sx={{ fontFamily: 'monospace', fontWeight: 700 }}
+          />
+          <Box>
+            <Typography variant='body2' fontWeight={600}>
+              {form.linkedRisk.title}
+            </Typography>
+            {form.linkedRisk.titleAr && (
+              <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                {form.linkedRisk.titleAr}
+              </Typography>
+            )}
+          </Box>
+        </Box>
+      </ReviewSection>
+    )}
+
+    {/* Controls */}
+    <ReviewSection icon='ri-shield-check-line' title='Controls' color='success'>
+      {form.controls.length === 0 ? (
+        <Typography variant='body2' color='text.disabled'>
+          No controls defined.
+        </Typography>
+      ) : (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          {form.controls.map((ctrl, ci) => (
+            <Box key={ctrl._key} sx={{ pl: 2, borderLeft: '3px solid', borderLeftColor: 'success.main' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, flexWrap: 'wrap' }}>
+                <Typography variant='caption' color='text.disabled' fontWeight={600}>
+                  #{ci + 1}
+                </Typography>
+                <Chip
+                  label={CONTROL_LABELS[ctrl.controlType] ?? `Type ${ctrl.controlType}`}
+                  size='small'
+                  color='success'
+                  variant='tonal'
+                  sx={{ fontSize: '0.7rem', fontWeight: 700 }}
+                />
+                {ctrl.requiredPPE.map(p => (
+                  <Chip key={p} label={p} size='small' variant='outlined' sx={{ fontSize: '0.68rem' }} />
+                ))}
+              </Box>
+              <Typography variant='body2'>{ctrl.description || '—'}</Typography>
+              {ctrl.descriptionAr && (
+                <Typography variant='caption' color='text.secondary' dir='rtl' display='block' sx={{ mt: 0.25 }}>
+                  {ctrl.descriptionAr}
+                </Typography>
+              )}
+            </Box>
+          ))}
+        </Box>
+      )}
+    </ReviewSection>
+  </Box>
+)
+
+export default HazardStepReview
