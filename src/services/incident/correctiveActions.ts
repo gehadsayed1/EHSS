@@ -14,7 +14,7 @@ export const getCorrectiveActions = async ({
   pageSize?: number
 }): Promise<CorrectiveActionPagedResponse | CorrectiveAction[]> => {
   try {
-    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActions, {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionsPaged, {
       params: { incidentId, investigationTaskId, page, pageSize }
     })
 
@@ -26,8 +26,7 @@ export const getCorrectiveActions = async ({
 }
 
 export type CreateCorrectiveActionPayload = {
-  incidentId: string
-  investigationTaskId?: string | null
+  investigationTaskId: string
   description: string
   descriptionAr?: string
   actionType: number
@@ -43,5 +42,35 @@ export const createCorrectiveAction = async (
 ): Promise<CorrectiveAction> => {
   const response = await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActions, payload)
 
+  return response.data
+}
+
+export const updateCorrectiveAction = async (
+  id: string,
+  payload: Partial<CreateCorrectiveActionPayload>
+): Promise<CorrectiveAction> => {
+  const response = await axiosInstance.put(ENDPOINT_PATHS.incidents.correctiveActionById.replace('{id}', id), payload)
+
+  return response.data
+}
+
+export const deleteCorrectiveAction = async (id: string): Promise<void> => {
+  await axiosInstance.delete(ENDPOINT_PATHS.incidents.correctiveActionById.replace('{id}', id))
+}
+
+export const completeCorrectiveAction = async (
+  id: string,
+  payload: { completionSignature: string; id?: string; actionNumber?: string }
+): Promise<void> => {
+  await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActionComplete.replace('{id}', id), payload)
+}
+
+export const approveCorrectiveAction = async (id: string, payload: { id: string; actionNumber: string }): Promise<void> => {
+  await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActionApprove.replace('{id}', id), payload)
+}
+
+export const generateCorrectiveActionNumber = async (): Promise<{ actionNumber: string }> => {
+  const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionGenerateNumber)
+  
   return response.data
 }

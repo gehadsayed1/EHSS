@@ -30,7 +30,10 @@ type StatCardProps = {
 }
 
 const StatCard = ({ label, value, icon, color, loading, subtitle }: StatCardProps) => (
-  <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%', position: 'relative', overflow: 'hidden' }}>
+  <Card
+    elevation={0}
+    sx={{ border: '1px solid', borderColor: 'divider', height: '100%', position: 'relative', overflow: 'hidden' }}
+  >
     <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 3, p: 3, '&:last-child': { pb: 3 } }}>
       <Box
         sx={{
@@ -85,20 +88,41 @@ const StatCard = ({ label, value, icon, color, loading, subtitle }: StatCardProp
 
 // ─── KPI Metric Card ──────────────────────────────────────────────────────────
 
-const KPIMetric = ({ label, value, loading, color }: { label: string; value: string; loading: boolean; color: string }) => (
-  <Box sx={{ textAlign: 'center', p: 3, bgcolor: 'action.hover', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-     {loading ? (
-        <Skeleton variant="text" width="60%" height={40} sx={{ mx: 'auto' }} />
-     ) : (
-       <>
-          <Typography variant='h3' fontWeight={800} sx={{ color }}>
-            {value}
-          </Typography>
-          <Typography variant='body2' color='text.secondary' fontWeight={600}>
-            {label}
-          </Typography>
-       </>
-     )}
+const KPIMetric = ({
+  label,
+  value,
+  loading,
+  color
+}: {
+  label: string
+  value: string
+  loading: boolean
+  color: string
+}) => (
+  <Box
+    sx={{
+      textAlign: 'center',
+      p: 3,
+      bgcolor: 'action.hover',
+      borderRadius: 2,
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center'
+    }}
+  >
+    {loading ? (
+      <Skeleton variant='text' width='60%' height={40} sx={{ mx: 'auto' }} />
+    ) : (
+      <>
+        <Typography variant='h3' fontWeight={800} sx={{ color }}>
+          {value}
+        </Typography>
+        <Typography variant='body2' color='text.secondary' fontWeight={600}>
+          {label}
+        </Typography>
+      </>
+    )}
   </Box>
 )
 
@@ -139,7 +163,21 @@ const IncidentDashboardView = () => {
     colors: ['#32475C', '#FEB019', '#00CFE8', '#8C57FF', '#28C76F'],
     legend: { position: 'bottom', fontSize: '13px' },
     dataLabels: { enabled: true, formatter: (val: number) => `${Math.round(val || 0)}%` },
-    plotOptions: { pie: { donut: { size: '70%', labels: { show: true, total: { show: true, label: locale === 'ar' ? 'الإجمالي' : 'Total', formatter: () => String(data?.totalIncidents || 0) } } } } },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: '70%',
+          labels: {
+            show: true,
+            total: {
+              show: true,
+              label: locale === 'ar' ? 'الإجمالي' : 'Total',
+              formatter: () => String(data?.totalIncidents || 0)
+            }
+          }
+        }
+      }
+    },
     stroke: { width: 0 },
     tooltip: { y: { formatter: (val: number) => `${val || 0} ${locale === 'ar' ? 'حادث' : 'incidents'}` } }
   }
@@ -186,15 +224,19 @@ const IncidentDashboardView = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }}>
+    <Box sx={{ pb: 6 }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap' }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap', mb: 6 }}
+      >
         <Box>
           <Typography variant='h4' fontWeight={800} sx={{ color: 'text.primary', mb: 1 }}>
             {locale === 'ar' ? 'إحصائيات الحوادث والتحقيق' : 'Incident & Investigation Statistics'}
           </Typography>
           <Typography variant='body1' color='text.secondary'>
-            {locale === 'ar' ? 'نظرة عامة على مؤشرات الأداء وتوزيع الحوادث' : 'Real-time overview of safety metrics and incident distributions'}
+            {locale === 'ar'
+              ? 'نظرة عامة على مؤشرات الأداء وتوزيع الحوادث'
+              : 'Real-time overview of safety metrics and incident distributions'}
           </Typography>
         </Box>
         <Button
@@ -209,7 +251,7 @@ const IncidentDashboardView = () => {
             borderRadius: '10px',
             boxShadow: theme => `0 4px 14px 0 ${theme.palette.primary.main}40`,
             '&:hover': {
-              boxShadow: theme => `0 6px 20px 0 ${theme.palette.primary.main}60`,
+              boxShadow: theme => `0 6px 20px 0 ${theme.palette.primary.main}60`
             }
           }}
         >
@@ -218,8 +260,8 @@ const IncidentDashboardView = () => {
       </Box>
 
       {/* ── Summary Row 1 ── */}
-      <Grid container spacing={4}>
-        <Grid xs={12} sm={6} md={3}>
+      <Grid container spacing={4} sx={{ mb: 6 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'إجمالي الحوادث' : 'Total Incidents'}
             value={data?.totalIncidents ?? 0}
@@ -228,7 +270,7 @@ const IncidentDashboardView = () => {
             loading={loading}
           />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'مفتوح' : 'Open'}
             value={data?.openIncidents ?? 0}
@@ -237,7 +279,7 @@ const IncidentDashboardView = () => {
             loading={loading}
           />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'تحت التحقيق' : 'Under Investigation'}
             value={data?.underInvestigation ?? 0}
@@ -246,7 +288,7 @@ const IncidentDashboardView = () => {
             loading={loading}
           />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'مغلق' : 'Closed'}
             value={data?.closedIncidents ?? 0}
@@ -258,8 +300,8 @@ const IncidentDashboardView = () => {
       </Grid>
 
       {/* ── Summary Row 2 ── */}
-      <Grid container spacing={4}>
-         <Grid xs={12} sm={6} md={3}>
+      <Grid container spacing={4} sx={{ mb: 6 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'حوادث بإصابة' : 'Accidents (Injury)'}
             value={data?.accidents ?? 0}
@@ -268,7 +310,7 @@ const IncidentDashboardView = () => {
             loading={loading}
           />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'حوادث وشيكة' : 'Near Misses'}
             value={data?.nearMisses ?? 0}
@@ -277,7 +319,7 @@ const IncidentDashboardView = () => {
             loading={loading}
           />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'التحقيقات النشطة' : 'Open Investigations'}
             value={data?.investigationsOpen ?? 0}
@@ -286,7 +328,7 @@ const IncidentDashboardView = () => {
             loading={loading}
           />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             label={locale === 'ar' ? 'إجراءات معلقة' : 'Pending Actions'}
             value={data?.correctiveActionsOpen ?? 0}
@@ -298,9 +340,9 @@ const IncidentDashboardView = () => {
       </Grid>
 
       {/* ── Charts Row ── */}
-      <Grid container spacing={4}>
+      <Grid container spacing={4} sx={{ mb: 6 }}>
         {/* Pie: by Status */}
-        <Grid xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
             <CardHeader title={locale === 'ar' ? 'الحوادث حسب الحالة' : 'Incidents by Status'} sx={{ pb: 0 }} />
             <CardContent>
@@ -315,14 +357,16 @@ const IncidentDashboardView = () => {
                   options={statusDonutOptions}
                 />
               ) : (
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>{dictionary?.['shared']?.No_data_available || 'No Data'}</Box>
+                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                  {dictionary?.['shared']?.No_data_available || 'No Data'}
+                </Box>
               )}
             </CardContent>
           </Card>
         </Grid>
 
         {/* Bar: by Type */}
-        <Grid xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
             <CardHeader title={locale === 'ar' ? 'توزيع أنواع الحوادث' : 'Incident Type Distribution'} sx={{ pb: 0 }} />
             <CardContent>
@@ -337,14 +381,16 @@ const IncidentDashboardView = () => {
                   options={typeBarOptions}
                 />
               ) : (
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>{dictionary?.['shared']?.No_data_available || 'No Data'}</Box>
+                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                  {dictionary?.['shared']?.No_data_available || 'No Data'}
+                </Box>
               )}
             </CardContent>
           </Card>
         </Grid>
 
         {/* Metrics Column */}
-        <Grid xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
             <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
               <CardContent sx={{ height: '100%' }}>
@@ -371,12 +417,12 @@ const IncidentDashboardView = () => {
       </Grid>
 
       {/* ── Causes Chart ── */}
-      <Grid container spacing={4}>
-         <Grid xs={12}>
+      <Grid container spacing={4} sx={{ mb: 6 }}>
+        <Grid size={{ xs: 12 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
             <CardHeader title={locale === 'ar' ? 'الأسباب الأكثر شيوعاً' : 'Most Frequent Causes'} />
             <CardContent>
-               {loading ? (
+              {loading ? (
                 <ChartSkeleton height={300} />
               ) : causeSeries.length > 0 ? (
                 <AppReactApexCharts
@@ -387,7 +433,9 @@ const IncidentDashboardView = () => {
                   options={causeBarOptions}
                 />
               ) : (
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>{dictionary?.['shared']?.No_data_available || 'No Data'}</Box>
+                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                  {dictionary?.['shared']?.No_data_available || 'No Data'}
+                </Box>
               )}
             </CardContent>
           </Card>
