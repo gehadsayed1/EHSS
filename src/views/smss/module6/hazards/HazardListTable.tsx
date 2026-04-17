@@ -226,7 +226,7 @@ const HazardListTable = () => {
               label='Status'
               value={statusFilter}
               onChange={e => {
-                const v = e.target.value
+                const v = e.target.value as unknown as string
                 setStatusFilter(v === '' ? '' : Number(v))
                 setPage(0)
               }}

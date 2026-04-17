@@ -102,7 +102,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
       {/* ── Hazard Identity ── */}
       <SectionCard icon='ri-alert-line' title='Hazard Identity' color='warning'>
         <Grid container spacing={3}>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Autocomplete
               freeSolo
               options={HAZARD_TYPES}
@@ -128,7 +128,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               )}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               label='Hazard Type (AR)'
               size='small'
@@ -139,7 +139,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               placeholder='نوع الخطر'
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               label='Description (EN)'
               size='small'
@@ -152,7 +152,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               placeholder='Describe the hazard in detail…'
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               label='Description (AR)'
               size='small'
@@ -171,7 +171,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
       {/* ── Task & Consequence ── */}
       <SectionCard icon='ri-tools-line' title='Task & Potential Consequence' color='error'>
         <Grid container spacing={3}>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               label='Task or Process (EN)'
               size='small'
@@ -188,7 +188,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               label='Task or Process (AR)'
               size='small'
@@ -199,7 +199,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               placeholder='المهمة أو العملية'
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               label='Potential Consequence (EN)'
               size='small'
@@ -211,7 +211,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               placeholder='e.g. Chemical burns, respiratory issues…'
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               label='Potential Consequence (AR)'
               size='small'
@@ -230,7 +230,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
       {/* ── Location & Classification ── */}
       <SectionCard icon='ri-map-pin-2-line' title='Location & Classification' color='primary'>
         <Grid container spacing={3}>
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Autocomplete
               options={sites}
               loading={loading}
@@ -269,7 +269,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               )}
             />
           </Grid>
-          <Grid item xs={12} sm={3}>
+          <Grid size={{ xs: 12, sm: 3 }}>
             <FormControl size='small' fullWidth>
               <InputLabel>Source</InputLabel>
               <Select label='Source' value={form.source} onChange={e => patch({ source: e.target.value })}>
@@ -282,7 +282,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} sm={3}>
+          <Grid size={{ xs: 12, sm: 3 }}>
             <FormControl size='small' fullWidth>
               <InputLabel>Status</InputLabel>
               <Select label='Status' value={form.status} onChange={e => patch({ status: Number(e.target.value) })}>
