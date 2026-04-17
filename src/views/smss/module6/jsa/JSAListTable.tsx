@@ -135,7 +135,7 @@ const JSAListTable = () => {
         Page: page + 1,
         PageSize: pageSize,
         SearchTerm: search || undefined,
-        status: statusFilter !== '' ? statusFilter : undefined
+        status: statusFilter !== '' ? String(statusFilter) : undefined
       }
       const res = await getJSAPaged(params)
       setItems(res.items || [])
