@@ -26,8 +26,7 @@ export const getCorrectiveActions = async ({
 }
 
 export type CreateCorrectiveActionPayload = {
-  incidentId: string
-  investigationTaskId?: string | null
+  investigationTaskId: string
   description: string
   descriptionAr?: string
   actionType: number
@@ -45,6 +44,7 @@ export const createCorrectiveAction = async (
 
   return response.data
 }
+
 export const updateCorrectiveAction = async (
   id: string,
   payload: Partial<CreateCorrectiveActionPayload>
