@@ -1,7 +1,7 @@
-import ComingSoon from '@/views/smss/module6/ComingSoon'
+import ControlsListTable from '@/views/smss/module6/controls/ControlsListTable'
 
 const ControlsManagementPage = () => {
-  return <ComingSoon title='Controls Management' />
+  return <ControlsListTable />
 }
 
 export default ControlsManagementPage
