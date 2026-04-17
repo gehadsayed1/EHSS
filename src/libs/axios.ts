@@ -4,10 +4,8 @@ import { getServerSession } from 'next-auth'
 
 import { authOptions } from './auth'
 
-const isServer = typeof window === 'undefined'
-
 const axiosInstance = axios.create({
-  baseURL: isServer ? process.env.API_URL : '/api',
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
   headers: {
     'Content-Type': 'application/json'
   }
