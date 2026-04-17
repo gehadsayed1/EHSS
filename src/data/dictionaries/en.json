@@ -186,6 +186,10 @@
       "investigations": "Investigations",
       "corrective_actions": "Corrective Actions"
     },
+    "first_aid": "First Aid Box",
+    "firstAidDashboard": "Dashboard",
+    "firstAidBoxes": "Boxes",
+    "firstAidAlerts": "Alerts",
     "documentLibrary_title": "Document Library",
     "documentLibrary_services": {
       "documents": "Documents",
@@ -478,16 +482,13 @@
     "FillRequiredFields": "Please fill in all required fields",
     "AssignedToRequired": "Please select an assignee",
     "DepartmentRequired": "Please select a department",
-    "WitnessName": "Witness Name",
     "FullName": "Full Name",
     "StatementPlaceholder": "What the witness stated at the incident site...",
     "FieldDateRequired": "Date is required",
     "FieldNotesRequired": "Notes are required",
     "WitnessNameRequired": "Witness name is required",
-    "StatementRequired": "Statement is required",
-    "Delete": "Delete"
+    "StatementRequired": "Statement is required"
   },
-
   "profile": {
     "tasks": {
       "tasks": "Tasks",
@@ -517,6 +518,181 @@
         "workInjury": "Work Injury",
         "nearMiss": "Near Miss",
         "propertyDamage": "Property Damage"
+      }
+    }
+  },
+  "first_aid": {
+    "title": "First Aid Box",
+    "subtitle": "Manage first aid boxes and supplies",
+    "dashboard": {
+      "title": "First Aid Dashboard",
+      "total_boxes": "Total Boxes",
+      "active_boxes": "Active Boxes",
+      "inactive_boxes": "Inactive Boxes",
+      "total_items": "Total Items",
+      "low_stock_items": "Low Stock Items",
+      "expired_items": "Expired Items",
+      "expiring_soon": "Expiring Soon",
+      "total_usages": "Total Usages",
+      "employee_usages": "Employee Usages",
+      "external_usages": "External Usages",
+      "active_alerts": "Active Alerts",
+      "boxes_by_location": "Boxes by Location",
+      "alerts_by_type": "Alerts by Type"
+    },
+    "boxes": {
+      "title": "First Aid Boxes",
+      "list_title": "Boxes List",
+      "search_placeholder": "Search boxes...",
+      "create_title": "Create New Box",
+      "edit_title": "Edit Box",
+      "details_title": "Box Details",
+      "box_number": "Box Number",
+      "location": "Location",
+      "responsible": "Responsible Person",
+      "last_inspection": "Last Inspection",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "items_count": "Items",
+      "alerts_count": "Alerts",
+      "action": "Actions",
+      "tabs": {
+        "overview": "Overview",
+        "items": "Items",
+        "usages": "Usage History",
+        "alerts": "Alerts"
+      },
+      "fields": {
+        "location": "Location",
+        "responsible_user": "Responsible Person",
+        "last_inspection_date": "Last Inspection Date",
+        "is_active": "Active Status"
+      },
+      "actions": {
+        "create": "New Box",
+        "edit": "Edit",
+        "delete": "Delete",
+        "view_details": "View Details",
+        "save": "Save",
+        "cancel": "Cancel",
+        "deleteTitle": "Delete Box",
+        "deleteDescription": "Are you sure you want to delete this box? All related records will be removed."
+      },
+      "validation": {
+        "location": "Please select a location",
+        "responsible_user": "Please select a responsible person",
+        "last_inspection_date": "Inspection date is required"
+      },
+      "filter_all": "All"
+    },
+    "items": {
+      "title": "Items Management",
+      "list_title": "Box Items",
+      "add_title": "Add Item",
+      "edit_title": "Edit Item",
+      "restock_title": "Restock Item",
+      "search_placeholder": "Search items...",
+      "fields": {
+        "name": "Item Name (English)",
+        "name_ar": "Item Name (Arabic)",
+        "required_quantity": "Required Quantity",
+        "available_quantity": "Available Quantity",
+        "expiry_date": "Expiry Date",
+        "quantity_to_add": "Quantity to Add",
+        "signature": "Signature"
+      },
+      "status": {
+        "ok": "OK",
+        "low_stock": "Low Stock",
+        "expired": "Expired",
+        "expiring_soon": "Expiring Soon"
+      },
+      "actions": {
+        "add": "Add Item",
+        "edit": "Edit",
+        "delete": "Delete",
+        "restock": "Restock",
+        "save": "Save",
+        "cancel": "Cancel",
+        "deleteTitle": "Delete Item",
+        "deleteDescription": "Are you sure you want to delete this item?"
+      },
+      "validation": {
+        "name": "Item name (English) is required",
+        "name_ar": "Item name (Arabic) is required",
+        "required_quantity": "Required quantity must be at least 1",
+        "available_quantity": "Available quantity is required",
+        "expiry_date": "Expiry date is required",
+        "quantity_to_add": "Please enter quantity to add",
+        "signature": "Signature is required"
+      }
+    },
+    "usage": {
+      "title": "Record Usage",
+      "history_title": "Usage History",
+      "search_placeholder": "Search usage records...",
+      "person_type": "Injured Person Type",
+      "employee": "Employee",
+      "external": "External Person",
+      "fields": {
+        "usage_date": "Usage Date",
+        "employee": "Employee",
+        "person_name": "Person Name",
+        "person_name_ar": "Person Name (Arabic)",
+        "id_number": "ID Number",
+        "company": "Company / Entity",
+        "items_used": "Items Used",
+        "item": "Item",
+        "quantity": "Quantity",
+        "notes": "Notes",
+        "signature": "Signature",
+        "created_by": "Recorded By",
+        "created_at": "Recorded At"
+      },
+      "actions": {
+        "add_item": "Add Item",
+        "remove_item": "Remove",
+        "submit": "Record Usage",
+        "cancel": "Cancel"
+      },
+      "validation": {
+        "usage_date": "Usage date is required",
+        "employee": "Please select an employee",
+        "person_name": "Person name is required",
+        "id_number": "ID number is required",
+        "items_used": "Please add at least one item",
+        "quantity": "Quantity must be at least 1",
+        "signature": "Signature is required"
+      }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "list_title": "Active Alerts",
+      "search_placeholder": "Search alerts...",
+      "resolve_title": "Resolve Alert",
+      "fields": {
+        "box": "Box",
+        "item": "Item",
+        "type": "Alert Type",
+        "status": "Status",
+        "message": "Message",
+        "created_at": "Created At"
+      },
+      "types": {
+        "LowStock": "Low Stock",
+        "Expiring": "Expiring Soon",
+        "Expired": "Expired"
+      },
+      "status": {
+        "Active": "Active",
+        "Resolved": "Resolved"
+      },
+      "actions": {
+        "resolve": "Resolve",
+        "save": "Confirm",
+        "cancel": "Cancel",
+        "resolveDescription": "Confirm that this issue has been resolved and the required supplies have been restocked."
       }
     }
   },
