@@ -1,41 +1,78 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from '@mui/material'
+import { useParams } from 'next/navigation'
+
+import {
+  Autocomplete,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField
+} from '@mui/material'
 import * as v from 'valibot'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
+import { useDictionary } from '@/contexts/DictionaryContext'
+import { getRoles } from '@/services/rolesService'
 
-export const ApprovalSchema = v.object({
-  approverRole: v.pipe(v.string(), v.minLength(1, 'Role is required')),
-  approverRoleAr: v.pipe(v.string(), v.minLength(1, 'الرابط الوظيفي مطلوب')),
-  approverName: v.pipe(v.string(), v.minLength(1, 'Name is required')),
-  approverTitle: v.pipe(v.string(), v.minLength(1, 'Title is required')),
-  approvedAt: v.string(),
-  signatureImageBase64: v.optional(v.string()),
-  displayOrder: v.pipe(v.number(), v.minValue(0))
-})
+export const getApprovalSchema = (dict: any) =>
+  v.object({
+    approverRole: v.pipe(v.string(), v.minLength(1, dict.policyApproval.validation.roleRequired)),
+    approverRoleAr: v.pipe(v.string(), v.minLength(1, dict.policyApproval.validation.roleArRequired)),
+    approverName: v.pipe(v.string(), v.minLength(1, dict.policyApproval.validation.nameRequired)),
+    approverTitle: v.pipe(v.string(), v.minLength(1, dict.policyApproval.validation.titleRequired)),
+    approvedAt: v.string(),
+    signatureImageBase64: v.optional(v.string()),
+    displayOrder: v.pipe(v.number(), v.minValue(0, dict.policyApproval.validation.orderMin))
+  })
 
-export type ApprovalType = v.InferOutput<typeof ApprovalSchema>
+type ApprovalSchemaType = ReturnType<typeof getApprovalSchema>
+
+export type ApprovalType = v.InferOutput<ApprovalSchemaType>
 
 export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const dictionary = useDictionary().module_1.safetyPolicy
+  const schema = getApprovalSchema(dictionary)
+
+  const params = useParams()
+
+  const { lang: locale } = params
+
+  const [options, setOptions] = useState<any>({
+    Roles: []
+  })
+
+  useEffect(() => {
+    const fetchOptions = async () => {
+      const [roles] = await Promise.all([getRoles()])
+
+      setOptions({ Roles: roles })
+    }
+
+    if (open) fetchOptions()
+  }, [open])
 
   // 1. إعداد الفورم
   const {
     register,
     handleSubmit,
     control,
+    setValue,
     reset,
     formState: { errors }
   } = useForm<ApprovalType>({
-    resolver: valibotResolver(ApprovalSchema),
+    resolver: valibotResolver(schema),
     defaultValues: {
       approverName: '',
       approverTitle: '',
-      approverRole: 'Manager', // قيمة افتراضية مثلاً
-      approverRoleAr: 'مدير',
+      approverRole: '',
+      approverRoleAr: '',
       approvedAt: new Date().toISOString(),
       displayOrder: 0
     }
@@ -61,16 +98,25 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any)
     }
   }
 
+  const handleRoleChange = (selectedRole: any) => {
+    if (selectedRole) {
+      setValue('approverRole', selectedRole.name, { shouldValidate: true })
+      setValue('approverRoleAr', selectedRole.name, { shouldValidate: true })
+    } else {
+      setValue('approverRole', '')
+      setValue('approverRoleAr', '')
+    }
+  }
+
   return (
     <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
-      <DialogTitle>إضافة اعتماد للسياسة</DialogTitle>
+      <DialogTitle>{dictionary.policyApproval.dialogTitle}</DialogTitle>
 
-      {/* 3. ربط الفورم */}
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent className='pt-2 flex flex-col gap-4'>
           <TextField
             fullWidth
-            label='اسم المعتمد'
+            label={dictionary.policyApproval.approverName}
             {...register('approverName')}
             error={!!errors.approverName}
             helperText={errors.approverName?.message}
@@ -78,33 +124,86 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any)
 
           <TextField
             fullWidth
-            label='المسمى الوظيفي'
+            label={dictionary.policyApproval.approverTitle}
             {...register('approverTitle')}
             error={!!errors.approverTitle}
             helperText={errors.approverTitle?.message}
           />
 
           <div className='flex gap-4'>
-            <TextField
-              fullWidth
-              label='الدور (EN)'
-              {...register('approverRole')}
-              error={!!errors.approverRole}
-              helperText={errors.approverRole?.message}
+            {/* حقل الدور بالإنجليزي */}
+            <Controller
+              name='approverRole'
+              control={control}
+              render={({ field }) => (
+                <Autocomplete
+                  fullWidth
+                  options={options.Roles || []}
+                  getOptionLabel={option => (typeof option === 'string' ? option : option.name || '')}
+                  value={options.Roles.find((r: any) => r.name === field.value) || field.value || null}
+                  freeSolo
+                  renderOption={(props, option) => (
+                    <li {...props} key={option.id || option.name}>
+                      {option.name}
+                    </li>
+                  )}
+                  onChange={(_, data) => {
+                    const role = typeof data === 'string' ? { name: data } : data
+
+                    handleRoleChange(role)
+                  }}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label={dictionary.policyApproval.roleEn}
+                      error={!!errors.approverRole}
+                      helperText={errors.approverRole?.message}
+                      onChange={e => field.onChange(e.target.value)}
+                    />
+                  )}
+                />
+              )}
             />
-            <TextField
-              fullWidth
-              label='الدور (AR)'
-              {...register('approverRoleAr')}
-              error={!!errors.approverRoleAr}
-              helperText={errors.approverRoleAr?.message}
+
+            {/* حقل الدور بالعربي */}
+            <Controller
+              name='approverRoleAr'
+              control={control}
+              render={({ field }) => (
+                <Autocomplete
+                  fullWidth
+                  options={options.Roles || []}
+                  getOptionLabel={option => (typeof option === 'string' ? option : option.name || '')}
+                  value={options.Roles.find((r: any) => r.name === field.value) || field.value || null}
+                  freeSolo
+                  renderOption={(props, option) => (
+                    <li {...props} key={option.id}>
+                      {option.name}
+                    </li>
+                  )}
+                  onChange={(_, data) => {
+                    const role = typeof data === 'string' ? { name: data } : data
+
+                    handleRoleChange(role)
+                  }}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label={dictionary.policyApproval.roleAr}
+                      error={!!errors.approverRoleAr}
+                      helperText={errors.approverRoleAr?.message}
+                      onChange={e => field.onChange(e.target.value)}
+                    />
+                  )}
+                />
+              )}
             />
           </div>
 
           <TextField
             fullWidth
             type='number'
-            label='ترتيب العرض'
+            label={dictionary.policyApproval.displayOrder}
             {...register('displayOrder', { valueAsNumber: true })}
             error={!!errors.displayOrder}
             helperText={errors.displayOrder?.message}
@@ -113,7 +212,7 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any)
 
         <DialogActions>
           <Button onClick={handleClose} disabled={isSubmitting}>
-            إلغاء
+            {dictionary.policyApproval.cancel}
           </Button>
           <Button
             type='submit'
@@ -121,7 +220,7 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any)
             disabled={isSubmitting}
             startIcon={isSubmitting && <CircularProgress size={20} />}
           >
-            {isSubmitting ? 'جاري الحفظ...' : 'حفظ الاعتماد'}
+            {isSubmitting ? dictionary.policyApproval.saving : dictionary.policyApproval.save}
           </Button>
         </DialogActions>
       </form>

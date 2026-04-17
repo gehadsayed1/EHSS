@@ -646,6 +646,68 @@
       "Date": "التاريخ",
       "Progress": "التقدم",
       "Action": "الإجراء",
+      "safetyDistribution": "توزيع السياسة",
+      "safetyAddApproval": "إضافة اعتماد",
+      "policyApproval": {
+        "dialogTitle": "إضافة اعتماد للسياسة",
+        "approverName": "اسم المعتمد",
+        "approverTitle": "المسمى الوظيفي",
+        "roleEn": "الدور (EN)",
+        "roleAr": "الدور (AR)",
+        "displayOrder": "ترتيب العرض",
+        "cancel": "إلغاء",
+        "save": "حفظ الاعتماد",
+        "saving": "جاري الحفظ...",
+        "validation": {
+          "roleRequired": "الدور مطلوب",
+          "roleArRequired": "الدور بالعربي مطلوب",
+          "nameRequired": "الاسم مطلوب",
+          "titleRequired": "المسمى الوظيفي مطلوب",
+          "orderMin": "يجب أن يكون الترتيب 0 أو أكثر"
+        }
+      },
+      "policyDistribution": {
+        "dialogTitle": "توزيع السياسة",
+        "notes": "ملاحظات",
+        "cancel": "إلغاء",
+        "sendNotifications": "إرسال الإشعارات",
+        "departments": "الأقسام",
+        "employees": "الموظفين",
+        "externalEntities": "الجهات الخارجية",
+        "validation": {
+          "policyIdRequired": "معرف السياسة مطلوب"
+        }
+      },
+      "safetyPolicyView": {
+        "title": "عرض السياسة",
+        "basicInfo": "المعلومات الأساسية",
+        "policyNumber": "رقم السياسة",
+        "version": "الإصدار",
+        "status": "الحالة",
+        "department": "القسم",
+        "content": "المحتوى",
+        "arabic": "عربي",
+        "english": "English",
+        "attachments": "المرفقات",
+        "approvals": "الاعتمادات",
+        "signed": "تم التوقيع",
+        "notSigned": "لم يتم التوقيع",
+        "distribution": "التوزيع",
+        "departmentsCount": "الإدارات: ",
+        "employeesCount": "الموظفين: ",
+        "entitiesCount": "جهات خارجية: ",
+        "notes": "ملاحظات",
+        "close": "إغلاق",
+        "active": "نشط",
+        "inactive": "غير نشط"
+      },
+      "confirmation": {
+        "title": "تأكيد الإجراء",
+        "message": "هل أنت متأكد من تنفيذ هذا الإجراء؟",
+        "cancel": "إلغاء",
+        "confirm": "تأكيد",
+        "processing": "جاري..."
+      },
       "tabs": {
         "basic": "المعلومات الأساسية",
         "mainInfo": "السياسة الرئيسية",

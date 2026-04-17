@@ -49,6 +49,7 @@ import type { ThemeColor } from '@core/types'
 import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
 import type { Locale } from '@configs/i18n'
 import { RiskStatus } from '@/types/risk/enums'
+import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 
 // Component Imports
 import AddRiskModal from './AddRiskModal'
@@ -217,7 +218,9 @@ const RiskListTable = () => {
       try {
         const usersData = await getUsers()
 
-        setUsers((usersData || []).map(user => ({ id: user.id, name: user.fullName || user.userName || user.email || '' })))
+        setUsers(
+          (usersData || []).map(user => ({ id: user.id, name: user.fullName || user.userName || user.email || '' }))
+        )
       } catch (error) {
         console.error('Error fetching users:', error)
       }
@@ -252,7 +255,7 @@ const RiskListTable = () => {
       // Convert status enum value to string format expected by backend
       const statusMap: { [key: string]: string } = {
         '0': 'open',
-        '1': 'inprogress', 
+        '1': 'inprogress',
         '2': 'monitored',
         '3': 'closed'
       }
@@ -360,10 +363,10 @@ const RiskListTable = () => {
         header: t.columns.description,
         cell: ({ row }) => (
           <Box sx={{ maxWidth: 300 }}>
-            <Typography 
-              variant='body2' 
-              sx={{ 
-                color: 'text.secondary', 
+            <Typography
+              variant='body2'
+              sx={{
+                color: 'text.secondary',
                 lineHeight: 1.4,
                 overflow: 'hidden',
                 display: '-webkit-box',
@@ -434,28 +437,31 @@ const RiskListTable = () => {
           </Typography>
         )
       }),
-            columnHelper.accessor('status', {
+      columnHelper.accessor('status', {
         header: t.columns.status,
-        cell: ({ row }) => (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
-              padding: '3px 10px',
-              borderRadius: '100px',
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              lineHeight: 1.5,
-              whiteSpace: 'nowrap',
-              backgroundColor: 'var(--mui-palette-action-selected)',
-              color: 'var(--mui-palette-text-primary)'
-            }}
-          >
-            <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
-            {row.original.statusName}
-          </span>
-        )
+        cell: ({ row }) => {
+          const lifecycle = getRiskLifecycleStatus(row.original)
+          return (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '3px 10px',
+                borderRadius: '100px',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                lineHeight: 1.5,
+                whiteSpace: 'nowrap',
+                backgroundColor: 'var(--mui-palette-action-selected)',
+                color: 'var(--mui-palette-text-primary)'
+              }}
+            >
+              <span style={{ fontSize: 14, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+              {lifecycle.statusName}
+            </span>
+          )
+        }
       }),
       columnHelper.accessor('createdByName', {
         header: t.columns.createdBy,
@@ -475,7 +481,7 @@ const RiskListTable = () => {
         header: t.columns.action,
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton 
+            <IconButton
               onClick={() => {
                 const riskDetailsUrl = getLocalizedUrl(`/apps/risk/${row.original.id}`, locale as Locale)
                 router.push(riskDetailsUrl)
@@ -493,10 +499,7 @@ const RiskListTable = () => {
             >
               <i className='ri-edit-box-line text-textSecondary' />
             </IconButton>
-            <IconButton 
-              onClick={() => console.log('Delete risk:', row.original.id)}
-              title={t.actions.delete}
-            >
+            <IconButton onClick={() => console.log('Delete risk:', row.original.id)} title={t.actions.delete}>
               <i className='ri-delete-bin-7-line text-textSecondary' />
             </IconButton>
             <OptionMenu

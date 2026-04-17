@@ -7,6 +7,8 @@ export const ENDPOINT_PATHS = {
   },
   departments: '/Departments/paged',
   sites: '/Sites/paged',
+  employees: '/Employees/paged',
+  externalEntities: '/ExternalEntities/entities/paged',
   roles: '/Roles',
   lookups: {
     incidentCauses: '/Lookups/incident-causes'
@@ -55,7 +57,10 @@ export const ENDPOINT_PATHS = {
     risks: '/Risk/risks',
     statuses: '/Risk/statuses',
     assessments: '/Risk/assessments',
-    statistics: '/Risk/statistics'
+    statistics: '/Risk/statistics',
+    jsa: '/Risk/jsa',
+    jsaPaged: '/Risk/jsa/paged',
+    reviews: '/Risk/reviews'
   },
   operationsSafety: {
     inspections: '/Inspections',

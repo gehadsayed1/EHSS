@@ -17,12 +17,13 @@ export interface SafetyPolicy {
   effectiveDate?: string
   reviewDate?: string
   ownerDepartmentId?: string
+  ownerDepartmentName?: string
   status?: string
   policyPdf?: string
 
   //2
   companyName?: string
-  companyLogo?: string
+  companyLogo?: any
   introduction?: string
   introductionAr?: string
   vision?: string
