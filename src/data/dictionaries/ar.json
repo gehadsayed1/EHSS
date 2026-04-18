@@ -1327,6 +1327,105 @@
     }
   },
   "risk": {
+    "common": {
+      "noResults": "لا توجد نتائج",
+      "noResultsHint": "حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "view": "عرض",
+      "save": "حفظ",
+      "add": "إضافة",
+      "create": "إنشاء",
+      "update": "تحديث",
+      "close": "إغلاق",
+      "back": "رجوع",
+      "next": "التالي",
+      "print": "طباعة",
+      "export": "تصدير",
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "notSpecified": "غير محدد",
+      "unknown": "غير معروف",
+      "results": "نتيجة",
+      "resultsPlural": "نتائج",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteMessage": "هل أنت متأكد من حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleteSuccess": "تم حذف السجل بنجاح.",
+      "deleteFailed": "فشل حذف السجل.",
+      "loadFailed": "فشل تحميل البيانات.",
+      "saveFailed": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+      "notFound": "غير موجود",
+      "locked": "مقفل",
+      "overdue": "متأخر",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "enums": {
+      "likelihood": {
+        "0": "نادر",
+        "1": "غير محتمل",
+        "2": "محتمل",
+        "3": "مرجح",
+        "4": "مرجح جداً",
+        "5": "شبه مؤكد"
+      },
+      "severity": {
+        "0": "ملحوظ",
+        "1": "بسيط",
+        "2": "جدي",
+        "3": "كبير",
+        "4": "كارثي",
+        "5": "مدمر"
+      },
+      "riskLevel": {
+        "0": "منخفض",
+        "1": "متوسط",
+        "2": "عالي",
+        "3": "عالي جداً"
+      },
+      "riskStatus": {
+        "0": "مفتوح",
+        "1": "قيد المعالجة",
+        "2": "تحت المراقبة",
+        "3": "مغلق"
+      },
+      "hazardStatus": {
+        "0": "مفتوح",
+        "1": "قيد المراجعة",
+        "2": "قيد المعالجة",
+        "3": "مغلق"
+      },
+      "controlType": {
+        "0": "إزالة الخطر",
+        "1": "الاستبدال",
+        "2": "الحل الهندسي",
+        "3": "الحل الإداري",
+        "4": "معدات الوقاية الشخصية"
+      },
+      "verificationStatus": {
+        "0": "غير محقق",
+        "1": "قيد التحقق",
+        "2": "محقق"
+      },
+      "jsaStatus": {
+        "0": "مسودة",
+        "1": "معتمد",
+        "2": "منتهي الصلاحية"
+      },
+      "effectiveness": {
+        "0": "فعالة",
+        "1": "فعالة جزئياً",
+        "2": "غير فعالة"
+      },
+      "decision": {
+        "0": "مقبول",
+        "1": "يحتاج تقليل",
+        "2": "يحتاج إيقاف العمل"
+      }
+    },
     "table": {
       "title": "قائمة المخاطر",
       "filters": "الفلاتر",
@@ -1334,7 +1433,12 @@
       "addNew": "إضافة خطر جديد",
       "export": "تصدير",
       "noRisks": "لا توجد مخاطر متاحة",
+      "noRisksHint": "ابدأ بإضافة أول خطر في السجل.",
       "columns": {
+        "risk": "الخطر",
+        "scope": "النطاق",
+        "hazard": "الخطر",
+        "owner": "المالك",
         "riskNumber": "رقم الخطر",
         "title": "العنوان",
         "description": "الوصف",
@@ -1345,13 +1449,14 @@
         "chemical": "المواد الكيميائية",
         "riskOwner": "مالك الخطر",
         "responsibleParty": "الطرف المسؤول",
+        "responsibleDepartment": "القسم المسؤول",
         "status": "الحالة",
         "dueDate": "تاريخ الاستحقاق",
         "implemented": "تم التنفيذ",
         "closed": "مغلق",
         "createdBy": "أنشأ بواسطة",
         "created": "أنشئ في",
-        "action": "الإجراء"
+        "action": "الإجراءات"
       },
       "actions": {
         "view": "عرض",
@@ -1365,6 +1470,501 @@
         "department": "تصفية حسب القسم",
         "allStatuses": "جميع الحالات",
         "allDepartments": "جميع الأقسام"
+      },
+      "delete": {
+        "title": "حذف الخطر",
+        "message": "هل أنت متأكد من حذف {riskNumber}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "success": "تم حذف الخطر بنجاح.",
+        "failed": "فشل حذف الخطر."
+      },
+      "snackbar": {
+        "created": "تم إنشاء الخطر بنجاح.",
+        "updated": "تم تحديث الخطر بنجاح.",
+        "loadFailed": "فشل تحميل تفاصيل الخطر للتعديل."
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "controls": "إجراءات التحكم",
+        "assessments": "التقييمات",
+        "reviews": "المراجعات"
+      },
+      "breadcrumb": "إدارة المخاطر",
+      "print": "طباعة",
+      "export": "تصدير",
+      "loadFailed": "فشل تحميل تفاصيل الخطر",
+      "notFound": "الخطر غير موجود"
+    },
+    "form": {
+      "addTitle": "إضافة خطر جديد",
+      "editTitle": "تعديل الخطر",
+      "addDescription": "إنشاء تقييم مخاطرة جديد",
+      "editDescription": "تحديث معلومات المخاطرة",
+      "steps": {
+        "type": "نوع الخطر",
+        "basicInfo": "المعلومات الأساسية",
+        "details": "التفاصيل",
+        "review": "المراجعة"
+      },
+      "type": {
+        "selectTitle": "اختر نوع الخطر",
+        "chemical": "خطر كيميائي",
+        "chemicalDesc": "تقييم المخاطر الكيميائية وإجراءات السلامة والامتثال التنظيمي",
+        "other": "خطر آخر",
+        "otherDesc": "تقييم المخاطر التشغيلية أو البيئية أو مخاطر السلامة"
+      },
+      "basicInfo": {
+        "hazardIconSection": "اختيار أيقونة الخطر",
+        "selectHazardIcon": "اختر أيقونة الخطر",
+        "hazardIconClass": "الفئة {value}",
+        "hazardIconAutoPopulated": "أيقونة الخطر (تعبئة تلقائية)",
+        "hazardIconPreviewTitle": "أيقونة الخطر",
+        "classification": "التصنيف",
+        "imageUrl": "رابط الصورة",
+        "notSelected": "غير محدد",
+        "selectHazardPreview": "اختر أيقونة خطر لمعاينتها",
+        "responsiblePartySection": "الطرف المسؤول",
+        "responsiblePartyHint": "حدد المسؤولية لقسم أو مستخدم محدد - وليس كليهما",
+        "departmentAssigned": "تم تعيين القسم",
+        "userAssigned": "تم تعيين المستخدم",
+        "assignToDepartment": "تعيين لقسم",
+        "assignToUser": "تعيين لمستخدم",
+        "responsibleDepartment": "القسم المسؤول",
+        "responsibleDepartmentHint": "تعيين القسم سيلغي تعيين المستخدم الفردي",
+        "responsibleUser": "المستخدم المسؤول",
+        "responsibleUserHint": "اختر مستخدماً فقط إذا لم يتم تعيين قسم",
+        "searchDepartment": "ابحث عن قسم...",
+        "searchUser": "ابحث عن مستخدم...",
+        "searchSite": "ابحث عن موقع...",
+        "selectActivity": "اختر نشاطاً..."
+      },
+      "chemical": {
+        "sdsCompletion": "اكتمال صحيفة بيانات السلامة",
+        "sdsSections": "{filled} / {total} أقسام",
+        "sectionCompleted": "القسم مكتمل",
+        "sdsFileUrl": "رابط وثيقة صحيفة بيانات السلامة",
+        "sdsFileUrlPlaceholder": "https://example.com/sds/product-name.pdf",
+        "sdsFileUrlHelper": "رابط وثيقة صحيفة بيانات السلامة الرسمية بصيغة PDF",
+        "riskManagementDetails": "تفاصيل إدارة المخاطر",
+        "categories": {
+          "identity": "الهوية (1-3)",
+          "emergency": "الطوارئ (4-6)",
+          "handling": "التداول (7-8)",
+          "technical": "التقني (9-10)",
+          "healthEnv": "الصحة/البيئة (11-12)",
+          "compliance": "الامتثال (13-15)",
+          "misc": "متنوع (16)"
+        },
+        "sections": {
+          "1": {
+            "title": "التعريف",
+            "tooltip": "القسم 1 - اسم المنتج والمورد وجهة الطوارئ",
+            "helper": "اسم المنتج، بيانات المورد، جهة الاتصال للطوارئ"
+          },
+          "2": {
+            "title": "تحديد المخاطر",
+            "tooltip": "القسم 2 - التصنيف وكلمة الإشارة وبيانات المخاطر",
+            "helper": "تصنيف GHS، كلمة الإشارة، بيانات H/P"
+          },
+          "3": {
+            "title": "التركيب / معلومات المكونات",
+            "tooltip": "القسم 3 - الهوية الكيميائية وأرقام CAS والتركيز",
+            "helper": "الهوية الكيميائية، أرقام CAS، نطاقات التركيز"
+          },
+          "4": {
+            "title": "إجراءات الإسعافات الأولية",
+            "tooltip": "القسم 4 - الإسعافات الأولية حسب طريق التعرض",
+            "helper": "الإسعافات الأولية: الاستنشاق، الجلد، العيون، الابتلاع"
+          },
+          "5": {
+            "title": "إجراءات مكافحة الحرائق",
+            "tooltip": "القسم 5 - وسائل الإطفاء ومخاطر الحريق ومعدات الحماية",
+            "helper": "وسائل الإطفاء، درجة الاشتعال، مخاطر الاحتراق"
+          },
+          "6": {
+            "title": "إجراءات الإفراج العرضي",
+            "tooltip": "القسم 6 - إجراءات الانسكاب والاحتواء والتنظيف",
+            "helper": "احتواء الانسكاب، إجراءات التنظيف، الاحتياطات البيئية"
+          },
+          "7": {
+            "title": "التداول والتخزين",
+            "tooltip": "القسم 7 - ممارسات التداول الآمن وظروف التخزين",
+            "helper": "ظروف التخزين، عدم التوافق، التهوية"
+          },
+          "8": {
+            "title": "ضوابط التعرض / الحماية الشخصية",
+            "tooltip": "القسم 8 - حدود التعرض المهني والضوابط الهندسية ومعدات الحماية",
+            "helper": "حدود التعرض (TWA/STEL)، متطلبات معدات الحماية"
+          },
+          "9": {
+            "title": "الخصائص الفيزيائية والكيميائية",
+            "tooltip": "القسم 9 - الحالة الفيزيائية ونقطة الغليان ونقطة الاشتعال",
+            "helper": "الحالة الفيزيائية، نقطة الغليان/الاشتعال، الذوبانية"
+          },
+          "10": {
+            "title": "الثبات والتفاعلية",
+            "tooltip": "القسم 10 - التفاعلية والثبات والتحلل الخطر",
+            "helper": "ظروف الثبات، المواد غير المتوافقة، منتجات التحلل"
+          },
+          "11": {
+            "title": "المعلومات السمية",
+            "tooltip": "القسم 11 - السمية الحادة والمزمنة وطرق التعرض",
+            "helper": "LD50/LC50، السرطنة، STOT، التحسس"
+          },
+          "12": {
+            "title": "المعلومات البيئية",
+            "tooltip": "القسم 12 - السمية المائية والثبات والتراكم البيولوجي",
+            "helper": "السمية المائية، قابلية التحلل البيولوجي"
+          },
+          "13": {
+            "title": "اعتبارات التخلص",
+            "tooltip": "القسم 13 - طرق التخلص من النفايات واللوائح",
+            "helper": "رموز النفايات، طرق التخلص، التخلص من العبوات"
+          },
+          "14": {
+            "title": "معلومات النقل",
+            "tooltip": "القسم 14 - رقم UN واسم الشحن الصحيح وفئة الخطر",
+            "helper": "رقم UN، اسم الشحن، مجموعة التعبئة"
+          },
+          "15": {
+            "title": "المعلومات التنظيمية",
+            "tooltip": "القسم 15 - لوائح السلامة والصحة والبيئة",
+            "helper": "REACH، اللوائح الوطنية، قوائم المواد المقيدة"
+          },
+          "16": {
+            "title": "معلومات أخرى",
+            "tooltip": "القسم 16 - تاريخ المراجعة والاختصارات والمراجع",
+            "helper": "تاريخ المراجعة، الاختصارات، المراجع"
+          }
+        }
+      },
+      "review": {
+        "title": "مراجعة معلومات الخطر",
+        "basicInfo": "المعلومات الأساسية",
+        "titleEn": "العنوان (EN):",
+        "titleAr": "العنوان (AR):",
+        "descriptionEn": "الوصف (EN):",
+        "descriptionAr": "الوصف (AR):",
+        "riskTypeLabel": "نوع الخطر:",
+        "chemical": "خطر كيميائي",
+        "other": "خطر آخر",
+        "chemicalProduct": "المنتج الكيميائي:",
+        "requiredControls": "الضوابط المطلوبة:"
+      },
+      "implementationDueDate": "تاريخ استحقاق التنفيذ",
+      "status": "الحالة",
+      "editChemicalTitle": "تفاصيل المواد الكيميائية / صحيفة بيانات السلامة",
+      "editChemicalCollapse": "انقر للطي",
+      "editChemicalExpand": "انقر لعرض وتعديل حقول صحيفة بيانات السلامة",
+      "collapseBtn": "طي",
+      "editChemicalBtn": "تعديل الحقول الكيميائية"
+    },
+    "overview": {
+      "riskNumber": "رقم الخطر",
+      "createdDate": "تاريخ الإنشاء",
+      "hazardType": "نوع الخطر",
+      "status": "الحالة",
+      "createdBy": "أنشأ بواسطة",
+      "riskOwner": "مالك الخطر",
+      "location": "الموقع",
+      "department": "القسم",
+      "activity": "النشاط",
+      "implementationDueDate": "تاريخ استحقاق التنفيذ",
+      "implementedDate": "تاريخ التنفيذ",
+      "title": "العنوان",
+      "description": "الوصف",
+      "currentControls": "الضوابط الحالية",
+      "requiredControls": "الضوابط المطلوبة",
+      "controlMeasuresParties": "إجراءات التحكم - الأطراف المسؤولة",
+      "controlNumber": "إجراء التحكم #{number}",
+      "unknownType": "نوع غير معروف",
+      "user": "المستخدم",
+      "department2": "القسم"
+    },
+    "controls": {
+      "title": "إجراءات التحكم",
+      "createControl": "إنشاء إجراء تحكم",
+      "addControl": "إضافة إجراء تحكم",
+      "editControl": "تعديل إجراء التحكم",
+      "addControls": "إضافة إجراءات التحكم",
+      "controlNumber": "إجراء التحكم #{number}",
+      "removeControl": "إزالة",
+      "addAnotherControl": "إضافة إجراء تحكم",
+      "submitControls": "إرسال {count} إجراء تحكم",
+      "submitControlsPlural": "إرسال {count} إجراءات تحكم",
+      "submittingControls": "جاري الإرسال...",
+      "submittingControlsPlural": "جاري الإرسال...",
+      "updateControl": "تحديث إجراء التحكم",
+      "updatingControl": "جاري التحديث...",
+      "columns": {
+        "controlNumber": "رقم الإجراء",
+        "controlType": "نوع الإجراء",
+        "description": "الوصف",
+        "responsibleUser": "المستخدم المسؤول",
+        "responsibleDepartment": "القسم المسؤول",
+        "startDate": "تاريخ البداية",
+        "dueDate": "تاريخ الاستحقاق",
+        "verificationStatus": "حالة التحقق",
+        "actions": "الإجراءات"
+      },
+      "fields": {
+        "controlType": "نوع الإجراء",
+        "responsibleUser": "المستخدم المسؤول",
+        "responsibleUserPlaceholder": "اختر المستخدم المسؤول",
+        "responsibleDepartment": "القسم المسؤول",
+        "responsibleDepartmentPlaceholder": "اختر القسم المسؤول",
+        "startDate": "تاريخ البداية",
+        "dueDate": "تاريخ الاستحقاق",
+        "descriptionEn": "الوصف (بالإنجليزية)",
+        "descriptionAr": "الوصف (بالعربية)",
+        "verificationMethodEn": "طريقة التحقق (بالإنجليزية)",
+        "verificationMethodAr": "طريقة التحقق (بالعربية)"
+      },
+      "empty": {
+        "title": "لا توجد إجراءات تحكم",
+        "message": "لم يتم تطبيق أي إجراءات تحكم لهذا الخطر بعد."
+      },
+      "loading": "جاري تحميل إجراءات التحكم...",
+      "loadingData": "جاري تحميل البيانات...",
+      "delete": {
+        "confirm": "هل أنت متأكد من حذف هذا الإجراء؟ لا يمكن التراجع عن هذا الإجراء.",
+        "failed": "فشل حذف إجراء التحكم. يرجى المحاولة مرة أخرى."
+      },
+      "snackbar": {
+        "verificationUpdated": "تم تحديث حالة التحقق.",
+        "deleteFailed": "فشل حذف إجراء التحكم."
+      },
+      "dialogTitle": "إضافة إجراء تحكم"
+    },
+    "assessment": {
+      "title": "تقييمات المخاطر",
+      "conductAssessment": "إجراء تقييم",
+      "editAssessment": "تعديل التقييم",
+      "createAssessment": "إنشاء تقييم",
+      "updateAssessment": "تحديث التقييم",
+      "fields": {
+        "assessmentDate": "تاريخ التقييم",
+        "assessor": "المقيّم",
+        "inherentRisk": "الخطر الكامن (قبل الضوابط)",
+        "inherentLikelihood": "احتمالية الخطر الكامن",
+        "inherentSeverity": "شدة الخطر الكامن",
+        "existingControls": "الضوابط الموجودة",
+        "existingControlsEn": "الضوابط الموجودة (بالإنجليزية)",
+        "existingControlsAr": "الضوابط الموجودة (بالعربية)",
+        "residualRisk": "الخطر المتبقي (بعد الضوابط)",
+        "residualLikelihood": "احتمالية الخطر المتبقي",
+        "residualSeverity": "شدة الخطر المتبقي",
+        "decision": "القرار",
+        "notesEn": "ملاحظات (بالإنجليزية)",
+        "notesAr": "ملاحظات (بالعربية)",
+        "score": "الدرجة: {score}",
+        "suggested": "مقترح: {name} بناءً على الخطر المتبقي",
+        "noControls": "لا توجد ضوابط متاحة لهذا الخطر",
+        "selectControls": "اختر طرق التحكم"
+      },
+      "columns": {
+        "assessmentDate": "تاريخ التقييم",
+        "assessor": "المقيّم",
+        "inherentRisk": "الخطر الكامن",
+        "residualRisk": "الخطر المتبقي",
+        "decision": "القرار",
+        "actions": "الإجراءات"
+      },
+      "empty": {
+        "title": "لا توجد تقييمات للمخاطر",
+        "message": "لم يتم إجراء أي تقييمات لهذا الخطر بعد."
+      },
+      "saveFailed": "فشل حفظ التقييم.",
+      "deleteFailed": "فشل حذف التقييم."
+    },
+    "review": {
+      "title": "سجل المراجعات",
+      "addReview": "إضافة مراجعة",
+      "addFirstReview": "إضافة أول مراجعة",
+      "closeRisk": "إغلاق الخطر",
+      "reopenRisk": "إعادة فتح الخطر",
+      "dialogTitle": "إضافة مراجعة",
+      "fields": {
+        "reviewDate": "تاريخ المراجعة",
+        "effectivenessResult": "نتيجة الفعالية",
+        "effectivenessNotes": "ملاحظات الفعالية",
+        "newActionsEn": "إجراءات جديدة (EN)",
+        "newActionsAr": "إجراءات جديدة (AR)",
+        "nextReviewDate": "تاريخ المراجعة القادمة",
+        "requiresUpdate": "يتطلب تحديثاً",
+        "notes": "ملاحظات",
+        "newActions": "إجراءات جديدة"
+      },
+      "empty": {
+        "title": "لا توجد مراجعات بعد",
+        "message": "ابدأ سجل المراجعات بإضافة أول مراجعة."
+      },
+      "closed": {
+        "banner": "الخطر مغلق",
+        "bannerHint": "تم الإغلاق في {date} - لا يزال بإمكانك إضافة مراجعات لأغراض التدقيق.",
+        "bannerHintNoDate": "لا يزال بإمكانك إضافة مراجعات لأغراض التدقيق.",
+        "closureSignature": "توقيع الإغلاق",
+        "signedBy": "وقّع بواسطة {name}",
+        "chip": "مغلق"
+      },
+      "reopen": {
+        "title": "إعادة فتح الخطر",
+        "message": "سيؤدي هذا إلى إعادة فتح {riskNumber} واستعادته إلى حالة نشطة. ستُحفظ جميع المراجعات الموجودة.",
+        "confirm": "تأكيد إعادة الفتح",
+        "confirming": "جاري إعادة الفتح...",
+        "success": "تمت إعادة فتح الخطر بنجاح.",
+        "failed": "فشل إعادة فتح الخطر."
+      },
+      "updateRequired": "يتطلب تحديثاً",
+      "nextReview": "المراجعة القادمة:",
+      "lockedTooltip": "الخطر مغلق - الحذف غير مسموح",
+      "deleteTooltip": "حذف",
+      "reviewCount": "{count} مراجعة",
+      "reviewCountPlural": "{count} مراجعات",
+      "snackbar": {
+        "created": "تمت إضافة المراجعة بنجاح.",
+        "deleted": "تم حذف المراجعة.",
+        "deleteFailed": "فشل حذف المراجعة.",
+        "loadFailed": "فشل تحميل المراجعات.",
+        "closedSuccess": "تم إغلاق الخطر بنجاح."
+      },
+      "validation": {
+        "dateRequired": "تاريخ المراجعة مطلوب."
+      },
+      "createFailed": "فشل إنشاء المراجعة.",
+      "monitoring": {
+        "title": "مراجعة ومتابعة المخاطر",
+        "subtitle": "لوحة مراجعة المخاطر الشاملة",
+        "searchPlaceholder": "بحث في المراجعات...",
+        "noReviews": "لا توجد مراجعات",
+        "noReviewsHint": "ستظهر المراجعات هنا بمجرد إنشائها من سجلات المخاطر الفردية.",
+        "columns": {
+          "risk": "الخطر",
+          "reviewDate": "تاريخ المراجعة",
+          "reviewedBy": "راجع بواسطة",
+          "effectiveness": "الفعالية",
+          "notes": "ملاحظات",
+          "requiresUpdate": "يتطلب تحديثاً",
+          "nextReview": "المراجعة القادمة",
+          "status": "الحالة",
+          "actions": "الإجراءات"
+        }
+      }
+    },
+    "jsa": {
+      "title": "تحليل السلامة الوظيفية",
+      "subtitle": "إدارة وتتبع جميع تحليلات السلامة الوظيفية في مؤسستك",
+      "createJsa": "إنشاء تحليل",
+      "searchPlaceholder": "بحث باسم المهمة أو رقم التحليل...",
+      "editDialogTitle": "تعديل التحليل - {jsaNumber}",
+      "columns": {
+        "task": "المهمة",
+        "scope": "النطاق",
+        "status": "الحالة",
+        "steps": "الخطوات",
+        "created": "أنشئ في",
+        "actions": "الإجراءات"
+      },
+      "empty": {
+        "title": "لا توجد تحليلات سلامة وظيفية",
+        "message": "ابدأ بإنشاء أول تحليل لتوثيق سلامة المهام."
+      },
+      "statusFilter": {
+        "all": "جميع الحالات",
+        "draft": "مسودة",
+        "approved": "معتمد",
+        "expired": "منتهي الصلاحية"
+      },
+      "tooltips": {
+        "viewDetails": "عرض التفاصيل",
+        "edit": "تعديل",
+        "delete": "حذف"
+      },
+      "snackbar": {
+        "loadFailed": "فشل تحميل قائمة التحليلات.",
+        "deleted": "تم حذف التحليل بنجاح.",
+        "updated": "تم تحديث التحليل بنجاح.",
+        "deleteFailed": "فشل حذف التحليل."
+      }
+    },
+    "hazard": {
+      "title": "تحديد الأخطار",
+      "subtitle": "تحديد وتتبع وإدارة مخاطر بيئة العمل في مؤسستك",
+      "identifyHazard": "تحديد خطر",
+      "searchPlaceholder": "بحث بنوع الخطر أو الوصف أو الرقم...",
+      "columns": {
+        "hazard": "الخطر",
+        "taskScope": "المهمة / النطاق",
+        "source": "المصدر",
+        "status": "الحالة",
+        "reported": "تاريخ الإبلاغ",
+        "actions": "الإجراءات"
+      },
+      "empty": {
+        "title": "لم يتم تحديد أي أخطار",
+        "message": "ابدأ بتحديد أول خطر في بيئة العمل لبناء سجل السلامة."
+      },
+      "statusFilter": {
+        "all": "جميع الحالات",
+        "open": "مفتوح",
+        "inProgress": "قيد المعالجة",
+        "monitored": "تحت المراقبة",
+        "closed": "مغلق"
+      },
+      "sourceFilter": {
+        "all": "جميع المصادر",
+        "incident": "حادثة",
+        "observation": "ملاحظة",
+        "inspection": "تفتيش"
+      },
+      "tooltips": {
+        "viewDetails": "عرض التفاصيل",
+        "edit": "تعديل",
+        "delete": "حذف"
+      },
+      "snackbar": {
+        "loadFailed": "فشل تحميل الأخطار.",
+        "deleted": "تم حذف الخطر بنجاح.",
+        "deleteFailed": "فشل حذف الخطر.",
+        "created": "تم إنشاء الخطر بنجاح.",
+        "updated": "تم تحديث الخطر بنجاح."
+      }
+    },
+    "statistics": {
+      "title": "إحصائيات المخاطر",
+      "subtitle": "نظرة عامة على جميع مقاييس المخاطر وتوزيعاتها",
+      "loadFailed": "فشل تحميل الإحصائيات",
+      "noData": "لا توجد بيانات متاحة",
+      "cards": {
+        "totalRisks": "إجمالي المخاطر",
+        "openRisks": "المخاطر المفتوحة",
+        "inProgress": "قيد المعالجة",
+        "closedRisks": "المخاطر المغلقة",
+        "totalControls": "إجمالي إجراءات التحكم",
+        "verifiedControls": "إجراءات التحكم المحققة",
+        "totalHazards": "إجمالي الأخطار",
+        "totalJSAs": "إجمالي تحليلات السلامة",
+        "openHazards": "الأخطار المفتوحة",
+        "closedHazards": "الأخطار المغلقة"
+      },
+      "charts": {
+        "byStatus": "المخاطر حسب الحالة",
+        "byLevel": "المخاطر حسب المستوى",
+        "byDepartment": "المخاطر حسب القسم",
+        "controlsVerification": "التحقق من إجراءات التحكم",
+        "jsaSummary": "ملخص تحليلات السلامة"
+      },
+      "progress": {
+        "verified": "محقق",
+        "notVerified": "غير محقق",
+        "approved": "معتمد",
+        "draft": "مسودة",
+        "totalControls": "إجمالي إجراءات التحكم",
+        "totalJSAs": "إجمالي تحليلات السلامة"
+      },
+      "tooltip": {
+        "risks": "{value} مخاطر"
       }
     }
   },
