@@ -15,9 +15,9 @@ import {
   Alert,
   Snackbar,
   Skeleton,
-  Divider
+  Divider,
+  Grid
 } from '@mui/material'
-import Grid from '@mui/material/Grid'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useUpdateIncident } from '@/hooks/useUpdateIncident'
@@ -159,7 +159,7 @@ const CausesSection = ({ incident }: Props) => {
 
       <Grid container spacing={6} sx={{ mb: 10 }}>
         {/* Initial Causes */}
-        <Grid item md={8} {...({} as any)}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <Box
             sx={{
               p: 6,
@@ -227,7 +227,7 @@ const CausesSection = ({ incident }: Props) => {
         </Grid>
 
         {/* Root Causes */}
-        <Grid item xs={12} md={6} {...({} as any)}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Box
             sx={{
               p: 6,
