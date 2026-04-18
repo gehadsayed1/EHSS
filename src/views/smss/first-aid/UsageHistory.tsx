@@ -157,7 +157,10 @@ const UsageHistory = ({ boxId }: Props) => {
     getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
     manualFiltering: true,
-    rowCount: totalCount
+    rowCount: totalCount,
+    filterFns: {
+      fuzzy: () => true
+    }
   })
 
   return (
