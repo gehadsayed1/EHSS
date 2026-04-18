@@ -99,11 +99,12 @@ export const updateIncidentDetails = async (id: string, data: Partial<IncidentDe
   try {
     const formattedData = {
       ...data,
-      causes: Array.isArray(data.causes) ? JSON.stringify(data.causes) : data.causes,
-      initialCauses: Array.isArray(data.initialCauses) ? JSON.stringify(data.initialCauses) : data.initialCauses
+      id,
+      causes: data.causes,
+      initialCauses: data.initialCauses
     }
 
-    await axiosInstance.put(ENDPOINT_PATHS.incidents.update.replace('{id}', id), { model: formattedData })
+    await axiosInstance.put(ENDPOINT_PATHS.incidents.update.replace('{id}', id), formattedData)
   } catch (error) {
     console.error('Error updating incident:', error)
     throw error
@@ -137,24 +138,64 @@ export const closeIncident = async (id: string, incidentNumber: string, notes: s
     throw error
   }
 }
-export const exportIncidentReport = async (id: string, incidentNumber: string): Promise<void> => {
+
+export type ExportFormat = 'pdf' | 'word' | 'report'
+
+export const exportIncidentReport = async (id: string, incidentNumber: string, format: ExportFormat = 'pdf'): Promise<void> => {
   try {
-    const response = await axiosInstance.get(`${ENDPOINT_PATHS.incidents.details.replace('{id}', id)}/export/pdf`, {
+    let endpoint = `${ENDPOINT_PATHS.incidents.details.replace('{id}', id)}/export/pdf`
+    let mimeType = 'application/pdf'
+    let extension = 'pdf'
+
+    if (format === 'word') {
+      endpoint = `${ENDPOINT_PATHS.incidents.details.replace('{id}', id)}/export/word`
+      mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      extension = 'docx'
+    } else if (format === 'report') {
+      endpoint = `${ENDPOINT_PATHS.incidents.details.replace('{id}', id)}/report`
+      mimeType = 'application/pdf'
+      extension = 'pdf'
+    }
+
+    const response = await axiosInstance.get(endpoint, {
       responseType: 'blob'
     })
 
-    const blob = new Blob([response.data], { type: 'application/pdf' })
+    const blob = new Blob([response.data], { type: mimeType })
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
 
     link.href = url
-    link.setAttribute('download', `Incident-Report-${incidentNumber}.pdf`)
+    link.setAttribute('download', `Incident-${format === 'report' ? 'Full-Report' : 'Report'}-${incidentNumber}.${extension}`)
     document.body.appendChild(link)
     link.click()
     link.remove()
     window.URL.revokeObjectURL(url)
   } catch (error) {
-    console.error('Error exporting incident report:', error)
+    console.error(`Error exporting incident ${format}:`, error)
+    throw error
+  }
+}
+
+export const exportIncidentsToExcel = async (params: Partial<GetIncidentsParams>): Promise<void> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.exportExcel, {
+      params,
+      responseType: 'blob'
+    })
+
+    const blob = new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    link.href = url
+    link.setAttribute('download', `Incidents-Report-${new Date().toISOString().split('T')[0]}.xlsx`)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+  } catch (error) {
+    console.error('Error exporting incidents to excel:', error)
     throw error
   }
 }

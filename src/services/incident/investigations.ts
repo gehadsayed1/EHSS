@@ -1,9 +1,9 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import type { 
-  InvestigationPayload, 
-  RootCauseAnalysis, 
-  InterviewItem, 
+import type {
+  InvestigationPayload,
+  RootCauseAnalysis,
+  InterviewItem,
   InterviewPayload,
   FieldInvestigationPayload,
   InvestigationDetails
@@ -13,8 +13,7 @@ export const getInvestigationRootCauses = async (taskId: string): Promise<RootCa
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.rcaRootCauses.replace('{taskId}', taskId))
 
-
-return response.data
+    return response.data
   } catch (error) {
     console.error('Error fetching RCA:', error)
     throw error
@@ -51,14 +50,23 @@ export const deleteInvestigationRootCause = async (id: string): Promise<void> =>
   }
 }
 
-export const getInvestigations = async ({ incidentId, status, page = 1, pageSize = 10 }: { incidentId: string; status?: string; page?: number; pageSize?: number }) => {
+export const getInvestigations = async ({
+  incidentId,
+  status,
+  page = 1,
+  pageSize = 10
+}: {
+  incidentId: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.investigationsPaged, {
       params: { incidentId, status, page, pageSize }
     })
 
-
-return response.data
+    return response.data
   } catch (error) {
     console.error('Error fetching investigations:', error)
     throw error
@@ -88,7 +96,9 @@ export const createInvestigation = async (data: InvestigationPayload): Promise<v
 
 export const getInvestigationInterview = async (taskId: string): Promise<InterviewItem[]> => {
   try {
-    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.investigationInterview.replace('{taskId}', taskId))
+    const response = await axiosInstance.get(
+      ENDPOINT_PATHS.incidents.investigationInterview.replace('{taskId}', taskId)
+    )
 
     return response.data
   } catch (error) {
@@ -139,8 +149,8 @@ export const uploadInvestigationAttachments = async (taskId: string, files: File
     })
 
     await Promise.all(uploadPromises)
-  } catch (error) {
-    console.error('Failed to upload investigation attachments:', error)
+  } catch (error: any) {
+    console.error('Failed to upload investigation attachments:', error?.message || 'Upload failed')
     throw error
   }
 }

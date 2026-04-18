@@ -344,6 +344,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                             return (
                               <TextField
                                 {...controllerField}
+                                value={controllerField.value ?? ''}
                                 select={field.type === 'select'}
                                 fullWidth
                                 variant='filled'
@@ -365,12 +366,16 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                                   controllerField.onChange(val)
                                 }}
                               >
-                                {field.type === 'select' &&
-                                  field.options?.map(opt => (
-                                    <MenuItem key={opt.value} value={opt.value}>
+                                {field.type === 'select' && [
+                                  <MenuItem key='placeholder' value='' disabled>
+                                    <em>{field.placeholder || shared.Select || 'Select...'}</em>
+                                  </MenuItem>,
+                                  ...(field.options || []).map((opt, i) => (
+                                    <MenuItem key={opt.value ?? i} value={opt.value ?? ''}>
                                       {opt.label}
                                     </MenuItem>
-                                  ))}
+                                  ))
+                                ]}
                               </TextField>
                             )
                           }}
@@ -395,6 +400,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                       return (
                         <TextField
                           {...controllerField}
+                          value={controllerField.value ?? ''}
                           select={field.type === 'select'}
                           fullWidth
                           variant='filled'
@@ -416,12 +422,16 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                             controllerField.onChange(val)
                           }}
                         >
-                          {field.type === 'select' &&
-                            field.options?.map(opt => (
-                              <MenuItem key={opt.value} value={opt.value}>
+                          {field.type === 'select' && [
+                            <MenuItem key='placeholder' value='' disabled>
+                              <em>{field.placeholder || shared.Select || 'Select...'}</em>
+                            </MenuItem>,
+                            ...(field.options || []).map((opt, i) => (
+                              <MenuItem key={opt.value ?? i} value={opt.value ?? ''}>
                                 {opt.label}
                               </MenuItem>
-                            ))}
+                            ))
+                          ]}
                         </TextField>
                       )
                     }}

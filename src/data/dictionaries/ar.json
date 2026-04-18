@@ -306,9 +306,16 @@
     "pick": "إختر",
     "clear": "مسح",
     "Export": "تصدير",
+    "ExportPDF": "تصدير كـ PDF",
+    "ExportWord": "تصدير كـ Word",
+    "ExportExcel": "تصدير كـ Excel",
+    "ExportSuccess": "تم التصدير بنجاح",
+    "ExportError": "فشل التصدير",
+    "FullReport": "تقرير الحادث الكامل",
     "Print": "طباعة",
     "BodyAreas": "اجزاء الجسم",
     "Title": "العنوان",
+    
     "Stage": "المرحلة",
     "No_data_available": "لا يوجد معلومات",
     "RecordedInvestigations": "التحقيقات المسجلة",
@@ -328,6 +335,8 @@
     "Completed": "مكتملة",
     "Front": "الأمام",
     "Back": "خلف",
+    "Left": "اليسار",
+    "Right": "اليمين",
     "SelectedAreas": "المناطق المحددة",
     "FromDate": "من تاريخ",
     "ToDate": "إلى تاريخ",
@@ -487,7 +496,6 @@
     "StatementRequired": "الإفادة مطلوبة",
     "Delete": "حذف"
   },
-
   "profile": {
     "tasks": {
       "tasks": "المهمات",

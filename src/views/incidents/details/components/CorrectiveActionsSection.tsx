@@ -29,6 +29,8 @@ import Grid from '@mui/material/Grid'
 
 import { toast } from 'react-hot-toast'
 import { useForm, Controller } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
+import * as v from 'valibot'
 
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -38,11 +40,14 @@ import {
   updateCorrectiveAction,
   deleteCorrectiveAction,
   completeCorrectiveAction,
-  approveCorrectiveAction
+  approveCorrectiveAction,
+  generateCorrectiveActionNumber
 } from '@/services/incident/correctiveActions'
 import UserPicker from '@/components/ssmsComponents/UserPicker'
 import { getDepartments } from '@/services/departmentService'
 import type { CorrectiveAction } from '@/types/incidents'
+import ActionAttachmentsModal from './ActionAttachmentsModal'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 type Props = {
   incidentId: string
@@ -50,33 +55,47 @@ type Props = {
   locale: string
 }
 
-type FormValues = {
-  description: string
-  descriptionAr: string
-  actionType: number | ''
-  priority: number | ''
-  assignmentType: 'User' | 'Department'
-  assignedToUserName: string
-  assignedToUserId?: string
-  assignedToDepartmentId: string
-  dueDate: Date | null
-}
+
+type FormValues = v.InferInput<typeof correctiveActionSchemaBase>
+
+// We'll define a base type but create the actual schema inside the component for localization
+const correctiveActionSchemaBase = v.object({
+  actionNumber: v.string(),
+  description: v.string(),
+  descriptionAr: v.string(),
+  actionType: v.string(),
+  priority: v.string(),
+  assignmentType: v.union([v.literal('User'), v.literal('Department')]),
+  assignedToUserName: v.optional(v.string(), ''),
+  assignedToUserId: v.optional(v.string(), ''),
+  assignedToDepartmentId: v.optional(v.string(), ''),
+  dueDate: v.any()
+})
 
 const ACTION_TYPES = [
-  { id: 1, nameEn: 'Corrective', nameAr: 'تصحيحية' },
-  { id: 2, nameEn: 'Preventive', nameAr: 'وقائية' },
-  { id: 3, nameEn: 'Improvement', nameAr: 'تحسينية' }
+  { id: 'Administrative', nameEn: 'Administrative', nameAr: 'إداري' },
+  { id: 'Technical', nameEn: 'Technical', nameAr: 'فني' },
+  { id: 'Engineering', nameEn: 'Engineering', nameAr: 'هندسي' },
+  { id: 'PPE', nameEn: 'PPE', nameAr: 'معدات حماية شخصية' },
+  { id: 'Corrective', nameEn: 'Corrective', nameAr: 'تصحيحية' },
+  { id: 'Preventive', nameEn: 'Preventive', nameAr: 'وقائية' }
 ]
 
 const PRIORITIES = [
-  { id: 1, nameEn: 'Low', nameAr: 'منخفضة', color: '#4caf50' },
-  { id: 2, nameEn: 'Medium', nameAr: 'متوسطة', color: '#ff9800' },
-  { id: 3, nameEn: 'High', nameAr: 'عالية', color: '#f44336' },
-  { id: 4, nameEn: 'Critical', nameAr: 'حرجة', color: '#9c27b0' }
+  { id: 'High', nameEn: 'High', nameAr: 'عالية', color: '#f44336' },
+  { id: 'Medium', nameEn: 'Medium', nameAr: 'متوسطة', color: '#ff9800' },
+  { id: 'Low', nameEn: 'Low', nameAr: 'منخفضة', color: '#4caf50' },
+  { id: 'Critical', nameEn: 'Critical', nameAr: 'حرجة', color: '#9c27b0' }
 ]
 
-const getPriorityColor = (priority: number) =>
-  PRIORITIES.find(p => p.id === priority)?.color || 'default'
+const getPriorityColor = (priority: string | number) =>
+  PRIORITIES.find(p => p.id === String(priority))?.color || 'default'
+
+const getPriorityLocalName = (priorityId: string | number, locale: string) => {
+  const p = PRIORITIES.find(p => p.id === String(priorityId))
+
+  return p ? (locale === 'ar' ? p.nameAr : p.nameEn) : String(priorityId)
+}
 
 const getStatusColor = (status: number) => {
   const map: Record<number, string> = {
@@ -158,6 +177,28 @@ const DepartmentPicker = ({ label, value, onChange, locale }: {
 const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
+  const isArabic = locale === 'ar'
+
+  const correctiveActionSchema = v.object({
+    actionNumber: v.string(),
+    description: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'وصف الإجراء (EN) مطلوب' : 'Action description (English) is required'),
+      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+    ),
+    descriptionAr: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'وصف الإجراء مطلوب' : 'Action description (Arabic) is required'),
+      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+    ),
+    actionType: v.pipe(v.string(), v.nonEmpty(isArabic ? 'نوع الإجراء مطلوب' : 'Action type is required')),
+    priority: v.pipe(v.string(), v.nonEmpty(isArabic ? 'الأولوية مطلوبة' : 'Priority is required')),
+    assignmentType: v.union([v.literal('User'), v.literal('Department')]),
+    assignedToUserName: v.optional(v.string(), ''),
+    assignedToUserId: v.optional(v.string(), ''),
+    assignedToDepartmentId: v.optional(v.string(), ''),
+    dueDate: v.pipe(v.any(), v.check(val => !!val, isArabic ? 'تاريخ الاستحقاق مطلوب' : 'Due date is required'))
+  })
 
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
@@ -178,6 +219,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
   const [openDeleteModal, setOpenDeleteModal] = useState(false)
   const [openCompleteModal, setOpenCompleteModal] = useState(false)
   const [openApproveModal, setOpenApproveModal] = useState(false)
+  const [openAttachmentsModal, setOpenAttachmentsModal] = useState(false)
   const [signature, setSignature] = useState('')
 
   const {
@@ -188,7 +230,9 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
     setValue,
     formState: { errors }
   } = useForm<FormValues>({
+    resolver: valibotResolver(correctiveActionSchema),
     defaultValues: {
+      actionNumber: '',
       description: '',
       descriptionAr: '',
       actionType: '',
@@ -203,14 +247,15 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
 
   const assignmentType = watch('assignmentType')
 
-  const handleOpen = (action?: CorrectiveAction) => {
+  const handleOpen = async (action?: CorrectiveAction) => {
     if (action) {
       setSelectedAction(action)
       reset({
+        actionNumber: action.actionNumber,
         description: action.description,
         descriptionAr: action.descriptionAr || '',
-        actionType: action.actionType,
-        priority: action.priority,
+        actionType: action.actionType as any,
+        priority: action.priority as any,
         assignmentType: action.assignmentType,
         assignedToUserName: action.assignedToUserName || '',
         assignedToUserId: action.assignedToUserId || '',
@@ -220,6 +265,15 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
     } else {
       setSelectedAction(null)
       reset()
+
+      // Generate new action number for new records
+      try {
+        const { actionNumber } = await generateCorrectiveActionNumber()
+
+        setValue('actionNumber', actionNumber)
+      } catch (err) {
+        console.error('Failed to generate action number', err)
+      }
     }
 
     setOpenDialog(true)
@@ -233,12 +287,6 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
   }
 
   const onSubmit = async (data: FormValues) => {
-    if (!data.actionType || !data.priority || !data.dueDate) {
-      toast.error(shared.FillRequiredFields || 'Please fill in all required fields')
-
-      return
-    }
-
     if (data.assignmentType === 'User' && !data.assignedToUserName) {
       toast.error(shared.AssignedToRequired || 'Please select an assignee')
 
@@ -256,10 +304,11 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
     try {
       const payload = {
         investigationTaskId,
+        actionNumber: data.actionNumber,
         description: data.description,
         descriptionAr: data.descriptionAr,
-        actionType: data.actionType as number,
-        priority: data.priority as number,
+        actionType: data.actionType,
+        priority: data.priority,
         assignmentType: data.assignmentType,
 
         // UserPicker returns full name; send as assignedToUserId with ID fallback
@@ -316,7 +365,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
     setSubmitting(true)
 
     try {
-      await completeCorrectiveAction(actionMenuAction.id, { 
+      await completeCorrectiveAction(actionMenuAction.id, {
         completionSignature: signature,
         id: actionMenuAction.id,
         actionNumber: actionMenuAction.actionNumber
@@ -430,7 +479,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                 <th style={headerStyle}>{shared.ActionType || 'Type'}</th>
                 <th style={headerStyle}>{shared.AssignedTo || 'Assigned To'}</th>
                 <th style={headerStyle}>{shared.DueDate || 'Due Date'}</th>
-                <th style={headerStyle}>{shared.Priority || 'Priority'}</th>
+                <th style={headerStyle}>{shared.Priority === 'PRIORITY' ? (locale === 'ar' ? 'الأولوية' : 'Priority') : (shared.Priority || 'Priority')}</th>
                 <th style={headerStyle}>{shared.Status || 'Status'}</th>
                 <th style={{ ...headerStyle, width: 60, textAlign: 'center' }}>{shared.Actions || 'Actions'}</th>
               </tr>
@@ -470,7 +519,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                   </td>
                   <td style={cellStyle}>
                     <Chip
-                      label={action.priorityName}
+                      label={getPriorityLocalName(action.priority, locale as string)}
                       size='small'
                       variant='tonal'
                       sx={{
@@ -507,7 +556,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                         </IconButton>
                       )}
 
-                      <IconButton size='small' onClick={() => { /* Handle Attachments */ }}>
+                      <IconButton size='small' onClick={() => { setActionMenuAction(action); setOpenAttachmentsModal(true); }}>
                         <i className='ri-attachment-line' style={{ color: 'var(--mui-palette-text-secondary)' }} />
                       </IconButton>
 
@@ -565,6 +614,23 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
         <DialogContent dividers sx={{ pt: 4 }}>
           <form id='capa-form' onSubmit={handleSubmit(onSubmit)} noValidate>
             <Grid container spacing={5}>
+              {/* Action Number (Read-only) */}
+              <Grid size={{ xs: 12 }}>
+                 <Controller
+                  name='actionNumber'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      variant='filled'
+                      label={locale === 'ar' ? 'رقم الإجراء' : 'Action Number'}
+                      slotProps={{ input: { readOnly: true } }}
+                      sx={{ bgcolor: 'action.hover' }}
+                    />
+                  )}
+                />
+              </Grid>
 
               {/* Description EN */}
               <Grid size={{ xs: 12, md: 6 }}>
@@ -671,7 +737,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                           variant='filled'
                           label={locale === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date'}
                           error={!!errors.dueDate}
-                          helperText={errors.dueDate?.message}
+                          helperText={(errors.dueDate?.message as any)}
                         />
                       }
                     />
@@ -715,7 +781,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                         <Box sx={{ flex: 1 }}>
                           <UserPicker
-                            value={field.value}
+                            value={field.value || ''}
                             onChange={(name, _, id) => {
                               field.onChange(name)
                               if (id) setValue('assignedToUserId' as any, id)
@@ -732,7 +798,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                     control={control}
                     render={({ field }) => (
                       <DepartmentPicker
-                        value={field.value}
+                        value={field.value || ''}
                         onChange={field.onChange}
                         label={locale === 'ar' ? 'اختر القسم' : 'Select Department'}
                         locale={locale}
@@ -814,6 +880,13 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
         </DialogActions>
       </Dialog>
 
+      <ActionAttachmentsModal
+        open={openAttachmentsModal}
+        onClose={() => setOpenAttachmentsModal(false)}
+        actionId={actionMenuAction?.id || ''}
+        actionNumber={actionMenuAction?.actionNumber || ''}
+        locale={locale as string}
+      />
     </Box>
   )
 }

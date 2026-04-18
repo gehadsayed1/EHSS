@@ -1,6 +1,5 @@
 'use client'
 
-
 import React, { useState } from 'react'
 
 import {
@@ -63,7 +62,13 @@ const schema = v.object({
 
 type FormData = v.InferInput<typeof schema>
 
-const InvestigationsSection = ({ incidentId, investigations: initialInvestigations, dictionary, locale, onSuccess }: Props) => {
+const InvestigationsSection = ({
+  incidentId,
+  investigations: initialInvestigations,
+  dictionary,
+  locale,
+  onSuccess
+}: Props) => {
   const [showForm, setShowForm] = useState(initialInvestigations.length === 0)
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(false)
@@ -263,8 +268,8 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
       setShowForm(false)
       onSuccess?.()
     } catch (error) {
-       console.error('Failed to create investigation', error)
-       toast.error('Failed to create investigation task')
+      console.error('Failed to create investigation', error)
+      toast.error('Failed to create investigation task')
     } finally {
       setLoading(false)
     }
@@ -273,7 +278,9 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
   return (
     <Box>
       {/* Header Area */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4, flexWrap: 'wrap', gap: 2 }}
+      >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box
             sx={{
@@ -316,8 +323,8 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
         <Tabs
           value={statusFilter}
           onChange={handleStatusChange}
-          variant="scrollable"
-          scrollButtons="auto"
+          variant='scrollable'
+          scrollButtons='auto'
           sx={{
             '& .MuiTab-root': {
               minHeight: 56,
@@ -331,28 +338,28 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
           }}
         >
           <Tab
-            value=""
+            value=''
             label={dictionary['shared']?.All || 'All'}
             icon={<i className='ri-list-unordered' />}
-            iconPosition="start"
+            iconPosition='start'
           />
           <Tab
-            value="New"
+            value='New'
             label={dictionary['shared']?.New || 'New'}
             icon={<i className='ri-flashlight-line' />}
-            iconPosition="start"
+            iconPosition='start'
           />
           <Tab
-            value="InProgress"
+            value='InProgress'
             label={(dictionary['shared'] as any)?.InProgress || 'In Progress'}
             icon={<i className='ri-settings-4-line' />}
-            iconPosition="start"
+            iconPosition='start'
           />
           <Tab
-            value="Completed"
+            value='Completed'
             label={(dictionary['shared'] as any)?.Completed || 'Completed'}
             icon={<i className='ri-checkbox-circle-line' />}
-            iconPosition="start"
+            iconPosition='start'
           />
         </Tabs>
       </Box>
@@ -364,28 +371,44 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
             <Table size='medium'>
               <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.TaskNumber || 'Task #'}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.Title || 'Title'}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.Location || 'Location'}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.Investigator || 'Investigator'}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.Stage || 'Stage'}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.DueDate || 'Due Date'}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.Status || 'Status'}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                  <TableCell
+                    sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}
+                  >
                     {dictionary['shared']?.Actions || 'Actions'}
                   </TableCell>
                 </TableRow>
@@ -394,22 +417,27 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
                 {investigations.map((inv, index) => (
                   <TableRow key={index} hover>
                     <TableCell>
-                      <Typography variant='body2' sx={{ fontWeight: 700, fontFamily: 'monospace', color: 'primary.main' }}>
+                      <Typography
+                        variant='body2'
+                        sx={{ fontWeight: 700, fontFamily: 'monospace', color: 'primary.main' }}
+                      >
                         {inv.taskNumber}
                       </Typography>
                     </TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>
-                      {locale === 'ar' ? (inv.titleAr || inv.title) : inv.title}
+                      {locale === 'ar' ? inv.titleAr || inv.title : inv.title}
                     </TableCell>
                     <TableCell>
                       <Typography variant='body2'>
-                        {locale === 'ar' ? (inv.locationAr || inv.location || '-') : (inv.location || '-')}
+                        {locale === 'ar' ? inv.locationAr || inv.location || '-' : inv.location || '-'}
                       </Typography>
                     </TableCell>
                     <TableCell>
                       <Typography variant='body2' fontWeight={500}>
                         {inv.investigatorName || (
-                          <Typography variant='caption' color='text.disabled'>Unassigned</Typography>
+                          <Typography variant='caption' color='text.disabled'>
+                            Unassigned
+                          </Typography>
                         )}
                       </Typography>
                     </TableCell>
@@ -447,8 +475,8 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
                           setSelectedInv(inv)
                           setShowDetails(true)
                         }}
-                        sx={{ 
-                          textTransform: 'none', 
+                        sx={{
+                          textTransform: 'none',
                           fontWeight: 600,
                           borderRadius: '8px',
                           whiteSpace: 'nowrap'
@@ -463,7 +491,7 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
             </Table>
           </Box>
           <TablePagination
-            component="div"
+            component='div'
             count={totalCount}
             page={page}
             onPageChange={handlePageChange}
@@ -473,13 +501,16 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
             labelRowsPerPage={dictionary['shared']?.RowsPerPage || 'Rows per page'}
           />
         </>
-      ) : !fetching && !showForm && (
-        <Box sx={{ py: 10, textAlign: 'center', bgcolor: 'action.hover', borderRadius: '8px' }}>
-          <i className='ri-survey-line' style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }} />
-          <Typography variant='body1' color='text.secondary' sx={{ mt: 2 }}>
-            {dictionary['shared']?.NoInvestigationsRecorded || 'No investigations recorded for this incident.'}
-          </Typography>
-        </Box>
+      ) : (
+        !fetching &&
+        !showForm && (
+          <Box sx={{ py: 10, textAlign: 'center', bgcolor: 'action.hover', borderRadius: '8px' }}>
+            <i className='ri-survey-line' style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }} />
+            <Typography variant='body1' color='text.secondary' sx={{ mt: 2 }}>
+              {dictionary['shared']?.NoInvestigationsRecorded || 'No investigations recorded for this incident.'}
+            </Typography>
+          </Box>
+        )
       )}
 
       {/* Loading Overlay */}
@@ -722,13 +753,8 @@ const InvestigationsSection = ({ incidentId, investigations: initialInvestigatio
             <Button color='secondary' onClick={() => setShowForm(false)} disabled={loading}>
               {dictionary['shared']?.Cancel || 'Cancel'}
             </Button>
-            <Button
-              type='submit'
-              variant='contained'
-              disabled={loading}
-              sx={{ minWidth: 120, fontWeight: 700 }}
-            >
-              {loading ? <CircularProgress size={20} color='inherit' /> : (dictionary['shared']?.Save || 'Create Task')}
+            <Button type='submit' variant='contained' disabled={loading} sx={{ minWidth: 120, fontWeight: 700 }}>
+              {loading ? <CircularProgress size={20} color='inherit' /> : dictionary['shared']?.Save || 'Create Task'}
             </Button>
           </DialogActions>
         </form>

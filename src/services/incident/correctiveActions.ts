@@ -29,12 +29,12 @@ export type CreateCorrectiveActionPayload = {
   investigationTaskId: string
   description: string
   descriptionAr?: string
-  actionType: number
+  actionType: string
   assignmentType: 'User' | 'Department'
   assignedToUserId?: string | null
   assignedToDepartmentId?: string | null
   dueDate: string
-  priority: number
+  priority: string
 }
 
 export const createCorrectiveAction = async (
@@ -62,15 +62,70 @@ export const completeCorrectiveAction = async (
   id: string,
   payload: { completionSignature: string; id?: string; actionNumber?: string }
 ): Promise<void> => {
-  await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActionComplete.replace('{id}', id), payload)
+  await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActionComplete.replace('{id}', id), {
+    ...payload,
+    actionId: id,
+    correctiveActionId: id
+  })
 }
 
 export const approveCorrectiveAction = async (id: string, payload: { id: string; actionNumber: string }): Promise<void> => {
-  await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActionApprove.replace('{id}', id), payload)
+  await axiosInstance.post(ENDPOINT_PATHS.incidents.correctiveActionApprove.replace('{id}', id), {
+    ...payload,
+    actionId: id,
+    correctiveActionId: id
+  })
 }
 
 export const generateCorrectiveActionNumber = async (): Promise<{ actionNumber: string }> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionGenerateNumber)
   
   return response.data
+}
+
+export const uploadActionAttachments = async (actionId: string, files: File[]): Promise<void> => {
+  if (!actionId) {
+    console.error('uploadActionAttachments: actionId is missing')
+    throw new Error('Action ID is required for upload')
+  }
+
+  try {
+    const uploadPromises = files.map(file => {
+      const formData = new FormData()
+
+      formData.append('File', file) // Trying title case 'File' as seen in documentLibraryService
+
+      const url = ENDPOINT_PATHS.incidents.correctiveActionAttachments.replace('{actionId}', actionId)
+      
+      console.log(`Uploading to: ${url}`)
+
+      return axiosInstance.post(url, formData, {
+        headers: {
+          'Content-Type': undefined
+        }
+      })
+    })
+
+    await Promise.all(uploadPromises)
+  } catch (error: any) {
+    console.error('Failed to upload CAPA attachments:', error?.response?.data || error.message)
+    throw error
+  }
+}
+
+export const getActionAttachments = async (actionId: string): Promise<any[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionAttachments.replace('{actionId}', actionId))
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching CAPA attachments:', error)
+    throw error
+  }
+}
+
+export const deleteActionAttachment = async (actionId: string, attachmentId: string): Promise<void> => {
+  await axiosInstance.delete(
+    `${ENDPOINT_PATHS.incidents.correctiveActionAttachments.replace('{actionId}', actionId)}/${attachmentId}`
+  )
 }

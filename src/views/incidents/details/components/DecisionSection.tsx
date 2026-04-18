@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+
 import {
   Box,
   Typography,
@@ -23,9 +24,11 @@ import {
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
+
+import { toast } from 'react-hot-toast'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { decideInvestigation } from '@/services/incident'
-import { toast } from 'react-hot-toast'
 import type { IncidentDetails } from '@/types/incidents'
 
 const schema = v.object({
@@ -75,6 +78,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
     if (!pendingData) return
     setShowConfirm(false)
     setLoading(true)
+
     try {
       await decideInvestigation(incident.id, { ...pendingData, incidentId: incident.id })
       toast.success(dictionary['shared'].DecisionSavedSuccess)

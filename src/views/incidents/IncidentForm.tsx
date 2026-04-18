@@ -6,31 +6,18 @@ import { useParams, useRouter } from 'next/navigation'
 
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { Button, TextField, MenuItem, Box, FormControlLabel, Switch } from '@mui/material'
+import { Button, TextField, MenuItem, Box, FormControlLabel, Switch, Autocomplete } from '@mui/material'
 import Typography from '@mui/material/Typography'
+import CircularProgress from '@mui/material/CircularProgress'
 import * as v from 'valibot'
+import { toast } from 'react-hot-toast'
 
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { createIncident } from '@/services/incident'
 import { getSites } from '@/services/departmentService'
-
-export const reportIncidentSchema = v.object({
-  type: v.pipe(v.number('Type is required'), v.minValue(0, 'Type is required')),
-  incidentDateTime: v.pipe(v.string(), v.nonEmpty('Date and time are required')),
-  workStartTime: v.pipe(v.string(), v.nonEmpty('Work start time is required')),
-  departmentId: v.pipe(v.string(), v.nonEmpty('Location is required')),
-  description: v.pipe(v.string(), v.nonEmpty('Description is required')),
-  recoveryAction: v.optional(v.string()),
-  hazardsRemoved: v.optional(v.boolean()),
-  financialLoss: v.optional(v.string()),
-  equipmentRepaired: v.optional(v.boolean())
-})
-
-export type ReportIncidentSchema = v.InferInput<typeof reportIncidentSchema>
-
-
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 type IncidentFormProps = {
   onCancel?: () => void
@@ -42,14 +29,59 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   const params = useParams()
   const router = useRouter()
   const { lang: locale } = params
+  const isArabic = locale === 'ar'
 
   const [loading, setLoading] = useState(false)
+  const [loadingSites, setLoadingSites] = useState(false)
   const [sites, setSites] = useState<any[]>([])
 
   const shared = (dictionary['shared'] as any) || {}
 
+  const reportIncidentSchema = v.object({
+    type: v.pipe(v.number('Type is required'), v.minValue(0, 'Type is required')),
+    incidentDateTime: v.pipe(v.string(), v.nonEmpty('Date and time are required')),
+    workStartTime: v.pipe(v.string(), v.nonEmpty('Work start time is required')),
+    departmentId: v.pipe(
+      v.string(),
+      v.nonEmpty('Location is required'),
+      v.check((val) => {
+        // Only validate regex if it's a manual entry (doesn't exist in sites)
+        const exists = sites.some(s => s.id === val)
+
+        if (exists) return true
+
+        return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
+      }, isArabic ? 'يجب إدخال الموقع بالعربية' : 'Must be in English characters')
+    ),
+    description: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'الوصف (الإنجليزية) مطلوب' : 'Description (English) is required'),
+      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+    ),
+    descriptionAr: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'الوصف (العربية) مطلوب' : 'Description (Arabic) is required'),
+      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإكمال بالعربية فقط' : 'Must be in Arabic characters only')
+    ),
+    recoveryAction: v.pipe(
+      v.optional(v.string(), ''),
+      v.check((val) => {
+        if (!val) return true
+
+        return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
+      }, isArabic ? 'الإجراء العلاجي يجب أن يكون بالعربية' : 'Recovery action must be in English')
+    ),
+    hazardsRemoved: v.optional(v.boolean()),
+    financialLoss: v.optional(v.string()),
+    equipmentRepaired: v.optional(v.boolean())
+  })
+
+  type ReportIncidentSchema = v.InferInput<typeof reportIncidentSchema>
+
   useEffect(() => {
     const fetchSites = async () => {
+      setLoadingSites(true)
+
       try {
         const response = await getSites()
         const data = Array.isArray(response) ? response : response.items || []
@@ -57,6 +89,8 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         setSites(data)
       } catch (error) {
         console.error('Failed to fetch sites', error)
+      } finally {
+        setLoadingSites(false)
       }
     }
 
@@ -76,6 +110,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       workStartTime: '',
       departmentId: '',
       description: '',
+      descriptionAr: '',
       recoveryAction: '',
       hazardsRemoved: false,
       financialLoss: '',
@@ -86,21 +121,22 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   const incidentType = watch('type')
 
   const onSubmit = async (data: ReportIncidentSchema) => {
-
     setLoading(true)
 
+    // Check if the value is an existing Site ID or a new string
     const selectedSite = sites.find(s => s.id === data.departmentId)
+    const isManualEntry = !selectedSite && data.departmentId.length > 0
 
     try {
       await createIncident({
         type: data.type,
         incidentDateTime: data.incidentDateTime,
         workStartTime: data.workStartTime,
-        departmentId: data.departmentId,
-        location: selectedSite?.name || '',
-        locationAr: selectedSite?.nameAr || '',
+        departmentId: selectedSite ? data.departmentId : undefined,
+        location: selectedSite ? selectedSite.name : data.departmentId,
+        locationAr: selectedSite ? selectedSite.nameAr || selectedSite.name : data.departmentId,
         description: data.description,
-        descriptionAr: data.description,
+        descriptionAr: data.descriptionAr,
         recoveryAction: data.recoveryAction,
         hazardsRemoved: data.hazardsRemoved,
         financialLoss: data.financialLoss ? Number(data.financialLoss) : undefined,
@@ -112,13 +148,15 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       } else {
         router.push(`/${locale}/incidents`)
       }
+
+      toast.success(shared.SavedSuccessfully || (isArabic ? 'تم حفظ الحادث بنجاح' : 'Incident saved successfully'))
     } catch (error) {
       console.error(error)
+      toast.error(shared.ErrorSaving || (isArabic ? 'حدث خطأ أثناء حفظ الحادث' : 'Error saving incident'))
     } finally {
       setLoading(false)
     }
   }
-
 
   const handleCancel = () => {
     if (onCancel) {
@@ -173,9 +211,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
             }}
           >
             {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
-
           </Typography>
-
         </Box>
         <Box sx={{ width: 60, height: 4, bgcolor: 'primary.main', mt: 1, borderRadius: 2, opacity: 0.6 }} />
       </Box>
@@ -250,24 +286,47 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
           name='departmentId'
           control={control}
           render={({ field }) => (
-            <TextField
-              {...field}
-              select
-              fullWidth
-              variant='filled'
-              label={dictionary['shared'].Location}
-              error={Boolean(errors.departmentId)}
-              helperText={errors.departmentId?.message}
-            >
-              <MenuItem value='' disabled>
-                {dictionary['shared'].Location}
-              </MenuItem>
-              {sites.map(site => (
-                <MenuItem key={site.id} value={site.id}>
-                  {locale === 'ar' ? site.nameAr : site.name}
-                </MenuItem>
-              ))}
-            </TextField>
+            <Autocomplete
+              freeSolo
+              options={sites}
+              getOptionLabel={option => {
+                if (typeof option === 'string') return option
+
+return locale === 'ar' ? option.nameAr || option.name : option.name
+              }}
+              value={sites.find(s => s.id === field.value) || field.value || ''}
+              onChange={(_, newValue) => {
+                if (typeof newValue === 'string') {
+                  field.onChange(newValue)
+                } else {
+                  field.onChange(newValue?.id || '')
+                }
+              }}
+              onInputChange={(_, newInputValue) => {
+                // This ensures that when user types, the form value updates
+                field.onChange(newInputValue)
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  fullWidth
+                  variant='filled'
+                  label={dictionary['shared'].Location}
+                  placeholder={locale === 'ar' ? 'إختر أو اكتب الموقع...' : 'Pick or type location...'}
+                  error={Boolean(errors.departmentId)}
+                  helperText={errors.departmentId?.message}
+                  InputProps={{
+                    ...params.InputProps,
+                    endAdornment: (
+                      <>
+                        {loadingSites ? <CircularProgress color='inherit' size={20} /> : null}
+                        {params.InputProps.endAdornment}
+                      </>
+                    )
+                  }}
+                />
+              )}
+            />
           )}
         />
 
@@ -331,7 +390,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         )}
 
 
-        <Box sx={{ gridColumn: { md: 'span 2' } }}>
+        <Box sx={{ gridColumn: { md: 'span 2' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
           <Controller
             name='description'
             control={control}
@@ -342,9 +401,29 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
                 multiline
                 rows={4}
                 variant='filled'
-                label={(dictionary['shared'] as any)?.details || 'Description'}
+                label={shared.DescriptionEn || 'Description (English)'}
+                placeholder='Type English description here...'
                 error={Boolean(errors.description)}
                 helperText={errors.description?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name='descriptionAr'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                fullWidth
+                multiline
+                rows={4}
+                variant='filled'
+                label={shared.DescriptionAr || 'Description (Arabic)'}
+                placeholder='اكتب الوصف بالعربي هنا...'
+                inputProps={{ dir: 'rtl' }}
+                error={Boolean(errors.descriptionAr)}
+                helperText={errors.descriptionAr?.message}
               />
             )}
           />

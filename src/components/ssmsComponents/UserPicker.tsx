@@ -110,7 +110,7 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
 
   return (
     <>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Autocomplete
           fullWidth
           open={open}
@@ -158,7 +158,7 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
           <IconButton
             color="primary"
             onClick={() => setRegisterOpen(true)}
-            sx={{ mt: 1, bgcolor: 'primary.lighter', '&:hover': { bgcolor: 'primary.light' } }}
+            sx={{ bgcolor: 'primary.lighter', '&:hover': { bgcolor: 'primary.light' } }}
           >
             <i className="ri-user-add-line" />
           </IconButton>
