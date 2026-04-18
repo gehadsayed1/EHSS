@@ -179,7 +179,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
                 const isImage = att.contentType?.includes('image') || att.fileName?.match(/\.(jpg|jpeg|png|gif|webp)$/i)
 
                 return (
-                  <Grid item xs={12} sm={6} md={4} key={idx}>
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={idx}>
                     <Paper
                       variant='outlined'
                       sx={{
