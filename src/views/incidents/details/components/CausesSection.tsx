@@ -23,6 +23,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useUpdateIncident } from '@/hooks/useUpdateIncident'
 import { useIncidentCauses } from '@/hooks/useIncidentCauses'
 import type { IncidentDetails, RootCauseAnalysis } from '@/types/incidents'
+import { useAppPermission } from '@/hooks/usePermissions'
 import IncidentCrudSection from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import {
   getInvestigationRootCauses,
@@ -39,6 +40,8 @@ const CausesSection = ({ incident }: Props) => {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
   const shared = (dictionary['shared'] as any) || {}
+  const { hasPermission } = useAppPermission()
+  const canEdit = hasPermission('RootCauseAnalysis.Edit')
 
   const { causes, loading: causesLoading } = useIncidentCauses()
 
@@ -141,14 +144,16 @@ const CausesSection = ({ incident }: Props) => {
           </Box>
         </Box>
 
-        <Button
-          variant='contained'
-          startIcon={saving ? <CircularProgress size={18} color='inherit' /> : <i className='ri-save-line' />}
-          onClick={handleSave}
-          disabled={!hasChanges || saving || causesLoading}
-        >
-          {shared.Update || 'Save'}
-        </Button>
+        {canEdit && (
+          <Button
+            variant='contained'
+            startIcon={saving ? <CircularProgress size={18} color='inherit' /> : <i className='ri-save-line' />}
+            onClick={handleSave}
+            disabled={!hasChanges || saving || causesLoading}
+          >
+            {shared.Update || 'Save'}
+          </Button>
+        )}
       </Box>
 
       {error && (
@@ -202,6 +207,7 @@ const CausesSection = ({ incident }: Props) => {
                   value={selectedInitialCauses}
                   onChange={e => setSelectedInitialCauses(e.target.value as number[])}
                   label={shared.InitialCauses || 'Initial Causes'}
+                  disabled={!canEdit}
                   renderValue={selected => (
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, py: 1 }}>
                       {selected.map(id => (
@@ -270,6 +276,7 @@ const CausesSection = ({ incident }: Props) => {
                   value={selectedCauses}
                   onChange={e => setSelectedCauses(e.target.value as number[])}
                   label={shared.MainCauses || 'Root Causes'}
+                  disabled={!canEdit}
                   renderValue={selected => (
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, py: 1 }}>
                       {selected.map(id => (

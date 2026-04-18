@@ -1,6 +1,7 @@
 import { Typography, Box, Chip, Button } from '@mui/material'
 
 import type { IncidentDetails } from '@/types/incidents'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 type Props = {
   incident: IncidentDetails
@@ -44,6 +45,8 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
 )
 
 const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props) => {
+  const { hasPermission } = useAppPermission()
+
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 6 }}>
 
@@ -100,28 +103,30 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
               {incident.directOfficerName || dictionary?.shared?.No_data_available || 'Not Assigned'}
             </Typography>
 
-            <Button
-              size='small'
-              variant='outlined'
-              color='primary'
-              startIcon={<i className='ri-user-add-line' />}
-              onClick={onAssignClick}
-              sx={{
-                px: 2,
-                height: 32,
-                fontSize: '0.8rem',
-                marginTop: 1,
-                borderRadius: '8px',
-                fontWeight: 600,
-                borderWidth: '1.5px',
-                '&:hover': {
+            {hasPermission('Incidents.Assign') && (
+              <Button
+                size='small'
+                variant='outlined'
+                color='primary'
+                startIcon={<i className='ri-user-add-line' />}
+                onClick={onAssignClick}
+                sx={{
+                  px: 2,
+                  height: 32,
+                  fontSize: '0.8rem',
+                  marginTop: 1,
+                  borderRadius: '8px',
+                  fontWeight: 600,
                   borderWidth: '1.5px',
-                  bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)'
-                }
-              }}
-            >
-              {dictionary?.shared?.AssignOfficer || 'Assign'}
-            </Button>
+                  '&:hover': {
+                    borderWidth: '1.5px',
+                    bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)'
+                  }
+                }}
+              >
+                {dictionary?.shared?.AssignOfficer || 'Assign'}
+              </Button>
+            )}
           </Box>
         }
       />

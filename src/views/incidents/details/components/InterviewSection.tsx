@@ -18,8 +18,8 @@ import {
 import { useForm, useFieldArray, Controller, useWatch } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
 
-import type { 
-  APIInterviewAnswer, 
+import type {
+  APIInterviewAnswer,
   InterviewPayload,
   CategoryFormItem,
   InterviewFormValues
@@ -28,6 +28,7 @@ import { saveInvestigationInterview } from '@/services/incident/investigations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { W5H_SECTIONS, PREDEFINED_QUESTIONS } from '../constants'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 type Props = {
   taskId: string
@@ -36,7 +37,10 @@ type Props = {
 }
 
 
-const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount }: any) => {
+const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount, disabled }: any) => {
+  const { hasPermission } = useAppPermission()
+  const canEdit = hasPermission('Investigations.Edit')
+
   const selectedKey = useWatch({
     control,
     name: `answers.${nestIndex}.questions.${localIndex}.selectedKey`
@@ -57,14 +61,16 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
         bgcolor: 'background.paper'
       }}
     >
-      <IconButton
-        onClick={() => remove(localIndex)}
-        size="small"
-        color="error"
-        sx={{ position: 'absolute', top: 8, right: 8 }}
-      >
-        <i className="ri-delete-bin-line" />
-      </IconButton>
+      {!disabled && (
+        <IconButton
+          onClick={() => remove(localIndex)}
+          size="small"
+          color="error"
+          sx={{ position: 'absolute', top: 8, right: 8 }}
+        >
+          <i className="ri-delete-bin-line" />
+        </IconButton>
+      )}
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12 }}>
@@ -78,6 +84,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 fullWidth
                 variant="filled"
                 label={locale === 'ar' ? 'اختر سؤالاً (أو اجعله مخصصًا)' : 'Select a question (or Custom)'}
+                disabled={disabled}
                 onChange={(e) => {
                   const val = e.target.value
 
@@ -123,6 +130,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                         variant="filled"
                         label={locale === 'ar' ? 'السؤال (EN)' : 'Question (EN)'}
                         value={currentVal.question || ''}
+                        disabled={!canEdit}
                         onChange={(e) => field.onChange({ ...currentVal, question: e.target.value })}
                       />
                     </Grid>
@@ -132,6 +140,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                         variant="filled"
                         label={locale === 'ar' ? 'السؤال (AR)' : 'Question (AR)'}
                         value={currentVal.questionAr || ''}
+                        disabled={!canEdit}
                         onChange={(e) => field.onChange({ ...currentVal, questionAr: e.target.value })}
                         dir="rtl"
                       />
@@ -154,6 +163,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 variant="filled"
                 label={locale === 'ar' ? 'الإجابة (EN)' : 'Answer (EN)'}
                 placeholder={locale === 'ar' ? 'ادخل الإجابة...' : 'Enter the answer...'}
+                disabled={!canEdit}
               />
             )}
           />
@@ -170,6 +180,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 variant="filled"
                 label={locale === 'ar' ? 'الإجابة (AR)' : 'Answer (AR)'}
                 placeholder={locale === 'ar' ? 'ادخل الإجابة بالعربية...' : 'Enter the Arabic answer...'}
+                disabled={!canEdit}
                 dir="rtl"
               />
             )}
@@ -188,6 +199,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 label={locale === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}
                 multiline
                 rows={2}
+                disabled={!canEdit}
               />
             )}
           />
@@ -199,6 +211,9 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
 
 // Subcomponent heavily isolates array handling context per Category
 const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onChange }: { nestIndex: number, control: any, locale: string, section: typeof W5H_SECTIONS[0], expanded: boolean, onChange: (event: React.SyntheticEvent, isExpanded: boolean) => void }) => {
+  const { hasPermission } = useAppPermission()
+  const canEdit = hasPermission('Investigations.Edit')
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: `answers.${nestIndex}.questions`
@@ -263,31 +278,34 @@ const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onCh
             remove={remove}
             predefinedList={predefinedList}
             totalCount={fields.length}
+            disabled={!canEdit}
           />
         ))}
 
-        <Box sx={{ mt: 2, display: 'flex', gap: 2 }}>
-          <Button
-            variant="outlined"
-            startIcon={<i className="ri-add-line" />}
-            onClick={() => append({ isCustom: false, selectedKey: '', question: '', questionAr: '', answer: '', answerAr: '', notes: '' })}
-            size="small"
-            sx={{ borderStyle: 'dashed' }}
-          >
-            {locale === 'ar' ? 'إضافة سؤال سبق إعداده' : 'Add Predefined Question'}
-          </Button>
+         {canEdit && (
+          <Box sx={{ mt: 2, display: 'flex', gap: 2 }}>
+            <Button
+              variant="outlined"
+              startIcon={<i className="ri-add-line" />}
+              onClick={() => append({ isCustom: false, selectedKey: '', question: '', questionAr: '', answer: '', answerAr: '', notes: '' })}
+              size="small"
+              sx={{ borderStyle: 'dashed' }}
+            >
+              {locale === 'ar' ? 'إضافة سؤال سبق إعداده' : 'Add Predefined Question'}
+            </Button>
 
-          <Button
-            variant="outlined"
-            color="secondary"
-            startIcon={<i className="ri-add-circle-line" />}
-            onClick={() => append({ isCustom: true, selectedKey: 'custom', question: '', questionAr: '', answer: '', answerAr: '', notes: '' })}
-            size="small"
-            sx={{ borderStyle: 'dashed' }}
-          >
-            {locale === 'ar' ? 'إضافة سؤال مخصص' : 'Add Custom Question'}
-          </Button>
-        </Box>
+            <Button
+              variant="outlined"
+              color="secondary"
+              startIcon={<i className="ri-add-circle-line" />}
+              onClick={() => append({ isCustom: true, selectedKey: 'custom', question: '', questionAr: '', answer: '', answerAr: '', notes: '' })}
+              size="small"
+              sx={{ borderStyle: 'dashed' }}
+            >
+              {locale === 'ar' ? 'إضافة سؤال مخصص' : 'Add Custom Question'}
+            </Button>
+          </Box>
+        )}
       </AccordionDetails>
     </Accordion>
   )
@@ -299,6 +317,9 @@ const InterviewSection = ({ taskId, locale, initialData }: Props) => {
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(true)
   const [expandedAccordion, setExpandedAccordion] = useState<number | false>(0)
+
+  const { hasPermission } = useAppPermission()
+  const canEdit = hasPermission('Investigations.Edit')
 
   const { control, handleSubmit, reset } = useForm<InterviewFormValues>({
     defaultValues: {
@@ -487,15 +508,17 @@ return
              {locale === 'ar' ? 'يرجى إكمال هذا التحليل قبل إغلاق التحقيق' : 'Please complete this analysis before closing the investigation'}
            </Typography>
         </Box>
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={loading}
-          startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <i className="ri-save-3-line" />}
-          sx={{ minWidth: 120, fontWeight: 700 }}
-        >
-          {shared.Save || 'Save Analysis'}
-        </Button>
+        {canEdit && (
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={loading}
+            startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <i className="ri-save-3-line" />}
+            sx={{ minWidth: 120, fontWeight: 700 }}
+          >
+            {shared.Save || 'Save Analysis'}
+          </Button>
+        )}
       </Box>
 
       <Box sx={{ px: 6, pb: 6 }}>

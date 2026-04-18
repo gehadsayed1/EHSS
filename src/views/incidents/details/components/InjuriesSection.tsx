@@ -330,6 +330,9 @@ return options
       updateService={updateInjury}
       deleteService={deleteInjury}
       getItemName={item => item.personName}
+      addPermission='Incidents.Edit'
+      editPermission='Incidents.Edit'
+      deletePermission='Incidents.Edit'
       splitLayout={true}
       mapItemToFormValues={item => ({
         personName: item.personName,

@@ -40,12 +40,15 @@ const WitnessesSection = ({ incidentId }: Props) => {
         isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
       )
     ),
-    jobTitle: v.pipe(
-      v.string(),
-      v.regex(
-        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
-        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
-      )
+    jobTitle: v.optional(
+      v.pipe(
+        v.string(),
+        v.check(
+          val => val === '' || (isArabic ? ARABIC_REGEX.test(val) : ENGLISH_REGEX.test(val)),
+          isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+        )
+      ),
+      ''
     ),
     statement: v.pipe(
       v.string(),
@@ -268,6 +271,9 @@ const WitnessesSection = ({ incidentId }: Props) => {
       updateService={updateWitness}
       deleteService={deleteWitness}
       getItemName={item => item.name}
+      addPermission='Incidents.Edit'
+      editPermission='Incidents.Edit'
+      deletePermission='Incidents.Edit'
       mapItemToFormValues={item => ({
         name: item.name,
         jobTitle: item.jobTitle || '',

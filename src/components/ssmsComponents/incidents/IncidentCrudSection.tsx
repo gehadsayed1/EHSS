@@ -22,6 +22,7 @@ import {
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 export type CrudColumn<TItem> = {
   header: string
@@ -62,6 +63,9 @@ interface Props<TItem extends { id: string }, TPayload extends object> {
   getItemName: (item: TItem) => string
   mapItemToFormValues: (item: TItem) => TPayload
   splitLayout?: boolean
+  addPermission?: string
+  editPermission?: string
+  deletePermission?: string
 }
 
 const IncidentCrudSection = <TItem extends { id: string }, TPayload extends object>({
@@ -84,10 +88,19 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
   deleteService,
   getItemName,
   mapItemToFormValues,
-  splitLayout = false
+  splitLayout = false,
+  addPermission,
+  editPermission,
+  deletePermission
 }: Props<TItem, TPayload>) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
+  const { hasPermission } = useAppPermission()
+
+  const canAdd = !addPermission || hasPermission(addPermission)
+  const canEdit = !editPermission || hasPermission(editPermission)
+  const canDelete = !deletePermission || hasPermission(deletePermission)
+  const showActions = canEdit || canDelete
 
   const { data, loading, refetch } = useData(incidentId)
   const [formOpen, setFormOpen] = useState(false)
@@ -204,9 +217,11 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
           </Box>
         </Box>
 
-        <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={handleAdd}>
-          {addLabel}
-        </Button>
+        {canAdd && (
+          <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={handleAdd}>
+            {addLabel}
+          </Button>
+        )}
       </Box>
 
       <Box sx={{ overflowX: 'auto', borderRadius: '6px', border: '1px solid', borderColor: 'divider' }}>
@@ -227,9 +242,11 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                   {col.header}
                 </TableCell>
               ))}
-              <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.5px', width: 130 }}>
-                {shared.Actions || 'Actions'}
-              </TableCell>
+              {showActions && (
+                <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.5px', width: 130 }}>
+                  {shared.Actions || 'Actions'}
+                </TableCell>
+              )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -261,21 +278,27 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                   {columns.map((col, index) => (
                     <TableCell key={index}>{col.render(item)}</TableCell>
                   ))}
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <IconButton size='small' onClick={() => handleEdit(item)} aria-label={shared.Edit || 'Edit'}>
-                        <i className='ri-edit-box-line' />
-                      </IconButton>
-                      <IconButton
-                        size='small'
-                        color='error'
-                        onClick={() => setDeletingItem(item)}
-                        aria-label={shared.Delete || 'Delete'}
-                      >
-                        <i className='ri-delete-bin-line' />
-                      </IconButton>
-                    </Box>
-                  </TableCell>
+                  {showActions && (
+                    <TableCell>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {canEdit && (
+                          <IconButton size='small' onClick={() => handleEdit(item)} aria-label={shared.Edit || 'Edit'}>
+                            <i className='ri-edit-box-line' />
+                          </IconButton>
+                        )}
+                        {canDelete && (
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => setDeletingItem(item)}
+                            aria-label={shared.Delete || 'Delete'}
+                          >
+                            <i className='ri-delete-bin-line' />
+                          </IconButton>
+                        )}
+                      </Box>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}

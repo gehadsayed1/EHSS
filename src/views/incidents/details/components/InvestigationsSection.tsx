@@ -40,6 +40,7 @@ import { getDepartments, getSites } from '@/services/departmentService'
 import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import InvestigationDetailsDrawer from './InvestigationDetailsDrawer'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 type Props = {
   incidentId: string
@@ -69,6 +70,7 @@ const InvestigationsSection = ({
   locale,
   onSuccess
 }: Props) => {
+  const { hasPermission } = useAppPermission()
   const [showForm, setShowForm] = useState(initialInvestigations.length === 0)
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(false)
@@ -306,7 +308,7 @@ const InvestigationsSection = ({
           </Box>
         </Box>
 
-        {!showForm && (
+        {hasPermission('Investigations.Create') && !showForm && (
           <Button
             variant='contained'
             startIcon={<i className='ri-add-line' />}

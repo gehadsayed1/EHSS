@@ -428,6 +428,9 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                 onSuccess?.()
               }}
               getItemName={item => item.rootCause}
+              addPermission='RootCauseAnalysis.Create'
+              editPermission='RootCauseAnalysis.Edit'
+              deletePermission='RootCauseAnalysis.Edit'
               mapItemToFormValues={item => item}
             />
           )}
