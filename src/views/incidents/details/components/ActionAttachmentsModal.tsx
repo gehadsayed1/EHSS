@@ -136,7 +136,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
             <FileUploader
               multiple
               value={filesToUpload}
-              onChange={setFilesToUpload}
+              onChange={files => setFilesToUpload(files || [])}
               label={shared.DropFilesHere || 'Drop files here or click to upload'}
               acceptType='all'
             />
