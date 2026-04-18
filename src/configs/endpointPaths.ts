@@ -59,8 +59,9 @@ export const ENDPOINT_PATHS = {
     statuses: '/Risk/statuses',
     assessments: '/Risk/assessments',
     statistics: '/Risk/statistics',
-    jsa: '/Risk/jsa',
-    jsaPaged: '/Risk/jsa/paged',
+    jsa: '/Risk/jsas',
+    jsaPaged: '/Risk/jsas/paged',
+    hazards: '/Risk/hazards',
     reviews: '/Risk/reviews'
   },
   operationsSafety: {

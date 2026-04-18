@@ -14,39 +14,35 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Box from '@mui/material/Box'
 import Autocomplete from '@mui/material/Autocomplete'
-import CardMedia from '@mui/material/CardMedia'
 import Chip from '@mui/material/Chip'
-import Avatar from '@mui/material/Avatar'
 import Stack from '@mui/material/Stack'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
 // Hazard Icons Imports
-import { hazardIcons, getHazardIconOptions, getHazardIconByClass, type HazardIcon } from '@/data/hazardIcons'
+import { getHazardIconOptions, getHazardIconByClass, hazardIcons } from '@/data/hazardIcons'
 
 // Services Imports
 import { getUsers, type User } from '@/services/usersService'
 import { getSites, type Site } from '@/services/sitesService'
 import { getDepartments } from '@/services/departmentService'
+import { getActivities, type Activity } from '@/services/activitiesService'
 
 // Type Imports
 import type { BaseRiskData } from '../types'
 
 type BasicInfoFormProps = {
   formData: BaseRiskData
-  onInputChange: (field: string) => (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => void
+  onInputChange: (
+    field: string
+  ) => (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => void
   departments: { id: string; name: string }[]
   users: { id: string; name: string }[]
   locations: { id: string; name: string }[]
   activities: { id: string; name: string }[]
 }
 
-const BasicInfoForm = ({ 
-  formData, 
-  onInputChange, 
-  departments, 
-  users, 
-  locations, 
-  activities 
-}: BasicInfoFormProps) => {
+const BasicInfoForm = ({ formData, onInputChange, departments, users, locations, activities }: BasicInfoFormProps) => {
   const dictionary = useDictionary()
   const [apiUsers, setApiUsers] = useState<User[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
@@ -54,7 +50,31 @@ const BasicInfoForm = ({
   const [loadingSites, setLoadingSites] = useState(false)
   const [apiDepartments, setApiDepartments] = useState<any[]>([])
   const [loadingDepartments, setLoadingDepartments] = useState(false)
-  const [selectedHazardClass, setSelectedHazardClass] = useState<string>('')
+  const [apiActivities, setApiActivities] = useState<Activity[]>([])
+  const [loadingActivities, setLoadingActivities] = useState(false)
+  // Derive the hazard class from the stored URL so the Select shows the correct
+  // option on edit. hazardIcons use `link` as the unique URL key.
+  const deriveClassFromUrl = (url: string | undefined): string => {
+    if (!url) return ''
+    const match = hazardIcons.find(i => i.link === url)
+    return match?.class ?? ''
+  }
+
+  const [selectedHazardClass, setSelectedHazardClass] = useState<string>(() =>
+    deriveClassFromUrl(formData.hazardIconUrl)
+  )
+
+  // Keep selectedHazardClass in sync when formData changes (e.g. modal opens for a different risk)
+  useEffect(() => {
+    const cls = deriveClassFromUrl(formData.hazardIconUrl)
+    setSelectedHazardClass(cls)
+  }, [formData.hazardIconUrl])
+
+  const [ownershipType, setOwnershipType] = useState<'department' | 'user'>(() => {
+    // On edit: if responsibleDepartmentId is set, default to department; else user
+    if (formData.responsibleDepartmentId) return 'department'
+    return 'user'
+  })
 
   // Fetch users from API
   useEffect(() => {
@@ -107,6 +127,22 @@ const BasicInfoForm = ({
     fetchDepartments()
   }, [])
 
+  // Fetch activities from API
+  useEffect(() => {
+    const fetchActivities = async () => {
+      try {
+        setLoadingActivities(true)
+        const data = await getActivities()
+        setApiActivities(data.filter(a => a.isActive).sort((a, b) => a.displayOrder - b.displayOrder))
+      } catch (error) {
+        console.error('Failed to fetch activities:', error)
+      } finally {
+        setLoadingActivities(false)
+      }
+    }
+    fetchActivities()
+  }, [])
+
   const textFieldStyles = {
     '& .MuiOutlinedInput-root': {
       borderRadius: '8px',
@@ -136,11 +172,11 @@ const BasicInfoForm = ({
   const handleHazardIconChange = (event: { target: { value: string } }) => {
     const iconClass = event.target.value
     const selectedIcon = getHazardIconByClass(iconClass)
-    
+
     if (selectedIcon) {
       // Store the class for display in classification
       setSelectedHazardClass(iconClass)
-      
+
       // Auto-populate hazard icon fields
       const iconEvent = {
         target: { value: selectedIcon.icon, name: 'hazardIcon' }
@@ -148,13 +184,24 @@ const BasicInfoForm = ({
       const urlEvent = {
         target: { value: selectedIcon.link, name: 'hazardIconUrl' }
       }
-      
+
       onInputChange('hazardIcon')(iconEvent)
       onInputChange('hazardIconUrl')(urlEvent)
     }
   }
 
   const hazardIconOptions = getHazardIconOptions()
+
+  const handleOwnershipTypeChange = (_: React.MouseEvent<HTMLElement>, newType: 'department' | 'user' | null) => {
+    if (!newType) return // prevent deselection
+    setOwnershipType(newType)
+    // Clear the opposite field when switching
+    if (newType === 'department') {
+      onInputChange('responsiblePartyId')({ target: { value: '', name: 'responsiblePartyId' } })
+    } else {
+      onInputChange('responsibleDepartmentId')({ target: { value: '', name: 'responsibleDepartmentId' } })
+    }
+  }
 
   return (
     <Grid container spacing={3}>
@@ -163,7 +210,7 @@ const BasicInfoForm = ({
           fullWidth
           label={dictionary['shared']?.TitleEn || 'Title (English)'}
           value={formData.title}
-          onChange={(e) => onInputChange('title')(e)}
+          onChange={e => onInputChange('title')(e)}
           required
           sx={textFieldStyles}
         />
@@ -173,7 +220,7 @@ const BasicInfoForm = ({
           fullWidth
           label={dictionary['shared']?.TitleAr || 'Title (Arabic)'}
           value={formData.titleAr}
-          onChange={(e) => onInputChange('titleAr')(e)}
+          onChange={e => onInputChange('titleAr')(e)}
           sx={textFieldStyles}
         />
       </Grid>
@@ -184,7 +231,7 @@ const BasicInfoForm = ({
           multiline
           rows={3}
           value={formData.description}
-          onChange={(e) => onInputChange('description')(e)}
+          onChange={e => onInputChange('description')(e)}
           sx={textFieldStyles}
         />
       </Grid>
@@ -195,49 +242,49 @@ const BasicInfoForm = ({
           multiline
           rows={3}
           value={formData.descriptionAr}
-          onChange={(e) => onInputChange('descriptionAr')(e)}
+          onChange={e => onInputChange('descriptionAr')(e)}
           sx={textFieldStyles}
         />
       </Grid>
-      
+
       {/* Hazard Icon Selector */}
       <Grid size={{ xs: 12 }}>
-        <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
+        <Typography variant='subtitle1' sx={{ mb: 2, fontWeight: 600 }}>
           Hazard Icon Selection
         </Typography>
         <FormControl fullWidth>
-          <InputLabel id="hazard-icon-select">Select Hazard Icon</InputLabel>
+          <InputLabel id='hazard-icon-select'>Select Hazard Icon</InputLabel>
           <Select
             fullWidth
-            id="hazard-icon-select"
-            value={formData.hazardIcon || ''}
+            id='hazard-icon-select'
+            value={selectedHazardClass}
             onChange={handleHazardIconChange}
-            label="Select Hazard Icon"
-            labelId="hazard-icon-select"
+            label='Select Hazard Icon'
+            labelId='hazard-icon-select'
             sx={selectStyles}
           >
-            {hazardIconOptions.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography sx={{ fontSize: '1.5rem' }}>{option.icon}</Typography>
-                    <Box>
-                      <Typography variant="body2">{option.label}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Class {option.value}
-                      </Typography>
-                    </Box>
+            {hazardIconOptions.map(option => (
+              <MenuItem key={option.value} value={option.value}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Typography sx={{ fontSize: '1.5rem' }}>{option.icon}</Typography>
+                  <Box>
+                    <Typography variant='body2'>{option.label}</Typography>
+                    <Typography variant='caption' color='text.secondary'>
+                      Class {option.value}
+                    </Typography>
                   </Box>
-                </MenuItem>
-              ))}
+                </Box>
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
       </Grid>
-      
+
       {/* Auto-populated Icon Fields (Read-only) */}
       <Grid size={{ xs: 12, md: 6 }}>
         <TextField
           fullWidth
-          label="Hazard Icon (Auto-populated)"
+          label='Hazard Icon (Auto-populated)'
           value={formData.hazardIcon || ''}
           InputProps={{ readOnly: true }}
           sx={textFieldStyles}
@@ -246,12 +293,15 @@ const BasicInfoForm = ({
       <Grid size={{ xs: 12, md: 6 }}>
         {/* Hazard Icon Preview Card */}
         {formData.hazardIconUrl ? (
-          <Card 
-            sx={{ 
+          <Card
+            sx={{
               borderRadius: 3,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              border: '1px solid',
+              borderColor: 'divider',
+              boxShadow: 'none',
               overflow: 'hidden',
               transition: 'all 0.3s ease-in-out',
+              bgcolor: 'background.paper',
               '&:hover': {
                 boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
                 transform: 'translateY(-2px)'
@@ -259,33 +309,33 @@ const BasicInfoForm = ({
             }}
           >
             <CardContent sx={{ p: 0 }}>
-              <Stack direction="row" spacing={2} sx={{ p: 3 }}>
+              <Stack direction='row' spacing={2} sx={{ p: 3 }}>
                 {/* Icon Preview Section */}
-                <Box 
-                  sx={{ 
+                <Box
+                  sx={{
                     position: 'relative',
-                    width: 100, 
-                    height: 100, 
-                    display: 'flex', 
-                    alignItems: 'center', 
+                    width: 100,
+                    height: 100,
+                    display: 'flex',
+                    alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: 'grey.50',
+                    bgcolor: 'action.hover',
                     borderRadius: 2,
                     border: '2px dashed',
-                    borderColor: 'grey.300',
-                    overflow: 'hidden'
+                    borderColor: 'divider',
+                    overflow: 'hidden',
+                    flexShrink: 0
                   }}
                 >
-                  <img 
-                    src={formData.hazardIconUrl} 
-                    alt="Hazard Icon Preview"
-                    style={{ 
-                      maxWidth: '80%', 
-                      maxHeight: '80%', 
-                      objectFit: 'contain' 
+                  <img
+                    src={formData.hazardIconUrl}
+                    alt='Hazard Icon Preview'
+                    style={{
+                      maxWidth: '80%',
+                      maxHeight: '80%',
+                      objectFit: 'contain'
                     }}
-                    onError={(e) => {
-                      // Fallback to emoji if image fails to load
+                    onError={e => {
                       const target = e.target as HTMLImageElement
                       target.style.display = 'none'
                       const parent = target.parentElement
@@ -297,42 +347,40 @@ const BasicInfoForm = ({
                         fallback.style.justifyContent = 'center'
                         fallback.style.width = '100%'
                         fallback.style.height = '100%'
-                        fallback.textContent = getHazardIconByClass(formData.hazardIcon || '')?.icon || 'H'
+                        fallback.textContent = getHazardIconByClass(selectedHazardClass)?.icon || 'H'
                         parent.appendChild(fallback)
                       }
                     }}
                   />
                 </Box>
-                
+
                 {/* Info Section */}
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="h6" sx={{ mb: 1, fontWeight: 600, color: 'primary.main' }}>
+                  <Typography variant='h6' sx={{ mb: 1, fontWeight: 600, color: 'primary.main' }}>
                     Hazard Icon
                   </Typography>
-                  
+
                   <Stack spacing={1.5}>
-                    {/* Icon Class */}
                     <Box>
-                      <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
+                      <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5, display: 'block' }}>
                         Classification
                       </Typography>
-                      <Chip 
+                      <Chip
                         label={selectedHazardClass || 'Not selected'}
-                        size="small"
-                        variant="outlined"
-                        color="primary"
+                        size='small'
+                        variant='outlined'
+                        color='primary'
                         sx={{ fontWeight: 500 }}
                       />
                     </Box>
-                    
-                    {/* Icon URL */}
+
                     <Box>
-                      <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
+                      <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5, display: 'block' }}>
                         Image URL
                       </Typography>
-                      <Typography 
-                        variant="body2" 
-                        sx={{ 
+                      <Typography
+                        variant='body2'
+                        sx={{
                           wordBreak: 'break-all',
                           color: 'text.secondary',
                           fontSize: '0.7rem',
@@ -348,38 +396,44 @@ const BasicInfoForm = ({
             </CardContent>
           </Card>
         ) : (
-          <Box 
-            sx={{ 
-              p: 3, 
+          <Box
+            sx={{
+              p: 3,
               border: '2px dashed',
-              borderColor: 'grey.300',
+              borderColor: 'divider',
               borderRadius: 2,
               textAlign: 'center',
-              backgroundColor: 'grey.50'
+              bgcolor: 'action.hover',
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
           >
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant='body2' color='text.secondary'>
               Select a hazard icon to see preview
             </Typography>
           </Box>
         )}
       </Grid>
-      
+
+      {/* ── Risk Owner (Department) ── */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
+          key={`dept-${apiDepartments.length}`}
           fullWidth
           options={apiDepartments}
           loading={loadingDepartments}
-          getOptionLabel={(dept) => dept.name || ''}
+          getOptionLabel={dept => dept.name || ''}
           isOptionEqualToValue={(option, value) => option.id === value.id}
           renderOption={(props, dept) => {
             const { key, ...otherProps } = props
             return (
-              <Box key={key} component="li" {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box key={key} component='li' {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box>
-                  <Typography variant="body2">{dept.name}</Typography>
+                  <Typography variant='body2'>{dept.name}</Typography>
                   {dept.description && (
-                    <Typography variant="caption" color="text.secondary" display="block">
+                    <Typography variant='caption' color='text.secondary' display='block'>
                       {dept.description}
                     </Typography>
                   )}
@@ -387,197 +441,351 @@ const BasicInfoForm = ({
               </Box>
             )
           }}
-          renderInput={(params) => (
+          renderInput={params => (
             <TextField
               {...params}
               label={dictionary['shared']?.Department || 'Department'}
-              placeholder="Search for a department..."
+              placeholder='Search for a department...'
               sx={textFieldStyles}
             />
           )}
           value={apiDepartments.find(dept => dept.id === formData.departmentId) || null}
           onChange={(_, newValue) => {
-            const event = {
-              target: { 
-                value: newValue?.id || '', 
-                name: 'departmentId' 
-              }
-            }
-            onInputChange('departmentId')(event)
+            onInputChange('departmentId')({ target: { value: newValue?.id || '', name: 'departmentId' } })
           }}
           filterOptions={(options, { inputValue }) => {
             const searchLower = inputValue.toLowerCase()
-            return options.filter(dept => 
-              dept.name?.toLowerCase().includes(searchLower) ||
-              dept.description?.toLowerCase().includes(searchLower)
+            return options.filter(
+              dept =>
+                dept.name?.toLowerCase().includes(searchLower) || dept.description?.toLowerCase().includes(searchLower)
             )
           }}
         />
       </Grid>
+
+      {/* ── Risk Owner (User) ── */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
+          key={`riskOwner-${apiUsers.length}`}
           fullWidth
           options={apiUsers}
           loading={loadingUsers}
-          getOptionLabel={(user) => `${user.fullName} (${user.fullNameAr})`}
+          getOptionLabel={user => `${user.fullName} (${user.fullNameAr})`}
           isOptionEqualToValue={(option, value) => option.id === value.id}
           renderOption={(props, user) => {
             const { key, ...otherProps } = props
             return (
-              <Box key={key} component="li" {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box key={key} component='li' {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box>
-                  <Typography variant="body2">{user.fullName}</Typography>
-                  <Typography variant="caption" color="text.secondary">{user.fullNameAr}</Typography>
-                  <Typography variant="caption" color="text.secondary" display="block">
+                  <Typography variant='body2'>{user.fullName}</Typography>
+                  <Typography variant='caption' color='text.secondary'>
+                    {user.fullNameAr}
+                  </Typography>
+                  <Typography variant='caption' color='text.secondary' display='block'>
                     {user.email} {user.jobTitle && `· ${user.jobTitle}`}
                   </Typography>
                 </Box>
               </Box>
             )
           }}
-          renderInput={(params) => (
+          renderInput={params => (
             <TextField
               {...params}
               label={dictionary['shared']?.RiskOwner || 'Risk Owner'}
-              placeholder="Search for a user..."
+              placeholder='Search for a user...'
               sx={textFieldStyles}
             />
           )}
           value={apiUsers.find(user => user.id === formData.riskOwnerId) || null}
           onChange={(_, newValue) => {
-            const event = {
-              target: { 
-                value: newValue?.id || '', 
-                name: 'riskOwnerId' 
-              }
-            }
-            onInputChange('riskOwnerId')(event)
+            onInputChange('riskOwnerId')({ target: { value: newValue?.id || '', name: 'riskOwnerId' } })
           }}
           filterOptions={(options, { inputValue }) => {
             const searchLower = inputValue.toLowerCase()
-            return options.filter(user => 
-              user.fullName.toLowerCase().includes(searchLower) ||
-              user.fullNameAr.toLowerCase().includes(searchLower) ||
-              user.email.toLowerCase().includes(searchLower) ||
-              user.jobTitle?.toLowerCase().includes(searchLower)
+            return options.filter(
+              user =>
+                user.fullName.toLowerCase().includes(searchLower) ||
+                user.fullNameAr.toLowerCase().includes(searchLower) ||
+                user.email.toLowerCase().includes(searchLower) ||
+                user.jobTitle?.toLowerCase().includes(searchLower)
             )
           }}
         />
       </Grid>
+
+      {/* ── Responsible Party — Ownership Section ── */}
+      <Grid size={{ xs: 12 }}>
+        <Box
+          sx={{
+            p: 2.5,
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 2,
+            bgcolor: 'background.default'
+          }}
+        >
+          {/* Section header */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+            <Box>
+              <Typography variant='subtitle2' fontWeight={700} color='text.primary'>
+                Responsible Party
+              </Typography>
+              <Typography variant='caption' color='text.secondary'>
+                Assign responsibility to a department or a specific user — not both
+              </Typography>
+            </Box>
+            {ownershipType === 'department' && formData.responsibleDepartmentId && (
+              <Chip
+                label='Department assigned'
+                size='small'
+                color='primary'
+                variant='tonal'
+                icon={<i className='ri-building-line' style={{ fontSize: 14 }} />}
+              />
+            )}
+            {ownershipType === 'user' && formData.responsiblePartyId && (
+              <Chip
+                label='User assigned'
+                size='small'
+                color='success'
+                variant='tonal'
+                icon={<i className='ri-user-line' style={{ fontSize: 14 }} />}
+              />
+            )}
+          </Box>
+
+          {/* Toggle selector */}
+          <ToggleButtonGroup
+            value={ownershipType}
+            exclusive
+            onChange={handleOwnershipTypeChange}
+            size='small'
+            sx={{ mb: 2.5 }}
+          >
+            <ToggleButton value='department' sx={{ px: 2.5, textTransform: 'none', fontWeight: 600 }}>
+              <i className='ri-building-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
+              Assign to Department
+            </ToggleButton>
+            <ToggleButton value='user' sx={{ px: 2.5, textTransform: 'none', fontWeight: 600 }}>
+              <i className='ri-user-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
+              Assign to User
+            </ToggleButton>
+          </ToggleButtonGroup>
+
+          {/* Department field */}
+          {ownershipType === 'department' && (
+            <Autocomplete
+              key={`respDept-${apiDepartments.length}`}
+              fullWidth
+              options={apiDepartments}
+              loading={loadingDepartments}
+              getOptionLabel={dept => dept.name || ''}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              renderOption={(props, dept) => {
+                const { key, ...otherProps } = props
+                return (
+                  <Box key={key} component='li' {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box>
+                      <Typography variant='body2'>{dept.name}</Typography>
+                      {dept.description && (
+                        <Typography variant='caption' color='text.secondary' display='block'>
+                          {dept.description}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  label='Responsible Department'
+                  placeholder='Search for a department...'
+                  helperText='Assigning to a department will override individual user assignment'
+                  FormHelperTextProps={{ sx: { color: 'warning.main' } }}
+                  sx={textFieldStyles}
+                />
+              )}
+              value={apiDepartments.find(dept => dept.id === formData.responsibleDepartmentId) || null}
+              onChange={(_, newValue) => {
+                onInputChange('responsibleDepartmentId')({
+                  target: { value: newValue?.id || '', name: 'responsibleDepartmentId' }
+                })
+                // Enforce mutual exclusion
+                onInputChange('responsiblePartyId')({ target: { value: '', name: 'responsiblePartyId' } })
+              }}
+              filterOptions={(options, { inputValue }) => {
+                const searchLower = inputValue.toLowerCase()
+                return options.filter(
+                  dept =>
+                    dept.name?.toLowerCase().includes(searchLower) ||
+                    dept.description?.toLowerCase().includes(searchLower)
+                )
+              }}
+            />
+          )}
+
+          {/* User field */}
+          {ownershipType === 'user' && (
+            <Autocomplete
+              key={`respUser-${apiUsers.length}`}
+              fullWidth
+              options={apiUsers}
+              loading={loadingUsers}
+              getOptionLabel={user => `${user.fullName} (${user.fullNameAr})`}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              renderOption={(props, user) => {
+                const { key, ...otherProps } = props
+                return (
+                  <Box key={key} component='li' {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box>
+                      <Typography variant='body2'>{user.fullName}</Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        {user.fullNameAr}
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary' display='block'>
+                        {user.email} {user.jobTitle && `· ${user.jobTitle}`}
+                      </Typography>
+                    </Box>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  label='Responsible User'
+                  placeholder='Search for a user...'
+                  helperText='Select a user only if no department is assigned'
+                  sx={textFieldStyles}
+                />
+              )}
+              value={apiUsers.find(user => user.id === formData.responsiblePartyId) || null}
+              onChange={(_, newValue) => {
+                onInputChange('responsiblePartyId')({
+                  target: { value: newValue?.id || '', name: 'responsiblePartyId' }
+                })
+                // Enforce mutual exclusion
+                onInputChange('responsibleDepartmentId')({
+                  target: { value: '', name: 'responsibleDepartmentId' }
+                })
+              }}
+              filterOptions={(options, { inputValue }) => {
+                const searchLower = inputValue.toLowerCase()
+                return options.filter(
+                  user =>
+                    user.fullName.toLowerCase().includes(searchLower) ||
+                    user.fullNameAr.toLowerCase().includes(searchLower) ||
+                    user.email.toLowerCase().includes(searchLower) ||
+                    user.jobTitle?.toLowerCase().includes(searchLower)
+                )
+              }}
+            />
+          )}
+        </Box>
+      </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
+          key={`location-${apiSites.length}`}
           fullWidth
           options={apiSites}
           loading={loadingSites}
-          getOptionLabel={(site) => `${site.name} (${site.nameAr})`}
+          getOptionLabel={site => `${site.name} (${site.nameAr})`}
           isOptionEqualToValue={(option, value) => option.id === value.id}
           renderOption={(props, site) => {
             const { key, ...otherProps } = props
             return (
-              <Box key={key} component="li" {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box key={key} component='li' {...otherProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box>
-                  <Typography variant="body2">{site.name}</Typography>
-                  <Typography variant="caption" color="text.secondary">{site.nameAr}</Typography>
-                  <Typography variant="caption" color="text.secondary" display="block">
+                  <Typography variant='body2'>{site.name}</Typography>
+                  <Typography variant='caption' color='text.secondary'>
+                    {site.nameAr}
+                  </Typography>
+                  <Typography variant='caption' color='text.secondary' display='block'>
                     {site.location} · {site.address}
                   </Typography>
                 </Box>
               </Box>
             )
           }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Location"
-              placeholder="Search for a site..."
-              sx={textFieldStyles}
-            />
+          renderInput={params => (
+            <TextField {...params} label='Location' placeholder='Search for a site...' sx={textFieldStyles} />
           )}
           value={apiSites.find(site => site.id === formData.locationId) || null}
           onChange={(_, newValue) => {
             const event = {
-              target: { 
-                value: newValue?.id || '', 
-                name: 'locationId' 
+              target: {
+                value: newValue?.id || '',
+                name: 'locationId'
               }
             }
             onInputChange('locationId')(event)
           }}
           filterOptions={(options, { inputValue }) => {
             const searchLower = inputValue.toLowerCase()
-            return options.filter(site => 
-              site.name.toLowerCase().includes(searchLower) ||
-              site.nameAr.toLowerCase().includes(searchLower) ||
-              site.location.toLowerCase().includes(searchLower) ||
-              site.address.toLowerCase().includes(searchLower) ||
-              site.addressAr.toLowerCase().includes(searchLower)
+            return options.filter(
+              site =>
+                site.name.toLowerCase().includes(searchLower) ||
+                site.nameAr.toLowerCase().includes(searchLower) ||
+                site.location.toLowerCase().includes(searchLower) ||
+                site.address.toLowerCase().includes(searchLower) ||
+                site.addressAr.toLowerCase().includes(searchLower)
             )
           }}
         />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
-        <FormControl fullWidth>
-          <InputLabel id='activity-select' sx={{ '&.Mui-focused': { color: 'primary.main' } }}>
-            Activity
-          </InputLabel>
-          <Select
-            fullWidth
-            id='activity-select'
-            value={formData.activityId}
-            onChange={handleSelectChange('activityId')}
-            label="Activity"
-            labelId='activity-select'
-            sx={selectStyles}
-          >
-            {activities.map(activity => (
-              <MenuItem key={activity.id} value={activity.id}>
-                {activity.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Grid>
-            <Grid size={{ xs: 12 }}>
-        <TextField
+        <Autocomplete
+          key={`activity-${apiActivities.length}`}
           fullWidth
-          label="Current Controls (English)"
-          multiline
-          rows={2}
-          value={formData.currentControls}
-          onChange={(e) => onInputChange('currentControls')(e)}
-          sx={textFieldStyles}
+          options={apiActivities}
+          loading={loadingActivities}
+          getOptionLabel={a => `${a.name} — ${a.nameAr}`}
+          isOptionEqualToValue={(o, v) => String(o.id) === String(v.id)}
+          renderOption={(props, a) => {
+            const { key, ...otherProps } = props
+            return (
+              <Box key={key} component='li' {...otherProps}>
+                <Box>
+                  <Typography variant='body2' fontWeight={500}>
+                    {a.name}
+                  </Typography>
+                  <Typography variant='caption' color='text.secondary'>
+                    {a.nameAr}
+                  </Typography>
+                </Box>
+              </Box>
+            )
+          }}
+          renderInput={params => (
+            <TextField {...params} label='Activity' placeholder='Select activity…' sx={textFieldStyles} />
+          )}
+          value={apiActivities.find(a => String(a.id) === String(formData.activityId)) || null}
+          onChange={(_, newValue) => {
+            onInputChange('activityId')({
+              target: { value: newValue ? String(newValue.id) : '', name: 'activityId' }
+            })
+          }}
         />
       </Grid>
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
-          label="Current Controls (Arabic)"
-          multiline
-          rows={2}
-          value={formData.currentControlsAr}
-          onChange={(e) => onInputChange('currentControlsAr')(e)}
-          sx={textFieldStyles}
-        />
-      </Grid>
-      <Grid size={{ xs: 12 }}>
-        <TextField
-          fullWidth
-          label="Exposure Mechanism (English)"
+          label='Exposure Mechanism (English)'
           multiline
           rows={2}
           value={formData.exposureMechanism}
-          onChange={(e) => onInputChange('exposureMechanism')(e)}
+          onChange={e => onInputChange('exposureMechanism')(e)}
           sx={textFieldStyles}
         />
       </Grid>
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
-          label="Exposure Mechanism (Arabic)"
+          label='Exposure Mechanism (Arabic)'
           multiline
           rows={2}
           value={formData.exposureMechanismAr}
-          onChange={(e) => onInputChange('exposureMechanismAr')(e)}
+          onChange={e => onInputChange('exposureMechanismAr')(e)}
           sx={textFieldStyles}
         />
       </Grid>

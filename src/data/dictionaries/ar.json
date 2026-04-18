@@ -155,7 +155,7 @@
       "hazard_identification": "تحديد الأخطار",
       "risk_assessment": "تقييم المخاطر",
       "controls_management": "إدارة الضوابط وإجراءات التحكم",
-      "job_risk_analysis": "تحليل مخاطر المهمة",
+      "job_risk_analysis": "تحليل السلامة الوظيفية",
       "risk_review_monitoring": "مراجعة ومتابعة المخاطر",
       "risk_statistics": "إحصائيات المخاطر"
     },
@@ -186,6 +186,10 @@
       "investigations": "التحقيقات",
       "corrective_actions": "الإجراءات التصحيحية"
     },
+    "first_aid": "صندوق الإسعافات الأولية",
+    "firstAidDashboard": "لوحة التحكم",
+    "firstAidBoxes": "الصناديق",
+    "firstAidAlerts": "التنبيهات",
     "documentLibrary_title": "مكتبة الوثائق",
     "documentLibrary_services": {
       "documents": "الملفات",
@@ -525,6 +529,181 @@
         "workInjury": "إصابة عمل",
         "nearMiss": "حادث وشيك",
         "propertyDamage": "تلف ممتلكات"
+      }
+    }
+  },
+  "first_aid": {
+    "title": "صندوق الإسعافات الأولية",
+    "subtitle": "إدارة صناديق الإسعافات الأولية ومحتوياتها",
+    "dashboard": {
+      "title": "لوحة تحكم الإسعافات الأولية",
+      "total_boxes": "إجمالي الصناديق",
+      "active_boxes": "الصناديق النشطة",
+      "inactive_boxes": "الصناديق غير النشطة",
+      "total_items": "إجمالي المواد",
+      "low_stock_items": "مواد ناقصة",
+      "expired_items": "مواد منتهية الصلاحية",
+      "expiring_soon": "مواد على وشك الانتهاء",
+      "total_usages": "إجمالي الاستخدامات",
+      "employee_usages": "استخدامات الموظفين",
+      "external_usages": "استخدامات خارجية",
+      "active_alerts": "تنبيهات نشطة",
+      "boxes_by_location": "الصناديق حسب الموقع",
+      "alerts_by_type": "التنبيهات حسب النوع"
+    },
+    "boxes": {
+      "title": "صناديق الإسعافات الأولية",
+      "list_title": "قائمة الصناديق",
+      "search_placeholder": "بحث في الصناديق...",
+      "create_title": "إنشاء صندوق جديد",
+      "edit_title": "تعديل الصندوق",
+      "details_title": "تفاصيل الصندوق",
+      "box_number": "رقم الصندوق",
+      "location": "الموقع",
+      "responsible": "المسؤول",
+      "last_inspection": "آخر فحص",
+      "status": "الحالة",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "items_count": "المواد",
+      "alerts_count": "التنبيهات",
+      "action": "الإجراءات",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "items": "المواد",
+        "usages": "سجل الاستخدام",
+        "alerts": "التنبيهات"
+      },
+      "fields": {
+        "location": "الموقع",
+        "responsible_user": "الشخص المسؤول",
+        "last_inspection_date": "تاريخ آخر فحص",
+        "is_active": "حالة التفعيل"
+      },
+      "actions": {
+        "create": "صندوق جديد",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "view_details": "عرض التفاصيل",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "deleteTitle": "حذف الصندوق",
+        "deleteDescription": "هل أنت متأكد من حذف هذا الصندوق؟ سيتم حذف جميع السجلات المرتبطة به."
+      },
+      "validation": {
+        "location": "يرجى اختيار الموقع",
+        "responsible_user": "يرجى اختيار المسؤول",
+        "last_inspection_date": "تاريخ الفحص مطلوب"
+      },
+      "filter_all": "الكل"
+    },
+    "items": {
+      "title": "إدارة المواد",
+      "list_title": "مواد الصندوق",
+      "add_title": "إضافة مادة",
+      "edit_title": "تعديل مادة",
+      "restock_title": "تعبئة مادة",
+      "search_placeholder": "بحث في المواد...",
+      "fields": {
+        "name": "اسم المادة (إنجليزي)",
+        "name_ar": "اسم المادة (عربي)",
+        "required_quantity": "الكمية المطلوبة",
+        "available_quantity": "الكمية المتوفرة",
+        "expiry_date": "تاريخ الانتهاء",
+        "quantity_to_add": "الكمية المضافة",
+        "signature": "التوقيع"
+      },
+      "status": {
+        "ok": "جيد",
+        "low_stock": "نقص في الكمية",
+        "expired": "منتهي الصلاحية",
+        "expiring_soon": "على وشك الانتهاء"
+      },
+      "actions": {
+        "add": "إضافة مادة",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "restock": "تعبئة",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "deleteTitle": "حذف المادة",
+        "deleteDescription": "هل أنت متأكد من حذف هذه المادة؟"
+      },
+      "validation": {
+        "name": "اسم المادة بالإنجليزية مطلوب",
+        "name_ar": "اسم المادة بالعربية مطلوب",
+        "required_quantity": "الكمية المطلوبة يجب أن تكون 1 على الأقل",
+        "available_quantity": "الكمية المتوفرة مطلوبة",
+        "expiry_date": "تاريخ الانتهاء مطلوب",
+        "quantity_to_add": "يرجى إدخال الكمية المضافة",
+        "signature": "التوقيع مطلوب"
+      }
+    },
+    "usage": {
+      "title": "تسجيل استخدام",
+      "history_title": "سجل الاستخدام",
+      "search_placeholder": "بحث في سجلات الاستخدام...",
+      "person_type": "نوع المصاب",
+      "employee": "موظف",
+      "external": "شخص خارجي",
+      "fields": {
+        "usage_date": "تاريخ الاستخدام",
+        "employee": "الموظف",
+        "person_name": "اسم الشخص",
+        "person_name_ar": "اسم الشخص (عربي)",
+        "id_number": "رقم الهوية",
+        "company": "الشركة / الجهة",
+        "items_used": "المواد المستخدمة",
+        "item": "المادة",
+        "quantity": "الكمية",
+        "notes": "ملاحظات",
+        "signature": "التوقيع",
+        "created_by": "سُجِّل بواسطة",
+        "created_at": "تاريخ التسجيل"
+      },
+      "actions": {
+        "add_item": "إضافة مادة",
+        "remove_item": "إزالة",
+        "submit": "تسجيل الاستخدام",
+        "cancel": "إلغاء"
+      },
+      "validation": {
+        "usage_date": "تاريخ الاستخدام مطلوب",
+        "employee": "يرجى اختيار الموظف",
+        "person_name": "اسم الشخص مطلوب",
+        "id_number": "رقم الهوية مطلوب",
+        "items_used": "يرجى إضافة مادة واحدة على الأقل",
+        "quantity": "الكمية يجب أن تكون 1 على الأقل",
+        "signature": "التوقيع مطلوب"
+      }
+    },
+    "alerts": {
+      "title": "التنبيهات",
+      "list_title": "التنبيهات النشطة",
+      "search_placeholder": "بحث في التنبيهات...",
+      "resolve_title": "إغلاق التنبيه",
+      "fields": {
+        "box": "الصندوق",
+        "item": "المادة",
+        "type": "نوع التنبيه",
+        "status": "الحالة",
+        "message": "الرسالة",
+        "created_at": "تاريخ الإنشاء"
+      },
+      "types": {
+        "LowStock": "نقص في الكمية",
+        "Expiring": "على وشك الانتهاء",
+        "Expired": "منتهي الصلاحية"
+      },
+      "status": {
+        "Active": "نشط",
+        "Resolved": "مُغلق"
+      },
+      "actions": {
+        "resolve": "إغلاق",
+        "save": "تأكيد",
+        "cancel": "إلغاء",
+        "resolveDescription": "تأكيد حل المشكلة وتوفير النقص المطلوب."
       }
     }
   },

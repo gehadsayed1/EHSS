@@ -14,9 +14,8 @@ export const useFormValidation = ({ currentStep, isEdit, riskType, baseFormData 
 
   const getSteps = () => {
     if (isEdit) {
-      return riskType === 'chemical' 
-        ? ['Basic Information', 'Chemical Details', 'Review']
-        : ['Basic Information', 'Risk Details', 'Review']
+      // Chemical details are shown inline on the Basic Info step — no separate step needed
+      return ['Basic Information', 'Review']
     }
     return ['Risk Type', 'Basic Information', riskType === 'chemical' ? 'Chemical Details' : 'Risk Details', 'Review']
   }

@@ -1,7 +1,7 @@
-import ComingSoon from '@/views/smss/module6/ComingSoon'
+import HazardListTable from '@/views/smss/module6/hazards/HazardListTable'
 
 const HazardIdentificationPage = () => {
-  return <ComingSoon title='Hazard Identification' />
+  return <HazardListTable />
 }
 
 export default HazardIdentificationPage

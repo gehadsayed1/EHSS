@@ -40,6 +40,7 @@ import {
 import { getWitnesses } from '@/services/incident/witnesses'
 import type { Witness } from '@/types/incidents/witness'
 import type { FieldInvestigationPayload, NewWitness } from '@/types/incidents/investigation'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 type Props = {
   taskId: string

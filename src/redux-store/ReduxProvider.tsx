@@ -1,18 +1,28 @@
 'use client'
 
 // React Imports
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 // Third-party Imports
 import { Provider } from 'react-redux'
 
 import { store } from '@/redux-store'
-import { setUser } from './slices/userSlice'
+import { fetchUserWithPermissions, setUser } from './slices/userSlice'
 
 const ReduxProvider = ({ children, session }: { children: ReactNode; session?: any }) => {
+  const lastFetchedUserId = useRef<string | null>(null)
+
   useEffect(() => {
-    if (session) {
+    const userId = session?.user?.id
+    const currentStatus = store.getState().user.status
+
+    if (userId && userId !== lastFetchedUserId.current && currentStatus === 'idle') {
+      console.log('Fetching Permissions for:', userId)
+
+      lastFetchedUserId.current = userId
+
       store.dispatch(setUser(session))
+      store.dispatch(fetchUserWithPermissions(userId))
     }
   }, [session])
 

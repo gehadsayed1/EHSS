@@ -240,20 +240,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module6_services.risk_register}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/hazard-identification`}>
-              {dictionary['navigation'].module6_services.hazard_identification}
+            <MenuItem href={`/${locale}/risk-management/job-risk-analysis`}>
+              {dictionary['navigation'].module6_services.job_risk_analysis}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/risk-assessment`}>
-              {dictionary['navigation'].module6_services.risk_assessment}
+            <MenuItem href={`/${locale}/risk-management/hazard-identification`}>
+              {dictionary['navigation'].module6_services.hazard_identification}
             </MenuItem>
 
             <MenuItem href={`/${locale}/risk-management/controls-management`}>
               {dictionary['navigation'].module6_services.controls_management}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/job-risk-analysis`}>
-              {dictionary['navigation'].module6_services.job_risk_analysis}
+            <MenuItem href={`/${locale}/risk-management/risk-assessment`}>
+              {dictionary['navigation'].module6_services.risk_assessment}
             </MenuItem>
 
             <MenuItem href={`/${locale}/risk-management/risk-review-monitoring`}>
@@ -263,6 +263,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             <MenuItem href={`/${locale}/risk-management/statistics`}>
               {dictionary['navigation'].module6_services.risk_statistics}
             </MenuItem>
+          </SubMenu>
+
+          <SubMenu label={dictionary['navigation'].first_aid} icon={<i className='ri-first-aid-kit-line' />}>
+            <MenuItem href={`/${locale}/first-aid/dashboard`}>{dictionary['navigation'].firstAidDashboard}</MenuItem>
+
+            <MenuItem href={`/${locale}/first-aid/boxes`}>{dictionary['navigation'].firstAidBoxes}</MenuItem>
+
+            <MenuItem href={`/${locale}/first-aid/alerts`}>{dictionary['navigation'].firstAidAlerts}</MenuItem>
           </SubMenu>
 
           <SubMenu label={dictionary['navigation'].documentLibrary_title} icon={<i className='ri-book-open-line' />}>

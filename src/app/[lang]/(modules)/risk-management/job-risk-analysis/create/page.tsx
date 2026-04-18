@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter, useParams } from 'next/navigation'
-import { Box, Typography, Paper } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import JSAForm from '@/views/smss/module6/jsa/JSAForm'
 import type { JSAResponse } from '@/services/jsaService'
 
@@ -19,10 +19,10 @@ const CreateJSAPage = () => {
 
   return (
     <Box>
-      <Typography variant='h5' fontWeight={700} sx={{ mb: 3 }}>Create Job Safety Analysis</Typography>
-      <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-        <JSAForm onSuccess={handleSuccess} onCancel={handleCancel} />
-      </Paper>
+      <Typography variant='h5' fontWeight={700} sx={{ mb: 3 }}>
+        Create Job Safety Analysis
+      </Typography>
+      <JSAForm onSuccess={handleSuccess} onCancel={handleCancel} useWizard />
     </Box>
   )
 }

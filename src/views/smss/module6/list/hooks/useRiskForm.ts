@@ -27,7 +27,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     implementationDueDate: '',
     status: ''
   })
-  
+
   const [chemicalFormData, setChemicalFormData] = useState<Partial<ChemicalRiskData>>({
     hazardIcon: '',
     hazardIconUrl: '',
@@ -53,12 +53,20 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     implementationDueDate: '',
     status: ''
   })
-  
+
   const [otherFormData, setOtherFormData] = useState<Partial<OtherRiskData>>({})
 
   useEffect(() => {
     if (riskData && isEdit) {
-      setRiskType(riskData.isChemical ? 'chemical' : 'other')
+      // Backend doesn't return isChemical — infer from presence of any chemical SDS field
+      const isChemical = !!(
+        riskData.isChemical ||
+        riskData.chemicalProductIdentifier ||
+        riskData.chemicalHazardIdentification ||
+        riskData.chemicalComposition ||
+        riskData.chemicalSdsFileUrl
+      )
+      setRiskType(isChemical ? 'chemical' : 'other')
       setBaseFormData({
         title: riskData.title || '',
         titleAr: riskData.titleAr || '',
@@ -74,13 +82,18 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         exposureMechanismAr: riskData.exposureMechanismAr || '',
         requiredControls: riskData.requiredControls || '',
         requiredControlsAr: riskData.requiredControlsAr || '',
-        responsiblePartyId: riskData.responsiblePartyId || '',
+        responsiblePartyId: riskData.responsibleDepartmentId ? '' : riskData.responsiblePartyId || '',
         responsibleDepartmentId: riskData.responsibleDepartmentId || '',
-        implementationDueDate: riskData.implementationDueDate ? new Date(riskData.implementationDueDate).toISOString().split('T')[0] : '',
-        status: riskData.status ? String(riskData.status) : ''
+        implementationDueDate: riskData.implementationDueDate
+          ? new Date(riskData.implementationDueDate).toISOString().split('T')[0]
+          : '',
+        status: riskData.status ? String(riskData.status) : '',
+        // Always carry hazard icon fields so BasicInfoForm can show the preview on edit
+        hazardIcon: riskData.hazardIcon || '',
+        hazardIconUrl: riskData.hazardIconUrl || ''
       })
-      
-      if (riskData.isChemical) {
+
+      if (isChemical) {
         setChemicalFormData({
           hazardIcon: riskData.hazardIcon || '',
           hazardIconUrl: riskData.hazardIconUrl || '',
@@ -107,13 +120,15 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         })
       } else {
         setOtherFormData({
+          hazardIcon: riskData.hazardIcon || '',
+          hazardIconUrl: riskData.hazardIconUrl || '',
           requiredControls: riskData.requiredControls || '',
           requiredControlsAr: riskData.requiredControlsAr || '',
           implementationDueDate: riskData.implementationDueDate || '',
           status: String(riskData.status) || ''
         })
       }
-      setCurrentStep(1)
+      setCurrentStep(0)
     }
   }, [riskData, isEdit])
 
@@ -172,23 +187,93 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     })
   }, [])
 
-  const handleInputChange = (formType: 'base' | 'chemical' | 'other' = 'base') => (field: string) => (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => {
-    const value = event && 'target' in event ? event.target.value : (event as any).value
-    
-    if (formType === 'base') {
-      setBaseFormData(prev => ({ ...prev, [field]: value }))
-    } else if (formType === 'chemical') {
-      setChemicalFormData(prev => ({ ...prev, [field]: value }))
-    } else {
-      setOtherFormData(prev => ({ ...prev, [field]: value }))
+  const handleInputChange =
+    (formType: 'base' | 'chemical' | 'other' = 'base') =>
+    (field: string) =>
+    (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => {
+      const value = event && 'target' in event ? event.target.value : (event as any).value
+
+      if (formType === 'base') {
+        setBaseFormData(prev => ({ ...prev, [field]: value }))
+      } else if (formType === 'chemical') {
+        setChemicalFormData(prev => ({ ...prev, [field]: value }))
+      } else {
+        setOtherFormData(prev => ({ ...prev, [field]: value }))
+      }
     }
+
+  // UUID validation — rejects non-UUID strings like "1" that cause backend 400s
+  const toUuidOrNull = (val: string | null | undefined): string | null => {
+    if (!val) return null
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    return uuidRegex.test(val) ? val : null
   }
 
   const getFinalData = () => {
+    // Enforce responsible party mutual exclusion: department takes priority
+    const responsiblePartyId = baseFormData.responsibleDepartmentId
+      ? null
+      : toUuidOrNull(baseFormData.responsiblePartyId)
+    const responsibleDepartmentId = toUuidOrNull(baseFormData.responsibleDepartmentId)
+
+    // Nullify empty or non-UUID optional ID fields so backend receives null, not '' or "1"
+    const base = {
+      ...baseFormData,
+      locationId: toUuidOrNull(baseFormData.locationId),
+      activityId: toUuidOrNull(baseFormData.activityId),
+      departmentId: toUuidOrNull(baseFormData.departmentId),
+      riskOwnerId: toUuidOrNull(baseFormData.riskOwnerId),
+      responsiblePartyId,
+      responsibleDepartmentId
+    }
+
     if (riskType === 'chemical') {
-      return { ...baseFormData, ...chemicalFormData, isChemical: true, status: chemicalFormData.status ? Number(chemicalFormData.status) : undefined }
+      // Exclude hazardIcon/hazardIconUrl from chemicalOnly — base is the authority for these
+      // (they are updated via onInputChange('base') in BasicInfoForm)
+      const {
+        requiredControls,
+        requiredControlsAr,
+        implementationDueDate,
+        status,
+        hazardIcon: _ci,
+        hazardIconUrl: _cu,
+        ...chemicalOnly
+      } = chemicalFormData
+      return {
+        ...base,
+        ...chemicalOnly,
+        // hazardIcon/hazardIconUrl always come from base (set by BasicInfoForm)
+        hazardIcon: base.hazardIcon || '',
+        hazardIconUrl: base.hazardIconUrl || null,
+        requiredControls: requiredControls || base.requiredControls || null,
+        requiredControlsAr: requiredControlsAr || base.requiredControlsAr || null,
+        implementationDueDate: implementationDueDate || base.implementationDueDate || null,
+        isChemical: true,
+        status: status ? Number(status) : base.status ? Number(base.status) : undefined
+      }
     } else {
-      return { ...baseFormData, ...otherFormData, isChemical: false, status: otherFormData.status ? Number(otherFormData.status) : undefined }
+      // Exclude hazardIcon/hazardIconUrl from otherOnly — base is the authority for these
+      const {
+        requiredControls,
+        requiredControlsAr,
+        implementationDueDate,
+        status,
+        hazardIcon: _oi,
+        hazardIconUrl: _ou,
+        ...otherOnly
+      } = otherFormData as any
+      return {
+        ...base,
+        ...otherOnly,
+        // hazardIcon/hazardIconUrl always come from base (set by BasicInfoForm)
+        hazardIcon: base.hazardIcon || '',
+        hazardIconUrl: base.hazardIconUrl || null,
+        requiredControls: requiredControls || base.requiredControls || null,
+        requiredControlsAr: requiredControlsAr || base.requiredControlsAr || null,
+        implementationDueDate: implementationDueDate || base.implementationDueDate || null,
+        isChemical: false,
+        status: status ? Number(status) : base.status ? Number(base.status) : undefined
+      }
     }
   }
 

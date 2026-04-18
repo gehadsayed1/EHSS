@@ -3,17 +3,18 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 
 import * as v from 'valibot'
-import { Chip, Typography, Box, Button, ButtonGroup, Tooltip } from '@mui/material'
+import { Chip, Typography, Box, Button, ButtonGroup, Tooltip, IconButton } from '@mui/material'
 import { useWatch, type Control } from 'react-hook-form'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-
 import { useInjuries } from '@/hooks/useInjuries'
 import { createInjury, deleteInjury, updateInjury } from '@/services/incident'
 import type { Injury, InjuryPayload } from '@/types/incidents'
 import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import UserPicker from '@/components/ssmsComponents/UserPicker'
 import { BODY_PARTS_MAP_AR, BODY_PARTS_MAP_EN, BODY_PARTS_REVERSE_MAP_ALL } from '@/data/bodyPartsData'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
 
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
@@ -26,8 +27,65 @@ type SelectOption = {
   label: string
 }
 
+const BodyAreaSummary = ({
+  control,
+  dictionary,
+  setValue
+}: {
+  control: Control<any>
+  dictionary: any
+  setValue: any
+}) => {
+  const isArabic = dictionary.lang === 'ar'
+  const value = useWatch({ control, name: 'bodyArea' }) as string
+  const parts = (value || '').split(',').filter(Boolean)
+
+  if (parts.length === 0) return null
+
+  return (
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 4, p: 4, bgcolor: 'background.neutral', borderRadius: 1 }}>
+      <Typography variant="subtitle2" sx={{ width: '100%', mb: 1 }}>
+        {dictionary['shared']?.SelectedAreas || 'Selected Areas'}:
+      </Typography>
+      {parts.map((part) => (
+        <Chip
+          key={part}
+          label={part}
+          onDelete={() => {
+            const newValue = parts.filter(p => p !== part).join(',')
+
+            setValue('bodyArea', newValue)
+          }}
+          size="small"
+          color="primary"
+          variant="outlined"
+        />
+      ))}
+      <Button
+        size="small"
+        color="error"
+        onClick={() => setValue('bodyArea', '')}
+        sx={{ ml: 'auto' }}
+      >
+        {isArabic ? 'مسح الكل' : 'Clear All'}
+      </Button>
+    </Box>
+  )
+}
+
+const InjuriesSection = ({ incidentId }: Props) => {
   const { lang: locale } = useParams()
+  const dictionary = useDictionary()
+  const isArabic = locale === 'ar'on>
+    </Box>
+  )
+}
+
+const InjuriesSection = ({ incidentId }: Props) => {
+  const { lang: locale } = useParams()
+  const dictionary = useDictionary()
   const isArabic = locale === 'ar'
+>>>>>>> develop
   const { data: injuries } = useInjuries(incidentId)
   const shared = (dictionary['shared'] as any) || {}
 
@@ -83,9 +141,24 @@ type SelectOption = {
     { value: 3, label: 'Serious' },
     { value: 4, label: 'Critical' }
   ]
-  const isArabic = lang === 'ar'
-  const { data: injuries } = useInjuries(incidentId)
-  const shared = (dictionary['shared'] as any) || {}
+
+  const mergeSelectOptions = (defaults: SelectOption[], data: any[] | undefined, valFn: (i: any) => number, labelFn: (i: any) => string) => {
+    const options = [...defaults]
+
+    if (data) {
+      data.forEach(item => {
+        const val = valFn(item)
+        const label = labelFn(item)
+
+        if (val && !options.find(o => o.value === val)) {
+          options.push({ value: val, label })
+        }
+      })
+    }
+
+
+return options
+  }
 
   const injuryTypeOptions = useMemo(
     () =>
@@ -226,7 +299,6 @@ type SelectOption = {
       type: 'custom',
       gridCols: 12,
       render: (field, { setValue }) => {
-        // Convert any labels (AR or EN) to slugs for the BodyMap
         const names = (field.value || '').split(',').filter(Boolean)
         const slugs = names.map((name: string) => BODY_PARTS_REVERSE_MAP_ALL[name] || BODY_PARTS_REVERSE_MAP_ALL[name.toLowerCase()] || name)
         const slugsValue = slugs.join(',')
@@ -235,7 +307,6 @@ type SelectOption = {
           <BodyMap
             value={slugsValue}
             onChange={val => {
-              // Convert slugs to localized names for saving
               const selectedSlugs = val.split(',').filter(Boolean)
               const mapping = isArabic ? BODY_PARTS_MAP_AR : BODY_PARTS_MAP_EN
               const labels = selectedSlugs.map((slug: string) => mapping[slug] || slug)
