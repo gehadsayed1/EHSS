@@ -177,6 +177,13 @@ const RecordUsage = ({ boxId }: Props) => {
                     value={isEmployee}
                     onChange={(_, v) => v !== null && setValue('isEmployee', v)}
                     size='small'
+                    sx={{
+                      '& .MuiToggleButton-root': {
+                        borderColor: 'var(--mui-palette-divider)',
+                        textTransform: 'none',
+                        fontSize: '0.875rem'
+                      }
+                    }}
                   >
                     <ToggleButton value={true}>{t.usage.employee}</ToggleButton>
                     <ToggleButton value={false}>{t.usage.external}</ToggleButton>

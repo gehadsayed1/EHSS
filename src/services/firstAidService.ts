@@ -147,7 +147,7 @@ export const getBoxes = (isActive?: boolean): Promise<FirstAidBox[]> =>
 export const getBox = (id: string): Promise<FirstAidBox> => axiosInstance.get(`/FirstAid/boxes/${id}`).then(r => r.data)
 
 export const generateBoxNumber = (): Promise<string> =>
-  axiosInstance.get('/FirstAid/boxes/generate-number').then(r => r.data ?? '')
+  axiosInstance.get('/FirstAid/boxes/generate-number').then(r => r.data?.number ?? r.data ?? '')
 
 export const createBox = (data: CreateBoxPayload): Promise<FirstAidBox> =>
   axiosInstance.post('/FirstAid/boxes', data).then(r => r.data)
@@ -195,3 +195,43 @@ export const resolveAlert = (id: string, data: ResolveAlertPayload): Promise<voi
 
 export const getStatistics = (): Promise<FirstAidStatistics> =>
   axiosInstance.get('/FirstAid/statistics').then(r => r.data)
+
+// ─── Paged Responses ─────────────────────────────────────────────────────────
+
+export interface PagedResponse<T> {
+  items: T[]
+  totalCount: number
+  pageNumber: number
+  pageSize: number
+  totalPages: number
+}
+
+export const getBoxesPaged = (params: {
+  pageNumber?: number
+  pageSize?: number
+  search?: string
+  isActive?: boolean
+}): Promise<PagedResponse<FirstAidBox>> =>
+  axiosInstance.get('/FirstAid/boxes/paged', { params }).then(r => r.data)
+
+export const getBoxItemsPaged = (
+  boxId: string,
+  params: { pageNumber?: number; pageSize?: number; search?: string }
+): Promise<PagedResponse<FirstAidItem>> =>
+  axiosInstance.get(`/FirstAid/boxes/${boxId}/items/paged`, { params }).then(r => r.data)
+
+export const getUsagesPaged = (params: {
+  pageNumber?: number
+  pageSize?: number
+  boxId?: string
+  search?: string
+}): Promise<PagedResponse<FirstAidUsage>> =>
+  axiosInstance.get('/FirstAid/usages/paged', { params }).then(r => r.data)
+
+export const getAlertsPaged = (params: {
+  pageNumber?: number
+  pageSize?: number
+  boxId?: string
+  search?: string
+}): Promise<PagedResponse<FirstAidAlert>> =>
+  axiosInstance.get('/FirstAid/alerts/paged', { params }).then(r => r.data)

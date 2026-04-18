@@ -120,6 +120,13 @@ const CreateBox = () => {
         <div className='flex flex-1 flex-col'>
           <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
             <div className='flex items-center gap-3'>
+              <Button
+                variant='text'
+                color='inherit'
+                startIcon={<i className='ri-arrow-left-line' />}
+                onClick={() => router.push(`/${locale}/first-aid/boxes`)}
+                sx={{ minWidth: 'unset', px: 1, mr: 1 }}
+              />
               <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
                 <HeartPulse className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
               </div>

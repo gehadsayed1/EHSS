@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -22,6 +22,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import TextField from '@mui/material/TextField'
+import TablePagination from '@mui/material/TablePagination'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -30,7 +31,7 @@ import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
 import type { FirstAidItem } from '@/services/firstAidService'
-import { getBoxItems, addItem, updateItem, deleteItem, restockItem } from '@/services/firstAidService'
+import { getBoxItemsPaged, addItem, updateItem, deleteItem, restockItem } from '@/services/firstAidService'
 
 type Props = { boxId: string }
 
@@ -284,20 +285,25 @@ const ItemsManagement = ({ boxId }: Props) => {
   const t = dictionary['first_aid']
 
   const [items, setItems] = useState<FirstAidItem[]>([])
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [totalCount, setTotalCount] = useState(0)
   const [itemDialogOpen, setItemDialogOpen] = useState(false)
   const [restockDialogOpen, setRestockDialogOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<FirstAidItem | null>(null)
 
-  const loadItems = () => {
-    getBoxItems(boxId)
-      .then(setItems)
+  const loadItems = useCallback(() => {
+    getBoxItemsPaged(boxId, { pageNumber: page + 1, pageSize })
+      .then(res => {
+        setItems(res.items ?? [])
+        setTotalCount(res.totalCount ?? 0)
+      })
       .catch(() => setItems([]))
-  }
+  }, [boxId, page, pageSize])
 
   useEffect(() => {
     loadItems()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [boxId])
+  }, [loadItems])
 
   const handleSaveItem = async (data: ItemFormValues) => {
     if (selectedItem) {
@@ -344,18 +350,18 @@ const ItemsManagement = ({ boxId }: Props) => {
           <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
             <div className='flex justify-between items-center'>
               <div className='flex items-center gap-3'>
+                <Button
+                  variant='text'
+                  color='inherit'
+                  startIcon={<i className='ri-arrow-left-line' />}
+                  onClick={() => router.push(`/${locale}/first-aid/boxes/${boxId}`)}
+                  sx={{ minWidth: 'unset', px: 1, mr: 1 }}
+                />
                 <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
                   <HeartPulse className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
                 </div>
                 <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>{t.items.title}</h1>
               </div>
-              <Button
-                variant='outlined'
-                color='secondary'
-                onClick={() => router.push(`/${locale}/first-aid/boxes/${boxId}`)}
-              >
-                {dictionary['shared'].mainPage}
-              </Button>
             </div>
           </div>
 
@@ -457,6 +463,18 @@ const ItemsManagement = ({ boxId }: Props) => {
                   </div>
                 )}
               </CardContent>
+              <TablePagination
+                component='div'
+                count={totalCount}
+                page={page}
+                rowsPerPage={pageSize}
+                rowsPerPageOptions={[10, 25, 50]}
+                onPageChange={(_, newPage) => setPage(newPage)}
+                onRowsPerPageChange={e => {
+                  setPageSize(parseInt(e.target.value, 10))
+                  setPage(0)
+                }}
+              />
             </Card>
           </div>
         </div>

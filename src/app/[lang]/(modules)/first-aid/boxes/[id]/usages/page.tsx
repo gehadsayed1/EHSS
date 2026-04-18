@@ -1,7 +1,9 @@
-import UsageHistory from '@/views/smss/first-aid/UsageHistory'
+import UsageHistoryClient from './UsageHistoryClient'
 
-const page = ({ params }: { params: { id: string } }) => {
-  return <UsageHistory boxId={params.id} />
+const page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params
+
+  return <UsageHistoryClient boxId={id} />
 }
 
 export default page

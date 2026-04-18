@@ -1,7 +1,9 @@
 import EditBox from '@/views/smss/first-aid/EditBox'
 
-const page = ({ params }: { params: { id: string } }) => {
-  return <EditBox id={params.id} />
+const page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params
+
+  return <EditBox id={id} />
 }
 
 export default page

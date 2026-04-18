@@ -1,7 +1,9 @@
-import ItemsManagement from '@/views/smss/first-aid/ItemsManagement'
+import ItemsManagementClient from './ItemsManagementClient'
 
-const page = ({ params }: { params: { id: string } }) => {
-  return <ItemsManagement boxId={params.id} />
+const page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params
+
+  return <ItemsManagementClient boxId={id} />
 }
 
 export default page

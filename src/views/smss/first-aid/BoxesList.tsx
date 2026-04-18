@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -14,6 +14,7 @@ import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
+import TablePagination from '@mui/material/TablePagination'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -23,16 +24,9 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues
+  getSortedRowModel
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { ColumnDef } from '@tanstack/react-table'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -42,24 +36,7 @@ import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 
 import type { FirstAidBox } from '@/services/firstAidService'
-import { getBoxes, deleteBox } from '@/services/firstAidService'
-
-declare module '@tanstack/table-core' {
-  interface FilterFns {
-    fuzzy: FilterFn<unknown>
-  }
-  interface FilterMeta {
-    itemRank: RankingInfo
-  }
-}
-
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  const itemRank = rankItem(row.getValue(columnId), value)
-
-  addMeta({ itemRank })
-
-  return itemRank.passed
-}
+import { getBoxesPaged, deleteBox } from '@/services/firstAidService'
 
 const DebouncedInput = ({
   value: initialValue,
@@ -85,6 +62,14 @@ const DebouncedInput = ({
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
 
+const toggleGroupSx = {
+  '& .MuiToggleButton-root': {
+    borderColor: 'var(--mui-palette-divider)',
+    textTransform: 'none',
+    fontSize: '0.875rem'
+  }
+}
+
 type ActiveFilter = 'all' | 'active' | 'inactive'
 
 const BoxesList = () => {
@@ -99,26 +84,44 @@ const BoxesList = () => {
 
   const [data, setData] = useState<FirstAidBox[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [rowSelection, setRowSelection] = useState({})
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>('all')
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [totalCount, setTotalCount] = useState(0)
 
-  const loadBoxes = (filter: ActiveFilter = 'all') => {
-    const isActive = filter === 'active' ? true : filter === 'inactive' ? false : undefined
+  const loadBoxes = useCallback(() => {
+    const isActive = activeFilter === 'active' ? true : activeFilter === 'inactive' ? false : undefined
 
-    getBoxes(isActive)
-      .then(setData)
+    getBoxesPaged({ pageNumber: page + 1, pageSize, search: globalFilter || undefined, isActive })
+      .then(res => {
+        setData(res.items ?? [])
+        setTotalCount(res.totalCount ?? 0)
+      })
       .catch(() => setData([]))
-  }
+  }, [page, pageSize, globalFilter, activeFilter])
 
   useEffect(() => {
-    loadBoxes(activeFilter)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeFilter])
+    loadBoxes()
+  }, [loadBoxes])
 
-  const handleDelete = async (id: string) => {
-    await deleteBox(id)
-    loadBoxes(activeFilter)
+  const handleFilterChange = (_: unknown, v: ActiveFilter | null) => {
+    if (v === null) return
+    setActiveFilter(v)
+    setPage(0)
   }
+
+  const handleSearchChange = (value: string | number) => {
+    setGlobalFilter(String(value))
+    setPage(0)
+  }
+
+  const handleDelete = useCallback(
+    async (id: string) => {
+      await deleteBox(id)
+      loadBoxes()
+    },
+    [loadBoxes]
+  )
 
   const columnHelper = createColumnHelper<FirstAidBox>()
 
@@ -145,9 +148,7 @@ const BoxesList = () => {
       }),
       columnHelper.accessor('lastInspectionDate', {
         header: t.boxes.last_inspection,
-        cell: ({ row }) => (
-          <Typography>{new Date(row.original.lastInspectionDate).toLocaleDateString()}</Typography>
-        )
+        cell: ({ row }) => <Typography>{new Date(row.original.lastInspectionDate).toLocaleDateString()}</Typography>
       }),
       columnHelper.accessor('isActive', {
         header: t.boxes.status,
@@ -211,26 +212,20 @@ const BoxesList = () => {
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, t, activeFilter]
+    [locale, t, handleDelete]
   )
 
   const table = useReactTable({
     data,
     columns,
-    filterFns: { fuzzy: fuzzyFilter },
-    state: { rowSelection, globalFilter },
-    initialState: { pagination: { pageSize: 8 } },
-    enableRowSelection: true,
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    manualPagination: true,
+    manualFiltering: true,
+    rowCount: totalCount,
+    filterFns: {
+      fuzzy: () => true
+    }
   })
 
   return (
@@ -264,7 +259,8 @@ const BoxesList = () => {
                       value={activeFilter}
                       exclusive
                       size='small'
-                      onChange={(_, v) => v !== null && setActiveFilter(v as ActiveFilter)}
+                      onChange={handleFilterChange}
+                      sx={toggleGroupSx}
                     >
                       <ToggleButton value='all'>{t.boxes.filter_all}</ToggleButton>
                       <ToggleButton value='active'>{t.boxes.active}</ToggleButton>
@@ -272,7 +268,7 @@ const BoxesList = () => {
                     </ToggleButtonGroup>
                     <DebouncedInput
                       value={globalFilter ?? ''}
-                      onChange={value => setGlobalFilter(String(value))}
+                      onChange={handleSearchChange}
                       placeholder={t.boxes.search_placeholder}
                       className='min-w-[200px]'
                     />
@@ -329,30 +325,40 @@ const BoxesList = () => {
                       </tr>
                     ))}
                   </thead>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
+                  {data.length === 0 ? (
                     <tbody>
                       <tr>
-                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                        <td colSpan={columns.length} className='text-center'>
                           {dictionary['shared'].No_data_available}
                         </td>
                       </tr>
                     </tbody>
                   ) : (
                     <tbody>
-                      {table
-                        .getRowModel()
-                        .rows.slice(0, table.getState().pagination.pageSize)
-                        .map(row => (
-                          <tr key={row.id} className={classNames({ selected: row.getIsSelected() })}>
-                            {row.getVisibleCells().map(cell => (
-                              <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                            ))}
-                          </tr>
-                        ))}
+                      {table.getRowModel().rows.map(row => (
+                        <tr key={row.id}>
+                          {row.getVisibleCells().map(cell => (
+                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          ))}
+                        </tr>
+                      ))}
                     </tbody>
                   )}
                 </table>
               </div>
+
+              <TablePagination
+                component='div'
+                count={totalCount}
+                page={page}
+                rowsPerPage={pageSize}
+                rowsPerPageOptions={[10, 25, 50]}
+                onPageChange={(_, newPage) => setPage(newPage)}
+                onRowsPerPageChange={e => {
+                  setPageSize(parseInt(e.target.value, 10))
+                  setPage(0)
+                }}
+              />
             </Card>
           </div>
         </div>
