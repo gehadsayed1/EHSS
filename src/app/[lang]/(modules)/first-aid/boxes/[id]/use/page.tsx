@@ -1,7 +1,9 @@
 import RecordUsage from '@/views/smss/first-aid/RecordUsage'
 
-const page = ({ params }: { params: { id: string } }) => {
-  return <RecordUsage boxId={params.id} />
+const page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params
+
+  return <RecordUsage boxId={id} />
 }
 
 export default page

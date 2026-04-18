@@ -1,7 +1,9 @@
 import BoxDetails from '@/views/smss/first-aid/BoxDetails'
 
-const page = ({ params }: { params: { id: string } }) => {
-  return <BoxDetails id={params.id} />
+const page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params
+
+  return <BoxDetails id={id} />
 }
 
 export default page

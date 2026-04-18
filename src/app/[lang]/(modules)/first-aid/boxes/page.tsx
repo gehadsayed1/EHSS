@@ -1,7 +1,7 @@
-import BoxesList from '@/views/smss/first-aid/BoxesList'
+import BoxesListClient from './BoxesListClient'
 
 const page = () => {
-  return <BoxesList />
+  return <BoxesListClient />
 }
 
 export default page

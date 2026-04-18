@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+
+import { useRouter, useParams } from 'next/navigation'
 
 import classNames from 'classnames'
 import { AlertTriangle } from 'lucide-react'
@@ -18,6 +20,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
+import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 import {
@@ -25,16 +28,9 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues
+  getSortedRowModel
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { ColumnDef } from '@tanstack/react-table'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -44,24 +40,7 @@ import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
 import type { FirstAidAlert } from '@/services/firstAidService'
-import { getAlerts, resolveAlert } from '@/services/firstAidService'
-
-declare module '@tanstack/table-core' {
-  interface FilterFns {
-    fuzzy: FilterFn<unknown>
-  }
-  interface FilterMeta {
-    itemRank: RankingInfo
-  }
-}
-
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  const itemRank = rankItem(row.getValue(columnId), value)
-
-  addMeta({ itemRank })
-
-  return itemRank.passed
-}
+import { getAlertsPaged, resolveAlert } from '@/services/firstAidService'
 
 const DebouncedInput = ({
   value: initialValue,
@@ -164,25 +143,38 @@ const alertTypeColor: Record<string, 'error' | 'warning'> = {
 const Alerts = () => {
   const dictionary = useDictionary()
   const { settings } = useSettings()
+  const router = useRouter()
+  const params = useParams()
+  const { lang: locale } = params
 
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
 
   const [data, setData] = useState<FirstAidAlert[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [rowSelection, setRowSelection] = useState({})
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [totalCount, setTotalCount] = useState(0)
   const [resolveOpen, setResolveOpen] = useState(false)
   const [selectedAlert, setSelectedAlert] = useState<FirstAidAlert | null>(null)
 
-  const loadAlerts = () => {
-    getAlerts()
-      .then(setData)
+  const loadAlerts = useCallback(() => {
+    getAlertsPaged({ pageNumber: page + 1, pageSize, search: globalFilter || undefined })
+      .then(res => {
+        setData(res.items ?? [])
+        setTotalCount(res.totalCount ?? 0)
+      })
       .catch(() => setData([]))
-  }
+  }, [page, pageSize, globalFilter])
 
   useEffect(() => {
     loadAlerts()
-  }, [])
+  }, [loadAlerts])
+
+  const handleSearchChange = (value: string | number) => {
+    setGlobalFilter(String(value))
+    setPage(0)
+  }
 
   const handleResolve = async (formData: ResolveFormValues) => {
     if (!selectedAlert) return
@@ -199,7 +191,9 @@ const Alerts = () => {
       columnHelper.accessor('firstAidBoxNumber', {
         header: t.alerts.fields.box,
         cell: ({ row }) => (
-          <Typography className='font-medium'>{row.original.firstAidBoxNumber ?? row.original.firstAidBoxId}</Typography>
+          <Typography className='font-medium'>
+            {row.original.firstAidBoxNumber ?? row.original.firstAidBoxId}
+          </Typography>
         )
       }),
       columnHelper.accessor('firstAidItemName', {
@@ -210,7 +204,9 @@ const Alerts = () => {
         header: t.alerts.fields.type,
         cell: ({ row }) => (
           <Chip
-            label={t.alerts.types[row.original.alertType as keyof typeof t.alerts.types] ?? row.original.alertTypeName}
+            label={
+              t.alerts.types[row.original.alertType as keyof typeof t.alerts.types] ?? row.original.alertTypeName
+            }
             color={alertTypeColor[row.original.alertType] ?? 'default'}
             size='small'
           />
@@ -228,7 +224,9 @@ const Alerts = () => {
         header: t.alerts.fields.status,
         cell: ({ row }) => (
           <Chip
-            label={t.alerts.status[row.original.status as keyof typeof t.alerts.status] ?? row.original.statusName}
+            label={
+              t.alerts.status[row.original.status as keyof typeof t.alerts.status] ?? row.original.statusName
+            }
             color={row.original.status === 'Active' ? 'error' : 'success'}
             size='small'
             variant='tonal'
@@ -266,20 +264,11 @@ const Alerts = () => {
   const table = useReactTable({
     data,
     columns,
-    filterFns: { fuzzy: fuzzyFilter },
-    state: { rowSelection, globalFilter },
-    initialState: { pagination: { pageSize: 10 } },
-    enableRowSelection: true,
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    manualPagination: true,
+    manualFiltering: true,
+    rowCount: totalCount
   })
 
   return (
@@ -292,23 +281,32 @@ const Alerts = () => {
       >
         <div className='flex flex-1 flex-col'>
           <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
-            <div className='flex items-center gap-3'>
-              <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-error-main)] rounded-full'>
-                <AlertTriangle className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+            <div className='flex justify-between items-center'>
+              <div className='flex items-center gap-3'>
+                <Button
+                  variant='text'
+                  color='inherit'
+                  startIcon={<i className='ri-arrow-left-line' />}
+                  onClick={() => router.push(`/${locale}/first-aid/dashboard`)}
+                  sx={{ minWidth: 'unset', px: 1, mr: 1 }}
+                />
+                <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-error-main)] rounded-full'>
+                  <AlertTriangle className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+                </div>
+                <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>{t.alerts.title}</h1>
               </div>
-              <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>{t.alerts.title}</h1>
             </div>
           </div>
 
-          <div className='p-6 pt-0'>
-            <Card sx={{ boxShadow: 0 }}>
+          <div className='grid grid-cols-1 gap-5 p-6 pt-0 m-auto flex-1 w-full'>
+            <Card sx={{ boxShadow: 0, width: '100%' }}>
               <CardHeader
                 title={t.alerts.list_title}
                 action={
                   <div className='flex items-center gap-2'>
                     <DebouncedInput
                       value={globalFilter ?? ''}
-                      onChange={value => setGlobalFilter(String(value))}
+                      onChange={handleSearchChange}
                       placeholder={t.alerts.search_placeholder}
                       className='min-w-[200px]'
                     />
@@ -354,30 +352,39 @@ const Alerts = () => {
                       </tr>
                     ))}
                   </thead>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
+                  {data.length === 0 ? (
                     <tbody>
                       <tr>
-                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                        <td colSpan={columns.length} className='text-center'>
                           {dictionary['shared'].No_data_available}
                         </td>
                       </tr>
                     </tbody>
                   ) : (
                     <tbody>
-                      {table
-                        .getRowModel()
-                        .rows.slice(0, table.getState().pagination.pageSize)
-                        .map(row => (
-                          <tr key={row.id} className={classNames({ selected: row.getIsSelected() })}>
-                            {row.getVisibleCells().map(cell => (
-                              <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                            ))}
-                          </tr>
-                        ))}
+                      {table.getRowModel().rows.map(row => (
+                        <tr key={row.id}>
+                          {row.getVisibleCells().map(cell => (
+                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          ))}
+                        </tr>
+                      ))}
                     </tbody>
                   )}
                 </table>
               </div>
+              <TablePagination
+                component='div'
+                count={totalCount}
+                page={page}
+                rowsPerPage={pageSize}
+                rowsPerPageOptions={[10, 25, 50]}
+                onPageChange={(_, newPage) => setPage(newPage)}
+                onRowsPerPageChange={e => {
+                  setPageSize(parseInt(e.target.value, 10))
+                  setPage(0)
+                }}
+              />
             </Card>
           </div>
         </div>

@@ -1,7 +1,7 @@
-import Alerts from '@/views/smss/first-aid/Alerts'
+import AlertsClient from './AlertsClient'
 
 const page = () => {
-  return <Alerts />
+  return <AlertsClient />
 }
 
 export default page

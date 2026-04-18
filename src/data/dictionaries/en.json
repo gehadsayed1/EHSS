@@ -642,7 +642,7 @@
       "title": "Record Usage",
       "history_title": "Usage History",
       "search_placeholder": "Search usage records...",
-      "person_type": "Injured Person Type",
+      "person_type": "Affected Person",
       "employee": "Employee",
       "external": "External Person",
       "fields": {

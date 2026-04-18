@@ -1,30 +1,690 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
 import classNames from 'classnames'
-import { HeartPulse } from 'lucide-react'
+import { HeartPulse, Plus, Trash2, RefreshCw } from 'lucide-react'
+import { Controller, useForm, useFieldArray } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
+import * as v from 'valibot'
 
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import Chip from '@mui/material/Chip'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import Divider from '@mui/material/Divider'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import TextField from '@mui/material/TextField'
+import MenuItem from '@mui/material/MenuItem'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
+import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import axiosInstance from '@/libs/axios'
 
-import type { FirstAidBox } from '@/services/firstAidService'
-import { getBox } from '@/services/firstAidService'
+import type { FirstAidBox, FirstAidItem, FirstAidUsage, FirstAidAlert } from '@/services/firstAidService'
+import {
+  getBox,
+  getBoxUsages,
+  addItem,
+  updateItem,
+  deleteItem,
+  restockItem,
+  recordUsage,
+  resolveAlert,
+  getBoxItems
+} from '@/services/firstAidService'
 
 type Props = { id: string }
+type Employee = { id: string; fullName: string }
+
+const toggleGroupSx = {
+  '& .MuiToggleButton-root': {
+    borderColor: 'var(--mui-palette-divider)',
+    textTransform: 'none',
+    fontSize: '0.875rem'
+  }
+}
+
+// ─── Item Dialog ──────────────────────────────────────────────────────────────
+
+type ItemFormValues = {
+  name: string
+  nameAr: string
+  requiredQuantity: number
+  availableQuantity: number
+  expiryDate: string
+}
+
+const ItemDialog = ({
+  open,
+  onClose,
+  onSave,
+  initial,
+  t
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: (data: ItemFormValues) => Promise<void>
+  initial?: FirstAidItem
+  t: any
+}) => {
+  const schema = v.object({
+    name: v.pipe(v.string(), v.nonEmpty(t.items.validation.name)),
+    nameAr: v.pipe(v.string(), v.nonEmpty(t.items.validation.name_ar)),
+    requiredQuantity: v.pipe(v.number(), v.minValue(1, t.items.validation.required_quantity)),
+    availableQuantity: v.pipe(v.number(), v.minValue(0, t.items.validation.available_quantity)),
+    expiryDate: v.pipe(v.string(), v.nonEmpty(t.items.validation.expiry_date))
+  })
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<ItemFormValues>({
+    resolver: valibotResolver(schema),
+    defaultValues: {
+      name: initial?.name ?? '',
+      nameAr: initial?.nameAr ?? '',
+      requiredQuantity: initial?.requiredQuantity ?? 1,
+      availableQuantity: initial?.availableQuantity ?? 1,
+      expiryDate: initial?.expiryDate?.split('T')[0] ?? ''
+    }
+  })
+
+  useEffect(() => {
+    if (open) {
+      reset({
+        name: initial?.name ?? '',
+        nameAr: initial?.nameAr ?? '',
+        requiredQuantity: initial?.requiredQuantity ?? 1,
+        availableQuantity: initial?.availableQuantity ?? 1,
+        expiryDate: initial?.expiryDate?.split('T')[0] ?? ''
+      })
+    }
+  }, [open, initial, reset])
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
+      <DialogTitle>{initial ? t.items.edit_title : t.items.add_title}</DialogTitle>
+      <form onSubmit={handleSubmit(onSave)}>
+        <DialogContent className='flex flex-col gap-4 pt-2'>
+          <Controller
+            name='name'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                label={t.items.fields.name}
+                error={!!errors.name}
+                helperText={errors.name?.message}
+                {...field}
+              />
+            )}
+          />
+          <Controller
+            name='nameAr'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                label={t.items.fields.name_ar}
+                error={!!errors.nameAr}
+                helperText={errors.nameAr?.message}
+                {...field}
+              />
+            )}
+          />
+          <div className='grid grid-cols-2 gap-3'>
+            <Controller
+              name='requiredQuantity'
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  fullWidth
+                  type='number'
+                  label={t.items.fields.required_quantity}
+                  error={!!errors.requiredQuantity}
+                  helperText={errors.requiredQuantity?.message}
+                  {...field}
+                  onChange={e => field.onChange(Number(e.target.value))}
+                />
+              )}
+            />
+            <Controller
+              name='availableQuantity'
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  fullWidth
+                  type='number'
+                  label={t.items.fields.available_quantity}
+                  error={!!errors.availableQuantity}
+                  helperText={errors.availableQuantity?.message}
+                  {...field}
+                  onChange={e => field.onChange(Number(e.target.value))}
+                />
+              )}
+            />
+          </div>
+          <Controller
+            name='expiryDate'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                type='date'
+                label={t.items.fields.expiry_date}
+                InputLabelProps={{ shrink: true }}
+                error={!!errors.expiryDate}
+                helperText={errors.expiryDate?.message}
+                {...field}
+              />
+            )}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} variant='outlined' color='secondary'>
+            {t.items.actions.cancel}
+          </Button>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
+            {t.items.actions.save}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  )
+}
+
+// ─── Restock Dialog ───────────────────────────────────────────────────────────
+
+type RestockFormValues = { quantityAdded: number; signature: string }
+
+const RestockDialog = ({
+  open,
+  onClose,
+  onSave,
+  item,
+  t
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: (data: RestockFormValues) => Promise<void>
+  item: FirstAidItem | null
+  t: any
+}) => {
+  const schema = v.object({
+    quantityAdded: v.pipe(v.number(), v.minValue(1, t.items.validation.quantity_to_add)),
+    signature: v.pipe(v.string(), v.nonEmpty(t.items.validation.signature))
+  })
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<RestockFormValues>({
+    resolver: valibotResolver(schema),
+    defaultValues: { quantityAdded: 1, signature: '' }
+  })
+
+  useEffect(() => {
+    if (open) reset({ quantityAdded: 1, signature: '' })
+  }, [open, reset])
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
+      <DialogTitle>{t.items.restock_title}</DialogTitle>
+      <form onSubmit={handleSubmit(onSave)}>
+        <DialogContent className='flex flex-col gap-4 pt-2'>
+          {item && (
+            <Typography variant='body2' color='text.secondary'>
+              {item.name} — {t.items.fields.available_quantity}: {item.availableQuantity} / {item.requiredQuantity}
+            </Typography>
+          )}
+          <Controller
+            name='quantityAdded'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                fullWidth
+                type='number'
+                label={t.items.fields.quantity_to_add}
+                error={!!errors.quantityAdded}
+                helperText={errors.quantityAdded?.message}
+                {...field}
+                onChange={e => field.onChange(Number(e.target.value))}
+              />
+            )}
+          />
+          <div>
+            <Typography variant='body2' className='mb-1'>
+              {t.items.fields.signature}
+            </Typography>
+            <Controller
+              name='signature'
+              control={control}
+              render={({ field }) => <SignaturePadField value={field.value} onChange={field.onChange} />}
+            />
+            {errors.signature && (
+              <Typography variant='caption' color='error'>
+                {errors.signature.message}
+              </Typography>
+            )}
+          </div>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} variant='outlined' color='secondary'>
+            {t.items.actions.cancel}
+          </Button>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
+            {t.items.actions.save}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  )
+}
+
+// ─── Record Usage Dialog ──────────────────────────────────────────────────────
+
+type UsageFormValues = {
+  usageDate: string
+  isEmployee: boolean
+  employeeId: string
+  injuredPersonName: string
+  injuredPersonNameAr: string
+  injuredPersonIdNumber: string
+  injuredPersonCompany: string
+  itemsUsed: { itemId: string; itemName: string; quantity: number }[]
+  notes: string
+  usedBySignature: string
+}
+
+const RecordUsageDialog = ({
+  open,
+  onClose,
+  onSave,
+  boxId,
+  t
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: () => void
+  boxId: string
+  t: any
+}) => {
+  const [employees, setEmployees] = useState<Employee[]>([])
+  const [items, setItems] = useState<FirstAidItem[]>([])
+
+  const schema = v.object({
+    usageDate: v.pipe(v.string(), v.nonEmpty(t.usage.validation.usage_date)),
+    isEmployee: v.boolean(),
+    employeeId: v.string(),
+    injuredPersonName: v.string(),
+    injuredPersonNameAr: v.string(),
+    injuredPersonIdNumber: v.string(),
+    injuredPersonCompany: v.string(),
+    itemsUsed: v.pipe(
+      v.array(
+        v.object({
+          itemId: v.string(),
+          itemName: v.string(),
+          quantity: v.pipe(v.number(), v.minValue(1, t.usage.validation.quantity))
+        })
+      ),
+      v.minLength(1, t.usage.validation.items_used)
+    ),
+    notes: v.string(),
+    usedBySignature: v.pipe(v.string(), v.nonEmpty(t.usage.validation.signature))
+  })
+
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<UsageFormValues>({
+    resolver: valibotResolver(schema),
+    defaultValues: {
+      usageDate: new Date().toISOString().slice(0, 16),
+      isEmployee: true,
+      employeeId: '',
+      injuredPersonName: '',
+      injuredPersonNameAr: '',
+      injuredPersonIdNumber: '',
+      injuredPersonCompany: '',
+      itemsUsed: [{ itemId: '', itemName: '', quantity: 1 }],
+      notes: '',
+      usedBySignature: ''
+    }
+  })
+
+  const { fields, append, remove } = useFieldArray({ control, name: 'itemsUsed' })
+  const isEmployee = watch('isEmployee')
+
+  useEffect(() => {
+    if (open) {
+      reset({
+        usageDate: new Date().toISOString().slice(0, 16),
+        isEmployee: true,
+        employeeId: '',
+        injuredPersonName: '',
+        injuredPersonNameAr: '',
+        injuredPersonIdNumber: '',
+        injuredPersonCompany: '',
+        itemsUsed: [{ itemId: '', itemName: '', quantity: 1 }],
+        notes: '',
+        usedBySignature: ''
+      })
+
+      axiosInstance
+        .get('/api/Employees')
+        .then(r => setEmployees(r.data))
+        .catch(() => setEmployees([]))
+
+      getBoxItems(boxId)
+        .then(setItems)
+        .catch(() => setItems([]))
+    }
+  }, [open, boxId, reset])
+
+  const onSubmit = async (data: UsageFormValues) => {
+    await recordUsage({ firstAidBoxId: boxId, ...data })
+    onSave()
+    onClose()
+  }
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
+      <DialogTitle>{t.usage.title}</DialogTitle>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <DialogContent className='flex flex-col gap-4 pt-2'>
+          <Controller
+            name='usageDate'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                type='datetime-local'
+                fullWidth
+                label={t.usage.fields.usage_date}
+                InputLabelProps={{ shrink: true }}
+                error={!!errors.usageDate}
+                helperText={errors.usageDate?.message}
+                {...field}
+              />
+            )}
+          />
+
+          <div>
+            <Typography variant='body2' className='mb-2'>
+              {t.usage.person_type}
+            </Typography>
+            <ToggleButtonGroup
+              exclusive
+              value={isEmployee}
+              onChange={(_, v) => v !== null && setValue('isEmployee', v)}
+              size='small'
+              sx={toggleGroupSx}
+            >
+              <ToggleButton value={true}>{t.usage.employee}</ToggleButton>
+              <ToggleButton value={false}>{t.usage.external}</ToggleButton>
+            </ToggleButtonGroup>
+          </div>
+
+          {isEmployee ? (
+            <Controller
+              name='employeeId'
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  select
+                  fullWidth
+                  label={t.usage.fields.employee}
+                  error={!!errors.employeeId}
+                  helperText={errors.employeeId?.message}
+                  {...field}
+                >
+                  {employees.map(e => (
+                    <MenuItem key={e.id} value={e.id}>
+                      {e.fullName}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+          ) : (
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
+              <Controller
+                name='injuredPersonName'
+                control={control}
+                render={({ field }) => (
+                  <TextField fullWidth label={t.usage.fields.person_name} {...field} />
+                )}
+              />
+              <Controller
+                name='injuredPersonNameAr'
+                control={control}
+                render={({ field }) => (
+                  <TextField fullWidth label={t.usage.fields.person_name_ar} {...field} />
+                )}
+              />
+              <Controller
+                name='injuredPersonIdNumber'
+                control={control}
+                render={({ field }) => (
+                  <TextField fullWidth label={t.usage.fields.id_number} {...field} />
+                )}
+              />
+              <Controller
+                name='injuredPersonCompany'
+                control={control}
+                render={({ field }) => (
+                  <TextField fullWidth label={t.usage.fields.company} {...field} />
+                )}
+              />
+            </div>
+          )}
+
+          <Divider />
+
+          <div>
+            <div className='flex justify-between items-center mb-3'>
+              <Typography variant='subtitle2'>{t.usage.fields.items_used}</Typography>
+              <Button
+                variant='outlined'
+                size='small'
+                startIcon={<Plus size={14} />}
+                onClick={() => append({ itemId: '', itemName: '', quantity: 1 })}
+              >
+                {t.usage.actions.add_item}
+              </Button>
+            </div>
+            {errors.itemsUsed && !Array.isArray(errors.itemsUsed) && (
+              <Typography variant='caption' color='error' className='mb-2 block'>
+                {(errors.itemsUsed as any)?.message}
+              </Typography>
+            )}
+            <div className='flex flex-col gap-2'>
+              {fields.map((field, index) => (
+                <div key={field.id} className='grid grid-cols-[1fr_100px_auto] gap-2 items-start'>
+                  <Controller
+                    name={`itemsUsed.${index}.itemId`}
+                    control={control}
+                    render={({ field: f }) => (
+                      <TextField
+                        select
+                        fullWidth
+                        size='small'
+                        label={t.usage.fields.item}
+                        {...f}
+                        onChange={e => {
+                          f.onChange(e.target.value)
+                          const found = items.find(i => i.id === e.target.value)
+
+                          if (found) setValue(`itemsUsed.${index}.itemName`, found.name)
+                        }}
+                      >
+                        {items.map(i => (
+                          <MenuItem key={i.id} value={i.id}>
+                            {i.name}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+                  />
+                  <Controller
+                    name={`itemsUsed.${index}.quantity`}
+                    control={control}
+                    render={({ field: f }) => (
+                      <TextField
+                        fullWidth
+                        size='small'
+                        type='number'
+                        label={t.usage.fields.quantity}
+                        error={!!errors.itemsUsed?.[index]?.quantity}
+                        helperText={errors.itemsUsed?.[index]?.quantity?.message}
+                        {...f}
+                        onChange={e => f.onChange(Number(e.target.value))}
+                      />
+                    )}
+                  />
+                  {fields.length > 1 && (
+                    <IconButton color='error' size='small' onClick={() => remove(index)}>
+                      <Trash2 size={16} />
+                    </IconButton>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Controller
+            name='notes'
+            control={control}
+            render={({ field }) => (
+              <TextField fullWidth multiline rows={2} label={t.usage.fields.notes} {...field} />
+            )}
+          />
+
+          <div>
+            <Typography variant='body2' className='mb-1'>
+              {t.usage.fields.signature}
+            </Typography>
+            <Controller
+              name='usedBySignature'
+              control={control}
+              render={({ field }) => <SignaturePadField value={field.value} onChange={field.onChange} />}
+            />
+            {errors.usedBySignature && (
+              <Typography variant='caption' color='error'>
+                {errors.usedBySignature.message}
+              </Typography>
+            )}
+          </div>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} variant='outlined' color='secondary'>
+            {t.usage.actions.cancel}
+          </Button>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
+            {t.usage.actions.submit}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  )
+}
+
+// ─── Resolve Alert Dialog ─────────────────────────────────────────────────────
+
+type ResolveFormValues = { signature: string }
+
+const ResolveAlertDialog = ({
+  open,
+  onClose,
+  onConfirm,
+  t
+}: {
+  open: boolean
+  onClose: () => void
+  onConfirm: (data: ResolveFormValues) => Promise<void>
+  t: any
+}) => {
+  const schema = v.object({
+    signature: v.pipe(v.string(), v.nonEmpty(t.items.validation.signature))
+  })
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<ResolveFormValues>({
+    resolver: valibotResolver(schema),
+    defaultValues: { signature: '' }
+  })
+
+  useEffect(() => {
+    if (open) reset({ signature: '' })
+  }, [open, reset])
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
+      <DialogTitle>{t.alerts.resolve_title}</DialogTitle>
+      <form onSubmit={handleSubmit(onConfirm)}>
+        <DialogContent className='flex flex-col gap-4 pt-2'>
+          <Typography variant='body2' color='text.secondary'>
+            {t.alerts.actions.resolveDescription}
+          </Typography>
+          <div>
+            <Typography variant='body2' className='mb-1'>
+              {t.items.fields.signature}
+            </Typography>
+            <Controller
+              name='signature'
+              control={control}
+              render={({ field }) => <SignaturePadField value={field.value} onChange={field.onChange} />}
+            />
+            {errors.signature && (
+              <Typography variant='caption' color='error'>
+                {errors.signature.message}
+              </Typography>
+            )}
+          </div>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} variant='outlined' color='secondary'>
+            {t.alerts.actions.cancel}
+          </Button>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
+            {t.alerts.actions.save}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  )
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
 
 const BoxDetails = ({ id }: Props) => {
   const dictionary = useDictionary()
@@ -36,15 +696,89 @@ const BoxDetails = ({ id }: Props) => {
   const t = dictionary['first_aid']
 
   const [box, setBox] = useState<FirstAidBox | null>(null)
+  const [usages, setUsages] = useState<FirstAidUsage[]>([])
   const [activeTab, setActiveTab] = useState(0)
 
-  useEffect(() => {
+  // Item dialog state
+  const [itemDialogOpen, setItemDialogOpen] = useState(false)
+  const [restockDialogOpen, setRestockDialogOpen] = useState(false)
+  const [selectedItem, setSelectedItem] = useState<FirstAidItem | null>(null)
+
+  // Usage dialog state
+  const [recordUsageOpen, setRecordUsageOpen] = useState(false)
+
+  // Alert resolve state
+  const [resolveDialogOpen, setResolveDialogOpen] = useState(false)
+  const [selectedAlert, setSelectedAlert] = useState<FirstAidAlert | null>(null)
+
+  const reloadBox = useCallback(() => {
     getBox(id)
       .then(setBox)
       .catch(() => setBox(null))
   }, [id])
 
+  const reloadUsages = useCallback(() => {
+    getBoxUsages(id)
+      .then(setUsages)
+      .catch(() => setUsages([]))
+  }, [id])
+
+  useEffect(() => {
+    reloadBox()
+    reloadUsages()
+  }, [reloadBox, reloadUsages])
+
   const activeAlerts = box?.alerts?.filter(a => a.status === 'Active') ?? []
+
+  // Item handlers
+  const handleSaveItem = async (data: ItemFormValues) => {
+    if (selectedItem) {
+      await updateItem(selectedItem.id, data)
+    } else {
+      await addItem(id, data)
+    }
+
+    reloadBox()
+    setItemDialogOpen(false)
+    setSelectedItem(null)
+  }
+
+  const handleRestock = async (data: RestockFormValues) => {
+    if (!selectedItem) return
+    await restockItem(selectedItem.id, { itemId: selectedItem.id, ...data })
+    reloadBox()
+    setRestockDialogOpen(false)
+    setSelectedItem(null)
+  }
+
+  const handleDeleteItem = async (itemId: string) => {
+    await deleteItem(itemId)
+    reloadBox()
+  }
+
+  // Resolve alert handler
+  const handleResolve = async (formData: ResolveFormValues) => {
+    if (!selectedAlert) return
+    await resolveAlert(selectedAlert.id, { alertId: selectedAlert.id, signature: formData.signature })
+    reloadBox()
+    setResolveDialogOpen(false)
+    setSelectedAlert(null)
+  }
+
+  const getItemStatus = (item: FirstAidItem) => {
+    if (item.isExpired) return { label: t.items.status.expired, color: 'error' as const }
+    if (item.isExpiringSoon) return { label: t.items.status.expiring_soon, color: 'warning' as const }
+    if (item.isLowStock) return { label: t.items.status.low_stock, color: 'warning' as const }
+
+    return { label: t.items.status.ok, color: 'success' as const }
+  }
+
+  const tabLabel = (icon: string, text: string) => (
+    <span className='flex items-center gap-1.5'>
+      <i className={`${icon} text-base`} />
+      {text}
+    </span>
+  )
 
   return (
     <div className='flex bs-full justify-center'>
@@ -55,9 +789,17 @@ const BoxDetails = ({ id }: Props) => {
         )}
       >
         <div className='flex flex-1 flex-col'>
+          {/* Header */}
           <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
             <div className='flex justify-between items-center'>
               <div className='flex items-center gap-3'>
+                <Button
+                  variant='text'
+                  color='inherit'
+                  startIcon={<i className='ri-arrow-left-line' />}
+                  onClick={() => router.push(`/${locale}/first-aid/boxes`)}
+                  sx={{ minWidth: 'unset', px: 1, mr: 1 }}
+                />
                 <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
                   <HeartPulse className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
                 </div>
@@ -78,14 +820,6 @@ const BoxDetails = ({ id }: Props) => {
                   onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/edit`)}
                 >
                   {t.boxes.actions.edit}
-                </Button>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  startIcon={<i className='ri-medicine-bottle-line' />}
-                  onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/use`)}
-                >
-                  {t.usage.title}
                 </Button>
               </div>
             </div>
@@ -151,10 +885,10 @@ const BoxDetails = ({ id }: Props) => {
             <Card sx={{ boxShadow: 0 }}>
               <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                 <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)}>
-                  <Tab label={t.boxes.tabs.overview} />
-                  <Tab label={t.boxes.tabs.items} />
-                  <Tab label={t.boxes.tabs.usages} />
-                  <Tab label={t.boxes.tabs.alerts} />
+                  <Tab label={tabLabel('ri-dashboard-line', t.boxes.tabs.overview)} />
+                  <Tab label={tabLabel('ri-medicine-bottle-line', t.boxes.tabs.items)} />
+                  <Tab label={tabLabel('ri-history-line', t.boxes.tabs.usages)} />
+                  <Tab label={tabLabel('ri-alarm-warning-line', t.boxes.tabs.alerts)} />
                 </Tabs>
               </Box>
 
@@ -189,23 +923,6 @@ const BoxDetails = ({ id }: Props) => {
                       </Typography>
                     </Grid>
                   </Grid>
-                  <Divider className='my-4' />
-                  <div className='flex gap-3'>
-                    <Button
-                      variant='outlined'
-                      size='small'
-                      onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/items`)}
-                    >
-                      {t.items.title}
-                    </Button>
-                    <Button
-                      variant='outlined'
-                      size='small'
-                      onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/usages`)}
-                    >
-                      {t.usage.history_title}
-                    </Button>
-                  </div>
                 </CardContent>
               )}
 
@@ -216,48 +933,93 @@ const BoxDetails = ({ id }: Props) => {
                     <Button
                       variant='contained'
                       size='small'
-                      onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/items`)}
+                      startIcon={<Plus size={16} />}
+                      onClick={() => {
+                        setSelectedItem(null)
+                        setItemDialogOpen(true)
+                      }}
                     >
-                      {t.items.title}
+                      {t.items.actions.add}
                     </Button>
                   </div>
-                  <div className='flex flex-col gap-2'>
-                    {(box?.items ?? []).length === 0 ? (
-                      <Typography className='text-center py-6' color='text.secondary'>
-                        {dictionary['shared'].No_data_available}
-                      </Typography>
-                    ) : (
-                      box?.items.map(item => (
-                        <div key={item.id} className='flex items-center justify-between p-3 border rounded-lg'>
-                          <div>
-                            <Typography className='font-medium'>{item.name}</Typography>
-                            <Typography variant='body2' color='text.secondary'>
-                              {item.nameAr}
-                            </Typography>
-                          </div>
-                          <div className='flex items-center gap-4'>
-                            <div className='text-end'>
+                  {(box?.items ?? []).length === 0 ? (
+                    <Typography className='text-center py-6' color='text.secondary'>
+                      {dictionary['shared'].No_data_available}
+                    </Typography>
+                  ) : (
+                    <div className='flex flex-col gap-3'>
+                      {box?.items.map(item => {
+                        const status = getItemStatus(item)
+
+                        return (
+                          <div
+                            key={item.id}
+                            className='flex items-center justify-between p-3 border rounded-lg hover:bg-[var(--mui-palette-action-hover)] transition-colors'
+                          >
+                            <div className='flex-1'>
+                              <Typography className='font-medium'>{item.name}</Typography>
                               <Typography variant='body2' color='text.secondary'>
-                                {item.availableQuantity} / {item.requiredQuantity}
+                                {item.nameAr}
                               </Typography>
                               <Typography variant='caption' color='text.secondary'>
-                                {new Date(item.expiryDate).toLocaleDateString()}
+                                {t.items.fields.expiry_date}: {new Date(item.expiryDate).toLocaleDateString()}
                               </Typography>
                             </div>
-                            {item.isExpired ? (
-                              <Chip label={t.items.status.expired} color='error' size='small' />
-                            ) : item.isExpiringSoon ? (
-                              <Chip label={t.items.status.expiring_soon} color='warning' size='small' />
-                            ) : item.isLowStock ? (
-                              <Chip label={t.items.status.low_stock} color='warning' size='small' />
-                            ) : (
-                              <Chip label={t.items.status.ok} color='success' size='small' variant='tonal' />
-                            )}
+                            <div className='flex items-center gap-3'>
+                              <div className='text-end'>
+                                <Typography variant='body2' color='text.secondary'>
+                                  {t.items.fields.available_quantity}
+                                </Typography>
+                                <Typography className='font-medium'>
+                                  {item.availableQuantity} / {item.requiredQuantity}
+                                </Typography>
+                              </div>
+                              <Chip label={status.label} color={status.color} size='small' />
+                              <div className='flex gap-1'>
+                                <IconButton
+                                  size='small'
+                                  className='text-info'
+                                  title={t.items.actions.restock}
+                                  onClick={() => {
+                                    setSelectedItem(item)
+                                    setRestockDialogOpen(true)
+                                  }}
+                                >
+                                  <RefreshCw size={16} />
+                                </IconButton>
+                                <IconButton
+                                  size='small'
+                                  className='text-warning'
+                                  onClick={() => {
+                                    setSelectedItem(item)
+                                    setItemDialogOpen(true)
+                                  }}
+                                >
+                                  <i className='ri-edit-box-line text-[18px]' />
+                                </IconButton>
+                                <OpenDialogOnElementClick
+                                  element={IconButton}
+                                  elementProps={{
+                                    size: 'small',
+                                    className: 'text-error',
+                                    children: <Trash2 size={16} />
+                                  }}
+                                  dialog={ConfirmDialog}
+                                  dialogProps={{
+                                    title: t.items.actions.deleteTitle,
+                                    description: t.items.actions.deleteDescription,
+                                    onConfirm: () => handleDeleteItem(item.id),
+                                    icon: Trash2,
+                                    btnColor: 'error'
+                                  }}
+                                />
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                        )
+                      })}
+                    </div>
+                  )}
                 </CardContent>
               )}
 
@@ -269,17 +1031,18 @@ const BoxDetails = ({ id }: Props) => {
                     <Button
                       variant='contained'
                       size='small'
-                      onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/use`)}
+                      startIcon={<Plus size={16} />}
+                      onClick={() => setRecordUsageOpen(true)}
                     >
                       {t.usage.title}
                     </Button>
                   </div>
-                  {(box?.usages ?? []).length === 0 ? (
+                  {usages.length === 0 ? (
                     <Typography className='text-center py-6' color='text.secondary'>
                       {dictionary['shared'].No_data_available}
                     </Typography>
                   ) : (
-                    box?.usages?.map(usage => (
+                    usages.map(usage => (
                       <div key={usage.id} className='p-3 border rounded-lg mb-2'>
                         <div className='flex justify-between items-start'>
                           <div>
@@ -289,6 +1052,11 @@ const BoxDetails = ({ id }: Props) => {
                             <Typography variant='body2' color='text.secondary'>
                               {new Date(usage.usageDate).toLocaleString()}
                             </Typography>
+                            {usage.itemsUsed?.length > 0 && (
+                              <Typography variant='caption' color='text.secondary'>
+                                {usage.itemsUsed.map(i => `${i.itemName} × ${i.quantity}`).join(', ')}
+                              </Typography>
+                            )}
                           </div>
                           <Chip
                             label={usage.isEmployee ? t.usage.employee : t.usage.external}
@@ -325,11 +1093,27 @@ const BoxDetails = ({ id }: Props) => {
                               {alert.messageAr || alert.message}
                             </Typography>
                           </div>
-                          <Chip
-                            label={t.alerts.types[alert.alertType as keyof typeof t.alerts.types] ?? alert.alertTypeName}
-                            color='error'
-                            size='small'
-                          />
+                          <div className='flex items-center gap-2'>
+                            <Chip
+                              label={
+                                t.alerts.types[alert.alertType as keyof typeof t.alerts.types] ??
+                                alert.alertTypeName
+                              }
+                              color='error'
+                              size='small'
+                            />
+                            <Button
+                              variant='outlined'
+                              color='success'
+                              size='small'
+                              onClick={() => {
+                                setSelectedAlert(alert)
+                                setResolveDialogOpen(true)
+                              }}
+                            >
+                              {t.alerts.actions.resolve}
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     ))
@@ -340,6 +1124,47 @@ const BoxDetails = ({ id }: Props) => {
           </div>
         </div>
       </div>
+
+      {/* Dialogs */}
+      <ItemDialog
+        open={itemDialogOpen}
+        onClose={() => {
+          setItemDialogOpen(false)
+          setSelectedItem(null)
+        }}
+        onSave={handleSaveItem}
+        initial={selectedItem ?? undefined}
+        t={t}
+      />
+
+      <RestockDialog
+        open={restockDialogOpen}
+        onClose={() => {
+          setRestockDialogOpen(false)
+          setSelectedItem(null)
+        }}
+        onSave={handleRestock}
+        item={selectedItem}
+        t={t}
+      />
+
+      <RecordUsageDialog
+        open={recordUsageOpen}
+        onClose={() => setRecordUsageOpen(false)}
+        onSave={reloadUsages}
+        boxId={id}
+        t={t}
+      />
+
+      <ResolveAlertDialog
+        open={resolveDialogOpen}
+        onClose={() => {
+          setResolveDialogOpen(false)
+          setSelectedAlert(null)
+        }}
+        onConfirm={handleResolve}
+        t={t}
+      />
     </div>
   )
 }

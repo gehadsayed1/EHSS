@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -13,6 +13,7 @@ import CardHeader from '@mui/material/CardHeader'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
+import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 import {
@@ -20,16 +21,9 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues
+  getSortedRowModel
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { ColumnDef } from '@tanstack/react-table'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -38,24 +32,7 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 
 import type { FirstAidUsage } from '@/services/firstAidService'
-import { getBoxUsages } from '@/services/firstAidService'
-
-declare module '@tanstack/table-core' {
-  interface FilterFns {
-    fuzzy: FilterFn<unknown>
-  }
-  interface FilterMeta {
-    itemRank: RankingInfo
-  }
-}
-
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  const itemRank = rankItem(row.getValue(columnId), value)
-
-  addMeta({ itemRank })
-
-  return itemRank.passed
-}
+import { getUsagesPaged } from '@/services/firstAidService'
 
 const DebouncedInput = ({
   value: initialValue,
@@ -95,13 +72,27 @@ const UsageHistory = ({ boxId }: Props) => {
 
   const [data, setData] = useState<FirstAidUsage[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [rowSelection, setRowSelection] = useState({})
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [totalCount, setTotalCount] = useState(0)
+
+  const loadUsages = useCallback(() => {
+    getUsagesPaged({ pageNumber: page + 1, pageSize, boxId, search: globalFilter || undefined })
+      .then(res => {
+        setData(res.items ?? [])
+        setTotalCount(res.totalCount ?? 0)
+      })
+      .catch(() => setData([]))
+  }, [boxId, page, pageSize, globalFilter])
 
   useEffect(() => {
-    getBoxUsages(boxId)
-      .then(setData)
-      .catch(() => setData([]))
-  }, [boxId])
+    loadUsages()
+  }, [loadUsages])
+
+  const handleSearchChange = (value: string | number) => {
+    setGlobalFilter(String(value))
+    setPage(0)
+  }
 
   const columnHelper = createColumnHelper<FirstAidUsage>()
 
@@ -162,20 +153,11 @@ const UsageHistory = ({ boxId }: Props) => {
   const table = useReactTable({
     data,
     columns,
-    filterFns: { fuzzy: fuzzyFilter },
-    state: { rowSelection, globalFilter },
-    initialState: { pagination: { pageSize: 8 } },
-    enableRowSelection: true,
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    manualPagination: true,
+    manualFiltering: true,
+    rowCount: totalCount
   })
 
   return (
@@ -190,27 +172,25 @@ const UsageHistory = ({ boxId }: Props) => {
           <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
             <div className='flex justify-between items-center'>
               <div className='flex items-center gap-3'>
+                <Button
+                  variant='text'
+                  color='inherit'
+                  startIcon={<i className='ri-arrow-left-line' />}
+                  onClick={() => router.push(`/${locale}/first-aid/boxes/${boxId}`)}
+                  sx={{ minWidth: 'unset', px: 1, mr: 1 }}
+                />
                 <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
                   <HeartPulse className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
                 </div>
                 <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>{t.usage.history_title}</h1>
               </div>
-              <div className='flex gap-2'>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  onClick={() => router.push(`/${locale}/first-aid/boxes/${boxId}/use`)}
-                >
-                  {t.usage.title}
-                </Button>
-                <Button
-                  variant='outlined'
-                  color='secondary'
-                  onClick={() => router.push(`/${locale}/first-aid/boxes/${boxId}`)}
-                >
-                  {dictionary['shared'].mainPage}
-                </Button>
-              </div>
+              <Button
+                variant='contained'
+                color='primary'
+                onClick={() => router.push(`/${locale}/first-aid/boxes/${boxId}/use`)}
+              >
+                {t.usage.title}
+              </Button>
             </div>
           </div>
 
@@ -222,7 +202,7 @@ const UsageHistory = ({ boxId }: Props) => {
                   <div className='flex items-center gap-2'>
                     <DebouncedInput
                       value={globalFilter ?? ''}
-                      onChange={value => setGlobalFilter(String(value))}
+                      onChange={handleSearchChange}
                       placeholder={t.usage.search_placeholder}
                       className='min-w-[200px]'
                     />
@@ -268,30 +248,39 @@ const UsageHistory = ({ boxId }: Props) => {
                       </tr>
                     ))}
                   </thead>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
+                  {data.length === 0 ? (
                     <tbody>
                       <tr>
-                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                        <td colSpan={columns.length} className='text-center'>
                           {dictionary['shared'].No_data_available}
                         </td>
                       </tr>
                     </tbody>
                   ) : (
                     <tbody>
-                      {table
-                        .getRowModel()
-                        .rows.slice(0, table.getState().pagination.pageSize)
-                        .map(row => (
-                          <tr key={row.id} className={classNames({ selected: row.getIsSelected() })}>
-                            {row.getVisibleCells().map(cell => (
-                              <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                            ))}
-                          </tr>
-                        ))}
+                      {table.getRowModel().rows.map(row => (
+                        <tr key={row.id}>
+                          {row.getVisibleCells().map(cell => (
+                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          ))}
+                        </tr>
+                      ))}
                     </tbody>
                   )}
                 </table>
               </div>
+              <TablePagination
+                component='div'
+                count={totalCount}
+                page={page}
+                rowsPerPage={pageSize}
+                rowsPerPageOptions={[10, 25, 50]}
+                onPageChange={(_, newPage) => setPage(newPage)}
+                onRowsPerPageChange={e => {
+                  setPageSize(parseInt(e.target.value, 10))
+                  setPage(0)
+                }}
+              />
             </Card>
           </div>
         </div>
