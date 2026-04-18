@@ -12,6 +12,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 import TablePagination from '@mui/material/TablePagination'
 import IconButton from '@mui/material/IconButton'
+import CircularProgress from '@mui/material/CircularProgress'
 import InputAdornment from '@mui/material/InputAdornment'
 import Tooltip from '@mui/material/Tooltip'
 import Box from '@mui/material/Box'
@@ -31,14 +32,17 @@ import {
 import type { FilterFn } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import { toast } from 'react-hot-toast'
 
 // Hook & Utils Imports
+import { format } from 'date-fns'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useIncidents } from '@/hooks/useIncidents'
 import type { IncidentListItem } from '@/types/incidents'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import IncidentForm from '@/views/incidents/IncidentForm'
-import { format } from 'date-fns'
+import { exportIncidentsToExcel } from '@/services/incident/core'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -109,6 +113,7 @@ const IncidentList = () => {
   const dictionary = useDictionary()
   const [openReportDialog, setOpenReportDialog] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
+  const [exportingExcel, setExportingExcel] = useState(false)
 
   useEffect(() => {
     setIsMounted(true)
@@ -130,6 +135,29 @@ const IncidentList = () => {
     sortBy: 'incidentDateTime',
     sortOrder: 'desc'
   })
+
+  const handleExportExcel = async () => {
+    try {
+      setExportingExcel(true)
+
+      const exportParams = {
+        searchTerm: queryParams.searchTerm,
+        status: queryParams.status,
+        type: queryParams.type,
+        from: queryParams.from,
+        to: queryParams.to,
+        sortBy: queryParams.sortBy,
+        sortOrder: queryParams.sortOrder
+      }
+
+      await exportIncidentsToExcel(exportParams)
+      toast.success(dictionary['shared'].ExportSuccess || 'Exported successfully')
+    } catch (err) {
+      toast.error(dictionary['shared'].ExportError || 'Failed to export')
+    } finally {
+      setExportingExcel(false)
+    }
+  }
 
   const columns = useMemo(
     () => [
@@ -340,24 +368,47 @@ const IncidentList = () => {
             {dictionary['navigation'].module3_services.incidents_list}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          size='large'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => setOpenReportDialog(true)}
-          suppressHydrationWarning
-          sx={{
-            borderRadius: 0.5,
-            px: 4,
-            py: 2,
-            fontSize: '1rem',
-            textTransform: 'none',
-            fontWeight: 600,
-            boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
-          }}
-        >
-          {dictionary['navigation'].module3_services.report_incident}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+          <Button
+            variant='outlined'
+            color='success'
+            startIcon={exportingExcel ? <Box sx={{ display: 'flex' }}><CircularProgress size={16} color='inherit' /></Box> : <i className='ri-file-excel-2-line' />}
+            onClick={handleExportExcel}
+            disabled={exportingExcel}
+            sx={{
+              borderRadius: 0.5,
+              fontWeight: 600,
+              textTransform: 'none',
+              borderColor: 'success.main',
+              color: 'success.main',
+              '&:hover': {
+                borderColor: 'success.dark',
+                bgcolor: 'success.lighter'
+              }
+            }}
+          >
+            {dictionary['shared'].ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+          </Button>
+
+          <Button
+            variant='contained'
+            size='large'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => setOpenReportDialog(true)}
+            suppressHydrationWarning
+            sx={{
+              borderRadius: 0.5,
+              px: 4,
+              py: 2,
+              fontSize: '1rem',
+              textTransform: 'none',
+              fontWeight: 600,
+              boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
+            }}
+          >
+            {dictionary['navigation'].module3_services.report_incident}
+          </Button>
+        </Box>
       </Box>
 
       <Dialog

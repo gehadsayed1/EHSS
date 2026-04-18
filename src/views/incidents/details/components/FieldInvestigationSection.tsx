@@ -58,19 +58,41 @@ type FormValues = {
   attachments: File[]
 }
 
-const getFieldInvestigationSchema = (dictionary: any) => {
+const getFieldInvestigationSchema = (dictionary: any, isArabic: boolean) => {
   const shared = (dictionary['shared'] as any) || {}
 
   return v.object({
-    fieldVisitDate: v.nullable(v.date(shared.FieldDateRequired || 'التاريخ مطلوب')),
-    fieldNotes: v.pipe(v.string(), v.nonEmpty(shared.FieldNotesRequired || 'الملاحظات مطلوبة')),
-    fieldNotesAr: v.optional(v.string(), ''),
+    fieldVisitDate: v.nullable(v.date(isArabic ? 'التاريخ مطلوب' : 'Field date is required')),
+    fieldNotes: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'الملاحظات (EN) مطلوبة' : 'Field notes (English) are required'),
+      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+    ),
+    fieldNotesAr: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'الملاحظات مطلوبة' : 'Field notes (Arabic) are required'),
+      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+    ),
     siteSketch: v.any(),
     witnessIdsToReinterview: v.array(v.string()),
     newWitnesses: v.array(
       v.object({
-        name: v.pipe(v.string(), v.nonEmpty(shared.WitnessNameRequired || 'الاسم مطلوب')),
-        statement: v.pipe(v.string(), v.nonEmpty(shared.StatementRequired || 'الإفادة مطلوبة'))
+        name: v.pipe(
+          v.string(),
+          v.nonEmpty(isArabic ? 'الاسم مطلوب' : 'Name is required'),
+          v.regex(
+            isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
+            isArabic ? 'يجب إدخال الاسم بالعربية' : 'Name must be in English'
+          )
+        ),
+        statement: v.pipe(
+          v.string(),
+          v.nonEmpty(isArabic ? 'الإفادة مطلوبة' : 'Statement is required'),
+          v.regex(
+            isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
+            isArabic ? 'يجب إدخال الإفادة بالعربية' : 'Statement must be in English'
+          )
+        )
       })
     ),
     attachments: v.array(v.any())
@@ -107,6 +129,7 @@ const SectionHeader = ({ icon, title, subtitle, color }: { icon: string, title: 
 const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
+  const isArabic = locale === 'ar'
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(true)
   const [incidentWitnesses, setIncidentWitnesses] = useState<Witness[]>([])
@@ -118,7 +141,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
     reset,
     formState: { errors }
   } = useForm<FormValues>({
-    resolver: valibotResolver(getFieldInvestigationSchema(dictionary) as any),
+    resolver: valibotResolver(getFieldInvestigationSchema(dictionary, isArabic) as any),
     defaultValues: {
       fieldVisitDate: null,
       fieldNotes: '',
@@ -212,8 +235,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
       const investigationData = await getInvestigationById(taskId)
 
       setServerAttachments(investigationData.attachments || [])
-    } catch (error) {
-      console.error('Save failed:', error)
+    } catch (error: any) {
+      console.error('Save failed:', error?.message || 'Unknown save error')
       toast.error(shared.ErrorSaving || 'خطأ أثناء الحفظ')
     } finally {
       setLoading(false)

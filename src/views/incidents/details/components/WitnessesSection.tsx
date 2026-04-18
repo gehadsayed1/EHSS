@@ -1,5 +1,7 @@
 'use client'
 
+import { useParams } from 'next/navigation'
+
 import {
   Typography,
   Box,
@@ -17,32 +19,55 @@ import { createWitness, deleteWitness, updateWitness } from '@/services/incident
 import type { Witness, WitnessPayload } from '@/types/incidents'
 import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 type Props = {
   incidentId: string
 }
 
-const witnessFormSchema = v.object({
-  name: v.string(),
-  jobTitle: v.optional(v.string(), ''),
-  statement: v.pipe(v.string(), v.nonEmpty('Statement is required')),
-  isEmployee: v.boolean(),
-  employeeId: v.optional(v.string(), ''),
-  witnessDate: v.optional(v.string(), new Date().toISOString().split('T')[0])
-})
-
-const defaultFormValues: WitnessPayload = {
-  name: '',
-  jobTitle: '',
-  statement: '',
-  isEmployee: false,
-  employeeId: '',
-  witnessDate: new Date().toISOString().split('T')[0]
-}
-
 const WitnessesSection = ({ incidentId }: Props) => {
   const dictionary = useDictionary()
+  const { lang: locale } = useParams()
+  const isArabic = locale === 'ar'
   const shared = (dictionary['shared'] as any) || {}
+
+  const witnessFormSchema = v.object({
+    name: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'الاسم مطلوب' : 'Name is required'),
+      v.regex(
+        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
+        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+      )
+    ),
+    jobTitle: v.pipe(
+      v.string(),
+      v.regex(
+        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
+        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+      )
+    ),
+    statement: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'الإفادة مطلوبة' : 'Statement is required'),
+      v.regex(
+        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
+        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+      )
+    ),
+    isEmployee: v.boolean(),
+    employeeId: v.optional(v.string(), ''),
+    witnessDate: v.optional(v.string(), new Date().toISOString().split('T')[0])
+  })
+
+  const defaultFormValues: WitnessPayload = {
+    name: '',
+    jobTitle: '',
+    statement: '',
+    isEmployee: false,
+    employeeId: '',
+    witnessDate: new Date().toISOString().split('T')[0]
+  }
 
   const columns: CrudColumn<Witness>[] = [
     {
@@ -98,9 +123,9 @@ const WitnessesSection = ({ incidentId }: Props) => {
       gridCols: 12,
       render: (field, { setValue }) => (
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, width: '100%', py: 2 }}>
-          <Typography 
-            variant='body1' 
-            fontWeight={!field.value ? 700 : 400} 
+          <Typography
+            variant='body1'
+            fontWeight={!field.value ? 700 : 400}
             color={!field.value ? 'primary.main' : 'text.secondary'}
             sx={{ cursor: 'pointer' }}
             onClick={() => {
@@ -128,9 +153,9 @@ const WitnessesSection = ({ incidentId }: Props) => {
             }}
             color='primary'
           />
-          <Typography 
-            variant='body1' 
-            fontWeight={field.value ? 700 : 400} 
+          <Typography
+            variant='body1'
+            fontWeight={field.value ? 700 : 400}
             color={field.value ? 'primary.main' : 'text.secondary'}
             sx={{ cursor: 'pointer' }}
             onClick={() => {

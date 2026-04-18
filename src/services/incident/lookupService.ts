@@ -50,16 +50,7 @@ const STATIC_CAUSES: IncidentCause[] = [
 ]
 
 export const getIncidentCauses = async (): Promise<IncidentCause[]> => {
-  try {
-    const response = await axiosInstance.get(ENDPOINT_PATHS.lookups.incidentCauses)
-    const data = response.data
-
-    const result = Array.isArray(data) ? data : data.items || []
-
-    // If API returns empty, use fallback
-    return result.length > 0 ? result : STATIC_CAUSES
-  } catch {
-    // API not yet deployed — use static fallback silently
-    return STATIC_CAUSES
-  }
+  // API endpoint not yet provided in Swagger
+  // Returning static mock data to avoid 404 Console Errors
+  return STATIC_CAUSES
 }

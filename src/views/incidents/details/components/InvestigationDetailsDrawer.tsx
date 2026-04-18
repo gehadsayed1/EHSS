@@ -31,6 +31,7 @@ import {
   updateInvestigationRootCause,
   deleteInvestigationRootCause
 } from '@/services/incident'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 
 type Props = {
@@ -49,15 +50,39 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
   // Define schema inside to handle localization if needed, or outside for performance
   // Given user prefers simple fixes, I'll place it where it's safe.
   const rcaFormSchema = v.object({
-    rootCause: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'السبب الجذري مطلوب' : 'Root Cause is required')),
-    rootCauseAr: v.optional(v.string(), ''),
-    actualCauser: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المتسبب مطلوب' : 'Actual Causer is required')),
-    actualCauserAr: v.optional(v.string(), ''),
-    category: v.pipe(v.number(), v.minValue(1, 'Category is required')),
+    rootCause: v.pipe(
+      v.string(),
+      v.nonEmpty(locale === 'ar' ? 'السبب الجذري (EN) مطلوب' : 'Root Cause (English) is required'),
+      v.regex(ENGLISH_REGEX, locale === 'ar' ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+    ),
+    rootCauseAr: v.pipe(
+      v.string(),
+      v.nonEmpty(locale === 'ar' ? 'السبب الجذري مطلوب' : 'Root Cause (Arabic) is required'),
+      v.regex(ARABIC_REGEX, locale === 'ar' ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+    ),
+    actualCauser: v.pipe(
+      v.string(),
+      v.nonEmpty(locale === 'ar' ? 'المتسبب (EN) مطلوب' : 'Actual Causer (English) is required'),
+      v.regex(ENGLISH_REGEX, locale === 'ar' ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+    ),
+    actualCauserAr: v.pipe(
+      v.string(),
+      v.nonEmpty(locale === 'ar' ? 'المتسبب مطلوب' : 'Actual Causer (Arabic) is required'),
+      v.regex(ARABIC_REGEX, locale === 'ar' ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+    ),
+    category: v.pipe(v.number(), v.minValue(1, locale === 'ar' ? 'الفئة مطلوبة' : 'Category is required')),
     likelihood: v.optional(v.number(), 0),
     severity: v.optional(v.number(), 0),
-    preventionRequirement: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'متطلبات الوقاية مطلوبة' : 'Prevention Requirement is required')),
-    preventionRequirementAr: v.optional(v.string(), ''),
+    preventionRequirement: v.pipe(
+      v.string(),
+      v.nonEmpty(locale === 'ar' ? 'متطلبات الوقاية (EN) مطلوبة' : 'Prevention Requirement (English) is required'),
+      v.regex(ENGLISH_REGEX, locale === 'ar' ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+    ),
+    preventionRequirementAr: v.pipe(
+      v.string(),
+      v.nonEmpty(locale === 'ar' ? 'متطلبات الوقاية مطلوبة' : 'Prevention Requirement (Arabic) is required'),
+      v.regex(ARABIC_REGEX, locale === 'ar' ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+    ),
     responsiblePartyId: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المسؤول مطلوب' : 'Responsible Party is required'))
   })
 
@@ -88,16 +113,19 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
       header: locale === 'ar' ? 'المسؤول' : 'Responsible',
       render: (item: RootCauseAnalysis) => {
         const member = investigation?.teamMembers?.find(
-          m => 
-            m.employeeId?.toLowerCase() === item.responsiblePartyId?.toLowerCase() ||
-            m.idNumber?.toLowerCase() === item.responsiblePartyId?.toLowerCase()
+          m =>
+            m?.employeeId?.toLowerCase() === item.responsiblePartyId?.toLowerCase() ||
+            m?.idNumber?.toLowerCase() === item.responsiblePartyId?.toLowerCase()
         ) || (investigation?.investigatorId?.toLowerCase() === item.responsiblePartyId?.toLowerCase()
           ? { name: investigation?.investigatorName, nameAr: investigation?.investigatorName }
           : null)
 
-        const displayName = member 
-          ? (locale === 'ar' ? (member as any).nameAr || member.name : member.name) 
-          : item.responsiblePartyId || '-'
+        const safeId = item.responsiblePartyId || '-'
+        const fallbackName = safeId.length > 30 ? (locale === 'ar' ? '(مستخدم غير معروف)' : '(Unknown User)') : safeId
+
+        const displayName = member
+          ? (locale === 'ar' ? (member as any).nameAr || member.name : member.name)
+          : fallbackName
 
         return (
           <Typography variant='body2' fontWeight={600} color='text.primary'>
@@ -112,44 +140,35 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
         const l = item.likelihood || 0
         const s = item.severity || 0
         const score = (l + 1) * (s + 1)
-        
+
         let rLevel = RiskLevel.Low
+
         if (score > 15) rLevel = RiskLevel.VeryHigh
         else if (score > 8) rLevel = RiskLevel.High
         else if (score > 4) rLevel = RiskLevel.Medium
 
         return (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              <Tooltip title={locale === 'ar' ? 'الاحتمالية' : 'Likelihood'}>
-                <Chip 
-                  label={locale === 'ar' ? LikelihoodLevel.getArabicName(l) : LikelihoodLevel.getEnglishName(l)} 
-                  size='small' 
-                  variant='outlined' 
-                  sx={{ height: 20, fontSize: '0.65rem' }} 
-                />
-              </Tooltip>
-              <Tooltip title={locale === 'ar' ? 'الشدة' : 'Severity'}>
-                <Chip 
-                  label={locale === 'ar' ? SeverityLevel.getArabicName(s) : SeverityLevel.getEnglishName(s)} 
-                  size='small' 
-                  variant='outlined' 
-                  sx={{ height: 20, fontSize: '0.65rem' }} 
-                />
-              </Tooltip>
-            </Box>
-            <Chip 
+            <Chip
               label={`${RiskLevel.getEmoji(rLevel)} ${locale === 'ar' ? RiskLevel.getArabicName(rLevel) : RiskLevel.getEnglishName(rLevel)}`}
               size='small'
-              sx={{ 
-                height: 22, 
-                fontSize: '0.7rem', 
+              sx={{
+                height: 24,
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 bgcolor: `${RiskLevel.getColor(rLevel)}.lighterOpacity`,
                 color: `${RiskLevel.getColor(rLevel)}.main`,
-                border: 'none'
+                border: 'none',
+                width: 'fit-content'
               }}
             />
+            <Tooltip title={locale === 'ar' ? 'الاحتمالية × الشدة' : 'Likelihood × Severity'}>
+              <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.7rem', fontWeight: 600 }}>
+                {locale === 'ar' ? LikelihoodLevel.getArabicName(l) : LikelihoodLevel.getEnglishName(l)}
+                {' × '}
+                {locale === 'ar' ? SeverityLevel.getArabicName(s) : SeverityLevel.getEnglishName(s)}
+              </Typography>
+            </Tooltip>
           </Box>
         )
       }
@@ -197,18 +216,18 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
       name: 'likelihood',
       label: locale === 'ar' ? 'احتمالية التكرار' : 'Likelihood of Recurrence',
       type: 'select',
-      options: LikelihoodLevel.getAllLevels().map(l => ({ 
-        value: l.value, 
-        label: locale === 'ar' ? l.arabicName : l.englishName 
+      options: LikelihoodLevel.getAllLevels().map(l => ({
+        value: l.value,
+        label: locale === 'ar' ? l.arabicName : l.englishName
       }))
     },
     {
       name: 'severity',
       label: locale === 'ar' ? 'شدة الأثر' : 'Severity of Consequence',
       type: 'select',
-      options: SeverityLevel.getAllLevels().map(s => ({ 
-        value: s.value, 
-        label: locale === 'ar' ? s.arabicName : s.englishName 
+      options: SeverityLevel.getAllLevels().map(s => ({
+        value: s.value,
+        label: locale === 'ar' ? s.arabicName : s.englishName
       }))
     },
     { name: 'preventionRequirement', label: locale === 'ar' ? 'متطلبات الوقاية (EN)' : 'Prevention Requirement (EN)', type: 'textarea', gridCols: 2 },
@@ -325,9 +344,9 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                     />
                   </Box>
                 ) : (
-                  <Typography variant='body2' fontWeight={600} color='text.primary' sx={{ 
-                    overflow: 'hidden', 
-                    textOverflow: 'ellipsis', 
+                  <Typography variant='body2' fontWeight={600} color='text.primary' sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical'

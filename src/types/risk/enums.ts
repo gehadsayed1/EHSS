@@ -40,7 +40,7 @@ export namespace LikelihoodLevel {
   }
 
   export function getAllLevels(): Array<{ value: LikelihoodLevel; arabicName: string; englishName: string; score: number }> {
-    return Object.values(LikelihoodLevel).map(value => ({
+    return Object.values(LikelihoodLevel).filter(value => typeof value === 'number').map(value => ({
       value: value as LikelihoodLevel,
       arabicName: getArabicName(value as LikelihoodLevel),
       englishName: getEnglishName(value as LikelihoodLevel),
@@ -88,7 +88,7 @@ export namespace SeverityLevel {
   }
 
   export function getAllLevels(): Array<{ value: SeverityLevel; arabicName: string; englishName: string; score: number }> {
-    return Object.values(SeverityLevel).map(value => ({
+    return Object.values(SeverityLevel).filter(value => typeof value === 'number').map(value => ({
       value: value as SeverityLevel,
       arabicName: getArabicName(value as SeverityLevel),
       englishName: getEnglishName(value as SeverityLevel),
@@ -146,7 +146,7 @@ export namespace RiskLevel {
   }
 
   export function getAllLevels(): Array<{ value: RiskLevel; arabicName: string; englishName: string; color: string }> {
-    return Object.values(RiskLevel).map(value => ({
+    return Object.values(RiskLevel).filter(value => typeof value === 'number').map(value => ({
       value: value as RiskLevel,
       arabicName: getArabicName(value as RiskLevel),
       englishName: getEnglishName(value as RiskLevel),
@@ -191,7 +191,7 @@ export namespace ControlType {
   }
 
   export function getAllTypes(): Array<{ value: ControlType; arabicName: string; englishName: string; hierarchyOrder: number }> {
-    return Object.values(ControlType).map(value => ({
+    return Object.values(ControlType).filter(value => typeof value === 'number').map(value => ({
       value: value as ControlType,
       arabicName: getArabicName(value as ControlType),
       englishName: getEnglishName(value as ControlType),
@@ -249,7 +249,7 @@ export namespace RiskStatus {
   }
 
   export function getAllStatuses(): Array<{ value: RiskStatus; arabicName: string; englishName: string; color: string }> {
-    return Object.values(RiskStatus).map(value => ({
+    return Object.values(RiskStatus).filter(value => typeof value === 'number').map(value => ({
       value: value as RiskStatus,
       arabicName: getArabicName(value as RiskStatus),
       englishName: getEnglishName(value as RiskStatus),
@@ -307,7 +307,7 @@ export namespace HazardStatus {
   }
 
   export function getAllStatuses(): Array<{ value: HazardStatus; arabicName: string; englishName: string; color: string }> {
-    return Object.values(HazardStatus).map(value => ({
+    return Object.values(HazardStatus).filter(value => typeof value === 'number').map(value => ({
       value: value as HazardStatus,
       arabicName: getArabicName(value as HazardStatus),
       englishName: getEnglishName(value as HazardStatus),
@@ -342,7 +342,7 @@ export namespace AcceptanceDecision {
   }
 
   export function getAllDecisions(): Array<{ value: AcceptanceDecision; arabicName: string; englishName: string }> {
-    return Object.values(AcceptanceDecision).map(value => ({
+    return Object.values(AcceptanceDecision).filter(value => typeof value === 'number').map(value => ({
       value: value as AcceptanceDecision,
       arabicName: getArabicName(value as AcceptanceDecision),
       englishName: getEnglishName(value as AcceptanceDecision)
@@ -394,7 +394,7 @@ export namespace VerificationStatus {
   }
 
   export function getAllStatuses(): Array<{ value: VerificationStatus; arabicName: string; englishName: string; color: string }> {
-    return Object.values(VerificationStatus).map(value => ({
+    return Object.values(VerificationStatus).filter(value => typeof value === 'number').map(value => ({
       value: value as VerificationStatus,
       arabicName: getArabicName(value as VerificationStatus),
       englishName: getEnglishName(value as VerificationStatus),
@@ -447,7 +447,7 @@ export namespace JSATaskStatus {
   }
 
   export function getAllStatuses(): Array<{ value: JSATaskStatus; arabicName: string; englishName: string; color: string }> {
-    return Object.values(JSATaskStatus).map(value => ({
+    return Object.values(JSATaskStatus).filter(value => typeof value === 'number').map(value => ({
       value: value as JSATaskStatus,
       arabicName: getArabicName(value as JSATaskStatus),
       englishName: getEnglishName(value as JSATaskStatus),
@@ -482,7 +482,7 @@ export namespace EffectivenessResult {
   }
 
   export function getAllResults(): Array<{ value: EffectivenessResult; arabicName: string; englishName: string }> {
-    return Object.values(EffectivenessResult).map(value => ({
+    return Object.values(EffectivenessResult).filter(value => typeof value === 'number').map(value => ({
       value: value as EffectivenessResult,
       arabicName: getArabicName(value as EffectivenessResult),
       englishName: getEnglishName(value as EffectivenessResult)
@@ -529,7 +529,7 @@ export namespace ReviewStatus {
   }
 
   export function getAllStatuses(): Array<{ value: ReviewStatus; arabicName: string; englishName: string; color: string }> {
-    return Object.values(ReviewStatus).map(value => ({
+    return Object.values(ReviewStatus).filter(value => typeof value === 'number').map(value => ({
       value: value as ReviewStatus,
       arabicName: getArabicName(value as ReviewStatus),
       englishName: getEnglishName(value as ReviewStatus),

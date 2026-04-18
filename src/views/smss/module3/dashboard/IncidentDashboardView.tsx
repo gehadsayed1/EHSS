@@ -6,13 +6,15 @@ import dynamic from 'next/dynamic'
 
 import { useParams } from 'next/navigation'
 
-import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button } from '@mui/material'
+import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button, Dialog, DialogContent, IconButton } from '@mui/material'
 
 import type { ApexOptions } from 'apexcharts'
 
 import Link from '@/components/Link'
+import IncidentForm from '@/views/incidents/IncidentForm'
 
 import { getIncidentStatistics } from '@/services/incident/core'
+import { getIncidentCauses, type IncidentCause } from '@/services/incident/lookupService'
 import type { IncidentStatistics } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
@@ -138,30 +140,88 @@ const IncidentDashboardView = () => {
   const dictionary = useDictionary()
   const theme = useTheme()
   const [data, setData] = useState<IncidentStatistics | null>(null)
+  const [causes, setCauses] = useState<IncidentCause[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-
+  const [openReportDialog, setOpenReportDialog] = useState(false)
+ 
   const locale = theme.direction === 'rtl' ? 'ar' : 'en'
   const params = useParams()
   const lang = params.lang as string
-
-  useEffect(() => {
-    getIncidentStatistics()
-      .then(setData)
+ 
+  const fetchData = () => {
+    setLoading(true)
+    Promise.all([getIncidentStatistics(), getIncidentCauses()])
+      .then(([statsData, causesData]) => {
+        setData(statsData)
+        setCauses(causesData)
+      })
       .catch(() => setError('Failed to load incident statistics'))
       .finally(() => setLoading(false))
+  }
+ 
+  useEffect(() => {
+    fetchData()
   }, [])
+
+  // ─── Helpers ───────────────────────────────────────────────────────────────
+  const getStatusLabel = (key: string) => {
+    // Check if it's a numeric key or a string name
+    switch (String(key)) {
+      case '1':
+        return (
+          dictionary['module_3']?.incidents?.status?.underInvestigation ||
+          (locale === 'ar' ? 'قيد التحقيق' : 'Under Investigation')
+        )
+      case '2':
+        return dictionary['module_3']?.incidents?.status?.completed || (locale === 'ar' ? 'مكتمل' : 'Completed')
+      case 'Open':
+        return dictionary['module_3']?.incidents?.status?.open || (locale === 'ar' ? 'مفتوح' : 'Open')
+      case 'Closed':
+        return dictionary['module_3']?.incidents?.status?.closed || (locale === 'ar' ? 'مغلق' : 'Closed')
+      default:
+        return key
+    }
+  }
+
+  const getTypeLabel = (key: string) => {
+    switch (String(key)) {
+      case '0':
+        return dictionary['module_3']?.incidents?.types?.incident || (locale === 'ar' ? 'حادثة' : 'Incident')
+      case '1':
+        return dictionary['module_3']?.incidents?.types?.workInjury || (locale === 'ar' ? 'إصابة عمل' : 'Work Injury')
+      case '2':
+        return dictionary['module_3']?.incidents?.types?.nearMiss || (locale === 'ar' ? 'حادث وشيك' : 'Near Miss')
+      case '3':
+        return (
+          dictionary['module_3']?.incidents?.types?.propertyDamage || (locale === 'ar' ? 'تلف ممتلكات' : 'Property Damage')
+        )
+      default:
+        return key
+    }
+  }
+
+  const getCauseLabel = (key: string) => {
+    const causeId = Number(key)
+    const cause = causes.find(c => c.id === causeId)
+
+    if (cause) {
+      return locale === 'ar' ? cause.nameAr : cause.nameEn
+    }
+
+    return key
+  }
 
   // ── Donut: Incidents by Status ──────────────────────────────────────────────
   const statusItems = data?.incidentsByStatus ? Object.entries(data.incidentsByStatus) : []
-  const statusSeries = statusItems.map(item => Number(item?.[1] || 0))
-  const statusLabels = statusItems.map(item => String(item?.[0] || ''))
+  const statusSeries = statusItems.map(item => Number(item?.[1] ?? 0))
+  const statusLabels = statusItems.map(item => getStatusLabel(String(item?.[0] ?? '')))
 
   const statusDonutOptions: ApexOptions = {
     chart: { type: 'donut' },
     labels: statusLabels,
     colors: ['#32475C', '#FEB019', '#00CFE8', '#8C57FF', '#28C76F'],
-    legend: { position: 'bottom', fontSize: '13px' },
+    legend: { position: 'bottom', fontSize: '13px', labels: { colors: theme.palette.text.secondary } },
     dataLabels: { enabled: true, formatter: (val: number) => `${Math.round(val || 0)}%` },
     plotOptions: {
       pie: {
@@ -172,44 +232,68 @@ const IncidentDashboardView = () => {
             total: {
               show: true,
               label: locale === 'ar' ? 'الإجمالي' : 'Total',
-              formatter: () => String(data?.totalIncidents || 0)
-            }
+              formatter: () => String(data?.totalIncidents || 0),
+              color: theme.palette.text.primary
+            },
+            name: { color: theme.palette.text.secondary },
+            value: { color: theme.palette.text.primary, fontSize: '20px', fontWeight: 600 }
           }
         }
       }
     },
     stroke: { width: 0 },
-    tooltip: { y: { formatter: (val: number) => `${val || 0} ${locale === 'ar' ? 'حادث' : 'incidents'}` } }
+    tooltip: {
+      y: {
+        formatter: (val: number) => `${val || 0} ${locale === 'ar' ? 'حادث' : 'incidents'}`
+      }
+    }
   }
 
   // ── Bar: Incidents by Type ──────────────────────────────────────────────────
   const typeItems = data?.incidentsByType ? Object.entries(data.incidentsByType) : []
-  const typeLabels = typeItems.map(item => String(item?.[0] || ''))
-  const typeSeries = typeItems.map(item => Number(item?.[1] || 0))
+  const typeLabels = typeItems.map(item => getTypeLabel(String(item?.[0] ?? '')))
+  const typeSeries = typeItems.map(item => Number(item?.[1] ?? 0))
 
   const typeBarOptions: ApexOptions = {
     chart: { type: 'bar', toolbar: { show: false } },
     plotOptions: { bar: { borderRadius: 8, columnWidth: '45%', distributed: true } },
-    colors: ['#FF4C51', '#FF9F43', '#00BAD1'],
-    xaxis: { categories: typeLabels, labels: { style: { fontSize: '12px' } } },
+    colors: ['#FF4C51', '#FF9F43', '#00BAD1', '#8C57FF'],
+    xaxis: {
+      categories: typeLabels,
+      labels: { style: { fontSize: '12px', colors: theme.palette.text.secondary } }
+    },
+    yaxis: { labels: { style: { colors: theme.palette.text.secondary } } },
     legend: { show: false },
-    dataLabels: { enabled: true },
+    dataLabels: { enabled: true, style: { fontWeight: 600 } },
     grid: { show: false },
-    tooltip: { y: { formatter: (val: number) => `${val || 0}` } }
+    tooltip: {
+      y: {
+        formatter: (val: number) => `${val || 0}`
+      }
+    }
   }
 
   // ── Horizontal Bar: Incidents by Cause ─────────────────────────────────────
   const causeItems = data?.incidentsByCause ? Object.entries(data.incidentsByCause) : []
-  const causeLabels = causeItems.map(item => String(item?.[0] || ''))
-  const causeSeries = causeItems.map(item => Number(item?.[1] || 0))
+  const causeLabels = causeItems.map(item => getCauseLabel(String(item?.[0] ?? '')))
+  const causeSeries = causeItems.map(item => Number(item?.[1] ?? 0))
 
   const causeBarOptions: ApexOptions = {
     chart: { type: 'bar', toolbar: { show: false } },
     plotOptions: { bar: { horizontal: true, borderRadius: 6, barHeight: '50%' } },
     colors: ['#8C57FF'],
-    xaxis: { categories: causeLabels },
-    dataLabels: { enabled: true },
-    grid: { borderColor: theme.palette.divider, xaxis: { lines: { show: true } } }
+    xaxis: {
+      categories: causeLabels,
+      labels: { style: { colors: theme.palette.text.secondary } }
+    },
+    yaxis: { labels: { style: { colors: theme.palette.text.secondary } } },
+    dataLabels: { enabled: true, style: { fontWeight: 600 } },
+    grid: { borderColor: theme.palette.divider, xaxis: { lines: { show: true } } },
+    tooltip: {
+      y: {
+        formatter: (val: number) => `${val || 0}`
+      }
+    }
   }
 
   if (error) {
@@ -240,10 +324,9 @@ const IncidentDashboardView = () => {
           </Typography>
         </Box>
         <Button
-          component={Link}
-          href={`/${lang}/incidents/report`}
           variant='contained'
           startIcon={<i className='ri-add-line' />}
+          onClick={() => setOpenReportDialog(true)}
           sx={{
             fontWeight: 700,
             px: 6,
@@ -258,6 +341,44 @@ const IncidentDashboardView = () => {
           {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
         </Button>
       </Box>
+
+      <Dialog
+        open={openReportDialog}
+        onClose={(_, reason) => {
+          if (reason === 'backdropClick' || reason === 'escapeKeyDown') return
+        }}
+        disableEscapeKeyDown
+        fullWidth
+        maxWidth='md'
+        BackdropProps={{
+          sx: {
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)'
+          }
+        }}
+        PaperProps={{
+          sx: {
+            borderRadius: '6px',
+            boxShadow: '0 20px 60px rgba(2, 6, 23, 0.25)'
+          }
+        }}
+      >
+        <DialogContent sx={{ p: { xs: 3, sm: 5 } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mb: 4 }}>
+            <IconButton onClick={() => setOpenReportDialog(false)} aria-label='close'>
+              <i className='tabler-x' />
+            </IconButton>
+          </Box>
+
+          <IncidentForm
+            onCancel={() => setOpenReportDialog(false)}
+            onSuccess={() => {
+              setOpenReportDialog(false)
+              fetchData()
+            }}
+          />
+        </DialogContent>
+      </Dialog>
 
       {/* ── Summary Row 1 ── */}
       <Grid container spacing={4} sx={{ mb: 6 }}>

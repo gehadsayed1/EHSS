@@ -27,6 +27,7 @@ import type {
 import { saveInvestigationInterview } from '@/services/incident/investigations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { W5H_SECTIONS, PREDEFINED_QUESTIONS } from '../constants'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 type Props = {
   taskId: string
@@ -373,7 +374,7 @@ return {
 
   const onSubmit = async (data: InterviewFormValues) => {
     let hasValidationErrors = false
-    let hasAtLeastOneValidQuestion = false
+    let langError = ''
 
     // Deep clean payload
     const finalAnswers: APIInterviewAnswer[] = []
@@ -386,18 +387,38 @@ return {
           const isBlank = !q.question.trim() && !q.questionAr.trim() && !q.answer.trim() && !q.answerAr.trim()
 
           if (!isBlank) {
-            hasAtLeastOneValidQuestion = true
-
-            // Require at least one language for question and answer
-            if ((!q.question.trim() && !q.questionAr.trim()) || (!q.answer.trim() && !q.answerAr.trim())) {
+            // Require BOTH languages for data integrity as per user's strict bilingual request
+            if (!q.question.trim() || !q.questionAr.trim() || !q.answer.trim() || !q.answerAr.trim()) {
                hasValidationErrors = true
+               langError = locale === 'ar' ? 'يرجى ملء جميع الحقول بالعربية والإنجليزية للحقول المعبأة' : 'Please fill all fields in both Arabic and English for the filled questions'
+            }
+
+            // Regex Check
+            if (q.question && !ENGLISH_REGEX.test(q.question)) {
+              hasValidationErrors = true
+              langError = locale === 'ar' ? 'الأسئلة (EN) يجب أن تكون بالإنجليزية فقط' : 'Questions (EN) must be in English characters only'
+            }
+
+            if (q.questionAr && !ARABIC_REGEX.test(q.questionAr)) {
+              hasValidationErrors = true
+              langError = locale === 'ar' ? 'الأسئلة (AR) يجب أن تكون بالعربية فقط' : 'Questions (AR) must be in Arabic characters only'
+            }
+
+            if (q.answer && !ENGLISH_REGEX.test(q.answer)) {
+              hasValidationErrors = true
+              langError = locale === 'ar' ? 'الأجوبة (EN) يجب أن تكون بالإنجليزية فقط' : 'Answers (EN) must be in English characters only'
+            }
+
+            if (q.answerAr && !ARABIC_REGEX.test(q.answerAr)) {
+              hasValidationErrors = true
+              langError = locale === 'ar' ? 'الأجوبة (AR) يجب أن تكون بالعربية فقط' : 'Answers (AR) must be in Arabic characters only'
             }
 
             validQuestions.push({
                question: q.question,
-               questionAr: q.questionAr || q.question, // fallback
+               questionAr: q.questionAr,
                answer: q.answer,
-               answerAr: q.answerAr || q.answer, // fallback
+               answerAr: q.answerAr,
                notes: q.notes
             })
           }
@@ -413,13 +434,13 @@ return {
     })
 
     if (hasValidationErrors) {
-      toast.error(locale === 'ar' ? 'يرجى إكمال جميع الأسئلة والأجوبة للحقول المعبأة' : 'Please complete both the question and answer for all entries')
+      toast.error(langError || (locale === 'ar' ? 'خطأ في التحقق من البيانات' : 'Validation Error'))
 
 return
     }
 
-    if (!hasAtLeastOneValidQuestion) {
-      toast.error(locale === 'ar' ? 'يرجى إدخال سؤال واحد على الأقل قبل الحفظ' : 'Please provide at least one valid question and answer')
+    if (finalAnswers.length === 0) {
+      toast.error(locale === 'ar' ? 'يرجى إدخال تحليل واحد على الأقل قبل الحفظ' : 'Please provide at least one valid analysis entry')
 
 return
     }

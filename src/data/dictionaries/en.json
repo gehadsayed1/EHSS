@@ -310,6 +310,12 @@
     "pick": "Pick",
     "clear": "Clear",
     "Export": "Export",
+    "ExportPDF": "Export as PDF",
+    "ExportWord": "Export as Word",
+    "ExportExcel": "Export to Excel",
+    "ExportSuccess": "Exported successfully",
+    "ExportError": "Failed to export",
+    "FullReport": "Full Incident Report",
     "Print": "Print",
     "Close": "Close",
     "BodyAreas": "Body Areas",
@@ -332,6 +338,8 @@
     "Completed": "Completed",
     "Front": "Front",
     "Back": "Back",
+    "Left": "Left",
+    "Right": "Right",
     "SelectedAreas": "Selected Areas",
     "FromDate": "From Date",
     "ToDate": "To Date",
@@ -491,7 +499,6 @@
     "StatementRequired": "Statement is required",
     "Delete": "Delete"
   },
-
   "profile": {
     "tasks": {
       "tasks": "Tasks",
