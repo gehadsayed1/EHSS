@@ -14,9 +14,10 @@ import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/co
 import UserPicker from '@/components/ssmsComponents/UserPicker'
 import { BODY_PARTS_MAP_AR, BODY_PARTS_MAP_EN, BODY_PARTS_REVERSE_MAP_ALL } from '@/data/bodyPartsData'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+
 import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
 
-import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+
 
 type Props = {
   incidentId: string
@@ -76,16 +77,7 @@ const BodyAreaSummary = ({
 const InjuriesSection = ({ incidentId }: Props) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
-  const isArabic = locale === 'ar'on>
-    </Box>
-  )
-}
-
-const InjuriesSection = ({ incidentId }: Props) => {
-  const { lang: locale } = useParams()
-  const dictionary = useDictionary()
   const isArabic = locale === 'ar'
->>>>>>> develop
   const { data: injuries } = useInjuries(incidentId)
   const shared = (dictionary['shared'] as any) || {}
 
