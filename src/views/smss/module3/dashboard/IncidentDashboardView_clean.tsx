@@ -357,13 +357,9 @@ const IncidentDashboardView = () => {
                   options={statusDonutOptions}
                 />
               ) : (
-<<<<<<< HEAD
                 <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
                   {dictionary?.['shared']?.No_data_available || 'No Data'}
                 </Box>
-=======
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>{dictionary?.['shared']?.No_data_available || 'No Data'}</Box>
-
               )}
             </CardContent>
           </Card>
@@ -385,13 +381,9 @@ const IncidentDashboardView = () => {
                   options={typeBarOptions}
                 />
               ) : (
-<<<<<<< HEAD
                 <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
                   {dictionary?.['shared']?.No_data_available || 'No Data'}
                 </Box>
-=======
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>{dictionary?.['shared']?.No_data_available || 'No Data'}</Box>
-
               )}
             </CardContent>
           </Card>
