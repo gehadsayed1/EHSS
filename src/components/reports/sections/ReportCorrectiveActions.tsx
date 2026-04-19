@@ -33,7 +33,7 @@ const ReportCorrectiveActions = ({ actions, locale = 'en' }: ReportCorrectiveAct
               actions.map((action, index) => (
                 <TableRow key={index} sx={{ bgcolor: '#ffffff !important' }}>
                   <TableCell sx={{ color: '#000000 !important' }}>{action.description}</TableCell>
-                  <TableCell sx={{ color: '#000000 !important' }}>{action.assignedToName}</TableCell>
+                  <TableCell sx={{ color: '#000000 !important' }}>{action.assignedToUserName}</TableCell>
                   <TableCell sx={{ color: '#000000 !important' }}>{action.dueDate ? new Date(action.dueDate).toLocaleDateString() : '-'}</TableCell>
                   <TableCell>
                     <Chip

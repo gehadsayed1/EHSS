@@ -39,14 +39,14 @@ const ReportDetails = ({ incident, locale = 'en' }: ReportDetailsProps) => {
           </Box>
         </Grid>
 
-        {(incident.recoveryAction || incident.recoveryActionAr) && (
+        {incident.recoveryAction && (
           <Grid size={12}>
             <Box sx={{ p: 2, border: '1px solid', borderColor: '#dddddd', borderRadius: 0, mt: 2 }}>
               <Typography variant='caption' display='block' sx={{ textTransform: 'uppercase', fontWeight: 700, mb: 1, color: '#666666' }}>
                 {isRtl ? 'إجراءات التعافي' : 'Recovery Action'}
               </Typography>
               <Typography variant='body1' sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, color: '#000000' }}>
-                {isRtl ? (incident.recoveryActionAr || incident.recoveryAction) : incident.recoveryAction}
+                {incident.recoveryAction}
               </Typography>
             </Box>
           </Grid>

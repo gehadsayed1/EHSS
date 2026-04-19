@@ -83,7 +83,7 @@ const IncidentReportTemplate = ({ data, locale = 'en', exportSection = 'all' }: 
       {/* Witnesses Section */}
       {(showAll || exportSection === 'witnesses') && (
         <ReportWitnesses 
-          witnesses={data.witnesses?.length > 0 ? data.witnesses : (data.incident as any).witnesses || []} 
+          witnesses={data.witnesses} 
           locale={locale} 
         />
       )}
@@ -91,7 +91,7 @@ const IncidentReportTemplate = ({ data, locale = 'en', exportSection = 'all' }: 
       {/* Injuries Section */}
       {(showAll || exportSection === 'injuries') && (
         <ReportInjuries 
-          injuries={data.injuries?.length > 0 ? data.injuries : (data.incident as any).injuries || []} 
+          injuries={data.injuries} 
           locale={locale} 
         />
       )}
@@ -99,7 +99,7 @@ const IncidentReportTemplate = ({ data, locale = 'en', exportSection = 'all' }: 
       {/* Investigation Section (Includes RCA) */}
       {(showAll || exportSection === 'investigations' || exportSection === 'causes') && (
         <ReportInvestigation 
-          investigation={data.investigation || (data.incident as any).investigation} 
+          investigation={data.investigation} 
           locale={locale} 
         />
       )}
@@ -107,7 +107,7 @@ const IncidentReportTemplate = ({ data, locale = 'en', exportSection = 'all' }: 
       {/* Corrective Actions Section */}
       {(showAll || exportSection === 'corrective-actions') && (
         <ReportCorrectiveActions 
-          actions={data.correctiveActions?.length > 0 ? data.correctiveActions : (data.incident as any).correctiveActions || []} 
+          actions={data.correctiveActions} 
           locale={locale} 
         />
       )}
