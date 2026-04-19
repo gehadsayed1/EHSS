@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic'
 
 import { useParams } from 'next/navigation'
 
-import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button, Dialog, DialogContent, IconButton } from '@mui/material'
+import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button, Dialog, DialogContent, IconButton, CircularProgress } from '@mui/material'
 
 import type { ApexOptions } from 'apexcharts'
 
@@ -17,6 +17,7 @@ import { getIncidentStatistics } from '@/services/incident/core'
 import { getIncidentCauses, type IncidentCause } from '@/services/incident/lookupService'
 import type { IncidentStatistics } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { exportToPdf } from '@/utils/exportToPdf'
 
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
@@ -144,11 +145,30 @@ const IncidentDashboardView = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [openReportDialog, setOpenReportDialog] = useState(false)
+  const [exporting, setExporting] = useState(false)
  
   const locale = theme.direction === 'rtl' ? 'ar' : 'en'
   const params = useParams()
   const lang = params.lang as string
  
+  const handleExportPdf = async () => {
+    const element = document.getElementById('dashboard-export-root')
+
+    if (!element) return
+
+    setExporting(true)
+
+    try {
+      await exportToPdf(element, {
+        fileName: `incident-dashboard-${new Date().toISOString().split('T')[0]}.pdf`
+      })
+    } catch (error) {
+      console.error('Dashboard export failed:', error)
+    } finally {
+      setExporting(false)
+    }
+  }
+
   const fetchData = () => {
     setLoading(true)
     Promise.all([getIncidentStatistics(), getIncidentCauses()])
@@ -323,23 +343,42 @@ const IncidentDashboardView = () => {
               : 'Real-time overview of safety metrics and incident distributions'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => setOpenReportDialog(true)}
-          sx={{
-            fontWeight: 700,
-            px: 6,
-            py: 2.5,
-            borderRadius: '10px',
-            boxShadow: theme => `0 4px 14px 0 ${theme.palette.primary.main}40`,
-            '&:hover': {
-              boxShadow: theme => `0 6px 20px 0 ${theme.palette.primary.main}60`
-            }
-          }}
-        >
-          {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 3 }}>
+          <Button
+            variant='outlined'
+            color='primary'
+            startIcon={exporting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-file-pdf-line' />}
+            onClick={handleExportPdf}
+            disabled={exporting}
+            sx={{
+              fontWeight: 700,
+              px: 4,
+              borderRadius: '10px',
+              borderWidth: 2,
+              '&:hover': { borderWidth: 2 }
+            }}
+          >
+            {exporting ? (locale === 'ar' ? 'جاري التصدير...' : 'Exporting...') : (locale === 'ar' ? 'تصدير الإحصائيات' : 'Export Reports')}
+          </Button>
+
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => setOpenReportDialog(true)}
+            sx={{
+              fontWeight: 700,
+              px: 6,
+              py: 2.5,
+              borderRadius: '10px',
+              boxShadow: theme => `0 4px 14px 0 ${theme.palette.primary.main}40`,
+              '&:hover': {
+                boxShadow: theme => `0 6px 20px 0 ${theme.palette.primary.main}60`
+              }
+            }}
+          >
+            {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
+          </Button>
+        </Box>
       </Box>
 
       <Dialog
@@ -380,188 +419,191 @@ const IncidentDashboardView = () => {
         </DialogContent>
       </Dialog>
 
-      {/* ── Summary Row 1 ── */}
-      <Grid container spacing={4} sx={{ mb: 6 }}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'إجمالي الحوادث' : 'Total Incidents'}
-            value={data?.totalIncidents ?? 0}
-            icon='ri-alert-line'
-            color='#32475C'
-            loading={loading}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'مفتوح' : 'Open'}
-            value={data?.openIncidents ?? 0}
-            icon='ri-door-open-line'
-            color='#FF9F43'
-            loading={loading}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'تحت التحقيق' : 'Under Investigation'}
-            value={data?.underInvestigation ?? 0}
-            icon='ri-search-eye-line'
-            color='#00CFE8'
-            loading={loading}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'مغلق' : 'Closed'}
-            value={data?.closedIncidents ?? 0}
-            icon='ri-checkbox-circle-line'
-            color='#28C76F'
-            loading={loading}
-          />
-        </Grid>
-      </Grid>
-
-      {/* ── Summary Row 2 ── */}
-      <Grid container spacing={4} sx={{ mb: 6 }}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'حوادث بإصابة' : 'Accidents (Injury)'}
-            value={data?.accidents ?? 0}
-            icon='ri-heart-pulse-line'
-            color='#FF4C51'
-            loading={loading}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'حوادث وشيكة' : 'Near Misses'}
-            value={data?.nearMisses ?? 0}
-            icon='ri-alarm-warning-line'
-            color='#FF9F43'
-            loading={loading}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'التحقيقات النشطة' : 'Open Investigations'}
-            value={data?.investigationsOpen ?? 0}
-            icon='ri-folders-line'
-            color='#8C57FF'
-            loading={loading}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard
-            label={locale === 'ar' ? 'إجراءات معلقة' : 'Pending Actions'}
-            value={data?.correctiveActionsOpen ?? 0}
-            icon='ri-task-line'
-            color='#00BAD1'
-            loading={loading}
-          />
-        </Grid>
-      </Grid>
-
-      {/* ── Charts Row ── */}
-      <Grid container spacing={4} sx={{ mb: 6 }}>
-        {/* Pie: by Status */}
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title={locale === 'ar' ? 'الحوادث حسب الحالة' : 'Incidents by Status'} sx={{ pb: 0 }} />
-            <CardContent>
-              {loading ? (
-                <ChartSkeleton />
-              ) : statusSeries.length > 0 ? (
-                <AppReactApexCharts
-                  type='donut'
-                  height={320}
-                  width='100%'
-                  series={statusSeries}
-                  options={statusDonutOptions}
-                />
-              ) : (
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
-                  {dictionary?.['shared']?.No_data_available || 'No Data'}
-                </Box>
-              )}
-            </CardContent>
-          </Card>
+      {/* ── Dashboard Content to Export ── */}
+      <Box id='dashboard-export-root' sx={{ bgcolor: 'transparent', borderRadius: 2 }}>
+        {/* ── Summary Row 1 ── */}
+        <Grid container spacing={4} sx={{ mb: 6 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'إجمالي الحوادث' : 'Total Incidents'}
+              value={data?.totalIncidents ?? 0}
+              icon='ri-alert-line'
+              color='#32475C'
+              loading={loading}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'مفتوح' : 'Open'}
+              value={data?.openIncidents ?? 0}
+              icon='ri-door-open-line'
+              color='#FF9F43'
+              loading={loading}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'تحت التحقيق' : 'Under Investigation'}
+              value={data?.underInvestigation ?? 0}
+              icon='ri-search-eye-line'
+              color='#00CFE8'
+              loading={loading}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'مغلق' : 'Closed'}
+              value={data?.closedIncidents ?? 0}
+              icon='ri-checkbox-circle-line'
+              color='#28C76F'
+              loading={loading}
+            />
+          </Grid>
         </Grid>
 
-        {/* Bar: by Type */}
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title={locale === 'ar' ? 'توزيع أنواع الحوادث' : 'Incident Type Distribution'} sx={{ pb: 0 }} />
-            <CardContent>
-              {loading ? (
-                <ChartSkeleton />
-              ) : typeSeries.length > 0 ? (
-                <AppReactApexCharts
-                  type='bar'
-                  height={320}
-                  width='100%'
-                  series={[{ name: locale === 'ar' ? 'الحوادث' : 'Incidents', data: typeSeries }]}
-                  options={typeBarOptions}
-                />
-              ) : (
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
-                  {dictionary?.['shared']?.No_data_available || 'No Data'}
-                </Box>
-              )}
-            </CardContent>
-          </Card>
+        {/* ── Summary Row 2 ── */}
+        <Grid container spacing={4} sx={{ mb: 6 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'حوادث بإصابة' : 'Accidents (Injury)'}
+              value={data?.accidents ?? 0}
+              icon='ri-heart-pulse-line'
+              color='#FF4C51'
+              loading={loading}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'حوادث وشيكة' : 'Near Misses'}
+              value={data?.nearMisses ?? 0}
+              icon='ri-alarm-warning-line'
+              color='#FF9F43'
+              loading={loading}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'التحقيقات النشطة' : 'Open Investigations'}
+              value={data?.investigationsOpen ?? 0}
+              icon='ri-folders-line'
+              color='#8C57FF'
+              loading={loading}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StatCard
+              label={locale === 'ar' ? 'إجراءات معلقة' : 'Pending Actions'}
+              value={data?.correctiveActionsOpen ?? 0}
+              icon='ri-task-line'
+              color='#00BAD1'
+              loading={loading}
+            />
+          </Grid>
         </Grid>
 
-        {/* Metrics Column */}
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
-            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
-              <CardContent sx={{ height: '100%' }}>
-                <KPIMetric
-                  label={locale === 'ar' ? 'معدل التحقيق جاري' : 'Investigation Rate'}
-                  value={`${data?.investigationRate?.toFixed(1) ?? 0}%`}
-                  loading={loading}
-                  color={theme.palette.primary.main}
-                />
+        {/* ── Charts Row ── */}
+        <Grid container spacing={4} sx={{ mb: 6 }}>
+          {/* Pie: by Status */}
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+              <CardHeader title={locale === 'ar' ? 'الحوادث حسب الحالة' : 'Incidents by Status'} sx={{ pb: 0 }} />
+              <CardContent>
+                {loading ? (
+                  <ChartSkeleton />
+                ) : statusSeries.length > 0 ? (
+                  <AppReactApexCharts
+                    type='donut'
+                    height={320}
+                    width='100%'
+                    series={statusSeries}
+                    options={statusDonutOptions}
+                  />
+                ) : (
+                  <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                    {dictionary?.['shared']?.No_data_available || 'No Data'}
+                  </Box>
+                )}
               </CardContent>
             </Card>
-            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
-              <CardContent sx={{ height: '100%' }}>
-                <KPIMetric
-                  label={locale === 'ar' ? 'متوسط أيام الإغلاق' : 'Avg. Closure Days'}
-                  value={String(data?.averageClosureDays?.toFixed(1) ?? 0)}
-                  loading={loading}
-                  color={theme.palette.success.main}
-                />
+          </Grid>
+
+          {/* Bar: by Type */}
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+              <CardHeader title={locale === 'ar' ? 'توزيع أنواع الحوادث' : 'Incident Type Distribution'} sx={{ pb: 0 }} />
+              <CardContent>
+                {loading ? (
+                  <ChartSkeleton />
+                ) : typeSeries.length > 0 ? (
+                  <AppReactApexCharts
+                    type='bar'
+                    height={320}
+                    width='100%'
+                    series={[{ name: locale === 'ar' ? 'الحوادث' : 'Incidents', data: typeSeries }]}
+                    options={typeBarOptions}
+                  />
+                ) : (
+                  <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                    {dictionary?.['shared']?.No_data_available || 'No Data'}
+                  </Box>
+                )}
               </CardContent>
             </Card>
-          </Box>
-        </Grid>
-      </Grid>
+          </Grid>
 
-      {/* ── Causes Chart ── */}
-      <Grid container spacing={4} sx={{ mb: 6 }}>
-        <Grid size={{ xs: 12 }}>
-          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardHeader title={locale === 'ar' ? 'الأسباب الأكثر شيوعاً' : 'Most Frequent Causes'} />
-            <CardContent>
-              {loading ? (
-                <ChartSkeleton height={300} />
-              ) : causeSeries.length > 0 ? (
-                <AppReactApexCharts
-                  type='bar'
-                  height={Math.max(250, causeLabels.length * 40)}
-                  width='100%'
-                  series={[{ name: locale === 'ar' ? 'تكرار' : 'Frequency', data: causeSeries }]}
-                  options={causeBarOptions}
-                />
-              ) : (
-                <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
-                  {dictionary?.['shared']?.No_data_available || 'No Data'}
-                </Box>
-              )}
-            </CardContent>
-          </Card>
+          {/* Metrics Column */}
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
+              <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
+                <CardContent sx={{ height: '100%' }}>
+                  <KPIMetric
+                    label={locale === 'ar' ? 'معدل التحقيق جاري' : 'Investigation Rate'}
+                    value={`${data?.investigationRate?.toFixed(1) ?? 0}%`}
+                    loading={loading}
+                    color={theme.palette.primary.main}
+                  />
+                </CardContent>
+              </Card>
+              <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
+                <CardContent sx={{ height: '100%' }}>
+                  <KPIMetric
+                    label={locale === 'ar' ? 'متوسط أيام الإغلاق' : 'Avg. Closure Days'}
+                    value={String(data?.averageClosureDays?.toFixed(1) ?? 0)}
+                    loading={loading}
+                    color={theme.palette.success.main}
+                  />
+                </CardContent>
+              </Card>
+            </Box>
+          </Grid>
         </Grid>
-      </Grid>
+
+        {/* ── Causes Chart ── */}
+        <Grid container spacing={4} sx={{ mb: 6 }}>
+          <Grid size={{ xs: 12 }}>
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+              <CardHeader title={locale === 'ar' ? 'الأسباب الأكثر شيوعاً' : 'Most Frequent Causes'} />
+              <CardContent>
+                {loading ? (
+                  <ChartSkeleton height={300} />
+                ) : causeSeries.length > 0 ? (
+                  <AppReactApexCharts
+                    type='bar'
+                    height={Math.max(250, causeLabels.length * 40)}
+                    width='100%'
+                    series={[{ name: locale === 'ar' ? 'تكرار' : 'Frequency', data: causeSeries }]}
+                    options={causeBarOptions}
+                  />
+                ) : (
+                  <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                    {dictionary?.['shared']?.No_data_available || 'No Data'}
+                  </Box>
+                )}
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+      </Box>
     </Box>
   )
 }

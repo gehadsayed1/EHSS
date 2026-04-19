@@ -99,7 +99,16 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
       if (format === 'pdf' || format === 'report') {
         const fullData = await getIncidentReportData(incident.id)
 
-        setReportData(fullData)
+        // Merge current incident details with report data to ensure UI data is captured
+        const mergedData: IncidentReportData = {
+          ...fullData,
+          incident: { ...incident, ...(fullData.incident || {}) },
+          witnesses: fullData.witnesses?.length > 0 ? fullData.witnesses : (incident as any).witnesses || [],
+          injuries: fullData.injuries?.length > 0 ? fullData.injuries : (incident as any).injuries || [],
+          correctiveActions: fullData.correctiveActions?.length > 0 ? fullData.correctiveActions : (incident as any).correctiveActions || []
+        }
+
+        setReportData(mergedData)
 
         setTimeout(async () => {
           const element = document.getElementById('incident-report-root')
@@ -112,9 +121,9 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           }
 
           setReportData(null)
+          setActiveExportSection(null) // Ensure this is null so the next one triggers a change
           setExportingStates(prev => ({ ...prev, [exportKey]: false }))
-          setActiveExportSection(null)
-        }, 500)
+        }, 1500)
       } else {
         await exportIncidentReport(incident.id, incident.incidentNumber, format)
         toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
@@ -499,7 +508,15 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
       {/* Hidden Container for PDF Capture */}
       {reportData &&
         createPortal(
-          <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
+          <Box id="export-portal-container" sx={{ 
+            position: 'absolute', 
+            top: 0, 
+            left: '-10000px', 
+            width: '210mm', 
+            zIndex: -1, 
+            bgcolor: '#ffffff',
+            pointerEvents: 'none'
+          }}>
             <IncidentReportTemplate 
               data={reportData} 
               locale={locale as string} 

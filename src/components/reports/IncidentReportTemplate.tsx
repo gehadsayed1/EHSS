@@ -19,7 +19,7 @@ const IncidentReportTemplate = ({ data, locale = 'en', exportSection = 'all' }: 
 
   const isRtl = locale === 'ar'
 
-  const showAll = exportSection === 'all'
+  const showAll = !exportSection || exportSection === 'all'
 
   return (
     <Box
@@ -76,28 +76,40 @@ const IncidentReportTemplate = ({ data, locale = 'en', exportSection = 'all' }: 
       <ReportHeader incident={data.incident} locale={locale} />
 
       {/* Details Section */}
-      {(showAll || exportSection === 'details') && (
+      {(showAll || exportSection === 'details' || exportSection === 'overview') && (
         <ReportDetails incident={data.incident} locale={locale} />
       )}
 
-      {/* Witnesses Section - Map from top level or incident object */}
+      {/* Witnesses Section */}
       {(showAll || exportSection === 'witnesses') && (
-        <ReportWitnesses witnesses={data.witnesses} locale={locale} />
+        <ReportWitnesses 
+          witnesses={data.witnesses?.length > 0 ? data.witnesses : (data.incident as any).witnesses || []} 
+          locale={locale} 
+        />
       )}
 
-      {/* Injuries Section - Map from top level or incident object */}
+      {/* Injuries Section */}
       {(showAll || exportSection === 'injuries') && (
-        <ReportInjuries injuries={data.injuries} locale={locale} />
+        <ReportInjuries 
+          injuries={data.injuries?.length > 0 ? data.injuries : (data.incident as any).injuries || []} 
+          locale={locale} 
+        />
       )}
 
       {/* Investigation Section (Includes RCA) */}
       {(showAll || exportSection === 'investigations' || exportSection === 'causes') && (
-        <ReportInvestigation investigation={data.investigation} locale={locale} />
+        <ReportInvestigation 
+          investigation={data.investigation || (data.incident as any).investigation} 
+          locale={locale} 
+        />
       )}
 
       {/* Corrective Actions Section */}
       {(showAll || exportSection === 'corrective-actions') && (
-        <ReportCorrectiveActions actions={data.correctiveActions} locale={locale} />
+        <ReportCorrectiveActions 
+          actions={data.correctiveActions?.length > 0 ? data.correctiveActions : (data.incident as any).correctiveActions || []} 
+          locale={locale} 
+        />
       )}
 
       {/* Footer */}
