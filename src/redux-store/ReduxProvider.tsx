@@ -8,22 +8,19 @@ import { Provider } from 'react-redux'
 
 import { store } from '@/redux-store'
 import { fetchUserWithPermissions, setUser } from './slices/userSlice'
-import { useNotifications } from '@/hooks/useNotifications'
 
 const ReduxProvider = ({ children, session }: { children: ReactNode; session?: any }) => {
   const lastFetchedUserId = useRef<string | null>(null)
 
   useEffect(() => {
     const userId = session?.user?.id
-    const currentStatus = store.getState().user.status
 
-    if (userId && userId !== lastFetchedUserId.current && currentStatus === 'idle') {
+    if (userId && userId !== lastFetchedUserId.current) {
       console.log('Fetching Permissions for:', userId)
 
       lastFetchedUserId.current = userId
 
-      store.dispatch(setUser(session))
-      store.dispatch(fetchUserWithPermissions(userId))
+      Promise.all([store.dispatch(setUser(session)), store.dispatch(fetchUserWithPermissions(userId))])
     }
   }, [session])
 
