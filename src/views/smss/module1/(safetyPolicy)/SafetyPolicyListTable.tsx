@@ -3,6 +3,8 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
+import { useParams } from 'next/navigation'
+
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 
@@ -126,6 +128,9 @@ const columnHelper = createColumnHelper<SafetyPolicy>()
 const SafetyPolicyListTable = () => {
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
+  const params = useParams()
+
+  const { lang: locale } = params
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -149,7 +154,7 @@ const SafetyPolicyListTable = () => {
     Page: 1,
     PageSize: 10,
     SortBy: 'policyNumber',
-    SortOrder: 'asc'
+    SortOrder: 'desc'
   })
 
   const handleDownloadPdf = async (id: string) => {
@@ -190,13 +195,17 @@ const SafetyPolicyListTable = () => {
       }),
       columnHelper.accessor('effectiveDate', {
         header: dictionary['module_1'].safetyPolicy.effectiveDate,
-        cell: info => <Typography>{new Date(info.getValue()!).toLocaleDateString('ar-EG')}</Typography>
+        cell: info => (
+          <Typography>{new Date(info.getValue()!).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}</Typography>
+        )
       }),
       columnHelper.accessor('reviewDate', {
         header: dictionary['module_1'].safetyPolicy.nextReviewDate,
-        cell: info => <Typography>{new Date(info.getValue()!).toLocaleDateString('ar-EG')}</Typography>
+        cell: info => (
+          <Typography>{new Date(info.getValue()!).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}</Typography>
+        )
       }),
-      columnHelper.accessor('ownerDepartmentId', {
+      columnHelper.accessor('ownerDepartmentName', {
         header: dictionary['module_1'].safetyPolicy.policyOwner,
         cell: info => <Typography>{info.getValue()}</Typography>
       }),
@@ -423,7 +432,6 @@ const SafetyPolicyListTable = () => {
         const newSortBy = newSorting[0].id
         const newSortOrder = newSorting[0].desc ? 'desc' : 'asc'
 
-        // 🔥 الحل هنا
         if (newSortBy === queryParams.SortBy && newSortOrder === queryParams.SortOrder) {
           return
         }

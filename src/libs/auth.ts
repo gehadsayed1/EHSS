@@ -22,6 +22,8 @@ async function refreshAccessToken(token: any) {
 
     if (!response.ok) throw refreshedTokens
 
+    console.log(refreshedTokens)
+
     return {
       ...token,
       accessToken: refreshedTokens.data.token,
@@ -117,7 +119,7 @@ export const authOptions: NextAuthOptions = {
         const userData = (user as any).user || user
 
         token.accessToken = (user as any).token
-        token.accessTokenExpires = Date.parse(apiResponse.expiresAt)
+        token.accessTokenExpires = Date.parse(apiResponse.expires)
         token.refreshToken = apiResponse.refreshToken
         token.id = userData.id
         token.email = userData.email

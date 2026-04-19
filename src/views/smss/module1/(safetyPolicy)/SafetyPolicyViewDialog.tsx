@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 
+import { useParams } from 'next/navigation'
+
 import {
   Box,
   Button,
@@ -66,6 +68,10 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
       safetyPolicy: { safetyPolicyView: dict }
     }
   } = useDictionary()
+
+  const params = useParams()
+
+  const { lang: locale } = params
 
   const handleClose = () => setOpen(false)
   const [policy, setPolicy] = useState<SafetyPolicyExtended | null>(null)
@@ -142,7 +148,7 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
               <Card key={section.id} variant='outlined'>
                 <CardContent>
                   <Typography variant='subtitle1' color='primary' gutterBottom>
-                    {section.sectionNumber}. {section.titleAr || section.title}
+                    {section.sectionNumber}. {locale == 'ar' ? section.titleAr : section.title}
                   </Typography>
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 6 }}>

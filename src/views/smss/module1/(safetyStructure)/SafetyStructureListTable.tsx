@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -35,7 +35,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, IconButton } from '@mui/material'
+import { Button, FormControl, IconButton, InputLabel, MenuItem, Select, TablePagination, Tooltip } from '@mui/material'
 
 import { Trash2 } from 'lucide-react'
 
@@ -50,25 +50,11 @@ import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import SafetyStructureFormModal from './SafetyStructureFormModal'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
+import type { SafetyRole } from '@/types/smss/companyDataModule/safetyStructureTypes'
+import OptionMenu from '@/@core/components/option-menu'
+import { useSafetyRoles } from '@/hooks/useSafetyRoles'
+import SafetyStructure from './SafetyStructure'
 
-type ProjectListDataType = {
-  id: number
-  img: string
-  hours: string
-  totalTask: string
-  projectType: string
-  projectTitle: string
-  progressValue: number
-  progressColor: ThemeColor
-}
-
-type EmployeeDataType = {
-  id: number
-  img: string
-  employee: string
-  date: string
-  role: string
-}
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -77,80 +63,6 @@ declare module '@tanstack/table-core' {
     itemRank: RankingInfo
   }
 }
-
-// Vars
-const projectTable: ProjectListDataType[] = [
-  {
-    id: 1,
-    hours: '18:42',
-    progressValue: 78,
-    totalTask: '122/240',
-    progressColor: 'success',
-    projectType: 'React Project',
-    projectTitle: 'BGC eCommerce App',
-    img: '/images/logos/react-bg.png'
-  },
-  {
-    id: 2,
-    hours: '20:42',
-    progressValue: 18,
-    totalTask: '9/56',
-    progressColor: 'error',
-    projectType: 'Figma Project',
-    projectTitle: 'Falcon Logo Design',
-    img: '/images/logos/figma-bg.png'
-  },
-  {
-    id: 3,
-    hours: '120:87',
-    progressValue: 62,
-    totalTask: '290/320',
-    progressColor: 'primary',
-    projectType: 'VueJs Project',
-    projectTitle: 'Dashboard Design',
-    img: '/images/logos/vue-bg.png'
-  },
-  {
-    id: 4,
-    hours: '89:19',
-    progressValue: 8,
-    totalTask: '7/63',
-    progressColor: 'error',
-    projectType: 'Xamarin Project',
-    projectTitle: 'Foodista Mobile App',
-    img: '/images/icons/mobile-bg.png'
-  },
-  {
-    id: 5,
-    hours: '230:10',
-    progressValue: 49,
-    totalTask: '120/186',
-    progressColor: 'warning',
-    projectType: 'Python Project',
-    projectTitle: 'Dojo React Project',
-    img: '/images/logos/python-bg.png'
-  },
-  {
-    id: 6,
-    hours: '342:41',
-    progressValue: 92,
-    totalTask: '99/109',
-    progressColor: 'success',
-    projectType: 'Sketch Project',
-    projectTitle: 'Blockchain Website',
-    img: '/images/logos/sketch-bg.png'
-  },
-  {
-    id: 7,
-    hours: '12:45',
-    progressValue: 88,
-    totalTask: '98/110',
-    progressColor: 'success',
-    projectType: 'HTML Project',
-    projectTitle: 'Hoffman Website',
-    img: '/images/logos/html-bg.png'
-  }
-]
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -182,26 +94,60 @@ const DebouncedInput = ({
     setValue(initialValue)
   }, [initialValue])
 
+  const hasMounted = useRef(false)
+
   useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true
+
+      return
+    }
+
     const timeout = setTimeout(() => {
       onChange(value)
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+  return (
+    <TextField
+      {...props}
+      value={value}
+      onChange={e => setValue(e.target.value)}
+      size='small'
+      suppressHydrationWarning
+    />
+  )
 }
 
 // Column Definitions
-//const columnHelper = createColumnHelper<ProjectListDataType>()
+
+const columnHelper = createColumnHelper<SafetyRole>()
 
 const SafetyStructureListTable = () => {
-  const params = useParams()
-  const { lang: locale } = params
+  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
-  console.log(locale)
+  const handleOpenDialog = (id: string, setter: (val: boolean) => void) => {
+    setSelectedRoleId(id)
+    setter(true)
+  }
+
+  const {
+    data,
+    loading,
+    meta,
+    params: queryParams,
+    updateParams,
+    refetch
+  } = useSafetyRoles({
+    Page: 1,
+    PageSize: 10,
+    SortBy: 'employeesCount',
+    SortOrder: 'desc'
+  })
+
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
 
@@ -211,160 +157,197 @@ const SafetyStructureListTable = () => {
     variant
   })
 
-  const employeesTable: EmployeeDataType[] = [
-    {
-      id: 1,
-      img: '/images/avatars/1.png',
-      employee: 'أحمد علي',
-      date: '2026-03-01',
-      role: dictionary['module_1'].safetyStructure.roles.safetyManager
-    },
-    {
-      id: 2,
-      img: '/images/avatars/1.png',
-      employee: 'ساره محمد',
-      date: '2026-02-20',
-      role: dictionary['module_1'].safetyStructure.roles.safetySpecialist
-    },
-    {
-      id: 3,
-      img: '/images/avatars/1.png',
-      employee: 'خالد حسن',
-      date: '2026-01-15',
-      role: dictionary['module_1'].safetyStructure.roles.safetyEngineer
-    }
-  ]
+  console.log('render table')
 
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[employeesTable])
   const [globalFilter, setGlobalFilter] = useState('')
-  const columnHelper = createColumnHelper<EmployeeDataType>()
 
-  const columns = useMemo<ColumnDef<EmployeeDataType, any>[]>(
+  const columns = useMemo(
     () => [
-      columnHelper.accessor('img', {
-        header: dictionary['module_1'].safetyStructure.fields.employeeImage,
+      columnHelper.accessor('name', {
+        header: dictionary['module_1'].safetyRoles.roleNameEn,
+        cell: info => <Typography color='text.primary'>{info.getValue()}</Typography>
+      }),
+      columnHelper.accessor('nameAr', {
+        header: dictionary['module_1'].safetyRoles.roleNameAr,
+        cell: info => <Typography color='text.primary'>{info.getValue()}</Typography>
+      }),
+      columnHelper.accessor('employeesCount', {
+        header: dictionary['module_1'].safetyRoles.employeesCount,
+        cell: info => <Typography>{info.getValue()}</Typography>
+      }),
+      columnHelper.accessor('displayOrder', {
+        header: dictionary['module_1'].safetyRoles.displayOrder,
+        cell: info => <Typography>{info.getValue()}</Typography>
+      }),
+      columnHelper.accessor('isActive', {
+        header: dictionary['module_1'].safetyRoles.status,
         cell: ({ row }) => {
-          return (
-            <Image width={48} height={48} alt='Image Employee' className='rounded-[200px]' src={row.original.img} />
-          )
-        }
-      }),
-      columnHelper.accessor('employee', {
-        header: dictionary['module_1'].safetyStructure.Employee,
-        cell: ({ row }) => {
-          return (
-            <Typography className='font-medium' color='text.primary'>
-              {row.original.employee}
-            </Typography>
-          )
-        }
-      }),
-      columnHelper.accessor('date', {
-        header: dictionary['module_1'].safetyStructure.Date,
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.date}</Typography>
-      }),
-      columnHelper.accessor('role', {
-        header: dictionary['module_1'].safetyStructure.Role,
-        cell: ({ row }) => (
-          <div className='flex flex-col gap-1'>
-            <Typography color='text.primary'>{`${row.original.role}`}</Typography>
-          </div>
-        )
-      }),
-      columnHelper.accessor('id', {
-        header: dictionary['module_1'].safetyStructure.Action,
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                onClick: () => {},
-                className: 'text-primary',
-                children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
-              }}
-              dialog={SafetyStructureFormModal}
-              dialogProps={{ mode: 'edit' }}
-            />
+          const isActive = row.original.isActive
 
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                onClick: () => {},
-                className: 'text-error',
-                children: <Trash2 />
-              }}
-              dialog={ConfirmDialog}
-              dialogProps={{
-                title: locale == 'ar' ? 'إزالة موظف' : 'Remove Employee',
-                description:
-                  locale == 'ar' ? ' هل أنت متأكد من إزالة هذا الموظف ؟' : 'Are You Sure to remove this employee ?',
-                onConfirm: () => console.log('clicked'),
-                icon: Trash2,
-                btnColor: 'error'
-              }}
-            />
-          </div>
-        )
+          return (
+            <div className='flex items-center gap-1'>
+              <i className={`ri-checkbox-circle-fill ${isActive ? 'text-success' : 'text-textSecondary'}`} />
+              <Typography>
+                {isActive
+                  ? dictionary['module_1'].safetyRoles.statusActive
+                  : dictionary['module_1'].safetyRoles.statusInactive}
+              </Typography>
+            </div>
+          )
+        }
+      }),
+      columnHelper.display({
+        id: 'actions',
+        header: dictionary['module_1'].safetyRoles.actions,
+        cell: ({ row }) => {
+          const roleId = row.original.id
+          const isActive = row.original.isActive
+
+          return (
+            <div className='flex items-center gap-1'>
+              {/* تعديل الدور */}
+              <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.edit}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: <i className='ri-edit-box-line text-textSecondary' />
+                    }}
+                    dialog={SafetyStructureFormModal} //safetyrole form
+                    dialogProps={{ mode: 'edit', data: row.original, refetch }}
+                  />
+                </span>
+              </Tooltip>
+
+              {/* تفعيل / تعطيل الدور */}
+              <Tooltip title={isActive ? dictionary['shared'].archive : dictionary['shared'].activate}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: <i className={`ri-switch-line ${isActive ? 'text-success' : 'text-textSecondary'}`} />
+                    }}
+                    dialog={SafetyStructureFormModal} //confirmatio ndialog
+                    dialogProps={{
+                      type: 'patch',
+                      id: roleId,
+                      action: isActive ? 'deactivate' : 'activate',
+                      title: isActive ? 'Deactivate Role' : 'Activate Role',
+                      refetch
+                    }}
+                  />
+                </span>
+              </Tooltip>
+
+              {/* خيارات إضافية */}
+              <OptionMenu
+                iconClassName='text-textSecondary'
+                options={[
+                  {
+                    text: dictionary['shared'].delete,
+                    icon: <i className='ri-delete-bin-7-line' />,
+                    menuItemProps: {
+                      onClick: () => handleOpenDialog(roleId as string, setIsDeleteOpen),
+                      className: 'text-error'
+                    }
+                  }
+                ]}
+              />
+            </div>
+          )
+        },
+        enableSorting: false
       })
     ],
-    []
+    [dictionary]
   )
+
+  const sorting = useMemo(() => {
+    return queryParams.SortBy ? [{ id: queryParams.SortBy as any, desc: queryParams.SortOrder === 'desc' }] : []
+  }, [queryParams.SortBy, queryParams.SortOrder])
 
   const table = useReactTable({
     data,
     columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
     state: {
-      rowSelection,
-      globalFilter
+      sorting
     },
-    initialState: {
-      pagination: {
-        pageSize: 7
+    filterFns: { fuzzy: fuzzyFilter },
+
+    onSortingChange: updater => {
+      const newSorting = typeof updater === 'function' ? updater(table.getState().sorting) : updater
+
+      if (!newSorting.length) return
+
+      const newSortBy = String(newSorting[0].id)
+      const newSortOrder = newSorting[0].desc ? 'desc' : 'asc'
+
+      if (newSortBy === queryParams.SortBy && newSortOrder === queryParams.SortOrder) {
+        return
       }
+
+      updateParams({
+        SortBy: newSortBy,
+        SortOrder: newSortOrder
+      })
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
+    manualPagination: true,
+    manualSorting: true,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    getSortedRowModel: getSortedRowModel()
   })
+
+  const handleSearch = useCallback(
+    (value: string | number) => {
+      updateParams({ SearchTerm: String(value), Page: 1 })
+    },
+    [updateParams]
+  )
 
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
       <CardHeader
-        title={dictionary['module_1'].safetyStructure.Employees_List}
+        title={dictionary['module_1'].safetyRoles.Employees_List}
         className='flex flex-wrap gap-4'
         action={
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={dictionary['module_1'].safetyStructure.Search_Employees}
-              className='min-w-[200px]'
-            />
+          <div className='flex flex-wrap items-center gap-4'>
+            {/* فلتر البحث بالاسم - Search Term */}
+            <DebouncedInput value={queryParams.SearchTerm ?? ''} onChange={handleSearch} />
 
-            <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
+            {/* فلتر الحالة - Active Status */}
+            <FormControl size='small' className='min-w-[150px]'>
+              <InputLabel>{dictionary['module_1'].safetyRoles.status}</InputLabel>
+              <Select
+                label={dictionary['module_1'].safetyRoles.status}
+                value={queryParams.isActive ?? ''}
+                onChange={e => {
+                  const val = e.target.value
+
+                  updateParams({
+                    isActive: val === '' ? undefined : val === 'true',
+                    Page: 1
+                  })
+                }}
+              >
+                <MenuItem value=''>{dictionary['shared'].all}</MenuItem>
+                <MenuItem value='true'>{dictionary['module_1'].safetyRoles.statusActive}</MenuItem>
+                <MenuItem value='false'>{dictionary['module_1'].safetyRoles.statusInactive}</MenuItem>
+              </Select>
+            </FormControl>
+
+            <div className='flex items-center max-sm:flex-col gap-2 max-sm:is-full is-auto'>
               <OpenDialogOnElementClick
                 element={Button}
                 elementProps={{
-                  ...buttonProps(dictionary['module_1'].safetyStructure.Add_New_Employee, 'primary', 'contained'),
+                  ...buttonProps(dictionary['module_1'].safetyRoles.Add_New_Role, 'primary', 'contained'),
                   className: 'h-full min-w-[140px]'
                 }}
                 dialog={SafetyStructureFormModal}
-                dialogProps={{}}
+                dialogProps={{ mode: 'add', refetch }}
               />
               <OpenDialogOnElementClick
                 element={Button}
@@ -380,6 +363,7 @@ const SafetyStructureListTable = () => {
           </div>
         }
       />
+
       <div className='overflow-x-auto' ref={tableRef}>
         <table className={tableStyles.table}>
           <thead>
@@ -388,53 +372,62 @@ const SafetyStructureListTable = () => {
                 {headerGroup.headers.map(header => (
                   <th key={header.id}>
                     {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='ri-arrow-up-s-line text-xl' />,
-                            desc: <i className='ri-arrow-down-s-line text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
+                      <div
+                        className={classnames({
+                          'flex items-center': header.column.getIsSorted(),
+                          'cursor-pointer select-none': header.column.getCanSort()
+                        })}
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {{
+                          asc: <i className='ri-arrow-up-s-line text-xl' />,
+                          desc: <i className='ri-arrow-down-s-line text-xl' />
+                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                      </div>
                     )}
                   </th>
                 ))}
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
+          <tbody>
+            {loading ? (
               <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
+                  {/* يمكنك وضع Loader هنا */}
+                  <Typography>{dictionary['shared'].loading}</Typography>
+                </td>
+              </tr>
+            ) : data.length === 0 ? (
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
                   {dictionary['shared'].No_data_available}
                 </td>
               </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
+            ) : (
+              table.getRowModel().rows.map(row => (
+                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
         </table>
       </div>
+
+      <TablePagination
+        component='div'
+        count={meta.totalCount}
+        page={meta.page - 1}
+        rowsPerPage={meta.pageSize}
+        onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+        onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+        labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+        labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+      />
     </Card>
   )
 }
