@@ -141,6 +141,17 @@ export const closeIncident = async (id: string, incidentNumber: string, notes: s
 
 export type ExportFormat = 'pdf' | 'word' | 'report'
 
+export const getIncidentReportData = async (id: string): Promise<any> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.incidents.details.replace('{id}', id)}/report`)
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching incident report data:', error)
+    throw error
+  }
+}
+
 export const exportIncidentReport = async (id: string, incidentNumber: string, format: ExportFormat = 'pdf'): Promise<void> => {
   try {
     let endpoint = `${ENDPOINT_PATHS.incidents.details.replace('{id}', id)}/export/pdf`

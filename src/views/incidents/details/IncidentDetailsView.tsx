@@ -11,7 +11,12 @@ import { toast } from 'react-hot-toast'
 import Link from '@/components/Link'
 
 import { getIncidentById, exportIncidentReport, type ExportFormat } from '@/services/incident'
+import { getIncidentReportData } from '@/services/incident/core'
 import type { IncidentDetails } from '@/types/incidents'
+import type { IncidentReportData } from '@/types/incidents/report'
+import { exportToPdf } from '@/utils/exportToPdf'
+import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
+import { createPortal } from 'react-dom'
 
 import OverviewSection from './components/OverviewSection'
 import InjuriesSection from './components/InjuriesSection'
@@ -49,9 +54,9 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Export Menu State
   const [exportAnchorEl, setExportAnchorEl] = useState<null | HTMLElement>(null)
   const [exporting, setExporting] = useState(false)
+  const [reportData, setReportData] = useState<IncidentReportData | null>(null)
   const isExportMenuOpen = Boolean(exportAnchorEl)
 
   // Modal states
@@ -199,12 +204,35 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
     setExporting(true)
 
     try {
-      await exportIncidentReport(incident.id, incident.incidentNumber, format)
-      toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
+      if (format === 'pdf' || format === 'report') {
+        // Fetch full report data
+        const fullData = await getIncidentReportData(incident.id)
+
+        setReportData(fullData)
+
+        // Small timeout to ensure the component is rendered in the hidden container
+        setTimeout(async () => {
+          const element = document.getElementById('incident-report-root')
+
+          if (element) {
+            await exportToPdf(element, {
+              fileName: `incident-${incident.incidentNumber}.pdf`
+            })
+            toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
+          }
+
+          setReportData(null)
+          setExporting(false)
+        }, 500)
+      } else {
+        // Fallback for Word or other formats
+        await exportIncidentReport(incident.id, incident.incidentNumber, format)
+        toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
+        setExporting(false)
+      }
     } catch (error) {
       console.error('Export failed:', error)
       toast.error((dictionary['shared'] as any)?.ExportError || 'Export failed')
-    } finally {
       setExporting(false)
     }
   }
@@ -338,7 +366,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
                 <ListItemIcon>
                   <i className="ri-file-list-3-line" style={{ fontSize: 20 }} />
                 </ListItemIcon>
-                
+
                 {(dictionary['shared'] as any)?.FullReport || 'Full Incident Report'}
               </MenuItem>
             </Menu>
@@ -423,6 +451,14 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         incidentNumber={incident.incidentNumber}
         onSuccess={() => fetchIncident(true)}
       />
+
+      {/* Hidden Container for PDF Capture */}
+      {reportData && createPortal(
+        <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
+          <IncidentReportTemplate data={reportData} locale={locale as string} />
+        </Box>,
+        document.body
+      )}
     </Box>
   )
 }

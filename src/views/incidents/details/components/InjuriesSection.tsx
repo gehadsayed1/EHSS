@@ -332,7 +332,7 @@ return options
       getItemName={item => item.personName}
       addPermission='Incidents.Edit'
       editPermission='Incidents.Edit'
-      deletePermission='Incidents.Edit'
+      deletePermission='Incidents.Delete'
       splitLayout={true}
       mapItemToFormValues={item => ({
         personName: item.personName,

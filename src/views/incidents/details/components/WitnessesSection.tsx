@@ -273,7 +273,7 @@ const WitnessesSection = ({ incidentId }: Props) => {
       getItemName={item => item.name}
       addPermission='Incidents.Edit'
       editPermission='Incidents.Edit'
-      deletePermission='Incidents.Edit'
+      deletePermission='Incidents.Delete'
       mapItemToFormValues={item => ({
         name: item.name,
         jobTitle: item.jobTitle || '',

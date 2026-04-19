@@ -32,6 +32,7 @@ import {
   deleteInvestigationRootCause
 } from '@/services/incident'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 
 type Props = {
@@ -45,6 +46,7 @@ type Props = {
 const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSuccess }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
+  const { hasPermission } = useAppPermission()
   const [tabValue, setTabValue] = React.useState(0)
 
   // Define schema inside to handle localization if needed, or outside for performance
@@ -362,79 +364,101 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
         <Divider sx={{ mb: 4 }} />
 
         {/* Tabs for Separation */}
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
-          <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)}>
-            <Tab label={locale === 'ar' ? 'التحقيق الميداني' : 'Field Investigation'} />
-            <Tab label={locale === 'ar' ? 'تحليل 5W + H' : '5W + H Analysis'} />
-            <Tab label={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'} />
-          </Tabs>
-        </Box>
+        {(() => {
+          const availableSubTabs = [
+            {
+              id: 'field',
+              label: locale === 'ar' ? 'التحقيق الميداني' : 'Field Investigation',
+              component: (
+                <FieldInvestigationSection
+                  taskId={investigation.id}
+                  incidentId={investigation.incidentId}
+                  locale={locale}
+                  initialData={investigation.fieldInvestigation}
+                />
+              ),
+              permission: 'Investigations.Field'
+            },
+            {
+              id: 'interview',
+              label: locale === 'ar' ? 'تحليل 5W + H' : '5W + H Analysis',
+              component: (
+                <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} />
+              ),
+              permission: 'Investigations.Interview'
+            },
+            {
+              id: 'rca',
+              label: locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis',
+              component: (
+                <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
+                  key={`${investigation.id}-${rcaDataInfo.data.length}`}
+                  incidentId={investigation.id}
+                  title={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'}
+                  icon='ri-focus-3-line'
+                  iconBgColor='primary.lighter'
+                  iconColor='primary.main'
+                  addLabel={locale === 'ar' ? 'إضافة تحليل' : 'Add Analysis'}
+                  entityLabel={locale === 'ar' ? 'تحليل' : 'RCA Entry'}
+                  columns={rcaColumns as any}
+                  formSchema={rcaFormSchema}
+                  defaultFormValues={{
+                    rootCause: '',
+                    rootCauseAr: '',
+                    actualCauser: '',
+                    actualCauserAr: '',
+                    category: 1,
+                    preventionRequirement: '',
+                    preventionRequirementAr: '',
+                    responsiblePartyId: ''
+                  } as any}
+                  fields={rcaFields as any}
+                  useData={() => rcaDataInfo}
+                  createService={async (id, data) => {
+                    if (!id) throw new Error('Missing Task ID for RCA')
 
-        {/* Tab Content Section */}
-        <Box sx={{ flex: 1, overflow: 'auto', mt: 4 }}>
-          {tabValue === 0 && (
-            <FieldInvestigationSection
-              taskId={investigation.id}
-              incidentId={investigation.incidentId}
-              locale={locale}
-              initialData={investigation.fieldInvestigation}
-            />
-          )}
+                    await addInvestigationRootCause(id, {
+                      ...data,
+                      taskId: id,
+                      incidentId: investigation.incidentId
+                    })
+                    onSuccess?.()
+                  }}
+                  updateService={async (id, data) => {
+                    await updateInvestigationRootCause(id, data)
+                    onSuccess?.()
+                  }}
+                  deleteService={async id => {
+                    await deleteInvestigationRootCause(id)
+                    onSuccess?.()
+                  }}
+                  getItemName={item => item.rootCause}
+                  addPermission='RootCauseAnalysis.Create'
+                  editPermission='RootCauseAnalysis.Edit'
+                  deletePermission='RootCauseAnalysis.Edit'
+                  mapItemToFormValues={item => item}
+                />
+              ),
+              permission: 'RootCauseAnalysis.View'
+            }
+          ].filter(t => !t.permission || hasPermission(t.permission))
 
-          {tabValue === 1 && (
-            <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} />
-          )}
+          return (
+            <>
+              <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
+                <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)}>
+                  {availableSubTabs.map((tab, idx) => (
+                    <Tab key={tab.id} label={tab.label} />
+                  ))}
+                </Tabs>
+              </Box>
 
-          {tabValue === 2 && (
-            <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
-              key={`${investigation.id}-${rcaDataInfo.data.length}`}
-              incidentId={investigation.id}
-              title={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'}
-              icon='ri-focus-3-line'
-              iconBgColor='primary.lighter'
-              iconColor='primary.main'
-              addLabel={locale === 'ar' ? 'إضافة تحليل' : 'Add Analysis'}
-              entityLabel={locale === 'ar' ? 'تحليل' : 'RCA Entry'}
-              columns={rcaColumns as any}
-              formSchema={rcaFormSchema}
-              defaultFormValues={{
-                rootCause: '',
-                rootCauseAr: '',
-                actualCauser: '',
-                actualCauserAr: '',
-                category: 1,
-                preventionRequirement: '',
-                preventionRequirementAr: '',
-                responsiblePartyId: ''
-              } as any}
-              fields={rcaFields as any}
-              useData={() => rcaDataInfo}
-              createService={async (id, data) => {
-                if (!id) throw new Error('Missing Task ID for RCA')
-
-                await addInvestigationRootCause(id, {
-                  ...data,
-                  taskId: id,
-                  incidentId: investigation.incidentId
-                })
-                onSuccess?.()
-              }}
-              updateService={async (id, data) => {
-                await updateInvestigationRootCause(id, data)
-                onSuccess?.()
-              }}
-              deleteService={async id => {
-                await deleteInvestigationRootCause(id)
-                onSuccess?.()
-              }}
-              getItemName={item => item.rootCause}
-              addPermission='RootCauseAnalysis.Create'
-              editPermission='RootCauseAnalysis.Edit'
-              deletePermission='RootCauseAnalysis.Edit'
-              mapItemToFormValues={item => item}
-            />
-          )}
-        </Box>
+              <Box sx={{ flex: 1, overflow: 'auto', mt: 4 }}>
+                {availableSubTabs[tabValue]?.component}
+              </Box>
+            </>
+          )
+        })()}
       </Box>
     </Drawer>
   )

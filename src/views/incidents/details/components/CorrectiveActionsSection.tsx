@@ -550,7 +550,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                         </IconButton>
                       )}
 
-                      {action.status === 2 && hasPermission('CorrectiveActions.Edit') && (
+                      {action.status === 2 && hasPermission('CorrectiveActions.Complete') && (
                         <IconButton size='small' onClick={() => { setOpenCompleteModal(true); setActionMenuAction(action); }}>
                           <i className='ri-check-double-line' style={{ color: '#4caf50' }} />
                         </IconButton>

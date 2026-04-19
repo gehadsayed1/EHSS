@@ -54,7 +54,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
   const isDecisionSaved = Boolean(incident.decisionJustification)
 
   const { hasPermission } = useAppPermission()
-  const canDecide = hasPermission('Incidents.Edit')
+  const canDecide = hasPermission('Incidents.Approve')
 
   const {
     control,

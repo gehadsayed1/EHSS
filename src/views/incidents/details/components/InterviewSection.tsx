@@ -38,8 +38,8 @@ type Props = {
 
 
 const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount, disabled }: any) => {
-  const { hasPermission } = useAppPermission()
-  const canEdit = hasPermission('Investigations.Edit')
+  const { hasPermission, hasAnyPermission } = useAppPermission()
+  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
 
   const selectedKey = useWatch({
     control,
@@ -211,8 +211,8 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
 
 // Subcomponent heavily isolates array handling context per Category
 const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onChange }: { nestIndex: number, control: any, locale: string, section: typeof W5H_SECTIONS[0], expanded: boolean, onChange: (event: React.SyntheticEvent, isExpanded: boolean) => void }) => {
-  const { hasPermission } = useAppPermission()
-  const canEdit = hasPermission('Investigations.Edit')
+  const { hasPermission, hasAnyPermission } = useAppPermission()
+  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -318,8 +318,8 @@ const InterviewSection = ({ taskId, locale, initialData }: Props) => {
   const [fetching, setFetching] = useState(true)
   const [expandedAccordion, setExpandedAccordion] = useState<number | false>(0)
 
-  const { hasPermission } = useAppPermission()
-  const canEdit = hasPermission('Investigations.Edit')
+  const { hasPermission, hasAnyPermission } = useAppPermission()
+  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
 
   const { control, handleSubmit, reset } = useForm<InterviewFormValues>({
     defaultValues: {

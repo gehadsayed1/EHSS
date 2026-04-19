@@ -136,8 +136,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
   const [fetching, setFetching] = useState(true)
   const [incidentWitnesses, setIncidentWitnesses] = useState<Witness[]>([])
   const [serverAttachments, setServerAttachments] = useState<any[]>([])
-  const { hasPermission } = useAppPermission()
-  const canEdit = hasPermission('Investigations.Edit')
+  const { hasPermission, hasAnyPermission } = useAppPermission()
+  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Field'])
 
   const {
     control,
