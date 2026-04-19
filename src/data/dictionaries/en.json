@@ -1991,7 +1991,17 @@
         "source": "Source",
         "status": "Status",
         "reported": "Reported",
+        "linkedRisk": "Linked Risk",
         "actions": "Actions"
+      },
+      "linkRisk": {
+        "linkButton": "Link to Risk",
+        "searchPlaceholder": "Search risk…",
+        "cancel": "Cancel",
+        "linking": "Linking…",
+        "linkSuccess": "Risk linked successfully.",
+        "linkFailed": "Failed to link risk. Please retry.",
+        "notLinked": "Not linked"
       },
       "empty": {
         "title": "No Hazards Identified",
@@ -2021,6 +2031,177 @@
         "deleteFailed": "Failed to delete hazard.",
         "created": "Hazard created successfully.",
         "updated": "Hazard updated successfully."
+      },
+      "detail": {
+        "breadcrumb": "Hazard Identification",
+        "back": "Back",
+        "edit": "Edit",
+        "delete": "Delete",
+        "loadFailed": "Failed to load hazard details.",
+        "notFound": "Hazard not found.",
+        "deletedSuccess": "Hazard deleted.",
+        "deleteFailed": "Failed to delete hazard.",
+        "updatedSuccess": "Hazard updated successfully.",
+        "controlsChip": "{count} control",
+        "controlsChipPlural": "{count} controls",
+        "sections": {
+          "hazardDetails": "Hazard Details",
+          "classificationReporting": "Classification & Reporting",
+          "controlMeasures": "Control Measures",
+          "linkedRisk": "Linked to Risk Register"
+        },
+        "fields": {
+          "descriptionEn": "Description (EN)",
+          "descriptionAr": "Description (AR)",
+          "taskProcessEn": "Task / Process (EN)",
+          "taskProcessAr": "Task / Process (AR)",
+          "potentialConsequenceEn": "Potential Consequence (EN)",
+          "potentialConsequenceAr": "Potential Consequence (AR)",
+          "location": "Location",
+          "source": "Source",
+          "sourceId": "Source ID",
+          "reportedBy": "Reported By",
+          "reportedAt": "Reported At",
+          "createdAt": "Created At",
+          "lastUpdated": "Last Updated"
+        },
+        "controls": {
+          "noControls": "No control measures defined. Edit this hazard to add controls.",
+          "riskLinked": "Risk Linked"
+        },
+        "controlTypes": {
+          "0": "Elimination",
+          "1": "Substitution",
+          "2": "Engineering",
+          "3": "Administrative",
+          "4": "PPE"
+        }
+      },
+      "modal": {
+        "createTitle": "Create Hazard",
+        "editTitle": "Edit Hazard",
+        "editingSubtitle": "Editing {number}",
+        "newSubtitle": "New hazard identification record",
+        "stepIndicator": "Step {current} of {total}",
+        "cancel": "Cancel",
+        "back": "Back",
+        "next": "Next",
+        "saving": "Saving…",
+        "createButton": "Create Hazard",
+        "updateButton": "Update Hazard",
+        "saveFailed": "Failed to save hazard.",
+        "steps": {
+          "basicInfo": "Basic Info",
+          "riskLinking": "Risk Linking",
+          "controls": "Controls",
+          "review": "Review & Submit"
+        },
+        "validation": {
+          "hazardTypeRequired": "Hazard Type (EN) is required.",
+          "descriptionRequired": "Description (EN) is required.",
+          "controlDescRequired": "Control {n}: description is required."
+        }
+      },
+      "form": {
+        "sections": {
+          "hazardIdentity": "Hazard Identity",
+          "taskConsequence": "Task & Potential Consequence",
+          "locationClassification": "Location & Classification"
+        },
+        "fields": {
+          "hazardTypeEn": "Hazard Type (EN)",
+          "hazardTypeAr": "Hazard Type (AR)",
+          "hazardTypePlaceholder": "e.g. Chemical, Fire, Physical…",
+          "descriptionEn": "Description (EN)",
+          "descriptionAr": "Description (AR)",
+          "descriptionEnPlaceholder": "Describe the hazard in detail…",
+          "taskProcessEn": "Task or Process (EN)",
+          "taskProcessAr": "Task or Process (AR)",
+          "taskProcessEnPlaceholder": "e.g. Maintenance, Chemical handling…",
+          "potentialConsequenceEn": "Potential Consequence (EN)",
+          "potentialConsequenceAr": "Potential Consequence (AR)",
+          "potentialConsequenceEnPlaceholder": "e.g. Chemical burns, respiratory issues…",
+          "location": "Location",
+          "locationPlaceholder": "Select location",
+          "source": "Source",
+          "sourceNone": "None",
+          "status": "Status"
+        },
+        "sourceOptions": {
+          "incident": "Incident",
+          "observation": "Observation",
+          "inspection": "Inspection",
+          "audit": "Audit",
+          "nearMiss": "Near Miss"
+        },
+        "statusOptions": {
+          "open": "Open",
+          "inProgress": "In Progress",
+          "monitored": "Monitored",
+          "closed": "Closed"
+        }
+      },
+      "riskLink": {
+        "sectionTitle": "Link to Risk Register (Optional)",
+        "description": "Linking this hazard to an existing Risk Register record enables automatic control suggestions based on the risk's existing control measures.",
+        "searchPlaceholder": "Search by risk number or title…",
+        "searchLabel": "Link to Risk Register",
+        "linkedRisk": "Linked Risk",
+        "department": "Department",
+        "riskOwner": "Risk Owner",
+        "controlMeasuresAvailable": "Control Measures Available",
+        "suggestControlsTitle": "{count} control measure available",
+        "suggestControlsTitlePlural": "{count} control measures available",
+        "suggestControlsHint": "These will be added as editable controls in the next step.",
+        "suggestControlsButton": "Suggest Controls",
+        "linkedNoDetail": "Hazard is linked. Control suggestions are only available when the full risk record is loaded.",
+        "skipHint": "Skipping this step is fine — you can add controls manually in the next step."
+      },
+      "controlsStep": {
+        "title": "Control Measures",
+        "subtitle": "Define how this hazard is controlled or mitigated",
+        "noControlsTitle": "No controls defined yet",
+        "noControlsHint": "Go back to link a Risk and auto-suggest controls, or add them manually below.",
+        "controlLabel": "Control {n}",
+        "controlType": "Control Type",
+        "requiredPPE": "Required PPE — press Enter to add",
+        "descriptionEn": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "descriptionEnPlaceholder": "Describe the control measure…",
+        "removeControl": "Remove this control",
+        "addControl": "Add Control Measure",
+        "types": {
+          "0": "Elimination",
+          "1": "Substitution",
+          "2": "Engineering Controls",
+          "3": "Administrative Controls",
+          "4": "PPE"
+        }
+      },
+      "review": {
+        "title": "Review & Submit",
+        "subtitle": "Confirm all details before saving",
+        "sections": {
+          "hazardIdentity": "Hazard Identity",
+          "classification": "Classification",
+          "linkedRisk": "Linked Risk",
+          "controls": "Controls"
+        },
+        "fields": {
+          "hazardTypeEn": "Hazard Type (EN)",
+          "hazardTypeAr": "Hazard Type (AR)",
+          "descriptionEn": "Description (EN)",
+          "descriptionAr": "Description (AR)",
+          "taskProcessEn": "Task / Process (EN)",
+          "taskProcessAr": "Task / Process (AR)",
+          "potentialConsequenceEn": "Potential Consequence (EN)",
+          "potentialConsequenceAr": "Potential Consequence (AR)",
+          "location": "Location",
+          "locationSelected": "Selected",
+          "source": "Source",
+          "status": "Status"
+        },
+        "noControls": "No controls defined."
       }
     },
     "statistics": {

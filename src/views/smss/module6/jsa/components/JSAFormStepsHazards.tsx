@@ -10,13 +10,19 @@ import {
   IconButton,
   Tooltip,
   Autocomplete,
-  Chip
+  Chip,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
 } from '@mui/material'
 import type { HazardListItem } from '@/services/jsaService'
 import type { RiskDataType } from '@/services/riskService'
-import type { FormStep, FormHazard } from '../JSAForm'
+import type { FormStep, FormHazard, FormControl as FormControlType } from '../JSAForm'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
 import JSAFormRiskPreview from './JSAFormRiskPreview'
+
+type ControlTypeOption = { value: number; label: string }
 
 type Props = {
   f: RiskDict['jsa']['form']
@@ -26,6 +32,10 @@ type Props = {
   linkingHazardKey: string | null
   risksList: RiskDataType[]
   risksLoading: boolean
+  controlTypeOptions: ControlTypeOption[]
+  /** When true, renders the inline controls editor under each hazard.
+   *  Set false in wizard mode (controls live on their own step 3). */
+  showControls?: boolean
   cardSx: object
   hdr: (bg: string) => object
   onAddStep: () => void
@@ -39,6 +49,11 @@ type Props = {
   onOpenRiskLinker: (stepKey: string, hazardKey: string) => void
   onManualRiskLink: (stepKey: string, hazardKey: string, hazardId: string, risk: RiskDataType) => void
   onCancelRiskLink: () => void
+  onAddControl: (stepKey: string, hazardKey: string) => void
+  onRemoveControl: (stepKey: string, hazardKey: string, ctrlKey: string) => void
+  onUpdateControl: (stepKey: string, hazardKey: string, ctrlKey: string, patch: Partial<FormControlType>) => void
+  onAddPPETag: (stepKey: string, hazardKey: string, ctrlKey: string, value: string) => void
+  onRemovePPETag: (stepKey: string, hazardKey: string, ctrlKey: string, tag: string) => void
 }
 
 const JSAFormStepsHazards = ({
@@ -49,6 +64,8 @@ const JSAFormStepsHazards = ({
   linkingHazardKey,
   risksList,
   risksLoading,
+  controlTypeOptions,
+  showControls = true,
   cardSx,
   hdr,
   onAddStep,
@@ -61,7 +78,12 @@ const JSAFormStepsHazards = ({
   onSuggestControls,
   onOpenRiskLinker,
   onManualRiskLink,
-  onCancelRiskLink
+  onCancelRiskLink,
+  onAddControl,
+  onRemoveControl,
+  onUpdateControl,
+  onAddPPETag,
+  onRemovePPETag
 }: Props) => (
   <Box>
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
@@ -407,6 +429,180 @@ const JSAFormStepsHazards = ({
                               inputProps={{ dir: 'rtl' }}
                             />
                           </Box>
+
+                          {/* ── Controls (flat/edit mode only — wizard uses step 3) ── */}
+                          {showControls && (
+                            <Box sx={{ pl: 0.5, borderLeft: '3px solid', borderLeftColor: 'success.light' }}>
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  mb: 1,
+                                  pl: 1.5
+                                }}
+                              >
+                                <Typography
+                                  variant='caption'
+                                  fontWeight={700}
+                                  color='success.dark'
+                                  sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+                                >
+                                  <i className='ri-shield-check-line' style={{ marginRight: 4 }} />
+                                  {f.controls}
+                                  <Chip
+                                    label={hazard.controls.length}
+                                    size='small'
+                                    color='success'
+                                    variant='outlined'
+                                    sx={{ ml: 1, height: 18, fontSize: '0.65rem' }}
+                                  />
+                                </Typography>
+                                <Button
+                                  size='small'
+                                  color='success'
+                                  variant='outlined'
+                                  startIcon={<i className='ri-add-line' />}
+                                  onClick={() => onAddControl(step._key, hazard._key)}
+                                  sx={{ py: 0.25, fontSize: '0.75rem' }}
+                                >
+                                  {f.addControl}
+                                </Button>
+                              </Box>
+
+                              {hazard.controls.length === 0 && (
+                                <Box sx={{ py: 1, px: 2, bgcolor: 'success.lighter', borderRadius: 1, ml: 1.5 }}>
+                                  <Typography variant='caption' color='success.dark'>
+                                    {f.noControlsDefined}
+                                  </Typography>
+                                </Box>
+                              )}
+
+                              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pl: 1.5 }}>
+                                {hazard.controls.map((ctrl, ci) => (
+                                  <Paper
+                                    key={ctrl._key}
+                                    elevation={0}
+                                    sx={{ border: '1px solid', borderColor: 'success.light', borderRadius: 1.5, p: 2 }}
+                                  >
+                                    <Box
+                                      sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        mb: 2
+                                      }}
+                                    >
+                                      <Typography variant='caption' fontWeight={700} color='success.dark'>
+                                        {f.controlLabel.replace('{n}', String(ci + 1))}
+                                      </Typography>
+                                      <Tooltip title={f.removeControl}>
+                                        <IconButton
+                                          size='small'
+                                          color='error'
+                                          onClick={() => onRemoveControl(step._key, hazard._key, ctrl._key)}
+                                          sx={{
+                                            border: '1px solid',
+                                            borderColor: 'error.light',
+                                            bgcolor: 'error.lighter',
+                                            '&:hover': {
+                                              bgcolor: 'error.main',
+                                              color: '#fff',
+                                              borderColor: 'error.main'
+                                            }
+                                          }}
+                                        >
+                                          <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </Box>
+
+                                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                                      <FormControl size='small' fullWidth>
+                                        <InputLabel>{f.controlType}</InputLabel>
+                                        <Select
+                                          label={f.controlType}
+                                          value={ctrl.controlType}
+                                          onChange={e =>
+                                            onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                              controlType: Number(e.target.value)
+                                            })
+                                          }
+                                        >
+                                          {controlTypeOptions.map(o => (
+                                            <MenuItem key={o.value} value={o.value}>
+                                              {o.label}
+                                            </MenuItem>
+                                          ))}
+                                        </Select>
+                                      </FormControl>
+
+                                      <Box>
+                                        <TextField
+                                          label={f.requiredPPEShort}
+                                          size='small'
+                                          fullWidth
+                                          value={ctrl.ppeInput}
+                                          onChange={e =>
+                                            onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                              ppeInput: e.target.value
+                                            })
+                                          }
+                                          onKeyDown={e => {
+                                            if (e.key === 'Enter') {
+                                              e.preventDefault()
+                                              onAddPPETag(step._key, hazard._key, ctrl._key, ctrl.ppeInput)
+                                            }
+                                          }}
+                                        />
+                                        {ctrl.requiredPPE.length > 0 && (
+                                          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.75 }}>
+                                            {ctrl.requiredPPE.map(tag => (
+                                              <Chip
+                                                key={tag}
+                                                label={tag}
+                                                size='small'
+                                                variant='outlined'
+                                                onDelete={() => onRemovePPETag(step._key, hazard._key, ctrl._key, tag)}
+                                                sx={{ fontSize: '0.7rem' }}
+                                              />
+                                            ))}
+                                          </Box>
+                                        )}
+                                      </Box>
+
+                                      <TextField
+                                        label={f.descriptionEn}
+                                        size='small'
+                                        required
+                                        multiline
+                                        minRows={2}
+                                        value={ctrl.description}
+                                        onChange={e =>
+                                          onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                            description: e.target.value
+                                          })
+                                        }
+                                      />
+                                      <TextField
+                                        label={f.descriptionAr}
+                                        size='small'
+                                        multiline
+                                        minRows={2}
+                                        value={ctrl.descriptionAr}
+                                        onChange={e =>
+                                          onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                            descriptionAr: e.target.value
+                                          })
+                                        }
+                                        inputProps={{ dir: 'rtl' }}
+                                      />
+                                    </Box>
+                                  </Paper>
+                                ))}
+                              </Box>
+                            </Box>
+                          )}
                         </Box>
                       </Collapse>
                     </Paper>

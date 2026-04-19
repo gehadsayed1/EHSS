@@ -615,6 +615,7 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     linkingHazardKey,
     risksList,
     risksLoading,
+    controlTypeOptions: CONTROL_TYPE_OPTIONS,
     cardSx,
     hdr,
     onAddStep: addStep,
@@ -627,7 +628,12 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     onSuggestControls: suggestControlsFromRisk,
     onOpenRiskLinker: openRiskLinker,
     onManualRiskLink: handleManualRiskLink,
-    onCancelRiskLink: () => setLinkingHazardKey(null)
+    onCancelRiskLink: () => setLinkingHazardKey(null),
+    onAddControl: addControl,
+    onRemoveControl: removeControl,
+    onUpdateControl: updateControl,
+    onAddPPETag: addPPETag,
+    onRemovePPETag: removePPETag
   }
 
   const sharedControlsProps = {
@@ -681,7 +687,7 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
   if (useWizard) {
     const stepRenderers = [
       () => <JSAFormGeneralInfo {...sharedGeneralInfoProps} />,
-      () => <JSAFormStepsHazards {...sharedStepsHazardsProps} />,
+      () => <JSAFormStepsHazards {...sharedStepsHazardsProps} showControls={false} />,
       () => <JSAFormControls {...sharedControlsProps} />,
       () => <JSAFormReview {...sharedReviewProps} />
     ]

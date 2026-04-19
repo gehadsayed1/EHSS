@@ -20,8 +20,11 @@ import {
 import Link from '@/components/Link'
 import { getHazardById, deleteHazard } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
+import { getRiskById } from '@/services/riskService'
+import type { RiskDataType } from '@/services/riskService'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 type Props = { id: string }
 
@@ -31,14 +34,6 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
   if (status === 2) return 'warning'
   if (status === 3) return 'error'
   return 'default'
-}
-
-const CONTROL_LABELS: Record<number, string> = {
-  0: 'Elimination',
-  1: 'Substitution',
-  2: 'Engineering',
-  3: 'Administrative',
-  4: 'PPE'
 }
 
 // ─── Detail field ─────────────────────────────────────────────────────────────
@@ -121,8 +116,13 @@ const SectionHeader = ({
 const HazardDetailView = ({ id }: Props) => {
   const { lang: locale } = useParams()
   const router = useRouter()
+  const t = useRiskTranslations()
+  const d = t?.hazard?.detail
+  const f = d?.fields
+  const s = d?.sections
 
   const [hazard, setHazard] = useState<HazardListItem | null>(null)
+  const [linkedRisk, setLinkedRisk] = useState<RiskDataType | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [editOpen, setEditOpen] = useState(false)
@@ -137,10 +137,20 @@ const HazardDetailView = ({ id }: Props) => {
   const fetchHazard = useCallback(() => {
     setLoading(true)
     getHazardById(id)
-      .then(setHazard)
-      .catch(() => setError('Failed to load hazard details.'))
+      .then(h => {
+        setHazard(h)
+        // Fetch linked risk details if present
+        if (h.riskRegisterId) {
+          getRiskById(h.riskRegisterId)
+            .then(setLinkedRisk)
+            .catch(() => setLinkedRisk(null))
+        } else {
+          setLinkedRisk(null)
+        }
+      })
+      .catch(() => setError(d?.loadFailed ?? 'Failed to load hazard details.'))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetchHazard()
@@ -150,11 +160,11 @@ const HazardDetailView = ({ id }: Props) => {
     setDeleting(true)
     try {
       await deleteHazard(id)
-      setSnackbar({ open: true, message: 'Hazard deleted.', severity: 'success' })
+      setSnackbar({ open: true, message: d?.deletedSuccess ?? 'Hazard deleted.', severity: 'success' })
       setDeleteOpen(false)
       setTimeout(() => router.push(`/${locale}/risk-management/hazard-identification`), 1200)
     } catch {
-      setSnackbar({ open: true, message: 'Failed to delete hazard.', severity: 'error' })
+      setSnackbar({ open: true, message: d?.deleteFailed ?? 'Failed to delete hazard.', severity: 'error' })
     } finally {
       setDeleting(false)
     }
@@ -171,12 +181,19 @@ const HazardDetailView = ({ id }: Props) => {
   if (error || !hazard) {
     return (
       <Alert severity='error' sx={{ borderRadius: 2 }}>
-        {error || 'Hazard not found.'}
+        {error || d?.notFound || 'Hazard not found.'}
       </Alert>
     )
   }
 
   const controls = hazard.controls ?? []
+
+  const controlTypeLabel = (type: number, name?: string) => name || d?.controlTypes?.[String(type)] || `Type ${type}`
+
+  const controlsChipLabel =
+    controls.length === 1
+      ? (d?.controlsChip ?? '{count} control').replace('{count}', '1')
+      : (d?.controlsChipPlural ?? '{count} controls').replace('{count}', String(controls.length))
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
@@ -195,7 +212,7 @@ const HazardDetailView = ({ id }: Props) => {
           }}
         >
           <i className='ri-home-8-line' style={{ fontSize: 14 }} />
-          Hazard Identification
+          {d?.breadcrumb ?? 'Hazard Identification'}
         </MuiLink>
         <Typography color='text.primary' variant='body2' fontWeight={600}>
           {hazard.hazardNumber ?? id}
@@ -247,7 +264,7 @@ const HazardDetailView = ({ id }: Props) => {
                   {hazard.hazardType}
                 </Typography>
                 <Chip
-                  label={hazard.statusName}
+                  label={hazard.statusName ?? t?.enums?.hazardStatus?.[String(hazard.status)]}
                   size='small'
                   variant='tonal'
                   color={getStatusColor(hazard.status)}
@@ -255,7 +272,7 @@ const HazardDetailView = ({ id }: Props) => {
                 />
                 {controls.length > 0 && (
                   <Chip
-                    label={`${controls.length} control${controls.length !== 1 ? 's' : ''}`}
+                    label={controlsChipLabel}
                     size='small'
                     color='success'
                     variant='tonal'
@@ -302,7 +319,7 @@ const HazardDetailView = ({ id }: Props) => {
               onClick={() => router.push(`/${locale}/risk-management/hazard-identification`)}
               sx={{ textTransform: 'none' }}
             >
-              Back
+              {d?.back ?? 'Back'}
             </Button>
             <Button
               variant='outlined'
@@ -312,7 +329,7 @@ const HazardDetailView = ({ id }: Props) => {
               onClick={() => setEditOpen(true)}
               sx={{ textTransform: 'none' }}
             >
-              Edit
+              {d?.edit ?? 'Edit'}
             </Button>
             <Button
               variant='outlined'
@@ -322,7 +339,7 @@ const HazardDetailView = ({ id }: Props) => {
               onClick={() => setDeleteOpen(true)}
               sx={{ textTransform: 'none' }}
             >
-              Delete
+              {d?.delete ?? 'Delete'}
             </Button>
           </Stack>
         </CardContent>
@@ -331,20 +348,34 @@ const HazardDetailView = ({ id }: Props) => {
       {/* ── Hazard Details ── */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: '24px !important' }}>
-          <SectionHeader icon='ri-information-line' label='Hazard Details' color='warning' />
+          <SectionHeader icon='ri-information-line' label={s?.hazardDetails ?? 'Hazard Details'} color='warning' />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3 }}>
-            <DetailField icon='ri-text' label='Description (EN)' value={hazard.description} />
-            <DetailField icon='ri-text' label='Description (AR)' value={hazard.descriptionAr} dir='rtl' />
-            <DetailField icon='ri-tools-line' label='Task / Process (EN)' value={hazard.taskOrProcess} />
-            <DetailField icon='ri-tools-line' label='Task / Process (AR)' value={hazard.taskOrProcessAr} dir='rtl' />
+            <DetailField icon='ri-text' label={f?.descriptionEn ?? 'Description (EN)'} value={hazard.description} />
+            <DetailField
+              icon='ri-text'
+              label={f?.descriptionAr ?? 'Description (AR)'}
+              value={hazard.descriptionAr}
+              dir='rtl'
+            />
+            <DetailField
+              icon='ri-tools-line'
+              label={f?.taskProcessEn ?? 'Task / Process (EN)'}
+              value={hazard.taskOrProcess}
+            />
+            <DetailField
+              icon='ri-tools-line'
+              label={f?.taskProcessAr ?? 'Task / Process (AR)'}
+              value={hazard.taskOrProcessAr}
+              dir='rtl'
+            />
             <DetailField
               icon='ri-error-warning-line'
-              label='Potential Consequence (EN)'
+              label={f?.potentialConsequenceEn ?? 'Potential Consequence (EN)'}
               value={hazard.potentialConsequence}
             />
             <DetailField
               icon='ri-error-warning-line'
-              label='Potential Consequence (AR)'
+              label={f?.potentialConsequenceAr ?? 'Potential Consequence (AR)'}
               value={hazard.potentialConsequenceAr}
               dir='rtl'
             />
@@ -355,26 +386,30 @@ const HazardDetailView = ({ id }: Props) => {
       {/* ── Classification & Reporting ── */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: '24px !important' }}>
-          <SectionHeader icon='ri-map-pin-2-line' label='Classification & Reporting' color='primary' />
+          <SectionHeader
+            icon='ri-map-pin-2-line'
+            label={s?.classificationReporting ?? 'Classification & Reporting'}
+            color='primary'
+          />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 3 }}>
-            <DetailField icon='ri-map-pin-line' label='Location' value={hazard.locationName} />
-            <DetailField icon='ri-information-line' label='Source' value={hazard.source} />
-            <DetailField icon='ri-hashtag' label='Source ID' value={hazard.sourceId} />
-            <DetailField icon='ri-user-line' label='Reported By' value={hazard.reportedByName} />
+            <DetailField icon='ri-map-pin-line' label={f?.location ?? 'Location'} value={hazard.locationName} />
+            <DetailField icon='ri-information-line' label={f?.source ?? 'Source'} value={hazard.source} />
+            <DetailField icon='ri-hashtag' label={f?.sourceId ?? 'Source ID'} value={hazard.sourceId} />
+            <DetailField icon='ri-user-line' label={f?.reportedBy ?? 'Reported By'} value={hazard.reportedByName} />
             <DetailField
               icon='ri-calendar-line'
-              label='Reported At'
+              label={f?.reportedAt ?? 'Reported At'}
               value={hazard.reportedAt ? new Date(hazard.reportedAt).toLocaleString() : null}
             />
             <DetailField
               icon='ri-calendar-check-line'
-              label='Created At'
+              label={f?.createdAt ?? 'Created At'}
               value={hazard.createdAt ? new Date(hazard.createdAt).toLocaleDateString() : null}
             />
             {hazard.updatedAt && (
               <DetailField
                 icon='ri-edit-2-line'
-                label='Last Updated'
+                label={f?.lastUpdated ?? 'Last Updated'}
                 value={new Date(hazard.updatedAt).toLocaleDateString()}
               />
             )}
@@ -385,13 +420,18 @@ const HazardDetailView = ({ id }: Props) => {
       {/* ── Controls ── */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: '24px !important' }}>
-          <SectionHeader icon='ri-shield-check-line' label='Control Measures' color='success' count={controls.length} />
+          <SectionHeader
+            icon='ri-shield-check-line'
+            label={s?.controlMeasures ?? 'Control Measures'}
+            color='success'
+            count={controls.length}
+          />
 
           {controls.length === 0 ? (
             <Box sx={{ py: 4, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 1.5 }}>
               <i className='ri-shield-line' style={{ fontSize: 32, opacity: 0.2 }} />
               <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
-                No control measures defined. Edit this hazard to add controls.
+                {d?.controls?.noControls ?? 'No control measures defined. Edit this hazard to add controls.'}
               </Typography>
             </Box>
           ) : (
@@ -428,7 +468,7 @@ const HazardDetailView = ({ id }: Props) => {
                       {ci + 1}
                     </Box>
                     <Chip
-                      label={ctrl.controlTypeName || CONTROL_LABELS[ctrl.controlType] || `Type ${ctrl.controlType}`}
+                      label={controlTypeLabel(ctrl.controlType, ctrl.controlTypeName)}
                       size='small'
                       color='success'
                       variant='tonal'
@@ -493,14 +533,42 @@ const HazardDetailView = ({ id }: Props) => {
               </Box>
               <Box>
                 <Typography variant='body2' fontWeight={700} color='info.dark'>
-                  Linked to Risk Register
+                  {s?.linkedRisk ?? 'Linked to Risk Register'}
                 </Typography>
-                <Typography variant='caption' color='text.secondary' sx={{ fontFamily: 'monospace' }}>
-                  {hazard.riskRegisterId}
-                </Typography>
+                {linkedRisk ? (
+                  <>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.25, flexWrap: 'wrap' }}>
+                      <Chip
+                        label={linkedRisk.riskNumber}
+                        size='small'
+                        color='info'
+                        variant='outlined'
+                        sx={{ fontFamily: 'monospace', fontSize: '0.72rem', height: 20 }}
+                      />
+                      <Typography variant='body2' fontWeight={600}>
+                        {linkedRisk.title}
+                      </Typography>
+                    </Box>
+                    {linkedRisk.titleAr && (
+                      <Typography variant='caption' color='text.secondary' dir='rtl' display='block' sx={{ mt: 0.25 }}>
+                        {linkedRisk.titleAr}
+                      </Typography>
+                    )}
+                  </>
+                ) : (
+                  <Typography variant='caption' color='text.secondary' sx={{ fontFamily: 'monospace' }}>
+                    {hazard.riskRegisterId}
+                  </Typography>
+                )}
               </Box>
             </Box>
-            <Chip label='Risk Linked' color='info' variant='tonal' size='small' sx={{ fontWeight: 700 }} />
+            <Chip
+              label={d?.controls?.riskLinked ?? 'Risk Linked'}
+              color='info'
+              variant='tonal'
+              size='small'
+              sx={{ fontWeight: 700 }}
+            />
           </CardContent>
         </Card>
       )}
@@ -513,8 +581,7 @@ const HazardDetailView = ({ id }: Props) => {
         onSuccess={updated => {
           setHazard(updated)
           setEditOpen(false)
-          setSnackbar({ open: true, message: 'Hazard updated successfully.', severity: 'success' })
-          // Re-fetch to ensure controls and all fields are up-to-date from the server
+          setSnackbar({ open: true, message: d?.updatedSuccess ?? 'Hazard updated successfully.', severity: 'success' })
           fetchHazard()
         }}
       />

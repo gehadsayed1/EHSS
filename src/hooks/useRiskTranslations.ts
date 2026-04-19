@@ -203,6 +203,69 @@ export interface RiskDict {
     sourceFilter: Record<string, string>
     tooltips: Record<string, string>
     snackbar: Record<string, string>
+    linkRisk: Record<string, string>
+    detail: {
+      breadcrumb: string
+      back: string
+      edit: string
+      delete: string
+      loadFailed: string
+      notFound: string
+      deletedSuccess: string
+      deleteFailed: string
+      updatedSuccess: string
+      controlsChip: string
+      controlsChipPlural: string
+      sections: Record<string, string>
+      fields: Record<string, string>
+      controls: Record<string, string>
+      controlTypes: Record<string, string>
+    }
+    modal: {
+      createTitle: string
+      editTitle: string
+      editingSubtitle: string
+      newSubtitle: string
+      stepIndicator: string
+      cancel: string
+      back: string
+      next: string
+      saving: string
+      createButton: string
+      updateButton: string
+      saveFailed: string
+      steps: Record<string, string>
+      validation: Record<string, string>
+    }
+    form: {
+      sections: Record<string, string>
+      fields: Record<string, string>
+      sourceOptions: Record<string, string>
+      statusOptions: Record<string, string>
+    }
+    riskLink: Record<string, string>
+    controlsStep: {
+      title: string
+      subtitle: string
+      noControlsTitle: string
+      noControlsHint: string
+      controlLabel: string
+      controlType: string
+      requiredPPE: string
+      descriptionEn: string
+      descriptionAr: string
+      descriptionEnPlaceholder: string
+      removeControl: string
+      addControl: string
+      types: Record<string, string>
+    }
+    review: {
+      title: string
+      subtitle: string
+      sections: Record<string, string>
+      fields: Record<string, string>
+      noControls: string
+    }
   }
   statistics: {
     title: string

@@ -1991,7 +1991,17 @@
         "source": "المصدر",
         "status": "الحالة",
         "reported": "تاريخ الإبلاغ",
+        "linkedRisk": "الخطر المرتبط",
         "actions": "الإجراءات"
+      },
+      "linkRisk": {
+        "linkButton": "ربط بخطر",
+        "searchPlaceholder": "بحث عن خطر…",
+        "cancel": "إلغاء",
+        "linking": "جارٍ الربط…",
+        "linkSuccess": "تم ربط الخطر بنجاح.",
+        "linkFailed": "فشل ربط الخطر. يرجى المحاولة مرة أخرى.",
+        "notLinked": "غير مرتبط"
       },
       "empty": {
         "title": "لم يتم تحديد أي أخطار",
@@ -2021,6 +2031,177 @@
         "deleteFailed": "فشل حذف الخطر.",
         "created": "تم إنشاء الخطر بنجاح.",
         "updated": "تم تحديث الخطر بنجاح."
+      },
+      "detail": {
+        "breadcrumb": "تحديد الأخطار",
+        "back": "رجوع",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "loadFailed": "فشل تحميل تفاصيل الخطر.",
+        "notFound": "الخطر غير موجود.",
+        "deletedSuccess": "تم حذف الخطر.",
+        "deleteFailed": "فشل حذف الخطر.",
+        "updatedSuccess": "تم تحديث الخطر بنجاح.",
+        "controlsChip": "{count} ضابط",
+        "controlsChipPlural": "{count} ضوابط",
+        "sections": {
+          "hazardDetails": "تفاصيل الخطر",
+          "classificationReporting": "التصنيف والإبلاغ",
+          "controlMeasures": "إجراءات التحكم",
+          "linkedRisk": "مرتبط بسجل المخاطر"
+        },
+        "fields": {
+          "descriptionEn": "الوصف (EN)",
+          "descriptionAr": "الوصف (AR)",
+          "taskProcessEn": "المهمة / العملية (EN)",
+          "taskProcessAr": "المهمة / العملية (AR)",
+          "potentialConsequenceEn": "العواقب المحتملة (EN)",
+          "potentialConsequenceAr": "العواقب المحتملة (AR)",
+          "location": "الموقع",
+          "source": "المصدر",
+          "sourceId": "معرّف المصدر",
+          "reportedBy": "أبلغ عنه",
+          "reportedAt": "تاريخ الإبلاغ",
+          "createdAt": "تاريخ الإنشاء",
+          "lastUpdated": "آخر تحديث"
+        },
+        "controls": {
+          "noControls": "لا توجد إجراءات تحكم. عدّل هذا الخطر لإضافة ضوابط.",
+          "riskLinked": "مرتبط بخطر"
+        },
+        "controlTypes": {
+          "0": "إزالة",
+          "1": "استبدال",
+          "2": "ضوابط هندسية",
+          "3": "ضوابط إدارية",
+          "4": "معدات الحماية"
+        }
+      },
+      "modal": {
+        "createTitle": "إنشاء خطر",
+        "editTitle": "تعديل الخطر",
+        "editingSubtitle": "تعديل {number}",
+        "newSubtitle": "سجل تحديد خطر جديد",
+        "stepIndicator": "الخطوة {current} من {total}",
+        "cancel": "إلغاء",
+        "back": "رجوع",
+        "next": "التالي",
+        "saving": "جارٍ الحفظ…",
+        "createButton": "إنشاء خطر",
+        "updateButton": "تحديث الخطر",
+        "saveFailed": "فشل حفظ الخطر.",
+        "steps": {
+          "basicInfo": "المعلومات الأساسية",
+          "riskLinking": "ربط المخاطر",
+          "controls": "الضوابط",
+          "review": "مراجعة وإرسال"
+        },
+        "validation": {
+          "hazardTypeRequired": "نوع الخطر (EN) مطلوب.",
+          "descriptionRequired": "الوصف (EN) مطلوب.",
+          "controlDescRequired": "الضابط {n}: الوصف مطلوب."
+        }
+      },
+      "form": {
+        "sections": {
+          "hazardIdentity": "هوية الخطر",
+          "taskConsequence": "المهمة والعواقب المحتملة",
+          "locationClassification": "الموقع والتصنيف"
+        },
+        "fields": {
+          "hazardTypeEn": "نوع الخطر (EN)",
+          "hazardTypeAr": "نوع الخطر (AR)",
+          "hazardTypePlaceholder": "مثال: كيميائي، حريق، جسدي…",
+          "descriptionEn": "الوصف (EN)",
+          "descriptionAr": "الوصف (AR)",
+          "descriptionEnPlaceholder": "صف الخطر بالتفصيل…",
+          "taskProcessEn": "المهمة أو العملية (EN)",
+          "taskProcessAr": "المهمة أو العملية (AR)",
+          "taskProcessEnPlaceholder": "مثال: الصيانة، التعامل مع المواد الكيميائية…",
+          "potentialConsequenceEn": "العواقب المحتملة (EN)",
+          "potentialConsequenceAr": "العواقب المحتملة (AR)",
+          "potentialConsequenceEnPlaceholder": "مثال: حروق كيميائية، مشاكل تنفسية…",
+          "location": "الموقع",
+          "locationPlaceholder": "اختر الموقع",
+          "source": "المصدر",
+          "sourceNone": "لا يوجد",
+          "status": "الحالة"
+        },
+        "sourceOptions": {
+          "incident": "حادثة",
+          "observation": "ملاحظة",
+          "inspection": "تفتيش",
+          "audit": "تدقيق",
+          "nearMiss": "اقتراب من حادثة"
+        },
+        "statusOptions": {
+          "open": "مفتوح",
+          "inProgress": "قيد المعالجة",
+          "monitored": "تحت المراقبة",
+          "closed": "مغلق"
+        }
+      },
+      "riskLink": {
+        "sectionTitle": "ربط بسجل المخاطر (اختياري)",
+        "description": "يتيح ربط هذا الخطر بسجل مخاطر موجود اقتراح ضوابط تلقائية بناءً على إجراءات التحكم الموجودة.",
+        "searchPlaceholder": "بحث برقم الخطر أو العنوان…",
+        "searchLabel": "ربط بسجل المخاطر",
+        "linkedRisk": "الخطر المرتبط",
+        "department": "القسم",
+        "riskOwner": "مالك الخطر",
+        "controlMeasuresAvailable": "إجراءات التحكم المتاحة",
+        "suggestControlsTitle": "إجراء تحكم واحد متاح",
+        "suggestControlsTitlePlural": "{count} إجراءات تحكم متاحة",
+        "suggestControlsHint": "ستُضاف كضوابط قابلة للتعديل في الخطوة التالية.",
+        "suggestControlsButton": "اقتراح ضوابط",
+        "linkedNoDetail": "الخطر مرتبط. الاقتراحات متاحة فقط عند تحميل السجل الكامل.",
+        "skipHint": "تخطي هذه الخطوة مقبول — يمكنك إضافة ضوابط يدوياً في الخطوة التالية."
+      },
+      "controlsStep": {
+        "title": "إجراءات التحكم",
+        "subtitle": "حدد كيفية التحكم في هذا الخطر أو التخفيف منه",
+        "noControlsTitle": "لم يتم تحديد أي ضوابط بعد",
+        "noControlsHint": "ارجع لربط خطر واقتراح ضوابط تلقائياً، أو أضفها يدوياً أدناه.",
+        "controlLabel": "الضابط {n}",
+        "controlType": "نوع الضابط",
+        "requiredPPE": "معدات الحماية المطلوبة — اضغط Enter للإضافة",
+        "descriptionEn": "الوصف (EN)",
+        "descriptionAr": "الوصف (AR)",
+        "descriptionEnPlaceholder": "صف إجراء التحكم…",
+        "removeControl": "حذف هذا الضابط",
+        "addControl": "إضافة إجراء تحكم",
+        "types": {
+          "0": "إزالة",
+          "1": "استبدال",
+          "2": "ضوابط هندسية",
+          "3": "ضوابط إدارية",
+          "4": "معدات الحماية"
+        }
+      },
+      "review": {
+        "title": "مراجعة وإرسال",
+        "subtitle": "تأكد من جميع التفاصيل قبل الحفظ",
+        "sections": {
+          "hazardIdentity": "هوية الخطر",
+          "classification": "التصنيف",
+          "linkedRisk": "الخطر المرتبط",
+          "controls": "الضوابط"
+        },
+        "fields": {
+          "hazardTypeEn": "نوع الخطر (EN)",
+          "hazardTypeAr": "نوع الخطر (AR)",
+          "descriptionEn": "الوصف (EN)",
+          "descriptionAr": "الوصف (AR)",
+          "taskProcessEn": "المهمة / العملية (EN)",
+          "taskProcessAr": "المهمة / العملية (AR)",
+          "potentialConsequenceEn": "العواقب المحتملة (EN)",
+          "potentialConsequenceAr": "العواقب المحتملة (AR)",
+          "location": "الموقع",
+          "locationSelected": "محدد",
+          "source": "المصدر",
+          "status": "الحالة"
+        },
+        "noControls": "لا توجد ضوابط محددة."
       }
     },
     "statistics": {

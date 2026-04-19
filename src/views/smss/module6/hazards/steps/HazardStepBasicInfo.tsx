@@ -17,6 +17,7 @@ import {
 import { getSites } from '@/services/sitesService'
 import type { Site } from '@/services/sitesService'
 import type { HazardFormState } from '../types'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 type Props = {
   form: HazardFormState
@@ -37,17 +38,6 @@ const HAZARD_TYPES = [
   'Radiation',
   'Other'
 ]
-
-const SOURCE_OPTIONS = ['Incident', 'Observation', 'Inspection', 'Audit', 'Near Miss']
-
-const STATUS_OPTIONS = [
-  { value: 0, label: 'Open' },
-  { value: 1, label: 'In Progress' },
-  { value: 2, label: 'Monitored' },
-  { value: 3, label: 'Closed' }
-]
-
-// ─── Shared section card ──────────────────────────────────────────────────────
 
 const SectionCard = ({
   icon,
@@ -81,9 +71,13 @@ const SectionCard = ({
   </Paper>
 )
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 const HazardStepBasicInfo = ({ form, patch }: Props) => {
+  const t = useRiskTranslations()
+  const f = t?.hazard?.form?.fields
+  const s = t?.hazard?.form?.sections
+  const src = t?.hazard?.form?.sourceOptions
+  const st = t?.hazard?.form?.statusOptions
+
   const [sites, setSites] = useState<Site[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -97,10 +91,25 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
 
   const selectedSite = sites.find(s => s.id === form.locationId) ?? null
 
+  const SOURCE_OPTIONS = [
+    { value: 'Incident', label: src?.incident ?? 'Incident' },
+    { value: 'Observation', label: src?.observation ?? 'Observation' },
+    { value: 'Inspection', label: src?.inspection ?? 'Inspection' },
+    { value: 'Audit', label: src?.audit ?? 'Audit' },
+    { value: 'Near Miss', label: src?.nearMiss ?? 'Near Miss' }
+  ]
+
+  const STATUS_OPTIONS = [
+    { value: 0, label: st?.open ?? 'Open' },
+    { value: 1, label: st?.inProgress ?? 'In Progress' },
+    { value: 2, label: st?.monitored ?? 'Monitored' },
+    { value: 3, label: st?.closed ?? 'Closed' }
+  ]
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      {/* ── Hazard Identity ── */}
-      <SectionCard icon='ri-alert-line' title='Hazard Identity' color='warning'>
+      {/* Hazard Identity */}
+      <SectionCard icon='ri-alert-line' title={s?.hazardIdentity ?? 'Hazard Identity'} color='warning'>
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Autocomplete
@@ -112,10 +121,10 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               renderInput={p => (
                 <TextField
                   {...p}
-                  label='Hazard Type (EN)'
+                  label={f?.hazardTypeEn ?? 'Hazard Type (EN)'}
                   size='small'
                   required
-                  placeholder='e.g. Chemical, Fire, Physical…'
+                  placeholder={f?.hazardTypePlaceholder ?? 'e.g. Chemical, Fire, Physical…'}
                   InputProps={{
                     ...p.InputProps,
                     startAdornment: (
@@ -130,7 +139,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              label='Hazard Type (AR)'
+              label={f?.hazardTypeAr ?? 'Hazard Type (AR)'}
               size='small'
               fullWidth
               value={form.hazardTypeAr}
@@ -141,7 +150,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              label='Description (EN)'
+              label={f?.descriptionEn ?? 'Description (EN)'}
               size='small'
               fullWidth
               required
@@ -149,12 +158,12 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               minRows={3}
               value={form.description}
               onChange={e => patch({ description: e.target.value })}
-              placeholder='Describe the hazard in detail…'
+              placeholder={f?.descriptionEnPlaceholder ?? 'Describe the hazard in detail…'}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              label='Description (AR)'
+              label={f?.descriptionAr ?? 'Description (AR)'}
               size='small'
               fullWidth
               multiline
@@ -168,17 +177,17 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
         </Grid>
       </SectionCard>
 
-      {/* ── Task & Consequence ── */}
-      <SectionCard icon='ri-tools-line' title='Task & Potential Consequence' color='error'>
+      {/* Task & Consequence */}
+      <SectionCard icon='ri-tools-line' title={s?.taskConsequence ?? 'Task & Potential Consequence'} color='error'>
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              label='Task or Process (EN)'
+              label={f?.taskProcessEn ?? 'Task or Process (EN)'}
               size='small'
               fullWidth
               value={form.taskOrProcess}
               onChange={e => patch({ taskOrProcess: e.target.value })}
-              placeholder='e.g. Maintenance, Chemical handling…'
+              placeholder={f?.taskProcessEnPlaceholder ?? 'e.g. Maintenance, Chemical handling…'}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position='start'>
@@ -190,7 +199,7 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              label='Task or Process (AR)'
+              label={f?.taskProcessAr ?? 'Task or Process (AR)'}
               size='small'
               fullWidth
               value={form.taskOrProcessAr}
@@ -201,19 +210,19 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              label='Potential Consequence (EN)'
+              label={f?.potentialConsequenceEn ?? 'Potential Consequence (EN)'}
               size='small'
               fullWidth
               multiline
               minRows={2}
               value={form.potentialConsequence}
               onChange={e => patch({ potentialConsequence: e.target.value })}
-              placeholder='e.g. Chemical burns, respiratory issues…'
+              placeholder={f?.potentialConsequenceEnPlaceholder ?? 'e.g. Chemical burns, respiratory issues…'}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
-              label='Potential Consequence (AR)'
+              label={f?.potentialConsequenceAr ?? 'Potential Consequence (AR)'}
               size='small'
               fullWidth
               multiline
@@ -227,8 +236,12 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
         </Grid>
       </SectionCard>
 
-      {/* ── Location & Classification ── */}
-      <SectionCard icon='ri-map-pin-2-line' title='Location & Classification' color='primary'>
+      {/* Location & Classification */}
+      <SectionCard
+        icon='ri-map-pin-2-line'
+        title={s?.locationClassification ?? 'Location & Classification'}
+        color='primary'
+      >
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Autocomplete
@@ -254,9 +267,9 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
               renderInput={p => (
                 <TextField
                   {...p}
-                  label='Location'
+                  label={f?.location ?? 'Location'}
                   size='small'
-                  placeholder='Select location'
+                  placeholder={f?.locationPlaceholder ?? 'Select location'}
                   InputProps={{
                     ...p.InputProps,
                     startAdornment: (
@@ -271,12 +284,16 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 3 }}>
             <FormControl size='small' fullWidth>
-              <InputLabel>Source</InputLabel>
-              <Select label='Source' value={form.source} onChange={e => patch({ source: e.target.value })}>
-                <MenuItem value=''>None</MenuItem>
-                {SOURCE_OPTIONS.map(s => (
-                  <MenuItem key={s} value={s}>
-                    {s}
+              <InputLabel>{f?.source ?? 'Source'}</InputLabel>
+              <Select
+                label={f?.source ?? 'Source'}
+                value={form.source}
+                onChange={e => patch({ source: e.target.value })}
+              >
+                <MenuItem value=''>{f?.sourceNone ?? 'None'}</MenuItem>
+                {SOURCE_OPTIONS.map(o => (
+                  <MenuItem key={o.value} value={o.value}>
+                    {o.label}
                   </MenuItem>
                 ))}
               </Select>
@@ -284,8 +301,12 @@ const HazardStepBasicInfo = ({ form, patch }: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 3 }}>
             <FormControl size='small' fullWidth>
-              <InputLabel>Status</InputLabel>
-              <Select label='Status' value={form.status} onChange={e => patch({ status: Number(e.target.value) })}>
+              <InputLabel>{f?.status ?? 'Status'}</InputLabel>
+              <Select
+                label={f?.status ?? 'Status'}
+                value={form.status}
+                onChange={e => patch({ status: Number(e.target.value) })}
+              >
                 {STATUS_OPTIONS.map(o => (
                   <MenuItem key={o.value} value={o.value}>
                     {o.label}
