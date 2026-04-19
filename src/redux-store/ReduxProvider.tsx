@@ -8,6 +8,7 @@ import { Provider } from 'react-redux'
 
 import { store } from '@/redux-store'
 import { fetchUserWithPermissions, setUser } from './slices/userSlice'
+import { useNotifications } from '@/hooks/useNotifications'
 
 const ReduxProvider = ({ children, session }: { children: ReactNode; session?: any }) => {
   const lastFetchedUserId = useRef<string | null>(null)

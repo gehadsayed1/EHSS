@@ -54,6 +54,7 @@ import type { SafetyRole } from '@/types/smss/companyDataModule/safetyStructureT
 import OptionMenu from '@/@core/components/option-menu'
 import { useSafetyRoles } from '@/hooks/useSafetyRoles'
 import SafetyStructure from './SafetyStructure'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -308,8 +309,11 @@ const SafetyStructureListTable = () => {
     [updateParams]
   )
 
+  /* const { hasPermission } = useAppPermission() */
+
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
+      {/* {hasPermission('Users.Create') && 'can create'} */}
       <CardHeader
         title={dictionary['module_1'].safetyRoles.Employees_List}
         className='flex flex-wrap gap-4'

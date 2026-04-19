@@ -8,7 +8,6 @@ import { NextAuthProvider } from '@/contexts/nextAuthProvider'
 import { VerticalNavProvider } from '@menu/contexts/verticalNavContext'
 import { SettingsProvider } from '@core/contexts/settingsContext'
 import ThemeProvider from '@components/theme'
-import ReduxProvider from '@/redux-store/ReduxProvider'
 
 // Styled Component Imports
 import AppReactToastify from '@/libs/styles/AppReactToastify'
@@ -16,6 +15,9 @@ import AppReactToastify from '@/libs/styles/AppReactToastify'
 // Util Imports
 import { getMode, getSettingsFromCookie, getSystemMode } from '@core/utils/serverHelpers'
 import { authOptions } from '@/libs/auth'
+import { useNotifications } from '@/hooks/useNotifications'
+import { NotificationInitializer } from './NotificationInitializer'
+import ReduxProvider from '@/redux-store/ReduxProvider'
 
 type Props = ChildrenType & {
   direction: Direction
@@ -36,7 +38,10 @@ const Providers = async (props: Props) => {
       <VerticalNavProvider>
         <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
           <ThemeProvider direction={direction} systemMode={systemMode}>
-            <ReduxProvider session={session}>{children}</ReduxProvider>
+            <ReduxProvider session={session}>
+              {/* <NotificationInitializer /> */}
+              {children}
+            </ReduxProvider>
             <AppReactToastify direction={direction} hideProgressBar />
           </ThemeProvider>
         </SettingsProvider>

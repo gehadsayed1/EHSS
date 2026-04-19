@@ -7,6 +7,7 @@ import calendarReducer from '@/redux-store/slices/calendar'
 import kanbanReducer from '@/redux-store/slices/kanban'
 import emailReducer from '@/redux-store/slices/email'
 import userReducer from '@/redux-store/slices/userSlice'
+import notificationSliceReducer from '@/redux-store/slices/notification'
 
 export const store = configureStore({
   reducer: {
@@ -14,7 +15,8 @@ export const store = configureStore({
     calendarReducer,
     kanbanReducer,
     emailReducer,
-    user: userReducer
+    user: userReducer,
+    notifications: notificationSliceReducer
   },
   middleware: getDefaultMiddleware => getDefaultMiddleware({ serializableCheck: false })
 })
