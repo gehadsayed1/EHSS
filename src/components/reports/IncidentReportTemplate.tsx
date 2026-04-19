@@ -11,12 +11,15 @@ import ReportCorrectiveActions from './sections/ReportCorrectiveActions'
 interface IncidentReportTemplateProps {
   data: IncidentReportData | null
   locale?: string
+  exportSection?: string // 'all', 'injuries', 'witnesses', 'causes', 'corrective-actions', 'investigations'
 }
 
-const IncidentReportTemplate = ({ data, locale = 'en' }: IncidentReportTemplateProps) => {
+const IncidentReportTemplate = ({ data, locale = 'en', exportSection = 'all' }: IncidentReportTemplateProps) => {
   if (!data) return null
 
   const isRtl = locale === 'ar'
+
+  const showAll = exportSection === 'all'
 
   return (
     <Box
@@ -73,19 +76,29 @@ const IncidentReportTemplate = ({ data, locale = 'en' }: IncidentReportTemplateP
       <ReportHeader incident={data.incident} locale={locale} />
 
       {/* Details Section */}
-      <ReportDetails incident={data.incident} locale={locale} />
+      {(showAll || exportSection === 'details') && (
+        <ReportDetails incident={data.incident} locale={locale} />
+      )}
 
       {/* Witnesses Section - Map from top level or incident object */}
-      <ReportWitnesses witnesses={data.witnesses || data.incident.witnesses} locale={locale} />
+      {(showAll || exportSection === 'witnesses') && (
+        <ReportWitnesses witnesses={data.witnesses} locale={locale} />
+      )}
 
       {/* Injuries Section - Map from top level or incident object */}
-      <ReportInjuries injuries={data.injuries || data.incident.injuries} locale={locale} />
+      {(showAll || exportSection === 'injuries') && (
+        <ReportInjuries injuries={data.injuries} locale={locale} />
+      )}
 
-      {/* Investigation Section */}
-      <ReportInvestigation investigation={data.investigation} locale={locale} />
+      {/* Investigation Section (Includes RCA) */}
+      {(showAll || exportSection === 'investigations' || exportSection === 'causes') && (
+        <ReportInvestigation investigation={data.investigation} locale={locale} />
+      )}
 
       {/* Corrective Actions Section */}
-      <ReportCorrectiveActions actions={data.correctiveActions} locale={locale} />
+      {(showAll || exportSection === 'corrective-actions') && (
+        <ReportCorrectiveActions actions={data.correctiveActions} locale={locale} />
+      )}
 
       {/* Footer */}
       <Box sx={{ mt: 'auto', pt: 4 }}>

@@ -25,6 +25,7 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
+  Tooltip,
   Autocomplete,
   TablePagination
 } from '@mui/material'
@@ -47,6 +48,8 @@ type Props = {
   investigations: InvestigationDetails[]
   dictionary: any
   locale: string
+  onExport?: () => void
+  exporting?: boolean
   onSuccess?: () => void
 }
 
@@ -68,6 +71,8 @@ const InvestigationsSection = ({
   investigations: initialInvestigations,
   dictionary,
   locale,
+  onExport,
+  exporting = false,
   onSuccess
 }: Props) => {
   const { hasPermission } = useAppPermission()
@@ -308,16 +313,34 @@ const InvestigationsSection = ({
           </Box>
         </Box>
 
-        {hasPermission('Investigations.Create') && !showForm && (
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => setShowForm(true)}
-            sx={{ borderRadius: 1, minWidth: 160 }}
-          >
-            {dictionary['shared']?.CreateInvestigationTask || 'New Investigation'}
-          </Button>
-        )}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {onExport && (
+            <Tooltip title={dictionary['shared']?.Export || 'Export'}>
+              <IconButton 
+                onClick={onExport} 
+                disabled={exporting}
+                sx={{ 
+                  bgcolor: 'action.selected',
+                  color: 'primary.main',
+                  '&:hover': { bgcolor: 'action.hover' }
+                }}
+              >
+                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {hasPermission('Investigations.Create') && !showForm && (
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => setShowForm(true)}
+              sx={{ borderRadius: 1, minWidth: 160 }}
+            >
+              {dictionary['shared']?.CreateInvestigationTask || 'New Investigation'}
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {/* Status Filter Tabs */}

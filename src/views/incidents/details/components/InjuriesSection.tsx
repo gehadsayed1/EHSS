@@ -21,6 +21,8 @@ import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
 
 type Props = {
   incidentId: string
+  onExport?: () => void
+  exporting?: boolean
 }
 
 type SelectOption = {
@@ -74,7 +76,7 @@ const BodyAreaSummary = ({
   )
 }
 
-const InjuriesSection = ({ incidentId }: Props) => {
+const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
   const isArabic = locale === 'ar'
@@ -334,6 +336,8 @@ return options
       editPermission='Incidents.Edit'
       deletePermission='Incidents.Delete'
       splitLayout={true}
+      onExport={onExport}
+      exporting={exporting}
       mapItemToFormValues={item => ({
         personName: item.personName,
         jobTitle: item.jobTitle,

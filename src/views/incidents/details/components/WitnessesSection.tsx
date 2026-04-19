@@ -23,9 +23,11 @@ import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 type Props = {
   incidentId: string
+  onExport?: () => void
+  exporting?: boolean
 }
 
-const WitnessesSection = ({ incidentId }: Props) => {
+const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
   const isArabic = locale === 'ar'
@@ -274,6 +276,8 @@ const WitnessesSection = ({ incidentId }: Props) => {
       addPermission='Incidents.Edit'
       editPermission='Incidents.Edit'
       deletePermission='Incidents.Delete'
+      onExport={onExport}
+      exporting={exporting}
       mapItemToFormValues={item => ({
         name: item.name,
         jobTitle: item.jobTitle || '',

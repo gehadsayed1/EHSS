@@ -18,7 +18,8 @@ import {
   DialogActions,
   CircularProgress,
   TextField,
-  MenuItem
+  MenuItem,
+  Tooltip
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -66,6 +67,8 @@ interface Props<TItem extends { id: string }, TPayload extends object> {
   addPermission?: string
   editPermission?: string
   deletePermission?: string
+  onExport?: () => void
+  exporting?: boolean
 }
 
 const IncidentCrudSection = <TItem extends { id: string }, TPayload extends object>({
@@ -91,7 +94,9 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
   splitLayout = false,
   addPermission,
   editPermission,
-  deletePermission
+  deletePermission,
+  onExport,
+  exporting = false
 }: Props<TItem, TPayload>) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
@@ -217,11 +222,29 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
           </Box>
         </Box>
 
-        {canAdd && (
-          <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={handleAdd}>
-            {addLabel}
-          </Button>
-        )}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {onExport && (
+            <Tooltip title={shared.Export || 'Export'}>
+              <IconButton 
+                onClick={onExport} 
+                disabled={exporting}
+                sx={{ 
+                  bgcolor: 'action.selected',
+                  color: 'primary.main',
+                  '&:hover': { bgcolor: 'action.hover' }
+                }}
+              >
+                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {canAdd && (
+            <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={handleAdd}>
+              {addLabel}
+            </Button>
+          )}
+        </Box>
       </Box>
 
       <Box sx={{ overflowX: 'auto', borderRadius: '6px', border: '1px solid', borderColor: 'divider' }}>

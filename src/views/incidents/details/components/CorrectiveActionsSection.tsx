@@ -23,7 +23,8 @@ import {
   TablePagination,
   IconButton,
   Menu,
-  ListItemIcon
+  ListItemIcon,
+  Tooltip
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
 
@@ -54,6 +55,8 @@ type Props = {
   incidentId: string
   investigationTaskId: string
   locale: string
+  onExport?: () => void
+  exporting?: boolean
 }
 
 
@@ -175,7 +178,13 @@ const DepartmentPicker = ({ label, value, onChange, locale }: {
   )
 }
 
-const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: Props) => {
+const CorrectiveActionsSection = ({ 
+  incidentId, 
+  investigationTaskId, 
+  locale,
+  onExport,
+  exporting = false
+}: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const isArabic = locale === 'ar'
@@ -444,16 +453,34 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
           </Box>
         </Box>
 
-        {hasPermission('CorrectiveActions.Create') && (
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => handleOpen()}
-            sx={{ borderRadius: '10px', fontWeight: 700 }}
-          >
-            {shared.AddAction || (locale === 'ar' ? 'إضافة إجراء' : 'Add Action')}
-          </Button>
-        )}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {onExport && (
+            <Tooltip title={shared.Export || 'Export'}>
+              <IconButton 
+                onClick={onExport} 
+                disabled={exporting}
+                sx={{ 
+                  bgcolor: 'action.selected',
+                  color: 'primary.main',
+                  '&:hover': { bgcolor: 'action.hover' }
+                }}
+              >
+                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {hasPermission('CorrectiveActions.Create') && (
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => handleOpen()}
+              sx={{ borderRadius: '10px', fontWeight: 700 }}
+            >
+              {shared.AddAction || (locale === 'ar' ? 'إضافة إجراء' : 'Add Action')}
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {/* Table */}
