@@ -1,33 +1,20 @@
-import { Card, CardContent, Grid, Typography, Box, Divider } from '@mui/material'
+import { Card, CardContent, Grid, Typography, Box } from '@mui/material'
 import type { JSARiskSummary } from '@/types/jsa/index'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
-type Props = {
-  stepsCount: number
-  summary: JSARiskSummary
-}
+type Props = { stepsCount: number; summary: JSARiskSummary }
 
 const JSARiskSummaryBar = ({ stepsCount, summary }: Props) => {
+  const t = useRiskTranslations()
+  const s = t?.statistics?.cards
+  const j = t?.jsa?.columns
+
   const stats = [
+    { label: j?.steps, value: stepsCount, icon: 'ri-list-check-2', color: 'primary.main' },
+    { label: s?.totalHazards, value: summary.totalHazards, icon: 'ri-alert-line', color: 'error.main' },
+    { label: s?.totalControls, value: summary.totalControls, icon: 'ri-shield-check-line', color: 'success.main' },
     {
-      label: 'Total Steps',
-      value: stepsCount,
-      icon: 'ri-list-check-2',
-      color: 'primary.main'
-    },
-    {
-      label: 'Total Hazards',
-      value: summary.totalHazards,
-      icon: 'ri-alert-line',
-      color: 'error.main'
-    },
-    {
-      label: 'Total Controls',
-      value: summary.totalControls,
-      icon: 'ri-shield-check-line',
-      color: 'success.main'
-    },
-    {
-      label: 'PPE Types',
+      label: t?.statistics?.cards?.totalJSAs?.replace('JSAs', 'PPE') ?? 'PPE Types',
       value: summary.totalRequiredPPE.length,
       icon: 'ri-hard-hat-line',
       color: 'warning.main'

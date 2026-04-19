@@ -514,6 +514,8 @@ const HazardDetailView = ({ id }: Props) => {
           setHazard(updated)
           setEditOpen(false)
           setSnackbar({ open: true, message: 'Hazard updated successfully.', severity: 'success' })
+          // Re-fetch to ensure controls and all fields are up-to-date from the server
+          fetchHazard()
         }}
       />
 

@@ -24,6 +24,7 @@ import { getRiskAssessments, deleteRiskAssessment } from '@/services/riskAssessm
 import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { useSession } from 'next-auth/react'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import AssessmentForm from './AssessmentForm'
 import AssessmentDetailsDialog from './AssessmentDetailsDialog'
 
@@ -46,8 +47,9 @@ const RiskChip = ({ likelihood, severity }: { likelihood: number; severity: numb
 
 const AssessmentsSection = ({ riskId }: Props) => {
   const { data: session } = useSession()
+  const t = useRiskTranslations()
+  const a = t?.assessment
 
-  // TODO: replace with backend assessorName once field is confirmed
   const assessorLabel = useMemo(() => {
     const en = session?.user?.fullName
     const ar = session?.user?.fullNameAr
@@ -77,12 +79,12 @@ const AssessmentsSection = ({ riskId }: Props) => {
   }, [riskId])
 
   const handleDelete = async (assessment: RiskAssessmentResponse) => {
-    if (!window.confirm('Delete this assessment? This cannot be undone.')) return
+    if (!window.confirm(t?.common?.confirmDeleteMessage)) return
     try {
       await deleteRiskAssessment(assessment.id)
       await refresh()
     } catch {
-      alert('Failed to delete assessment.')
+      // warn only
     }
   }
 
@@ -101,7 +103,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
-        <Typography>Loading assessments...</Typography>
+        <Typography>{t?.common?.loading}</Typography>
       </Box>
     )
   }
@@ -112,7 +114,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Typography variant='h6' fontWeight={600}>
-            Risk Assessments
+            {a?.title}
           </Typography>
           <Chip
             label={assessments.length}
@@ -132,7 +134,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
             }}
             sx={{ textTransform: 'none', fontWeight: 500, px: 2, py: 0.75, borderRadius: 1 }}
           >
-            Conduct Assessment
+            {a?.conductAssessment}
           </Button>
           <IconButton
             size='small'
@@ -161,30 +163,37 @@ const AssessmentsSection = ({ riskId }: Props) => {
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
-                  {['Assessment Date', 'Assessor', 'Inherent Risk', 'Residual Risk', 'Decision', 'Actions'].map(col => (
-                    <TableCell
-                      key={col}
-                      sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}
-                      align={col === 'Actions' ? 'center' : 'left'}
-                    >
+                  {[
+                    a?.columns?.assessmentDate,
+                    a?.columns?.assessor,
+                    a?.columns?.inherentRisk,
+                    a?.columns?.residualRisk,
+                    a?.columns?.decision
+                  ].map(col => (
+                    <TableCell key={col} sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
                       {col}
                     </TableCell>
                   ))}
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }} align='center'>
+                    {a?.columns?.actions}
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {assessments.map((a, i) => {
-                  const decisionLabel = AcceptanceDecision.getEnglishName(a.decision as AcceptanceDecision)
+                {assessments.map((assessment, i) => {
+                  const decisionLabel =
+                    t?.enums?.decision?.[String(assessment.decision)] ??
+                    AcceptanceDecision.getEnglishName(assessment.decision as AcceptanceDecision)
                   const decisionColor: 'success' | 'warning' | 'error' =
-                    a.decision === AcceptanceDecision.Accept
+                    assessment.decision === AcceptanceDecision.Accept
                       ? 'success'
-                      : a.decision === AcceptanceDecision.Reduce
+                      : assessment.decision === AcceptanceDecision.Reduce
                         ? 'warning'
                         : 'error'
 
                   return (
                     <TableRow
-                      key={a.id ?? i}
+                      key={assessment.id ?? i}
                       sx={{ '&:hover': { bgcolor: 'action.hover' }, '&:last-child td': { border: 0 } }}
                     >
                       <TableCell sx={{ py: 2.5 }}>
@@ -194,7 +203,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
                             style={{ color: 'var(--mui-palette-text-disabled)', fontSize: 14 }}
                           />
                           <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                            {new Date(a.assessmentDate).toLocaleDateString()}
+                            {new Date(assessment.assessmentDate).toLocaleDateString()}
                           </Typography>
                         </Box>
                       </TableCell>
@@ -223,10 +232,10 @@ const AssessmentsSection = ({ riskId }: Props) => {
                         </Box>
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }}>
-                        <RiskChip likelihood={a.inherentLikelihood} severity={a.inherentSeverity} />
+                        <RiskChip likelihood={assessment.inherentLikelihood} severity={assessment.inherentSeverity} />
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }}>
-                        <RiskChip likelihood={a.residualLikelihood} severity={a.residualSeverity} />
+                        <RiskChip likelihood={assessment.residualLikelihood} severity={assessment.residualSeverity} />
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }}>
                         <Chip
@@ -238,12 +247,12 @@ const AssessmentsSection = ({ riskId }: Props) => {
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }} align='center'>
                         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                          <Tooltip title='View Details'>
+                          <Tooltip title={t?.common?.view}>
                             <Button
                               variant='outlined'
                               size='small'
                               startIcon={<i className='ri-eye-line' style={{ fontSize: 14 }} />}
-                              onClick={() => setViewAssessment(a)}
+                              onClick={() => setViewAssessment(assessment)}
                               sx={{
                                 textTransform: 'none',
                                 fontSize: '0.75rem',
@@ -255,13 +264,13 @@ const AssessmentsSection = ({ riskId }: Props) => {
                                 '&:hover': { bgcolor: 'primary.lighter' }
                               }}
                             >
-                              View
+                              {t?.common?.view}
                             </Button>
                           </Tooltip>
-                          <Tooltip title='Edit'>
+                          <Tooltip title={t?.common?.edit}>
                             <IconButton
                               size='small'
-                              onClick={() => openEdit(a)}
+                              onClick={() => openEdit(assessment)}
                               sx={{
                                 color: 'warning.main',
                                 border: '1px solid',
@@ -274,10 +283,10 @@ const AssessmentsSection = ({ riskId }: Props) => {
                               <i className='ri-edit-line' style={{ fontSize: 14 }} />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title='Delete'>
+                          <Tooltip title={t?.common?.delete}>
                             <IconButton
                               size='small'
-                              onClick={() => handleDelete(a)}
+                              onClick={() => handleDelete(assessment)}
                               sx={{
                                 color: 'error.main',
                                 border: '1px solid',
@@ -317,10 +326,10 @@ const AssessmentsSection = ({ riskId }: Props) => {
             />
           </Box>
           <Typography variant='h6' color='text.secondary' sx={{ mb: 1 }}>
-            No Risk Assessments Found
+            {a?.empty?.title}
           </Typography>
           <Typography variant='body2' color='text.disabled' sx={{ mb: 3 }}>
-            No assessments have been conducted for this risk yet.
+            {a?.empty?.message}
           </Typography>
           <Button
             variant='outlined'
@@ -328,12 +337,11 @@ const AssessmentsSection = ({ riskId }: Props) => {
             startIcon={<i className='ri-add-line' />}
             onClick={() => setShowForm(true)}
           >
-            Conduct Assessment
+            {a?.conductAssessment}
           </Button>
         </Box>
       )}
 
-      {/* Create / Edit Form Dialog */}
       <Dialog
         open={showForm}
         onClose={() => {
@@ -343,7 +351,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
         maxWidth='md'
         fullWidth
       >
-        <DialogTitle>{editAssessment ? 'Edit Assessment' : 'Conduct Assessment'}</DialogTitle>
+        <DialogTitle>{editAssessment ? a?.editAssessment : a?.conductAssessment}</DialogTitle>
         <DialogContent>
           <AssessmentForm
             riskId={riskId}
@@ -357,12 +365,15 @@ const AssessmentsSection = ({ riskId }: Props) => {
         </DialogContent>
       </Dialog>
 
-      {/* Details Dialog */}
       <AssessmentDetailsDialog
         open={!!viewAssessment}
         onClose={() => setViewAssessment(null)}
         assessment={viewAssessment}
         onEdit={() => viewAssessment && openEdit(viewAssessment)}
+        onDeleted={async () => {
+          setViewAssessment(null)
+          await refresh()
+        }}
       />
     </Box>
   )

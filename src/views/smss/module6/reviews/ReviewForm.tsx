@@ -18,6 +18,7 @@ import {
 import { createReview } from '@/services/riskReviewService'
 import type { RiskReviewResponse, RiskReviewCreateData } from '@/services/riskReviewService'
 import { EffectivenessResult } from '@/types/risk/enums'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 type Props = {
   riskId: string
@@ -25,13 +26,10 @@ type Props = {
   onCancel: () => void
 }
 
-const EFFECTIVENESS_OPTIONS = [
-  { value: EffectivenessResult.Effective, label: 'Effective' },
-  { value: EffectivenessResult.PartiallyEffective, label: 'Partially Effective' },
-  { value: EffectivenessResult.NotEffective, label: 'Not Effective' }
-]
-
 const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
+  const t = useRiskTranslations()
+  const f = t?.review?.fields
+
   const [reviewDate, setReviewDate] = useState(new Date().toISOString().split('T')[0])
   const [effectivenessResult, setEffectivenessResult] = useState<number>(EffectivenessResult.Effective)
   const [effectivenessNotes, setEffectivenessNotes] = useState('')
@@ -42,13 +40,18 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
+  const effectivenessOptions = [
+    { value: EffectivenessResult.Effective, label: t?.enums?.effectiveness?.['0'] },
+    { value: EffectivenessResult.PartiallyEffective, label: t?.enums?.effectiveness?.['1'] },
+    { value: EffectivenessResult.NotEffective, label: t?.enums?.effectiveness?.['2'] }
+  ]
+
   const handleSubmit = async () => {
     setError(null)
     if (!reviewDate) {
-      setError('Review date is required.')
+      setError(t?.review?.validation?.dateRequired ?? '...')
       return
     }
-
     const payload: RiskReviewCreateData = {
       riskRegisterId: riskId,
       reviewDate,
@@ -59,13 +62,12 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
       newActionsAr: newActionsAr || undefined,
       nextReviewDate: nextReviewDate || undefined
     }
-
     setSaving(true)
     try {
       const result = await createReview(payload)
       onSuccess(result)
     } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || 'Failed to create review.')
+      setError(err?.response?.data?.message || err?.message || (t?.review?.createFailed ?? '...'))
     } finally {
       setSaving(false)
     }
@@ -80,7 +82,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
       )}
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
         <TextField
-          label='Review Date'
+          label={f?.reviewDate}
           type='date'
           size='small'
           required
@@ -89,21 +91,21 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
           InputLabelProps={{ shrink: true }}
         />
         <FormControl size='small' required>
-          <InputLabel>Effectiveness Result</InputLabel>
+          <InputLabel>{f?.effectivenessResult}</InputLabel>
           <Select
-            label='Effectiveness Result'
+            label={f?.effectivenessResult}
             value={effectivenessResult}
             onChange={e => setEffectivenessResult(Number(e.target.value))}
           >
-            {EFFECTIVENESS_OPTIONS.map(opt => (
-              <MenuItem key={opt.value} value={opt.value}>
-                {opt.label}
+            {effectivenessOptions.map(o => (
+              <MenuItem key={o.value} value={o.value}>
+                {o.label}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
         <TextField
-          label='Effectiveness Notes'
+          label={f?.effectivenessNotes}
           size='small'
           multiline
           minRows={3}
@@ -112,7 +114,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
           sx={{ gridColumn: '1 / -1' }}
         />
         <TextField
-          label='New Actions (EN)'
+          label={f?.newActionsEn}
           size='small'
           multiline
           minRows={2}
@@ -120,7 +122,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
           onChange={e => setNewActions(e.target.value)}
         />
         <TextField
-          label='New Actions (AR)'
+          label={f?.newActionsAr}
           size='small'
           multiline
           minRows={2}
@@ -129,7 +131,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
           inputProps={{ dir: 'rtl' }}
         />
         <TextField
-          label='Next Review Date'
+          label={f?.nextReviewDate}
           type='date'
           size='small'
           value={nextReviewDate}
@@ -139,13 +141,13 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <FormControlLabel
             control={<Checkbox checked={requiresUpdate} onChange={e => setRequiresUpdate(e.target.checked)} />}
-            label={<Typography variant='body2'>Requires Update</Typography>}
+            label={<Typography variant='body2'>{f?.requiresUpdate}</Typography>}
           />
         </Box>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
         <Button variant='outlined' onClick={onCancel} disabled={saving}>
-          Cancel
+          {t?.common?.cancel}
         </Button>
         <Button
           variant='contained'
@@ -153,7 +155,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
           disabled={saving}
           startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
         >
-          Create Review
+          {t?.review?.addReview}
         </Button>
       </Box>
     </Box>

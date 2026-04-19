@@ -32,6 +32,7 @@ import {
 } from '@mui/material'
 import { getHazardsPaged, deleteHazard } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
 
@@ -45,30 +46,17 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
   return 'default'
 }
 
-const getStatusLabel = (statusName?: string, status?: number): string => {
-  if (statusName) return statusName
-  const map: Record<number, string> = { 0: 'Open', 1: 'In Progress', 2: 'Monitored', 3: 'Closed' }
-  return map[status ?? -1] ?? 'Unknown'
-}
-
-const STATUS_OPTIONS = [
-  { value: '' as const, label: 'All Statuses' },
-  { value: 0 as const, label: 'Open' },
-  { value: 1 as const, label: 'In Progress' },
-  { value: 2 as const, label: 'Monitored' },
-  { value: 3 as const, label: 'Closed' }
-]
-
-const SOURCE_OPTIONS = [
-  { value: '', label: 'All Sources' },
-  { value: 'Incident', label: 'Incident' },
-  { value: 'Observation', label: 'Observation' },
-  { value: 'Inspection', label: 'Inspection' }
-]
-
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
-const EmptyState = ({ hasFilters, onCreateClick }: { hasFilters: boolean; onCreateClick: () => void }) => (
+const EmptyState = ({
+  hasFilters,
+  onCreateClick,
+  t
+}: {
+  hasFilters: boolean
+  onCreateClick: () => void
+  t: ReturnType<typeof useRiskTranslations>
+}) => (
   <Card
     elevation={0}
     sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, textAlign: 'center', py: 8, px: 3 }}
@@ -88,16 +76,14 @@ const EmptyState = ({ hasFilters, onCreateClick }: { hasFilters: boolean; onCrea
       <i className='ri-alert-line' style={{ fontSize: 32, opacity: 0.4 }} />
     </Box>
     <Typography variant='h6' fontWeight={600} color='text.secondary' sx={{ mb: 1 }}>
-      {hasFilters ? 'No Results Found' : 'No Hazards Identified'}
+      {hasFilters ? t?.common?.noResults : t?.hazard?.empty?.title}
     </Typography>
     <Typography variant='body2' color='text.disabled' sx={{ mb: 3, maxWidth: 340, mx: 'auto' }}>
-      {hasFilters
-        ? "Try adjusting your search or filter to find what you're looking for."
-        : 'Start by identifying your first workplace hazard to build your safety register.'}
+      {hasFilters ? t?.common?.noResultsHint : t?.hazard?.empty?.message}
     </Typography>
     {!hasFilters && (
       <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
-        Identify Hazard
+        {t?.hazard?.identifyHazard}
       </Button>
     )}
   </Card>
@@ -109,11 +95,11 @@ const LoadingState = () => (
   </Box>
 )
 
-// ─── Main component ───────────────────────────────────────────────────────────
-
 const HazardListTable = () => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const t = useRiskTranslations()
+  const h = t?.hazard
 
   const [items, setItems] = useState<HazardListItem[]>([])
   const [totalCount, setTotalCount] = useState(0)
@@ -146,7 +132,7 @@ const HazardListTable = () => {
       setItems(res.items ?? [])
       setTotalCount(res.totalCount ?? 0)
     } catch {
-      setSnackbar({ open: true, message: 'Failed to load hazards.', severity: 'error' })
+      setSnackbar({ open: true, message: h?.snackbar?.loadFailed ?? '...', severity: 'error' })
     } finally {
       setLoading(false)
     }
@@ -161,11 +147,11 @@ const HazardListTable = () => {
     setDeleting(true)
     try {
       await deleteHazard(deleteTarget.id)
-      setSnackbar({ open: true, message: 'Hazard deleted successfully.', severity: 'success' })
+      setSnackbar({ open: true, message: h?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteTarget(null)
       fetchData()
     } catch {
-      setSnackbar({ open: true, message: 'Failed to delete hazard.', severity: 'error' })
+      setSnackbar({ open: true, message: h?.snackbar?.deleteFailed ?? '...', severity: 'error' })
     } finally {
       setDeleting(false)
     }
@@ -180,10 +166,10 @@ const HazardListTable = () => {
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography variant='h5' fontWeight={700}>
-            Hazard Identification
+            {h?.title}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
-            Identify, track, and manage workplace hazards across your organization
+            {h?.subtitle}
           </Typography>
         </Box>
         <Button
@@ -195,7 +181,7 @@ const HazardListTable = () => {
           }}
           sx={{ textTransform: 'none', fontWeight: 600 }}
         >
-          Identify Hazard
+          {h?.identifyHazard}
         </Button>
       </Box>
 
@@ -204,7 +190,7 @@ const HazardListTable = () => {
         <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
           <TextField
             size='small'
-            placeholder='Search by hazard type, description or number…'
+            placeholder={h?.searchPlaceholder}
             value={search}
             onChange={e => {
               setSearch(e.target.value)
@@ -221,9 +207,9 @@ const HazardListTable = () => {
           />
 
           <FormControl size='small' sx={{ minWidth: 155 }}>
-            <InputLabel>Status</InputLabel>
+            <InputLabel>{t?.table?.columns?.status}</InputLabel>
             <Select
-              label='Status'
+              label={t?.table?.columns?.status}
               value={statusFilter}
               onChange={e => {
                 const v = e.target.value as unknown as string
@@ -231,33 +217,32 @@ const HazardListTable = () => {
                 setPage(0)
               }}
             >
-              {STATUS_OPTIONS.map(o => (
-                <MenuItem key={String(o.value)} value={o.value}>
-                  {o.label}
-                </MenuItem>
-              ))}
+              <MenuItem value=''>{h?.statusFilter?.all}</MenuItem>
+              <MenuItem value={0}>{h?.statusFilter?.open}</MenuItem>
+              <MenuItem value={1}>{h?.statusFilter?.inProgress}</MenuItem>
+              <MenuItem value={2}>{h?.statusFilter?.monitored}</MenuItem>
+              <MenuItem value={3}>{h?.statusFilter?.closed}</MenuItem>
             </Select>
           </FormControl>
 
           <FormControl size='small' sx={{ minWidth: 145 }}>
-            <InputLabel>Source</InputLabel>
+            <InputLabel>{h?.columns?.source}</InputLabel>
             <Select
-              label='Source'
+              label={h?.columns?.source}
               value={sourceFilter}
               onChange={e => {
                 setSourceFilter(e.target.value)
                 setPage(0)
               }}
             >
-              {SOURCE_OPTIONS.map(o => (
-                <MenuItem key={o.value} value={o.value}>
-                  {o.label}
-                </MenuItem>
-              ))}
+              <MenuItem value=''>{h?.sourceFilter?.all}</MenuItem>
+              <MenuItem value='Incident'>{h?.sourceFilter?.incident}</MenuItem>
+              <MenuItem value='Observation'>{h?.sourceFilter?.observation}</MenuItem>
+              <MenuItem value='Inspection'>{h?.sourceFilter?.inspection}</MenuItem>
             </Select>
           </FormControl>
 
-          <Tooltip title='Refresh'>
+          <Tooltip title={t?.common?.refresh}>
             <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary' }}>
               <i className='ri-refresh-line' />
             </IconButton>
@@ -267,7 +252,7 @@ const HazardListTable = () => {
             <>
               <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
               <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
-                {totalCount} result{totalCount !== 1 ? 's' : ''}
+                {totalCount} {totalCount !== 1 ? t?.common?.resultsPlural : t?.common?.results}
               </Typography>
             </>
           )}
@@ -278,74 +263,33 @@ const HazardListTable = () => {
       {loading ? (
         <LoadingState />
       ) : items.length === 0 ? (
-        <EmptyState hasFilters={hasFilters} onCreateClick={() => setModalOpen(true)} />
+        <EmptyState hasFilters={hasFilters} t={t} onCreateClick={() => setModalOpen(true)} />
       ) : (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
           <TableContainer component={Paper} elevation={0}>
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                  {/* Hazard */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Hazard
-                  </TableCell>
-                  {/* Scope */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Task / Scope
-                  </TableCell>
-                  {/* Source */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Source
-                  </TableCell>
-                  {/* Status */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Status
-                  </TableCell>
-                  {/* Reported */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Reported
-                  </TableCell>
-                  {/* Actions */}
+                  {[
+                    h?.columns?.hazard,
+                    h?.columns?.taskScope,
+                    h?.columns?.source,
+                    h?.columns?.status,
+                    h?.columns?.reported
+                  ].map(col => (
+                    <TableCell
+                      key={col}
+                      sx={{
+                        fontWeight: 600,
+                        fontSize: '0.8rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: 0.5,
+                        py: 1.75
+                      }}
+                    >
+                      {col}
+                    </TableCell>
+                  ))}
                   <TableCell
                     align='center'
                     sx={{
@@ -357,7 +301,7 @@ const HazardListTable = () => {
                       width: 100
                     }}
                   >
-                    Actions
+                    {h?.columns?.actions}
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -432,7 +376,7 @@ const HazardListTable = () => {
                     {/* Status */}
                     <TableCell sx={{ py: 2 }}>
                       <Chip
-                        label={getStatusLabel(item.statusName, item.status)}
+                        label={item.statusName ?? t?.enums?.hazardStatus?.[String(item.status)] ?? ''}
                         color={getStatusColor(item.status)}
                         variant='tonal'
                         size='small'
@@ -453,12 +397,12 @@ const HazardListTable = () => {
                     {/* Actions */}
                     <TableCell align='center' sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title='View Details' arrow>
+                        <Tooltip title={h?.tooltips?.viewDetails} arrow>
                           <IconButton size='small' onClick={() => navigateTo(item.id)} sx={{ color: 'primary.main' }}>
                             <i className='ri-eye-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Edit' arrow>
+                        <Tooltip title={h?.tooltips?.edit} arrow>
                           <IconButton
                             size='small'
                             onClick={() => {
@@ -470,7 +414,7 @@ const HazardListTable = () => {
                             <i className='ri-edit-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Delete' arrow>
+                        <Tooltip title={h?.tooltips?.delete} arrow>
                           <IconButton size='small' onClick={() => setDeleteTarget(item)} sx={{ color: 'error.main' }}>
                             <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
                           </IconButton>
@@ -514,7 +458,7 @@ const HazardListTable = () => {
           setEditTarget(null)
           setSnackbar({
             open: true,
-            message: `Hazard ${editTarget ? 'updated' : 'created'} successfully.`,
+            message: editTarget ? (h?.snackbar?.updated ?? '...') : (h?.snackbar?.created ?? '...'),
             severity: 'success'
           })
           setItems(prev => {

@@ -44,13 +44,20 @@ import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskServ
 import { RiskStatus } from '@/types/risk/enums'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { getLocalizedUrl } from '@/utils/i18n'
-import { useDictionary } from '@/contexts/DictionaryContext'
-import { useRiskTableTranslations } from '@/hooks/useRiskTableTranslations'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { Locale } from '@configs/i18n'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
-const EmptyState = ({ hasFilters, onCreateClick }: { hasFilters: boolean; onCreateClick: () => void }) => (
+const EmptyState = ({
+  hasFilters,
+  onCreateClick,
+  t
+}: {
+  hasFilters: boolean
+  onCreateClick: () => void
+  t: ReturnType<typeof useRiskTranslations>
+}) => (
   <Card
     elevation={0}
     sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, textAlign: 'center', py: 8, px: 3 }}
@@ -70,16 +77,14 @@ const EmptyState = ({ hasFilters, onCreateClick }: { hasFilters: boolean; onCrea
       <i className='ri-file-search-line' style={{ fontSize: 32, opacity: 0.4 }} />
     </Box>
     <Typography variant='h6' fontWeight={600} color='text.secondary' sx={{ mb: 1 }}>
-      {hasFilters ? 'No Results Found' : 'No Risks Registered'}
+      {hasFilters ? t?.common?.noResults : t?.table?.noRisks}
     </Typography>
     <Typography variant='body2' color='text.disabled' sx={{ mb: 3, maxWidth: 340, mx: 'auto' }}>
-      {hasFilters
-        ? "Try adjusting your search or filter to find what you're looking for."
-        : 'Start by adding your first risk to the register.'}
+      {hasFilters ? t?.common?.noResultsHint : t?.table?.noRisksHint}
     </Typography>
     {!hasFilters && (
       <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
-        Add Risk
+        {t?.table?.addNew}
       </Button>
     )}
   </Card>
@@ -97,7 +102,7 @@ const RiskListTable = () => {
   const { lang: locale } = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const t = useRiskTableTranslations()
+  const t = useRiskTranslations()
 
   // ── State ──
   const [addRiskOpen, setAddRiskOpen] = useState(false)
@@ -112,10 +117,10 @@ const RiskListTable = () => {
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
   const [users, setUsers] = useState<{ id: string; name: string }[]>([])
   const [statuses] = useState([
-    { status: RiskStatus.Open, statusName: 'Open' },
-    { status: RiskStatus.InProgress, statusName: 'InProgress' },
-    { status: RiskStatus.Monitored, statusName: 'Monitored' },
-    { status: RiskStatus.Closed, statusName: 'Closed' }
+    { status: RiskStatus.Open, statusName: t?.enums?.riskStatus?.['0'] ?? 'Open' },
+    { status: RiskStatus.InProgress, statusName: t?.enums?.riskStatus?.['1'] ?? 'In Progress' },
+    { status: RiskStatus.Monitored, statusName: t?.enums?.riskStatus?.['2'] ?? 'Monitored' },
+    { status: RiskStatus.Closed, statusName: t?.enums?.riskStatus?.['3'] ?? 'Closed' }
   ])
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -136,12 +141,11 @@ const RiskListTable = () => {
   const handleEditClick = async (risk: RiskDataType) => {
     setEditLoadingId(risk.id)
     try {
-      // Fetch full detail so chemical fields (null in paged listing) are populated
       const full = await getRiskById(risk.id)
       setSelectedRisk(full)
       setAddRiskOpen(true)
     } catch {
-      showSnackbar('Failed to load risk details for editing', 'error')
+      showSnackbar(t?.table?.snackbar?.loadFailed ?? '...', 'error')
     } finally {
       setEditLoadingId(null)
     }
@@ -156,10 +160,10 @@ const RiskListTable = () => {
     setDeleteDialog(d => ({ ...d, deleting: true }))
     try {
       await deleteRisk(deleteDialog.risk.id)
-      showSnackbar('Risk deleted successfully', 'success')
+      showSnackbar(t?.table?.delete?.success ?? '...', 'success')
       fetchRisks()
     } catch {
-      showSnackbar('Failed to delete risk', 'error')
+      showSnackbar(t?.table?.delete?.failed ?? '...', 'error')
     } finally {
       setDeleteDialog({ open: false, risk: null, deleting: false })
     }
@@ -224,10 +228,10 @@ const RiskListTable = () => {
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography variant='h5' fontWeight={700}>
-            {t.title}
+            {t?.table?.title}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
-            {t.filters}
+            {t?.table?.filters}
           </Typography>
         </Box>
         <Button
@@ -239,7 +243,7 @@ const RiskListTable = () => {
           }}
           sx={{ textTransform: 'none', fontWeight: 600 }}
         >
-          {t.addNew}
+          {t?.table?.addNew}
         </Button>
       </Box>
 
@@ -248,7 +252,7 @@ const RiskListTable = () => {
         <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
           <TextField
             size='small'
-            placeholder={t.search}
+            placeholder={t?.table?.search}
             value={globalFilter}
             onChange={e => {
               setGlobalFilter(e.target.value)
@@ -265,16 +269,16 @@ const RiskListTable = () => {
           />
 
           <FormControl size='small' sx={{ minWidth: 155 }}>
-            <InputLabel>{t.columns.status}</InputLabel>
+            <InputLabel>{t?.table?.columns?.status}</InputLabel>
             <Select
-              label={t.columns.status}
+              label={t?.table?.columns?.status}
               value={filters.status}
               onChange={e => {
                 setFilters(p => ({ ...p, status: e.target.value }))
                 setPage(0)
               }}
             >
-              <MenuItem value=''>All Statuses</MenuItem>
+              <MenuItem value=''>{t?.table?.filter?.allStatuses}</MenuItem>
               {statuses.map(s => (
                 <MenuItem key={s.status} value={s.status.toString()}>
                   {s.statusName}
@@ -284,16 +288,16 @@ const RiskListTable = () => {
           </FormControl>
 
           <FormControl size='small' sx={{ minWidth: 165 }}>
-            <InputLabel>{t.columns.department}</InputLabel>
+            <InputLabel>{t?.table?.columns?.department}</InputLabel>
             <Select
-              label={t.columns.department}
+              label={t?.table?.columns?.department}
               value={filters.departmentId}
               onChange={e => {
                 setFilters(p => ({ ...p, departmentId: e.target.value }))
                 setPage(0)
               }}
             >
-              <MenuItem value=''>All Departments</MenuItem>
+              <MenuItem value=''>{t?.table?.filter?.allDepartments}</MenuItem>
               {departments.map(d => (
                 <MenuItem key={d.id} value={d.id}>
                   {d.name}
@@ -302,7 +306,7 @@ const RiskListTable = () => {
             </Select>
           </FormControl>
 
-          <Tooltip title='Refresh'>
+          <Tooltip title={t?.common?.refresh}>
             <IconButton onClick={fetchRisks} size='small' sx={{ color: 'text.secondary' }}>
               <i className='ri-refresh-line' />
             </IconButton>
@@ -312,7 +316,7 @@ const RiskListTable = () => {
             <>
               <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
               <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
-                {totalRows} result{totalRows !== 1 ? 's' : ''}
+                {totalRows} {totalRows !== 1 ? t?.common?.resultsPlural : t?.common?.results}
               </Typography>
             </>
           )}
@@ -325,6 +329,7 @@ const RiskListTable = () => {
       ) : data.length === 0 ? (
         <EmptyState
           hasFilters={hasFilters}
+          t={t}
           onCreateClick={() => {
             setSelectedRisk(null)
             setAddRiskOpen(true)
@@ -336,72 +341,27 @@ const RiskListTable = () => {
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Risk
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Scope
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Hazard
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Owner
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Status
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Created
-                  </TableCell>
+                  {[
+                    { key: 'risk', label: t?.table?.columns?.risk },
+                    { key: 'scope', label: t?.table?.columns?.scope },
+                    { key: 'hazard', label: t?.table?.columns?.hazard },
+                    { key: 'owner', label: t?.table?.columns?.owner },
+                    { key: 'status', label: t?.table?.columns?.status },
+                    { key: 'created', label: t?.table?.columns?.created }
+                  ].map(col => (
+                    <TableCell
+                      key={col.key}
+                      sx={{
+                        fontWeight: 600,
+                        fontSize: '0.8rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: 0.5,
+                        py: 1.75
+                      }}
+                    >
+                      {col.label}
+                    </TableCell>
+                  ))}
                   <TableCell
                     align='center'
                     sx={{
@@ -413,7 +373,7 @@ const RiskListTable = () => {
                       width: 100
                     }}
                   >
-                    Actions
+                    {t?.table?.columns?.action}
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -559,12 +519,12 @@ const RiskListTable = () => {
                       {/* Actions */}
                       <TableCell align='center' sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
                         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                          <Tooltip title={t.actions.view} arrow>
+                          <Tooltip title={t?.table?.actions?.view} arrow>
                             <IconButton size='small' onClick={() => navigateTo(risk.id)} sx={{ color: 'primary.main' }}>
                               <i className='ri-eye-line' style={{ fontSize: 16 }} />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title={t.actions.edit} arrow>
+                          <Tooltip title={t?.table?.actions?.edit} arrow>
                             <IconButton
                               size='small'
                               onClick={() => handleEditClick(risk)}
@@ -578,7 +538,7 @@ const RiskListTable = () => {
                               )}
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title={t.actions.delete} arrow>
+                          <Tooltip title={t?.table?.actions?.delete} arrow>
                             <IconButton
                               size='small'
                               onClick={() => handleDeleteClick(risk)}
@@ -627,7 +587,10 @@ const RiskListTable = () => {
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
         onSuccess={() => {
           fetchRisks()
-          showSnackbar(selectedRisk ? 'Risk updated successfully' : 'Risk created successfully', 'success')
+          showSnackbar(
+            selectedRisk ? (t?.table?.snackbar?.updated ?? '...') : (t?.table?.snackbar?.created ?? '...'),
+            'success'
+          )
         }}
       />
 
@@ -654,14 +617,12 @@ const RiskListTable = () => {
         maxWidth='xs'
         fullWidth
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>Delete Risk</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t?.table?.delete?.title}</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to delete{' '}
-            <strong>
-              {deleteDialog.risk?.riskNumber} — {deleteDialog.risk?.title}
-            </strong>
-            ? This action cannot be undone.
+            {t?.table?.delete?.message
+              ?.replace('{riskNumber}', deleteDialog.risk?.riskNumber ?? '')
+              ?.replace('{title}', deleteDialog.risk?.title ?? '')}
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
@@ -671,7 +632,7 @@ const RiskListTable = () => {
             onClick={() => setDeleteDialog({ open: false, risk: null, deleting: false })}
             disabled={deleteDialog.deleting}
           >
-            Cancel
+            {t?.common?.cancel}
           </Button>
           <Button
             variant='contained'
@@ -686,7 +647,7 @@ const RiskListTable = () => {
               )
             }
           >
-            {deleteDialog.deleting ? 'Deleting…' : 'Delete'}
+            {deleteDialog.deleting ? t?.common?.deleting : t?.common?.delete}
           </Button>
         </DialogActions>
       </Dialog>

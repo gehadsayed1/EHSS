@@ -26,26 +26,36 @@ import { useRiskDetail } from '../RiskDetailContext'
 import ReviewForm from '@/views/smss/module6/reviews/ReviewForm'
 import CloseReviewDialog from '@/views/smss/module6/reviews/CloseReviewDialog'
 import { useSession } from 'next-auth/react'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 // ─── Effectiveness config ─────────────────────────────────────────────────────
-const effConfig = (val: number, isDark: boolean) => {
+const effConfig = (
+  val: number,
+  isDark: boolean,
+  t: ReturnType<typeof import('@/hooks/useRiskTranslations').useRiskTranslations>
+) => {
+  const labels = [
+    t?.enums?.effectiveness?.['0'] ?? 'Effective',
+    t?.enums?.effectiveness?.['1'] ?? 'Partially Effective',
+    t?.enums?.effectiveness?.['2'] ?? 'Not Effective'
+  ]
   const list = [
     {
       accent: isDark ? '#4ade80' : '#16a34a',
       bg: isDark ? 'rgba(74,222,128,0.12)' : 'rgba(22,163,74,0.08)',
-      label: 'Effective',
+      label: labels[0],
       icon: 'ri-checkbox-circle-fill'
     },
     {
       accent: isDark ? '#fbbf24' : '#d97706',
       bg: isDark ? 'rgba(251,191,36,0.12)' : 'rgba(217,119,6,0.08)',
-      label: 'Partially Effective',
+      label: labels[1],
       icon: 'ri-error-warning-fill'
     },
     {
       accent: isDark ? '#f87171' : '#dc2626',
       bg: isDark ? 'rgba(248,113,113,0.12)' : 'rgba(220,38,38,0.08)',
-      label: 'Not Effective',
+      label: labels[2],
       icon: 'ri-close-circle-fill'
     }
   ]
@@ -88,17 +98,19 @@ const ReviewEntry = ({
   index,
   total,
   isClosed,
-  onDelete
+  onDelete,
+  t
 }: {
   review: RiskReviewResponse
   index: number
   total: number
   isClosed: boolean
   onDelete: (r: RiskReviewResponse) => void
+  t: ReturnType<typeof useRiskTranslations>
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const eff = effConfig(review.effectivenessResult, isDark)
+  const eff = effConfig(review.effectivenessResult, isDark, t)
   const isLast = index === total - 1
   const reviewDate = new Date(review.reviewDate)
   const nextDate = review.nextReviewDate ? new Date(review.nextReviewDate) : null
@@ -171,7 +183,7 @@ const ReviewEntry = ({
           {/* Update required */}
           {review.requiresUpdate && (
             <Chip
-              label='Update Required'
+              label={t?.review?.updateRequired}
               size='small'
               sx={{
                 height: 22,
@@ -186,13 +198,13 @@ const ReviewEntry = ({
 
           {/* Action */}
           {isClosed ? (
-            <Tooltip title='Risk is closed — delete not permitted'>
+            <Tooltip title={t?.review?.lockedTooltip}>
               <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, opacity: 0.45 }}>
                 <i className='ri-lock-line' style={{ fontSize: 13, color: theme.palette.text.disabled }} />
               </Box>
             </Tooltip>
           ) : (
-            <Tooltip title='Delete'>
+            <Tooltip title={t?.review?.deleteTooltip}>
               <IconButton
                 size='small'
                 onClick={() => onDelete(review)}
@@ -245,11 +257,11 @@ const ReviewEntry = ({
               variant='caption'
               sx={{ fontSize: '0.75rem', color: isOverdue ? 'error.main' : 'text.secondary' }}
             >
-              Next review:&nbsp;
+              {t?.review?.nextReview}&nbsp;
               <strong>
                 {nextDate.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
               </strong>
-              {isOverdue && <span style={{ marginLeft: 4, fontWeight: 700 }}>· Overdue</span>}
+              {isOverdue && <span style={{ marginLeft: 4, fontWeight: 700 }}>· {t?.common?.overdue}</span>}
             </Typography>
           </Box>
         )}
@@ -278,7 +290,7 @@ const ReviewEntry = ({
                     fontSize: '0.62rem'
                   }}
                 >
-                  Notes
+                  {t?.review?.fields?.notes}
                 </Typography>
                 <Typography
                   variant='body2'
@@ -300,7 +312,7 @@ const ReviewEntry = ({
                     fontSize: '0.62rem'
                   }}
                 >
-                  New Actions
+                  {t?.review?.fields?.newActions}
                 </Typography>
                 <Typography
                   variant='body2'
@@ -317,7 +329,6 @@ const ReviewEntry = ({
   )
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
 const ReviewsSection = () => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
@@ -325,6 +336,8 @@ const ReviewsSection = () => {
   const isClosed = isRiskClosed(risk)
   const { data: session } = useSession()
   const closedByName = session?.user?.fullName || session?.user?.name || risk.riskOwnerName
+  const t = useRiskTranslations()
+  const r = t?.review
 
   const [reviews, setReviews] = useState<RiskReviewResponse[]>([])
   const [loading, setLoading] = useState(true)
@@ -354,27 +367,27 @@ const ReviewsSection = () => {
   }, [risk.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDelete = async (review: RiskReviewResponse) => {
-    if (!window.confirm('Delete this review? This cannot be undone.')) return
+    if (!window.confirm(t?.common?.confirmDeleteMessage)) return
     try {
       await deleteReview(review.id)
-      setSnackbar({ open: true, message: 'Review deleted.', severity: 'success' })
+      setSnackbar({ open: true, message: r?.snackbar?.deleted ?? '...', severity: 'success' })
       await fetchReviews()
       refreshRisk()
     } catch {
-      setSnackbar({ open: true, message: 'Failed to delete review.', severity: 'error' })
+      setSnackbar({ open: true, message: r?.snackbar?.deleteFailed ?? '...', severity: 'error' })
     }
   }
 
   const handleFormSuccess = async () => {
     setShowForm(false)
-    setSnackbar({ open: true, message: 'Review created.', severity: 'success' })
+    setSnackbar({ open: true, message: r?.snackbar?.created ?? '...', severity: 'success' })
     await fetchReviews()
     refreshRisk()
   }
 
   const handleCloseRiskSuccess = async () => {
     setCloseRiskOpen(false)
-    setSnackbar({ open: true, message: 'Risk closed successfully.', severity: 'success' })
+    setSnackbar({ open: true, message: r?.snackbar?.closedSuccess ?? '...', severity: 'success' })
     await fetchReviews()
     refreshRisk()
   }
@@ -384,13 +397,13 @@ const ReviewsSection = () => {
     try {
       await reopenRisk(risk)
       setReopenOpen(false)
-      setSnackbar({ open: true, message: 'Risk reopened successfully.', severity: 'success' })
+      setSnackbar({ open: true, message: r?.reopen?.success ?? '...', severity: 'success' })
       await fetchReviews()
       refreshRisk()
     } catch (err: any) {
       setSnackbar({
         open: true,
-        message: err?.response?.data?.message || err?.message || 'Failed to reopen risk.',
+        message: err?.response?.data?.message || err?.message || (r?.reopen?.failed ?? '...'),
         severity: 'error'
       })
     } finally {
@@ -402,7 +415,7 @@ const ReviewsSection = () => {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200, gap: 2 }}>
         <CircularProgress size={20} />
-        <Typography color='text.secondary'>Loading reviews…</Typography>
+        <Typography color='text.secondary'>{t?.common?.loading}</Typography>
       </Box>
     )
   }
@@ -428,12 +441,19 @@ const ReviewsSection = () => {
           <i className='ri-lock-2-fill' style={{ fontSize: 18, color: theme.palette.error.main, flexShrink: 0 }} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant='body2' fontWeight={700} color='error.main'>
-              Risk Closed
+              {r?.closed?.banner}
             </Typography>
             <Typography variant='caption' color='text.secondary'>
               {risk.closedAt
-                ? `Closed on ${new Date(risk.closedAt).toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })} · Reviews can still be added for audit purposes.`
-                : 'Reviews can still be added for audit purposes.'}
+                ? r?.closed?.bannerHint?.replace(
+                    '{date}',
+                    new Date(risk.closedAt).toLocaleDateString(undefined, {
+                      day: '2-digit',
+                      month: 'long',
+                      year: 'numeric'
+                    })
+                  )
+                : r?.closed?.bannerHintNoDate}
             </Typography>
           </Box>
           <Button
@@ -452,7 +472,7 @@ const ReviewsSection = () => {
               '&:hover': { borderColor: 'success.main', bgcolor: alpha(theme.palette.success.main, 0.08) }
             }}
           >
-            Reopen Risk
+            {r?.reopenRisk}
           </Button>
         </Box>
       )}
@@ -503,7 +523,7 @@ const ReviewsSection = () => {
                 mb: 1
               }}
             >
-              Closure Signature
+              {r?.closed?.closureSignature}
             </Typography>
             <Box
               sx={{
@@ -528,7 +548,7 @@ const ReviewsSection = () => {
                 color='text.disabled'
                 sx={{ display: 'block', mt: 0.75, fontSize: '0.7rem' }}
               >
-                Signed by <strong>{closedByName}</strong>
+                {r?.closed?.signedBy?.replace('{name}', closedByName ?? '')}
                 {' · '}
                 {new Date(risk.closedAt!).toLocaleDateString(undefined, {
                   day: '2-digit',
@@ -554,10 +574,14 @@ const ReviewsSection = () => {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Typography variant='h6' fontWeight={700}>
-            Review Timeline
+            {r?.title}
           </Typography>
           <Chip
-            label={`${reviews.length} review${reviews.length !== 1 ? 's' : ''}`}
+            label={
+              reviews.length !== 1
+                ? r?.reviewCountPlural?.replace('{count}', String(reviews.length))
+                : r?.reviewCount?.replace('{count}', String(reviews.length))
+            }
             size='small'
             color='primary'
             variant='outlined'
@@ -566,7 +590,7 @@ const ReviewsSection = () => {
           {isClosed && (
             <Chip
               icon={<i className='ri-lock-line' style={{ fontSize: 11, marginLeft: 5 }} />}
-              label='Closed'
+              label={r?.closed?.chip}
               size='small'
               sx={{
                 height: 22,
@@ -587,7 +611,7 @@ const ReviewsSection = () => {
             onClick={() => setShowForm(true)}
             sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: 1.5, fontSize: '0.8rem' }}
           >
-            Add Review
+            {r?.addReview}
           </Button>
           {!isClosed && (
             <Button
@@ -598,10 +622,10 @@ const ReviewsSection = () => {
               onClick={() => setCloseRiskOpen(true)}
               sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: 1.5, fontSize: '0.8rem' }}
             >
-              Close Risk
+              {r?.closeRisk}
             </Button>
           )}
-          <Tooltip title='Refresh'>
+          <Tooltip title={t?.common?.refresh}>
             <IconButton size='small' sx={{ color: 'text.secondary' }} onClick={fetchReviews}>
               <i className='ri-refresh-line' style={{ fontSize: 16 }} />
             </IconButton>
@@ -612,14 +636,15 @@ const ReviewsSection = () => {
       {/* ── Timeline ── */}
       {reviews.length > 0 ? (
         <Box sx={{ pl: 0.5 }}>
-          {reviews.map((r, i) => (
+          {reviews.map((rev, i) => (
             <ReviewEntry
-              key={r.id ?? i}
-              review={r}
+              key={rev.id ?? i}
+              review={rev}
               index={i}
               total={reviews.length}
               isClosed={isClosed}
               onDelete={handleDelete}
+              t={t}
             />
           ))}
         </Box>
@@ -649,10 +674,10 @@ const ReviewsSection = () => {
             <i className='ri-search-eye-line' style={{ fontSize: 26, color: theme.palette.primary.main }} />
           </Box>
           <Typography variant='h6' color='text.secondary' sx={{ mb: 0.75 }}>
-            No Reviews Yet
+            {r?.empty?.title}
           </Typography>
           <Typography variant='body2' color='text.disabled' sx={{ mb: 3 }}>
-            Start the review timeline by adding the first review.
+            {r?.empty?.message}
           </Typography>
           <Button
             variant='outlined'
@@ -661,14 +686,14 @@ const ReviewsSection = () => {
             onClick={() => setShowForm(true)}
             sx={{ textTransform: 'none', borderRadius: 1.5 }}
           >
-            Add First Review
+            {r?.addFirstReview}
           </Button>
         </Box>
       )}
 
       {/* ── Dialogs ── */}
       <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth='md' fullWidth>
-        <DialogTitle>Add Review</DialogTitle>
+        <DialogTitle>{r?.dialogTitle}</DialogTitle>
         <DialogContent>
           <ReviewForm riskId={risk.id} onSuccess={handleFormSuccess} onCancel={() => setShowForm(false)} />
         </DialogContent>
@@ -697,12 +722,11 @@ const ReviewsSection = () => {
           >
             <i className='ri-lock-unlock-line' style={{ fontSize: 17, color: theme.palette.success.main }} />
           </Box>
-          Reopen Risk
+          {r?.reopen?.title}
         </DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.7 }}>
-            This will reopen <strong>{risk.riskNumber}</strong> and restore it to an active lifecycle state. All
-            existing reviews will be preserved.
+            {r?.reopen?.message?.replace('{riskNumber}', risk.riskNumber)}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
@@ -713,7 +737,7 @@ const ReviewsSection = () => {
             disabled={reopening}
             sx={{ textTransform: 'none', borderRadius: 1.5 }}
           >
-            Cancel
+            {t?.common?.cancel}
           </Button>
           <Button
             variant='contained'
@@ -730,7 +754,7 @@ const ReviewsSection = () => {
             }
             sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5 }}
           >
-            {reopening ? 'Reopening…' : 'Confirm Reopen'}
+            {reopening ? r?.reopen?.confirming : r?.reopen?.confirm}
           </Button>
         </DialogActions>
       </Dialog>

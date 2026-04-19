@@ -31,6 +31,7 @@ import {
   SEVERITY_OPTIONS,
   DECISION_OPTIONS
 } from '@/utils/riskCalculation'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { getControlTypeName } from '@/constants/controlTypes'
 
@@ -78,6 +79,8 @@ const RiskPreviewChip = ({ likelihood, severity }: { likelihood: number; severit
 const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeverity, onSuccess, onCancel }: Props) => {
   const isEditMode = !!editAssessment
   const { data: session } = useSession()
+  const t = useRiskTranslations()
+  const f = t?.assessment?.fields
   const assessorLabel = useMemo(() => {
     const en = session?.user?.fullName
     const ar = session?.user?.fullNameAr
@@ -157,7 +160,6 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
       const payload = {
         ...form,
         assessmentDate: new Date(form.assessmentDate).toISOString(),
-        // In create mode, serialize selected controls to strings
         ...(!isEditMode && {
           existingControls: buildControlsString(selectedControls),
           existingControlsAr: buildControlsStringAr(selectedControls)
@@ -170,7 +172,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
       }
       onSuccess()
     } catch (err: any) {
-      setError(err?.response?.data?.message ?? 'Failed to save assessment')
+      setError(err?.response?.data?.message ?? t?.assessment?.saveFailed ?? '...')
     } finally {
       setLoading(false)
     }
@@ -193,7 +195,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
           <TextField
             fullWidth
             required
-            label='Assessment Date'
+            label={f?.assessmentDate}
             type='date'
             value={form.assessmentDate}
             onChange={set('assessmentDate')}
@@ -203,23 +205,23 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
 
         {/* Assessor (read-only, current user) */}
         <Grid size={{ xs: 12, md: 6 }}>
-          <TextField fullWidth label='Assessor / المقيم' value={assessorLabel} InputProps={{ readOnly: true }} />
+          <TextField fullWidth label={f?.assessor} value={assessorLabel} InputProps={{ readOnly: true }} />
         </Grid>
 
         {/* Inherent Risk */}
         <Grid size={{ xs: 12 }}>
           <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1, color: 'text.secondary' }}>
-            Inherent Risk (before controls)
+            {f?.inherentRisk}
           </Typography>
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }}>
           <FormControl fullWidth required>
-            <InputLabel>Inherent Likelihood</InputLabel>
-            <Select value={form.inherentLikelihood} onChange={set('inherentLikelihood')} label='Inherent Likelihood'>
+            <InputLabel>{f?.inherentLikelihood}</InputLabel>
+            <Select value={form.inherentLikelihood} onChange={set('inherentLikelihood')} label={f?.inherentLikelihood}>
               {LIKELIHOOD_OPTIONS.map(o => (
                 <MenuItem key={o.value} value={o.value}>
-                  {o.englishName}
+                  {t?.enums?.likelihood?.[String(o.value)] ?? o.englishName}
                 </MenuItem>
               ))}
             </Select>
@@ -228,11 +230,11 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
 
         <Grid size={{ xs: 12, md: 5 }}>
           <FormControl fullWidth required>
-            <InputLabel>Inherent Severity</InputLabel>
-            <Select value={form.inherentSeverity} onChange={set('inherentSeverity')} label='Inherent Severity'>
+            <InputLabel>{f?.inherentSeverity}</InputLabel>
+            <Select value={form.inherentSeverity} onChange={set('inherentSeverity')} label={f?.inherentSeverity}>
               {SEVERITY_OPTIONS.map(o => (
                 <MenuItem key={o.value} value={o.value}>
-                  {o.englishName}
+                  {t?.enums?.severity?.[String(o.value)] ?? o.englishName}
                 </MenuItem>
               ))}
             </Select>
@@ -246,19 +248,18 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
         {/* Existing Controls */}
         <Grid size={{ xs: 12 }}>
           <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1, color: 'text.secondary' }}>
-            Existing Controls
+            {f?.existingControls}
           </Typography>
         </Grid>
 
         {isEditMode ? (
-          // Edit mode: backend only returns strings — show as read-only
           <>
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
                 multiline
                 rows={3}
-                label='Existing Controls (English)'
+                label={f?.existingControlsEn}
                 value={form.existingControls}
                 InputProps={{ readOnly: true }}
               />
@@ -268,7 +269,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
                 fullWidth
                 multiline
                 rows={3}
-                label='Existing Controls (Arabic)'
+                label={f?.existingControlsAr}
                 value={form.existingControlsAr}
                 InputProps={{ readOnly: true }}
                 inputProps={{ dir: 'rtl' }}
@@ -276,7 +277,6 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
             </Grid>
           </>
         ) : (
-          // Create mode: multi-select Autocomplete
           <Grid size={{ xs: 12 }}>
             <Autocomplete
               multiple
@@ -302,9 +302,9 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
               renderInput={params => (
                 <TextField
                   {...params}
-                  label='Existing Controls'
-                  placeholder={controls.length === 0 ? '' : 'Select control methods'}
-                  helperText={controls.length === 0 ? 'No controls available for this risk' : undefined}
+                  label={f?.existingControls}
+                  placeholder={controls.length === 0 ? '' : f?.selectControls}
+                  helperText={controls.length === 0 ? f?.noControls : undefined}
                 />
               )}
             />
@@ -314,17 +314,17 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
         {/* Residual Risk */}
         <Grid size={{ xs: 12 }}>
           <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1, color: 'text.secondary' }}>
-            Residual Risk (after controls)
+            {f?.residualRisk}
           </Typography>
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }}>
           <FormControl fullWidth required>
-            <InputLabel>Residual Likelihood</InputLabel>
-            <Select value={form.residualLikelihood} onChange={set('residualLikelihood')} label='Residual Likelihood'>
+            <InputLabel>{f?.residualLikelihood}</InputLabel>
+            <Select value={form.residualLikelihood} onChange={set('residualLikelihood')} label={f?.residualLikelihood}>
               {LIKELIHOOD_OPTIONS.map(o => (
                 <MenuItem key={o.value} value={o.value}>
-                  {o.englishName}
+                  {t?.enums?.likelihood?.[String(o.value)] ?? o.englishName}
                 </MenuItem>
               ))}
             </Select>
@@ -333,11 +333,11 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
 
         <Grid size={{ xs: 12, md: 5 }}>
           <FormControl fullWidth required>
-            <InputLabel>Residual Severity</InputLabel>
-            <Select value={form.residualSeverity} onChange={set('residualSeverity')} label='Residual Severity'>
+            <InputLabel>{f?.residualSeverity}</InputLabel>
+            <Select value={form.residualSeverity} onChange={set('residualSeverity')} label={f?.residualSeverity}>
               {SEVERITY_OPTIONS.map(o => (
                 <MenuItem key={o.value} value={o.value}>
-                  {o.englishName}
+                  {t?.enums?.severity?.[String(o.value)] ?? o.englishName}
                 </MenuItem>
               ))}
             </Select>
@@ -351,32 +351,35 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
         {/* Decision */}
         <Grid size={{ xs: 12, md: 6 }}>
           <FormControl fullWidth required>
-            <InputLabel>Decision</InputLabel>
-            <Select value={form.decision} onChange={set('decision')} label='Decision'>
+            <InputLabel>{f?.decision}</InputLabel>
+            <Select value={form.decision} onChange={set('decision')} label={f?.decision}>
               {DECISION_OPTIONS.map(o => (
                 <MenuItem key={o.value} value={o.value}>
-                  {o.englishName}
+                  {t?.enums?.decision?.[String(o.value)] ?? o.englishName}
                 </MenuItem>
               ))}
             </Select>
           </FormControl>
           {form.decision !== suggestedDecision && (
             <Typography variant='caption' color='text.secondary' sx={{ mt: 0.5, display: 'block' }}>
-              Suggested: <strong>{AcceptanceDecision.getEnglishName(suggestedDecision)}</strong> based on residual risk
+              {f?.suggested?.replace(
+                '{name}',
+                t?.enums?.decision?.[String(suggestedDecision)] ?? AcceptanceDecision.getEnglishName(suggestedDecision)
+              )}
             </Typography>
           )}
         </Grid>
 
         {/* Notes */}
         <Grid size={{ xs: 12, md: 6 }}>
-          <TextField fullWidth multiline rows={3} label='Notes (English)' value={form.notes} onChange={set('notes')} />
+          <TextField fullWidth multiline rows={3} label={f?.notesEn} value={form.notes} onChange={set('notes')} />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
           <TextField
             fullWidth
             multiline
             rows={3}
-            label='Notes (Arabic)'
+            label={f?.notesAr}
             value={form.notesAr}
             onChange={set('notesAr')}
             inputProps={{ dir: 'rtl' }}
@@ -387,10 +390,14 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
         <Grid size={{ xs: 12 }}>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
             <Button onClick={onCancel} disabled={loading}>
-              Cancel
+              {t?.common?.cancel}
             </Button>
             <Button type='submit' variant='contained' disabled={loading}>
-              {loading ? 'Saving...' : editAssessment ? 'Update Assessment' : 'Create Assessment'}
+              {loading
+                ? t?.common?.saving
+                : editAssessment
+                  ? t?.assessment?.updateAssessment
+                  : t?.assessment?.createAssessment}
             </Button>
           </Box>
         </Grid>

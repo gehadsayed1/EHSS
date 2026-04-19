@@ -175,15 +175,45 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
         reportedById: form.reportedById || undefined,
         source: form.source || undefined,
         riskRegisterId: form.riskRegisterId || null,
-        status: form.status
+        status: form.status,
+        controls: form.controls.map(c => ({
+          ...(c._key.startsWith('hh') &&
+          editItem?.controls?.find(ec => ec.controlType === c.controlType && ec.description === c.description)?.id
+            ? {
+                id: editItem.controls.find(ec => ec.controlType === c.controlType && ec.description === c.description)!
+                  .id
+              }
+            : {}),
+          controlType: c.controlType,
+          description: c.description,
+          descriptionAr: c.descriptionAr || undefined,
+          requiredPPE: c.requiredPPE ?? []
+        }))
       }
 
-      const result =
+      const apiResult =
         isEdit && editItem
           ? await updateHazard(editItem.id, { ...payload, id: editItem.id })
           : await createHazard(payload)
 
-      onSuccess(result)
+      // Merge API response with form-derived values so fields the API may not
+      // echo back (source, controls, etc.) are always reflected in the UI.
+      const merged: HazardListItem = {
+        ...(editItem ?? {}),
+        ...apiResult,
+        source: apiResult.source ?? form.source ?? editItem?.source,
+        controls:
+          apiResult.controls && apiResult.controls.length > 0
+            ? apiResult.controls
+            : form.controls.map(c => ({
+                controlType: c.controlType,
+                description: c.description,
+                descriptionAr: c.descriptionAr,
+                requiredPPE: c.requiredPPE ?? []
+              }))
+      } as HazardListItem
+
+      onSuccess(merged)
       onClose()
     } catch (err: any) {
       setStepError(err?.response?.data?.message || err?.message || 'Failed to save hazard.')

@@ -26,6 +26,7 @@ import type { JSAResponse } from '@/services/jsaService'
 import { JSATaskStatus } from '@/types/risk/enums'
 import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMapper'
 import type { JSARiskSummary } from '@/types/jsa/index'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import JSAApproveDialog from './JSAApproveDialog'
 import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
@@ -39,6 +40,8 @@ type Props = { id: string }
 const JSADetailView = ({ id }: Props) => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const t = useRiskTranslations()
+  const j = t?.jsa
 
   const [jsa, setJsa] = useState<JSAResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -65,7 +68,7 @@ const JSADetailView = ({ id }: Props) => {
       const data = await getJSAById(id)
       applyJSA(data)
     } catch {
-      setSnackbar({ open: true, message: 'Failed to load JSA.', severity: 'error' })
+      setSnackbar({ open: true, message: j?.snackbar?.loadFailed ?? '...', severity: 'error' })
     } finally {
       setLoading(false)
     }
@@ -85,11 +88,11 @@ const JSADetailView = ({ id }: Props) => {
     setDeleting(true)
     try {
       await expireJSA(id)
-      setSnackbar({ open: true, message: 'JSA deleted.', severity: 'success' })
+      setSnackbar({ open: true, message: j?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteOpen(false)
       setTimeout(() => router.push(`/${locale}/risk-management/job-risk-analysis`), 1200)
     } catch {
-      setSnackbar({ open: true, message: 'Failed to delete JSA.', severity: 'error' })
+      setSnackbar({ open: true, message: j?.snackbar?.deleteFailed ?? '...', severity: 'error' })
     } finally {
       setDeleting(false)
     }
@@ -108,7 +111,7 @@ const JSADetailView = ({ id }: Props) => {
   if (!jsa) {
     return (
       <Alert severity='error' sx={{ borderRadius: 2 }}>
-        JSA not found or failed to load.
+        {j?.snackbar?.loadFailed}
       </Alert>
     )
   }
@@ -126,7 +129,7 @@ const JSADetailView = ({ id }: Props) => {
           sx={{ color: 'text.secondary', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 0.5 }}
         >
           <i className='ri-home-8-line' style={{ fontSize: 15 }} />
-          Job Safety Analysis
+          {j?.title}
         </MuiLink>
         <Typography color='text.primary' variant='body2' fontWeight={500}>
           {jsa.jsaNumber}
@@ -172,8 +175,8 @@ const JSADetailView = ({ id }: Props) => {
               {jsa.jsaNumber}
               {isApproved && jsa.approvedByName && (
                 <>
-                  {' '}
-                  · Approved by {jsa.approvedByName}
+                  {' · '}
+                  {j?.statusFilter?.approved} {t?.common?.view} {jsa.approvedByName}
                   {jsa.approvedAt && ` on ${new Date(jsa.approvedAt).toLocaleDateString()}`}
                 </>
               )}
@@ -189,7 +192,7 @@ const JSADetailView = ({ id }: Props) => {
               onClick={() => router.push(`/${locale}/risk-management/job-risk-analysis`)}
               sx={{ textTransform: 'none' }}
             >
-              Back
+              {t?.common?.back}
             </Button>
             {isDraft && (
               <Button
@@ -200,7 +203,7 @@ const JSADetailView = ({ id }: Props) => {
                 onClick={() => setEditOpen(true)}
                 sx={{ textTransform: 'none' }}
               >
-                Edit
+                {t?.common?.edit}
               </Button>
             )}
             {isDraft && (
@@ -212,7 +215,7 @@ const JSADetailView = ({ id }: Props) => {
                 onClick={() => setApproveOpen(true)}
                 sx={{ textTransform: 'none' }}
               >
-                Approve
+                {j?.statusFilter?.approved}
               </Button>
             )}
             {(isDraft || isApproved) && (
@@ -224,7 +227,7 @@ const JSADetailView = ({ id }: Props) => {
                 onClick={() => setDeleteOpen(true)}
                 sx={{ textTransform: 'none' }}
               >
-                Delete
+                {t?.common?.delete}
               </Button>
             )}
           </Stack>
@@ -256,13 +259,13 @@ const JSADetailView = ({ id }: Props) => {
               sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <i className='ri-checkbox-circle-line' style={{ fontSize: 17 }} />
-              Approval Details
+              {j?.statusFilter?.approved}
             </Typography>
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' }, gap: 2 }}>
               <Box>
                 <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
-                  Approved By
+                  {t?.overview?.createdBy}
                 </Typography>
                 <Typography variant='body2' fontWeight={600}>
                   {jsa.approvedByName ?? '—'}
@@ -270,7 +273,7 @@ const JSADetailView = ({ id }: Props) => {
               </Box>
               <Box>
                 <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
-                  Approved At
+                  {t?.assessment?.fields?.assessmentDate}
                 </Typography>
                 <Typography variant='body2' fontWeight={600}>
                   {jsa.approvedAt ? new Date(jsa.approvedAt).toLocaleString() : '—'}
@@ -279,7 +282,7 @@ const JSADetailView = ({ id }: Props) => {
               {jsa.expiryDate && (
                 <Box>
                   <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
-                    Expiry Date
+                    {j?.columns?.created}
                   </Typography>
                   <Typography variant='body2' fontWeight={600}>
                     {new Date(jsa.expiryDate).toLocaleDateString()}
@@ -293,7 +296,7 @@ const JSADetailView = ({ id }: Props) => {
               <>
                 <Divider sx={{ my: 2 }} />
                 <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 1 }}>
-                  Approver Signature
+                  {t?.review?.closed?.closureSignature}
                 </Typography>
                 <Box
                   sx={{
@@ -324,7 +327,7 @@ const JSADetailView = ({ id }: Props) => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
             <i className='ri-list-check-2' style={{ fontSize: 20, opacity: 0.6 }} />
             <Typography variant='h6' fontWeight={600}>
-              Steps
+              {j?.columns?.steps}
             </Typography>
             <Chip
               label={jsa.steps?.length ?? 0}
@@ -342,33 +345,24 @@ const JSADetailView = ({ id }: Props) => {
               ))}
             </Box>
           ) : (
-            <Box
-              sx={{
-                py: 5,
-                textAlign: 'center',
-                border: '1px dashed',
-                borderColor: 'divider',
-                borderRadius: 1
-              }}
-            >
+            <Box sx={{ py: 5, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 1 }}>
               <Typography variant='body2' color='text.disabled'>
-                No steps defined for this JSA.
+                {j?.empty?.message}
               </Typography>
             </Box>
           )}
         </CardContent>
       </Card>
 
-      {/* ── Edit Dialog (unchanged) ── */}
       <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth='lg' fullWidth>
-        <DialogTitle>Edit JSA — {jsa.jsaNumber}</DialogTitle>
+        <DialogTitle>{j?.editDialogTitle?.replace('{jsaNumber}', jsa.jsaNumber)}</DialogTitle>
         <DialogContent sx={{ pt: 2 }}>
           <JSAForm
             editJSA={jsa}
             onSuccess={updated => {
               applyJSA(updated)
               setEditOpen(false)
-              setSnackbar({ open: true, message: 'JSA updated successfully.', severity: 'success' })
+              setSnackbar({ open: true, message: j?.snackbar?.updated ?? '...', severity: 'success' })
             }}
             onCancel={() => setEditOpen(false)}
           />
@@ -385,7 +379,7 @@ const JSADetailView = ({ id }: Props) => {
           setApprovalSignature(signature)
           localStorage.setItem(`jsa-sig-${id}`, signature)
           setApproveOpen(false)
-          setSnackbar({ open: true, message: 'JSA approved successfully.', severity: 'success' })
+          setSnackbar({ open: true, message: j?.snackbar?.updated ?? '...', severity: 'success' })
         }}
       />
 
