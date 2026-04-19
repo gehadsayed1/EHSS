@@ -45,3 +45,5 @@ export type {
   CorrectiveAction,
   CorrectiveActionPagedResponse
 } from './capa'
+
+export type { IncidentReportData } from './report'

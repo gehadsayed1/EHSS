@@ -30,6 +30,7 @@ import { toast } from 'react-hot-toast'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { decideInvestigation } from '@/services/incident'
 import type { IncidentDetails } from '@/types/incidents'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 const schema = v.object({
   requiresInvestigation: v.boolean(),
@@ -51,6 +52,9 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
 
   // Decision is already saved if decisionJustification exists on the incident
   const isDecisionSaved = Boolean(incident.decisionJustification)
+
+  const { hasPermission } = useAppPermission()
+  const canDecide = hasPermission('Incidents.Approve')
 
   const {
     control,
@@ -91,7 +95,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
     }
   }
 
-  const isDisabled = isDecisionSaved && !isDirty
+  const isDisabled = (isDecisionSaved && !isDirty) || !canDecide
 
   return (
     <>
@@ -159,7 +163,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
                       <Box sx={{ display: 'flex', gap: 4 }}>
                         <FormControlLabel
                           value='true'
-                          disabled={isDecisionSaved}
+                          disabled={isDecisionSaved || !canDecide}
                           control={<Radio color='success' />}
                           label={
                             <Typography variant='body1' fontWeight={500}>
@@ -173,13 +177,13 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
                             px: 3,
                             mr: 0,
                             bgcolor: field.value ? 'success.lightOpacity' : 'transparent',
-                            opacity: isDecisionSaved ? 0.7 : 1,
+                            opacity: (isDecisionSaved || !canDecide) ? 0.7 : 1,
                             transition: 'all 0.2s'
                           }}
                         />
                         <FormControlLabel
                           value='false'
-                          disabled={isDecisionSaved}
+                          disabled={isDecisionSaved || !canDecide}
                           control={<Radio color='error' />}
                           label={
                             <Typography variant='body1' fontWeight={500}>
@@ -193,7 +197,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
                             px: 3,
                             mr: 0,
                             bgcolor: !field.value ? 'error.lightOpacity' : 'transparent',
-                            opacity: isDecisionSaved ? 0.7 : 1,
+                            opacity: (isDecisionSaved || !canDecide) ? 0.7 : 1,
                             transition: 'all 0.2s'
                           }}
                         />
@@ -217,7 +221,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
                       multiline
                       rows={4}
                       variant='filled'
-                      disabled={isDecisionSaved}
+                      disabled={isDecisionSaved || !canDecide}
                       placeholder={dictionary['shared'].Justification}
                       error={Boolean(errors.decisionJustification)}
                       helperText={errors.decisionJustification?.message}
@@ -226,22 +230,24 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
                 />
               </Box>
 
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 2 }}>
-                <Button
-                  type='submit'
-                  variant='contained'
-                  disabled={loading || isDisabled}
-                  sx={{
-                    borderRadius: 0,
-                    px: 6,
-                    py: 2,
-                    fontWeight: 700,
-                    boxShadow: 'none'
-                  }}
-                >
-                  {loading ? dictionary['shared'].Loading : dictionary['shared'].SaveDecision}
-                </Button>
-              </Box>
+              {canDecide && (
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 2 }}>
+                  <Button
+                    type='submit'
+                    variant='contained'
+                    disabled={loading || isDisabled}
+                    sx={{
+                      borderRadius: 0,
+                      px: 6,
+                      py: 2,
+                      fontWeight: 700,
+                      boxShadow: 'none'
+                    }}
+                  >
+                    {loading ? dictionary['shared'].Loading : dictionary['shared'].SaveDecision}
+                  </Button>
+                </Box>
+              )}
             </Box>
           </form>
         </CardContent>

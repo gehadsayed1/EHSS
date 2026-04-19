@@ -1,16 +1,38 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import { CircularProgress, Box, Typography, Tabs, Tab, Button, IconButton, Breadcrumbs, Chip, Link as MuiLink , Tooltip, Menu, MenuItem, ListItemIcon } from '@mui/material'
+import {
+  CircularProgress,
+  Box,
+  Typography,
+  Tabs,
+  Tab,
+  Button,
+  IconButton,
+  Breadcrumbs,
+  Chip,
+  Link as MuiLink,
+  Tooltip,
+  Menu,
+  MenuItem,
+  ListItemIcon
+} from '@mui/material'
+
+import { toast } from 'react-hot-toast'
+
+import { createPortal } from 'react-dom'
 
 import Link from '@/components/Link'
 
 import { getIncidentById, exportIncidentReport, type ExportFormat } from '@/services/incident'
-import { toast } from 'react-hot-toast'
+import { getIncidentReportData } from '@/services/incident/core'
 import type { IncidentDetails } from '@/types/incidents'
+import type { IncidentReportData } from '@/types/incidents/report'
+import { exportToPdf } from '@/utils/exportToPdf'
+import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
 
 import OverviewSection from './components/OverviewSection'
 import InjuriesSection from './components/InjuriesSection'
@@ -18,19 +40,15 @@ import CausesSection from './components/CausesSection'
 import SiteInfoSection from './components/SiteInfoSection'
 import WitnessesSection from './components/WitnessesSection'
 
-
-
-
-
 // Force TS refresh
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import InvestigationsSection from './components/InvestigationsSection'
 import AssignOfficerModal from '@/components/ssmsComponents/incidents/AssignOfficerModal'
 import DecisionSection from './components/DecisionSection'
 import CorrectiveActionsSection from './components/CorrectiveActionsSection'
 import CloseIncidentModal from '@/components/ssmsComponents/incidents/CloseIncidentModal'
-
 
 type IncidentDetailsViewProps = {
   id: string
@@ -41,21 +59,26 @@ type IncidentDetailsViewProps = {
 const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsViewProps) => {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
-
+  const { hasPermission, permissions: userPermissionsArray } = useAppPermission()
+  
   const [incident, setIncident] = useState<IncidentDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const [activeTab, setActiveTab] = useState(0)
-  const [assignModalOpen, setAssignModalOpen] = useState(false)
-  const [closeModalOpen, setCloseModalOpen] = useState(false)
-  const investigationsData = useMemo(() => incident?.investigations || [], [incident?.investigations])
-
-  const [exporting, setExporting] = useState(false)
   const [exportAnchorEl, setExportAnchorEl] = useState<null | HTMLElement>(null)
+  const [exportingStates, setExportingStates] = useState<{ [key: string]: boolean }>({})
+  const [activeExportSection, setActiveExportSection] = useState<string | null>(null)
+  const [reportData, setReportData] = useState<IncidentReportData | null>(null)
   const isExportMenuOpen = Boolean(exportAnchorEl)
 
-  const handleExportClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  // Modal states
+  const [assignModalOpen, setAssignModalOpen] = useState(false)
+  const [closeModalOpen, setCloseModalOpen] = useState(false)
+
+  const [activeTab, setActiveTab] = useState(0)
+
+  // Export handlers
+  const handleExportClick = (event: React.MouseEvent<HTMLElement>) => {
     setExportAnchorEl(event.currentTarget)
   }
 
@@ -63,28 +86,164 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
     setExportAnchorEl(null)
   }
 
-  const handleExport = async (format: ExportFormat) => {
+  const handleExport = async (format: ExportFormat, section?: string) => {
     if (!incident) return
-    handleExportClose()
-    setExporting(true)
+
+    const exportKey = section || 'global'
+
+    setExportAnchorEl(null)
+    setExportingStates(prev => ({ ...prev, [exportKey]: true }))
+    setActiveExportSection(section || 'all')
 
     try {
-      await exportIncidentReport(incident.id, incident.incidentNumber, format)
-      toast.success((dictionary['shared'] as any)?.ReportExportedSuccess || 'Report exported successfully')
-    } catch (err) {
-      toast.error((dictionary['shared'] as any)?.ReportExportedError || 'Failed to export report')
-    } finally {
-      setExporting(false)
+      if (format === 'pdf' || format === 'report') {
+        const fullData = await getIncidentReportData(incident.id)
+
+        // Merge current incident details with report data to ensure UI data is captured
+        const mergedData: IncidentReportData = {
+          ...fullData,
+          incident: { ...incident, ...(fullData.incident || {}) },
+          witnesses: fullData.witnesses?.length > 0 ? fullData.witnesses : (incident as any).witnesses || [],
+          injuries: fullData.injuries?.length > 0 ? fullData.injuries : (incident as any).injuries || [],
+          correctiveActions: fullData.correctiveActions?.length > 0 ? fullData.correctiveActions : (incident as any).correctiveActions || []
+        }
+
+        setReportData(mergedData)
+
+        setTimeout(async () => {
+          const element = document.getElementById('incident-report-root')
+
+          if (element) {
+            await exportToPdf(element, {
+              fileName: `incident-${incident.incidentNumber}${section ? `-${section}` : ''}.pdf`
+            })
+            toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
+          }
+
+          setReportData(null)
+          setActiveExportSection(null) // Ensure this is null so the next one triggers a change
+          setExportingStates(prev => ({ ...prev, [exportKey]: false }))
+        }, 1500)
+      } else {
+        await exportIncidentReport(incident.id, incident.incidentNumber, format)
+        toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
+        setExportingStates(prev => ({ ...prev, [exportKey]: false }))
+      }
+    } catch (error) {
+      console.error('Export failed:', error)
+      toast.error((dictionary['shared'] as any)?.ExportError || 'Export failed')
+      setExportingStates(prev => ({ ...prev, [exportKey]: false }))
+      setActiveExportSection(null)
     }
   }
 
-  const handlePrint = () => {
-    window.print()
-  }
+  const handleExportPdf = useCallback(() => handleExport('pdf'), [incident, dictionary])
+  const handleSectionExport = useCallback((section: string) => handleExport('pdf', section), [incident, dictionary])
 
-  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
-    setActiveTab(newValue)
-  }
+  const availableTabs = useMemo(() => {
+    if (!incident) return []
+
+    // 1. Overview is ALWAYS visible
+    const tabs: any[] = [
+      {
+        id: 'overview',
+        icon: 'ri-file-info-line',
+        label: (dictionary['shared'] as any)?.Overview || 'Overview',
+        component: (
+          <OverviewSection
+            incident={incident}
+            locale={locale as string}
+            dictionary={dictionary}
+            onAssignClick={() => setAssignModalOpen(true)}
+          />
+        )
+      }
+    ]
+
+    // 2. Add other tabs conditionally
+    if (hasPermission('Incidents.View')) {
+      tabs.push({
+        id: 'injuries',
+        icon: 'ri-pulse-fill',
+        label: (dictionary['navigation'] as any)?.injuries || 'Injuries',
+        component: <InjuriesSection incidentId={incident.id} onExport={() => handleSectionExport('injuries')} exporting={exportingStates['injuries']} />
+      })
+      tabs.push({
+        id: 'witnesses',
+        icon: 'ri-group-line',
+        label: (dictionary['navigation'] as any)?.witnesses || 'Witnesses',
+        component: <WitnessesSection incidentId={incident.id} onExport={() => handleSectionExport('witnesses')} exporting={exportingStates['witnesses']} />
+      })
+      tabs.push({
+        id: 'site-info',
+        icon: 'ri-map-pin-line',
+        label: (dictionary['shared'] as any)?.SiteInfo || 'Site Info',
+        component: <SiteInfoSection incident={incident} dictionary={dictionary} />
+      })
+    }
+
+    if (hasPermission('RootCauseAnalysis.View')) {
+      tabs.push({
+        id: 'causes',
+        icon: 'ri-shield-star-line',
+        label: (dictionary['shared'] as any)?.Causes || 'Causes',
+        component: <CausesSection incident={incident} onExport={() => handleSectionExport('causes')} exporting={exportingStates['causes']} />
+      })
+    }
+
+    if (hasPermission('Incidents.Approve')) {
+      tabs.push({
+        id: 'decision',
+        icon: 'ri-scales-3-line',
+        label: (dictionary['shared'] as any)?.Decision || 'Decision',
+        component: <DecisionSection incident={incident} onSuccess={() => fetchIncident(false)} />
+      })
+    }
+
+    if (incident.requiresInvestigation && hasPermission('Investigations.View')) {
+      tabs.push({
+        id: 'investigations',
+        icon: 'ri-search-eye-line',
+        label: (dictionary['navigation'] as any)?.investigations || 'Investigations',
+        component: (
+          <InvestigationsSection
+            incidentId={incident.id}
+            investigations={incident.investigations || []}
+            dictionary={dictionary}
+            locale={locale as string}
+            onExport={() => handleSectionExport('investigations')}
+            exporting={exportingStates['investigations']}
+            onSuccess={() => fetchIncident(false)}
+          />
+        )
+      })
+    }
+
+    if (hasPermission('CorrectiveActions.View')) {
+      tabs.push({
+        id: 'corrective-actions',
+        icon: 'ri-checkbox-circle-line',
+        label: (dictionary['shared'] as any)?.CorrectiveActions || 'Corrective Actions',
+        component: (
+          <CorrectiveActionsSection
+            incidentId={incident.id}
+            investigationTaskId={incident.investigations?.[0]?.id || ''}
+            locale={locale as string}
+            onExport={() => handleSectionExport('corrective-actions')}
+            exporting={exportingStates['corrective-actions']}
+          />
+        )
+      })
+    }
+
+    return tabs
+  }, [incident, dictionary, locale, hasPermission, userPermissionsArray, exportingStates, handleExportPdf, handleSectionExport])
+
+  useEffect(() => {
+    if (activeTab >= availableTabs.length && availableTabs.length > 0) {
+      setActiveTab(0)
+    }
+  }, [availableTabs, activeTab])
 
   const fetchIncident = async (showLoading = true) => {
     try {
@@ -109,6 +268,10 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
+  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
+    setActiveTab(newValue)
+  }
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
@@ -120,7 +283,9 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   if (error || !incident) {
     return (
       <Box sx={{ p: 4, textAlign: 'center' }}>
-        <Typography color='error' variant='h6'>{error || 'Incident not found'}</Typography>
+        <Typography color='error' variant='h6'>
+          {error || 'Incident not found'}
+        </Typography>
       </Box>
     )
   }
@@ -128,6 +293,11 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Header with Breadcrumbs & Actions */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Typography variant='caption' sx={{ opacity: 0.5 }}>
+          DEBUG: Tabs={availableTabs.length} | Incident={incident ? 'YES' : 'NO'} | Perms={userPermissionsArray?.size || 0}
+        </Typography>
+      </Box>
       <Box>
         {!inModal && (
           <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
@@ -143,7 +313,8 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               }}
             >
               <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
-              {dictionary['navigation']?.incidentsAndInvestigation || (locale === 'ar' ? 'البلاغات والتحقيق' : 'Incidents')}
+              {dictionary['navigation']?.incidentsAndInvestigation ||
+                (locale === 'ar' ? 'البلاغات والتحقيق' : 'Incidents')}
             </MuiLink>
             <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
               {incident.incidentNumber}
@@ -192,60 +363,70 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           <Box sx={{ display: 'flex', gap: 2 }}>
             <Button
               variant='contained'
-              id="export-button"
+              id='export-button'
               aria-controls={isExportMenuOpen ? 'export-menu' : undefined}
-              aria-haspopup="true"
+              aria-haspopup='true'
               aria-expanded={isExportMenuOpen ? 'true' : undefined}
-              startIcon={exporting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-share-forward-line' />}
+              startIcon={
+                exportingStates['global'] ? <CircularProgress size={16} color='inherit' /> : <i className='ri-share-forward-line' />
+              }
               onClick={handleExportClick}
-              disabled={exporting}
+              disabled={exportingStates['global']}
               sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
             >
-              {exporting ? ((dictionary['shared'] as any)?.Exporting || 'Exporting...') : ((dictionary['shared'] as any)?.Export || (locale === 'ar' ? 'تصدير' : 'Export'))}
+              {exportingStates['global']
+                ? (dictionary['shared'] as any)?.Exporting || 'Exporting...'
+                : (dictionary['shared'] as any)?.Export || (locale === 'ar' ? 'تصدير' : 'Export')}
             </Button>
             <Menu
-              id="export-menu"
+              id='export-menu'
               anchorEl={exportAnchorEl}
               open={isExportMenuOpen}
               onClose={handleExportClose}
               MenuListProps={{
-                'aria-labelledby': 'export-button',
+                'aria-labelledby': 'export-button'
               }}
               anchorOrigin={{
                 vertical: 'bottom',
-                horizontal: 'right',
+                horizontal: 'right'
               }}
               transformOrigin={{
                 vertical: 'top',
-                horizontal: 'right',
+                horizontal: 'right'
               }}
             >
               <MenuItem onClick={() => handleExport('pdf')}>
                 <ListItemIcon>
-                  <i className="ri-file-pdf-line" style={{ fontSize: 20 }} />
+                  <i className='ri-file-pdf-line' style={{ fontSize: 20 }} />
                 </ListItemIcon>
                 {(dictionary['shared'] as any)?.ExportPDF || 'Export as PDF'}
               </MenuItem>
               <MenuItem onClick={() => handleExport('word')}>
                 <ListItemIcon>
-                  <i className="ri-file-word-line" style={{ fontSize: 20 }} />
+                  <i className='ri-file-word-line' style={{ fontSize: 20 }} />
                 </ListItemIcon>
                 {(dictionary['shared'] as any)?.ExportWord || 'Export as Word'}
               </MenuItem>
               <MenuItem onClick={() => handleExport('report')}>
                 <ListItemIcon>
-                  <i className="ri-file-list-3-line" style={{ fontSize: 20 }} />
+                  <i className='ri-file-list-3-line' style={{ fontSize: 20 }} />
                 </ListItemIcon>
+
                 {(dictionary['shared'] as any)?.FullReport || 'Full Incident Report'}
               </MenuItem>
             </Menu>
 
-            {incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
-              <Tooltip title={
-                incident.requiresInvestigation && incident.investigations?.some(inv => !['مكتمل', 'مغلق', 'Completed', 'Closed'].includes(inv.statusName))
-                ? (dictionary['shared'] as any)?.InvestigationPendingWarning || 'Investigation pending'
-                : ''
-              }>
+            {hasPermission('Incidents.Close') && incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
+              <Tooltip
+                title={
+                  incident.requiresInvestigation &&
+                  incident.investigations?.some(
+                    inv => !['مكتمل', 'مغلق', 'Completed', 'Closed'].includes(inv.statusName)
+                  )
+                    ? (dictionary['shared'] as any)?.InvestigationPendingWarning || 'Investigation pending'
+                    : ''
+                }
+              >
                 <span>
                   <Button
                     variant='contained'
@@ -253,7 +434,12 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
                     startIcon={<i className='ri-lock-password-line' />}
                     sx={{ borderRadius: 1 }}
                     onClick={() => setCloseModalOpen(true)}
-                    disabled={incident.requiresInvestigation && incident.investigations?.some(inv => !['مكتمل', 'مغلق', 'Completed', 'Closed'].includes(inv.statusName))}
+                    disabled={
+                      incident.requiresInvestigation &&
+                      incident.investigations?.some(
+                        inv => !['مكتمل', 'مغلق', 'Completed', 'Closed'].includes(inv.statusName)
+                      )
+                    }
                   >
                     {dictionary['shared']?.CloseIncident || 'Close Incident'}
                   </Button>
@@ -277,8 +463,8 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           <Tabs
             value={activeTab}
             onChange={handleTabChange}
-            variant="scrollable"
-            scrollButtons="auto"
+            variant='scrollable'
+            scrollButtons='auto'
             sx={{
               '& .MuiTab-root': {
                 minHeight: 64,
@@ -289,83 +475,18 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               }
             }}
           >
-            <Tab
-              icon={<i className='ri-file-info-line' style={{ fontSize: 20 }} />}
-              iconPosition="start"
-              label={(dictionary['shared'] as any)?.Overview || 'Overview'}
-            />
-            <Tab
-              icon={<i className='ri-pulse-fill' style={{ fontSize: 20 }} />}
-              iconPosition="start"
-              label={(dictionary['navigation'] as any)?.injuries || 'Injuries'}
-            />
-            <Tab
-              icon={<i className='ri-shield-star-line' style={{ fontSize: 20 }} />}
-              iconPosition="start"
-              label={(dictionary['shared'] as any)?.Causes || 'Causes'}
-            />
-            <Tab
-              icon={<i className='ri-group-line' style={{ fontSize: 20 }} />}
-              iconPosition="start"
-              label={(dictionary['navigation'] as any)?.witnesses || 'Witnesses'}
-            />
-            <Tab
-              icon={<i className='ri-map-pin-line' style={{ fontSize: 20 }} />}
-              iconPosition="start"
-              label={(dictionary['shared'] as any)?.SiteInfo || 'Site Info'}
-            />
-            <Tab
-              icon={<i className='ri-scales-3-line' style={{ fontSize: 20 }} />}
-              iconPosition="start"
-              label={(dictionary['shared'] as any)?.Decision || 'Decision'}
-            />
-            {incident.requiresInvestigation && (
+            {availableTabs.map((tab, index) => (
               <Tab
-                icon={<i className='ri-search-eye-line' style={{ fontSize: 20 }} />}
-                iconPosition="start"
-                label={(dictionary['navigation'] as any)?.investigations || 'Investigations'}
+                key={tab.id}
+                icon={<i className={tab.icon} style={{ fontSize: 20 }} />}
+                iconPosition='start'
+                label={tab.label}
               />
-            )}
-            <Tab
-                icon={<i className='ri-checkbox-circle-line' style={{ fontSize: 20 }} />}
-                iconPosition="start"
-                label={(dictionary['shared'] as any)?.CorrectiveActions || 'Corrective Actions'}
-              />
+            ))}
           </Tabs>
         </Box>
 
-        <Box sx={{ p: 4 }}>
-          {activeTab === 0 && (
-            <OverviewSection
-              incident={incident}
-              locale={locale as string}
-              dictionary={dictionary}
-              onAssignClick={() => setAssignModalOpen(true)}
-            />
-          )}
-          {activeTab === 1 && <InjuriesSection incidentId={incident.id} />}
-          {activeTab === 2 && <CausesSection incident={incident} />}
-          {activeTab === 3 && <WitnessesSection incidentId={incident.id} />}
-          {activeTab === 4 && <SiteInfoSection incident={incident} dictionary={dictionary} />}
-          {activeTab === 5 && <DecisionSection incident={incident} onSuccess={() => fetchIncident(false)} />}
-          {activeTab === 6 && incident.requiresInvestigation && (
-            <InvestigationsSection
-              incidentId={incident.id}
-              investigations={investigationsData}
-              dictionary={dictionary}
-              locale={locale as string}
-              onSuccess={() => fetchIncident(false)}
-            />
-          )}
-
-          {activeTab === (incident.requiresInvestigation ? 7 : 6) && (
-            <CorrectiveActionsSection
-              incidentId={incident.id}
-              investigationTaskId={investigationsData?.[0]?.id || ''}
-              locale={locale as string}
-            />
-          )}
-        </Box>
+        <Box sx={{ p: 4 }}>{availableTabs[activeTab]?.component}</Box>
       </Box>
 
       <AssignOfficerModal
@@ -383,6 +504,27 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         incidentNumber={incident.incidentNumber}
         onSuccess={() => fetchIncident(true)}
       />
+
+      {/* Hidden Container for PDF Capture */}
+      {reportData &&
+        createPortal(
+          <Box id="export-portal-container" sx={{ 
+            position: 'absolute', 
+            top: 0, 
+            left: '-10000px', 
+            width: '210mm', 
+            zIndex: -1, 
+            bgcolor: '#ffffff',
+            pointerEvents: 'none'
+          }}>
+            <IncidentReportTemplate 
+              data={reportData} 
+              locale={locale as string} 
+              exportSection={activeExportSection || 'all'} 
+            />
+          </Box>,
+          document.body
+        )}
     </Box>
   )
 }

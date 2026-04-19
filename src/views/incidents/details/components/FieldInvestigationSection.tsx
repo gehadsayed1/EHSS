@@ -41,6 +41,7 @@ import { getWitnesses } from '@/services/incident/witnesses'
 import type { Witness } from '@/types/incidents/witness'
 import type { FieldInvestigationPayload, NewWitness } from '@/types/incidents/investigation'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 type Props = {
   taskId: string
@@ -135,6 +136,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
   const [fetching, setFetching] = useState(true)
   const [incidentWitnesses, setIncidentWitnesses] = useState<Witness[]>([])
   const [serverAttachments, setServerAttachments] = useState<any[]>([])
+  const { hasPermission, hasAnyPermission } = useAppPermission()
+  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Field'])
 
   const {
     control,
@@ -264,22 +267,24 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
             {shared.FieldInvestigationDescription}
           </Typography>
         </Box>
-        <Button
-          type='submit'
-          variant='contained'
-          size='large'
-          disabled={loading}
-          startIcon={loading ? <CircularProgress size={20} color='inherit' /> : <i className='ri-save-fill' />}
-          sx={{
-            px: 8,
-            py: 2.5,
-            borderRadius: '12px',
-            boxShadow: theme => theme.shadows[4],
-            fontWeight: 700
-          }}
-        >
-          {shared.Save || shared.Update || 'Save'}
-        </Button>
+        {canEdit && (
+          <Button
+            type='submit'
+            variant='contained'
+            size='large'
+            disabled={loading}
+            startIcon={loading ? <CircularProgress size={20} color='inherit' /> : <i className='ri-save-fill' />}
+            sx={{
+              px: 8,
+              py: 2.5,
+              borderRadius: '12px',
+              boxShadow: theme => theme.shadows[4],
+              fontWeight: 700
+            }}
+          >
+            {shared.Save || shared.Update || 'Save'}
+          </Button>
+        )}
       </Box>
 
       <Grid container spacing={8}>
@@ -319,6 +324,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                             variant='filled'
                             label={shared.FieldVisitDate}
                             error={!!errors.fieldVisitDate}
+                            disabled={!canEdit}
                             helperText={errors.fieldVisitDate?.message as string}
                             InputProps={{
                               startAdornment: (
@@ -346,6 +352,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                         variant='filled'
                         label={shared.FieldNotesEN}
                         error={!!errors.fieldNotes}
+                        disabled={!canEdit}
                         helperText={errors.fieldNotes?.message as string}
                       />
                     )}
@@ -364,6 +371,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                         variant='filled'
                         label={shared.FieldNotesAR}
                         error={!!errors.fieldNotesAr}
+                        disabled={!canEdit}
                         helperText={errors.fieldNotesAr?.message as string}
                       />
                     )}
@@ -386,6 +394,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                             onChange={field.onChange}
                             label={shared.UploadSiteSketch}
                             acceptType='image'
+                            disabled={!canEdit}
                           />
                         )}
                       />
@@ -461,6 +470,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                           {...field}
                           labelId='witness-select-label'
                           multiple
+                          disabled={!canEdit}
                           input={<OutlinedInput label={shared.SelectWitnessesReInterview as string} />}
                           renderValue={selected => (
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -557,6 +567,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                                       variant='filled'
                                       label={shared.WitnessName}
                                       placeholder={shared.FullName}
+                                      disabled={!canEdit}
                                       error={!!errors.newWitnesses?.[index]?.name}
                                     />
                                   )}
@@ -573,6 +584,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                                       variant='filled'
                                       label={shared.FieldStatement}
                                       placeholder={shared.StatementPlaceholder || '...'}
+                                      disabled={!canEdit}
                                       error={!!errors.newWitnesses?.[index]?.statement}
                                     />
                                   )}
@@ -626,6 +638,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                     onChange={field.onChange}
                     label={shared.UploadFieldAttachments}
                     acceptType='all'
+                    disabled={!canEdit}
                   />
                 )}
               />
