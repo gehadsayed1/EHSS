@@ -739,7 +739,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
-          key={`activity-${apiActivities.length}`}
+          key={`activity-${apiActivities.length}-${formData.activityId}`}
           fullWidth
           options={apiActivities}
           loading={loadingActivities}

@@ -217,10 +217,11 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     const responsibleDepartmentId = toUuidOrNull(baseFormData.responsibleDepartmentId)
 
     // Nullify empty or non-UUID optional ID fields so backend receives null, not '' or "1"
+    // Note: activityId is a numeric lookup ID, not a UUID — convert to number or null
     const base = {
       ...baseFormData,
       locationId: toUuidOrNull(baseFormData.locationId),
-      activityId: toUuidOrNull(baseFormData.activityId),
+      activityId: baseFormData.activityId ? Number(baseFormData.activityId) || null : null,
       departmentId: toUuidOrNull(baseFormData.departmentId),
       riskOwnerId: toUuidOrNull(baseFormData.riskOwnerId),
       responsiblePartyId,
