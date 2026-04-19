@@ -18,17 +18,10 @@ import {
 } from '@mui/material'
 import { ControlType } from '@/types/risk/enums'
 import type { HazardFormState, HazardFormControl } from '../types'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 let _seq = 100
 const uid = () => `hcs${++_seq}`
-
-const CONTROL_TYPES = [
-  { value: ControlType.Elimination, label: 'Elimination', icon: 'ri-delete-bin-line' },
-  { value: ControlType.Substitution, label: 'Substitution', icon: 'ri-exchange-line' },
-  { value: ControlType.EngineeringControls, label: 'Engineering Controls', icon: 'ri-settings-3-line' },
-  { value: ControlType.AdministrativeControls, label: 'Administrative Controls', icon: 'ri-file-list-3-line' },
-  { value: ControlType.PPE, label: 'PPE', icon: 'ri-hard-hat-line' }
-]
 
 type Props = {
   form: HazardFormState
@@ -36,6 +29,25 @@ type Props = {
 }
 
 const HazardStepControls = ({ form, patch }: Props) => {
+  const t = useRiskTranslations()
+  const cs = t?.hazard?.controlsStep
+
+  const CONTROL_TYPES = [
+    { value: ControlType.Elimination, label: cs?.types?.['0'] ?? 'Elimination', icon: 'ri-delete-bin-line' },
+    { value: ControlType.Substitution, label: cs?.types?.['1'] ?? 'Substitution', icon: 'ri-exchange-line' },
+    {
+      value: ControlType.EngineeringControls,
+      label: cs?.types?.['2'] ?? 'Engineering Controls',
+      icon: 'ri-settings-3-line'
+    },
+    {
+      value: ControlType.AdministrativeControls,
+      label: cs?.types?.['3'] ?? 'Administrative Controls',
+      icon: 'ri-file-list-3-line'
+    },
+    { value: ControlType.PPE, label: cs?.types?.['4'] ?? 'PPE', icon: 'ri-hard-hat-line' }
+  ]
+
   const updateControl = (key: string, partial: Partial<HazardFormControl>) =>
     patch({ controls: form.controls.map(c => (c._key === key ? { ...c, ...partial } : c)) })
 
@@ -94,10 +106,10 @@ const HazardStepControls = ({ form, patch }: Props) => {
         </Box>
         <Box>
           <Typography variant='subtitle1' fontWeight={700}>
-            Control Measures
+            {cs?.title ?? 'Control Measures'}
           </Typography>
           <Typography variant='caption' color='text.secondary'>
-            Define how this hazard is controlled or mitigated
+            {cs?.subtitle ?? 'Define how this hazard is controlled or mitigated'}
           </Typography>
         </Box>
         <Chip
@@ -125,10 +137,10 @@ const HazardStepControls = ({ form, patch }: Props) => {
         >
           <i className='ri-shield-line' style={{ fontSize: 40, opacity: 0.25 }} />
           <Typography variant='body2' color='success.dark' fontWeight={600} sx={{ mt: 1.5 }}>
-            No controls defined yet
+            {cs?.noControlsTitle ?? 'No controls defined yet'}
           </Typography>
           <Typography variant='caption' color='text.secondary' display='block' sx={{ mt: 0.5, mb: 2.5 }}>
-            Go back to link a Risk and auto-suggest controls, or add them manually below.
+            {cs?.noControlsHint ?? 'Go back to link a Risk and auto-suggest controls, or add them manually below.'}
           </Typography>
         </Box>
       )}
@@ -147,7 +159,6 @@ const HazardStepControls = ({ form, patch }: Props) => {
             p: 2.5
           }}
         >
-          {/* Card header */}
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
               <Box
@@ -167,7 +178,7 @@ const HazardStepControls = ({ form, patch }: Props) => {
                 {ci + 1}
               </Box>
               <Typography variant='body2' fontWeight={700} color='success.dark'>
-                Control {ci + 1}
+                {(cs?.controlLabel ?? 'Control {n}').replace('{n}', String(ci + 1))}
               </Typography>
               {ctrl.description && (
                 <Typography variant='caption' color='text.secondary' noWrap sx={{ maxWidth: 220 }}>
@@ -175,7 +186,7 @@ const HazardStepControls = ({ form, patch }: Props) => {
                 </Typography>
               )}
             </Box>
-            <Tooltip title='Remove this control' arrow>
+            <Tooltip title={cs?.removeControl ?? 'Remove this control'} arrow>
               <IconButton
                 size='small'
                 color='error'
@@ -192,12 +203,11 @@ const HazardStepControls = ({ form, patch }: Props) => {
             </Tooltip>
           </Box>
 
-          {/* Control type + PPE row */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
             <FormControl size='small' fullWidth>
-              <InputLabel>Control Type</InputLabel>
+              <InputLabel>{cs?.controlType ?? 'Control Type'}</InputLabel>
               <Select
-                label='Control Type'
+                label={cs?.controlType ?? 'Control Type'}
                 value={ctrl.controlType}
                 onChange={e => updateControl(ctrl._key, { controlType: Number(e.target.value) })}
               >
@@ -214,7 +224,7 @@ const HazardStepControls = ({ form, patch }: Props) => {
 
             <Box>
               <TextField
-                label='Required PPE — press Enter to add'
+                label={cs?.requiredPPE ?? 'Required PPE — press Enter to add'}
                 size='small'
                 fullWidth
                 value={ctrl.ppeInput}
@@ -250,10 +260,9 @@ const HazardStepControls = ({ form, patch }: Props) => {
             </Box>
           </Box>
 
-          {/* Description fields */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <TextField
-              label='Description (EN)'
+              label={cs?.descriptionEn ?? 'Description (EN)'}
               size='small'
               required
               multiline
@@ -261,10 +270,10 @@ const HazardStepControls = ({ form, patch }: Props) => {
               fullWidth
               value={ctrl.description}
               onChange={e => updateControl(ctrl._key, { description: e.target.value })}
-              placeholder='Describe the control measure…'
+              placeholder={cs?.descriptionEnPlaceholder ?? 'Describe the control measure…'}
             />
             <TextField
-              label='Description (AR)'
+              label={cs?.descriptionAr ?? 'Description (AR)'}
               size='small'
               multiline
               minRows={2}
@@ -278,7 +287,7 @@ const HazardStepControls = ({ form, patch }: Props) => {
         </Paper>
       ))}
 
-      {/* Add Control — always visible */}
+      {/* Add button */}
       <Button
         variant='outlined'
         color='success'
@@ -293,7 +302,7 @@ const HazardStepControls = ({ form, patch }: Props) => {
           '&:hover': { borderStyle: 'solid', bgcolor: 'success.lighter' }
         }}
       >
-        Add Control Measure
+        {cs?.addControl ?? 'Add Control Measure'}
       </Button>
     </Box>
   )

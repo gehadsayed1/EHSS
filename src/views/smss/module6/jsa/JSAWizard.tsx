@@ -26,16 +26,11 @@ import {
   Chip,
   Stack
 } from '@mui/material'
-import type { JSAResponse } from '@/services/jsaService'
+import type { RiskDict } from '@/hooks/useRiskTranslations'
 
 // ─── Wizard step definitions ─────────────────────────────────────────────────
 
-const WIZARD_STEPS = [
-  { label: 'General Info', icon: 'ri-information-line', description: 'Task name, location, department' },
-  { label: 'Steps & Hazards', icon: 'ri-alert-line', description: 'Define task steps and hazards' },
-  { label: 'Controls', icon: 'ri-shield-check-line', description: 'Add control measures per hazard' },
-  { label: 'Review', icon: 'ri-eye-line', description: 'Review before submitting' }
-]
+// Steps are built inside the component using translations
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -52,13 +47,38 @@ type Props = {
   saving: boolean
   /** True when editing an existing JSA */
   isEdit?: boolean
+  /** Wizard translations */
+  w?: RiskDict['jsa']['wizard']
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdit = false }: Props) => {
+const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdit = false, w }: Props) => {
   const [activeStep, setActiveStep] = useState(0)
   const [stepError, setStepError] = useState<string | null>(null)
+
+  const WIZARD_STEPS = [
+    {
+      label: w?.stepGeneralInfo ?? 'General Info',
+      icon: 'ri-information-line',
+      description: w?.stepGeneralInfoDesc ?? 'Task name, location, department'
+    },
+    {
+      label: w?.stepStepsHazards ?? 'Steps & Hazards',
+      icon: 'ri-alert-line',
+      description: w?.stepStepsHazardsDesc ?? 'Define task steps and hazards'
+    },
+    {
+      label: w?.stepControls ?? 'Controls',
+      icon: 'ri-shield-check-line',
+      description: w?.stepControlsDesc ?? 'Add control measures per hazard'
+    },
+    {
+      label: w?.stepReview ?? 'Review',
+      icon: 'ri-eye-line',
+      description: w?.stepReviewDesc ?? 'Review before submitting'
+    }
+  ]
 
   const isLastStep = activeStep === WIZARD_STEPS.length - 1
 
@@ -133,7 +153,9 @@ const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdi
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
             {/* Left: step indicator */}
             <Typography variant='caption' color='text.disabled'>
-              Step {activeStep + 1} of {WIZARD_STEPS.length}
+              {(w?.stepIndicator ?? 'Step {current} of {total}')
+                .replace('{current}', String(activeStep + 1))
+                .replace('{total}', String(WIZARD_STEPS.length))}
             </Typography>
 
             {/* Right: nav buttons */}
@@ -145,7 +167,7 @@ const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdi
                 startIcon={<i className={activeStep === 0 ? 'ri-close-line' : 'ri-arrow-left-line'} />}
                 sx={{ textTransform: 'none' }}
               >
-                {activeStep === 0 ? 'Cancel' : 'Back'}
+                {activeStep === 0 ? (w?.cancelButton ?? 'Cancel') : (w?.backButton ?? 'Back')}
               </Button>
 
               {!isLastStep ? (
@@ -155,7 +177,7 @@ const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdi
                   endIcon={<i className='ri-arrow-right-line' />}
                   sx={{ textTransform: 'none' }}
                 >
-                  Next
+                  {w?.nextButton ?? 'Next'}
                 </Button>
               ) : (
                 <Button
@@ -166,7 +188,11 @@ const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdi
                   startIcon={saving ? <CircularProgress size={15} color='inherit' /> : <i className='ri-save-line' />}
                   sx={{ textTransform: 'none', minWidth: 140 }}
                 >
-                  {saving ? 'Saving…' : isEdit ? 'Update JSA' : 'Create JSA'}
+                  {saving
+                    ? (w?.saving ?? 'Saving…')
+                    : isEdit
+                      ? (w?.updateJsa ?? 'Update JSA')
+                      : (w?.createJsa ?? 'Create JSA')}
                 </Button>
               )}
             </Stack>

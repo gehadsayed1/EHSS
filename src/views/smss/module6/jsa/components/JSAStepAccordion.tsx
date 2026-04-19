@@ -15,13 +15,14 @@ import {
   Stack
 } from '@mui/material'
 import type { JSAStepResponse } from '@/services/jsaService'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
-type Props = {
-  step: JSAStepResponse
-  defaultExpanded?: boolean
-}
+type Props = { step: JSAStepResponse; defaultExpanded?: boolean }
 
 const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
+  const t = useRiskTranslations()
+  const h = t?.hazard
+
   const hazardCount = step.hazards?.length ?? 0
 
   return (
@@ -39,11 +40,7 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
     >
       <AccordionSummary
         expandIcon={<i className='ri-arrow-down-s-line' style={{ fontSize: 20 }} />}
-        sx={{
-          px: 2.5,
-          minHeight: 56,
-          '& .MuiAccordionSummary-content': { my: '14px', alignItems: 'center', gap: 2 }
-        }}
+        sx={{ px: 2.5, minHeight: 56, '& .MuiAccordionSummary-content': { my: '14px', alignItems: 'center', gap: 2 } }}
       >
         {/* Step number badge */}
         <Box
@@ -78,7 +75,11 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
 
         {/* Hazard count chip */}
         <Chip
-          label={`${hazardCount} hazard${hazardCount !== 1 ? 's' : ''}`}
+          label={
+            hazardCount > 1
+              ? `${hazardCount} ${h?.columns?.hazard ?? 'hazards'}`
+              : `${hazardCount} ${h?.columns?.hazard ?? 'hazard'}`
+          }
           size='small'
           color={hazardCount > 0 ? 'error' : 'default'}
           variant='tonal'
@@ -88,17 +89,9 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
 
       <AccordionDetails sx={{ px: 2.5, pb: 2.5, pt: 0 }}>
         {hazardCount === 0 ? (
-          <Box
-            sx={{
-              py: 3,
-              textAlign: 'center',
-              border: '1px dashed',
-              borderColor: 'divider',
-              borderRadius: 1
-            }}
-          >
+          <Box sx={{ py: 3, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 1 }}>
             <Typography variant='body2' color='text.disabled'>
-              No hazards defined for this step.
+              {h?.empty?.message}
             </Typography>
           </Box>
         ) : (
@@ -110,7 +103,7 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
             <Table size='small'>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'error.lighter' }}>
-                  {['Hazard Type', 'Description', 'Controls', 'Required PPE'].map(col => (
+                  {[h?.columns?.hazard, h?.columns?.taskScope, t?.controls?.title, 'PPE'].map(col => (
                     <TableCell key={col} sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark', py: 1.25 }}>
                       {col}
                     </TableCell>
@@ -163,7 +156,7 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
                         </Stack>
                       ) : (
                         <Typography variant='caption' color='text.disabled'>
-                          None
+                          {t?.common?.notSpecified}
                         </Typography>
                       )}
                     </TableCell>

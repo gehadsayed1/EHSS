@@ -1,9 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-
 import { useParams, usePathname, useRouter } from 'next/navigation'
-
 import {
   CircularProgress,
   Box,
@@ -16,31 +14,25 @@ import {
   Chip,
   Link as MuiLink
 } from '@mui/material'
-
 import Link from '@/components/Link'
-
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
-
 import RiskDetailContext from './RiskDetailContext'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 type Props = {
   id: string
   children: React.ReactNode
 }
 
-const TABS = [
-  { label: 'Overview', slug: 'overview', icon: 'ri-file-info-line' },
-  { label: 'Control Measures', slug: 'controls', icon: 'ri-shield-check-line' },
-  { label: 'Assessments', slug: 'assessments', icon: 'ri-survey-line' },
-  { label: 'Reviews', slug: 'reviews', icon: 'ri-search-eye-line' }
-]
+const TAB_SLUGS = ['overview', 'controls', 'assessments', 'reviews'] as const
 
 const RiskDetailLayout = ({ id, children }: Props) => {
   const { lang: locale } = useParams()
   const pathname = usePathname()
   const router = useRouter()
+  const t = useRiskTranslations()
 
   const [risk, setRisk] = useState<RiskDataType | null>(null)
   const [loading, setLoading] = useState(true)
@@ -51,7 +43,7 @@ const RiskDetailLayout = ({ id, children }: Props) => {
     setLoading(true)
     getRiskById(id)
       .then(setRisk)
-      .catch(() => setError('Failed to load risk details'))
+      .catch(() => setError(t?.detail?.loadFailed ?? '...'))
       .finally(() => setLoading(false))
   }, [id])
 
@@ -59,7 +51,7 @@ const RiskDetailLayout = ({ id, children }: Props) => {
     fetchRisk()
   }, [fetchRisk])
 
-  const activeSlug = TABS.find(t => pathname.endsWith(`/${t.slug}`))?.slug ?? 'overview'
+  const activeSlug = TAB_SLUGS.find(s => pathname.endsWith(`/${s}`)) ?? 'overview'
 
   const handleTabChange = (_: React.SyntheticEvent, slug: string) => {
     router.push(`/${locale}/apps/risk/${id}/${slug}`)
@@ -77,13 +69,20 @@ const RiskDetailLayout = ({ id, children }: Props) => {
     return (
       <Box sx={{ p: 4, textAlign: 'center' }}>
         <Typography color='error' variant='h6'>
-          {error || 'Risk not found'}
+          {error || t?.detail?.notFound}
         </Typography>
       </Box>
     )
   }
 
   const lifecycle = getRiskLifecycleStatus(risk)
+
+  const TABS = [
+    { label: t?.detail?.tabs?.overview, slug: 'overview', icon: 'ri-file-info-line' },
+    { label: t?.detail?.tabs?.controls, slug: 'controls', icon: 'ri-shield-check-line' },
+    { label: t?.detail?.tabs?.assessments, slug: 'assessments', icon: 'ri-survey-line' },
+    { label: t?.detail?.tabs?.reviews, slug: 'reviews', icon: 'ri-search-eye-line' }
+  ]
 
   return (
     <RiskDetailContext.Provider value={{ risk, refreshRisk: fetchRisk }}>
@@ -103,7 +102,7 @@ const RiskDetailLayout = ({ id, children }: Props) => {
               }}
             >
               <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
-              Risk Management
+              {t?.detail?.breadcrumb}
             </MuiLink>
             <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
               {risk.riskNumber}
@@ -155,14 +154,14 @@ const RiskDetailLayout = ({ id, children }: Props) => {
                 startIcon={<i className='ri-printer-line' />}
                 sx={{ borderRadius: 1 }}
               >
-                Print
+                {t?.detail?.print}
               </Button>
               <Button
                 variant='contained'
                 startIcon={<i className='ri-share-forward-line' />}
                 sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
               >
-                Export
+                {t?.detail?.export}
               </Button>
             </Box>
           </Box>
@@ -204,7 +203,6 @@ const RiskDetailLayout = ({ id, children }: Props) => {
               ))}
             </Tabs>
           </Box>
-
           <Box sx={{ p: 4 }}>{children}</Box>
         </Box>
       </Box>

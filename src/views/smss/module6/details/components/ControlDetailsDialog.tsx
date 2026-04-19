@@ -13,12 +13,12 @@ import {
   Avatar,
   IconButton,
   Alert,
-  Snackbar,
-  Paper
+  Snackbar
 } from '@mui/material'
 import { getControlTypeName } from '@/constants/controlTypes'
 import { VerificationStatus } from '@/types/risk/enums'
 import { deleteRiskControl } from '@/services/riskControlsService'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import RiskControlsForm from './RiskControlsForm'
 
 type ControlDetailsDialogProps = {
@@ -32,31 +32,9 @@ type ControlDetailsDialogProps = {
 }
 
 const formatDate = (dateString: string) =>
-  new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  new Date(dateString).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
 
-const verificationConfig: Record<
-  number,
-  { icon: string; color: 'success' | 'warning' | 'error'; label: string; labelAr: string }
-> = {
-  [VerificationStatus.Verified]: {
-    icon: 'ri-checkbox-circle-line',
-    color: 'success',
-    label: 'Verified',
-    labelAr: 'محقق'
-  },
-  [VerificationStatus.InProgress]: {
-    icon: 'ri-time-line',
-    color: 'warning',
-    label: 'In Progress',
-    labelAr: 'قيد التحقق'
-  },
-  [VerificationStatus.NotVerified]: {
-    icon: 'ri-close-circle-line',
-    color: 'error',
-    label: 'Not Verified',
-    labelAr: 'غير محقق'
-  }
-}
+// ─── InfoRow ──────────────────────────────────────────────────────────────────
 
 const InfoRow = ({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) => (
   <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
@@ -87,6 +65,8 @@ const InfoRow = ({ icon, label, children }: { icon: string; label: string; child
     </Box>
   </Box>
 )
+
+// ─── SubDialog ────────────────────────────────────────────────────────────────
 
 const SubDialog = ({
   open,
@@ -127,6 +107,8 @@ const SubDialog = ({
   </Dialog>
 )
 
+// ─── Main Component ───────────────────────────────────────────────────────────
+
 const ControlDetailsDialog = ({
   open,
   onClose,
@@ -136,6 +118,10 @@ const ControlDetailsDialog = ({
   onControlAdded,
   onControlUpdated
 }: ControlDetailsDialogProps) => {
+  const t = useRiskTranslations()
+  const c = t?.controls
+  const f = t?.controls?.fields
+
   const [showAddForm, setShowAddForm] = useState(false)
   const [showEditForm, setShowEditForm] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -149,19 +135,31 @@ const ControlDetailsDialog = ({
 
   const controlTypeName = control.controlTypeName || getControlTypeName(control.controlType, 'en')
   const vStatus = control.verificationStatus ?? VerificationStatus.NotVerified
-  const vCfg = verificationConfig[vStatus] ?? verificationConfig[VerificationStatus.NotVerified]
+  const vLabel = t?.enums?.verificationStatus?.[String(vStatus)] ?? ''
+  const vColor: 'success' | 'warning' | 'error' =
+    vStatus === VerificationStatus.Verified
+      ? 'success'
+      : vStatus === VerificationStatus.InProgress
+        ? 'warning'
+        : 'error'
+  const vIcon =
+    vStatus === VerificationStatus.Verified
+      ? 'ri-checkbox-circle-line'
+      : vStatus === VerificationStatus.InProgress
+        ? 'ri-time-line'
+        : 'ri-close-circle-line'
 
   const handleDeleteControl = async () => {
     if (!control?.id) return
-    if (!window.confirm('Are you sure you want to delete this control? This action cannot be undone.')) return
+    if (!window.confirm(c?.delete?.confirm)) return
     setLoading(true)
     try {
       await deleteRiskControl(control.id)
-      setNotification({ open: true, message: 'Control deleted successfully', severity: 'success' })
+      setNotification({ open: true, message: c?.snackbar?.verificationUpdated ?? '...', severity: 'success' })
       onControlDeleted?.()
       setTimeout(() => onClose(), 1500)
     } catch {
-      setNotification({ open: true, message: 'Failed to delete control', severity: 'error' })
+      setNotification({ open: true, message: c?.delete?.failed ?? '...', severity: 'error' })
     } finally {
       setLoading(false)
     }
@@ -169,15 +167,26 @@ const ControlDetailsDialog = ({
 
   const handleControlAdded = () => {
     setShowAddForm(false)
-    setNotification({ open: true, message: 'New control added successfully', severity: 'success' })
+    setNotification({ open: true, message: c?.snackbar?.verificationUpdated ?? '...', severity: 'success' })
     onControlAdded?.()
   }
 
   const handleControlUpdated = () => {
     setShowEditForm(false)
-    setNotification({ open: true, message: 'Control updated successfully', severity: 'success' })
+    setNotification({ open: true, message: c?.snackbar?.verificationUpdated ?? '...', severity: 'success' })
     onControlUpdated?.()
   }
+
+  // Section divider labels
+  const sectionLabel = (text: string) => (
+    <Typography
+      variant='caption'
+      color='text.disabled'
+      sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, px: 1 }}
+    >
+      {text}
+    </Typography>
+  )
 
   return (
     <>
@@ -211,7 +220,7 @@ const ControlDetailsDialog = ({
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography component='span' variant='h6' fontWeight={700} color='white' sx={{ lineHeight: 1.3 }}>
-                Control Details
+                {c?.editControl}
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
                 <i className='ri-hashtag' style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }} />
@@ -241,28 +250,20 @@ const ControlDetailsDialog = ({
           <Grid container spacing={2.5}>
             {/* Description */}
             <Grid size={{ xs: 12 }}>
-              <Divider>
-                <Typography
-                  variant='caption'
-                  color='text.disabled'
-                  sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, px: 1 }}
-                >
-                  Description
-                </Typography>
-              </Divider>
+              <Divider>{sectionLabel(f?.descriptionEn?.replace(' (English)', '') ?? 'Description')}</Divider>
             </Grid>
 
             <Grid size={{ xs: 12, md: 6 }}>
-              <InfoRow icon='ri-file-text-line' label='Description (English)'>
+              <InfoRow icon='ri-file-text-line' label={f?.descriptionEn ?? ''}>
                 <Typography variant='body2' sx={{ mt: 0.5, lineHeight: 1.7 }}>
-                  {control.description || 'No description provided'}
+                  {control.description || t?.common?.notSpecified}
                 </Typography>
               </InfoRow>
             </Grid>
 
             {control.descriptionAr && (
               <Grid size={{ xs: 12, md: 6 }}>
-                <InfoRow icon='ri-file-text-line' label='Description (Arabic)'>
+                <InfoRow icon='ri-file-text-line' label={f?.descriptionAr ?? ''}>
                   <Typography variant='body2' dir='rtl' sx={{ mt: 0.5, lineHeight: 1.7 }}>
                     {control.descriptionAr}
                   </Typography>
@@ -273,15 +274,15 @@ const ControlDetailsDialog = ({
             {(control.verificationMethod || control.verificationMethodAr) && (
               <>
                 <Grid size={{ xs: 12, md: 6 }}>
-                  <InfoRow icon='ri-search-eye-line' label='Verification Method (EN)'>
+                  <InfoRow icon='ri-search-eye-line' label={f?.verificationMethodEn ?? ''}>
                     <Typography variant='body2' sx={{ mt: 0.5, lineHeight: 1.7 }}>
-                      {control.verificationMethod || 'Not specified'}
+                      {control.verificationMethod || t?.common?.notSpecified}
                     </Typography>
                   </InfoRow>
                 </Grid>
                 {control.verificationMethodAr && (
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <InfoRow icon='ri-search-eye-line' label='Verification Method (AR)'>
+                    <InfoRow icon='ri-search-eye-line' label={f?.verificationMethodAr ?? ''}>
                       <Typography variant='body2' dir='rtl' sx={{ mt: 0.5, lineHeight: 1.7 }}>
                         {control.verificationMethodAr}
                       </Typography>
@@ -293,15 +294,7 @@ const ControlDetailsDialog = ({
 
             {/* Responsibility */}
             <Grid size={{ xs: 12 }}>
-              <Divider>
-                <Typography
-                  variant='caption'
-                  color='text.disabled'
-                  sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, px: 1 }}
-                >
-                  Responsibility
-                </Typography>
-              </Divider>
+              <Divider>{sectionLabel(f?.responsibleUser?.replace(' User', '') ?? 'Responsibility')}</Divider>
             </Grid>
 
             {control.responsibleUserName && (
@@ -316,7 +309,7 @@ const ControlDetailsDialog = ({
                       color='text.disabled'
                       sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
                     >
-                      Responsible User
+                      {f?.responsibleUser}
                     </Typography>
                     <Typography variant='body2' fontWeight={600} sx={{ mt: 0.25 }}>
                       {control.responsibleUserName}
@@ -352,7 +345,7 @@ const ControlDetailsDialog = ({
                       color='text.disabled'
                       sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
                     >
-                      Department
+                      {f?.responsibleDepartment}
                     </Typography>
                     <Typography variant='body2' fontWeight={600} sx={{ mt: 0.25 }}>
                       {control.responsibleDepartmentName}
@@ -364,20 +357,12 @@ const ControlDetailsDialog = ({
 
             {/* Timeline & Status */}
             <Grid size={{ xs: 12 }}>
-              <Divider>
-                <Typography
-                  variant='caption'
-                  color='text.disabled'
-                  sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, px: 1 }}
-                >
-                  Timeline & Status
-                </Typography>
-              </Divider>
+              <Divider>{sectionLabel(`${c?.columns?.startDate} & ${c?.columns?.verificationStatus}`)}</Divider>
             </Grid>
 
             {control.startDate && (
               <Grid size={{ xs: 12, sm: 4 }}>
-                <InfoRow icon='ri-calendar-check-line' label='Start Date'>
+                <InfoRow icon='ri-calendar-check-line' label={c?.columns?.startDate ?? ''}>
                   <Typography variant='body2' fontWeight={500} sx={{ mt: 0.5 }}>
                     {formatDate(control.startDate)}
                   </Typography>
@@ -387,7 +372,7 @@ const ControlDetailsDialog = ({
 
             {control.dueDate && (
               <Grid size={{ xs: 12, sm: 4 }}>
-                <InfoRow icon='ri-calendar-close-line' label='Due Date'>
+                <InfoRow icon='ri-calendar-close-line' label={c?.columns?.dueDate ?? ''}>
                   <Typography variant='body2' fontWeight={500} sx={{ mt: 0.5 }}>
                     {formatDate(control.dueDate)}
                   </Typography>
@@ -396,12 +381,12 @@ const ControlDetailsDialog = ({
             )}
 
             <Grid size={{ xs: 12, sm: 4 }}>
-              <InfoRow icon='ri-verified-badge-line' label='Verification Status'>
+              <InfoRow icon='ri-verified-badge-line' label={c?.columns?.verificationStatus ?? ''}>
                 <Box sx={{ mt: 0.5 }}>
                   <Chip
-                    icon={<i className={vCfg.icon} style={{ fontSize: 13 }} />}
-                    label={`${vCfg.label} / ${vCfg.labelAr}`}
-                    color={vCfg.color}
+                    icon={<i className={vIcon} style={{ fontSize: 13 }} />}
+                    label={vLabel}
+                    color={vColor}
                     size='small'
                     sx={{ fontWeight: 600 }}
                   />
@@ -411,19 +396,11 @@ const ControlDetailsDialog = ({
 
             {/* Meta */}
             <Grid size={{ xs: 12 }}>
-              <Divider>
-                <Typography
-                  variant='caption'
-                  color='text.disabled'
-                  sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, px: 1 }}
-                >
-                  Meta
-                </Typography>
-              </Divider>
+              <Divider>{sectionLabel('Meta')}</Divider>
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <InfoRow icon='ri-time-line' label='Created'>
+              <InfoRow icon='ri-time-line' label={t?.table?.columns?.created ?? ''}>
                 <Typography variant='body2' fontWeight={500} sx={{ mt: 0.5 }}>
                   {control.createdAt ? formatDate(control.createdAt) : '—'}
                 </Typography>
@@ -431,9 +408,9 @@ const ControlDetailsDialog = ({
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <InfoRow icon='ri-refresh-line' label='Last Updated'>
+              <InfoRow icon='ri-refresh-line' label={t?.table?.columns?.action ?? ''}>
                 <Typography variant='body2' fontWeight={500} sx={{ mt: 0.5 }}>
-                  {control.updatedAt ? formatDate(control.updatedAt) : 'Not updated'}
+                  {control.updatedAt ? formatDate(control.updatedAt) : t?.common?.notSpecified}
                 </Typography>
               </InfoRow>
             </Grid>
@@ -442,15 +419,7 @@ const ControlDetailsDialog = ({
             {control.attachments && control.attachments.length > 0 && (
               <>
                 <Grid size={{ xs: 12 }}>
-                  <Divider>
-                    <Typography
-                      variant='caption'
-                      color='text.disabled'
-                      sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, px: 1 }}
-                    >
-                      Attachments ({control.attachments.length})
-                    </Typography>
-                  </Divider>
+                  <Divider>{sectionLabel(`(${control.attachments.length})`)}</Divider>
                 </Grid>
                 <Grid size={{ xs: 12 }}>
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -480,7 +449,7 @@ const ControlDetailsDialog = ({
                 disabled={loading}
                 sx={{ textTransform: 'none', fontWeight: 600 }}
               >
-                Add Control
+                {c?.addControl}
               </Button>
               <Button
                 variant='outlined'
@@ -490,7 +459,7 @@ const ControlDetailsDialog = ({
                 disabled={loading}
                 sx={{ textTransform: 'none', fontWeight: 600 }}
               >
-                Edit
+                {t?.common?.edit}
               </Button>
               <Button
                 variant='outlined'
@@ -500,24 +469,26 @@ const ControlDetailsDialog = ({
                 disabled={loading}
                 sx={{ textTransform: 'none', fontWeight: 600 }}
               >
-                Delete
+                {t?.common?.delete}
               </Button>
             </Box>
             <Button onClick={onClose} variant='outlined' sx={{ textTransform: 'none', fontWeight: 600 }}>
-              Close
+              {t?.common?.close}
             </Button>
           </Box>
         </DialogActions>
       </Dialog>
 
-      <SubDialog open={showAddForm} onClose={() => setShowAddForm(false)} title='Add New Control'>
+      {/* Add Control sub-dialog */}
+      <SubDialog open={showAddForm} onClose={() => setShowAddForm(false)} title={c?.addControl ?? ''}>
         <RiskControlsForm riskId={riskId} onSuccess={handleControlAdded} onCancel={() => setShowAddForm(false)} />
       </SubDialog>
 
+      {/* Edit Control sub-dialog */}
       <SubDialog
         open={showEditForm}
         onClose={() => setShowEditForm(false)}
-        title='Edit Control'
+        title={c?.editControl ?? ''}
         headerColor='warning.main'
       >
         <RiskControlsForm
@@ -531,12 +502,12 @@ const ControlDetailsDialog = ({
       <Snackbar
         open={notification.open}
         autoHideDuration={3000}
-        onClose={() => setNotification(prev => ({ ...prev, open: false }))}
+        onClose={() => setNotification(p => ({ ...p, open: false }))}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         <Alert
           severity={notification.severity}
-          onClose={() => setNotification(prev => ({ ...prev, open: false }))}
+          onClose={() => setNotification(p => ({ ...p, open: false }))}
           sx={{ width: '100%' }}
         >
           {notification.message}

@@ -1,13 +1,5 @@
 'use client'
 
-/**
- * HazardModal
- * Stepper modal for Create / Edit hazards.
- * Mirrors AddRiskModal pattern — same MUI Modal shell, same Stepper nav,
- * same useRiskForm/useFormValidation approach.
- * Submits to POST /Risk/hazards or PUT /Risk/hazards/{id}.
- */
-
 import { useState, useEffect, useCallback } from 'react'
 import {
   Modal,
@@ -24,19 +16,12 @@ import {
 } from '@mui/material'
 import { createHazard, updateHazard } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
-
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import HazardStepBasicInfo from './steps/HazardStepBasicInfo'
 import HazardStepRiskLink from './steps/HazardStepRiskLink'
 import HazardStepControls from './steps/HazardStepControls'
 import HazardStepReview from './steps/HazardStepReview'
-
-import type { HazardFormState, HazardFormControl } from './types'
-
-// ─── Wizard steps ─────────────────────────────────────────────────────────────
-
-const STEPS = ['Basic Info', 'Risk Linking', 'Controls', 'Review & Submit']
-
-// ─── Initial state factory ────────────────────────────────────────────────────
+import type { HazardFormState } from './types'
 
 const emptyForm = (): HazardFormState => ({
   hazardType: '',
@@ -74,7 +59,6 @@ const hydrateForm = (item: HazardListItem): HazardFormState => ({
   riskRegisterId: item.riskRegisterId ?? null,
   status: item.status ?? 0,
   linkedRisk: null,
-  // Populate existing controls so they appear in Step 3 and are preserved on save
   controls: (item.controls ?? []).map(c => ({
     _key: hydUid(),
     controlType: c.controlType,
@@ -85,8 +69,6 @@ const hydrateForm = (item: HazardListItem): HazardFormState => ({
   }))
 })
 
-// ─── Props ────────────────────────────────────────────────────────────────────
-
 type Props = {
   open: boolean
   editItem?: HazardListItem | null
@@ -94,17 +76,16 @@ type Props = {
   onSuccess: (item: HazardListItem) => void
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
   const isEdit = !!editItem
+  const t = useRiskTranslations()
+  const m = t?.hazard?.modal
 
   const [step, setStep] = useState(0)
   const [form, setForm] = useState<HazardFormState>(emptyForm())
   const [saving, setSaving] = useState(false)
   const [stepError, setStepError] = useState<string | null>(null)
 
-  // Hydrate on open
   useEffect(() => {
     if (open) {
       setStep(0)
@@ -117,24 +98,31 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
     setForm(prev => ({ ...prev, ...partial }))
   }, [])
 
-  // ── Per-step validation ───────────────────────────────────────────────────
+  const STEPS = [
+    m?.steps?.basicInfo ?? 'Basic Info',
+    m?.steps?.riskLinking ?? 'Risk Linking',
+    m?.steps?.controls ?? 'Controls',
+    m?.steps?.review ?? 'Review & Submit'
+  ]
 
   const validateStep = (s: number): string | null => {
     if (s === 0) {
-      if (!form.hazardType.trim()) return 'Hazard Type (EN) is required.'
-      if (!form.description.trim()) return 'Description (EN) is required.'
+      if (!form.hazardType.trim()) return m?.validation?.hazardTypeRequired ?? 'Hazard Type (EN) is required.'
+      if (!form.description.trim()) return m?.validation?.descriptionRequired ?? 'Description (EN) is required.'
       return null
     }
     if (s === 2) {
       for (let i = 0; i < form.controls.length; i++) {
-        if (!form.controls[i].description.trim()) return `Control ${i + 1}: description is required.`
+        if (!form.controls[i].description.trim())
+          return (m?.validation?.controlDescRequired ?? 'Control {n}: description is required.').replace(
+            '{n}',
+            String(i + 1)
+          )
       }
       return null
     }
     return null
   }
-
-  // ── Navigation ────────────────────────────────────────────────────────────
 
   const handleNext = () => {
     const err = validateStep(step)
@@ -150,8 +138,6 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
     setStepError(null)
     setStep(s => s - 1)
   }
-
-  // ── Submit ────────────────────────────────────────────────────────────────
 
   const handleSubmit = async () => {
     const err = validateStep(step)
@@ -175,24 +161,50 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
         reportedById: form.reportedById || undefined,
         source: form.source || undefined,
         riskRegisterId: form.riskRegisterId || null,
-        status: form.status
+        status: form.status,
+        controls: form.controls.map(c => ({
+          ...(c._key.startsWith('hh') &&
+          editItem?.controls?.find(ec => ec.controlType === c.controlType && ec.description === c.description)?.id
+            ? {
+                id: editItem.controls.find(ec => ec.controlType === c.controlType && ec.description === c.description)!
+                  .id
+              }
+            : {}),
+          controlType: c.controlType,
+          description: c.description,
+          descriptionAr: c.descriptionAr || undefined,
+          requiredPPE: c.requiredPPE ?? []
+        }))
       }
 
-      const result =
+      const apiResult =
         isEdit && editItem
           ? await updateHazard(editItem.id, { ...payload, id: editItem.id })
           : await createHazard(payload)
 
-      onSuccess(result)
+      const merged: HazardListItem = {
+        ...(editItem ?? {}),
+        ...apiResult,
+        source: apiResult.source ?? form.source ?? editItem?.source,
+        controls:
+          apiResult.controls && apiResult.controls.length > 0
+            ? apiResult.controls
+            : form.controls.map(c => ({
+                controlType: c.controlType,
+                description: c.description,
+                descriptionAr: c.descriptionAr,
+                requiredPPE: c.requiredPPE ?? []
+              }))
+      } as HazardListItem
+
+      onSuccess(merged)
       onClose()
     } catch (err: any) {
-      setStepError(err?.response?.data?.message || err?.message || 'Failed to save hazard.')
+      setStepError(err?.response?.data?.message || err?.message || m?.saveFailed || 'Failed to save hazard.')
     } finally {
       setSaving(false)
     }
   }
-
-  // ── Step content map ──────────────────────────────────────────────────────
 
   const stepContent = [
     <HazardStepBasicInfo key='basic' form={form} patch={patch} />,
@@ -219,7 +231,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
           flexDirection: 'column'
         }}
       >
-        {/* ── Header ── */}
+        {/* Header */}
         <Box
           sx={{
             px: 3,
@@ -249,10 +261,12 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
             </Box>
             <Box>
               <Typography variant='h6' fontWeight={700}>
-                {isEdit ? 'Edit Hazard' : 'Create Hazard'}
+                {isEdit ? (m?.editTitle ?? 'Edit Hazard') : (m?.createTitle ?? 'Create Hazard')}
               </Typography>
               <Typography variant='caption' color='text.secondary'>
-                {isEdit ? `Editing ${editItem?.hazardNumber ?? ''}` : 'New hazard identification record'}
+                {isEdit
+                  ? (m?.editingSubtitle ?? 'Editing {number}').replace('{number}', editItem?.hazardNumber ?? '')
+                  : (m?.newSubtitle ?? 'New hazard identification record')}
               </Typography>
             </Box>
           </Box>
@@ -261,7 +275,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
           </IconButton>
         </Box>
 
-        {/* ── Stepper ── */}
+        {/* Stepper */}
         <Box
           sx={{
             px: 3,
@@ -282,7 +296,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
           </Stepper>
         </Box>
 
-        {/* ── Content ── */}
+        {/* Content */}
         <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 2.5, minHeight: 0 }}>
           {stepError && (
             <Alert severity='error' onClose={() => setStepError(null)} sx={{ mb: 2.5 }}>
@@ -292,7 +306,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
           {stepContent[step]}
         </Box>
 
-        {/* ── Footer navigation ── */}
+        {/* Footer */}
         <Divider />
         <Box
           sx={{
@@ -306,7 +320,9 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
           }}
         >
           <Typography variant='caption' color='text.disabled'>
-            Step {step + 1} of {STEPS.length}
+            {(m?.stepIndicator ?? 'Step {current} of {total}')
+              .replace('{current}', String(step + 1))
+              .replace('{total}', String(STEPS.length))}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1.5 }}>
             <Button
@@ -316,7 +332,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
               startIcon={<i className={step === 0 ? 'ri-close-line' : 'ri-arrow-left-line'} />}
               sx={{ textTransform: 'none' }}
             >
-              {step === 0 ? 'Cancel' : 'Back'}
+              {step === 0 ? (m?.cancel ?? 'Cancel') : (m?.back ?? 'Back')}
             </Button>
 
             {step < STEPS.length - 1 ? (
@@ -326,7 +342,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
                 endIcon={<i className='ri-arrow-right-line' />}
                 sx={{ textTransform: 'none' }}
               >
-                Next
+                {m?.next ?? 'Next'}
               </Button>
             ) : (
               <Button
@@ -336,7 +352,11 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
                 startIcon={saving ? <CircularProgress size={15} color='inherit' /> : <i className='ri-save-line' />}
                 sx={{ textTransform: 'none', minWidth: 140 }}
               >
-                {saving ? 'Saving…' : isEdit ? 'Update Hazard' : 'Create Hazard'}
+                {saving
+                  ? (m?.saving ?? 'Saving…')
+                  : isEdit
+                    ? (m?.updateButton ?? 'Update Hazard')
+                    : (m?.createButton ?? 'Create Hazard')}
               </Button>
             )}
           </Box>

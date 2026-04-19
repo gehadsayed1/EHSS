@@ -28,8 +28,7 @@ import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
 import { CONTROL_TYPES } from '@/constants/controlTypes'
-
-// ─── Form state ───────────────────────────────────────────────────────────────
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 interface ControlFormState {
   riskRegisterId: string
@@ -70,8 +69,6 @@ const hydrateForm = (item: ControlItem): ControlFormState => ({
   verificationMethodAr: item.verificationMethodAr ?? ''
 })
 
-// ─── Section card ─────────────────────────────────────────────────────────────
-
 const SectionCard = ({
   icon,
   title,
@@ -104,33 +101,30 @@ const SectionCard = ({
   </Paper>
 )
 
-// ─── Props ────────────────────────────────────────────────────────────────────
-
 type Props = {
   open: boolean
   editItem?: ControlItem | null
-  /** Pre-fill risk when opening from a risk context */
   defaultRiskId?: string
   onClose: () => void
   onSuccess: (item: ControlItem) => void
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Props) => {
   const isEdit = !!editItem
+  const t = useRiskTranslations()
+  const c = t?.controls
+  const m = c?.modal
+  const mf = m?.fields
+  const ms = m?.sections
 
   const [form, setForm] = useState<ControlFormState>(emptyForm())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loadingLookups, setLoadingLookups] = useState(false)
-
-  // Lookups
   const [risks, setRisks] = useState<RiskDataType[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
 
-  // Hydrate on open
   useEffect(() => {
     if (open) {
       setError(null)
@@ -140,7 +134,6 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
     }
   }, [open, editItem, defaultRiskId])
 
-  // Load lookups once
   useEffect(() => {
     if (!open) return
     setLoadingLookups(true)
@@ -157,15 +150,11 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
     setForm(prev => ({ ...prev, ...partial }))
   }, [])
 
-  // ── Validation ────────────────────────────────────────────────────────────
-
   const validate = (): string | null => {
-    if (!form.riskRegisterId) return 'Risk Register is required.'
-    if (!form.description.trim()) return 'Description (EN) is required.'
+    if (!form.riskRegisterId) return m?.riskRequired ?? 'Risk Register is required.'
+    if (!form.description.trim()) return m?.descriptionRequired ?? 'Description (EN) is required.'
     return null
   }
-
-  // ── Submit ────────────────────────────────────────────────────────────────
 
   const handleSubmit = async () => {
     const err = validate()
@@ -207,7 +196,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
       onSuccess(result)
       onClose()
     } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || 'Failed to save control.')
+      setError(err?.response?.data?.message || err?.message || m?.saveFailed || 'Failed to save control.')
     } finally {
       setSaving(false)
     }
@@ -235,7 +224,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           flexDirection: 'column'
         }}
       >
-        {/* ── Header ── */}
+        {/* Header */}
         <Box
           sx={{
             px: 3,
@@ -264,10 +253,12 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
             </Box>
             <Box>
               <Typography variant='h6' fontWeight={700}>
-                {isEdit ? 'Edit Control' : 'Create Control'}
+                {isEdit ? (m?.editTitle ?? 'Edit Control') : (m?.createTitle ?? 'Create Control')}
               </Typography>
               <Typography variant='caption' color='text.secondary'>
-                {isEdit ? `Editing ${editItem?.controlNumber ?? ''}` : 'New risk control measure'}
+                {isEdit
+                  ? (m?.editingSubtitle ?? 'Editing {number}').replace('{number}', editItem?.controlNumber ?? '')
+                  : (m?.newSubtitle ?? 'New risk control measure')}
               </Typography>
             </Box>
           </Box>
@@ -276,7 +267,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           </IconButton>
         </Box>
 
-        {/* ── Content ── */}
+        {/* Content */}
         <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 2.5, minHeight: 0 }}>
           {error && (
             <Alert severity='error' onClose={() => setError(null)} sx={{ mb: 2.5 }}>
@@ -285,8 +276,12 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           )}
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            {/* ── Risk & Control Type ── */}
-            <SectionCard icon='ri-links-line' title='Risk & Control Classification' color='primary'>
+            {/* Risk & Control Type */}
+            <SectionCard
+              icon='ri-links-line'
+              title={ms?.riskClassification ?? 'Risk & Control Classification'}
+              color='primary'
+            >
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12, sm: 8 }}>
                   <Autocomplete
@@ -315,10 +310,10 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     renderInput={p => (
                       <TextField
                         {...p}
-                        label='Risk Register'
+                        label={mf?.riskRegister ?? 'Risk Register'}
                         size='small'
                         required
-                        placeholder='Search by risk number or title…'
+                        placeholder={mf?.riskSearchPlaceholder ?? 'Search by risk number or title…'}
                         InputProps={{
                           ...p.InputProps,
                           startAdornment: (
@@ -333,18 +328,18 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                 </Grid>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl size='small' fullWidth disabled={isEdit}>
-                    <InputLabel>Control Type</InputLabel>
+                    <InputLabel>{mf?.controlType ?? 'Control Type'}</InputLabel>
                     <Select
-                      label='Control Type'
+                      label={mf?.controlType ?? 'Control Type'}
                       value={form.controlType}
                       onChange={e => patch({ controlType: Number(e.target.value) })}
                     >
-                      {CONTROL_TYPES.map(t => (
-                        <MenuItem key={t.index} value={t.index}>
+                      {CONTROL_TYPES.map(ct => (
+                        <MenuItem key={ct.index} value={ct.index}>
                           <Box>
-                            <Typography variant='body2'>{t.englishName}</Typography>
+                            <Typography variant='body2'>{ct.englishName}</Typography>
                             <Typography variant='caption' color='text.secondary'>
-                              {t.arabicName}
+                              {ct.arabicName}
                             </Typography>
                           </Box>
                         </MenuItem>
@@ -355,12 +350,12 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
               </Grid>
             </SectionCard>
 
-            {/* ── Description ── */}
-            <SectionCard icon='ri-file-text-line' title='Description' color='warning'>
+            {/* Description */}
+            <SectionCard icon='ri-file-text-line' title={ms?.description ?? 'Description'} color='warning'>
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Description (EN)'
+                    label={mf?.descriptionEn ?? 'Description (EN)'}
                     size='small'
                     fullWidth
                     required
@@ -368,12 +363,12 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     minRows={3}
                     value={form.description}
                     onChange={e => patch({ description: e.target.value })}
-                    placeholder='Describe the control measure…'
+                    placeholder={mf?.descriptionEnPlaceholder ?? 'Describe the control measure…'}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Description (AR)'
+                    label={mf?.descriptionAr ?? 'Description (AR)'}
                     size='small'
                     fullWidth
                     multiline
@@ -387,8 +382,12 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
               </Grid>
             </SectionCard>
 
-            {/* ── Responsibility & Dates ── */}
-            <SectionCard icon='ri-user-settings-line' title='Responsibility & Timeline' color='info'>
+            {/* Responsibility & Dates */}
+            <SectionCard
+              icon='ri-user-settings-line'
+              title={ms?.responsibilityTimeline ?? 'Responsibility & Timeline'}
+              color='info'
+            >
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Autocomplete
@@ -401,9 +400,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     renderInput={p => (
                       <TextField
                         {...p}
-                        label='Responsible User'
+                        label={mf?.responsibleUser ?? 'Responsible User'}
                         size='small'
-                        placeholder='Select responsible user'
+                        placeholder={mf?.responsibleUserPlaceholder ?? 'Select responsible user'}
                         InputProps={{
                           ...p.InputProps,
                           startAdornment: (
@@ -427,9 +426,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     renderInput={p => (
                       <TextField
                         {...p}
-                        label='Responsible Department'
+                        label={mf?.responsibleDepartment ?? 'Responsible Department'}
                         size='small'
-                        placeholder='Select department'
+                        placeholder={mf?.responsibleDepartmentPlaceholder ?? 'Select department'}
                         InputProps={{
                           ...p.InputProps,
                           startAdornment: (
@@ -444,7 +443,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Start Date'
+                    label={mf?.startDate ?? 'Start Date'}
                     size='small'
                     fullWidth
                     type='date'
@@ -463,7 +462,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Due Date'
+                    label={mf?.dueDate ?? 'Due Date'}
                     size='small'
                     fullWidth
                     type='date'
@@ -482,24 +481,28 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
               </Grid>
             </SectionCard>
 
-            {/* ── Verification ── */}
-            <SectionCard icon='ri-checkbox-circle-line' title='Verification Method' color='success'>
+            {/* Verification */}
+            <SectionCard
+              icon='ri-checkbox-circle-line'
+              title={ms?.verificationMethod ?? 'Verification Method'}
+              color='success'
+            >
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Verification Method (EN)'
+                    label={mf?.verificationMethodEn ?? 'Verification Method (EN)'}
                     size='small'
                     fullWidth
                     multiline
                     minRows={2}
                     value={form.verificationMethod}
                     onChange={e => patch({ verificationMethod: e.target.value })}
-                    placeholder='How will this control be verified?'
+                    placeholder={mf?.verificationEnPlaceholder ?? 'How will this control be verified?'}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Verification Method (AR)'
+                    label={mf?.verificationMethodAr ?? 'Verification Method (AR)'}
                     size='small'
                     fullWidth
                     multiline
@@ -507,7 +510,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     value={form.verificationMethodAr}
                     onChange={e => patch({ verificationMethodAr: e.target.value })}
                     inputProps={{ dir: 'rtl' }}
-                    placeholder='كيف سيتم التحقق من هذا الإجراء؟'
+                    placeholder={mf?.verificationArPlaceholder ?? 'كيف سيتم التحقق من هذا الإجراء؟'}
                   />
                 </Grid>
               </Grid>
@@ -515,7 +518,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           </Box>
         </Box>
 
-        {/* ── Footer ── */}
+        {/* Footer */}
         <Divider />
         <Box
           sx={{
@@ -529,7 +532,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           }}
         >
           <Typography variant='caption' color='text.disabled'>
-            {isEdit ? 'Editing existing control' : 'All required fields must be filled'}
+            {isEdit
+              ? (m?.editingHint ?? 'Editing existing control')
+              : (m?.requiredHint ?? 'All required fields must be filled')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1.5 }}>
             <Button
@@ -539,7 +544,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
               startIcon={<i className='ri-close-line' />}
               sx={{ textTransform: 'none' }}
             >
-              Cancel
+              {m?.cancel ?? 'Cancel'}
             </Button>
             <Button
               variant='contained'
@@ -548,7 +553,11 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
               startIcon={saving ? <CircularProgress size={15} color='inherit' /> : <i className='ri-save-line' />}
               sx={{ textTransform: 'none', minWidth: 140 }}
             >
-              {saving ? 'Saving…' : isEdit ? 'Update Control' : 'Create Control'}
+              {saving
+                ? (m?.saving ?? 'Saving…')
+                : isEdit
+                  ? (m?.updateButton ?? 'Update Control')
+                  : (m?.createButton ?? 'Create Control')}
             </Button>
           </Box>
         </Box>

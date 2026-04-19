@@ -1,26 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-
 import dynamic from 'next/dynamic'
-
 import { Box, Card, CardContent, CardHeader, Grid, LinearProgress, Skeleton, Typography } from '@mui/material'
 import type { ApexOptions } from 'apexcharts'
-
 import { getRiskStatistics } from '@/services/riskService'
 import type { RiskStatisticsResponse } from '@/services/riskService'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
-// ─── Stat Card ───────────────────────────────────────────────────────────────
+// ─── Stat Card ────────────────────────────────────────────────────────────────
 
-type StatCardProps = {
-  label: string
-  value: number
-  icon: string
-  color: string
-  loading: boolean
-}
+type StatCardProps = { label: string; value: number; icon: string; color: string; loading: boolean }
 
 const StatCard = ({ label, value, icon, color, loading }: StatCardProps) => (
   <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
@@ -91,8 +83,6 @@ const ProgressRow = ({ label, value, total, color }: ProgressRowProps) => {
   )
 }
 
-// ─── Chart Skeleton ───────────────────────────────────────────────────────────
-
 const ChartSkeleton = ({ height = 280 }: { height?: number }) => (
   <Box sx={{ p: 2 }}>
     <Skeleton variant='rectangular' width='100%' height={height} sx={{ borderRadius: 2 }} />
@@ -102,6 +92,9 @@ const ChartSkeleton = ({ height = 280 }: { height?: number }) => (
 // ─── Main View ────────────────────────────────────────────────────────────────
 
 const RiskStatisticsView = () => {
+  const t = useRiskTranslations()
+  const s = t?.statistics
+
   const [data, setData] = useState<RiskStatisticsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -109,7 +102,7 @@ const RiskStatisticsView = () => {
   useEffect(() => {
     getRiskStatistics()
       .then(setData)
-      .catch(() => setError('Failed to load statistics'))
+      .catch(() => setError(s?.loadFailed ?? '...'))
       .finally(() => setLoading(false))
   }, [])
 
@@ -127,7 +120,7 @@ const RiskStatisticsView = () => {
     dataLabels: { enabled: true, formatter: (val: number) => `${Math.round(val)}%` },
     plotOptions: { pie: { donut: { size: '65%' } } },
     stroke: { width: 0 },
-    tooltip: { y: { formatter: (val: number) => `${val} risks` } }
+    tooltip: { y: { formatter: (val: number) => `${val} ${s?.tooltip?.risks?.replace('{value}', '') ?? ''}`.trim() } }
   }
 
   // ── Bar: Risks by Level ─────────────────────────────────────────────────────
@@ -157,7 +150,7 @@ const RiskStatisticsView = () => {
     legend: { show: false },
     dataLabels: { enabled: true },
     grid: { borderColor: 'var(--mui-palette-divider)' },
-    tooltip: { y: { formatter: (val: number) => `${val} risks` } }
+    tooltip: { y: { formatter: (val: number) => `${val} ${s?.tooltip?.risks?.replace('{value}', '') ?? ''}`.trim() } }
   }
 
   // ── Horizontal Bar: Risks by Department ────────────────────────────────────
@@ -173,7 +166,7 @@ const RiskStatisticsView = () => {
     xaxis: { categories: deptLabels, labels: { formatter: (v: string) => String(Math.round(Number(v))) } },
     dataLabels: { enabled: true },
     grid: { borderColor: 'var(--mui-palette-divider)' },
-    tooltip: { y: { formatter: (val: number) => `${val} risks` } }
+    tooltip: { y: { formatter: (val: number) => `${val} ${s?.tooltip?.risks?.replace('{value}', '') ?? ''}`.trim() } }
   }
 
   if (error) {
@@ -187,33 +180,35 @@ const RiskStatisticsView = () => {
     )
   }
 
+  const cardDefs = [
+    { label: s?.cards?.totalRisks, key: 'totalRisks', icon: 'ri-shield-line', color: '#008FFB' },
+    { label: s?.cards?.openRisks, key: 'openRisks', icon: 'ri-error-warning-line', color: '#FF4560' },
+    { label: s?.cards?.inProgress, key: 'inProgressRisks', icon: 'ri-loader-4-line', color: '#FEB019' },
+    { label: s?.cards?.closedRisks, key: 'closedRisks', icon: 'ri-checkbox-circle-line', color: '#00E396' },
+    { label: s?.cards?.totalControls, key: 'totalControls', icon: 'ri-shield-check-line', color: '#775DD0' },
+    { label: s?.cards?.verifiedControls, key: 'verifiedControls', icon: 'ri-verified-badge-line', color: '#00E396' },
+    { label: s?.cards?.totalHazards, key: 'totalHazards', icon: 'ri-alert-line', color: '#FF4560' },
+    { label: s?.cards?.totalJSAs, key: 'totalJSAs', icon: 'ri-file-list-3-line', color: '#008FFB' }
+  ]
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Page Title */}
       <Box>
         <Typography variant='h4' fontWeight={700}>
-          Risk Statistics
+          {s?.title}
         </Typography>
         <Typography variant='body2' color='text.secondary'>
-          Overview of all risk metrics and distributions
+          {s?.subtitle}
         </Typography>
       </Box>
 
       {/* ── Summary Cards ── */}
       <Grid container spacing={3}>
-        {[
-          { label: 'Total Risks', key: 'totalRisks', icon: 'ri-shield-line', color: '#008FFB' },
-          { label: 'Open Risks', key: 'openRisks', icon: 'ri-error-warning-line', color: '#FF4560' },
-          { label: 'In Progress', key: 'inProgressRisks', icon: 'ri-loader-4-line', color: '#FEB019' },
-          { label: 'Closed Risks', key: 'closedRisks', icon: 'ri-checkbox-circle-line', color: '#00E396' },
-          { label: 'Total Controls', key: 'totalControls', icon: 'ri-shield-check-line', color: '#775DD0' },
-          { label: 'Verified Controls', key: 'verifiedControls', icon: 'ri-verified-badge-line', color: '#00E396' },
-          { label: 'Total Hazards', key: 'totalHazards', icon: 'ri-alert-line', color: '#FF4560' },
-          { label: 'Total JSAs', key: 'totalJSAs', icon: 'ri-file-list-3-line', color: '#008FFB' }
-        ].map(card => (
+        {cardDefs.map(card => (
           <Grid key={card.key} size={{ xs: 12, sm: 6, md: 3 }}>
             <StatCard
-              label={card.label}
+              label={card.label ?? ''}
               value={(data as any)?.[card.key] ?? 0}
               icon={card.icon}
               color={card.color}
@@ -225,10 +220,9 @@ const RiskStatisticsView = () => {
 
       {/* ── Charts Row ── */}
       <Grid container spacing={3}>
-        {/* Donut: by Status */}
         <Grid size={{ xs: 12, md: 5 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Risks by Status' />
+            <CardHeader title={s?.charts?.byStatus} />
             <CardContent>
               {loading ? (
                 <ChartSkeleton />
@@ -241,16 +235,15 @@ const RiskStatisticsView = () => {
                   options={donutOptions}
                 />
               ) : (
-                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>No data available</Box>
+                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>{s?.noData}</Box>
               )}
             </CardContent>
           </Card>
         </Grid>
 
-        {/* Bar: by Level */}
         <Grid size={{ xs: 12, md: 7 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Risks by Level' />
+            <CardHeader title={s?.charts?.byLevel} />
             <CardContent>
               {loading ? (
                 <ChartSkeleton />
@@ -259,11 +252,11 @@ const RiskStatisticsView = () => {
                   type='bar'
                   height={300}
                   width='100%'
-                  series={[{ name: 'Risks', data: levelSeries }]}
+                  series={[{ name: s?.cards?.totalRisks ?? '', data: levelSeries }]}
                   options={levelBarOptions}
                 />
               ) : (
-                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>No data available</Box>
+                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>{s?.noData}</Box>
               )}
             </CardContent>
           </Card>
@@ -272,10 +265,9 @@ const RiskStatisticsView = () => {
 
       {/* ── Department Chart + Metrics ── */}
       <Grid container spacing={3}>
-        {/* Horizontal Bar: by Department */}
         <Grid size={{ xs: 12, md: 7 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardHeader title='Risks by Department' />
+            <CardHeader title={s?.charts?.byDepartment} />
             <CardContent>
               {loading ? (
                 <ChartSkeleton height={320} />
@@ -284,22 +276,21 @@ const RiskStatisticsView = () => {
                   type='bar'
                   height={Math.max(280, deptLabels.length * 44)}
                   width='100%'
-                  series={[{ name: 'Risks', data: deptSeries }]}
+                  series={[{ name: s?.cards?.totalRisks ?? '', data: deptSeries }]}
                   options={deptBarOptions}
                 />
               ) : (
-                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>No data available</Box>
+                <Box sx={{ textAlign: 'center', py: 6, color: 'text.disabled' }}>{s?.noData}</Box>
               )}
             </CardContent>
           </Card>
         </Grid>
 
-        {/* Controls + JSA Metrics */}
         <Grid size={{ xs: 12, md: 5 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, height: '100%' }}>
             {/* Controls Verification */}
             <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
-              <CardHeader title='Controls Verification' />
+              <CardHeader title={s?.charts?.controlsVerification} />
               <CardContent>
                 {loading ? (
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -310,13 +301,13 @@ const RiskStatisticsView = () => {
                 ) : (
                   <>
                     <ProgressRow
-                      label='Verified'
+                      label={s?.progress?.verified ?? ''}
                       value={data?.verifiedControls ?? 0}
                       total={data?.totalControls ?? 0}
                       color='#00E396'
                     />
                     <ProgressRow
-                      label='Not Verified'
+                      label={s?.progress?.notVerified ?? ''}
                       value={data?.notVerifiedControls ?? 0}
                       total={data?.totalControls ?? 0}
                       color='#FF4560'
@@ -326,7 +317,7 @@ const RiskStatisticsView = () => {
                         {data?.totalControls ?? 0}
                       </Typography>
                       <Typography variant='caption' color='text.secondary'>
-                        Total Controls
+                        {s?.progress?.totalControls}
                       </Typography>
                     </Box>
                   </>
@@ -336,7 +327,7 @@ const RiskStatisticsView = () => {
 
             {/* JSA Summary */}
             <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
-              <CardHeader title='JSA Summary' />
+              <CardHeader title={s?.charts?.jsaSummary} />
               <CardContent>
                 {loading ? (
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -347,13 +338,13 @@ const RiskStatisticsView = () => {
                 ) : (
                   <>
                     <ProgressRow
-                      label='Approved'
+                      label={s?.progress?.approved ?? ''}
                       value={data?.approvedJSAs ?? 0}
                       total={data?.totalJSAs ?? 0}
                       color='#00E396'
                     />
                     <ProgressRow
-                      label='Draft'
+                      label={s?.progress?.draft ?? ''}
                       value={data?.draftJSAs ?? 0}
                       total={data?.totalJSAs ?? 0}
                       color='#FEB019'
@@ -363,7 +354,7 @@ const RiskStatisticsView = () => {
                         {data?.totalJSAs ?? 0}
                       </Typography>
                       <Typography variant='caption' color='text.secondary'>
-                        Total JSAs
+                        {s?.progress?.totalJSAs}
                       </Typography>
                     </Box>
                   </>
@@ -377,17 +368,28 @@ const RiskStatisticsView = () => {
       {/* ── Hazards Summary ── */}
       <Grid container spacing={3}>
         {[
-          { label: 'Total Hazards', value: data?.totalHazards ?? 0, icon: 'ri-alert-line', color: '#FF4560' },
-          { label: 'Open Hazards', value: data?.openHazards ?? 0, icon: 'ri-error-warning-line', color: '#FEB019' },
+          { label: s?.cards?.totalHazards, value: data?.totalHazards ?? 0, icon: 'ri-alert-line', color: '#FF4560' },
           {
-            label: 'Closed Hazards',
+            label: s?.cards?.openHazards,
+            value: data?.openHazards ?? 0,
+            icon: 'ri-error-warning-line',
+            color: '#FEB019'
+          },
+          {
+            label: s?.cards?.closedHazards,
             value: data?.closedHazards ?? 0,
             icon: 'ri-checkbox-circle-line',
             color: '#00E396'
           }
         ].map(card => (
           <Grid key={card.label} size={{ xs: 12, sm: 4 }}>
-            <StatCard label={card.label} value={card.value} icon={card.icon} color={card.color} loading={loading} />
+            <StatCard
+              label={card.label ?? ''}
+              value={card.value}
+              icon={card.icon}
+              color={card.color}
+              loading={loading}
+            />
           </Grid>
         ))}
       </Grid>
