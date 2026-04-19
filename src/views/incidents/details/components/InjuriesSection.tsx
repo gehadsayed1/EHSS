@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 
 import * as v from 'valibot'
-import { Chip, Typography, Box, Button, Tooltip, IconButton } from '@mui/material'
+import { Chip, Typography, Box, Button, ButtonGroup, Tooltip, IconButton } from '@mui/material'
 import { useWatch, type Control } from 'react-hook-form'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -14,10 +14,15 @@ import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/co
 import UserPicker from '@/components/ssmsComponents/UserPicker'
 import { BODY_PARTS_MAP_AR, BODY_PARTS_MAP_EN, BODY_PARTS_REVERSE_MAP_ALL } from '@/data/bodyPartsData'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+
 import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
+
+
 
 type Props = {
   incidentId: string
+  onExport?: () => void
+  exporting?: boolean
 }
 
 type SelectOption = {
@@ -71,7 +76,7 @@ const BodyAreaSummary = ({
   )
 }
 
-const InjuriesSection = ({ incidentId }: Props) => {
+const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
   const isArabic = locale === 'ar'
@@ -208,8 +213,7 @@ return options
         const visibleAreas = areas.slice(0, 3).join('، ')
         const remainingCount = areas.length - 3
 
-
-return (
+        return (
           <Tooltip title={areas.join('، ')}>
             <Typography variant='body2' component='span'>
               {visibleAreas}{' '}
@@ -328,7 +332,12 @@ return (
       updateService={updateInjury}
       deleteService={deleteInjury}
       getItemName={item => item.personName}
+      addPermission='Incidents.Edit'
+      editPermission='Incidents.Edit'
+      deletePermission='Incidents.Delete'
       splitLayout={true}
+      onExport={onExport}
+      exporting={exporting}
       mapItemToFormValues={item => ({
         personName: item.personName,
         jobTitle: item.jobTitle,

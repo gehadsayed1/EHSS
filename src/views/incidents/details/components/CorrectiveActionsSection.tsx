@@ -23,7 +23,8 @@ import {
   TablePagination,
   IconButton,
   Menu,
-  ListItemIcon
+  ListItemIcon,
+  Tooltip
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
 
@@ -48,11 +49,14 @@ import { getDepartments } from '@/services/departmentService'
 import type { CorrectiveAction } from '@/types/incidents'
 import ActionAttachmentsModal from './ActionAttachmentsModal'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 type Props = {
   incidentId: string
   investigationTaskId: string
   locale: string
+  onExport?: () => void
+  exporting?: boolean
 }
 
 
@@ -174,10 +178,17 @@ const DepartmentPicker = ({ label, value, onChange, locale }: {
   )
 }
 
-const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: Props) => {
+const CorrectiveActionsSection = ({ 
+  incidentId, 
+  investigationTaskId, 
+  locale,
+  onExport,
+  exporting = false
+}: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const isArabic = locale === 'ar'
+  const { hasPermission } = useAppPermission()
 
   const correctiveActionSchema = v.object({
     actionNumber: v.string(),
@@ -442,14 +453,34 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
           </Box>
         </Box>
 
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => handleOpen()}
-          sx={{ borderRadius: '10px', fontWeight: 700 }}
-        >
-          {shared.AddAction || (locale === 'ar' ? 'إضافة إجراء' : 'Add Action')}
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {onExport && (
+            <Tooltip title={shared.Export || 'Export'}>
+              <IconButton 
+                onClick={onExport} 
+                disabled={exporting}
+                sx={{ 
+                  bgcolor: 'action.selected',
+                  color: 'primary.main',
+                  '&:hover': { bgcolor: 'action.hover' }
+                }}
+              >
+                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {hasPermission('CorrectiveActions.Create') && (
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => handleOpen()}
+              sx={{ borderRadius: '10px', fontWeight: 700 }}
+            >
+              {shared.AddAction || (locale === 'ar' ? 'إضافة إجراء' : 'Add Action')}
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {/* Table */}
@@ -540,17 +571,19 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                   </td>
                   <td style={{ ...cellStyle, textAlign: 'center' }}>
                     <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
-                      <IconButton size='small' onClick={() => handleOpen(action)}>
-                        <i className='ri-pencil-line' />
-                      </IconButton>
+                      {hasPermission('CorrectiveActions.Edit') && (
+                        <IconButton size='small' onClick={() => handleOpen(action)}>
+                          <i className='ri-pencil-line' />
+                        </IconButton>
+                      )}
 
-                      {action.status === 2 && (
+                      {action.status === 2 && hasPermission('CorrectiveActions.Complete') && (
                         <IconButton size='small' onClick={() => { setOpenCompleteModal(true); setActionMenuAction(action); }}>
                           <i className='ri-check-double-line' style={{ color: '#4caf50' }} />
                         </IconButton>
                       )}
 
-                      {action.status === 3 && (
+                      {action.status === 3 && hasPermission('CorrectiveActions.Approve') && (
                         <IconButton size='small' onClick={() => { setOpenApproveModal(true); setActionMenuAction(action); }}>
                           <i className='ri-thumb-up-line' style={{ color: '#2196f3' }} />
                         </IconButton>
@@ -560,9 +593,11 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale }: P
                         <i className='ri-attachment-line' style={{ color: 'var(--mui-palette-text-secondary)' }} />
                       </IconButton>
 
-                      <IconButton size='small' onClick={() => { setOpenDeleteModal(true); setActionMenuAction(action); }}>
-                        <i className='ri-delete-bin-line' style={{ color: '#f44336' }} />
-                      </IconButton>
+                      {hasPermission('CorrectiveActions.Delete') && (
+                        <IconButton size='small' onClick={() => { setOpenDeleteModal(true); setActionMenuAction(action); }}>
+                          <i className='ri-delete-bin-line' style={{ color: '#f44336' }} />
+                        </IconButton>
+                      )}
                     </Box>
                   </td>
                 </tr>

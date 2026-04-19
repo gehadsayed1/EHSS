@@ -25,6 +25,7 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
+  Tooltip,
   Autocomplete,
   TablePagination
 } from '@mui/material'
@@ -40,12 +41,15 @@ import { getDepartments, getSites } from '@/services/departmentService'
 import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import InvestigationDetailsDrawer from './InvestigationDetailsDrawer'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 type Props = {
   incidentId: string
   investigations: InvestigationDetails[]
   dictionary: any
   locale: string
+  onExport?: () => void
+  exporting?: boolean
   onSuccess?: () => void
 }
 
@@ -67,8 +71,11 @@ const InvestigationsSection = ({
   investigations: initialInvestigations,
   dictionary,
   locale,
+  onExport,
+  exporting = false,
   onSuccess
 }: Props) => {
+  const { hasPermission } = useAppPermission()
   const [showForm, setShowForm] = useState(initialInvestigations.length === 0)
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(false)
@@ -306,16 +313,34 @@ const InvestigationsSection = ({
           </Box>
         </Box>
 
-        {!showForm && (
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => setShowForm(true)}
-            sx={{ borderRadius: 1, minWidth: 160 }}
-          >
-            {dictionary['shared']?.CreateInvestigationTask || 'New Investigation'}
-          </Button>
-        )}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {onExport && (
+            <Tooltip title={dictionary['shared']?.Export || 'Export'}>
+              <IconButton 
+                onClick={onExport} 
+                disabled={exporting}
+                sx={{ 
+                  bgcolor: 'action.selected',
+                  color: 'primary.main',
+                  '&:hover': { bgcolor: 'action.hover' }
+                }}
+              >
+                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {hasPermission('Investigations.Create') && !showForm && (
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => setShowForm(true)}
+              sx={{ borderRadius: 1, minWidth: 160 }}
+            >
+              {dictionary['shared']?.CreateInvestigationTask || 'New Investigation'}
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {/* Status Filter Tabs */}

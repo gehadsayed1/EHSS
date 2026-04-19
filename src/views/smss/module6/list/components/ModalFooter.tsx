@@ -1,25 +1,20 @@
-// React Imports
-import { useDictionary } from '@/contexts/DictionaryContext'
-
-// MUI Imports
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-
-// Type Imports
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { StepNavigationProps } from '../types'
 
-const ModalFooter = ({ 
-  currentStep, 
-  steps, 
-  isStepValid, 
-  loading, 
-  onBack, 
-  onNext, 
-  onClose, 
-  onSubmit, 
-  isEdit 
+const ModalFooter = ({
+  currentStep,
+  steps,
+  isStepValid,
+  loading,
+  onBack,
+  onNext,
+  onClose,
+  onSubmit,
+  isEdit
 }: StepNavigationProps) => {
-  const dictionary = useDictionary()
+  const t = useRiskTranslations()
 
   return (
     <Box
@@ -38,33 +33,20 @@ const ModalFooter = ({
         color='secondary'
         onClick={currentStep === 0 ? onClose : onBack}
         disabled={loading}
-        sx={{
-          borderRadius: 2,
-          px: 4,
-          py: 1.5,
-          fontWeight: 600,
-          textTransform: 'none'
-        }}
+        sx={{ borderRadius: 2, px: 4, py: 1.5, fontWeight: 600, textTransform: 'none' }}
       >
-        {currentStep === 0 ? (dictionary['shared']?.Cancel || 'Cancel') : (dictionary['shared']?.Back || 'Back')}
+        {currentStep === 0 ? t?.common?.cancel : t?.common?.back}
       </Button>
-      
+
       <Box sx={{ display: 'flex', gap: 2 }}>
         {currentStep < steps.length - 1 ? (
           <Button
             variant='contained'
             disabled={!isStepValid() || loading}
             onClick={onNext}
-            sx={{
-              borderRadius: 2,
-              px: 4,
-              py: 1.5,
-              fontWeight: 600,
-              textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
-            }}
+            sx={{ borderRadius: 2, px: 4, py: 1.5, fontWeight: 600, textTransform: 'none' }}
           >
-            {dictionary['shared']?.next || 'Next'}
+            {t?.common?.next}
           </Button>
         ) : (
           <Button
@@ -72,21 +54,9 @@ const ModalFooter = ({
             variant='contained'
             disabled={loading || !isStepValid()}
             onClick={onSubmit}
-            sx={{
-              borderRadius: 2,
-              px: 4,
-              py: 1.5,
-              fontWeight: 600,
-              textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
-            }}
+            sx={{ borderRadius: 2, px: 4, py: 1.5, fontWeight: 600, textTransform: 'none' }}
           >
-            {loading 
-              ? dictionary['shared']?.Saving || 'Saving...' 
-              : isEdit 
-                ? dictionary['shared']?.Update || 'Update' 
-                : dictionary['shared']?.Add || 'Add'
-            } {dictionary['shared']?.Risk || 'Risk'}
+            {loading ? t?.common?.saving : isEdit ? t?.common?.update : t?.common?.add}
           </Button>
         )}
       </Box>

@@ -36,33 +36,28 @@ import {
 import { getJSAPaged, deleteJSA } from '@/services/jsaService'
 import type { JSAResponse, JSAPagedParams } from '@/services/jsaService'
 import { JSATaskStatus } from '@/types/risk/enums'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
 import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
-
-const STATUS_OPTIONS = [
-  { value: '', label: 'All Statuses' },
-  { value: 0, label: 'Draft' },
-  { value: 1, label: 'Approved' },
-  { value: 2, label: 'Expired' }
-]
+// Status options are built from dictionary inside the component
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-/** Empty state shown when no JSAs match the current filter */
-const EmptyState = ({ hasFilters, onCreateClick }: { hasFilters: boolean; onCreateClick: () => void }) => (
+const EmptyState = ({
+  hasFilters,
+  onCreateClick,
+  t
+}: {
+  hasFilters: boolean
+  onCreateClick: () => void
+  t: ReturnType<typeof useRiskTranslations>
+}) => (
   <Card
     elevation={0}
-    sx={{
-      border: '2px dashed',
-      borderColor: 'divider',
-      borderRadius: 2,
-      textAlign: 'center',
-      py: 8,
-      px: 3
-    }}
+    sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, textAlign: 'center', py: 8, px: 3 }}
   >
     <Box
       sx={{
@@ -79,16 +74,14 @@ const EmptyState = ({ hasFilters, onCreateClick }: { hasFilters: boolean; onCrea
       <i className='ri-file-list-3-line' style={{ fontSize: 32, opacity: 0.4 }} />
     </Box>
     <Typography variant='h6' fontWeight={600} color='text.secondary' sx={{ mb: 1 }}>
-      {hasFilters ? 'No Results Found' : 'No Job Safety Analyses'}
+      {hasFilters ? t?.common?.noResults : t?.jsa?.empty?.title}
     </Typography>
     <Typography variant='body2' color='text.disabled' sx={{ mb: 3, maxWidth: 340, mx: 'auto' }}>
-      {hasFilters
-        ? "Try adjusting your search or filter to find what you're looking for."
-        : 'Start by creating your first JSA to document task safety analysis.'}
+      {hasFilters ? t?.common?.noResultsHint : t?.jsa?.empty?.message}
     </Typography>
     {!hasFilters && (
       <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
-        Create JSA
+        {t?.jsa?.createJsa}
       </Button>
     )}
   </Card>
@@ -101,11 +94,11 @@ const LoadingState = () => (
   </Box>
 )
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
 const JSAListTable = () => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const t = useRiskTranslations()
+  const j = t?.jsa
 
   // ── State ──
   const [items, setItems] = useState<JSAResponse[]>([])
@@ -141,7 +134,7 @@ const JSAListTable = () => {
       setItems(res.items || [])
       setTotalCount(res.totalCount || 0)
     } catch {
-      setSnackbar({ open: true, message: 'Failed to load JSA list.', severity: 'error' })
+      setSnackbar({ open: true, message: j?.snackbar?.loadFailed ?? '...', severity: 'error' })
     } finally {
       setLoading(false)
     }
@@ -157,11 +150,11 @@ const JSAListTable = () => {
     setDeleting(true)
     try {
       await deleteJSA(deleteTarget.id)
-      setSnackbar({ open: true, message: 'JSA deleted successfully.', severity: 'success' })
+      setSnackbar({ open: true, message: j?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteTarget(null)
       fetchData()
     } catch {
-      setSnackbar({ open: true, message: 'Failed to delete JSA.', severity: 'error' })
+      setSnackbar({ open: true, message: j?.snackbar?.deleteFailed ?? '...', severity: 'error' })
     } finally {
       setDeleting(false)
     }
@@ -176,10 +169,10 @@ const JSAListTable = () => {
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography variant='h5' fontWeight={700}>
-            Job Safety Analysis
+            {j?.title}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
-            Manage and track all job safety analyses across your organization
+            {j?.subtitle}
           </Typography>
         </Box>
         <Button
@@ -188,24 +181,16 @@ const JSAListTable = () => {
           onClick={() => router.push(`/${locale}/risk-management/job-risk-analysis/create`)}
           sx={{ textTransform: 'none', fontWeight: 600 }}
         >
-          Create JSA
+          {j?.createJsa}
         </Button>
       </Box>
 
       {/* ── Filter Card ── */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-        <CardContent
-          sx={{
-            display: 'flex',
-            gap: 2,
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            py: '14px !important'
-          }}
-        >
+        <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
           <TextField
             size='small'
-            placeholder='Search by task name or JSA number…'
+            placeholder={j?.searchPlaceholder}
             value={search}
             onChange={e => {
               setSearch(e.target.value)
@@ -222,35 +207,33 @@ const JSAListTable = () => {
           />
 
           <FormControl size='small' sx={{ minWidth: 160 }}>
-            <InputLabel>Status</InputLabel>
+            <InputLabel>{t?.table?.columns?.status}</InputLabel>
             <Select
-              label='Status'
+              label={t?.table?.columns?.status}
               value={statusFilter}
               onChange={e => {
                 setStatusFilter(e.target.value as number | '')
                 setPage(0)
               }}
             >
-              {STATUS_OPTIONS.map(opt => (
-                <MenuItem key={String(opt.value)} value={opt.value}>
-                  {opt.label}
-                </MenuItem>
-              ))}
+              <MenuItem value=''>{j?.statusFilter?.all}</MenuItem>
+              <MenuItem value={0}>{j?.statusFilter?.draft}</MenuItem>
+              <MenuItem value={1}>{j?.statusFilter?.approved}</MenuItem>
+              <MenuItem value={2}>{j?.statusFilter?.expired}</MenuItem>
             </Select>
           </FormControl>
 
-          <Tooltip title='Refresh'>
+          <Tooltip title={t?.common?.refresh}>
             <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary' }}>
               <i className='ri-refresh-line' />
             </IconButton>
           </Tooltip>
 
-          {/* Result count */}
           {!loading && (
             <>
               <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
               <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
-                {totalCount} result{totalCount !== 1 ? 's' : ''}
+                {totalCount} {totalCount !== 1 ? t?.common?.resultsPlural : t?.common?.results}
               </Typography>
             </>
           )}
@@ -263,6 +246,7 @@ const JSAListTable = () => {
       ) : items.length === 0 ? (
         <EmptyState
           hasFilters={hasFilters}
+          t={t}
           onCreateClick={() => router.push(`/${locale}/risk-management/job-risk-analysis/create`)}
         />
       ) : (
@@ -271,67 +255,26 @@ const JSAListTable = () => {
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                  {/* Task / JSA# */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Task
-                  </TableCell>
-                  {/* Scope (location + dept merged) */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Scope
-                  </TableCell>
-                  {/* Status */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Status
-                  </TableCell>
-                  {/* Steps */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Steps
-                  </TableCell>
-                  {/* Created */}
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75
-                    }}
-                  >
-                    Created
-                  </TableCell>
-                  {/* Actions */}
+                  {[
+                    j?.columns?.task,
+                    j?.columns?.scope,
+                    j?.columns?.status,
+                    j?.columns?.steps,
+                    j?.columns?.created
+                  ].map(col => (
+                    <TableCell
+                      key={col}
+                      sx={{
+                        fontWeight: 600,
+                        fontSize: '0.8rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: 0.5,
+                        py: 1.75
+                      }}
+                    >
+                      {col}
+                    </TableCell>
+                  ))}
                   <TableCell
                     align='center'
                     sx={{
@@ -343,7 +286,7 @@ const JSAListTable = () => {
                       width: 100
                     }}
                   >
-                    Actions
+                    {j?.columns?.actions}
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -427,22 +370,20 @@ const JSAListTable = () => {
                     {/* Actions — stop propagation so row click doesn't fire */}
                     <TableCell align='center' sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title='View Details' arrow>
+                        <Tooltip title={j?.tooltips?.viewDetails} arrow>
                           <IconButton size='small' onClick={() => navigateTo(jsa.id)} sx={{ color: 'primary.main' }}>
                             <i className='ri-eye-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
-
                         {jsa.status === JSATaskStatus.Draft && (
-                          <Tooltip title='Edit' arrow>
+                          <Tooltip title={j?.tooltips?.edit} arrow>
                             <IconButton size='small' onClick={() => setEditTarget(jsa)} sx={{ color: 'warning.main' }}>
                               <i className='ri-edit-line' style={{ fontSize: 16 }} />
                             </IconButton>
                           </Tooltip>
                         )}
-
                         {jsa.status === JSATaskStatus.Draft && (
-                          <Tooltip title='Delete' arrow>
+                          <Tooltip title={j?.tooltips?.delete} arrow>
                             <IconButton size='small' onClick={() => setDeleteTarget(jsa)} sx={{ color: 'error.main' }}>
                               <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
                             </IconButton>
@@ -474,16 +415,16 @@ const JSAListTable = () => {
         </Card>
       )}
 
-      {/* ── Edit Dialog (unchanged) ── */}
+      {/* ── Edit Dialog ── */}
       <Dialog open={!!editTarget} onClose={() => setEditTarget(null)} maxWidth='lg' fullWidth>
-        <DialogTitle>Edit JSA — {editTarget?.jsaNumber}</DialogTitle>
+        <DialogTitle>{j?.editDialogTitle?.replace('{jsaNumber}', editTarget?.jsaNumber ?? '')}</DialogTitle>
         <DialogContent sx={{ pt: 2 }}>
           {editTarget && (
             <JSAForm
               editJSA={editTarget}
               onSuccess={updated => {
                 setEditTarget(null)
-                setSnackbar({ open: true, message: 'JSA updated successfully.', severity: 'success' })
+                setSnackbar({ open: true, message: j?.snackbar?.updated ?? '...', severity: 'success' })
                 setItems(prev => prev.map(item => (item.id === updated.id ? updated : item)))
               }}
               onCancel={() => setEditTarget(null)}

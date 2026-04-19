@@ -1,6 +1,5 @@
-// React Imports
 import { useState, useEffect } from 'react'
-import { useDictionary } from '@/contexts/DictionaryContext'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 // MUI Imports
 import Grid from '@mui/material/Grid'
@@ -43,7 +42,7 @@ type BasicInfoFormProps = {
 }
 
 const BasicInfoForm = ({ formData, onInputChange, departments, users, locations, activities }: BasicInfoFormProps) => {
-  const dictionary = useDictionary()
+  const t = useRiskTranslations()
   const [apiUsers, setApiUsers] = useState<User[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [apiSites, setApiSites] = useState<Site[]>([])
@@ -208,7 +207,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       <Grid size={{ xs: 12, md: 6 }}>
         <TextField
           fullWidth
-          label={dictionary['shared']?.TitleEn || 'Title (English)'}
+          label={t?.form?.review?.titleEn ?? 'Title (English)'}
           value={formData.title}
           onChange={e => onInputChange('title')(e)}
           required
@@ -218,7 +217,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       <Grid size={{ xs: 12, md: 6 }}>
         <TextField
           fullWidth
-          label={dictionary['shared']?.TitleAr || 'Title (Arabic)'}
+          label={t?.form?.review?.titleAr ?? 'Title (Arabic)'}
           value={formData.titleAr}
           onChange={e => onInputChange('titleAr')(e)}
           sx={textFieldStyles}
@@ -227,7 +226,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
-          label={dictionary['shared']?.DescriptionEn || 'Description (English)'}
+          label={t?.form?.review?.descriptionEn ?? 'Description (English)'}
           multiline
           rows={3}
           value={formData.description}
@@ -238,7 +237,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
-          label={dictionary['shared']?.DescriptionAr || 'Description (Arabic)'}
+          label={t?.form?.review?.descriptionAr ?? 'Description (Arabic)'}
           multiline
           rows={3}
           value={formData.descriptionAr}
@@ -250,16 +249,16 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       {/* Hazard Icon Selector */}
       <Grid size={{ xs: 12 }}>
         <Typography variant='subtitle1' sx={{ mb: 2, fontWeight: 600 }}>
-          Hazard Icon Selection
+          {t?.form?.basicInfo?.hazardIconSection}
         </Typography>
         <FormControl fullWidth>
-          <InputLabel id='hazard-icon-select'>Select Hazard Icon</InputLabel>
+          <InputLabel id='hazard-icon-select'>{t?.form?.basicInfo?.selectHazardIcon}</InputLabel>
           <Select
             fullWidth
             id='hazard-icon-select'
             value={selectedHazardClass}
             onChange={handleHazardIconChange}
-            label='Select Hazard Icon'
+            label={t?.form?.basicInfo?.selectHazardIcon}
             labelId='hazard-icon-select'
             sx={selectStyles}
           >
@@ -270,7 +269,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
                   <Box>
                     <Typography variant='body2'>{option.label}</Typography>
                     <Typography variant='caption' color='text.secondary'>
-                      Class {option.value}
+                      {t?.form?.basicInfo?.hazardIconClass?.replace('{value}', option.value)}
                     </Typography>
                   </Box>
                 </Box>
@@ -284,7 +283,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       <Grid size={{ xs: 12, md: 6 }}>
         <TextField
           fullWidth
-          label='Hazard Icon (Auto-populated)'
+          label={t?.form?.basicInfo?.hazardIconAutoPopulated}
           value={formData.hazardIcon || ''}
           InputProps={{ readOnly: true }}
           sx={textFieldStyles}
@@ -357,16 +356,16 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
                 {/* Info Section */}
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography variant='h6' sx={{ mb: 1, fontWeight: 600, color: 'primary.main' }}>
-                    Hazard Icon
+                    {t?.form?.basicInfo?.hazardIconPreviewTitle}
                   </Typography>
 
                   <Stack spacing={1.5}>
                     <Box>
                       <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5, display: 'block' }}>
-                        Classification
+                        {t?.form?.basicInfo?.classification}
                       </Typography>
                       <Chip
-                        label={selectedHazardClass || 'Not selected'}
+                        label={selectedHazardClass || t?.form?.basicInfo?.notSelected}
                         size='small'
                         variant='outlined'
                         color='primary'
@@ -376,7 +375,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
 
                     <Box>
                       <Typography variant='caption' color='text.secondary' sx={{ mb: 0.5, display: 'block' }}>
-                        Image URL
+                        {t?.form?.basicInfo?.imageUrl}
                       </Typography>
                       <Typography
                         variant='body2'
@@ -411,7 +410,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
             }}
           >
             <Typography variant='body2' color='text.secondary'>
-              Select a hazard icon to see preview
+              {t?.form?.basicInfo?.selectHazardPreview}
             </Typography>
           </Box>
         )}
@@ -444,8 +443,8 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           renderInput={params => (
             <TextField
               {...params}
-              label={dictionary['shared']?.Department || 'Department'}
-              placeholder='Search for a department...'
+              label={t?.form?.basicInfo?.responsibleDepartment ?? t?.overview?.department}
+              placeholder={t?.form?.basicInfo?.searchDepartment}
               sx={textFieldStyles}
             />
           )}
@@ -491,8 +490,8 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           renderInput={params => (
             <TextField
               {...params}
-              label={dictionary['shared']?.RiskOwner || 'Risk Owner'}
-              placeholder='Search for a user...'
+              label={t?.form?.basicInfo?.responsibleUser ?? t?.overview?.riskOwner}
+              placeholder={t?.form?.basicInfo?.searchUser}
               sx={textFieldStyles}
             />
           )}
@@ -528,15 +527,15 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
             <Box>
               <Typography variant='subtitle2' fontWeight={700} color='text.primary'>
-                Responsible Party
+                {t?.form?.basicInfo?.responsiblePartySection}
               </Typography>
               <Typography variant='caption' color='text.secondary'>
-                Assign responsibility to a department or a specific user — not both
+                {t?.form?.basicInfo?.responsiblePartyHint}
               </Typography>
             </Box>
             {ownershipType === 'department' && formData.responsibleDepartmentId && (
               <Chip
-                label='Department assigned'
+                label={t?.form?.basicInfo?.departmentAssigned}
                 size='small'
                 color='primary'
                 variant='tonal'
@@ -545,7 +544,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
             )}
             {ownershipType === 'user' && formData.responsiblePartyId && (
               <Chip
-                label='User assigned'
+                label={t?.form?.basicInfo?.userAssigned}
                 size='small'
                 color='success'
                 variant='tonal'
@@ -564,11 +563,11 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           >
             <ToggleButton value='department' sx={{ px: 2.5, textTransform: 'none', fontWeight: 600 }}>
               <i className='ri-building-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
-              Assign to Department
+              {t?.form?.basicInfo?.assignToDepartment}
             </ToggleButton>
             <ToggleButton value='user' sx={{ px: 2.5, textTransform: 'none', fontWeight: 600 }}>
               <i className='ri-user-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
-              Assign to User
+              {t?.form?.basicInfo?.assignToUser}
             </ToggleButton>
           </ToggleButtonGroup>
 
@@ -599,9 +598,9 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
               renderInput={params => (
                 <TextField
                   {...params}
-                  label='Responsible Department'
-                  placeholder='Search for a department...'
-                  helperText='Assigning to a department will override individual user assignment'
+                  label={t?.form?.basicInfo?.responsibleDepartment}
+                  placeholder={t?.form?.basicInfo?.searchDepartment}
+                  helperText={t?.form?.basicInfo?.responsibleDepartmentHint}
                   FormHelperTextProps={{ sx: { color: 'warning.main' } }}
                   sx={textFieldStyles}
                 />
@@ -653,9 +652,9 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
               renderInput={params => (
                 <TextField
                   {...params}
-                  label='Responsible User'
-                  placeholder='Search for a user...'
-                  helperText='Select a user only if no department is assigned'
+                  label={t?.form?.basicInfo?.responsibleUser}
+                  placeholder={t?.form?.basicInfo?.searchUser}
+                  helperText={t?.form?.basicInfo?.responsibleUserHint}
                   sx={textFieldStyles}
                 />
               )}
@@ -708,7 +707,12 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
             )
           }}
           renderInput={params => (
-            <TextField {...params} label='Location' placeholder='Search for a site...' sx={textFieldStyles} />
+            <TextField
+              {...params}
+              label={t?.overview?.location}
+              placeholder={t?.form?.basicInfo?.searchSite}
+              sx={textFieldStyles}
+            />
           )}
           value={apiSites.find(site => site.id === formData.locationId) || null}
           onChange={(_, newValue) => {
@@ -757,7 +761,12 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
             )
           }}
           renderInput={params => (
-            <TextField {...params} label='Activity' placeholder='Select activity…' sx={textFieldStyles} />
+            <TextField
+              {...params}
+              label={t?.overview?.activity}
+              placeholder={t?.form?.basicInfo?.selectActivity}
+              sx={textFieldStyles}
+            />
           )}
           value={apiActivities.find(a => String(a.id) === String(formData.activityId)) || null}
           onChange={(_, newValue) => {

@@ -1,36 +1,20 @@
 import { Card, CardContent, Grid, Typography, Box } from '@mui/material'
 import type { JSAResponse } from '@/services/jsaService'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
-type Props = {
-  jsa: JSAResponse
-}
-
-type MetaItem = {
-  label: string
-  value: string
-  icon: string
-}
+type Props = { jsa: JSAResponse }
 
 const JSAMetaGrid = ({ jsa }: Props) => {
-  const items: MetaItem[] = [
+  const t = useRiskTranslations()
+  const j = t?.jsa
+
+  const items = [
+    { label: t?.overview?.location, value: jsa.locationName ?? t?.common?.notSpecified, icon: 'ri-map-pin-line' },
+    { label: t?.overview?.department, value: jsa.departmentName ?? t?.common?.notSpecified, icon: 'ri-building-line' },
+    { label: t?.overview?.createdBy, value: jsa.createdByName, icon: 'ri-user-line' },
     {
-      label: 'Location',
-      value: jsa.locationName ?? '—',
-      icon: 'ri-map-pin-line'
-    },
-    {
-      label: 'Department',
-      value: jsa.departmentName ?? '—',
-      icon: 'ri-building-line'
-    },
-    {
-      label: 'Created By',
-      value: jsa.createdByName,
-      icon: 'ri-user-line'
-    },
-    {
-      label: 'Expiry Date',
-      value: jsa.expiryDate ? new Date(jsa.expiryDate).toLocaleDateString() : 'No expiry',
+      label: j?.columns?.created,
+      value: jsa.expiryDate ? new Date(jsa.expiryDate).toLocaleDateString() : (t?.common?.notSpecified ?? '—'),
       icon: 'ri-calendar-event-line'
     }
   ]

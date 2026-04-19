@@ -36,13 +36,16 @@ import { toast } from 'react-hot-toast'
 
 // Hook & Utils Imports
 import { format } from 'date-fns'
+import { createPortal } from 'react-dom'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useIncidents } from '@/hooks/useIncidents'
-import type { IncidentListItem } from '@/types/incidents'
+import type { IncidentListItem, IncidentReportData } from '@/types/incidents'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import IncidentForm from '@/views/incidents/IncidentForm'
-import { exportIncidentsToExcel } from '@/services/incident/core'
+import { exportIncidentsToExcel, getIncidentReportData } from '@/services/incident/core'
+import { exportToPdf } from '@/utils/exportToPdf'
+import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -114,6 +117,8 @@ const IncidentList = () => {
   const [openReportDialog, setOpenReportDialog] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
   const [exportingExcel, setExportingExcel] = useState(false)
+  const [exportingPdfId, setExportingPdfId] = useState<string | null>(null)
+  const [reportData, setReportData] = useState<IncidentReportData | null>(null)
 
   useEffect(() => {
     setIsMounted(true)
@@ -156,6 +161,36 @@ const IncidentList = () => {
       toast.error(dictionary['shared'].ExportError || 'Failed to export')
     } finally {
       setExportingExcel(false)
+    }
+  }
+
+  const handleExportPdf = async (incident: IncidentListItem) => {
+    try {
+      setExportingPdfId(incident.id)
+
+      // Fetch full report data
+      const data = await getIncidentReportData(incident.id)
+
+      setReportData(data)
+
+      // Small timeout to ensure the component is rendered in the hidden container
+      setTimeout(async () => {
+        const element = document.getElementById('incident-report-root')
+
+        if (element) {
+          await exportToPdf(element, {
+            fileName: `incident-${incident.incidentNumber}.pdf`
+          })
+          toast.success(dictionary['shared'].ExportSuccess || 'Exported successfully')
+        }
+
+        setExportingPdfId(null)
+        setReportData(null)
+      }, 500)
+    } catch (err) {
+      console.error('PDF Export Error:', err)
+      toast.error(dictionary['shared'].ExportError || 'Failed to export')
+      setExportingPdfId(null)
     }
   }
 
@@ -307,6 +342,23 @@ const IncidentList = () => {
         header: '',
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+            <Tooltip title={dictionary['shared'].ExportPDF || 'Export PDF'}>
+              <IconButton
+                size='small'
+                disabled={Boolean(exportingPdfId)}
+                onClick={e => {
+                  e.stopPropagation()
+                  handleExportPdf(row.original)
+                }}
+                sx={{ color: 'text.secondary', '&:hover': { color: 'success.main', bgcolor: 'success.lighter' } }}
+              >
+                {exportingPdfId === row.original.id ? (
+                  <CircularProgress size={16} color='inherit' />
+                ) : (
+                  <i className='ri-file-pdf-line' style={{ fontSize: 16 }} />
+                )}
+              </IconButton>
+            </Tooltip>
             <Tooltip title='View Details'>
               <IconButton
                 size='small'
@@ -369,7 +421,7 @@ const IncidentList = () => {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-          <Button
+          {/* <Button
             variant='outlined'
             color='success'
             startIcon={exportingExcel ? <Box sx={{ display: 'flex' }}><CircularProgress size={16} color='inherit' /></Box> : <i className='ri-file-excel-2-line' />}
@@ -388,7 +440,7 @@ const IncidentList = () => {
             }}
           >
             {dictionary['shared'].ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
-          </Button>
+          </Button> */}
 
           <Button
             variant='contained'
@@ -714,6 +766,13 @@ const IncidentList = () => {
           />
         </Box>
       </Box>
+      {/* Hidden Container for PDF Capture */}
+      {isMounted && reportData && createPortal(
+        <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
+          <IncidentReportTemplate data={reportData} locale={localeValue} />
+        </Box>,
+        document.body
+      )}
     </Box>
   )
 }

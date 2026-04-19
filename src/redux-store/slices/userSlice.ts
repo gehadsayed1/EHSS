@@ -67,7 +67,23 @@ export const selectCurrentUserPermissions = (state: any) => {
 }
 
 export const selectPermissionsSet = createSelector([selectCurrentUserPermissions], (userData): Set<string> => {
-  const perms: string[] = userData?.effectivePermissions || []
+  // Support multiple structures just in case
+  let perms: any[] = []
 
-  return new Set(perms.map((p: string) => p.toLowerCase()))
+  if (Array.isArray(userData)) {
+    perms = userData
+  } else if (userData?.effectivePermissions) {
+    perms = userData.effectivePermissions
+  } else if (userData?.permissions) {
+    perms = userData.permissions
+  } else if (userData?.data?.permissions) {
+    perms = userData.data.permissions
+  }
+
+  // Ensure it's an array of strings and clean them
+  const cleanPerms = Array.isArray(perms) 
+    ? perms.filter(p => typeof p === 'string').map((p: string) => p.trim().toLowerCase()) 
+    : []
+
+  return new Set(cleanPerms)
 })

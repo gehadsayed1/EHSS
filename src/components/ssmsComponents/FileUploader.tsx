@@ -19,6 +19,7 @@ type Props = {
   label?: string
   acceptType?: FileType
   multiple?: boolean // خاصية جديدة لتحديد هل يقبل ملفات متعددة
+  disabled?: boolean
 }
 
 const FileUploader = ({
@@ -27,7 +28,8 @@ const FileUploader = ({
   error,
   label = 'Upload File',
   acceptType = 'image',
-  multiple = false
+  multiple = false,
+  disabled = false
 }: Props) => {
   const dictionary = useDictionary()
 
@@ -66,6 +68,7 @@ const FileUploader = ({
   const { getRootProps, getInputProps, open } = useDropzone({
     multiple: multiple,
     noClick: true,
+    disabled: disabled,
     accept: acceptedFormats,
     onDrop: acceptedFiles => {
       if (!acceptedFiles.length) return
@@ -129,7 +132,8 @@ const FileUploader = ({
             )
           }
         }}
-        onClick={open}
+        onClick={!disabled ? open : undefined}
+        disabled={disabled}
         error={!!error}
         helperText={error}
         sx={{
@@ -145,7 +149,7 @@ const FileUploader = ({
             <Chip
               key={`${f.name}-${index}`}
               label={f.name}
-              onDelete={() => removeFile(index)}
+              onDelete={disabled ? undefined : () => removeFile(index)}
               variant='outlined'
               size='small'
               icon={<i className={getFileIcon(f)} />}

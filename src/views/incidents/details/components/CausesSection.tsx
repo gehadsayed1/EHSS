@@ -16,13 +16,16 @@ import {
   Snackbar,
   Skeleton,
   Divider,
-  Grid
+  Grid,
+  Tooltip,
+  IconButton
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useUpdateIncident } from '@/hooks/useUpdateIncident'
 import { useIncidentCauses } from '@/hooks/useIncidentCauses'
 import type { IncidentDetails, RootCauseAnalysis } from '@/types/incidents'
+import { useAppPermission } from '@/hooks/usePermissions'
 import IncidentCrudSection from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import {
   getInvestigationRootCauses,
@@ -33,12 +36,16 @@ import UserPicker from '@/components/ssmsComponents/UserPicker'
 
 type Props = {
   incident: IncidentDetails
+  onExport?: () => void
+  exporting?: boolean
 }
 
-const CausesSection = ({ incident }: Props) => {
+const CausesSection = ({ incident, onExport, exporting = false }: Props) => {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
   const shared = (dictionary['shared'] as any) || {}
+  const { hasPermission } = useAppPermission()
+  const canEdit = hasPermission('RootCauseAnalysis.Edit')
 
   const { causes, loading: causesLoading } = useIncidentCauses()
 
@@ -141,14 +148,34 @@ const CausesSection = ({ incident }: Props) => {
           </Box>
         </Box>
 
-        <Button
-          variant='contained'
-          startIcon={saving ? <CircularProgress size={18} color='inherit' /> : <i className='ri-save-line' />}
-          onClick={handleSave}
-          disabled={!hasChanges || saving || causesLoading}
-        >
-          {shared.Update || 'Save'}
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {onExport && (
+            <Tooltip title={shared.Export || 'Export'}>
+              <IconButton 
+                onClick={onExport} 
+                disabled={exporting}
+                sx={{ 
+                  bgcolor: 'action.selected',
+                  color: 'warning.main',
+                  '&:hover': { bgcolor: 'action.hover' }
+                }}
+              >
+                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {canEdit && (
+            <Button
+              variant='contained'
+              startIcon={saving ? <CircularProgress size={18} color='inherit' /> : <i className='ri-save-line' />}
+              onClick={handleSave}
+              disabled={!hasChanges || saving || causesLoading}
+            >
+              {shared.Update || 'Save'}
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {error && (
@@ -202,6 +229,7 @@ const CausesSection = ({ incident }: Props) => {
                   value={selectedInitialCauses}
                   onChange={e => setSelectedInitialCauses(e.target.value as number[])}
                   label={shared.InitialCauses || 'Initial Causes'}
+                  disabled={!canEdit}
                   renderValue={selected => (
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, py: 1 }}>
                       {selected.map(id => (
@@ -270,6 +298,7 @@ const CausesSection = ({ incident }: Props) => {
                   value={selectedCauses}
                   onChange={e => setSelectedCauses(e.target.value as number[])}
                   label={shared.MainCauses || 'Root Causes'}
+                  disabled={!canEdit}
                   renderValue={selected => (
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, py: 1 }}>
                       {selected.map(id => (

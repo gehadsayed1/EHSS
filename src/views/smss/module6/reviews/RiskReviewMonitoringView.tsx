@@ -25,8 +25,11 @@ import type { RiskReviewResponse } from '@/services/riskReviewService'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 import { getRiskLifecycleStatus, isRiskClosed } from '@/utils/riskLifecycle'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 const RiskReviewMonitoringView = () => {
+  const t = useRiskTranslations()
+  const m = t?.review?.monitoring
   const [items, setItems] = useState<RiskReviewResponse[]>([])
   const [riskMap, setRiskMap] = useState<Record<string, RiskDataType>>({})
   const [totalCount, setTotalCount] = useState(0)
@@ -59,7 +62,7 @@ const RiskReviewMonitoringView = () => {
       })
       setRiskMap(map)
     } catch {
-      setSnackbar({ open: true, message: 'Failed to load reviews.', severity: 'error' })
+      setSnackbar({ open: true, message: t?.review?.snackbar?.loadFailed ?? '...', severity: 'error' })
     } finally {
       setLoading(false)
     }
@@ -73,10 +76,10 @@ const RiskReviewMonitoringView = () => {
     if (!window.confirm('Delete this review?')) return
     try {
       await deleteReview(review.id)
-      setSnackbar({ open: true, message: 'Review deleted.', severity: 'success' })
+      setSnackbar({ open: true, message: t?.review?.snackbar?.deleted ?? '...', severity: 'success' })
       fetchData()
     } catch {
-      setSnackbar({ open: true, message: 'Failed to delete review.', severity: 'error' })
+      setSnackbar({ open: true, message: t?.review?.snackbar?.deleteFailed ?? '...', severity: 'error' })
     }
   }
 
@@ -87,10 +90,10 @@ const RiskReviewMonitoringView = () => {
       >
         <Box>
           <Typography variant='h5' fontWeight={700}>
-            Risk Review & Monitoring
+            {m?.title}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            Cross-risk review dashboard
+            {m?.subtitle}
           </Typography>
         </Box>
         <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary' }}>
@@ -101,7 +104,7 @@ const RiskReviewMonitoringView = () => {
       <Box sx={{ mb: 3 }}>
         <TextField
           size='small'
-          placeholder='Search reviews...'
+          placeholder={m?.searchPlaceholder}
           value={search}
           onChange={e => {
             setSearch(e.target.value)
@@ -133,10 +136,10 @@ const RiskReviewMonitoringView = () => {
         >
           <i className='ri-search-eye-line' style={{ fontSize: 48, color: 'var(--mui-palette-text-disabled)' }} />
           <Typography variant='h6' color='text.secondary' sx={{ mt: 2, mb: 1 }}>
-            No Reviews Found
+            {m?.noReviews}
           </Typography>
           <Typography variant='body2' color='text.disabled'>
-            Reviews will appear here once created from individual risk records.
+            {m?.noReviewsHint}
           </Typography>
         </Box>
       ) : (
@@ -150,24 +153,22 @@ const RiskReviewMonitoringView = () => {
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
                   {[
-                    'Risk',
-                    'Review Date',
-                    'Reviewed By',
-                    'Effectiveness',
-                    'Notes',
-                    'Requires Update',
-                    'Next Review',
-                    'Status',
-                    'Actions'
+                    m?.columns?.risk,
+                    m?.columns?.reviewDate,
+                    m?.columns?.reviewedBy,
+                    m?.columns?.effectiveness,
+                    m?.columns?.notes,
+                    m?.columns?.requiresUpdate,
+                    m?.columns?.nextReview,
+                    m?.columns?.status
                   ].map(col => (
-                    <TableCell
-                      key={col}
-                      sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}
-                      align={col === 'Actions' ? 'center' : 'left'}
-                    >
+                    <TableCell key={col} sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }}>
                       {col}
                     </TableCell>
                   ))}
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', py: 2 }} align='center'>
+                    {m?.columns?.actions}
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -223,7 +224,7 @@ const RiskReviewMonitoringView = () => {
                     </TableCell>
                     <TableCell sx={{ py: 2 }}>
                       <Chip
-                        label={r.effectivenessResultName}
+                        label={r.effectivenessResultName ?? t?.enums?.effectiveness?.[String(r.effectivenessResult)]}
                         size='small'
                         color={
                           r.effectivenessResult === 0 ? 'success' : r.effectivenessResult === 1 ? 'warning' : 'error'
@@ -242,7 +243,7 @@ const RiskReviewMonitoringView = () => {
                     </TableCell>
                     <TableCell sx={{ py: 2 }}>
                       <Chip
-                        label={r.requiresUpdate ? 'Yes' : 'No'}
+                        label={r.requiresUpdate ? t?.common?.yes : t?.common?.no}
                         size='small'
                         color={r.requiresUpdate ? 'warning' : 'default'}
                         sx={{ fontWeight: 600, fontSize: '0.75rem' }}
@@ -289,7 +290,7 @@ const RiskReviewMonitoringView = () => {
 
                         if (riskIsClosed) {
                           return (
-                            <Tooltip title='Risk is closed — no actions allowed'>
+                            <Tooltip title={t?.review?.lockedTooltip}>
                               <Box
                                 sx={{
                                   display: 'inline-flex',
@@ -309,7 +310,7 @@ const RiskReviewMonitoringView = () => {
                                   style={{ fontSize: 13, color: 'var(--mui-palette-text-disabled)' }}
                                 />
                                 <Typography variant='caption' sx={{ color: 'text.disabled', fontWeight: 600 }}>
-                                  Locked
+                                  {t?.common?.locked}
                                 </Typography>
                               </Box>
                             </Tooltip>
@@ -317,7 +318,7 @@ const RiskReviewMonitoringView = () => {
                         }
 
                         return (
-                          <Tooltip title='Delete'>
+                          <Tooltip title={t?.review?.deleteTooltip}>
                             <IconButton
                               size='small'
                               onClick={() => handleDelete(r)}

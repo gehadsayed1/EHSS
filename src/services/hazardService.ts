@@ -44,6 +44,10 @@ export interface HazardListItem {
   source?: string
   sourceId?: string
   riskRegisterId?: string | null
+  /** Resolved from Risk Register — populated client-side after list fetch */
+  riskTitle?: string | null
+  riskTitleAr?: string | null
+  riskNumber?: string | null
   /** Embedded controls — present in GET /Risk/hazards/{id} */
   controls?: HazardControl[]
   createdAt: string
