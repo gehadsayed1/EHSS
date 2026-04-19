@@ -84,6 +84,8 @@ export interface ControlUpdatePayload {
   dueDate?: string | null
   verificationMethod?: string
   verificationMethodAr?: string
+  /** Used when linking an unlinked control to a risk */
+  riskRegisterId?: string
 }
 
 // ─── In-memory cache ──────────────────────────────────────────────────────────
@@ -232,4 +234,25 @@ export const updateControl = async (id: string, payload: ControlUpdatePayload): 
 export const deleteControl = async (id: string): Promise<void> => {
   await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.controls}/${id}`)
   invalidateCache()
+}
+
+/**
+ * Link an unlinked control to a risk register record.
+ * Sends a PUT with the existing control data + the new riskRegisterId.
+ */
+export const linkControlToRisk = async (ctrl: ControlItem, riskId: string): Promise<ControlItem> => {
+  const payload: ControlUpdatePayload = {
+    id: ctrl.id,
+    riskRegisterId: riskId,
+    description: ctrl.description,
+    descriptionAr: ctrl.descriptionAr || undefined,
+    responsibleUserId: ctrl.responsibleUserId || undefined,
+    responsibleDepartmentId: ctrl.responsibleDepartmentId || undefined,
+    dueDate: ctrl.dueDate ?? null,
+    verificationMethod: ctrl.verificationMethod || undefined,
+    verificationMethodAr: ctrl.verificationMethodAr || undefined
+  }
+  const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.controls}/${ctrl.id}`, payload)
+  invalidateCache()
+  return response.data
 }

@@ -135,7 +135,26 @@ export interface RiskDict {
     fields: Record<string, string>
     empty: { title: string; message: string }
     delete: { confirm: string; failed: string }
-    snackbar: { verificationUpdated: string; deleteFailed: string }
+    snackbar: Record<string, string>
+    list: Record<string, string>
+    modal: {
+      createTitle: string
+      editTitle: string
+      editingSubtitle: string
+      newSubtitle: string
+      editingHint: string
+      requiredHint: string
+      cancel: string
+      saving: string
+      createButton: string
+      updateButton: string
+      saveFailed: string
+      riskRequired: string
+      descriptionRequired: string
+      sections: Record<string, string>
+      fields: Record<string, string>
+    }
+    verification: Record<string, string>
   }
   assessment: {
     title: string

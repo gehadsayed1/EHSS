@@ -1706,7 +1706,12 @@
         "startDate": "تاريخ البداية",
         "dueDate": "تاريخ الاستحقاق",
         "verificationStatus": "حالة التحقق",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "control": "إجراء التحكم",
+        "linkedRisk": "الخطر المرتبط",
+        "type": "النوع",
+        "responsible": "المسؤول",
+        "verification": "التحقق"
       },
       "fields": {
         "controlType": "نوع الإجراء",
@@ -1733,9 +1738,88 @@
       },
       "snackbar": {
         "verificationUpdated": "تم تحديث حالة التحقق.",
-        "deleteFailed": "فشل حذف إجراء التحكم."
+        "deleteFailed": "فشل حذف إجراء التحكم.",
+        "created": "تم إنشاء إجراء التحكم بنجاح.",
+        "updated": "تم تحديث إجراء التحكم بنجاح.",
+        "deleted": "تم حذف إجراء التحكم بنجاح.",
+        "loadFailed": "فشل تحميل إجراءات التحكم."
       },
-      "dialogTitle": "إضافة إجراء تحكم"
+      "dialogTitle": "إضافة إجراء تحكم",
+      "list": {
+        "title": "إدارة إجراءات التحكم",
+        "subtitle": "إدارة وتتبع جميع إجراءات التحكم في المخاطر عبر مؤسستك",
+        "searchPlaceholder": "بحث بالوصف أو رقم الإجراء…",
+        "allTypes": "جميع الأنواع",
+        "allStatuses": "جميع الحالات",
+        "allUsers": "جميع المستخدمين",
+        "controlTypeFilter": "نوع الإجراء",
+        "verificationFilter": "التحقق",
+        "responsibleUserFilter": "المستخدم المسؤول",
+        "results": "نتيجة",
+        "resultsPlural": "نتائج",
+        "loadingTitle": "جاري تحميل الإجراءات من جميع المخاطر…",
+        "loadingSubtitle": "قد يستغرق هذا لحظة عند التحميل الأول",
+        "noResultsTitle": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.",
+        "noControlsTitle": "لا توجد إجراءات تحكم مسجلة",
+        "noControlsHint": "ابدأ بإنشاء أول إجراء تحكم للمخاطر.",
+        "openRiskDetail": "فتح تفاصيل الخطر",
+        "viewRisk": "عرض الخطر",
+        "linkRisk": "ربط بخطر",
+        "linkRiskTitle": "ربط إجراء التحكم بخطر",
+        "linkRiskSubtitle": "اختر سجل خطر لربط هذا الإجراء به",
+        "linkRiskSearchPlaceholder": "بحث برقم الخطر أو العنوان…",
+        "linkRiskButton": "ربط الخطر",
+        "linkRiskCancel": "إلغاء",
+        "linkRiskLinking": "جارٍ الربط…",
+        "linkRiskSuccess": "تم ربط إجراء التحكم بالخطر بنجاح.",
+        "linkRiskFailed": "فشل ربط إجراء التحكم بالخطر.",
+        "notLinked": "غير مرتبط"
+      },
+      "modal": {
+        "createTitle": "إنشاء إجراء تحكم",
+        "editTitle": "تعديل إجراء التحكم",
+        "editingSubtitle": "تعديل {number}",
+        "newSubtitle": "إجراء تحكم جديد للمخاطر",
+        "editingHint": "تعديل إجراء تحكم موجود",
+        "requiredHint": "يجب ملء جميع الحقول المطلوبة",
+        "cancel": "إلغاء",
+        "saving": "جارٍ الحفظ…",
+        "createButton": "إنشاء إجراء تحكم",
+        "updateButton": "تحديث إجراء التحكم",
+        "saveFailed": "فشل حفظ إجراء التحكم.",
+        "riskRequired": "سجل المخاطر مطلوب.",
+        "descriptionRequired": "الوصف (EN) مطلوب.",
+        "sections": {
+          "riskClassification": "تصنيف الخطر وإجراء التحكم",
+          "description": "الوصف",
+          "responsibilityTimeline": "المسؤولية والجدول الزمني",
+          "verificationMethod": "طريقة التحقق"
+        },
+        "fields": {
+          "riskRegister": "سجل المخاطر",
+          "riskSearchPlaceholder": "بحث برقم الخطر أو العنوان…",
+          "controlType": "نوع الإجراء",
+          "descriptionEn": "الوصف (EN)",
+          "descriptionAr": "الوصف (AR)",
+          "descriptionEnPlaceholder": "صف إجراء التحكم…",
+          "responsibleUser": "المستخدم المسؤول",
+          "responsibleUserPlaceholder": "اختر المستخدم المسؤول",
+          "responsibleDepartment": "القسم المسؤول",
+          "responsibleDepartmentPlaceholder": "اختر القسم",
+          "startDate": "تاريخ البداية",
+          "dueDate": "تاريخ الاستحقاق",
+          "verificationMethodEn": "طريقة التحقق (EN)",
+          "verificationMethodAr": "طريقة التحقق (AR)",
+          "verificationEnPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟",
+          "verificationArPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟"
+        }
+      },
+      "verification": {
+        "notVerified": "غير محقق",
+        "inProgress": "قيد التحقق",
+        "verified": "محقق"
+      }
     },
     "assessment": {
       "title": "تقييمات المخاطر",

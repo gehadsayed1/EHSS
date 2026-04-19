@@ -1706,7 +1706,12 @@
         "startDate": "Start Date",
         "dueDate": "Due Date",
         "verificationStatus": "Verification Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "control": "Control",
+        "linkedRisk": "Linked Risk",
+        "type": "Type",
+        "responsible": "Responsible",
+        "verification": "Verification"
       },
       "fields": {
         "controlType": "Control Type",
@@ -1733,9 +1738,88 @@
       },
       "snackbar": {
         "verificationUpdated": "Control verification updated.",
-        "deleteFailed": "Failed to delete control."
+        "deleteFailed": "Failed to delete control.",
+        "created": "Control created successfully.",
+        "updated": "Control updated successfully.",
+        "deleted": "Control deleted successfully.",
+        "loadFailed": "Failed to load controls."
       },
-      "dialogTitle": "Add Risk Control"
+      "dialogTitle": "Add Risk Control",
+      "list": {
+        "title": "Controls Management",
+        "subtitle": "Manage and track all risk control measures across your organization",
+        "searchPlaceholder": "Search by description, control number…",
+        "allTypes": "All Types",
+        "allStatuses": "All Statuses",
+        "allUsers": "All Users",
+        "controlTypeFilter": "Control Type",
+        "verificationFilter": "Verification",
+        "responsibleUserFilter": "Responsible User",
+        "results": "result",
+        "resultsPlural": "results",
+        "loadingTitle": "Loading controls from all risks…",
+        "loadingSubtitle": "This may take a moment on first load",
+        "noResultsTitle": "No Results Found",
+        "noResultsHint": "Try adjusting your search or filter to find what you're looking for.",
+        "noControlsTitle": "No Controls Registered",
+        "noControlsHint": "Start by creating your first risk control measure.",
+        "openRiskDetail": "Open Risk Detail",
+        "viewRisk": "View Risk",
+        "linkRisk": "Link to Risk",
+        "linkRiskTitle": "Link Control to Risk",
+        "linkRiskSubtitle": "Select a risk register record to link this control to",
+        "linkRiskSearchPlaceholder": "Search by risk number or title…",
+        "linkRiskButton": "Link Risk",
+        "linkRiskCancel": "Cancel",
+        "linkRiskLinking": "Linking…",
+        "linkRiskSuccess": "Control linked to risk successfully.",
+        "linkRiskFailed": "Failed to link control to risk.",
+        "notLinked": "Not linked"
+      },
+      "modal": {
+        "createTitle": "Create Control",
+        "editTitle": "Edit Control",
+        "editingSubtitle": "Editing {number}",
+        "newSubtitle": "New risk control measure",
+        "editingHint": "Editing existing control",
+        "requiredHint": "All required fields must be filled",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "createButton": "Create Control",
+        "updateButton": "Update Control",
+        "saveFailed": "Failed to save control.",
+        "riskRequired": "Risk Register is required.",
+        "descriptionRequired": "Description (EN) is required.",
+        "sections": {
+          "riskClassification": "Risk & Control Classification",
+          "description": "Description",
+          "responsibilityTimeline": "Responsibility & Timeline",
+          "verificationMethod": "Verification Method"
+        },
+        "fields": {
+          "riskRegister": "Risk Register",
+          "riskSearchPlaceholder": "Search by risk number or title…",
+          "controlType": "Control Type",
+          "descriptionEn": "Description (EN)",
+          "descriptionAr": "Description (AR)",
+          "descriptionEnPlaceholder": "Describe the control measure…",
+          "responsibleUser": "Responsible User",
+          "responsibleUserPlaceholder": "Select responsible user",
+          "responsibleDepartment": "Responsible Department",
+          "responsibleDepartmentPlaceholder": "Select department",
+          "startDate": "Start Date",
+          "dueDate": "Due Date",
+          "verificationMethodEn": "Verification Method (EN)",
+          "verificationMethodAr": "Verification Method (AR)",
+          "verificationEnPlaceholder": "How will this control be verified?",
+          "verificationArPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟"
+        }
+      },
+      "verification": {
+        "notVerified": "Not Verified",
+        "inProgress": "In Progress",
+        "verified": "Verified"
+      }
     },
     "assessment": {
       "title": "Risk Assessments",
