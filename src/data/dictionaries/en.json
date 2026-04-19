@@ -497,7 +497,12 @@
     "FieldNotesRequired": "Notes are required",
     "WitnessNameRequired": "Witness name is required",
     "StatementRequired": "Statement is required",
-    "Delete": "Delete"
+    "Delete": "Delete",
+    "loading": "Loading data...",
+    "delete": "Delete",
+    "archive": "Archive",
+    "all": "All",
+    "activate": "Activate"
   },
   "profile": {
     "tasks": {
@@ -805,6 +810,23 @@
         "eastern": "Eastern Region",
         "western": "Western Region",
         "central": "Central Region"
+      }
+    },
+    "safetyRoles": {
+      "Employees_List": "Safety Roles List",
+      "Add_New_Role": "Add New Role",
+      "Search_Employees": "Search roles...",
+      "searchPlaceholder": "Search by name...",
+      "roleNameEn": "Role Name (EN)",
+      "roleNameAr": "Role Name (AR)",
+      "employeesCount": "Employees Count",
+      "displayOrder": "Order",
+      "status": "Status",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "actions": "Actions",
+      "tooltips": {
+        "edit": "Edit Role"
       }
     },
     "safetyPolicy": {

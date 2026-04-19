@@ -319,7 +319,6 @@
     "Print": "طباعة",
     "BodyAreas": "اجزاء الجسم",
     "Title": "العنوان",
-    
     "Stage": "المرحلة",
     "No_data_available": "لا يوجد معلومات",
     "RecordedInvestigations": "التحقيقات المسجلة",
@@ -498,7 +497,12 @@
     "FieldNotesRequired": "الملاحظات مطلوبة",
     "WitnessNameRequired": "اسم الشاهد مطلوب",
     "StatementRequired": "الإفادة مطلوبة",
-    "Delete": "حذف"
+    "Delete": "حذف",
+    "loading": "جاري تحميل البيانات...",
+    "delete": "حذف",
+    "archive": "أرشفة",
+    "all": "الكل",
+    "activate": "تفعيل"
   },
   "profile": {
     "tasks": {
@@ -806,6 +810,23 @@
         "eastern": "المنطقة الشرقية",
         "western": "المنطقة الغربية",
         "central": "المنطقة الوسطى"
+      }
+    },
+    "safetyRoles": {
+      "Employees_List": "قائمة أدوار السلامة",
+      "Add_New_Role": "إضافة دور جديد",
+      "Search_Employees": "البحث في الأدوار...",
+      "searchPlaceholder": "بحث بالاسم...",
+      "roleNameEn": "اسم الدور (EN)",
+      "roleNameAr": "اسم الدور (AR)",
+      "employeesCount": "عدد الموظفين",
+      "displayOrder": "الترتيب",
+      "status": "الحالة",
+      "statusActive": "نشط",
+      "statusInactive": "غير نشط",
+      "actions": "الإجراءات",
+      "tooltips": {
+        "edit": "تعديل الدور"
       }
     },
     "safetyPolicy": {
