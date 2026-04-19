@@ -75,7 +75,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         departmentId: riskData.departmentId || '',
         riskOwnerId: riskData.riskOwnerId || '',
         locationId: riskData.locationId || '',
-        activityId: riskData.activityId || '',
+        activityId: riskData.activityId != null ? String(riskData.activityId) : '',
         currentControls: riskData.currentControls || '',
         currentControlsAr: riskData.currentControlsAr || '',
         exposureMechanism: riskData.exposureMechanism || '',
@@ -209,72 +209,60 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     return uuidRegex.test(val) ? val : null
   }
 
-  const getFinalData = () => {
-    // Enforce responsible party mutual exclusion: department takes priority
-    const responsiblePartyId = baseFormData.responsibleDepartmentId
-      ? null
-      : toUuidOrNull(baseFormData.responsiblePartyId)
-    const responsibleDepartmentId = toUuidOrNull(baseFormData.responsibleDepartmentId)
+  // Convert a status string to a number, or return null if empty/invalid
+  const toStatusOrNull = (val: string | undefined): number | null => {
+    if (!val) return null
+    const n = Number(val)
+    return isNaN(n) ? null : n
+  }
 
-    // Nullify empty or non-UUID optional ID fields so backend receives null, not '' or "1"
-    // Note: activityId is a numeric lookup ID, not a UUID — convert to number or null
+  // Convert empty string to null for optional text fields
+  const toStringOrNull = (val: string | undefined): string | null => {
+    return val && val.trim() !== '' ? val : null
+  }
+
+  const getFinalData = () => {
+    // Base fields accepted by the backend create/update endpoint (from Swagger)
     const base = {
-      ...baseFormData,
+      title: baseFormData.title,
+      titleAr: toStringOrNull(baseFormData.titleAr),
+      description: toStringOrNull(baseFormData.description),
+      descriptionAr: toStringOrNull(baseFormData.descriptionAr),
+      hazardIcon: toStringOrNull(baseFormData.hazardIcon),
+      hazardIconUrl: toStringOrNull(baseFormData.hazardIconUrl),
       locationId: toUuidOrNull(baseFormData.locationId),
-      activityId: baseFormData.activityId ? Number(baseFormData.activityId) || null : null,
+      // activityId: backend stores as numeric but API contract expects string — coerce both ways
+      activityId: baseFormData.activityId ? String(baseFormData.activityId) : null,
       departmentId: toUuidOrNull(baseFormData.departmentId),
       riskOwnerId: toUuidOrNull(baseFormData.riskOwnerId),
-      responsiblePartyId,
-      responsibleDepartmentId
+      currentControls: toStringOrNull(baseFormData.currentControls),
+      currentControlsAr: toStringOrNull(baseFormData.currentControlsAr),
+      exposureMechanism: toStringOrNull(baseFormData.exposureMechanism),
+      exposureMechanismAr: toStringOrNull(baseFormData.exposureMechanismAr)
     }
 
     if (riskType === 'chemical') {
-      // Exclude hazardIcon/hazardIconUrl from chemicalOnly — base is the authority for these
-      // (they are updated via onInputChange('base') in BasicInfoForm)
-      const {
-        requiredControls,
-        requiredControlsAr,
-        implementationDueDate,
-        status,
-        hazardIcon: _ci,
-        hazardIconUrl: _cu,
-        ...chemicalOnly
-      } = chemicalFormData
       return {
         ...base,
-        ...chemicalOnly,
-        // hazardIcon/hazardIconUrl always come from base (set by BasicInfoForm)
-        hazardIcon: base.hazardIcon || '',
-        hazardIconUrl: base.hazardIconUrl || null,
-        requiredControls: requiredControls || base.requiredControls || null,
-        requiredControlsAr: requiredControlsAr || base.requiredControlsAr || null,
-        implementationDueDate: implementationDueDate || base.implementationDueDate || null,
-        isChemical: true,
-        status: status ? Number(status) : base.status ? Number(base.status) : undefined
+        chemicalProductIdentifier: toStringOrNull(chemicalFormData.chemicalProductIdentifier),
+        chemicalHazardIdentification: toStringOrNull(chemicalFormData.chemicalHazardIdentification),
+        chemicalComposition: toStringOrNull(chemicalFormData.chemicalComposition),
+        chemicalFirstAid: toStringOrNull(chemicalFormData.chemicalFirstAid),
+        chemicalFireFighting: toStringOrNull(chemicalFormData.chemicalFireFighting),
+        chemicalAccidentalRelease: toStringOrNull(chemicalFormData.chemicalAccidentalRelease),
+        chemicalHandlingStorage: toStringOrNull(chemicalFormData.chemicalHandlingStorage),
+        chemicalExposureControls: toStringOrNull(chemicalFormData.chemicalExposureControls),
+        chemicalPhysicalProperties: toStringOrNull(chemicalFormData.chemicalPhysicalProperties),
+        chemicalStabilityReactivity: toStringOrNull(chemicalFormData.chemicalStabilityReactivity),
+        chemicalToxicologicalInfo: toStringOrNull(chemicalFormData.chemicalToxicologicalInfo),
+        chemicalEcologicalInfo: toStringOrNull(chemicalFormData.chemicalEcologicalInfo),
+        chemicalDisposal: toStringOrNull(chemicalFormData.chemicalDisposal),
+        chemicalTransportInfo: toStringOrNull(chemicalFormData.chemicalTransportInfo),
+        chemicalRegulatoryInfo: toStringOrNull(chemicalFormData.chemicalRegulatoryInfo),
+        chemicalOtherInfo: toStringOrNull(chemicalFormData.chemicalOtherInfo)
       }
     } else {
-      // Exclude hazardIcon/hazardIconUrl from otherOnly — base is the authority for these
-      const {
-        requiredControls,
-        requiredControlsAr,
-        implementationDueDate,
-        status,
-        hazardIcon: _oi,
-        hazardIconUrl: _ou,
-        ...otherOnly
-      } = otherFormData as any
-      return {
-        ...base,
-        ...otherOnly,
-        // hazardIcon/hazardIconUrl always come from base (set by BasicInfoForm)
-        hazardIcon: base.hazardIcon || '',
-        hazardIconUrl: base.hazardIconUrl || null,
-        requiredControls: requiredControls || base.requiredControls || null,
-        requiredControlsAr: requiredControlsAr || base.requiredControlsAr || null,
-        implementationDueDate: implementationDueDate || base.implementationDueDate || null,
-        isChemical: false,
-        status: status ? Number(status) : base.status ? Number(base.status) : undefined
-      }
+      return base
     }
   }
 

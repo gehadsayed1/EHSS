@@ -99,7 +99,7 @@ export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataT
     const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.create, payload)
 
     return response.data
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error adding risk:', error)
     throw error
   }

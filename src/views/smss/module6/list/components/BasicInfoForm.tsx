@@ -770,6 +770,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           )}
           value={apiActivities.find(a => String(a.id) === String(formData.activityId)) || null}
           onChange={(_, newValue) => {
+            // Store as string — backend expects string on POST/PUT, numeric id coerced
             onInputChange('activityId')({
               target: { value: newValue ? String(newValue.id) : '', name: 'activityId' }
             })
