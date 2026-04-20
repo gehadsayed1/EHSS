@@ -2,6 +2,9 @@ import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
+import Box from '@mui/material/Box'
+import Chip from '@mui/material/Chip'
+import Divider from '@mui/material/Divider'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { BaseRiskData, ChemicalRiskData, OtherRiskData, RiskType } from '../types'
 
@@ -12,8 +15,45 @@ type ReviewStepProps = {
   riskType: RiskType | null
 }
 
+const Field = ({ label, value }: { label: string; value?: string | null }) => {
+  if (!value) return null
+  return (
+    <Grid size={{ xs: 12, md: 6 }}>
+      <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
+        {label}
+      </Typography>
+      <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap' }}>
+        {value}
+      </Typography>
+    </Grid>
+  )
+}
+
 const ReviewStep = ({ baseFormData, chemicalFormData, otherFormData, riskType }: ReviewStepProps) => {
   const t = useRiskTranslations()
+  const sections = t?.form?.chemical?.sections as Record<string, { title: string }> | undefined
+
+  // Map chemicalFormData fields to their GHS section numbers
+  const chemicalSections: { sectionKey: string; value?: string | null }[] = [
+    { sectionKey: '1', value: chemicalFormData.chemicalProductIdentifier },
+    { sectionKey: '2', value: chemicalFormData.chemicalHazardIdentification },
+    { sectionKey: '3', value: chemicalFormData.chemicalComposition },
+    { sectionKey: '4', value: chemicalFormData.chemicalFirstAid },
+    { sectionKey: '5', value: chemicalFormData.chemicalFireFighting },
+    { sectionKey: '6', value: chemicalFormData.chemicalAccidentalRelease },
+    { sectionKey: '7', value: chemicalFormData.chemicalHandlingStorage },
+    { sectionKey: '8', value: chemicalFormData.chemicalExposureControls },
+    { sectionKey: '9', value: chemicalFormData.chemicalPhysicalProperties },
+    { sectionKey: '10', value: chemicalFormData.chemicalStabilityReactivity },
+    { sectionKey: '11', value: chemicalFormData.chemicalToxicologicalInfo },
+    { sectionKey: '12', value: chemicalFormData.chemicalEcologicalInfo },
+    { sectionKey: '13', value: chemicalFormData.chemicalDisposal },
+    { sectionKey: '14', value: chemicalFormData.chemicalTransportInfo },
+    { sectionKey: '15', value: chemicalFormData.chemicalRegulatoryInfo },
+    { sectionKey: '16', value: chemicalFormData.chemicalOtherInfo }
+  ]
+
+  const filledChemicalSections = chemicalSections.filter(s => s.value && s.value.trim() !== '')
 
   return (
     <Grid container spacing={3}>
@@ -21,55 +61,116 @@ const ReviewStep = ({ baseFormData, chemicalFormData, otherFormData, riskType }:
         <Typography variant='h6' sx={{ mb: 3, fontWeight: 600 }}>
           {t?.form?.review?.title}
         </Typography>
+
+        {/* ── Basic Info ── */}
         <Card sx={{ mb: 2 }}>
           <CardContent>
             <Typography variant='subtitle1' sx={{ fontWeight: 600, mb: 2 }}>
               {t?.form?.review?.basicInfo}
             </Typography>
             <Grid container spacing={2}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant='body2' color='text.secondary'>
-                  {t?.form?.review?.titleEn}
-                </Typography>
-                <Typography variant='body1'>{baseFormData.title}</Typography>
-              </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant='body2' color='text.secondary'>
-                  {t?.form?.review?.titleAr}
-                </Typography>
-                <Typography variant='body1'>{baseFormData.titleAr}</Typography>
-              </Grid>
-              <Grid size={{ xs: 12 }}>
-                <Typography variant='body2' color='text.secondary'>
-                  {t?.form?.review?.descriptionEn}
-                </Typography>
-                <Typography variant='body1'>{baseFormData.description}</Typography>
-              </Grid>
-              <Grid size={{ xs: 12 }}>
-                <Typography variant='body2' color='text.secondary'>
-                  {t?.form?.review?.descriptionAr}
-                </Typography>
-                <Typography variant='body1'>{baseFormData.descriptionAr}</Typography>
-              </Grid>
+              <Field label={t?.form?.review?.titleEn ?? 'Title (EN)'} value={baseFormData.title} />
+              <Field label={t?.form?.review?.titleAr ?? 'Title (AR)'} value={baseFormData.titleAr} />
+              <Field label={t?.form?.review?.descriptionEn ?? 'Description (EN)'} value={baseFormData.description} />
+              <Field label={t?.form?.review?.descriptionAr ?? 'Description (AR)'} value={baseFormData.descriptionAr} />
+              <Field
+                label={t?.form?.basicInfo?.exposureMechanismEn ?? 'Exposure Mechanism (EN)'}
+                value={baseFormData.exposureMechanism}
+              />
+              <Field
+                label={t?.form?.basicInfo?.exposureMechanismAr ?? 'Exposure Mechanism (AR)'}
+                value={baseFormData.exposureMechanismAr}
+              />
+              <Field
+                label={t?.form?.basicInfo?.currentControlsEn ?? 'Current Controls (EN)'}
+                value={baseFormData.currentControls}
+              />
+              <Field
+                label={t?.form?.basicInfo?.currentControlsAr ?? 'Current Controls (AR)'}
+                value={baseFormData.currentControlsAr}
+              />
             </Grid>
           </CardContent>
         </Card>
 
+        {/* ── Risk Type ── */}
         <Card sx={{ mb: 2 }}>
           <CardContent>
-            <Typography variant='subtitle1' sx={{ fontWeight: 600, mb: 2 }}>
-              {t?.form?.review?.riskTypeLabel}{' '}
-              {riskType === 'chemical' ? t?.form?.review?.chemical : t?.form?.review?.other}
-            </Typography>
-            {riskType === 'chemical' && chemicalFormData.chemicalProductIdentifier && (
-              <Typography variant='body1'>
-                {t?.form?.review?.chemicalProduct} {chemicalFormData.chemicalProductIdentifier}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+              <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
+                {t?.form?.review?.riskTypeLabel}
               </Typography>
+              <Chip
+                label={riskType === 'chemical' ? t?.form?.review?.chemical : t?.form?.review?.other}
+                size='small'
+                color={riskType === 'chemical' ? 'warning' : 'info'}
+                variant='tonal'
+                icon={
+                  <i
+                    className={riskType === 'chemical' ? 'ri-flask-line' : 'ri-shield-line'}
+                    style={{ fontSize: 14 }}
+                  />
+                }
+              />
+            </Box>
+
+            {/* ── Chemical SDS sections ── */}
+            {riskType === 'chemical' && (
+              <>
+                {filledChemicalSections.length === 0 ? (
+                  <Typography variant='body2' color='text.secondary'>
+                    {t?.form?.chemical?.sdsCompletion ?? 'No SDS sections filled'}
+                  </Typography>
+                ) : (
+                  <Grid container spacing={2}>
+                    {filledChemicalSections.map(({ sectionKey, value }) => (
+                      <Grid key={sectionKey} size={{ xs: 12, md: 6 }}>
+                        <Box
+                          sx={{
+                            p: 1.5,
+                            border: '1px solid',
+                            borderColor: 'warning.light',
+                            borderRadius: 1.5,
+                            bgcolor: 'background.paper',
+                            height: '100%'
+                          }}
+                        >
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
+                            <Chip
+                              label={sectionKey}
+                              size='small'
+                              color='warning'
+                              variant='tonal'
+                              sx={{ minWidth: 28, height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+                            />
+                            <Typography variant='caption' fontWeight={700} color='warning.dark'>
+                              {sections?.[sectionKey]?.title ?? `Section ${sectionKey}`}
+                            </Typography>
+                          </Box>
+                          <Divider sx={{ mb: 0.75 }} />
+                          <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap', fontSize: '0.8rem' }}>
+                            {value}
+                          </Typography>
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
+                )}
+              </>
             )}
-            {riskType === 'other' && otherFormData.requiredControls && (
-              <Typography variant='body1'>
-                {t?.form?.review?.requiredControls} {otherFormData.requiredControls}
-              </Typography>
+
+            {/* ── Other risk fields ── */}
+            {riskType === 'other' && (
+              <Grid container spacing={2}>
+                <Field
+                  label={t?.form?.review?.requiredControls ?? 'Required Controls'}
+                  value={otherFormData.requiredControls}
+                />
+                <Field
+                  label={t?.form?.review?.requiredControls ?? 'Required Controls (AR)'}
+                  value={otherFormData.requiredControlsAr}
+                />
+              </Grid>
             )}
           </CardContent>
         </Card>

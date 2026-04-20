@@ -39,7 +39,7 @@ import {
 import AddRiskModal from './AddRiskModal'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
-import { getRisks, deleteRisk, getRiskById } from '@/services/riskService'
+import { getRisks, deleteRisk, getRiskById, updateRisk } from '@/services/riskService'
 import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
 import { RiskStatus } from '@/types/risk/enums'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
@@ -137,6 +137,32 @@ const RiskListTable = () => {
     setSnackbar({ open: true, message, severity })
 
   const [editLoadingId, setEditLoadingId] = useState<string | null>(null)
+  const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null)
+
+  const handleStatusChange = async (risk: RiskDataType, newStatus: number) => {
+    setStatusUpdatingId(risk.id)
+    const statusMeta: Record<number, { statusName: string; statusColor: string }> = {
+      0: { statusName: t?.enums?.riskStatus?.['0'] ?? 'Open', statusColor: '🟢' },
+      1: { statusName: t?.enums?.riskStatus?.['1'] ?? 'In Progress', statusColor: '🔵' },
+      2: { statusName: t?.enums?.riskStatus?.['2'] ?? 'Monitored', statusColor: '🟡' },
+      3: { statusName: t?.enums?.riskStatus?.['3'] ?? 'Closed', statusColor: '⚫' }
+    }
+    try {
+      await updateRisk(risk.id, {
+        ...risk,
+        status: newStatus,
+        assessments: undefined,
+        controlMeasures: undefined,
+        reviews: undefined
+      } as any)
+      setData(prev => prev.map(r => (r.id === risk.id ? { ...r, status: newStatus, ...statusMeta[newStatus] } : r)))
+      showSnackbar(t?.table?.snackbar?.statusUpdated ?? 'Status updated', 'success')
+    } catch {
+      showSnackbar(t?.table?.snackbar?.statusUpdateFailed ?? 'Failed to update status', 'error')
+    } finally {
+      setStatusUpdatingId(null)
+    }
+  }
 
   const handleEditClick = async (risk: RiskDataType) => {
     setEditLoadingId(risk.id)
@@ -482,30 +508,43 @@ const RiskListTable = () => {
                       </TableCell>
 
                       {/* Status */}
-                      <TableCell sx={{ py: 2 }}>
-                        <Box
+                      <TableCell sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
+                        <Select
+                          size='small'
+                          value={lifecycle.status}
+                          disabled={statusUpdatingId === risk.id}
+                          onChange={e => handleStatusChange(risk, Number(e.target.value))}
+                          renderValue={val => (
+                            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                              {statusUpdatingId === risk.id ? (
+                                <CircularProgress size={12} />
+                              ) : (
+                                <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+                              )}
+                              <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+                                {lifecycle.statusName}
+                              </Typography>
+                            </Box>
+                          )}
                           sx={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 0.75,
-                            px: 1.25,
-                            py: 0.5,
                             borderRadius: '100px',
                             bgcolor: 'action.selected',
                             border: '1px solid',
-                            borderColor: 'divider'
+                            borderColor: 'divider',
+                            '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                            '& .MuiSelect-select': { py: 0.5, px: 1.25 },
+                            fontSize: '0.75rem',
+                            minWidth: 120
                           }}
                         >
-                          <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
-                          <Typography
-                            variant='caption'
-                            fontWeight={600}
-                            color='text.primary'
-                            sx={{ whiteSpace: 'nowrap' }}
-                          >
-                            {lifecycle.statusName}
-                          </Typography>
-                        </Box>
+                          {statuses.map(s => (
+                            <MenuItem key={s.status} value={s.status}>
+                              <Typography variant='caption' fontWeight={600}>
+                                {s.statusName}
+                              </Typography>
+                            </MenuItem>
+                          ))}
+                        </Select>
                       </TableCell>
 
                       {/* Created */}

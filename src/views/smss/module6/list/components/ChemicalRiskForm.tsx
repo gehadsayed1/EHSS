@@ -25,6 +25,9 @@ import type { Theme } from '@mui/material/styles'
 // Enum Imports
 import { RiskStatus } from '@/types/risk/enums'
 
+// Translation Imports
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+
 // Type Imports
 import type { ChemicalRiskData } from '../types'
 
@@ -37,201 +40,37 @@ type ChemicalRiskFormProps = {
   ) => (event: React.ChangeEvent<HTMLInputElement> | { target: { value: string; name?: string } }) => void
 }
 
-type SdsSection = {
+type SdsSectionDef = {
   number: number
-  title: string
   field: keyof ChemicalRiskData
   icon: string
   colorKey: 'primary' | 'error' | 'warning' | 'info' | 'success' | 'secondary' | 'text'
-  tooltip: string
-  placeholder: string
-  helperText: string
 }
 
-// ─── SDS Section Definitions ─────────────────────────────────────────────────
+// ─── Static SDS Section Definitions (no translatable strings here) ────────────
 
-const SDS_SECTIONS: SdsSection[] = [
-  {
-    number: 1,
-    title: 'Identification',
-    field: 'chemicalProductIdentifier',
-    icon: 'ri-information-2-line',
-    colorKey: 'primary',
-    tooltip: 'GHS Section 1 — Product name, supplier, emergency contact',
-    placeholder:
-      'Specify:\n- Product name / trade name\n- Chemical name\n- Supplier name and address\n- Emergency phone number\n- Recommended use and restrictions',
-    helperText: 'Product name, supplier details, emergency contact'
-  },
-  {
-    number: 2,
-    title: 'Hazard Identification',
-    field: 'chemicalHazardIdentification',
-    icon: 'ri-alert-line',
-    colorKey: 'primary',
-    tooltip: 'GHS Section 2 — Classification, signal word, hazard statements',
-    placeholder:
-      'Specify:\n- GHS classification (e.g. Flammable Liquid Cat. 2)\n- Signal word (Danger / Warning)\n- Hazard statements (H-codes)\n- Precautionary statements (P-codes)\n- Pictograms',
-    helperText: 'GHS classification, signal word, H/P statements'
-  },
-  {
-    number: 3,
-    title: 'Composition / Information on Ingredients',
-    field: 'chemicalComposition',
-    icon: 'ri-flask-line',
-    colorKey: 'primary',
-    tooltip: 'GHS Section 3 — Chemical identity, CAS numbers, concentration',
-    placeholder:
-      'Specify:\n- Chemical name(s)\n- CAS number(s)\n- EC number(s)\n- Concentration or concentration range (%)\n- Impurities or stabilizing additives if relevant',
-    helperText: 'Chemical identity, CAS numbers, concentration ranges'
-  },
-  {
-    number: 4,
-    title: 'First Aid Measures',
-    field: 'chemicalFirstAid',
-    icon: 'ri-first-aid-kit-line',
-    colorKey: 'error',
-    tooltip: 'GHS Section 4 — First aid by exposure route',
-    placeholder:
-      'Specify by route:\n- Inhalation: move to fresh air, seek medical attention if...\n- Skin contact: remove contaminated clothing, wash with water for X min\n- Eye contact: rinse with water for X min, remove contact lenses\n- Ingestion: do NOT induce vomiting, seek medical attention\n- Notes to physician',
-    helperText: 'First aid by route: inhalation, skin, eyes, ingestion'
-  },
-  {
-    number: 5,
-    title: 'Fire Fighting Measures',
-    field: 'chemicalFireFighting',
-    icon: 'ri-fire-line',
-    colorKey: 'error',
-    tooltip: 'GHS Section 5 — Extinguishing media, fire hazards, firefighter PPE',
-    placeholder:
-      'Specify:\n- Suitable extinguishing media (e.g. CO₂, dry powder, foam)\n- Unsuitable extinguishing media\n- Flash point and auto-ignition temperature\n- Specific fire hazards (toxic combustion products)\n- Special protective equipment for firefighters',
-    helperText: 'Extinguishing media, flash point, combustion hazards'
-  },
-  {
-    number: 6,
-    title: 'Accidental Release Measures',
-    field: 'chemicalAccidentalRelease',
-    icon: 'ri-error-warning-line',
-    colorKey: 'error',
-    tooltip: 'GHS Section 6 — Spill/leak procedures, containment, cleanup',
-    placeholder:
-      'Specify:\n- Personal precautions and PPE required\n- Environmental precautions (prevent entry to drains/waterways)\n- Containment methods\n- Cleanup procedures\n- Reference to other sections (8, 13)',
-    helperText: 'Spill containment, cleanup procedures, environmental precautions'
-  },
-  {
-    number: 7,
-    title: 'Handling and Storage',
-    field: 'chemicalHandlingStorage',
-    icon: 'ri-store-2-line',
-    colorKey: 'warning',
-    tooltip: 'GHS Section 7 — Safe handling practices and storage conditions',
-    placeholder:
-      'Specify:\n- Safe handling precautions\n- Conditions for safe storage (temperature, humidity, light)\n- Incompatible materials to avoid storing nearby\n- Ventilation requirements\n- Container requirements',
-    helperText: 'Storage conditions, incompatibilities, ventilation'
-  },
-  {
-    number: 8,
-    title: 'Exposure Controls / Personal Protection',
-    field: 'chemicalExposureControls',
-    icon: 'ri-shield-user-line',
-    colorKey: 'warning',
-    tooltip: 'GHS Section 8 — OELs, engineering controls, PPE requirements',
-    placeholder:
-      'Specify:\n- Occupational exposure limits (TWA / STEL / Ceiling)\n- Engineering controls (LEV, enclosure, ventilation)\n- Respiratory protection (type, filter class)\n- Hand protection (glove material, breakthrough time)\n- Eye/face protection\n- Skin/body protection',
-    helperText: 'OELs (TWA/STEL), PPE requirements, engineering controls'
-  },
-  {
-    number: 9,
-    title: 'Physical and Chemical Properties',
-    field: 'chemicalPhysicalProperties',
-    icon: 'ri-test-tube-line',
-    colorKey: 'info',
-    tooltip: 'GHS Section 9 — Physical state, boiling point, flash point, etc.',
-    placeholder:
-      'Specify:\n- Physical state (solid / liquid / gas)\n- Color and odor\n- Boiling point / melting point\n- Flash point\n- Vapor pressure and density\n- Solubility in water\n- pH\n- Relative density',
-    helperText: 'Physical state, boiling/flash point, solubility, pH'
-  },
-  {
-    number: 10,
-    title: 'Stability and Reactivity',
-    field: 'chemicalStabilityReactivity',
-    icon: 'ri-pulse-line',
-    colorKey: 'info',
-    tooltip: 'GHS Section 10 — Reactivity, stability, hazardous decomposition',
-    placeholder:
-      'Specify:\n- Chemical stability (stable / unstable under normal conditions)\n- Conditions to avoid (heat, moisture, light, shock)\n- Incompatible materials\n- Hazardous decomposition products\n- Possibility of hazardous reactions',
-    helperText: 'Stability conditions, incompatible materials, decomposition products'
-  },
-  {
-    number: 11,
-    title: 'Toxicological Information',
-    field: 'chemicalToxicologicalInfo',
-    icon: 'ri-heart-pulse-line',
-    colorKey: 'success',
-    tooltip: 'GHS Section 11 — Acute/chronic toxicity, routes of exposure',
-    placeholder:
-      'Specify:\n- Acute toxicity (LD50 / LC50 values)\n- Skin corrosion / irritation\n- Serious eye damage / irritation\n- Respiratory or skin sensitization\n- Carcinogenicity / mutagenicity / reproductive toxicity\n- STOT (single / repeated exposure)\n- Aspiration hazard',
-    helperText: 'LD50/LC50, carcinogenicity, STOT, sensitization'
-  },
-  {
-    number: 12,
-    title: 'Ecological Information',
-    field: 'chemicalEcologicalInfo',
-    icon: 'ri-leaf-line',
-    colorKey: 'success',
-    tooltip: 'GHS Section 12 — Aquatic toxicity, persistence, bioaccumulation',
-    placeholder:
-      'Specify:\n- Aquatic toxicity (LC50 / EC50 for fish, daphnia, algae)\n- Persistence and degradability (BOD, COD, biodegradation %)\n- Bioaccumulative potential (log Kow, BCF)\n- Mobility in soil\n- Other adverse effects (ozone depletion, GWP)',
-    helperText: 'Aquatic toxicity, biodegradability, bioaccumulation'
-  },
-  {
-    number: 13,
-    title: 'Disposal Considerations',
-    field: 'chemicalDisposal',
-    icon: 'ri-delete-bin-line',
-    colorKey: 'secondary',
-    tooltip: 'GHS Section 13 — Waste disposal methods and regulations',
-    placeholder:
-      'Specify:\n- Waste treatment methods\n- Applicable waste codes (EWC / local regulation)\n- Disposal precautions\n- Contaminated packaging disposal\n- Do NOT dispose via drain or municipal waste',
-    helperText: 'Waste codes, disposal methods, packaging disposal'
-  },
-  {
-    number: 14,
-    title: 'Transport Information',
-    field: 'chemicalTransportInfo',
-    icon: 'ri-truck-line',
-    colorKey: 'secondary',
-    tooltip: 'GHS Section 14 — UN number, proper shipping name, hazard class',
-    placeholder:
-      'Specify:\n- UN number\n- UN proper shipping name\n- Transport hazard class(es)\n- Packing group (I / II / III)\n- Environmental hazards (marine pollutant)\n- Special precautions for user\n- Applicable regulations (ADR / IMDG / IATA)',
-    helperText: 'UN number, shipping name, packing group, ADR/IMDG/IATA'
-  },
-  {
-    number: 15,
-    title: 'Regulatory Information',
-    field: 'chemicalRegulatoryInfo',
-    icon: 'ri-government-line',
-    colorKey: 'secondary',
-    tooltip: 'GHS Section 15 — Safety, health, and environmental regulations',
-    placeholder:
-      'Specify:\n- Applicable national/regional regulations\n- REACH registration status\n- Substance listed on any restricted/prohibited lists\n- Chemical safety assessment performed (yes/no)',
-    helperText: 'REACH, national regulations, restricted substance lists'
-  },
-  {
-    number: 16,
-    title: 'Other Information',
-    field: 'chemicalOtherInfo',
-    icon: 'ri-more-line',
-    colorKey: 'text',
-    tooltip: 'GHS Section 16 — Revision date, abbreviations, references',
-    placeholder:
-      'Specify:\n- Date of preparation / last revision\n- List of H-statements in full\n- Key abbreviations used\n- Data sources and references\n- Disclaimer',
-    helperText: 'Revision date, abbreviations, references, disclaimer'
-  }
+const SDS_SECTION_DEFS: SdsSectionDef[] = [
+  { number: 1, field: 'chemicalProductIdentifier', icon: 'ri-information-2-line', colorKey: 'primary' },
+  { number: 2, field: 'chemicalHazardIdentification', icon: 'ri-alert-line', colorKey: 'primary' },
+  { number: 3, field: 'chemicalComposition', icon: 'ri-flask-line', colorKey: 'primary' },
+  { number: 4, field: 'chemicalFirstAid', icon: 'ri-first-aid-kit-line', colorKey: 'error' },
+  { number: 5, field: 'chemicalFireFighting', icon: 'ri-fire-line', colorKey: 'error' },
+  { number: 6, field: 'chemicalAccidentalRelease', icon: 'ri-error-warning-line', colorKey: 'error' },
+  { number: 7, field: 'chemicalHandlingStorage', icon: 'ri-store-2-line', colorKey: 'warning' },
+  { number: 8, field: 'chemicalExposureControls', icon: 'ri-shield-user-line', colorKey: 'warning' },
+  { number: 9, field: 'chemicalPhysicalProperties', icon: 'ri-test-tube-line', colorKey: 'info' },
+  { number: 10, field: 'chemicalStabilityReactivity', icon: 'ri-pulse-line', colorKey: 'info' },
+  { number: 11, field: 'chemicalToxicologicalInfo', icon: 'ri-heart-pulse-line', colorKey: 'success' },
+  { number: 12, field: 'chemicalEcologicalInfo', icon: 'ri-leaf-line', colorKey: 'success' },
+  { number: 13, field: 'chemicalDisposal', icon: 'ri-delete-bin-line', colorKey: 'secondary' },
+  { number: 14, field: 'chemicalTransportInfo', icon: 'ri-truck-line', colorKey: 'secondary' },
+  { number: 15, field: 'chemicalRegulatoryInfo', icon: 'ri-government-line', colorKey: 'secondary' },
+  { number: 16, field: 'chemicalOtherInfo', icon: 'ri-more-line', colorKey: 'text' }
 ]
 
 // ─── Color resolver ───────────────────────────────────────────────────────────
 
-function useSectionColor(colorKey: SdsSection['colorKey'], theme: Theme) {
+function useSectionColor(colorKey: SdsSectionDef['colorKey'], theme: Theme) {
   if (colorKey === 'text') return theme.palette.text.secondary
   return (theme.palette[colorKey] as { main: string }).main
 }
@@ -239,7 +78,7 @@ function useSectionColor(colorKey: SdsSection['colorKey'], theme: Theme) {
 // ─── Progress bar ─────────────────────────────────────────────────────────────
 
 function countFilled(formData: Partial<ChemicalRiskData>): number {
-  return SDS_SECTIONS.filter(s => {
+  return SDS_SECTION_DEFS.filter(s => {
     const val = formData[s.field]
     return typeof val === 'string' && val.trim().length > 0
   }).length
@@ -248,18 +87,34 @@ function countFilled(formData: Partial<ChemicalRiskData>): number {
 // ─── Single SDS Accordion Section ────────────────────────────────────────────
 
 type SdsSectionProps = {
-  section: SdsSection
+  def: SdsSectionDef
+  title: string
+  tooltip: string
+  placeholder: string
+  helperText: string
+  sectionCompletedLabel: string
   value: string
   expanded: boolean
   onToggle: () => void
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
 }
 
-const SdsSectionAccordion = ({ section, value, expanded, onToggle, onChange }: SdsSectionProps) => {
+const SdsSectionAccordion = ({
+  def,
+  title,
+  tooltip,
+  placeholder,
+  helperText,
+  sectionCompletedLabel,
+  value,
+  expanded,
+  onToggle,
+  onChange
+}: SdsSectionProps) => {
   const theme = useTheme()
-  const color = useSectionColor(section.colorKey, theme)
+  const color = useSectionColor(def.colorKey, theme)
   const isFilled = value.trim().length > 0
-  const numLabel = String(section.number).padStart(2, '0')
+  const numLabel = String(def.number).padStart(2, '0')
 
   return (
     <Accordion
@@ -303,7 +158,7 @@ const SdsSectionAccordion = ({ section, value, expanded, onToggle, onChange }: S
 
         {/* Icon */}
         <Box sx={{ color, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
-          <i className={section.icon} style={{ fontSize: 18 }} />
+          <i className={def.icon} style={{ fontSize: 18 }} />
         </Box>
 
         {/* Title */}
@@ -314,13 +169,13 @@ const SdsSectionAccordion = ({ section, value, expanded, onToggle, onChange }: S
             sx={{ color: expanded ? color : 'text.primary', transition: 'color 0.2s' }}
             noWrap
           >
-            {section.title}
+            {title}
           </Typography>
         </Box>
 
         {/* Filled indicator */}
         {isFilled && (
-          <Tooltip title='Section completed'>
+          <Tooltip title={sectionCompletedLabel}>
             <Box sx={{ color: 'success.main', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
               <i className='ri-checkbox-circle-fill' style={{ fontSize: 18 }} />
             </Box>
@@ -328,7 +183,7 @@ const SdsSectionAccordion = ({ section, value, expanded, onToggle, onChange }: S
         )}
 
         {/* Tooltip hint */}
-        <Tooltip title={section.tooltip} placement='left'>
+        <Tooltip title={tooltip} placement='left'>
           <Box
             sx={{ color: 'text.disabled', display: 'flex', alignItems: 'center', flexShrink: 0, cursor: 'help' }}
             onClick={e => e.stopPropagation()}
@@ -344,11 +199,11 @@ const SdsSectionAccordion = ({ section, value, expanded, onToggle, onChange }: S
           multiline
           minRows={4}
           variant='outlined'
-          label={section.title}
+          label={title}
           value={value}
           onChange={onChange}
-          placeholder={section.placeholder}
-          helperText={section.helperText}
+          placeholder={placeholder}
+          helperText={helperText}
           InputLabelProps={{ shrink: true }}
           sx={{
             mt: 1,
@@ -370,10 +225,13 @@ const SdsSectionAccordion = ({ section, value, expanded, onToggle, onChange }: S
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) => {
+  const t = useRiskTranslations()
+  const chemical = t?.form?.chemical
+
   const [expandedSection, setExpandedSection] = useState<number>(1)
 
   const filledCount = useMemo(() => countFilled(formData), [formData])
-  const progressPct = Math.round((filledCount / SDS_SECTIONS.length) * 100)
+  const progressPct = Math.round((filledCount / SDS_SECTION_DEFS.length) * 100)
 
   const handleToggle = (num: number) => {
     setExpandedSection(prev => (prev === num ? -1 : num))
@@ -382,6 +240,16 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
   const handleSelectChange = (field: string) => (event: { target: { value: string } }) => {
     onInputChange(field)({ target: { value: event.target.value, name: field } })
   }
+
+  const categories = [
+    { key: 'identity', color: 'primary.main' },
+    { key: 'emergency', color: 'error.main' },
+    { key: 'handling', color: 'warning.main' },
+    { key: 'technical', color: 'info.main' },
+    { key: 'healthEnv', color: 'success.main' },
+    { key: 'compliance', color: 'secondary.main' },
+    { key: 'misc', color: 'text.secondary' }
+  ]
 
   return (
     <Box>
@@ -398,11 +266,15 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
       >
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Typography variant='body2' fontWeight={600} color='text.primary'>
-            SDS Completion
+            {chemical?.sdsCompletion ?? 'SDS Completion'}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography variant='body2' color='text.secondary'>
-              {filledCount} / {SDS_SECTIONS.length} sections
+              {chemical?.sdsSections
+                ? chemical.sdsSections
+                    .replace('{filled}', String(filledCount))
+                    .replace('{total}', String(SDS_SECTION_DEFS.length))
+                : `${filledCount} / ${SDS_SECTION_DEFS.length} sections`}
             </Typography>
             <Chip
               label={`${progressPct}%`}
@@ -420,19 +292,11 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
           sx={{ height: 6, borderRadius: 3 }}
         />
         <Box sx={{ display: 'flex', gap: 2, mt: 1.5, flexWrap: 'wrap' }}>
-          {[
-            { label: 'Identity (1–3)', color: 'primary.main' },
-            { label: 'Emergency (4–6)', color: 'error.main' },
-            { label: 'Handling (7–8)', color: 'warning.main' },
-            { label: 'Technical (9–10)', color: 'info.main' },
-            { label: 'Health/Env (11–12)', color: 'success.main' },
-            { label: 'Compliance (13–15)', color: 'secondary.main' },
-            { label: 'Misc (16)', color: 'text.secondary' }
-          ].map(cat => (
-            <Box key={cat.label} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          {categories.map(cat => (
+            <Box key={cat.key} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: cat.color, flexShrink: 0 }} />
               <Typography variant='caption' color='text.secondary'>
-                {cat.label}
+                {chemical?.categories?.[cat.key] ?? cat.key}
               </Typography>
             </Box>
           ))}
@@ -440,26 +304,34 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
       </Box>
 
       {/* ── SDS Sections ── */}
-      {SDS_SECTIONS.map(section => (
-        <SdsSectionAccordion
-          key={section.number}
-          section={section}
-          value={(formData[section.field] as string) || ''}
-          expanded={expandedSection === section.number}
-          onToggle={() => handleToggle(section.number)}
-          onChange={e => onInputChange(section.field as string)(e)}
-        />
-      ))}
+      {SDS_SECTION_DEFS.map(def => {
+        const sectionTrans = chemical?.sections?.[String(def.number)]
+        return (
+          <SdsSectionAccordion
+            key={def.number}
+            def={def}
+            title={sectionTrans?.title ?? `Section ${def.number}`}
+            tooltip={sectionTrans?.tooltip ?? ''}
+            placeholder={sectionTrans?.placeholder ?? sectionTrans?.helper ?? ''}
+            helperText={sectionTrans?.helper ?? ''}
+            sectionCompletedLabel={chemical?.sectionCompleted ?? 'Section completed'}
+            value={(formData[def.field] as string) || ''}
+            expanded={expandedSection === def.number}
+            onToggle={() => handleToggle(def.number)}
+            onChange={e => onInputChange(def.field as string)(e)}
+          />
+        )
+      })}
 
       {/* ── SDS File URL ── */}
       <Box sx={{ mt: 2, mb: 3 }}>
         <TextField
           fullWidth
-          label='SDS Document URL'
+          label={chemical?.sdsFileUrl ?? 'SDS Document URL'}
           value={formData.chemicalSdsFileUrl || ''}
           onChange={e => onInputChange('chemicalSdsFileUrl')(e)}
-          placeholder='https://example.com/sds/product-name.pdf'
-          helperText='Link to the official SDS PDF document'
+          placeholder={chemical?.sdsFileUrlPlaceholder ?? 'https://example.com/sds/product-name.pdf'}
+          helperText={chemical?.sdsFileUrlHelper ?? 'Link to the official SDS PDF document'}
           InputLabelProps={{ shrink: true }}
           slotProps={{
             input: {
@@ -485,7 +357,7 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
 
       {/* ── Risk Management Details ── */}
       <Typography variant='subtitle1' fontWeight={700} sx={{ mb: 2, color: 'text.primary' }}>
-        Risk Management Details
+        {chemical?.riskManagementDetails ?? 'Risk Management Details'}
       </Typography>
 
       <Grid container spacing={3}>
@@ -493,7 +365,7 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
           <TextField
             fullWidth
             type='date'
-            label='Implementation Due Date'
+            label={t?.form?.implementationDueDate ?? 'Implementation Due Date'}
             value={formData.implementationDueDate || ''}
             onChange={e => onInputChange('implementationDueDate')(e)}
             InputLabelProps={{ shrink: true }}
@@ -510,13 +382,13 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
         <Grid size={{ xs: 12, md: 6 }}>
           <FormControl fullWidth>
             <InputLabel id='chem-status-label' shrink>
-              Status
+              {t?.form?.status ?? 'Status'}
             </InputLabel>
             <Select
               labelId='chem-status-label'
               value={formData.status !== undefined && formData.status !== '' ? String(formData.status) : ''}
               onChange={handleSelectChange('status')}
-              label='Status'
+              label={t?.form?.status ?? 'Status'}
               notched
               sx={{
                 borderRadius: '8px',

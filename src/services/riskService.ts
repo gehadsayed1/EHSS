@@ -52,7 +52,7 @@ export interface RiskDataType {
   locationName: string | null
   departmentId: string
   departmentName: string
-  activityId: string | null
+  activityId: number | null
   activityName: string | null
   riskOwnerId: string
   riskOwnerName: string

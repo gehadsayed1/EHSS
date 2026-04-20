@@ -101,7 +101,7 @@ export interface RiskDict {
       sdsFileUrlHelper: string
       riskManagementDetails: string
       categories: Record<string, string>
-      sections: Record<string, { title: string; tooltip: string; helper: string }>
+      sections: Record<string, { title: string; tooltip: string; helper: string; placeholder?: string }>
     }
     review: Record<string, string>
     implementationDueDate: string

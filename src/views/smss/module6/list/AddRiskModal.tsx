@@ -88,16 +88,32 @@ const AddRiskModal = ({
       const finalData = getFinalData()
 
       if (isEdit && riskData) {
+        const rawStatus = riskType === 'chemical' ? (chemicalFormData as any).status : (otherFormData as any).status
+        const resolvedStatus = rawStatus != null && rawStatus !== '' ? Number(rawStatus) : riskData.status
         const updatePayload = {
           ...riskData,
           ...finalData,
+          status: resolvedStatus,
           assessments: undefined,
           controlMeasures: undefined,
           reviews: undefined
         }
         await updateRisk(riskData.id, updatePayload)
       } else {
-        await addRisk(finalData)
+        const created = await addRisk(finalData)
+        // POST /api/Risk doesn't accept status — if user selected non-Open status,
+        // immediately PUT the created risk to apply it
+        const rawStatus = riskType === 'chemical' ? (chemicalFormData as any).status : (otherFormData as any).status
+        const resolvedStatus = rawStatus != null && rawStatus !== '' ? Number(rawStatus) : null
+        if (resolvedStatus !== null && !isNaN(resolvedStatus) && resolvedStatus !== 0) {
+          await updateRisk(created.id, {
+            ...created,
+            status: resolvedStatus,
+            assessments: undefined,
+            controlMeasures: undefined,
+            reviews: undefined
+          } as any)
+        }
       }
 
       if (onSuccess) onSuccess()
