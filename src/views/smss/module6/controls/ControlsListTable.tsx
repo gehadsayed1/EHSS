@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -44,6 +44,7 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import ControlModal from './ControlModal'
 import LinkControlToRiskDialog from './LinkControlToRiskDialog'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
+import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -124,6 +125,7 @@ type ControlsListTableProps = {
 const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
   const { lang: locale } = useParams()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const c = t?.controls
   const l = c?.list ?? {}
@@ -139,13 +141,19 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
 
   const [items, setItems] = useState<ControlItem[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
+  const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
+  const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
-  const [search, setSearch] = useState('')
-  const [controlTypeFilter, setControlTypeFilter] = useState<number | ''>('')
-  const [verificationFilter, setVerificationFilter] = useState<number | ''>('')
-  const [responsibleUserFilter, setResponsibleUserFilter] = useState('')
+  const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+  const [controlTypeFilter, setControlTypeFilter] = useState<number | ''>(() => {
+    const ct = searchParams.get('controlType')
+    return ct !== null ? Number(ct) : ''
+  })
+  const [verificationFilter, setVerificationFilter] = useState<number | ''>(() => {
+    const vs = searchParams.get('verificationStatus')
+    return vs !== null ? Number(vs) : ''
+  })
+  const [responsibleUserFilter, setResponsibleUserFilter] = useState(() => searchParams.get('responsibleUserId') || '')
   const [users, setUsers] = useState<User[]>([])
   const [modalOpen, setModalOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<ControlItem | null>(null)
@@ -172,7 +180,7 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
     setLoading(true)
     try {
       const res = await getControls({
-        Page: page + 1,
+        Page: toUrlPage(page),
         PageSize: pageSize,
         SearchTerm: search || undefined,
         controlType: controlTypeFilter !== '' ? controlTypeFilter : undefined,
@@ -204,8 +212,8 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
     if (controlTypeFilter !== '') params.set('controlType', String(controlTypeFilter))
     if (verificationFilter !== '') params.set('verificationStatus', String(verificationFilter))
     if (responsibleUserFilter) params.set('responsibleUserId', responsibleUserFilter)
-    if (page > 0) params.set('page', String(page))
-    if (pageSize !== 10) params.set('pageSize', String(pageSize))
+    if (page > 0) params.set('page', String(toUrlPage(page)))
+    if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [search, controlTypeFilter, verificationFilter, responsibleUserFilter, page, pageSize])
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -42,6 +42,7 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
 import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
+import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 // Status options are built from dictionary inside the component
@@ -108,17 +109,21 @@ type JSAListTableProps = {
 const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const j = t?.jsa
 
   // ── State ──
   const [items, setItems] = useState<JSAResponse[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
+  const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
+  const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<number | ''>('')
+  const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+  const [statusFilter, setStatusFilter] = useState<number | ''>(() => {
+    const s = searchParams.get('status')
+    return s !== null && s !== '' ? Number(s) : ''
+  })
   const [editTarget, setEditTarget] = useState<JSAResponse | null>(null)
 
   // Delete confirm state
@@ -140,7 +145,7 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
     setLoading(true)
     try {
       const params: JSAPagedParams = {
-        Page: page + 1,
+        Page: toUrlPage(page),
         PageSize: pageSize,
         SearchTerm: search || undefined,
         status: statusFilter !== '' ? String(statusFilter) : undefined
@@ -169,8 +174,8 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
     const params = new URLSearchParams()
     if (search) params.set('SearchTerm', search)
     if (statusFilter !== '') params.set('status', String(statusFilter))
-    if (page > 0) params.set('page', String(page))
-    if (pageSize !== 10) params.set('pageSize', String(pageSize))
+    if (page > 0) params.set('page', String(toUrlPage(page)))
+    if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [search, statusFilter, page, pageSize])
 

@@ -41,6 +41,7 @@ import { RiskStatus } from '@/types/risk/enums'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { Locale } from '@configs/i18n'
+import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
@@ -111,11 +112,10 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
   const [loading, setLoading] = useState(false)
 
   // ── Pagination + filter state ──
-  // Initialize directly from searchParams so the server-rendered initialData
-  // and the client filter state are in sync from the very first render.
-  // This removes the need for a separate "init from URL" useEffect.
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
+  // URL uses 1-based page numbers. MUI uses 0-based internally.
+  // All conversions go through src/lib/pagination.ts — no inline +1/-1 anywhere.
+  const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
+  const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [globalFilter, setGlobalFilter] = useState(() => searchParams.get('SearchTerm') || '')
   const [filters, setFilters] = useState(() => ({
     status: searchParams.get('status') || '',
@@ -227,7 +227,7 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
     const statusMap: Record<string, string> = { '0': 'open', '1': 'inprogress', '2': 'monitored', '3': 'closed' }
     try {
       const params: RiskParams = {
-        Page: page + 1,
+        Page: toUrlPage(page),
         PageSize: pageSize,
         SearchTerm: globalFilter || undefined,
         ...(filters.status !== '' && { status: statusMap[filters.status] || filters.status }),
@@ -255,14 +255,15 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
   }, [page, pageSize, filters, globalFilter])
 
   // ── URL sync (state → URL only, never URL → state) ──
+  // page is 0-based internally; URL uses 1-based via toUrlPage().
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
     if (globalFilter) params.set('SearchTerm', globalFilter)
     if (filters.status) params.set('status', filters.status)
     if (filters.departmentId) params.set('departmentId', filters.departmentId)
-    if (page > 0) params.set('page', String(page))
-    if (pageSize !== 10) params.set('pageSize', String(pageSize))
+    if (page > 0) params.set('page', String(toUrlPage(page)))
+    if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [globalFilter, filters, page, pageSize])
 

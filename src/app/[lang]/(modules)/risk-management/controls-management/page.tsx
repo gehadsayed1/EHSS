@@ -11,6 +11,7 @@
 
 import ControlsListTable from '@/views/smss/module6/controls/ControlsListTable'
 import { fetchControls } from '@/server/queries/controlQueries'
+import { parsePage, parsePageSize } from '@/lib/pagination'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -20,8 +21,8 @@ const ControlsManagementPage = async ({ searchParams }: Props) => {
   const params = await searchParams
 
   const initialData = await fetchControls({
-    Page: params.page ? Number(params.page) : 1,
-    PageSize: params.pageSize ? Number(params.pageSize) : 10,
+    Page: parsePage(params),
+    PageSize: parsePageSize(params),
     SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
     controlType: typeof params.controlType === 'string' ? Number(params.controlType) : undefined,
     verificationStatus: typeof params.verificationStatus === 'string' ? Number(params.verificationStatus) : undefined,

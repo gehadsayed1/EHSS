@@ -17,9 +17,8 @@
 import RiskList from '@/views/smss/module6/list'
 import { fetchRisks } from '@/server/queries/riskQueries'
 import type { RiskParams } from '@/server/queries/riskQueries'
+import { parsePage, parsePageSize } from '@/lib/pagination'
 
-// searchParams keys must match what RiskListTable writes to the URL
-// and what fetchRisks() accepts as RiskParams.
 const STATUS_MAP: Record<string, string> = {
   '0': 'open',
   '1': 'inprogress',
@@ -35,8 +34,8 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
   const params = await searchParams
 
   const serverParams: RiskParams = {
-    Page: 1,
-    PageSize: 10,
+    Page: parsePage(params),
+    PageSize: parsePageSize(params),
     SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
     status:
       typeof params.status === 'string' && params.status !== ''
@@ -50,7 +49,6 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
   try {
     initialData = await fetchRisks(serverParams)
   } catch (err) {
-    // Server fetch failed — RiskListTable falls back to client-side fetch
     console.error('[RiskRegisterPage] Server-side prefetch failed:', err)
   }
 

@@ -10,6 +10,7 @@
 
 import HazardListTable from '@/views/smss/module6/hazards/HazardListTable'
 import { fetchHazardsPaged } from '@/server/queries/hazardQueries'
+import { parsePage, parsePageSize } from '@/lib/pagination'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -19,8 +20,8 @@ const HazardIdentificationPage = async ({ searchParams }: Props) => {
   const params = await searchParams
 
   const initialData = await fetchHazardsPaged({
-    Page: params.page ? Number(params.page) : 1,
-    PageSize: params.pageSize ? Number(params.pageSize) : 10,
+    Page: parsePage(params),
+    PageSize: parsePageSize(params),
     status: typeof params.status === 'string' && params.status !== '' ? Number(params.status) : undefined,
     source: typeof params.source === 'string' ? params.source : undefined,
     SearchTerm: typeof params.search === 'string' ? params.search : undefined

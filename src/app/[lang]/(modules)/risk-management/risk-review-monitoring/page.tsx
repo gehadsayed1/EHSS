@@ -5,14 +5,12 @@
  * data on the initial HTML response — no loading spinner on first visit.
  *
  * searchParams is typed as Promise<...> per Next.js 15+ requirement.
- * Consumes SearchTerm, page, and pageSize from the URL so deep-linked
- * filtered URLs render the correct data on first load.
- *
  * Falls back gracefully if the server fetch fails.
  */
 
 import RiskReviewMonitoringView from '@/views/smss/module6/reviews/RiskReviewMonitoringView'
 import { fetchAllReviewsPaged } from '@/server/queries/reviewQueries'
+import { parsePage, parsePageSize } from '@/lib/pagination'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -22,8 +20,8 @@ const RiskReviewMonitoringPage = async ({ searchParams }: Props) => {
   const params = await searchParams
 
   const initialData = await fetchAllReviewsPaged({
-    Page: params.page ? Number(params.page) : 1,
-    PageSize: params.pageSize ? Number(params.pageSize) : 10,
+    Page: parsePage(params),
+    PageSize: parsePageSize(params),
     SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined
   }).catch(err => {
     console.error('[RiskReviewMonitoringPage] Server-side prefetch failed:', err)

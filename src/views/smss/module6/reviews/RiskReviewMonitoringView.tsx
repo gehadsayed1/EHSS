@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -27,6 +27,7 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { ReviewPagedResponse } from '@/server/queries/reviewQueries'
 import { RiskStatus } from '@/types/risk/enums'
 import { deleteReviewAction } from '@/server/actions/reviewActions'
+import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 type RiskReviewMonitoringViewProps = {
   /**
@@ -39,14 +40,15 @@ type RiskReviewMonitoringViewProps = {
 
 const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps = {}) => {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const m = t?.review?.monitoring
   const [items, setItems] = useState<RiskReviewResponse[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
+  const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
+  const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -60,7 +62,11 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await getAllReviewsPaged({ Page: page + 1, PageSize: pageSize, SearchTerm: search || undefined })
+      const res = await getAllReviewsPaged({
+        Page: toUrlPage(page),
+        PageSize: pageSize,
+        SearchTerm: search || undefined
+      })
       setItems(res.items || [])
       setTotalCount(res.totalCount || 0)
     } catch {
@@ -83,8 +89,8 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
     if (search) params.set('SearchTerm', search)
-    if (page > 0) params.set('page', String(page))
-    if (pageSize !== 10) params.set('pageSize', String(pageSize))
+    if (page > 0) params.set('page', String(toUrlPage(page)))
+    if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [search, page, pageSize])
 

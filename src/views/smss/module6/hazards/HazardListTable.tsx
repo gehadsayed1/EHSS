@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -40,6 +40,7 @@ import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/haz
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
+import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -293,6 +294,7 @@ type HazardListTableProps = {
 const HazardListTable = ({ initialData }: HazardListTableProps) => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const h = t?.hazard
   const lr = h?.linkRisk ?? {}
@@ -301,12 +303,15 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
 
   const [items, setItems] = useState<HazardListItem[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
+  const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
+  const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<number | ''>('')
-  const [sourceFilter, setSourceFilter] = useState('')
+  const [search, setSearch] = useState(() => searchParams.get('search') || '')
+  const [statusFilter, setStatusFilter] = useState<number | ''>(() => {
+    const s = searchParams.get('status')
+    return s !== null && s !== '' ? Number(s) : ''
+  })
+  const [sourceFilter, setSourceFilter] = useState(() => searchParams.get('source') || '')
   const [modalOpen, setModalOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<HazardListItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<HazardListItem | null>(null)
@@ -321,7 +326,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
     setLoading(true)
     try {
       const res = await getHazardsPaged({
-        Page: page + 1,
+        Page: toUrlPage(page),
         PageSize: pageSize,
         SearchTerm: search || undefined,
         status: statusFilter !== '' ? statusFilter : undefined,
@@ -374,8 +379,8 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
     if (search) urlParams.set('search', search)
     if (statusFilter !== '') urlParams.set('status', String(statusFilter))
     if (sourceFilter) urlParams.set('source', sourceFilter)
-    if (page > 0) urlParams.set('page', String(page))
-    if (pageSize !== 10) urlParams.set('pageSize', String(pageSize))
+    if (page > 0) urlParams.set('page', String(toUrlPage(page)))
+    if (pageSize !== DEFAULT_PAGE_SIZE) urlParams.set('pageSize', String(pageSize))
     router.replace(`?${urlParams.toString()}`, { scroll: false })
   }, [search, statusFilter, sourceFilter, page, pageSize])
 
