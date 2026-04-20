@@ -23,11 +23,6 @@ export interface ActionResult<T = void> {
 
 // ─── Create ───────────────────────────────────────────────────────────────────
 
-/**
- * Create a new risk assessment.
- * Replaces: riskAssessmentService.createRiskAssessment()
- * Called from: AssessmentForm
- */
 export async function createAssessmentAction(
   payload: RiskAssessmentData
 ): Promise<ActionResult<RiskAssessmentResponse>> {
@@ -37,9 +32,9 @@ export async function createAssessmentAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.assessments, 'no-store')
-    revalidateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId), 'no-store')
-    revalidateTag(CACHE_TAGS.riskById(payload.riskRegisterId), 'no-store')
+    revalidateTag(CACHE_TAGS.assessments)
+    revalidateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId))
+    revalidateTag(CACHE_TAGS.riskById(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -51,11 +46,6 @@ export async function createAssessmentAction(
 
 // ─── Update ───────────────────────────────────────────────────────────────────
 
-/**
- * Update an existing risk assessment.
- * Replaces: riskAssessmentService.updateRiskAssessment()
- * Called from: AssessmentForm
- */
 export async function updateAssessmentAction(
   id: string,
   payload: RiskAssessmentData
@@ -66,8 +56,8 @@ export async function updateAssessmentAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.assessments, 'no-store')
-    revalidateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId), 'no-store')
+    revalidateTag(CACHE_TAGS.assessments)
+    revalidateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -79,18 +69,13 @@ export async function updateAssessmentAction(
 
 // ─── Delete ───────────────────────────────────────────────────────────────────
 
-/**
- * Delete a risk assessment by ID.
- * Replaces: riskAssessmentService.deleteRiskAssessment()
- * Called from: AssessmentsSection, AssessmentDetailsDialog
- */
 export async function deleteAssessmentAction(id: string, riskId: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/assessments/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.assessments, 'no-store')
-    revalidateTag(CACHE_TAGS.assessmentsByRisk(riskId), 'no-store')
-    revalidateTag(CACHE_TAGS.riskById(riskId), 'no-store')
+    revalidateTag(CACHE_TAGS.assessments)
+    revalidateTag(CACHE_TAGS.assessmentsByRisk(riskId))
+    revalidateTag(CACHE_TAGS.riskById(riskId))
 
     return { success: true }
   } catch (err) {

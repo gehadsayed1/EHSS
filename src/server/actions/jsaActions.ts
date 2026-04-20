@@ -5,7 +5,7 @@
  *
  * Single mutation entry point for all JSA domain writes.
  * Replaces every axios mutation in jsaService.ts:
- *   createJSA, updateJSA, deleteJSA, approveJSA, expireJSA, linkHazardToRisk
+ *   createJSA, updateJSA, deleteJSA, approveJSA, expireJSA
  *
  * READ functions (getJSAPaged, getJSAById, getHazardsList) remain in jsaService.ts.
  */
@@ -23,11 +23,6 @@ export interface ActionResult<T = void> {
 
 // ─── Create ───────────────────────────────────────────────────────────────────
 
-/**
- * Create a new JSA record.
- * Replaces: jsaService.createJSA()
- * Called from: JSAForm
- */
 export async function createJSAAction(payload: JSACreateData): Promise<ActionResult<JSAResponse>> {
   try {
     const data = await serverFetch<JSAResponse>('/Risk/jsas', {
@@ -35,8 +30,8 @@ export async function createJSAAction(payload: JSACreateData): Promise<ActionRes
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.jsas, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.jsas)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {
@@ -48,13 +43,6 @@ export async function createJSAAction(payload: JSACreateData): Promise<ActionRes
 
 // ─── Update ───────────────────────────────────────────────────────────────────
 
-/**
- * Update an existing JSA record.
- * Replaces: jsaService.updateJSA()
- * Called from: JSAForm
- *
- * The PUT endpoint requires the full JSA object including read-only fields.
- */
 export async function updateJSAAction(id: string, payload: JSAUpdateData): Promise<ActionResult<JSAResponse>> {
   try {
     const data = await serverFetch<JSAResponse>(`/Risk/jsas/${id}`, {
@@ -62,8 +50,8 @@ export async function updateJSAAction(id: string, payload: JSAUpdateData): Promi
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.jsaById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.jsas, 'no-store')
+    revalidateTag(CACHE_TAGS.jsaById(id))
+    revalidateTag(CACHE_TAGS.jsas)
 
     return { success: true, data }
   } catch (err) {
@@ -75,18 +63,13 @@ export async function updateJSAAction(id: string, payload: JSAUpdateData): Promi
 
 // ─── Delete ───────────────────────────────────────────────────────────────────
 
-/**
- * Delete a JSA by ID.
- * Replaces: jsaService.deleteJSA()
- * Called from: JSAListTable
- */
 export async function deleteJSAAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/jsas/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.jsaById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.jsas, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.jsaById(id))
+    revalidateTag(CACHE_TAGS.jsas)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -98,11 +81,6 @@ export async function deleteJSAAction(id: string): Promise<ActionResult> {
 
 // ─── Approve ──────────────────────────────────────────────────────────────────
 
-/**
- * Approve a JSA (requires signature).
- * Replaces: jsaService.approveJSA()
- * Called from: JSAApproveDialog
- */
 export async function approveJSAAction(id: string, payload: JSAApprovePayload): Promise<ActionResult<JSAResponse>> {
   try {
     const data = await serverFetch<JSAResponse>(`/Risk/jsas/${id}/approve`, {
@@ -110,8 +88,8 @@ export async function approveJSAAction(id: string, payload: JSAApprovePayload): 
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.jsaById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.jsas, 'no-store')
+    revalidateTag(CACHE_TAGS.jsaById(id))
+    revalidateTag(CACHE_TAGS.jsas)
 
     return { success: true, data }
   } catch (err) {
@@ -125,19 +103,16 @@ export async function approveJSAAction(id: string, payload: JSAApprovePayload): 
 
 /**
  * Expire/delete a JSA from the detail view.
- * Replaces: jsaService.expireJSA()
- * Called from: JSADetailView
- *
- * Note: expireJSA uses DELETE on the same endpoint as deleteJSA.
+ * Note: uses DELETE on the same endpoint as deleteJSA.
  * Kept as a separate action for call-site clarity.
  */
 export async function expireJSAAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/jsas/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.jsaById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.jsas, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.jsaById(id))
+    revalidateTag(CACHE_TAGS.jsas)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -148,6 +123,5 @@ export async function expireJSAAction(id: string): Promise<ActionResult> {
 }
 
 // ─── linkHazardToRiskAction removed ──────────────────────────────────────────
-// Canonical implementation with correct cache invalidation lives in:
-// src/server/actions/hazardActions.ts → linkHazardToRiskAction
-// JSAForm now imports from hazardActions directly.
+// Canonical implementation lives in src/server/actions/hazardActions.ts
+// JSAForm imports from hazardActions directly.

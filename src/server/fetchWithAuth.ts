@@ -13,7 +13,8 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/libs/auth'
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL
+// Prefer the server-only API_URL; fall back to the public one for compatibility
+const API_BASE = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL
 
 if (!API_BASE) {
   // Warn at module load time so it's obvious in server logs
@@ -24,11 +25,12 @@ export type FetchOptions = Omit<RequestInit, 'headers'> & {
   /** Additional headers merged on top of the defaults */
   headers?: Record<string, string>
   /**
-   * Next.js cache option.
-   * - 'no-store'          → always fresh (default for user-specific data)
+   * Next.js fetch extension.
+   * - { revalidate: 0 }   → always fresh / no cache (default for user-specific data)
    * - { revalidate: N }   → ISR-style, revalidate every N seconds
-   * Pass as the `next` option: { next: { revalidate: 60 } }
+   * - { tags: ['tag'] }   → on-demand revalidation via revalidateTag()
    */
+  next?: NextFetchRequestConfig
 }
 
 /**
@@ -50,9 +52,9 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
   const url = `${API_BASE}${path}`
 
   const response = await fetch(url, {
-    // Default: never cache user-specific data
-    cache: 'no-store',
     ...options,
+    // next: { revalidate: 0 } is the Next.js 15/16 equivalent of cache: 'no-store'
+    next: { revalidate: 0, ...options.next },
     headers
   })
 

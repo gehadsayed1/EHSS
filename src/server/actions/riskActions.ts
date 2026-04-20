@@ -9,9 +9,6 @@
  * next SSR render of the listing page shows fresh data.
  *
  * READ functions (getRisks, getRiskById) remain in riskService.ts — untouched.
- *
- * Next.js 16: revalidateTag requires a second profile argument.
- * We pass 'no-store' to force immediate invalidation with no stale window.
  */
 
 import { revalidateTag } from 'next/cache'
@@ -33,8 +30,8 @@ export async function deleteRiskAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.risks, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.risks)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -51,10 +48,6 @@ export async function deleteRiskAction(id: string): Promise<ActionResult> {
  *
  * Replaces: riskService.addRisk()
  * Called from: AddRiskModal, AddRiskDrawer
- *
- * The backend POST /Risk does not accept a status field on creation.
- * If the caller needs to set a non-Open status after creation, use
- * updateRiskAction() with the returned id.
  */
 export async function createRiskAction(payload: Partial<RiskDataType>): Promise<ActionResult<RiskDataType>> {
   try {
@@ -63,8 +56,8 @@ export async function createRiskAction(payload: Partial<RiskDataType>): Promise<
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.risks, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.risks)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {
@@ -92,8 +85,8 @@ export async function updateRiskAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.riskById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.risks, 'no-store')
+    revalidateTag(CACHE_TAGS.riskById(id))
+    revalidateTag(CACHE_TAGS.risks)
 
     return { success: true, data }
   } catch (err) {
@@ -109,8 +102,6 @@ export async function updateRiskAction(
  * Update only the status of a risk (inline select in the table).
  *
  * Replaces: riskService.updateRisk() called from RiskListTable.handleStatusChange
- * Sends the full risk payload with the new status — same contract as updateRiskAction
- * but named separately so the intent is clear at the call site.
  */
 export async function updateRiskStatusAction(
   id: string,
@@ -122,8 +113,8 @@ export async function updateRiskStatusAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.riskById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.risks, 'no-store')
+    revalidateTag(CACHE_TAGS.riskById(id))
+    revalidateTag(CACHE_TAGS.risks)
 
     return { success: true, data }
   } catch (err) {

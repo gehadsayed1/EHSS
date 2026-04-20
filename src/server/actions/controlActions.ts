@@ -9,9 +9,6 @@
  *   - riskControlsService.ts  (createRiskControl, updateRiskControl, deleteRiskControl, verifyControl)
  *
  * READ functions (getControls, getRiskControls) remain in their service files — untouched.
- *
- * Next.js 16: revalidateTag requires a second profile argument.
- * We pass 'no-store' to force immediate invalidation.
  */
 
 import { revalidateTag } from 'next/cache'
@@ -42,11 +39,10 @@ export async function createControlAction(payload: ControlCreatePayload): Promis
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controls, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
-    // Also invalidate the per-risk controls scope so the detail tab refreshes
+    revalidateTag(CACHE_TAGS.controls)
+    revalidateTag(CACHE_TAGS.statistics)
     if (payload.riskRegisterId) {
-      revalidateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId), 'no-store')
+      revalidateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId))
     }
 
     return { success: true, data }
@@ -71,10 +67,9 @@ export async function createRiskControlAction(payload: RiskControlData): Promise
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controls, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
-    // Invalidate the per-risk controls scope so the detail tab refreshes immediately
-    revalidateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId), 'no-store')
+    revalidateTag(CACHE_TAGS.controls)
+    revalidateTag(CACHE_TAGS.statistics)
+    revalidateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -101,8 +96,13 @@ export async function updateControlAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controlById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.controls, 'no-store')
+    revalidateTag(CACHE_TAGS.controlById(id))
+    revalidateTag(CACHE_TAGS.controls)
+    // Invalidate per-risk scope if riskRegisterId is present in payload
+    const riskId = (payload as ControlUpdatePayload).riskRegisterId
+    if (riskId) {
+      revalidateTag(CACHE_TAGS.controlsByRisk(riskId))
+    }
 
     return { success: true, data }
   } catch (err) {
@@ -119,13 +119,16 @@ export async function updateControlAction(
  * Replaces: controlService.deleteControl() and riskControlsService.deleteRiskControl()
  * Called from: ControlsListTable, ControlsSection, ControlDetailsDialog
  */
-export async function deleteControlAction(id: string): Promise<ActionResult> {
+export async function deleteControlAction(id: string, riskId?: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/controls/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.controlById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.controls, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.controlById(id))
+    revalidateTag(CACHE_TAGS.controls)
+    revalidateTag(CACHE_TAGS.statistics)
+    if (riskId) {
+      revalidateTag(CACHE_TAGS.controlsByRisk(riskId))
+    }
 
     return { success: true }
   } catch (err) {
@@ -153,8 +156,8 @@ export async function verifyControlAction(
       body: JSON.stringify({ controlId, status, signature })
     })
 
-    revalidateTag(CACHE_TAGS.controlById(controlId), 'no-store')
-    revalidateTag(CACHE_TAGS.controls, 'no-store')
+    revalidateTag(CACHE_TAGS.controlById(controlId))
+    revalidateTag(CACHE_TAGS.controls)
 
     return { success: true, data }
   } catch (err) {
@@ -190,9 +193,10 @@ export async function linkControlAction(ctrl: ControlItem, riskId: string): Prom
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controlById(ctrl.id), 'no-store')
-    revalidateTag(CACHE_TAGS.controls, 'no-store')
-    revalidateTag(CACHE_TAGS.riskById(riskId), 'no-store')
+    revalidateTag(CACHE_TAGS.controlById(ctrl.id))
+    revalidateTag(CACHE_TAGS.controls)
+    revalidateTag(CACHE_TAGS.riskById(riskId))
+    revalidateTag(CACHE_TAGS.controlsByRisk(riskId))
 
     return { success: true, data }
   } catch (err) {

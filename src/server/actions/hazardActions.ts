@@ -23,11 +23,6 @@ export interface ActionResult<T = void> {
 
 // ─── Create ───────────────────────────────────────────────────────────────────
 
-/**
- * Create a new hazard record.
- * Replaces: hazardService.createHazard()
- * Called from: HazardModal
- */
 export async function createHazardAction(payload: HazardCreatePayload): Promise<ActionResult<HazardListItem>> {
   try {
     const data = await serverFetch<HazardListItem>('/Risk/hazards', {
@@ -35,8 +30,8 @@ export async function createHazardAction(payload: HazardCreatePayload): Promise<
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.hazards, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.hazards)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {
@@ -48,11 +43,6 @@ export async function createHazardAction(payload: HazardCreatePayload): Promise<
 
 // ─── Update ───────────────────────────────────────────────────────────────────
 
-/**
- * Update an existing hazard record.
- * Replaces: hazardService.updateHazard()
- * Called from: HazardModal
- */
 export async function updateHazardAction(
   id: string,
   payload: HazardUpdatePayload
@@ -63,8 +53,8 @@ export async function updateHazardAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.hazardById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.hazards, 'no-store')
+    revalidateTag(CACHE_TAGS.hazardById(id))
+    revalidateTag(CACHE_TAGS.hazards)
 
     return { success: true, data }
   } catch (err) {
@@ -76,18 +66,13 @@ export async function updateHazardAction(
 
 // ─── Delete ───────────────────────────────────────────────────────────────────
 
-/**
- * Delete a hazard by ID.
- * Replaces: hazardService.deleteHazard()
- * Called from: HazardListTable, HazardDetailView
- */
 export async function deleteHazardAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/hazards/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.hazardById(id), 'no-store')
-    revalidateTag(CACHE_TAGS.hazards, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.hazardById(id))
+    revalidateTag(CACHE_TAGS.hazards)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -99,18 +84,13 @@ export async function deleteHazardAction(id: string): Promise<ActionResult> {
 
 // ─── Link to risk ─────────────────────────────────────────────────────────────
 
-/**
- * Link a hazard to a risk register record.
- * Replaces: hazardService.linkHazardToRisk()
- * Called from: HazardListTable (LinkedRiskCell)
- */
 export async function linkHazardToRiskAction(hazardId: string, riskId: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/hazards/${hazardId}/link/${riskId}`, { method: 'POST' })
 
-    revalidateTag(CACHE_TAGS.hazardById(hazardId), 'no-store')
-    revalidateTag(CACHE_TAGS.hazards, 'no-store')
-    revalidateTag(CACHE_TAGS.riskById(riskId), 'no-store')
+    revalidateTag(CACHE_TAGS.hazardById(hazardId))
+    revalidateTag(CACHE_TAGS.hazards)
+    revalidateTag(CACHE_TAGS.riskById(riskId))
 
     return { success: true }
   } catch (err) {

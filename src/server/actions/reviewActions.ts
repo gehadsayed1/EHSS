@@ -24,11 +24,6 @@ export interface ActionResult<T = void> {
 
 // ─── Create review ────────────────────────────────────────────────────────────
 
-/**
- * Create a new review for a risk.
- * Replaces: riskReviewService.createReview()
- * Called from: ReviewForm
- */
 export async function createReviewAction(payload: RiskReviewCreateData): Promise<ActionResult<RiskReviewResponse>> {
   try {
     const data = await serverFetch<RiskReviewResponse>('/Risk/reviews', {
@@ -36,8 +31,8 @@ export async function createReviewAction(payload: RiskReviewCreateData): Promise
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.reviews, 'no-store')
-    revalidateTag(CACHE_TAGS.reviewsByRisk(payload.riskRegisterId), 'no-store')
+    revalidateTag(CACHE_TAGS.reviews)
+    revalidateTag(CACHE_TAGS.reviewsByRisk(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -49,18 +44,13 @@ export async function createReviewAction(payload: RiskReviewCreateData): Promise
 
 // ─── Delete review ────────────────────────────────────────────────────────────
 
-/**
- * Delete a review by ID.
- * Replaces: riskReviewService.deleteReview()
- * Called from: ReviewsSection, RiskReviewMonitoringView
- */
 export async function deleteReviewAction(id: string, riskId?: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/reviews/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.reviews, 'no-store')
+    revalidateTag(CACHE_TAGS.reviews)
     if (riskId) {
-      revalidateTag(CACHE_TAGS.reviewsByRisk(riskId), 'no-store')
+      revalidateTag(CACHE_TAGS.reviewsByRisk(riskId))
     }
 
     return { success: true }
@@ -73,11 +63,6 @@ export async function deleteReviewAction(id: string, riskId?: string): Promise<A
 
 // ─── Close risk ───────────────────────────────────────────────────────────────
 
-/**
- * Close a risk record (requires signature).
- * Replaces: riskReviewService.closeRisk()
- * Called from: CloseReviewDialog
- */
 export async function closeRiskAction(riskId: string, signature: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/${riskId}/close`, {
@@ -85,10 +70,10 @@ export async function closeRiskAction(riskId: string, signature: string): Promis
       body: JSON.stringify({ riskId, signature })
     })
 
-    revalidateTag(CACHE_TAGS.riskById(riskId), 'no-store')
-    revalidateTag(CACHE_TAGS.risks, 'no-store')
-    revalidateTag(CACHE_TAGS.reviews, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.riskById(riskId))
+    revalidateTag(CACHE_TAGS.risks)
+    revalidateTag(CACHE_TAGS.reviews)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -100,14 +85,6 @@ export async function closeRiskAction(riskId: string, signature: string): Promis
 
 // ─── Reopen risk ──────────────────────────────────────────────────────────────
 
-/**
- * Reopen a closed risk by resetting its status to Open.
- * Replaces: riskReviewService.reopenRisk()
- * Called from: ReviewsSection
- *
- * The backend requires the full risk payload with status=0.
- * The risk object is passed from the client (already in context).
- */
 export async function reopenRiskAction(risk: RiskDataType): Promise<ActionResult<RiskDataType>> {
   try {
     const payload = {
@@ -125,9 +102,9 @@ export async function reopenRiskAction(risk: RiskDataType): Promise<ActionResult
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.riskById(risk.id), 'no-store')
-    revalidateTag(CACHE_TAGS.risks, 'no-store')
-    revalidateTag(CACHE_TAGS.statistics, 'no-store')
+    revalidateTag(CACHE_TAGS.riskById(risk.id))
+    revalidateTag(CACHE_TAGS.risks)
+    revalidateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {
