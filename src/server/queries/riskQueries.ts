@@ -3,20 +3,29 @@
  * Used by Server Components and layouts only.
  * Do NOT import in 'use client' files.
  *
- * These mirror the existing src/services/riskService.ts contract exactly
- * so pages can switch between client and server fetching without type changes.
+ * DTO split:
+ *   fetchRisks     → RiskListItemDTO[]  (lean, list-only fields)
+ *   fetchRiskById  → RiskDataType       (full detail payload)
+ *
+ * next.tags wires each fetch into the cache tag system so that
+ * revalidateTag(CACHE_TAGS.risks / riskById) in Server Actions busts
+ * the cached SSR response.
  */
 
 import { serverFetch, buildQuery } from '@/server/fetchWithAuth'
-import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
+import { CACHE_TAGS } from '@/server/cacheTags'
+import type { RiskDataType, RiskListItemDTO, RiskListResponse, RiskParams } from '@/services/riskService'
 
-export type { RiskDataType, RiskParams, RiskResponse }
+export type { RiskDataType, RiskListItemDTO, RiskListResponse, RiskParams }
+
+// Keep RiskResponse as alias so existing imports don't break
+export type RiskResponse = RiskListResponse
 
 /**
- * Fetch a paginated, filtered list of risks.
- * Equivalent to client-side getRisks() in riskService.ts.
+ * Fetch a paginated, filtered list of risks — returns lean RiskListItemDTO[].
+ * Tagged with CACHE_TAGS.risks — invalidated by createRiskAction, deleteRiskAction, updateRiskStatusAction.
  */
-export async function fetchRisks(params: RiskParams = {}): Promise<RiskResponse> {
+export async function fetchRisks(params: RiskParams = {}): Promise<RiskListResponse> {
   const query = buildQuery({
     Page: params.Page,
     PageSize: params.PageSize,
@@ -28,13 +37,17 @@ export async function fetchRisks(params: RiskParams = {}): Promise<RiskResponse>
     riskLevel: params.riskLevel
   })
 
-  return serverFetch<RiskResponse>(`/Risk/paged${query}`)
+  return serverFetch<RiskListResponse>(`/Risk/paged${query}`, {
+    next: { tags: [CACHE_TAGS.risks] }
+  })
 }
 
 /**
- * Fetch a single risk by ID.
- * Equivalent to client-side getRiskById() in riskService.ts.
+ * Fetch a single risk by ID — returns full RiskDataType (detail payload).
+ * Tagged with CACHE_TAGS.riskById(id) — invalidated by updateRiskAction, closeRiskAction, reopenRiskAction.
  */
 export async function fetchRiskById(id: string): Promise<RiskDataType> {
-  return serverFetch<RiskDataType>(`/Risk/${id}`)
+  return serverFetch<RiskDataType>(`/Risk/${id}`, {
+    next: { tags: [CACHE_TAGS.riskById(id)] }
+  })
 }

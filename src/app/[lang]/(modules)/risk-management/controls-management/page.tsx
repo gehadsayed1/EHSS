@@ -5,32 +5,27 @@
  * ControlsListTable receives initialData and skips its own first fetch.
  * All subsequent filter/pagination interactions remain fully client-side.
  *
+ * searchParams is typed as Promise<...> per Next.js 15+ requirement.
  * Falls back gracefully if the server fetch fails.
  */
 
 import ControlsListTable from '@/views/smss/module6/controls/ControlsListTable'
 import { fetchControls } from '@/server/queries/controlQueries'
 
-interface PageProps {
-  searchParams: {
-    page?: string
-    pageSize?: string
-    SearchTerm?: string
-    controlType?: string
-    verificationStatus?: string
-    responsibleUserId?: string
-  }
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-const ControlsManagementPage = async ({ searchParams }: PageProps) => {
+const ControlsManagementPage = async ({ searchParams }: Props) => {
+  const params = await searchParams
+
   const initialData = await fetchControls({
-    Page: Number(searchParams.page ?? 1),
-    PageSize: Number(searchParams.pageSize ?? 10),
-    SearchTerm: searchParams.SearchTerm || undefined,
-    controlType: searchParams.controlType !== undefined ? Number(searchParams.controlType) : undefined,
-    verificationStatus:
-      searchParams.verificationStatus !== undefined ? Number(searchParams.verificationStatus) : undefined,
-    responsibleUserId: searchParams.responsibleUserId || undefined
+    Page: params.page ? Number(params.page) : 1,
+    PageSize: params.pageSize ? Number(params.pageSize) : 10,
+    SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
+    controlType: typeof params.controlType === 'string' ? Number(params.controlType) : undefined,
+    verificationStatus: typeof params.verificationStatus === 'string' ? Number(params.verificationStatus) : undefined,
+    responsibleUserId: typeof params.responsibleUserId === 'string' ? params.responsibleUserId : undefined
   }).catch(() => undefined)
 
   return <ControlsListTable initialData={initialData} />

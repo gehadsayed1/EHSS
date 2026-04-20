@@ -29,12 +29,12 @@ import {
   Select,
   MenuItem
 } from '@mui/material'
-import type { RiskDataType } from '@/services/riskService'
+import type { RiskListItemDTO } from '@/services/riskService'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 type Props = {
-  rows: RiskDataType[]
+  rows: RiskListItemDTO[]
   totalRows: number
   page: number
   pageSize: number
@@ -42,9 +42,9 @@ type Props = {
   statusUpdatingId: string | null
   statuses: { status: number; statusName: string }[]
   onRowClick: (id: string) => void
-  onEdit: (risk: RiskDataType) => void
-  onDelete: (risk: RiskDataType) => void
-  onStatusChange: (risk: RiskDataType, newStatus: number) => void
+  onEdit: (risk: RiskListItemDTO) => void
+  onDelete: (risk: RiskListItemDTO) => void
+  onStatusChange: (risk: RiskListItemDTO, newStatus: number) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
 }

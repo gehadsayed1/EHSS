@@ -2,13 +2,21 @@
  * Server-side controls data queries.
  * Used by Server Components only. Do NOT import in 'use client' files.
  *
- * The controls list has no dedicated paged endpoint — it uses a fan-out
- * strategy: fetch all risks, then fetch controls per risk in parallel.
- * This mirrors the client-side controlService.ts logic but runs server-side
- * so the first page render has data without a client fetch.
+ * NOTE — Fan-out architecture:
+ * There is no dedicated GET /Risk/controls/paged backend endpoint.
+ * This query uses a fan-out strategy: fetch all risks, then fetch controls
+ * per risk in parallel. This is a known backend API gap.
+ * When a dedicated paged endpoint is available, replace this entire function
+ * with a single serverFetch call tagged with CACHE_TAGS.controls.
+ *
+ * next.tags wires each fetch into the cache tag system:
+ * - The risk list fetch is tagged with CACHE_TAGS.controls (list-level invalidation)
+ * - Per-risk control fetches are tagged with CACHE_TAGS.controlsByRisk(riskId)
+ *   so that createRiskControlAction / deleteControlAction bust only the relevant scope.
  */
 
 import { serverFetch, buildQuery } from '@/server/fetchWithAuth'
+import { CACHE_TAGS } from '@/server/cacheTags'
 import type { ControlPagedResponse, ControlPagedParams } from '@/services/controlService'
 
 interface RiskListItem {
@@ -32,15 +40,16 @@ interface RawControl {
 
 /**
  * Fetch the first page of controls server-side.
- * Uses the same fan-out strategy as the client-side controlService.
- * Only fetches enough risks to fill the first page — not all 500.
+ * Tagged with CACHE_TAGS.controls — invalidated by createControlAction, deleteControlAction, verifyControlAction.
  */
 export async function fetchControls(params: ControlPagedParams = {}): Promise<ControlPagedResponse> {
   const pageSize = params.PageSize ?? 10
 
-  // Step 1: fetch risks (limit to first 100 to keep server response fast)
+  // Step 1: fetch risks — tagged so list-level invalidation busts this fetch
   const riskQuery = buildQuery({ Page: 1, PageSize: 100 })
-  const risksRes = await serverFetch<RiskListResponse>(`/Risk/paged${riskQuery}`)
+  const risksRes = await serverFetch<RiskListResponse>(`/Risk/paged${riskQuery}`, {
+    next: { tags: [CACHE_TAGS.controls] }
+  })
   const risks = risksRes.items ?? []
 
   if (risks.length === 0) {
@@ -48,6 +57,7 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
   }
 
   // Step 2: fan-out in parallel (batched to 10 concurrent requests)
+  // Each per-risk fetch is tagged with controlsByRisk so scoped invalidation works.
   const BATCH = 10
   const allControls: ControlPagedResponse['items'] = []
 
@@ -55,7 +65,9 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
     const batch = risks.slice(i, i + BATCH)
     const results = await Promise.allSettled(
       batch.map(risk =>
-        serverFetch<RawControl[]>(`/Risk/risks/${risk.id}/controls`)
+        serverFetch<RawControl[]>(`/Risk/risks/${risk.id}/controls`, {
+          next: { tags: [CACHE_TAGS.controls, CACHE_TAGS.controlsByRisk(risk.id)] }
+        })
           .then(controls => ({ risk, controls: controls ?? [] }))
           .catch(() => ({ risk, controls: [] as RawControl[] }))
       )
@@ -76,7 +88,7 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
     }
   }
 
-  // Step 3: apply same client-side filters
+  // Step 3: apply filters
   let filtered = [...allControls]
 
   if (params.SearchTerm) {

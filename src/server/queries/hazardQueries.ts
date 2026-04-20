@@ -5,13 +5,26 @@
  * The hazard API returns a flat array (no paged envelope).
  * Pagination, search, and status/source filtering are applied server-side
  * here, mirroring the client-side getHazardsPaged logic in hazardService.ts.
+ *
+ * next.tags wires the fetch into the cache tag system so that
+ * revalidateTag(CACHE_TAGS.hazards) in Server Actions busts the cached response.
+ *
+ * NOTE — Backend DTO gap:
+ * The hazard list response does not include riskTitle / riskNumber.
+ * HazardListTable performs a secondary getRisks() call client-side to enrich rows.
+ * This should be resolved by adding riskTitle/riskNumber to the backend hazard list DTO.
  */
 
 import { serverFetch, buildQuery } from '@/server/fetchWithAuth'
+import { CACHE_TAGS } from '@/server/cacheTags'
 import type { HazardPagedResponse, HazardPagedParams, HazardListItem } from '@/services/hazardService'
 
 export type { HazardPagedResponse, HazardPagedParams }
 
+/**
+ * Tagged with CACHE_TAGS.hazards — invalidated by createHazardAction, updateHazardAction,
+ * deleteHazardAction, linkHazardToRiskAction.
+ */
 export async function fetchHazardsPaged(params: HazardPagedParams = {}): Promise<HazardPagedResponse> {
   // Only status and source are accepted by the API as query params
   const query = buildQuery({
@@ -19,7 +32,9 @@ export async function fetchHazardsPaged(params: HazardPagedParams = {}): Promise
     source: params.source || undefined
   })
 
-  const raw = await serverFetch<HazardListItem[] | { items: HazardListItem[] }>(`/Risk/hazards${query}`)
+  const raw = await serverFetch<HazardListItem[] | { items: HazardListItem[] }>(`/Risk/hazards${query}`, {
+    next: { tags: [CACHE_TAGS.hazards] }
+  })
   let allItems: HazardListItem[] = Array.isArray(raw) ? raw : (raw?.items ?? [])
 
   // Client-side search filter (API does not support SearchTerm)

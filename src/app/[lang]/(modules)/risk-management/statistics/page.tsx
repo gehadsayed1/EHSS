@@ -7,19 +7,18 @@
  *
  * Falls back gracefully if the server fetch fails — RiskStatisticsView
  * will run its own client-side fetch on mount.
+ *
+ * No searchParams needed — statistics are aggregate, not filtered by URL state.
  */
 
 import RiskStatisticsView from '@/views/smss/module6/statistics/RiskStatisticsView'
 import { fetchStatistics } from '@/server/queries/statisticsQueries'
 
 const RiskStatisticsPage = async () => {
-  let initialData
-
-  try {
-    initialData = await fetchStatistics()
-  } catch (err) {
+  const initialData = await fetchStatistics().catch(err => {
     console.error('[RiskStatisticsPage] Server-side prefetch failed:', err)
-  }
+    return undefined
+  })
 
   return <RiskStatisticsView initialData={initialData} />
 }

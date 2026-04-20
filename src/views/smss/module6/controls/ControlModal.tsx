@@ -20,8 +20,8 @@ import {
   Grid,
   InputAdornment
 } from '@mui/material'
-import { getRisks } from '@/services/riskService'
-import type { RiskDataType } from '@/services/riskService'
+import { getRiskLookup } from '@/services/riskLookupCache'
+import type { RiskListItemDTO } from '@/services/riskService'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
@@ -122,7 +122,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loadingLookups, setLoadingLookups] = useState(false)
-  const [risks, setRisks] = useState<RiskDataType[]>([])
+  const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
 
@@ -138,9 +138,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
   useEffect(() => {
     if (!open) return
     setLoadingLookups(true)
-    Promise.allSettled([getRisks({ PageSize: 200 }), getUsers(), getDepartments()])
+    Promise.allSettled([getRiskLookup(), getUsers(), getDepartments()])
       .then(([r, u, d]) => {
-        if (r.status === 'fulfilled') setRisks(r.value.items ?? [])
+        if (r.status === 'fulfilled') setRisks(r.value ?? [])
         if (u.status === 'fulfilled') setUsers((u.value as any) ?? [])
         if (d.status === 'fulfilled') setDepartments((d.value as any) ?? [])
       })

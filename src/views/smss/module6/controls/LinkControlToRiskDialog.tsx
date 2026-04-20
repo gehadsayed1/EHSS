@@ -14,8 +14,8 @@ import {
   CircularProgress,
   Autocomplete
 } from '@mui/material'
-import { getRisks } from '@/services/riskService'
-import type { RiskDataType } from '@/services/riskService'
+import { getRiskLookup } from '@/services/riskLookupCache'
+import type { RiskListItemDTO } from '@/services/riskService'
 import type { ControlItem } from '@/services/controlService'
 import { invalidateControlsCache } from '@/services/controlService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -33,19 +33,19 @@ const LinkControlToRiskDialog = ({ open, control, onClose, onLinked, onError }: 
   const t = useRiskTranslations()
   const l = t?.controls?.list ?? {}
 
-  const [risks, setRisks] = useState<RiskDataType[]>([])
+  const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [risksLoading, setRisksLoading] = useState(false)
-  const [selectedRisk, setSelectedRisk] = useState<RiskDataType | null>(null)
+  const [selectedRisk, setSelectedRisk] = useState<RiskListItemDTO | null>(null)
   const [linking, setLinking] = useState(false)
   const loaded = useRef(false)
 
-  // Load risks once when dialog opens
+  // Load risks once when dialog opens — uses shared cache, no duplicate fetch
   useEffect(() => {
     if (!open || loaded.current) return
     setRisksLoading(true)
-    getRisks({ PageSize: 500 })
-      .then(res => {
-        setRisks(res.items ?? [])
+    getRiskLookup()
+      .then(items => {
+        setRisks(items)
         loaded.current = true
       })
       .catch(() => {})

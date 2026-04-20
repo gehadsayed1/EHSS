@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import {
   Box,
@@ -34,8 +34,8 @@ import {
 } from '@mui/material'
 import { getHazardsPaged } from '@/services/hazardService'
 import type { HazardListItem, HazardPagedResponse } from '@/services/hazardService'
-import { getRisks } from '@/services/riskService'
-import type { RiskDataType } from '@/services/riskService'
+import type { RiskListItemDTO } from '@/services/riskService'
+import { getRiskLookup, getRiskLookupMap } from '@/services/riskLookupCache'
 import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import HazardModal from './HazardModal'
@@ -56,13 +56,13 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
 type LinkedRiskCellProps = {
   item: HazardListItem
   lr: Record<string, string>
-  onLinked: (hazardId: string, risk: RiskDataType) => void
+  onLinked: (hazardId: string, risk: RiskListItemDTO) => void
   onError: (msg: string) => void
 }
 
 const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) => {
   const [open, setOpen] = useState(false)
-  const [risks, setRisks] = useState<RiskDataType[]>([])
+  const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [risksLoading, setRisksLoading] = useState(false)
   const [linking, setLinking] = useState(false)
   const loaded = useRef(false)
@@ -71,8 +71,8 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
     if (loaded.current) return
     setRisksLoading(true)
     try {
-      const res = await getRisks({ PageSize: 500 })
-      setRisks(res.items ?? [])
+      const items = await getRiskLookup()
+      setRisks(items)
       loaded.current = true
     } catch {
       /* silent */
@@ -87,7 +87,7 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
     loadRisks()
   }
 
-  const handleSelect = async (risk: RiskDataType | null) => {
+  const handleSelect = async (risk: RiskListItemDTO | null) => {
     if (!risk) return
     setLinking(true)
     try {
@@ -317,11 +317,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
     severity: 'success'
   })
 
-  const fetchData = useCallback(async () => {
-    if (hasHydratedRef.current) {
-      hasHydratedRef.current = false
-      return
-    }
+  const fetchData = async () => {
     setLoading(true)
     try {
       const res = await getHazardsPaged({
@@ -334,12 +330,13 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
 
       let hazards = res.items ?? []
 
-      // Enrich with linked risk names — one batch call for all unique riskRegisterIds
+      // Enrich with linked risk names using the shared lookup cache.
+      // One cache fetch shared across all concurrent callers — no duplicate getRisks() calls.
+      // TODO (Backend DTO gap): remove once riskTitle/riskNumber are in the hazard list response.
       const riskIds = [...new Set(hazards.map(h => h.riskRegisterId).filter(Boolean))] as string[]
       if (riskIds.length > 0) {
         try {
-          const risksRes = await getRisks({ PageSize: 500 })
-          const riskMap = new Map((risksRes.items ?? []).map(r => [r.id, r]))
+          const riskMap = await getRiskLookupMap()
           hazards = hazards.map(h => {
             if (!h.riskRegisterId) return h
             const risk = riskMap.get(h.riskRegisterId)
@@ -357,11 +354,30 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
     } finally {
       setLoading(false)
     }
+  }
+
+  // Standard hydration guard — matches the pattern used in all other list tables.
+  // hasHydratedRef skips the first effect run when server data was provided,
+  // then clears so all subsequent dependency changes trigger a real fetch.
+  useEffect(() => {
+    if (hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
+    fetchData()
   }, [page, pageSize, search, statusFilter, sourceFilter])
 
+  // URL sync (state → URL only, never URL → state)
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    if (hasHydratedRef.current) return
+    const urlParams = new URLSearchParams()
+    if (search) urlParams.set('search', search)
+    if (statusFilter !== '') urlParams.set('status', String(statusFilter))
+    if (sourceFilter) urlParams.set('source', sourceFilter)
+    if (page > 0) urlParams.set('page', String(page))
+    if (pageSize !== 10) urlParams.set('pageSize', String(pageSize))
+    router.replace(`?${urlParams.toString()}`, { scroll: false })
+  }, [search, statusFilter, sourceFilter, page, pageSize])
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
@@ -383,7 +399,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
   const navigateTo = (id: string) => router.push(`/${locale}/risk-management/hazard-identification/${id}/overview`)
 
   // Optimistically update a row after inline risk linking
-  const handleRiskLinked = (hazardId: string, risk: RiskDataType) => {
+  const handleRiskLinked = (hazardId: string, risk: RiskListItemDTO) => {
     setItems(prev =>
       prev.map(item =>
         item.id === hazardId

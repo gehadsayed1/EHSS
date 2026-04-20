@@ -1,6 +1,56 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
+// ─── DTO Split ────────────────────────────────────────────────────────────────
+//
+// RiskListItemDTO — lean shape for list pages, tables, and dropdowns.
+// Contains only the fields needed to render a row or option.
+// Does NOT include SDS chemical fields, nested arrays, or implementation details.
+//
+// RiskDataType — full detail shape. Used for detail pages, forms, and edit views.
+// RiskDataType remains the canonical type; RiskListItemDTO is a strict subset.
+//
+// Migration rule:
+//   List queries  → return RiskListItemDTO[]
+//   Detail queries → return RiskDataType
+//   Dropdowns / lookups → use RiskListItemDTO (id + title + riskNumber only)
+
+export interface RiskListItemDTO {
+  id: string
+  riskNumber: string
+  title: string
+  titleAr: string
+  departmentId: string
+  departmentName: string
+  status: number
+  statusName: string
+  statusColor: string
+  riskOwnerId: string
+  riskOwnerName: string
+  responsibleDepartmentId: string | null
+  responsibleDepartmentName: string | null
+  hazardIcon: string
+  hazardIconUrl: string | null
+  locationId: string | null
+  locationName: string | null
+  activityId: number | null
+  activityName: string | null
+  createdById: string
+  createdByName: string
+  createdAt: string
+  updatedAt: string | null
+}
+
+export interface RiskListResponse {
+  items: RiskListItemDTO[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
 export interface RiskParams {
   Page?: number
   PageSize?: number
@@ -12,15 +62,9 @@ export interface RiskParams {
   riskLevel?: number
 }
 
-export interface RiskResponse {
-  items: RiskDataType[]
-  totalCount: number
-  page: number
-  pageSize: number
-  totalPages: number
-  hasPreviousPage: boolean
-  hasNextPage: boolean
-}
+// RiskResponse is kept as an alias for backward compatibility.
+// New code should use RiskListResponse directly.
+export type RiskResponse = RiskListResponse
 
 export interface RiskDataType {
   id: string
@@ -83,7 +127,7 @@ export interface RiskDataType {
   updatedAt: string | null
 }
 
-export const getRisks = async (params: RiskParams = {}): Promise<RiskResponse> => {
+export const getRisks = async (params: RiskParams = {}): Promise<RiskListResponse> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.Risk.listing, { params })
     return response.data

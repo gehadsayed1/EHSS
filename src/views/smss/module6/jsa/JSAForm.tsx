@@ -18,6 +18,7 @@ import { getHazardsList } from '@/services/jsaService'
 import type { JSAResponse, HazardListItem } from '@/services/jsaService'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
+import { getRiskLookup } from '@/services/riskLookupCache'
 import { createJSAAction, updateJSAAction } from '@/server/actions/jsaActions'
 import { linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { getDepartments } from '@/services/departmentService'
@@ -334,9 +335,8 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     if (risksList.length === 0) {
       setRisksLoading(true)
       try {
-        const { getRisks } = await import('@/services/riskService')
-        const res = await getRisks({ PageSize: 200 })
-        setRisksList(res.items ?? [])
+        const items = await getRiskLookup()
+        setRisksList(items as any)
       } catch {
         /* silent */
       } finally {

@@ -35,7 +35,7 @@ import RiskTable from './RiskTable'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
 import { getRisks, getRiskById } from '@/services/riskService'
-import type { RiskDataType, RiskParams, RiskResponse } from '@/services/riskService'
+import type { RiskDataType, RiskListItemDTO, RiskParams, RiskResponse } from '@/services/riskService'
 import { deleteRiskAction, updateRiskStatusAction } from '@/server/actions/riskActions'
 import { RiskStatus } from '@/types/risk/enums'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -104,7 +104,9 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
   const t = useRiskTranslations()
 
   // ── Data state ──
-  const [data, setData] = useState<RiskDataType[]>(initialData?.items ?? [])
+  // List rows use the lean RiskListItemDTO (no SDS fields, no nested arrays).
+  // selectedRisk for edit uses full RiskDataType fetched on demand via getRiskById.
+  const [data, setData] = useState<RiskListItemDTO[]>(initialData?.items ?? [])
   const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
   const [loading, setLoading] = useState(false)
 
@@ -135,7 +137,7 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
   const [selectedRisk, setSelectedRisk] = useState<RiskDataType | null>(null)
   const [editLoadingId, setEditLoadingId] = useState<string | null>(null)
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null)
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; risk: RiskDataType | null; deleting: boolean }>({
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; risk: RiskListItemDTO | null; deleting: boolean }>({
     open: false,
     risk: null,
     deleting: false
@@ -150,7 +152,9 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
     setSnackbar({ open: true, message, severity })
 
   // ── Handlers ──
-  const handleStatusChange = async (risk: RiskDataType, newStatus: number) => {
+  // handleStatusChange receives a lean RiskListItemDTO row from the table.
+  // The update action only needs id + status fields — no SDS payload required.
+  const handleStatusChange = async (risk: RiskListItemDTO, newStatus: number) => {
     setStatusUpdatingId(risk.id)
     const statusMeta: Record<number, { statusName: string; statusColor: string }> = {
       0: { statusName: t?.enums?.riskStatus?.['0'] ?? 'Open', statusColor: '🟢' },
@@ -159,13 +163,7 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
       3: { statusName: t?.enums?.riskStatus?.['3'] ?? 'Closed', statusColor: '⚫' }
     }
     try {
-      const result = await updateRiskStatusAction(risk.id, {
-        ...risk,
-        status: newStatus,
-        assessments: undefined,
-        controlMeasures: undefined,
-        reviews: undefined
-      } as any)
+      const result = await updateRiskStatusAction(risk.id, { status: newStatus } as any)
       if (!result.success) throw new Error(result.error ?? 'Failed to update status')
       setData(prev => prev.map(r => (r.id === risk.id ? { ...r, status: newStatus, ...statusMeta[newStatus] } : r)))
       showSnackbar(t?.table?.snackbar?.statusUpdated ?? 'Status updated', 'success')
@@ -176,7 +174,9 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
     }
   }
 
-  const handleEditClick = async (risk: RiskDataType) => {
+  // handleEditClick fetches the full RiskDataType on demand — only when the user
+  // opens the edit form. The list table never holds the full detail payload.
+  const handleEditClick = async (risk: RiskListItemDTO) => {
     setEditLoadingId(risk.id)
     try {
       const full = await getRiskById(risk.id)
