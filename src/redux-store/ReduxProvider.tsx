@@ -14,15 +14,13 @@ const ReduxProvider = ({ children, session }: { children: ReactNode; session?: a
 
   useEffect(() => {
     const userId = session?.user?.id
-    const currentStatus = store.getState().user.status
 
-    if (userId && userId !== lastFetchedUserId.current && currentStatus === 'idle') {
+    if (userId && userId !== lastFetchedUserId.current) {
       console.log('Fetching Permissions for:', userId)
 
       lastFetchedUserId.current = userId
 
-      store.dispatch(setUser(session))
-      store.dispatch(fetchUserWithPermissions(userId))
+      Promise.all([store.dispatch(setUser(session)), store.dispatch(fetchUserWithPermissions(userId))])
     }
   }, [session])
 

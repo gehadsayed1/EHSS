@@ -3,7 +3,7 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
 import Image from 'next/image'
@@ -35,7 +35,17 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, FormControl, IconButton, InputLabel, MenuItem, Select, TablePagination, Tooltip } from '@mui/material'
+import {
+  Button,
+  FormControl,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  TablePagination,
+  Tooltip,
+  Box
+} from '@mui/material'
 
 import { Trash2 } from 'lucide-react'
 
@@ -54,6 +64,11 @@ import type { SafetyRole } from '@/types/smss/companyDataModule/safetyStructureT
 import OptionMenu from '@/@core/components/option-menu'
 import { useSafetyRoles } from '@/hooks/useSafetyRoles'
 import SafetyStructure from './SafetyStructure'
+import { useAppPermission } from '@/hooks/usePermissions'
+import AddSafetyRoleDialog from './AddSafetyRoleDialog'
+import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
+import { safetyRolesService } from '@/services/(companyDataModule)/safetyStructureService'
+import AssignEmployeeToRoleDialog from './AssignEmployeeToRoleDialog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -128,6 +143,10 @@ const columnHelper = createColumnHelper<SafetyRole>()
 const SafetyStructureListTable = () => {
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const params = useParams()
+  const { lang: locale } = params
+  const router = useRouter()
+  const localeValue = Array.isArray(locale) ? locale[0] : locale
 
   const handleOpenDialog = (id: string, setter: (val: boolean) => void) => {
     setSelectedRoleId(id)
@@ -216,46 +235,43 @@ const SafetyStructureListTable = () => {
                     elementProps={{
                       children: <i className='ri-edit-box-line text-textSecondary' />
                     }}
-                    dialog={SafetyStructureFormModal} //safetyrole form
-                    dialogProps={{ mode: 'edit', data: row.original, refetch }}
+                    dialog={AddSafetyRoleDialog} //safetyrole form
+                    dialogProps={{ mode: 'edit', roleId, refetch }}
                   />
                 </span>
               </Tooltip>
-
-              {/* تفعيل / تعطيل الدور */}
+              {/* تعيين موظف */}
+              <Tooltip title='تعيين موظف للدور'>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: <i className='ri-user-add-line text-primary' />
+                    }}
+                    dialog={AssignEmployeeToRoleDialog}
+                    dialogProps={{ roleId, refetch }}
+                  />
+                </span>
+              </Tooltip>
+              {/* حذف الدور */}
               <Tooltip title={isActive ? dictionary['shared'].archive : dictionary['shared'].activate}>
                 <span>
                   <OpenDialogOnElementClick
                     element={IconButton}
                     elementProps={{
-                      children: <i className={`ri-switch-line ${isActive ? 'text-success' : 'text-textSecondary'}`} />
+                      children: <i className={`ri-delete-bin-7-line text-error`} />
                     }}
-                    dialog={SafetyStructureFormModal} //confirmatio ndialog
+                    dialog={GlobalConfirmationDialog} //confirmatio ndialog
                     dialogProps={{
-                      type: 'patch',
+                      type: 'delete',
                       id: roleId,
-                      action: isActive ? 'deactivate' : 'activate',
                       title: isActive ? 'Deactivate Role' : 'Activate Role',
+                      actionService: () => safetyRolesService.deleteRole(roleId as number),
                       refetch
                     }}
                   />
                 </span>
               </Tooltip>
-
-              {/* خيارات إضافية */}
-              <OptionMenu
-                iconClassName='text-textSecondary'
-                options={[
-                  {
-                    text: dictionary['shared'].delete,
-                    icon: <i className='ri-delete-bin-7-line' />,
-                    menuItemProps: {
-                      onClick: () => handleOpenDialog(roleId as string, setIsDeleteOpen),
-                      className: 'text-error'
-                    }
-                  }
-                ]}
-              />
             </div>
           )
         },
@@ -308,8 +324,11 @@ const SafetyStructureListTable = () => {
     [updateParams]
   )
 
+  /* const { hasPermission } = useAppPermission() */
+
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
+      {/* {hasPermission('Users.Create') && 'can create'} */}
       <CardHeader
         title={dictionary['module_1'].safetyRoles.Employees_List}
         className='flex flex-wrap gap-4'
@@ -346,7 +365,7 @@ const SafetyStructureListTable = () => {
                   ...buttonProps(dictionary['module_1'].safetyRoles.Add_New_Role, 'primary', 'contained'),
                   className: 'h-full min-w-[140px]'
                 }}
-                dialog={SafetyStructureFormModal}
+                dialog={AddSafetyRoleDialog}
                 dialogProps={{ mode: 'add', refetch }}
               />
               <OpenDialogOnElementClick
@@ -363,71 +382,94 @@ const SafetyStructureListTable = () => {
           </div>
         }
       />
+      <Box
+        sx={{
+          borderRadius: 0.2,
+          border: '1px solid',
+          borderColor: 'divider',
 
-      <div className='overflow-x-auto' ref={tableRef}>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <div
-                        className={classnames({
-                          'flex items-center': header.column.getIsSorted(),
-                          'cursor-pointer select-none': header.column.getCanSort()
-                        })}
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {{
-                          asc: <i className='ri-arrow-up-s-line text-xl' />,
-                          desc: <i className='ri-arrow-down-s-line text-xl' />
-                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                      </div>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
-                  {/* يمكنك وضع Loader هنا */}
-                  <Typography>{dictionary['shared'].loading}</Typography>
-                </td>
-              </tr>
-            ) : data.length === 0 ? (
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
-                  {dictionary['shared'].No_data_available}
-                </td>
-              </tr>
-            ) : (
-              table.getRowModel().rows.map(row => (
-                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                  {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+          overflow: 'hidden'
+        }}
+      >
+        <div className='overflow-x-auto' ref={tableRef}>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='ri-arrow-up-s-line text-xl' />,
+                            desc: <i className='ri-arrow-down-s-line text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
+                      )}
+                    </th>
                   ))}
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
+                    {/* يمكنك وضع Loader هنا */}
+                    <Typography>{dictionary['shared'].loading}</Typography>
+                  </td>
+                </tr>
+              ) : data.length === 0 ? (
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
+                    {dictionary['shared'].No_data_available}
+                  </td>
+                </tr>
+              ) : (
+                table.getRowModel().rows.map(row => (
+                  <tr
+                    key={row.id}
+                    style={{
+                      borderBottom: '1px solid var(--mui-palette-divider)',
+                      transition: 'background 0.15s',
+                      cursor: 'pointer'
+                    }}
+                    className={classnames({ selected: row.getIsSelected() })}
 
-      <TablePagination
-        component='div'
-        count={meta.totalCount}
-        page={meta.page - 1}
-        rowsPerPage={meta.pageSize}
-        onPageChange={(_, page) => updateParams({ Page: page + 1 })}
-        onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
-        labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
-        labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
-      />
+                    /* onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
+                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                    onClick={() => {
+                      router.push(`${window.location.pathname}/${row.original.id}`)
+                    }} */
+                  >
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <TablePagination
+          component='div'
+          count={meta.totalCount}
+          page={meta.page - 1}
+          rowsPerPage={meta.pageSize}
+          onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+          onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+          labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+        />
+      </Box>
     </Card>
   )
 }

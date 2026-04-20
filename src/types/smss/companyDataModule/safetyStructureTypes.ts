@@ -1,3 +1,5 @@
+import * as v from 'valibot'
+
 export interface SafetyRolesParams {
   Page?: number
   PageSize?: number
@@ -7,7 +9,7 @@ export interface SafetyRolesParams {
   isActive?: boolean
 }
 export interface SafetyRole {
-  id?: string
+  id?: string | number
   name: string
   nameAr: string
   description: string | null
@@ -18,11 +20,31 @@ export interface SafetyRole {
   createdAt: string | Date
 }
 
-export interface CreateSafetyRoleDto {
-  id?: any
+export const createSafetyRoleSchema = v.object({
+  name: v.pipe(v.string(), v.nonEmpty('Name is required')),
+  nameAr: v.pipe(v.string(), v.nonEmpty('الاسم العربي مطلوب')),
+  description: v.optional(v.string()),
+  descriptionAr: v.optional(v.string()),
+  displayOrder: v.pipe(v.number(), v.minValue(0, 'Must be >= 0'))
+})
+
+type CreateSafetyRoleSchemaType = v.InferInput<typeof createSafetyRoleSchema>
+export interface CreateSafetyRoleDto extends CreateSafetyRoleSchemaType {
+  id?: number
 }
-export interface EmployeeAssignment {
-  id?: any
+
+export const employeeAssignmentSchema = v.object({
+  id: v.optional(v.number()),
+
+  employeeId: v.pipe(v.string(), v.nonEmpty('Employee is required')),
+
+  safetyRoleId: v.pipe(v.number(), v.minValue(1, 'Role is required')),
+
+  isPrimary: v.boolean()
+})
+export type EmployeeAssignmentSchemaType = v.InferInput<typeof employeeAssignmentSchema>
+export interface EmployeeAssignment extends EmployeeAssignmentSchemaType {
+  id?: number
 }
 export interface AssignRolePayload {
   id?: any

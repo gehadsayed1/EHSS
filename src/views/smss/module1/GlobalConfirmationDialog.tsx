@@ -1,0 +1,56 @@
+import { useState } from 'react'
+
+import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+
+import { CircularProgress } from '@mui/material'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
+
+export const GlobalConfirmationDialog = ({ open, setOpen, type, title, refetch, actionService }: any) => {
+  const [loading, setLoading] = useState(false)
+  const dictionary = useDictionary().module_1.safetyPolicy
+
+  const handleClose = () => {
+    setOpen(false)
+  }
+
+  const handleConfirm = async () => {
+    setLoading(true)
+
+    try {
+      await actionService()
+      await refetch()
+      handleClose()
+    } catch (error) {
+      console.error('Action failed', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} maxWidth='sm' fullWidth onClose={handleClose}>
+      <DialogTitle>{title || dictionary.confirmation.title}</DialogTitle>
+
+      <DialogContent className='pt-4'>{dictionary.confirmation.message}</DialogContent>
+
+      <DialogActions>
+        <Button onClick={handleClose}>{dictionary.confirmation.cancel}</Button>
+
+        <Button
+          onClick={handleConfirm}
+          variant='contained'
+          color={type === 'delete' ? 'error' : 'primary'}
+          disabled={loading}
+          startIcon={loading && <CircularProgress size={20} color='inherit' />}
+        >
+          {loading ? dictionary.confirmation.processing : dictionary.confirmation.confirm}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
