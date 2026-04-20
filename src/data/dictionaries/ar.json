@@ -825,6 +825,15 @@
       "statusActive": "نشط",
       "statusInactive": "غير نشط",
       "actions": "الإجراءات",
+      "addRole": "إضافة دور سلامة",
+      "editRole": "تعديل دور سلامة",
+      "nameEn": "الاسم (بالانجليزية)",
+      "nameAr": "الاسم (بالعربية)",
+      "descriptionEn": "الوصف (بالانجليزية)",
+      "descriptionAr": "الوصف (بالعربية)",
+      "saving": "جاري الحفظ...",
+      "updateRole": "تحديث الدور",
+      "saveRole": "حفظ الدور",
       "tooltips": {
         "edit": "تعديل الدور"
       }

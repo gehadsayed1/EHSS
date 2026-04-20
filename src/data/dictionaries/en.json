@@ -825,6 +825,15 @@
       "statusActive": "Active",
       "statusInactive": "Inactive",
       "actions": "Actions",
+      "addRole": "Add Safety Role",
+      "editRole": "Edit Safety Role",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "descriptionEn": "Description (EN)",
+      "descriptionAr": "Description (AR)",
+      "saving": "Saving...",
+      "updateRole": "Update Role",
+      "saveRole": "Save Role",
       "tooltips": {
         "edit": "Edit Role"
       }

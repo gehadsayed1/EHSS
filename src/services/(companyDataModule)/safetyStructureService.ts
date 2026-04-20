@@ -16,7 +16,9 @@ export const safetyRolesService = {
   getRoles: () => {
     return axiosInstance.get<SafetyRole[]>(ROLES_BASE_URL)
   },
-
+  getRoleById: (id: number) => {
+    return axiosInstance.get<SafetyRole>(`${ROLES_BASE_URL}/${id}`)
+  },
   getRolesPaged: (params: SafetyRolesParams) => {
     return axiosInstance.get(`${ROLES_BASE_URL}/roles/paged`, { params })
   },
@@ -44,7 +46,7 @@ export const employeeSafetyService = {
   },
 
   // POST /api/EmployeeSafety/assign - تعيين موظف في دور
-  assignRole: (data: AssignRolePayload) => {
+  assignRole: (data: EmployeeAssignment) => {
     return axiosInstance.post(`${EMPLOYEE_SAFETY_BASE_URL}/assign`, data)
   },
 
