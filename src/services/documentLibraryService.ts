@@ -52,7 +52,10 @@ export const getDocuments = async (): Promise<LibraryDocument[]> => {
   return response.data
 }
 
-export const uploadDocument = async (payload: UploadDocumentPayload): Promise<LibraryDocument> => {
+export const uploadDocument = async (
+  payload: UploadDocumentPayload,
+  onUploadProgress?: (percent: number) => void
+): Promise<LibraryDocument> => {
   const form = new FormData()
 
   form.append('File', payload.file)
@@ -61,7 +64,13 @@ export const uploadDocument = async (payload: UploadDocumentPayload): Promise<Li
   payload.tags.forEach((tag, i) => form.append(`tags[${i}]`, tag))
 
   const response = await axiosInstance.post(ENDPOINT_PATHS.documentLibrary.documents.base, form, {
-    headers: { 'Content-Type': undefined }
+    headers: { 'Content-Type': undefined },
+    timeout: 300000, // 5 minutes for large files
+    onUploadProgress: event => {
+      if (onUploadProgress && event.total) {
+        onUploadProgress(Math.round((event.loaded * 100) / event.total))
+      }
+    }
   })
 
   return response.data
@@ -81,14 +90,47 @@ export const getDocumentDownloadUrl = (id: string): string => {
   return `${process.env.NEXT_PUBLIC_API_URL ?? ''}${ENDPOINT_PATHS.documentLibrary.documents.download(id)}`
 }
 
-export const downloadDocumentAsBlob = async (id: string): Promise<{ blob: Blob; filename: string }> => {
+const MIME_TO_EXT: Record<string, string> = {
+  'application/pdf': '.pdf',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'application/vnd.ms-excel': '.xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/vnd.ms-powerpoint': '.ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx',
+  'application/zip': '.zip',
+  'application/x-zip-compressed': '.zip',
+  'application/x-rar-compressed': '.rar',
+  'application/vnd.rar': '.rar',
+  'application/x-7z-compressed': '.7z',
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/gif': '.gif',
+  'image/webp': '.webp',
+  'video/mp4': '.mp4',
+  'video/quicktime': '.mov',
+  'text/plain': '.txt',
+  'text/csv': '.csv'
+}
+
+export const downloadDocumentAsBlob = async (
+  id: string,
+  fallbackFileName?: string,
+  onDownloadProgress?: (percent: number) => void
+): Promise<{ blob: Blob; filename: string }> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.documentLibrary.documents.download(id), {
-    responseType: 'blob'
+    responseType: 'blob',
+    timeout: 300000, // 5 minutes for large files
+    onDownloadProgress: event => {
+      if (onDownloadProgress && event.total) {
+        onDownloadProgress(Math.round((event.loaded * 100) / event.total))
+      }
+    }
   })
 
-  const contentType: string = response.headers['content-type'] ?? ''
+  const contentType: string = (response.headers['content-type'] ?? '').split(';')[0].trim()
 
-  if (contentType.includes('application/json')) {
+  if (contentType === 'application/json') {
     const text = await (response.data as Blob).text()
     const json = JSON.parse(text)
 
@@ -97,7 +139,14 @@ export const downloadDocumentAsBlob = async (id: string): Promise<{ blob: Blob; 
 
   const disposition: string = response.headers['content-disposition'] ?? ''
   const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)/i)
-  const filename = match ? decodeURIComponent(match[1].trim()) : `document-${id}`
+  let filename = match
+    ? decodeURIComponent(match[1].trim().replace(/^"|"$/g, ''))
+    : fallbackFileName || `document-${id}`
+
+  // Append extension from MIME type if the filename has none
+  if (!filename.includes('.') && MIME_TO_EXT[contentType]) {
+    filename += MIME_TO_EXT[contentType]
+  }
 
   return { blob: response.data, filename }
 }

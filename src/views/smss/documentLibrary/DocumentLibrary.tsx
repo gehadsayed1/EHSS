@@ -18,6 +18,7 @@ import {
   DialogActions,
   Typography,
   CircularProgress,
+  LinearProgress,
   Chip,
   Tooltip,
   Grid,
@@ -97,14 +98,16 @@ const DocumentCard = ({
   onDelete,
   onDownload,
   canManage,
-  isAr
+  isAr,
+  isDownloading
 }: {
   doc: LibraryDocument
   onEdit: (doc: LibraryDocument) => void
   onDelete: (id: string) => void
-  onDownload: (id: string) => void
+  onDownload: (id: string, fileName: string) => void
   canManage: boolean
   isAr: boolean
+  isDownloading: boolean
 }) => {
   const dictionary = useDictionary()
   const dl = dictionary['documentLibrary']
@@ -166,8 +169,10 @@ const DocumentCard = ({
           </Typography>
           <div className='flex items-center gap-0.5 shrink-0'>
             <Tooltip title={dl?.download || 'تحميل'}>
-              <IconButton size='small' color='primary' onClick={() => onDownload(doc.id)} sx={{ p: 0.5 }}>
-                <i className='ri-download-line text-sm' />
+              <IconButton size='small' color='primary' onClick={() => onDownload(doc.id, doc.fileName)} disabled={isDownloading} sx={{ p: 0.5 }}>
+                {isDownloading
+                  ? <CircularProgress size={14} color='primary' />
+                  : <i className='ri-download-line text-sm' />}
               </IconButton>
             </Tooltip>
             {canManage && (
@@ -206,6 +211,8 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
   const [categories, setCategories] = useState<DocumentCategory[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [deleteDialogId, setDeleteDialogId] = useState<string | null>(null)
 
   // navigation path: array of category IDs from root → current
@@ -358,6 +365,7 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
   const handleSave = async () => {
     if (!validate()) return
     setSaving(true)
+    setUploadProgress(null)
 
     try {
       if (uploadForm.editTarget) {
@@ -373,17 +381,20 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
         })
         toast.success(dl?.documentUpdated || 'تم تحديث الملف بنجاح')
       } else {
-        await uploadDocument({
-          categoryId: formData.categoryId,
-          description: formData.description,
-          tags: formData.tags
-            ? formData.tags
-                .split(',')
-                .map(t => t.trim())
-                .filter(Boolean)
-            : [],
-          file: formData.file!
-        })
+        await uploadDocument(
+          {
+            categoryId: formData.categoryId,
+            description: formData.description,
+            tags: formData.tags
+              ? formData.tags
+                  .split(',')
+                  .map(t => t.trim())
+                  .filter(Boolean)
+              : [],
+            file: formData.file!
+          },
+          setUploadProgress
+        )
         toast.success(dl?.documentUploaded || 'تم رفع الملف بنجاح')
       }
 
@@ -393,6 +404,7 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
       toast.error(dl?.saveError || 'حدث خطأ أثناء الحفظ')
     } finally {
       setSaving(false)
+      setUploadProgress(null)
     }
   }
 
@@ -412,9 +424,11 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
     }
   }
 
-  const handleDownload = async (id: string) => {
+  const handleDownload = async (id: string, fileName: string) => {
+    setDownloadingId(id)
+
     try {
-      const { blob, filename } = await downloadDocumentAsBlob(id)
+      const { blob, filename } = await downloadDocumentAsBlob(id, fileName)
       const objectUrl = URL.createObjectURL(blob)
       const a = document.createElement('a')
 
@@ -426,6 +440,8 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
       URL.revokeObjectURL(objectUrl)
     } catch (err: any) {
       toast.error(err?.message || dl?.downloadError || 'حدث خطأ أثناء تحميل الملف')
+    } finally {
+      setDownloadingId(null)
     }
   }
 
@@ -606,7 +622,8 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
                                 isAr={isAr}
                                 onEdit={openUploadForm}
                                 onDelete={id => setDeleteDialogId(id)}
-                                onDownload={handleDownload}
+                                onDownload={(id, fileName) => handleDownload(id, fileName)}
+                                isDownloading={downloadingId === doc.id}
                               />
                             </Grid>
                           ))}
@@ -635,7 +652,8 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
                               isAr={isAr}
                               onEdit={openUploadForm}
                               onDelete={id => setDeleteDialogId(id)}
-                              onDownload={handleDownload}
+                              onDownload={(id, fileName) => handleDownload(id, fileName)}
+                              isDownloading={downloadingId === doc.id}
                             />
                           </Grid>
                         ))}
@@ -714,8 +732,21 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
             />
           )}
         </DialogContent>
+        {uploadProgress !== null && (
+          <div className='px-6 pb-2'>
+            <div className='flex justify-between mb-1'>
+              <Typography variant='caption' color='text.secondary'>
+                {dl?.uploading || 'جاري الرفع...'}
+              </Typography>
+              <Typography variant='caption' color='text.secondary'>
+                {uploadProgress}%
+              </Typography>
+            </div>
+            <LinearProgress variant='determinate' value={uploadProgress} />
+          </div>
+        )}
         <DialogActions>
-          <Button onClick={() => setUploadForm({ open: false })} color='secondary'>
+          <Button onClick={() => setUploadForm({ open: false })} color='secondary' disabled={saving}>
             {dictionary['shared']?.Cancel || 'إلغاء'}
           </Button>
           <Button variant='contained' onClick={handleSave} disabled={saving}>

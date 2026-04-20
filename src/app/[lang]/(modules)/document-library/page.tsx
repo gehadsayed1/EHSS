@@ -1,7 +1,7 @@
-import DocumentLibrary from '@/views/smss/documentLibrary/DocumentLibrary'
+import DocumentLibraryClient from './DocumentLibraryClient'
 
 const DocumentLibraryPage = () => {
-  return <DocumentLibrary canManage={true} />
+  return <DocumentLibraryClient canManage={true} />
 }
 
 export default DocumentLibraryPage
