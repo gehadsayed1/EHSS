@@ -216,6 +216,14 @@ export interface RiskDict {
     snackbar: Record<string, string>
     form: Record<string, string>
     wizard: Record<string, string>
+    delete: {
+      title: string
+      message: string
+      messageFallback: string
+      confirm: string
+      deleting: string
+      cancel: string
+    }
   }
   hazard: {
     title: string

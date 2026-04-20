@@ -41,6 +41,7 @@ import { CONTROL_TYPES } from '@/constants/controlTypes'
 import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@configs/i18n'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import ControlModal from './ControlModal'
 import LinkControlToRiskDialog from './LinkControlToRiskDialog'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
@@ -131,6 +132,7 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
   const l = c?.list ?? {}
   const col = c?.columns ?? {}
   const v = c?.verification ?? {}
+  const dictionary = useDictionary()
 
   const VERIFICATION_OPTIONS = [
     { value: '' as const, label: l.allStatuses ?? 'All Statuses' },
@@ -666,6 +668,8 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
               setPage(0)
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
+            labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
             sx={{ borderTop: 0 }}
           />
         </Card>

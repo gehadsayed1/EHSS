@@ -32,6 +32,7 @@ import {
 import type { RiskListItemDTO } from '@/services/riskService'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 type Props = {
   rows: RiskListItemDTO[]
@@ -65,6 +66,7 @@ const RiskTable = ({
   onPageSizeChange
 }: Props) => {
   const t = useRiskTranslations()
+  const dictionary = useDictionary()
 
   return (
     <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
@@ -300,6 +302,8 @@ const RiskTable = ({
         rowsPerPage={pageSize}
         onRowsPerPageChange={e => onPageSizeChange(Number(e.target.value))}
         rowsPerPageOptions={[5, 10, 25, 50]}
+        labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+        labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
         sx={{ borderTop: 0 }}
       />
     </Card>

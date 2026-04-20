@@ -2088,6 +2088,14 @@
         "saving": "Saving…",
         "createJsa": "Create JSA",
         "updateJsa": "Update JSA"
+      },
+      "delete": {
+        "title": "Delete JSA?",
+        "message": "You are about to permanently delete <strong>{jsaNumber}</strong>. This action cannot be undone and all associated steps, hazards, and controls will be removed.",
+        "messageFallback": "This action cannot be undone. The JSA and all its steps, hazards, and controls will be permanently removed.",
+        "confirm": "Delete",
+        "deleting": "Deleting…",
+        "cancel": "Cancel"
       }
     },
     "hazard": {

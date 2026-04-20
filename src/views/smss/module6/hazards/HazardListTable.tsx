@@ -38,6 +38,7 @@ import type { RiskListItemDTO } from '@/services/riskService'
 import { getRiskLookup, getRiskLookupMap } from '@/services/riskLookupCache'
 import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
@@ -298,6 +299,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
   const t = useRiskTranslations()
   const h = t?.hazard
   const lr = h?.linkRisk ?? {}
+  const dictionary = useDictionary()
 
   const hasHydratedRef = useRef(!!initialData)
 
@@ -712,6 +714,8 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
               setPage(0)
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
+            labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
             sx={{ borderTop: 0 }}
           />
         </Card>

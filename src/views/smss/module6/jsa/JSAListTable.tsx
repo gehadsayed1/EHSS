@@ -39,6 +39,7 @@ import type { JSAPagedResponse } from '@/server/queries/jsaQueries'
 import { deleteJSAAction } from '@/server/actions/jsaActions'
 import { JSATaskStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
 import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
@@ -112,6 +113,7 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const j = t?.jsa
+  const dictionary = useDictionary()
 
   // ── State ──
   const [items, setItems] = useState<JSAResponse[]>(initialData?.items ?? [])
@@ -446,6 +448,8 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
               setPage(0)
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
+            labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
             sx={{ borderTop: 0 }}
           />
         </Card>

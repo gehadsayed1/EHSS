@@ -24,6 +24,7 @@ import {
 import { getAllReviewsPaged } from '@/services/riskReviewService'
 import type { RiskReviewResponse } from '@/services/riskReviewService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import type { ReviewPagedResponse } from '@/server/queries/reviewQueries'
 import { RiskStatus } from '@/types/risk/enums'
 import { deleteReviewAction } from '@/server/actions/reviewActions'
@@ -43,6 +44,7 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const m = t?.review?.monitoring
+  const dictionary = useDictionary()
   const [items, setItems] = useState<RiskReviewResponse[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
@@ -376,6 +378,8 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
               setPage(0)
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
+            labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
           />
         </>
       )}
