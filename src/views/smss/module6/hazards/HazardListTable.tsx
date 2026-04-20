@@ -32,10 +32,11 @@ import {
   Autocomplete,
   ClickAwayListener
 } from '@mui/material'
-import { getHazardsPaged, deleteHazard, linkHazardToRisk } from '@/services/hazardService'
+import { getHazardsPaged } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
 import { getRisks } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
+import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
@@ -90,7 +91,8 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
     if (!risk) return
     setLinking(true)
     try {
-      await linkHazardToRisk(item.id, risk.id)
+      const result = await linkHazardToRiskAction(item.id, risk.id)
+      if (!result.success) throw new Error(result.error)
       onLinked(item.id, risk)
       setOpen(false)
     } catch {
@@ -355,7 +357,8 @@ const HazardListTable = () => {
     if (!deleteTarget) return
     setDeleting(true)
     try {
-      await deleteHazard(deleteTarget.id)
+      const result = await deleteHazardAction(deleteTarget.id)
+      if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: h?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteTarget(null)
       fetchData()

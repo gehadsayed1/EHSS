@@ -74,7 +74,13 @@ export interface RiskDict {
     actions: Record<string, string>
     filter: { status: string; department: string; allStatuses: string; allDepartments: string }
     delete: { title: string; message: string; success: string; failed: string }
-    snackbar: { created: string; updated: string; loadFailed: string }
+    snackbar: {
+      created: string
+      updated: string
+      loadFailed: string
+      statusUpdated: string
+      statusUpdateFailed: string
+    }
   }
   detail: {
     tabs: { overview: string; controls: string; assessments: string; reviews: string }

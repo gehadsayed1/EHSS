@@ -29,24 +29,11 @@ export const getRiskAssessments = async (riskId: string): Promise<RiskAssessment
   return response.data
 }
 
-export const createRiskAssessment = async (payload: RiskAssessmentData): Promise<RiskAssessmentResponse> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.assessments, payload)
-  return response.data
-}
-
-export const updateRiskAssessment = async (
-  id: string,
-  payload: RiskAssessmentData
-): Promise<RiskAssessmentResponse> => {
-  const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.assessments}/${id}`, payload)
-  return response.data
-}
-
-export const deleteRiskAssessment = async (id: string): Promise<void> => {
-  await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.assessments}/${id}`)
-}
-
 export const generateAssessmentNumber = async (): Promise<string> => {
   const response = await axiosInstance.get(`${ENDPOINT_PATHS.Risk.assessments}/generate-number`)
   return response.data
 }
+
+// ─── Mutation functions removed ───────────────────────────────────────────────
+// createRiskAssessment, updateRiskAssessment, deleteRiskAssessment have been
+// replaced by Server Actions in src/server/actions/assessmentActions.ts.

@@ -86,32 +86,9 @@ export interface RiskDataType {
 export const getRisks = async (params: RiskParams = {}): Promise<RiskResponse> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.Risk.listing, { params })
-
     return response.data
   } catch (error) {
     console.error('Error fetching risks:', error)
-    throw error
-  }
-}
-
-export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataType> => {
-  try {
-    const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.create, payload)
-
-    return response.data
-  } catch (error: any) {
-    console.error('Error adding risk:', error)
-    throw error
-  }
-}
-
-export const updateRisk = async (id: string, payload: Partial<RiskDataType>): Promise<RiskDataType> => {
-  try {
-    const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.byId}/${id}`, payload)
-
-    return response.data
-  } catch (error) {
-    console.error('Error updating risk:', error)
     throw error
   }
 }
@@ -126,14 +103,9 @@ export const getRiskById = async (id: string): Promise<RiskDataType> => {
   }
 }
 
-export const deleteRisk = async (id: string): Promise<void> => {
-  try {
-    await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.byId}/${id}`)
-  } catch (error) {
-    console.error('Error deleting risk:', error)
-    throw error
-  }
-}
+// ─── Mutation functions removed ───────────────────────────────────────────────
+// addRisk, updateRisk, deleteRisk have been replaced by Server Actions
+// in src/server/actions/riskActions.ts. All writes go through riskActions.ts ONLY.
 
 export interface RiskStatisticsGroupItem {
   label: string

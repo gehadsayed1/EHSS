@@ -18,6 +18,15 @@ export interface RiskReviewResponse {
   riskRegisterId: string
   riskTitle?: string
   riskNumber?: string
+  /**
+   * Parent risk status fields — included by backend in paged list responses.
+   * Used by the monitoring view to show risk lifecycle status without N+1 calls.
+   * If absent, the status column shows '—' until the backend includes them.
+   */
+  riskStatus?: number
+  riskStatusName?: string
+  riskStatusColor?: string
+  riskClosedAt?: string | null
   reviewDate: string
   reviewedById: string
   reviewedByName: string
@@ -56,39 +65,6 @@ export const getAllReviewsPaged = async (
   return response.data
 }
 
-export const createReview = async (payload: RiskReviewCreateData): Promise<RiskReviewResponse> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.reviews, payload)
-  return response.data
-}
-
-export const deleteReview = async (id: string): Promise<void> => {
-  await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.reviews}/${id}`)
-}
-
-/** Close an individual review: PUT /Risk/reviews/{id}/close */
-export const closeRiskReview = async (reviewId: string, payload: CloseReviewPayload): Promise<RiskReviewResponse> => {
-  console.log('[closeRiskReview] trying:', `${ENDPOINT_PATHS.Risk.reviews}/${reviewId}/close`)
-  const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.reviews}/${reviewId}/close`, payload)
-  return response.data
-}
-
-/** Close the risk record itself: POST /Risk/{riskId}/close */
-export const closeRisk = async (riskRegisterId: string, payload: CloseRiskPayload): Promise<any> => {
-  const response = await axiosInstance.post(`/Risk/${riskRegisterId}/close`, payload)
-  return response.data
-}
-
-/** Reopen a closed risk by sending the full risk payload with status reset to 0 */
-export const reopenRisk = async (risk: import('@/services/riskService').RiskDataType): Promise<any> => {
-  const response = await axiosInstance.put(`/Risk/${risk.id}`, {
-    ...risk,
-    status: 0,
-    closedAt: null,
-    safetyManagerSignature: null,
-    // arrays are not part of the update payload
-    assessments: undefined,
-    controlMeasures: undefined,
-    reviews: undefined
-  })
-  return response.data
-}
+// ─── Mutation functions removed ───────────────────────────────────────────────
+// createReview, deleteReview, closeRiskReview, closeRisk, reopenRisk have been
+// replaced by Server Actions in src/server/actions/reviewActions.ts.

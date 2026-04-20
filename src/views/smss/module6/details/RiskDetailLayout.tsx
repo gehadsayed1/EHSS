@@ -24,18 +24,24 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 type Props = {
   id: string
   children: React.ReactNode
+  /**
+   * Optional server-side pre-fetched risk record.
+   * When provided, the component skips its own initial client fetch.
+   * refreshRisk() still works — it re-fetches client-side on demand.
+   */
+  initialRisk?: RiskDataType
 }
 
 const TAB_SLUGS = ['overview', 'controls', 'assessments', 'reviews'] as const
 
-const RiskDetailLayout = ({ id, children }: Props) => {
+const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const { lang: locale } = useParams()
   const pathname = usePathname()
   const router = useRouter()
   const t = useRiskTranslations()
 
-  const [risk, setRisk] = useState<RiskDataType | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [risk, setRisk] = useState<RiskDataType | null>(initialRisk ?? null)
+  const [loading, setLoading] = useState(!initialRisk) // skip loading state when pre-fetched
   const [error, setError] = useState<string | null>(null)
 
   const fetchRisk = useCallback(() => {
@@ -48,8 +54,12 @@ const RiskDetailLayout = ({ id, children }: Props) => {
   }, [id])
 
   useEffect(() => {
-    fetchRisk()
-  }, [fetchRisk])
+    // Only run the initial fetch if no server-side data was provided
+    if (!initialRisk) {
+      fetchRisk()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
 
   const activeSlug = TAB_SLUGS.find(s => pathname.endsWith(`/${s}`)) ?? 'overview'
 

@@ -28,7 +28,7 @@ import { useFormValidation } from './hooks/useFormValidation'
 
 // Type Imports
 import type { RiskModalProps } from './types'
-import { addRisk, updateRisk } from '@/services/riskService'
+import { createRiskAction, updateRiskAction } from '@/server/actions/riskActions'
 
 const AddRiskModal = ({
   open,
@@ -98,21 +98,24 @@ const AddRiskModal = ({
           controlMeasures: undefined,
           reviews: undefined
         }
-        await updateRisk(riskData.id, updatePayload)
+        const result = await updateRiskAction(riskData.id, updatePayload)
+        if (!result.success) throw new Error(result.error ?? 'Failed to update risk')
       } else {
-        const created = await addRisk(finalData)
-        // POST /api/Risk doesn't accept status — if user selected non-Open status,
+        const createResult = await createRiskAction(finalData as any)
+        if (!createResult.success || !createResult.data) throw new Error(createResult.error ?? 'Failed to create risk')
+        // POST /Risk doesn't accept status — if user selected non-Open status,
         // immediately PUT the created risk to apply it
         const rawStatus = riskType === 'chemical' ? (chemicalFormData as any).status : (otherFormData as any).status
         const resolvedStatus = rawStatus != null && rawStatus !== '' ? Number(rawStatus) : null
         if (resolvedStatus !== null && !isNaN(resolvedStatus) && resolvedStatus !== 0) {
-          await updateRisk(created.id, {
-            ...created,
+          const statusResult = await updateRiskAction(createResult.data.id, {
+            ...createResult.data,
             status: resolvedStatus,
             assessments: undefined,
             controlMeasures: undefined,
             reviews: undefined
           } as any)
+          if (!statusResult.success) throw new Error(statusResult.error ?? 'Failed to set risk status')
         }
       }
 

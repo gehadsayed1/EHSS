@@ -20,8 +20,6 @@ import {
   Grid,
   InputAdornment
 } from '@mui/material'
-import { createControl, updateControl } from '@/services/controlService'
-import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/services/controlService'
 import { getRisks } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 import { getDepartments } from '@/services/departmentService'
@@ -29,6 +27,9 @@ import { getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
 import { CONTROL_TYPES } from '@/constants/controlTypes'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { createControlAction, updateControlAction } from '@/server/actions/controlActions'
+import { invalidateControlsCache } from '@/services/controlService'
+import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/services/controlService'
 
 interface ControlFormState {
   riskRegisterId: string
@@ -177,7 +178,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           verificationMethod: form.verificationMethod || undefined,
           verificationMethodAr: form.verificationMethodAr || undefined
         }
-        result = await updateControl(editItem.id, payload)
+        const res = await updateControlAction(editItem.id, payload)
+        if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to update control')
+        result = res.data
       } else {
         const payload: ControlCreatePayload = {
           riskRegisterId: form.riskRegisterId,
@@ -191,8 +194,11 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           verificationMethod: form.verificationMethod || undefined,
           verificationMethodAr: form.verificationMethodAr || undefined
         }
-        result = await createControl(payload)
+        const res = await createControlAction(payload)
+        if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to create control')
+        result = res.data
       }
+      invalidateControlsCache()
       onSuccess(result)
       onClose()
     } catch (err: any) {

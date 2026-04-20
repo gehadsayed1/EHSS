@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -22,20 +23,28 @@ import {
 } from '@mui/material'
 import { getAllReviewsPaged, deleteReview } from '@/services/riskReviewService'
 import type { RiskReviewResponse } from '@/services/riskReviewService'
-import { getRiskById } from '@/services/riskService'
-import type { RiskDataType } from '@/services/riskService'
-import { getRiskLifecycleStatus, isRiskClosed } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import type { ReviewPagedResponse } from '@/server/queries/reviewQueries'
+import { RiskStatus } from '@/types/risk/enums'
 
-const RiskReviewMonitoringView = () => {
+type RiskReviewMonitoringViewProps = {
+  /**
+   * Optional server-side pre-fetched first page of reviews.
+   * When provided, the component skips its own initial getAllReviewsPaged() call.
+   * Subsequent filter/page changes still run client-side as before.
+   */
+  initialData?: ReviewPagedResponse
+}
+
+const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps = {}) => {
+  const router = useRouter()
   const t = useRiskTranslations()
   const m = t?.review?.monitoring
-  const [items, setItems] = useState<RiskReviewResponse[]>([])
-  const [riskMap, setRiskMap] = useState<Record<string, RiskDataType>>({})
-  const [totalCount, setTotalCount] = useState(0)
+  const [items, setItems] = useState<RiskReviewResponse[]>(initialData?.items ?? [])
+  const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialData)
   const [search, setSearch] = useState('')
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -43,24 +52,16 @@ const RiskReviewMonitoringView = () => {
     severity: 'success'
   })
 
+  // Track whether we've already hydrated from server-provided initialData.
+  // useRef so the guard never triggers a re-render.
+  const hasHydratedRef = useRef(!!initialData)
+
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
       const res = await getAllReviewsPaged({ Page: page + 1, PageSize: pageSize, SearchTerm: search || undefined })
-      const reviews = res.items || []
-      setItems(reviews)
+      setItems(res.items || [])
       setTotalCount(res.totalCount || 0)
-
-      // Fetch parent risks for all unique riskRegisterIds in parallel
-      const uniqueRiskIds = [...new Set(reviews.map(r => r.riskRegisterId).filter(Boolean))]
-      const results = await Promise.allSettled(uniqueRiskIds.map(id => getRiskById(id)))
-      const map: Record<string, RiskDataType> = {}
-      results.forEach((result, idx) => {
-        if (result.status === 'fulfilled') {
-          map[uniqueRiskIds[idx]] = result.value
-        }
-      })
-      setRiskMap(map)
     } catch {
       setSnackbar({ open: true, message: t?.review?.snackbar?.loadFailed ?? '...', severity: 'error' })
     } finally {
@@ -69,8 +70,22 @@ const RiskReviewMonitoringView = () => {
   }, [page, pageSize, search])
 
   useEffect(() => {
+    if (hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
     fetchData()
-  }, [fetchData])
+  }, [page, pageSize, search])
+
+  // ── URL sync (state → URL only) ──
+  useEffect(() => {
+    if (hasHydratedRef.current) return
+    const params = new URLSearchParams()
+    if (search) params.set('SearchTerm', search)
+    if (page > 0) params.set('page', String(page))
+    if (pageSize !== 10) params.set('pageSize', String(pageSize))
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }, [search, page, pageSize])
 
   const handleDelete = async (review: RiskReviewResponse) => {
     if (!window.confirm('Delete this review?')) return
@@ -262,11 +277,11 @@ const RiskReviewMonitoringView = () => {
                     </TableCell>
                     <TableCell sx={{ py: 2 }}>
                       {(() => {
-                        const parentRisk = riskMap[r.riskRegisterId]
-                        if (!parentRisk) {
+                        // Use parent risk status fields included in the review response.
+                        // Falls back to '—' if the backend does not yet include them.
+                        if (r.riskStatus === undefined) {
                           return <Chip label='—' size='small' sx={{ fontWeight: 600, fontSize: '0.75rem' }} />
                         }
-                        const lifecycle = getRiskLifecycleStatus(parentRisk)
                         const colorMap: Record<number, 'default' | 'success' | 'warning' | 'error'> = {
                           0: 'success', // Open
                           1: 'warning', // InProgress
@@ -275,9 +290,9 @@ const RiskReviewMonitoringView = () => {
                         }
                         return (
                           <Chip
-                            label={`${lifecycle.statusColor} ${lifecycle.statusName}`}
+                            label={`${r.riskStatusColor ?? ''} ${r.riskStatusName ?? ''}`.trim()}
                             size='small'
-                            color={colorMap[lifecycle.status] ?? 'default'}
+                            color={colorMap[r.riskStatus] ?? 'default'}
                             sx={{ fontWeight: 600, fontSize: '0.75rem' }}
                           />
                         )
@@ -285,8 +300,9 @@ const RiskReviewMonitoringView = () => {
                     </TableCell>
                     <TableCell sx={{ py: 2 }} align='center'>
                       {(() => {
-                        const parentRisk = riskMap[r.riskRegisterId]
-                        const riskIsClosed = parentRisk ? isRiskClosed(parentRisk) : false
+                        // A risk is closed when its status is Closed (3).
+                        // Uses riskStatus from the review response — no extra API call needed.
+                        const riskIsClosed = r.riskStatus === RiskStatus.Closed
 
                         if (riskIsClosed) {
                           return (

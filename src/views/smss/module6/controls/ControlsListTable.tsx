@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import {
   Box,
@@ -31,8 +31,10 @@ import {
   Paper,
   Avatar
 } from '@mui/material'
-import { getControls, deleteControl } from '@/services/controlService'
-import type { ControlItem } from '@/services/controlService'
+import { getControls } from '@/services/controlService'
+import { invalidateControlsCache } from '@/services/controlService'
+import type { ControlItem, ControlPagedResponse } from '@/services/controlService'
+import { deleteControlAction } from '@/server/actions/controlActions'
 import { getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
 import { CONTROL_TYPES } from '@/constants/controlTypes'
@@ -110,7 +112,16 @@ const LoadingState = ({ l }: { l: Record<string, string> }) => (
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const ControlsListTable = () => {
+type ControlsListTableProps = {
+  /**
+   * Optional server-side pre-fetched data.
+   * When provided, the component skips its own initial fetch.
+   * Subsequent filter/pagination changes still trigger client-side fetches.
+   */
+  initialData?: ControlPagedResponse
+}
+
+const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
   const { lang: locale } = useParams()
   const router = useRouter()
   const t = useRiskTranslations()
@@ -126,11 +137,11 @@ const ControlsListTable = () => {
     { value: 2 as const, label: v.verified ?? 'Verified' }
   ]
 
-  const [items, setItems] = useState<ControlItem[]>([])
-  const [totalCount, setTotalCount] = useState(0)
+  const [items, setItems] = useState<ControlItem[]>(initialData?.items ?? [])
+  const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialData)
   const [search, setSearch] = useState('')
   const [controlTypeFilter, setControlTypeFilter] = useState<number | ''>('')
   const [verificationFilter, setVerificationFilter] = useState<number | ''>('')
@@ -153,6 +164,10 @@ const ControlsListTable = () => {
       .catch(() => {})
   }, [])
 
+  // hasHydratedRef: useRef so the guard never triggers a re-render.
+  // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
+  const hasHydratedRef = useRef(!!initialData)
+
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
@@ -174,14 +189,33 @@ const ControlsListTable = () => {
   }, [page, pageSize, search, controlTypeFilter, verificationFilter, responsibleUserFilter])
 
   useEffect(() => {
+    if (hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
     fetchData()
-  }, [fetchData])
+  }, [page, pageSize, search, controlTypeFilter, verificationFilter, responsibleUserFilter])
+
+  // ── URL sync (state → URL only) ──
+  useEffect(() => {
+    if (hasHydratedRef.current) return
+    const params = new URLSearchParams()
+    if (search) params.set('SearchTerm', search)
+    if (controlTypeFilter !== '') params.set('controlType', String(controlTypeFilter))
+    if (verificationFilter !== '') params.set('verificationStatus', String(verificationFilter))
+    if (responsibleUserFilter) params.set('responsibleUserId', responsibleUserFilter)
+    if (page > 0) params.set('page', String(page))
+    if (pageSize !== 10) params.set('pageSize', String(pageSize))
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }, [search, controlTypeFilter, verificationFilter, responsibleUserFilter, page, pageSize])
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
     try {
-      await deleteControl(deleteTarget.id)
+      const result = await deleteControlAction(deleteTarget.id)
+      if (!result.success) throw new Error(result.error ?? 'Failed to delete control')
+      invalidateControlsCache()
       setSnackbar({ open: true, message: c?.snackbar?.deleted ?? 'Control deleted successfully.', severity: 'success' })
       setDeleteTarget(null)
       fetchData()

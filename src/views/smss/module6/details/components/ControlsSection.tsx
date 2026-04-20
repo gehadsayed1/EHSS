@@ -22,12 +22,13 @@ import {
 import type { RiskDataType } from '@/services/riskService'
 import { getUsers, type User } from '@/services/usersService'
 import { getDepartments } from '@/services/departmentService'
-import { getRiskControls, deleteRiskControl, type RiskControlResponse } from '@/services/riskControlsService'
+import { getRiskControls, type RiskControlResponse } from '@/services/riskControlsService'
 import { getControlTypeName } from '@/constants/controlTypes'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import RiskControlsForm from './RiskControlsForm'
 import ControlDetailsDialog from './ControlDetailsDialog'
 import VerifyControlButton from './VerifyControlButton'
+import { deleteControlAction } from '@/server/actions/controlActions'
 
 type Props = { risk: RiskDataType }
 
@@ -76,7 +77,8 @@ const ControlsSection = ({ risk }: Props) => {
   const handleDeleteControl = async (control: any) => {
     if (!window.confirm(c?.delete?.confirm)) return
     try {
-      await deleteRiskControl(control.id)
+      const result = await deleteControlAction(control.id)
+      if (!result.success) throw new Error(result.error ?? 'Failed to delete control')
       refreshControls()
     } catch {
       setToast({ open: true, message: c?.delete?.failed ?? '...', severity: 'error' })

@@ -16,9 +16,10 @@ import {
 } from '@mui/material'
 import { getRisks } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
-import { linkControlToRisk } from '@/services/controlService'
 import type { ControlItem } from '@/services/controlService'
+import { invalidateControlsCache } from '@/services/controlService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { linkControlAction } from '@/server/actions/controlActions'
 
 type Props = {
   open: boolean
@@ -60,13 +61,14 @@ const LinkControlToRiskDialog = ({ open, control, onClose, onLinked, onError }: 
     if (!control || !selectedRisk) return
     setLinking(true)
     try {
-      const updated = await linkControlToRisk(control, selectedRisk.id)
-      // Merge risk info the API may not echo back
+      const result = await linkControlAction(control, selectedRisk.id)
+      if (!result.success || !result.data) throw new Error(result.error ?? 'Failed to link control')
+      invalidateControlsCache()
       onLinked({
-        ...updated,
+        ...result.data,
         riskRegisterId: selectedRisk.id,
-        riskNumber: updated.riskNumber ?? selectedRisk.riskNumber,
-        riskTitle: updated.riskTitle ?? selectedRisk.title
+        riskNumber: result.data.riskNumber ?? selectedRisk.riskNumber,
+        riskTitle: result.data.riskTitle ?? selectedRisk.title
       })
       onClose()
     } catch {

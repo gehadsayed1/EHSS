@@ -171,30 +171,9 @@ export const getJSAById = async (id: string): Promise<JSAResponse> => {
   return response.data
 }
 
-export const createJSA = async (payload: JSACreateData): Promise<JSAResponse> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.jsa, payload)
-  return response.data
-}
-
-export const updateJSA = async (id: string, payload: JSAUpdateData): Promise<JSAResponse> => {
-  // PUT expects the full JSA object — merge the update payload with the
-  // read-only fields the backend requires back in the body.
-  const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.jsa}/${id}`, payload)
-  return response.data
-}
-
-export const deleteJSA = async (id: string): Promise<void> => {
-  await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.jsa}/${id}`)
-}
-
-export const approveJSA = async (id: string, payload: JSAApprovePayload): Promise<JSAResponse> => {
-  const response = await axiosInstance.post(`${ENDPOINT_PATHS.Risk.jsa}/${id}/approve`, payload)
-  return response.data
-}
-
-export const expireJSA = async (id: string): Promise<void> => {
-  await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.jsa}/${id}`)
-}
+// ─── Mutation functions removed ───────────────────────────────────────────────
+// createJSA, updateJSA, deleteJSA, approveJSA, expireJSA, linkHazardToRisk have
+// been replaced by Server Actions in src/server/actions/jsaActions.ts.
 
 // ---------------------------------------------------------------------------
 // Domain-model convenience wrappers (non-breaking additions)
