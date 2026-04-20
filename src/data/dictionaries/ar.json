@@ -775,7 +775,8 @@
     "results": "نتيجة",
     "usageCount": "عدد الاستخدامات",
     "select": "اختر",
-    "downloadError": "حدث خطأ أثناء تحميل الملف"
+    "downloadError": "حدث خطأ أثناء تحميل الملف",
+    "uploading": "جاري الرفع..."
   },
   "module_1": {
     "companyInfo": {

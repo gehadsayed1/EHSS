@@ -46,18 +46,20 @@ const FileUploader = ({
     setFiles(initialFiles)
   }, [initialFiles])
 
-  const acceptedFormats = useMemo(() => {
+  const acceptedFormats = useMemo((): Accept | undefined => {
+    if (acceptType === 'all') return undefined
+
     const formats: Accept = {}
 
-    if (acceptType === 'image' || acceptType === 'all') {
+    if (acceptType === 'image') {
       formats['image/*'] = ['.png', '.jpg', '.jpeg', '.gif', '.webp']
     }
 
-    if (acceptType === 'pdf' || acceptType === 'all') {
+    if (acceptType === 'pdf') {
       formats['application/pdf'] = ['.pdf']
     }
 
-    if (acceptType === 'excel' || acceptType === 'all') {
+    if (acceptType === 'excel') {
       formats['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'] = ['.xlsx']
       formats['application/vnd.ms-excel'] = ['.xls']
     }
@@ -98,8 +100,29 @@ const FileUploader = ({
   // أيقونة الملف بناءً على نوعه
   const getFileIcon = (f: File) => {
     if (f.type.includes('pdf')) return 'ri-file-pdf-line text-error'
-    if (f.type.includes('excel') || f.name.endsWith('.xlsx')) return 'ri-file-excel-line text-success'
+    if (f.type.includes('excel') || f.name.endsWith('.xlsx') || f.name.endsWith('.xls'))
+      return 'ri-file-excel-line text-success'
     if (f.type.startsWith('image/')) return 'ri-image-line text-primary'
+    if (f.type.startsWith('video/')) return 'ri-video-line text-secondary'
+    if (
+      f.type.includes('word') ||
+      f.type.includes('wordprocessingml') ||
+      f.name.endsWith('.doc') ||
+      f.name.endsWith('.docx')
+    )
+      return 'ri-file-word-line text-primary'
+    if (
+      f.type.includes('zip') ||
+      f.type.includes('rar') ||
+      f.type.includes('7z') ||
+      f.type.includes('tar') ||
+      f.name.endsWith('.zip') ||
+      f.name.endsWith('.rar') ||
+      f.name.endsWith('.7z') ||
+      f.name.endsWith('.tar') ||
+      f.name.endsWith('.gz')
+    )
+      return 'ri-file-zip-line text-warning'
 
     return 'ri-file-line'
   }
