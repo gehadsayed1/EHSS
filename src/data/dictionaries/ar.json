@@ -2128,8 +2128,8 @@
       "statusFilter": {
         "all": "جميع الحالات",
         "open": "مفتوح",
-        "inProgress": "قيد المعالجة",
-        "monitored": "تحت المراقبة",
+        "inProgress": "قيد المراجعة",
+        "monitored": "قيد المعالجة",
         "closed": "مغلق"
       },
       "sourceFilter": {
@@ -2254,8 +2254,8 @@
         },
         "statusOptions": {
           "open": "مفتوح",
-          "inProgress": "قيد المعالجة",
-          "monitored": "تحت المراقبة",
+          "inProgress": "قيد المراجعة",
+          "monitored": "قيد المعالجة",
           "closed": "مغلق"
         }
       },
