@@ -211,9 +211,5 @@ export const getHazardsList = async (): Promise<HazardListItem[]> => {
 }
 
 // ---------------------------------------------------------------------------
-// Risk linkage — POST /Risk/hazards/{hazardId}/link/{riskId}
+// linkHazardToRisk removed — replaced by hazardActions.linkHazardToRiskAction
 // ---------------------------------------------------------------------------
-
-export const linkHazardToRisk = async (hazardId: string, riskId: string): Promise<void> => {
-  await axiosInstance.post(`${ENDPOINT_PATHS.Risk.hazards}/${hazardId}/link/${riskId}`)
-}

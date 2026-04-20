@@ -21,11 +21,12 @@ import {
   Alert,
   Snackbar
 } from '@mui/material'
-import { getAllReviewsPaged, deleteReview } from '@/services/riskReviewService'
+import { getAllReviewsPaged } from '@/services/riskReviewService'
 import type { RiskReviewResponse } from '@/services/riskReviewService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { ReviewPagedResponse } from '@/server/queries/reviewQueries'
 import { RiskStatus } from '@/types/risk/enums'
+import { deleteReviewAction } from '@/server/actions/reviewActions'
 
 type RiskReviewMonitoringViewProps = {
   /**
@@ -90,7 +91,8 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
   const handleDelete = async (review: RiskReviewResponse) => {
     if (!window.confirm('Delete this review?')) return
     try {
-      await deleteReview(review.id)
+      const result = await deleteReviewAction(review.id)
+      if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: t?.review?.snackbar?.deleted ?? '...', severity: 'success' })
       fetchData()
     } catch {

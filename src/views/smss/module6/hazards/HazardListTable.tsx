@@ -33,7 +33,7 @@ import {
   ClickAwayListener
 } from '@mui/material'
 import { getHazardsPaged } from '@/services/hazardService'
-import type { HazardListItem } from '@/services/hazardService'
+import type { HazardListItem, HazardPagedResponse } from '@/services/hazardService'
 import { getRisks } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
@@ -286,18 +286,24 @@ const LoadingState = () => (
   </Box>
 )
 
-const HazardListTable = () => {
+type HazardListTableProps = {
+  initialData?: HazardPagedResponse
+}
+
+const HazardListTable = ({ initialData }: HazardListTableProps) => {
   const router = useRouter()
   const { lang: locale } = useParams()
   const t = useRiskTranslations()
   const h = t?.hazard
   const lr = h?.linkRisk ?? {}
 
-  const [items, setItems] = useState<HazardListItem[]>([])
-  const [totalCount, setTotalCount] = useState(0)
+  const hasHydratedRef = useRef(!!initialData)
+
+  const [items, setItems] = useState<HazardListItem[]>(initialData?.items ?? [])
+  const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialData)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<number | ''>('')
   const [sourceFilter, setSourceFilter] = useState('')
@@ -312,6 +318,10 @@ const HazardListTable = () => {
   })
 
   const fetchData = useCallback(async () => {
+    if (hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
     setLoading(true)
     try {
       const res = await getHazardsPaged({

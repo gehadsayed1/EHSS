@@ -147,23 +147,7 @@ export async function expireJSAAction(id: string): Promise<ActionResult> {
   }
 }
 
-// ─── Link hazard to risk ──────────────────────────────────────────────────────
-
-/**
- * Link a hazard to a risk register record.
- * Replaces: jsaService.linkHazardToRisk()
- * Called from: JSAForm (manual risk linker)
- */
-export async function linkHazardToRiskAction(hazardId: string, riskId: string): Promise<ActionResult> {
-  try {
-    await serverFetch(`/Risk/hazards/${hazardId}/link/${riskId}`, { method: 'POST' })
-
-    revalidateTag(CACHE_TAGS.riskById(riskId), 'no-store')
-
-    return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to link hazard to risk'
-    console.error('[linkHazardToRiskAction]', message)
-    return { success: false, error: message }
-  }
-}
+// ─── linkHazardToRiskAction removed ──────────────────────────────────────────
+// Canonical implementation with correct cache invalidation lives in:
+// src/server/actions/hazardActions.ts → linkHazardToRiskAction
+// JSAForm now imports from hazardActions directly.
