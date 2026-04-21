@@ -1781,6 +1781,7 @@
         "dueDate": "تاريخ الاستحقاق",
         "verificationStatus": "حالة التحقق",
         "actions": "الإجراءات",
+        "controlNumber": "رقم الإجراء",
         "control": "إجراء التحكم",
         "linkedRisk": "الخطر المرتبط",
         "type": "النوع",
@@ -1864,6 +1865,11 @@
         "saveFailed": "فشل حفظ إجراء التحكم.",
         "riskRequired": "سجل المخاطر مطلوب.",
         "descriptionRequired": "الوصف (EN) مطلوب.",
+        "steps": {
+          "classification": "التصنيف",
+          "descriptionResponsibility": "الوصف والمسؤولية",
+          "verificationReview": "التحقق والمراجعة"
+        },
         "sections": {
           "riskClassification": "تصنيف الخطر وإجراء التحكم",
           "description": "الوصف",
@@ -2017,10 +2023,12 @@
       "searchPlaceholder": "بحث باسم المهمة أو رقم التحليل...",
       "editDialogTitle": "تعديل التحليل - {jsaNumber}",
       "columns": {
+        "jsaNumber": "رقم التحليل",
         "task": "المهمة",
         "scope": "النطاق",
         "status": "الحالة",
         "steps": "الخطوات",
+        "expiry": "تاريخ الانتهاء",
         "created": "أنشئ في",
         "actions": "الإجراءات"
       },
@@ -2047,6 +2055,9 @@
       },
       "form": {
         "generalInfo": "المعلومات العامة",
+        "generalInfoDesc": "اسم المهمة والموقع والقسم وتاريخ الانتهاء",
+        "controlsDesc": "إضافة تدابير التحكم ومتطلبات معدات الحماية الشخصية لكل خطر",
+        "reviewDesc": "مراجعة جميع المعلومات قبل الإرسال",
         "taskNameEn": "اسم المهمة (EN)",
         "taskNameAr": "اسم المهمة (AR)",
         "department": "القسم",
@@ -2123,6 +2134,10 @@
       "wizard": {
         "stepGeneralInfo": "المعلومات العامة",
         "stepGeneralInfoDesc": "اسم المهمة، الموقع، القسم",
+        "stepStepsDefinition": "الخطوات",
+        "stepStepsDefinitionDesc": "تحديد خطوات المهمة",
+        "stepHazards": "الأخطار",
+        "stepHazardsDesc": "إضافة أخطار لكل خطوة",
         "stepStepsHazards": "الخطوات والأخطار",
         "stepStepsHazardsDesc": "تحديد خطوات المهمة والأخطار",
         "stepControls": "الضوابط",
@@ -2152,10 +2167,12 @@
       "identifyHazard": "تحديد خطر",
       "searchPlaceholder": "بحث بنوع الخطر أو الوصف أو الرقم...",
       "columns": {
+        "hazardNumber": "رقم الخطر",
         "hazard": "الخطر",
         "taskScope": "المهمة / النطاق",
         "source": "المصدر",
         "status": "الحالة",
+        "consequence": "العواقب المحتملة",
         "reported": "تاريخ الإبلاغ",
         "linkedRisk": "الخطر المرتبط",
         "actions": "الإجراءات"
@@ -2257,7 +2274,8 @@
         "updateButton": "تحديث الخطر",
         "saveFailed": "فشل حفظ الخطر.",
         "steps": {
-          "basicInfo": "المعلومات الأساسية",
+          "basicInfo": "هوية الخطر",
+          "taskConsequence": "المهمة والعواقب",
           "riskLinking": "ربط المخاطر",
           "controls": "الضوابط",
           "review": "مراجعة وإرسال"
@@ -2272,7 +2290,10 @@
         "sections": {
           "hazardIdentity": "هوية الخطر",
           "taskConsequence": "المهمة والعواقب المحتملة",
-          "locationClassification": "الموقع والتصنيف"
+          "locationClassification": "الموقع والتصنيف",
+          "taskConsequenceSubtitle": "صف المهمة المعنية والعواقب المحتملة",
+          "locationClassificationSubtitle": "مكان حدوث الخطر وكيفية تصنيفه",
+          "hazardIdentitySubtitle": "تحديد الخطر وتصنيفه"
         },
         "fields": {
           "hazardTypeEn": "نوع الخطر (EN)",
@@ -2293,6 +2314,20 @@
           "sourceNone": "لا يوجد",
           "status": "الحالة"
         },
+        "hazardTypeOptions": [
+          "جسدي",
+          "كيميائي",
+          "بيولوجي",
+          "إرغونومي",
+          "نفسي اجتماعي",
+          "كهربائي",
+          "ميكانيكي",
+          "حريق",
+          "انزلاق / تعثر",
+          "بيئي",
+          "إشعاعي",
+          "أخرى"
+        ],
         "sourceOptions": {
           "incident": "حادثة",
           "observation": "ملاحظة",

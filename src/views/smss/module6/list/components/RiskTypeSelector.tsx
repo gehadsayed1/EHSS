@@ -39,22 +39,22 @@ const RiskTypeSelector = ({ selectedRiskType, onRiskTypeSelect }: RiskTypeSelect
   return (
     <Box sx={{ py: 2 }}>
       {/* Section heading */}
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
+      <Box sx={{ textAlign: 'center', mb: 2 }}>
         <Box
           sx={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 64,
-            height: 64,
+            width: 52,
+            height: 52,
             borderRadius: '14px',
             bgcolor: 'primary.lighter',
             mb: 2
           }}
         >
-          <i className='ri-list-check-3' style={{ fontSize: 34, color: 'var(--mui-palette-primary-main)' }} />
+          <i className='ri-list-check-3' style={{ fontSize: 26, color: 'var(--mui-palette-primary-main)' }} />
         </Box>
-        <Typography variant='h4' fontWeight={700} gutterBottom>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
           {t?.form?.type?.selectTitle ?? 'Select Risk Type'}
         </Typography>
         <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 420, mx: 'auto' }}>
@@ -62,7 +62,7 @@ const RiskTypeSelector = ({ selectedRiskType, onRiskTypeSelect }: RiskTypeSelect
         </Typography>
       </Box>
 
-      <Grid container spacing={3} justifyContent='center' alignItems='stretch'>
+      <Grid container spacing={2} justifyContent='center' alignItems='stretch'>
         {riskTypes.map(({ type, icon, color, gradient, featureKeys }) => {
           const isSelected = selectedRiskType === type
           const label = type === 'chemical' ? t?.form?.type?.chemical : t?.form?.type?.other
@@ -80,7 +80,7 @@ const RiskTypeSelector = ({ selectedRiskType, onRiskTypeSelect }: RiskTypeSelect
                   border: '2px solid',
                   borderColor: isSelected ? `${color}.main` : 'divider',
                   bgcolor: 'background.paper',
-                  p: 3,
+                  p: 2,
                   width: '100%',
                   display: 'flex',
                   flexDirection: 'column',
@@ -132,8 +132,8 @@ const RiskTypeSelector = ({ selectedRiskType, onRiskTypeSelect }: RiskTypeSelect
                 {/* Icon — centered */}
                 <Box
                   sx={{
-                    width: 76,
-                    height: 76,
+                    width: 60,
+                    height: 60,
                     borderRadius: '14px',
                     background: isSelected ? gradient : `rgba(var(--mui-palette-${color}-mainChannel) / 0.1)`,
                     display: 'flex',
@@ -148,13 +148,13 @@ const RiskTypeSelector = ({ selectedRiskType, onRiskTypeSelect }: RiskTypeSelect
                   <i
                     className={icon}
                     style={{
-                      fontSize: 36,
+                      fontSize: 28,
                       color: isSelected ? 'white' : `var(--mui-palette-${color}-main)`
                     }}
                   />
                 </Box>
 
-                <Typography variant='h5' fontWeight={700} sx={{ mb: 0.75, textAlign: 'center' }}>
+                <Typography variant='h6' fontWeight={700} sx={{ mb: 0.75, textAlign: 'center' }}>
                   {label}
                 </Typography>
                 <Typography variant='body1' color='text.secondary' sx={{ mb: 2, lineHeight: 1.6, textAlign: 'center' }}>

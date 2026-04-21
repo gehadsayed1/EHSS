@@ -6,18 +6,16 @@ export const useFormValidation = ({ currentStep, isEdit, riskType, baseFormData 
   const s = t?.form?.steps
 
   const isStepValid = () => {
+    // First step always requires a title (both create step 1 and edit step 0)
     if (currentStep === 0 && !isEdit) return riskType !== null
-    if (currentStep === 1 || (currentStep === 0 && isEdit)) return baseFormData.title.trim() !== ''
+    if (currentStep === 1 && !isEdit) return baseFormData.title.trim() !== ''
+    if (currentStep === 0 && isEdit) return baseFormData.title.trim() !== ''
     return true
   }
 
   const getSteps = () => {
-    if (isEdit) {
-      return [s?.basicInfo ?? 'Basic Information', s?.review ?? 'Review']
-    }
     if (riskType === 'chemical') {
-      return [
-        s?.type ?? 'Risk Type',
+      const steps = [
         s?.basicInfo ?? 'Basic Information',
         s?.ownership ?? 'Ownership',
         s?.locationExposure ?? 'Location & Exposure',
@@ -25,15 +23,18 @@ export const useFormValidation = ({ currentStep, isEdit, riskType, baseFormData 
         s?.sdsSections ?? 'SDS Sections',
         s?.review ?? 'Review'
       ]
+      // Create mode prepends Risk Type selector
+      return isEdit ? steps : [s?.type ?? 'Risk Type', ...steps]
     }
-    return [
-      s?.type ?? 'Risk Type',
+
+    const steps = [
       s?.basicInfo ?? 'Basic Information',
       s?.ownership ?? 'Ownership',
       s?.locationExposure ?? 'Location & Exposure',
       s?.statusSubmit ?? 'Status & Submit',
       s?.review ?? 'Review'
     ]
+    return isEdit ? steps : [s?.type ?? 'Risk Type', ...steps]
   }
 
   return { isStepValid, getSteps }

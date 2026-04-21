@@ -1,15 +1,13 @@
 /**
  * Job Risk Analysis (JSA) listing page — Server Component.
  *
- * Fetches the first page of JSAs server-side so the table renders with data
- * on the initial HTML response — no loading spinner on first visit.
- *
- * searchParams is typed as Promise<...> per Next.js 15+ requirement.
- * Falls back gracefully if the server fetch fails.
+ * Fetches the first page of JSAs + form lookup data (departments, sites)
+ * server-side so the table and edit modal open instantly with no loading.
  */
 
 import JSAListTable from '@/views/smss/module6/jsa/JSAListTable'
 import { fetchJSAPaged } from '@/server/queries/jsaQueries'
+import { fetchDepartments, fetchSites } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 
 type Props = {
@@ -19,17 +17,18 @@ type Props = {
 const JobRiskAnalysisPage = async ({ searchParams }: Props) => {
   const params = await searchParams
 
-  const initialData = await fetchJSAPaged({
-    Page: parsePage(params),
-    PageSize: parsePageSize(params),
-    SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
-    status: typeof params.status === 'string' ? params.status : undefined
-  }).catch(err => {
-    console.error('[JobRiskAnalysisPage] Server-side prefetch failed:', err)
-    return undefined
-  })
+  const [initialData, departments, sites] = await Promise.all([
+    fetchJSAPaged({
+      Page: parsePage(params),
+      PageSize: parsePageSize(params),
+      SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
+      status: typeof params.status === 'string' ? params.status : undefined
+    }).catch(() => undefined),
+    fetchDepartments(),
+    fetchSites()
+  ])
 
-  return <JSAListTable initialData={initialData} />
+  return <JSAListTable initialData={initialData} departments={departments} sites={sites} />
 }
 
 export default JobRiskAnalysisPage

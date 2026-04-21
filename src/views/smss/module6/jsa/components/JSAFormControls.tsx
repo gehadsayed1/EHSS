@@ -1,22 +1,16 @@
 'use client'
 
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Paper,
-  IconButton,
-  Tooltip,
-  Chip,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem
-} from '@mui/material'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import TextField from '@mui/material/TextField'
+import Button from '@mui/material/Button'
+import Paper from '@mui/material/Paper'
+import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
+import Chip from '@mui/material/Chip'
+import Autocomplete from '@mui/material/Autocomplete'
 import type { FormStep, FormControl as FormControlType } from '../JSAForm'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
-import { ControlType } from '@/types/risk/enums'
 
 type ControlTypeOption = { value: number; label: string }
 
@@ -33,12 +27,24 @@ type Props = {
   onRemovePPETag: (stepKey: string, hazardKey: string, ctrlKey: string, tag: string) => void
 }
 
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
+
 const JSAFormControls = ({
   f,
   steps,
   controlTypeOptions,
-  cardSx,
-  hdr,
   onAddControl,
   onRemoveControl,
   onUpdateControl,
@@ -46,9 +52,42 @@ const JSAFormControls = ({
   onRemovePPETag
 }: Props) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    {/* Page heading */}
+    <Box sx={{ textAlign: 'center', mb: 1 }}>
+      <Box
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 52,
+          height: 52,
+          borderRadius: '14px',
+          bgcolor: 'success.lighter',
+          mb: 2
+        }}
+      >
+        <i className='ri-shield-check-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
+      </Box>
+      <Typography variant='h5' fontWeight={700} gutterBottom>
+        {f.controls ?? 'Controls'}
+      </Typography>
+      <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+        {f.controlsDesc ?? 'Add control measures and PPE requirements per hazard'}
+      </Typography>
+    </Box>
+
     {steps.length === 0 && (
-      <Box sx={{ py: 5, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 2 }}>
-        <i className='ri-arrow-left-line' style={{ fontSize: 28, opacity: 0.3 }} />
+      <Box
+        sx={{
+          py: 5,
+          textAlign: 'center',
+          border: '2px dashed',
+          borderColor: 'divider',
+          borderRadius: '14px',
+          bgcolor: 'action.hover'
+        }}
+      >
+        <i className='ri-list-ordered' style={{ fontSize: 32, opacity: 0.25 }} />
         <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
           {f.noStepsDefined}
         </Typography>
@@ -56,58 +95,101 @@ const JSAFormControls = ({
     )}
 
     {steps.map((step, si) => (
-      <Paper key={step._key} sx={cardSx} elevation={0}>
-        <Box sx={hdr('grey.100')}>
+      <Paper
+        key={step._key}
+        elevation={0}
+        sx={{ border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}
+      >
+        {/* Step header */}
+        <Box
+          sx={{
+            px: 2.5,
+            py: 1.5,
+            bgcolor: 'action.hover',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box
               sx={{
                 width: 28,
                 height: 28,
-                borderRadius: '50%',
-                bgcolor: 'primary.main',
+                borderRadius: '10px',
+                background:
+                  'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: '0.75rem',
-                fontWeight: 700
+                fontWeight: 700,
+                boxShadow: '0 2px 6px rgba(var(--mui-palette-primary-mainChannel) / 0.3)'
               }}
             >
               {si + 1}
             </Box>
-            <Typography variant='body2' fontWeight={600}>
-              {step.description || f.stepLabel.replace('{n}', String(si + 1))}
-            </Typography>
+            <Box>
+              <Typography variant='body2' fontWeight={700}>
+                {step.description || f.stepLabel?.replace('{n}', String(si + 1))}
+              </Typography>
+              {step.descriptionAr && (
+                <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                  {step.descriptionAr}
+                </Typography>
+              )}
+            </Box>
           </Box>
           <Chip
-            label={
-              step.hazards.length === 1
-                ? f.hazardCount.replace('{count}', String(step.hazards.length))
-                : f.hazardCountPlural.replace('{count}', String(step.hazards.length))
-            }
+            label={`${step.hazards.length} ${f.hazards ?? 'hazards'}`}
             size='small'
-            color='error'
+            color='warning'
             variant='tonal'
+            icon={<i className='ri-alert-line' style={{ fontSize: 11, marginLeft: 6 }} />}
+            sx={{ fontSize: '0.7rem', fontWeight: 600 }}
           />
         </Box>
 
         {step.hazards.length === 0 ? (
-          <Box sx={{ p: 3, textAlign: 'center' }}>
-            <Typography variant='body2' color='text.disabled'>
+          <Box
+            sx={{
+              p: 3,
+              textAlign: 'center',
+              border: '2px dashed',
+              borderColor: 'divider',
+              borderRadius: '14px',
+              bgcolor: 'action.hover',
+              m: 2
+            }}
+          >
+            <i className='ri-alert-line' style={{ fontSize: 28, opacity: 0.25 }} />
+            <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
               {f.noHazardsInStep}
             </Typography>
           </Box>
         ) : (
           <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             {step.hazards.map((hazard, hi) => (
-              <Box key={hazard._key} sx={{ pl: 2, borderLeft: '3px solid', borderLeftColor: 'error.main' }}>
+              <Box
+                key={hazard._key}
+                sx={{
+                  pl: 2,
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'warning.main',
+                  mb: 1
+                }}
+              >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                   <Box
                     sx={{
                       width: 20,
                       height: 20,
-                      borderRadius: '50%',
-                      bgcolor: 'error.main',
+                      borderRadius: '6px',
+                      background:
+                        'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))',
                       color: '#fff',
                       display: 'flex',
                       alignItems: 'center',
@@ -119,8 +201,8 @@ const JSAFormControls = ({
                   >
                     {hi + 1}
                   </Box>
-                  <Typography variant='body2' fontWeight={700} color='error.dark'>
-                    {hazard.hazardType || f.hazardLabel.replace('{n}', String(hi + 1))}
+                  <Typography variant='body2' fontWeight={700} color='text.primary'>
+                    {hazard.hazardType || f.hazardLabel?.replace('{n}', String(hi + 1))}
                   </Typography>
                   {hazard.description && (
                     <Typography variant='caption' color='text.secondary' noWrap sx={{ flex: 1 }}>
@@ -129,16 +211,28 @@ const JSAFormControls = ({
                   )}
                 </Box>
 
-                <Box sx={{ pl: 1.5, borderLeft: '2px solid', borderLeftColor: 'success.light' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                    <i
-                      className='ri-shield-check-line'
-                      style={{ fontSize: 13, color: 'var(--mui-palette-success-main)' }}
-                    />
+                <Box sx={{ pl: 2, borderLeft: '2px solid', borderLeftColor: 'success.main' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                    <Box
+                      sx={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: '7px',
+                        bgcolor: 'success.lighter',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <i
+                        className='ri-shield-check-line'
+                        style={{ fontSize: 12, color: 'var(--mui-palette-success-main)' }}
+                      />
+                    </Box>
                     <Typography
                       variant='caption'
                       fontWeight={700}
-                      color='success.dark'
+                      color='text.primary'
                       sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.72rem' }}
                     >
                       {f.controls}
@@ -159,7 +253,7 @@ const JSAFormControls = ({
                         textAlign: 'center',
                         border: '1px dashed',
                         borderColor: 'success.light',
-                        borderRadius: 1,
+                        borderRadius: '14px',
                         bgcolor: 'success.lighter',
                         mb: 1.5
                       }}
@@ -171,140 +265,160 @@ const JSAFormControls = ({
                     </Box>
                   )}
 
-                  {hazard.controls.length > 0 && (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 1.5 }}>
-                      {hazard.controls.map((ctrl, ci) => (
-                        <Paper
-                          key={ctrl._key}
-                          elevation={0}
+                  {hazard.controls.map((ctrl, ci) => (
+                    <Paper
+                      key={ctrl._key}
+                      elevation={0}
+                      sx={{
+                        border: '1.5px solid',
+                        borderColor: 'success.light',
+                        borderRadius: '14px',
+                        p: 2,
+                        mb: 1
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                        <Box
                           sx={{
-                            border: '1px solid',
-                            borderColor: 'success.light',
-                            borderRadius: 1.5,
-                            p: 2,
-                            bgcolor: 'background.paper'
+                            width: 22,
+                            height: 22,
+                            borderRadius: '7px',
+                            background:
+                              'linear-gradient(135deg, var(--mui-palette-success-light), var(--mui-palette-success-dark))',
+                            color: '#fff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.65rem',
+                            fontWeight: 700,
+                            flexShrink: 0
                           }}
                         >
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                            <Typography variant='caption' color='success.dark' fontWeight={700} sx={{ minWidth: 60 }}>
-                              {f.controlLabel.replace('{n}', String(ci + 1))}
-                            </Typography>
-                            <FormControl size='small' sx={{ minWidth: 180 }}>
-                              <InputLabel>{f.type}</InputLabel>
-                              <Select
-                                label={f.type}
-                                value={ctrl.controlType}
-                                onChange={e =>
-                                  onUpdateControl(step._key, hazard._key, ctrl._key, {
-                                    controlType: Number(e.target.value)
-                                  })
-                                }
-                              >
-                                {controlTypeOptions.map(o => (
-                                  <MenuItem key={o.value} value={o.value}>
-                                    {o.label}
-                                  </MenuItem>
-                                ))}
-                              </Select>
-                            </FormControl>
-                            <Box sx={{ flex: 1 }} />
-                            <Tooltip title={f.removeControl}>
-                              <IconButton
-                                size='small'
-                                color='error'
-                                onClick={() => onRemoveControl(step._key, hazard._key, ctrl._key)}
-                                sx={{
-                                  border: '1px solid',
-                                  borderColor: 'error.light',
-                                  bgcolor: 'error.lighter',
-                                  '&:hover': { bgcolor: 'error.main', color: '#fff', borderColor: 'error.main' }
-                                }}
-                              >
-                                <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
-                              </IconButton>
-                            </Tooltip>
-                          </Box>
-
-                          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}>
-                            <TextField
-                              label={f.descriptionEn}
-                              size='small'
-                              required
-                              multiline
-                              minRows={2}
-                              value={ctrl.description}
-                              onChange={e =>
-                                onUpdateControl(step._key, hazard._key, ctrl._key, { description: e.target.value })
-                              }
-                            />
-                            <TextField
-                              label={f.descriptionAr}
-                              size='small'
-                              multiline
-                              minRows={2}
-                              value={ctrl.descriptionAr}
-                              onChange={e =>
-                                onUpdateControl(step._key, hazard._key, ctrl._key, { descriptionAr: e.target.value })
-                              }
-                              inputProps={{ dir: 'rtl' }}
-                            />
-                          </Box>
-
-                          <Box sx={{ mt: 2 }}>
-                            <TextField
-                              label={f.requiredPPE}
-                              size='small'
-                              fullWidth
-                              value={ctrl.ppeInput}
-                              onChange={e =>
-                                onUpdateControl(step._key, hazard._key, ctrl._key, { ppeInput: e.target.value })
-                              }
-                              onKeyDown={e => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault()
-                                  onAddPPETag(step._key, hazard._key, ctrl._key, ctrl.ppeInput)
-                                }
-                              }}
-                              InputProps={{
-                                startAdornment: (
-                                  <i
-                                    className='ri-hard-hat-line'
-                                    style={{ marginRight: 6, fontSize: 14, opacity: 0.5 }}
-                                  />
-                                )
-                              }}
-                            />
-                            {ctrl.requiredPPE.length > 0 && (
-                              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.75 }}>
-                                {ctrl.requiredPPE.map(tag => (
-                                  <Chip
-                                    key={tag}
-                                    label={tag}
-                                    size='small'
-                                    variant='tonal'
-                                    onDelete={() => onRemovePPETag(step._key, hazard._key, ctrl._key, tag)}
-                                    sx={{ fontSize: '0.7rem' }}
-                                  />
-                                ))}
+                          {ci + 1}
+                        </Box>
+                        <Typography variant='caption' color='success.dark' fontWeight={700} sx={{ minWidth: 60 }}>
+                          {f.controlLabel?.replace('{n}', String(ci + 1))}
+                        </Typography>
+                        <Autocomplete
+                          options={controlTypeOptions}
+                          getOptionLabel={o => o.label}
+                          isOptionEqualToValue={(o, v) => o.value === v.value}
+                          value={controlTypeOptions.find(o => o.value === ctrl.controlType) ?? null}
+                          onChange={(_, v) =>
+                            v && onUpdateControl(step._key, hazard._key, ctrl._key, { controlType: v.value })
+                          }
+                          sx={{ minWidth: 200 }}
+                          renderOption={(props, o) => {
+                            const { key, ...r } = props
+                            return (
+                              <Box key={key} component='li' {...r}>
+                                <Typography variant='body1'>{o.label}</Typography>
                               </Box>
-                            )}
+                            )
+                          }}
+                          renderInput={p => <TextField {...p} label={f.type ?? 'Type'} sx={fieldSx} />}
+                        />
+                        <Box sx={{ flex: 1 }} />
+                        <Tooltip title={f.removeControl}>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => onRemoveControl(step._key, hazard._key, ctrl._key)}
+                            sx={{
+                              border: '1px solid',
+                              borderColor: 'error.light',
+                              bgcolor: 'error.lighter',
+                              borderRadius: '8px',
+                              '&:hover': { bgcolor: 'error.main', color: '#fff' }
+                            }}
+                          >
+                            <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+
+                      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                        <TextField
+                          label={f.descriptionEn}
+                          required
+                          multiline
+                          minRows={2}
+                          value={ctrl.description}
+                          onChange={e =>
+                            onUpdateControl(step._key, hazard._key, ctrl._key, { description: e.target.value })
+                          }
+                          sx={fieldSx}
+                        />
+                        <TextField
+                          label={f.descriptionAr}
+                          multiline
+                          minRows={2}
+                          value={ctrl.descriptionAr}
+                          onChange={e =>
+                            onUpdateControl(step._key, hazard._key, ctrl._key, { descriptionAr: e.target.value })
+                          }
+                          inputProps={{ dir: 'rtl' }}
+                          sx={fieldSx}
+                        />
+                      </Box>
+
+                      <Box sx={{ mt: 2 }}>
+                        <TextField
+                          label={f.requiredPPE}
+                          fullWidth
+                          value={ctrl.ppeInput}
+                          onChange={e =>
+                            onUpdateControl(step._key, hazard._key, ctrl._key, { ppeInput: e.target.value })
+                          }
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault()
+                              onAddPPETag(step._key, hazard._key, ctrl._key, ctrl.ppeInput)
+                            }
+                          }}
+                          slotProps={{
+                            input: {
+                              startAdornment: (
+                                <i
+                                  className='ri-hard-hat-line'
+                                  style={{ marginInlineEnd: 6, fontSize: 14, opacity: 0.5 }}
+                                />
+                              )
+                            }
+                          }}
+                          sx={fieldSx}
+                        />
+                        {ctrl.requiredPPE.length > 0 && (
+                          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.75 }}>
+                            {ctrl.requiredPPE.map(tag => (
+                              <Chip
+                                key={tag}
+                                label={tag}
+                                size='small'
+                                variant='tonal'
+                                onDelete={() => onRemovePPETag(step._key, hazard._key, ctrl._key, tag)}
+                                sx={{ fontSize: '0.7rem' }}
+                              />
+                            ))}
                           </Box>
-                        </Paper>
-                      ))}
-                    </Box>
-                  )}
+                        )}
+                      </Box>
+                    </Paper>
+                  ))}
 
                   <Button
                     variant='outlined'
                     color='success'
                     size='small'
+                    fullWidth
                     startIcon={<i className='ri-add-line' />}
                     onClick={() => onAddControl(step._key, hazard._key)}
-                    fullWidth
                     sx={{
                       py: 0.875,
                       borderStyle: 'dashed',
+                      borderRadius: '14px',
                       fontWeight: 600,
+                      textTransform: 'none',
                       '&:hover': { borderStyle: 'solid', bgcolor: 'success.lighter' }
                     }}
                   >

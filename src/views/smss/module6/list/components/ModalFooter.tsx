@@ -33,7 +33,7 @@ const ModalFooter = ({
         justifyContent: 'space-between',
         alignItems: 'center',
         px: 3,
-        py: 2,
+        py: 1.5,
         borderTop: '1px solid',
         borderColor: 'divider',
         bgcolor: theme =>

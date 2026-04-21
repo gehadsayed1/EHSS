@@ -1781,6 +1781,7 @@
         "dueDate": "Due Date",
         "verificationStatus": "Verification Status",
         "actions": "Actions",
+        "controlNumber": "Control #",
         "control": "Control",
         "linkedRisk": "Linked Risk",
         "type": "Type",
@@ -1864,6 +1865,11 @@
         "saveFailed": "Failed to save control.",
         "riskRequired": "Risk Register is required.",
         "descriptionRequired": "Description (EN) is required.",
+        "steps": {
+          "classification": "Classification",
+          "descriptionResponsibility": "Description & Responsibility",
+          "verificationReview": "Verification & Review"
+        },
         "sections": {
           "riskClassification": "Risk & Control Classification",
           "description": "Description",
@@ -2017,10 +2023,12 @@
       "searchPlaceholder": "Search by task name or JSA number...",
       "editDialogTitle": "Edit JSA - {jsaNumber}",
       "columns": {
+        "jsaNumber": "JSA #",
         "task": "Task",
         "scope": "Scope",
         "status": "Status",
         "steps": "Steps",
+        "expiry": "Expiry",
         "created": "Created",
         "actions": "Actions"
       },
@@ -2047,6 +2055,9 @@
       },
       "form": {
         "generalInfo": "General Information",
+        "generalInfoDesc": "Task name, location, department and expiry date",
+        "controlsDesc": "Add control measures and PPE requirements per hazard",
+        "reviewDesc": "Review all information before submitting",
         "taskNameEn": "Task Name (EN)",
         "taskNameAr": "Task Name (AR)",
         "department": "Department",
@@ -2123,6 +2134,10 @@
       "wizard": {
         "stepGeneralInfo": "General Info",
         "stepGeneralInfoDesc": "Task name, location, department",
+        "stepStepsDefinition": "Steps",
+        "stepStepsDefinitionDesc": "Define the job steps",
+        "stepHazards": "Hazards",
+        "stepHazardsDesc": "Add hazards per step",
         "stepStepsHazards": "Steps & Hazards",
         "stepStepsHazardsDesc": "Define task steps and hazards",
         "stepControls": "Controls",
@@ -2152,10 +2167,12 @@
       "identifyHazard": "Identify Hazard",
       "searchPlaceholder": "Search by hazard type, description or number...",
       "columns": {
+        "hazardNumber": "Hazard #",
         "hazard": "Hazard",
         "taskScope": "Task / Scope",
         "source": "Source",
         "status": "Status",
+        "consequence": "Consequence",
         "reported": "Reported",
         "linkedRisk": "Linked Risk",
         "actions": "Actions"
@@ -2257,7 +2274,8 @@
         "updateButton": "Update Hazard",
         "saveFailed": "Failed to save hazard.",
         "steps": {
-          "basicInfo": "Basic Info",
+          "basicInfo": "Hazard Identity",
+          "taskConsequence": "Task & Consequence",
           "riskLinking": "Risk Linking",
           "controls": "Controls",
           "review": "Review & Submit"
@@ -2272,7 +2290,10 @@
         "sections": {
           "hazardIdentity": "Hazard Identity",
           "taskConsequence": "Task & Potential Consequence",
-          "locationClassification": "Location & Classification"
+          "locationClassification": "Location & Classification",
+          "taskConsequenceSubtitle": "Describe the task involved and potential consequences",
+          "locationClassificationSubtitle": "Where the hazard occurs and how it is classified",
+          "hazardIdentitySubtitle": "Identify and classify the hazard"
         },
         "fields": {
           "hazardTypeEn": "Hazard Type (EN)",
@@ -2293,6 +2314,20 @@
           "sourceNone": "None",
           "status": "Status"
         },
+        "hazardTypeOptions": [
+          "Physical",
+          "Chemical",
+          "Biological",
+          "Ergonomic",
+          "Psychosocial",
+          "Electrical",
+          "Mechanical",
+          "Fire",
+          "Slip / Trip",
+          "Environmental",
+          "Radiation",
+          "Other"
+        ],
         "sourceOptions": {
           "incident": "Incident",
           "observation": "Observation",

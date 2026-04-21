@@ -1,83 +1,40 @@
 'use client'
 
-/**
- * JSAWizard
- *
- * Wraps JSAForm's existing state logic in a 4-step Stepper UX.
- * ⚠️  All business logic, validation, and API calls live in JSAForm — untouched.
- * This component only manages step navigation and renders the relevant
- * form sections for each step.
- */
-
-import { useState, useRef } from 'react'
-import {
-  Box,
-  Typography,
-  Button,
-  Card,
-  CardContent,
-  Stepper,
-  Step,
-  StepLabel,
-  Alert,
-  CircularProgress,
-  Divider,
-  Paper,
-  Chip,
-  Stack
-} from '@mui/material'
+import { useState } from 'react'
+import Modal from '@mui/material/Modal'
+import Box from '@mui/material/Box'
+import Stepper from '@mui/material/Stepper'
+import Step from '@mui/material/Step'
+import StepLabel from '@mui/material/StepLabel'
+import Alert from '@mui/material/Alert'
+import { useTheme } from '@mui/material/styles'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
-
-// ─── Wizard step definitions ─────────────────────────────────────────────────
-
-// Steps are built inside the component using translations
-
-// ─── Props ────────────────────────────────────────────────────────────────────
+import ModalHeader from '../list/components/ModalHeader'
+import ModalFooter from '../list/components/ModalFooter'
 
 type Props = {
-  /** Pass the inner form render function — JSAForm calls this with its state */
+  open: boolean
   renderStep: (step: number) => React.ReactNode
-  /** Called when user clicks Submit on final step */
   onSubmit: () => Promise<void>
-  /** Called when user clicks Cancel */
   onCancel: () => void
-  /** Validate current step — return error string or null */
   validateStep: (step: number) => string | null
-  /** True while the API call is in-flight */
   saving: boolean
-  /** True when editing an existing JSA */
   isEdit?: boolean
-  /** Wizard translations */
   w?: RiskDict['jsa']['wizard']
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
-const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdit = false, w }: Props) => {
+const JSAWizard = ({ open, renderStep, onSubmit, onCancel, validateStep, saving, isEdit = false, w }: Props) => {
   const [activeStep, setActiveStep] = useState(0)
   const [stepError, setStepError] = useState<string | null>(null)
+  const theme = useTheme()
+  const isRtl = theme.direction === 'rtl'
 
   const WIZARD_STEPS = [
-    {
-      label: w?.stepGeneralInfo ?? 'General Info',
-      icon: 'ri-information-line',
-      description: w?.stepGeneralInfoDesc ?? 'Task name, location, department'
-    },
-    {
-      label: w?.stepStepsHazards ?? 'Steps & Hazards',
-      icon: 'ri-alert-line',
-      description: w?.stepStepsHazardsDesc ?? 'Define task steps and hazards'
-    },
-    {
-      label: w?.stepControls ?? 'Controls',
-      icon: 'ri-shield-check-line',
-      description: w?.stepControlsDesc ?? 'Add control measures per hazard'
-    },
-    {
-      label: w?.stepReview ?? 'Review',
-      icon: 'ri-eye-line',
-      description: w?.stepReviewDesc ?? 'Review before submitting'
-    }
+    { label: w?.stepGeneralInfo ?? 'General Info', icon: 'ri-information-line' },
+    { label: w?.stepStepsDefinition ?? 'Steps', icon: 'ri-list-ordered' },
+    { label: w?.stepHazards ?? 'Hazards', icon: 'ri-alert-line' },
+    { label: w?.stepControls ?? 'Controls', icon: 'ri-shield-check-line' },
+    { label: w?.stepReview ?? 'Review', icon: 'ri-eye-line' }
   ]
 
   const isLastStep = activeStep === WIZARD_STEPS.length - 1
@@ -94,14 +51,12 @@ const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdi
 
   const handleBack = () => {
     setStepError(null)
-    if (activeStep === 0) {
-      onCancel()
-    } else {
-      setActiveStep(s => s - 1)
-    }
+    if (activeStep === 0) onCancel()
+    else setActiveStep(s => s - 1)
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
     const err = validateStep(activeStep)
     if (err) {
       setStepError(err)
@@ -111,95 +66,93 @@ const JSAWizard = ({ renderStep, onSubmit, onCancel, validateStep, saving, isEdi
     await onSubmit()
   }
 
+  // Build steps array for ModalFooter
+  const stepLabels = WIZARD_STEPS.map(s => s.label)
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      {/* ── Stepper Header ── */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-        <CardContent sx={{ py: '20px !important' }}>
-          <Stepper activeStep={activeStep} alternativeLabel>
+    <Modal open={open} onClose={onCancel}>
+      <Box
+        sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: { xs: '95%', sm: '90%', md: '85%', lg: '80%' },
+          maxWidth: '1200px',
+          height: '95vh',
+          maxHeight: '95vh',
+          bgcolor: 'background.paper',
+          borderRadius: '14px',
+          boxShadow:
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+              : '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column'
+        }}
+      >
+        {/* Header */}
+        <ModalHeader isEdit={isEdit} onClose={onCancel} />
+
+        {/* Stepper */}
+        <Box
+          sx={{
+            px: 3,
+            pt: 1.5,
+            pb: 0.5,
+            bgcolor:
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel) / 0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel) / 0.6)',
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          <Stepper
+            activeStep={activeStep}
+            alternativeLabel
+            sx={{
+              '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.8rem' },
+              '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, fontSize: '0.85rem' },
+              '& .MuiStepConnector-line': { borderTopWidth: 2 },
+              '& .MuiStepIcon-root': { fontSize: '1.4rem' },
+              '& .MuiStepIcon-root.Mui-active': { color: 'primary.main', fontSize: '1.5rem' },
+              '& .MuiStepIcon-root.Mui-completed': { color: 'success.main', fontSize: '1.4rem' }
+            }}
+          >
             {WIZARD_STEPS.map((step, index) => (
               <Step key={step.label} completed={activeStep > index}>
-                <StepLabel
-                  optional={
-                    <Typography variant='caption' color='text.disabled' sx={{ display: { xs: 'none', sm: 'block' } }}>
-                      {step.description}
-                    </Typography>
-                  }
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.75 }}>
-                    <i className={step.icon} style={{ fontSize: 14, opacity: 0.7 }} />
-                    <span>{step.label}</span>
-                  </Box>
-                </StepLabel>
+                <StepLabel>{step.label}</StepLabel>
               </Step>
             ))}
           </Stepper>
-        </CardContent>
-      </Card>
+        </Box>
 
-      {/* ── Step Error ── */}
-      {stepError && (
-        <Alert severity='error' onClose={() => setStepError(null)}>
-          {stepError}
-        </Alert>
-      )}
+        {/* Content */}
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
+          {stepError && (
+            <Alert severity='error' onClose={() => setStepError(null)} sx={{ mb: 2, borderRadius: '14px' }}>
+              {stepError}
+            </Alert>
+          )}
+          <form onSubmit={handleSubmit}>{renderStep(activeStep)}</form>
+        </Box>
 
-      {/* ── Step Content ── */}
-      <Box sx={{ minHeight: 200 }}>{renderStep(activeStep)}</Box>
-
-      {/* ── Navigation Bar ── */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-        <CardContent sx={{ py: '14px !important' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-            {/* Left: step indicator */}
-            <Typography variant='caption' color='text.disabled'>
-              {(w?.stepIndicator ?? 'Step {current} of {total}')
-                .replace('{current}', String(activeStep + 1))
-                .replace('{total}', String(WIZARD_STEPS.length))}
-            </Typography>
-
-            {/* Right: nav buttons */}
-            <Stack direction='row' spacing={1.5}>
-              <Button
-                variant='outlined'
-                onClick={handleBack}
-                disabled={saving}
-                startIcon={<i className={activeStep === 0 ? 'ri-close-line' : 'ri-arrow-left-line'} />}
-                sx={{ textTransform: 'none' }}
-              >
-                {activeStep === 0 ? (w?.cancelButton ?? 'Cancel') : (w?.backButton ?? 'Back')}
-              </Button>
-
-              {!isLastStep ? (
-                <Button
-                  variant='contained'
-                  onClick={handleNext}
-                  endIcon={<i className='ri-arrow-right-line' />}
-                  sx={{ textTransform: 'none' }}
-                >
-                  {w?.nextButton ?? 'Next'}
-                </Button>
-              ) : (
-                <Button
-                  variant='contained'
-                  color='primary'
-                  onClick={handleSubmit}
-                  disabled={saving}
-                  startIcon={saving ? <CircularProgress size={15} color='inherit' /> : <i className='ri-save-line' />}
-                  sx={{ textTransform: 'none', minWidth: 140 }}
-                >
-                  {saving
-                    ? (w?.saving ?? 'Saving…')
-                    : isEdit
-                      ? (w?.updateJsa ?? 'Update JSA')
-                      : (w?.createJsa ?? 'Create JSA')}
-                </Button>
-              )}
-            </Stack>
-          </Box>
-        </CardContent>
-      </Card>
-    </Box>
+        {/* Footer */}
+        <ModalFooter
+          currentStep={activeStep}
+          steps={stepLabels}
+          isStepValid={() => validateStep(activeStep) === null}
+          loading={saving}
+          onBack={handleBack}
+          onNext={handleNext}
+          onClose={onCancel}
+          onSubmit={handleSubmit}
+          isEdit={isEdit}
+        />
+      </Box>
+    </Modal>
   )
 }
 

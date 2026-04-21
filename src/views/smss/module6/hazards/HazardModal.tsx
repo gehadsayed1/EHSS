@@ -1,22 +1,21 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import {
-  Modal,
-  Box,
-  Stepper,
-  Step,
-  StepLabel,
-  Typography,
-  Button,
-  Divider,
-  CircularProgress,
-  Alert,
-  IconButton
-} from '@mui/material'
+import Modal from '@mui/material/Modal'
+import Box from '@mui/material/Box'
+import Stepper from '@mui/material/Stepper'
+import Step from '@mui/material/Step'
+import StepLabel from '@mui/material/StepLabel'
+import Alert from '@mui/material/Alert'
+import { useTheme } from '@mui/material/styles'
 import type { HazardListItem } from '@/services/hazardService'
+import type { Site } from '@/services/sitesService'
+import { getRiskById } from '@/services/riskService'
+import { getRiskLookupMap } from '@/services/riskLookupCache'
 import { createHazardAction, updateHazardAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import ModalHeader from '../list/components/ModalHeader'
+import ModalFooter from '../list/components/ModalFooter'
 import HazardStepBasicInfo from './steps/HazardStepBasicInfo'
 import HazardStepRiskLink from './steps/HazardStepRiskLink'
 import HazardStepControls from './steps/HazardStepControls'
@@ -74,12 +73,14 @@ type Props = {
   editItem?: HazardListItem | null
   onClose: () => void
   onSuccess: (item: HazardListItem) => void
+  sites?: Site[]
 }
 
-const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
+const HazardModal = ({ open, editItem, onClose, onSuccess, sites = [] }: Props) => {
   const isEdit = !!editItem
   const t = useRiskTranslations()
   const m = t?.hazard?.modal
+  const theme = useTheme()
 
   const [step, setStep] = useState(0)
   const [form, setForm] = useState<HazardFormState>(emptyForm())
@@ -90,7 +91,37 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
     if (open) {
       setStep(0)
       setStepError(null)
-      setForm(editItem ? hydrateForm(editItem) : emptyForm())
+      const hydrated = editItem ? hydrateForm(editItem) : emptyForm()
+      setForm(hydrated)
+
+      // Bug fix: when editing a hazard that already has a linked risk,
+      // fetch the full risk object so HazardStepRiskLink can show the preview
+      // and the autocomplete can display the selected value.
+      if (editItem?.riskRegisterId) {
+        getRiskById(editItem.riskRegisterId)
+          .then(risk => setForm(prev => ({ ...prev, linkedRisk: risk })))
+          .catch(() => {
+            // Fallback: try the lookup map for at least riskNumber/title
+            getRiskLookupMap()
+              .then(map => {
+                const r = map.get(editItem.riskRegisterId!)
+                if (r) {
+                  setForm(prev => ({
+                    ...prev,
+                    linkedRisk: {
+                      id: r.id,
+                      riskNumber: r.riskNumber,
+                      title: r.title,
+                      titleAr: r.titleAr
+                    } as any
+                  }))
+                }
+              })
+              .catch(() => {
+                /* silent */
+              })
+          })
+      }
     }
   }, [open, editItem])
 
@@ -99,10 +130,11 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
   }, [])
 
   const STEPS = [
-    m?.steps?.basicInfo ?? 'Basic Info',
+    m?.steps?.basicInfo ?? 'Hazard Identity',
+    m?.steps?.taskConsequence ?? 'Task & Consequence',
     m?.steps?.riskLinking ?? 'Risk Linking',
     m?.steps?.controls ?? 'Controls',
-    m?.steps?.review ?? 'Review & Submit'
+    m?.steps?.review ?? 'Review'
   ]
 
   const validateStep = (s: number): string | null => {
@@ -111,7 +143,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
       if (!form.description.trim()) return m?.validation?.descriptionRequired ?? 'Description (EN) is required.'
       return null
     }
-    if (s === 2) {
+    if (s === 3) {
       for (let i = 0; i < form.controls.length; i++) {
         if (!form.controls[i].description.trim())
           return (m?.validation?.controlDescRequired ?? 'Control {n}: description is required.').replace(
@@ -139,7 +171,8 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
     setStep(s => s - 1)
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
     const err = validateStep(step)
     if (err) {
       setStepError(err)
@@ -166,7 +199,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
           ...(c._key.startsWith('hh') &&
           editItem?.controls?.find(ec => ec.controlType === c.controlType && ec.description === c.description)?.id
             ? {
-                id: editItem.controls.find(ec => ec.controlType === c.controlType && ec.description === c.description)!
+                id: editItem.controls!.find(ec => ec.controlType === c.controlType && ec.description === c.description)!
                   .id
               }
             : {}),
@@ -181,16 +214,26 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
         isEdit && editItem
           ? await updateHazardAction(editItem.id, { ...payload, id: editItem.id })
           : await createHazardAction(payload)
-      if (!actionResult.success || !actionResult.data) throw new Error(actionResult.error ?? 'Failed to save hazard.')
-      const apiResult = actionResult.data
 
+      if (!actionResult.success || !actionResult.data) throw new Error(actionResult.error ?? 'Failed to save hazard.')
+
+      // The API response (HazardListItem) may not include riskTitle/riskTitleAr/riskNumber
+      // (backend DTO gap). We preserve them from the form state and the linked risk object
+      // so the table row immediately reflects the correct linked risk after save.
+      const linkedRiskData = form.linkedRisk ?? null
       const merged: HazardListItem = {
         ...(editItem ?? {}),
-        ...apiResult,
-        source: apiResult.source ?? form.source ?? editItem?.source,
+        ...actionResult.data,
+        // Preserve riskRegisterId from form if API response omits it
+        riskRegisterId: actionResult.data.riskRegisterId ?? form.riskRegisterId ?? editItem?.riskRegisterId ?? null,
+        // Preserve enriched risk name fields from the linked risk object
+        riskTitle: actionResult.data.riskTitle ?? linkedRiskData?.title ?? editItem?.riskTitle ?? null,
+        riskTitleAr: actionResult.data.riskTitleAr ?? linkedRiskData?.titleAr ?? editItem?.riskTitleAr ?? null,
+        riskNumber: actionResult.data.riskNumber ?? linkedRiskData?.riskNumber ?? editItem?.riskNumber ?? null,
+        source: actionResult.data.source ?? form.source ?? editItem?.source,
         controls:
-          apiResult.controls && apiResult.controls.length > 0
-            ? apiResult.controls
+          actionResult.data.controls && actionResult.data.controls.length > 0
+            ? actionResult.data.controls
             : form.controls.map(c => ({
                 controlType: c.controlType,
                 description: c.description,
@@ -209,7 +252,8 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
   }
 
   const stepContent = [
-    <HazardStepBasicInfo key='basic' form={form} patch={patch} />,
+    <HazardStepBasicInfo key='basic' form={form} patch={patch} sites={sites} showIdentityOnly />,
+    <HazardStepBasicInfo key='task' form={form} patch={patch} sites={sites} showTaskConsequenceOnly />,
     <HazardStepRiskLink key='link' form={form} patch={patch} />,
     <HazardStepControls key='controls' form={form} patch={patch} />,
     <HazardStepReview key='review' form={form} />
@@ -223,73 +267,50 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: { xs: '96%', sm: '92%', md: '85%', lg: '78%' },
-          maxWidth: 1100,
-          maxHeight: '92vh',
+          width: { xs: '95%', sm: '90%', md: '85%', lg: '80%' },
+          maxWidth: '1200px',
+          height: '95vh',
+          maxHeight: '95vh',
           bgcolor: 'background.paper',
-          borderRadius: 2,
-          boxShadow: 24,
+          borderRadius: '14px',
+          boxShadow:
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+              : '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)',
+          overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column'
         }}
       >
         {/* Header */}
-        <Box
-          sx={{
-            px: 3,
-            py: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            flexShrink: 0
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: '50%',
-                bgcolor: 'warning.lighter',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              <i className='ri-alert-line' style={{ fontSize: 18, color: 'var(--mui-palette-warning-main)' }} />
-            </Box>
-            <Box>
-              <Typography variant='h6' fontWeight={700}>
-                {isEdit ? (m?.editTitle ?? 'Edit Hazard') : (m?.createTitle ?? 'Create Hazard')}
-              </Typography>
-              <Typography variant='caption' color='text.secondary'>
-                {isEdit
-                  ? (m?.editingSubtitle ?? 'Editing {number}').replace('{number}', editItem?.hazardNumber ?? '')
-                  : (m?.newSubtitle ?? 'New hazard identification record')}
-              </Typography>
-            </Box>
-          </Box>
-          <IconButton onClick={onClose} disabled={saving} size='small'>
-            <i className='ri-close-line' style={{ fontSize: 20 }} />
-          </IconButton>
-        </Box>
+        <ModalHeader isEdit={isEdit} onClose={onClose} />
 
         {/* Stepper */}
         <Box
           sx={{
             px: 3,
-            pt: 2.5,
-            pb: 2,
+            pt: 1.5,
+            pb: 0.5,
+            bgcolor:
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel) / 0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel) / 0.6)',
             borderBottom: '1px solid',
-            borderColor: 'divider',
-            flexShrink: 0,
-            direction: 'ltr'
+            borderColor: 'divider'
           }}
         >
-          <Stepper activeStep={step} alternativeLabel>
+          <Stepper
+            activeStep={step}
+            alternativeLabel
+            sx={{
+              '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.8rem' },
+              '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, fontSize: '0.85rem' },
+              '& .MuiStepConnector-line': { borderTopWidth: 2 },
+              '& .MuiStepIcon-root': { fontSize: '1.4rem' },
+              '& .MuiStepIcon-root.Mui-active': { color: 'primary.main', fontSize: '1.5rem' },
+              '& .MuiStepIcon-root.Mui-completed': { color: 'success.main', fontSize: '1.4rem' }
+            }}
+          >
             {STEPS.map((label, i) => (
               <Step key={label} completed={step > i}>
                 <StepLabel>{label}</StepLabel>
@@ -299,70 +320,27 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
         </Box>
 
         {/* Content */}
-        <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 2.5, minHeight: 0 }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
           {stepError && (
-            <Alert severity='error' onClose={() => setStepError(null)} sx={{ mb: 2.5 }}>
+            <Alert severity='error' onClose={() => setStepError(null)} sx={{ mb: 2, borderRadius: '14px' }}>
               {stepError}
             </Alert>
           )}
-          {stepContent[step]}
+          <form onSubmit={handleSubmit}>{stepContent[step]}</form>
         </Box>
 
         {/* Footer */}
-        <Divider />
-        <Box
-          sx={{
-            px: 3,
-            py: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexShrink: 0,
-            bgcolor: 'background.paper'
-          }}
-        >
-          <Typography variant='caption' color='text.disabled'>
-            {(m?.stepIndicator ?? 'Step {current} of {total}')
-              .replace('{current}', String(step + 1))
-              .replace('{total}', String(STEPS.length))}
-          </Typography>
-          <Box sx={{ display: 'flex', gap: 1.5 }}>
-            <Button
-              variant='outlined'
-              disabled={saving}
-              onClick={step === 0 ? onClose : handleBack}
-              startIcon={<i className={step === 0 ? 'ri-close-line' : 'ri-arrow-left-line'} />}
-              sx={{ textTransform: 'none' }}
-            >
-              {step === 0 ? (m?.cancel ?? 'Cancel') : (m?.back ?? 'Back')}
-            </Button>
-
-            {step < STEPS.length - 1 ? (
-              <Button
-                variant='contained'
-                onClick={handleNext}
-                endIcon={<i className='ri-arrow-right-line' />}
-                sx={{ textTransform: 'none' }}
-              >
-                {m?.next ?? 'Next'}
-              </Button>
-            ) : (
-              <Button
-                variant='contained'
-                onClick={handleSubmit}
-                disabled={saving}
-                startIcon={saving ? <CircularProgress size={15} color='inherit' /> : <i className='ri-save-line' />}
-                sx={{ textTransform: 'none', minWidth: 140 }}
-              >
-                {saving
-                  ? (m?.saving ?? 'Saving…')
-                  : isEdit
-                    ? (m?.updateButton ?? 'Update Hazard')
-                    : (m?.createButton ?? 'Create Hazard')}
-              </Button>
-            )}
-          </Box>
-        </Box>
+        <ModalFooter
+          currentStep={step}
+          steps={STEPS}
+          isStepValid={() => validateStep(step) === null}
+          loading={saving}
+          onBack={handleBack}
+          onNext={handleNext}
+          onClose={onClose}
+          onSubmit={handleSubmit}
+          isEdit={isEdit}
+        />
       </Box>
     </Modal>
   )

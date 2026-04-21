@@ -23,8 +23,8 @@ const ModalHeader = ({ isEdit, onClose }: ModalHeaderProps) => {
         // Full width — no overflow clipping so gradient reaches edge-to-edge
         width: '100%',
         flexShrink: 0,
-        px: 4,
-        py: 3,
+        px: 3,
+        py: 2,
         borderBottom: '1px solid',
         borderColor: 'divider',
         background: theme =>
@@ -69,8 +69,8 @@ const ModalHeader = ({ isEdit, onClose }: ModalHeaderProps) => {
           {/* Icon badge */}
           <Box
             sx={{
-              width: 52,
-              height: 52,
+              width: 42,
+              height: 42,
               borderRadius: '14px',
               flexShrink: 0,
               display: 'flex',
@@ -79,17 +79,17 @@ const ModalHeader = ({ isEdit, onClose }: ModalHeaderProps) => {
               background: `linear-gradient(135deg,
                 var(--mui-palette-${color}-light),
                 var(--mui-palette-${color}-dark))`,
-              boxShadow: `0 6px 18px rgba(var(--mui-palette-${color}-mainChannel) / 0.45)`
+              boxShadow: `0 4px 14px rgba(var(--mui-palette-${color}-mainChannel) / 0.4)`
             }}
           >
-            <i className={icon} style={{ fontSize: 26, color: 'white' }} />
+            <i className={icon} style={{ fontSize: 22, color: 'white' }} />
           </Box>
 
           {/* Title block */}
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.4 }}>
               <Typography
-                variant='h5'
+                variant='h6'
                 sx={{
                   fontWeight: 800,
                   lineHeight: 1.15,

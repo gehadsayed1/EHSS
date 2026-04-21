@@ -160,6 +160,7 @@ export interface RiskDict {
       saveFailed: string
       riskRequired: string
       descriptionRequired: string
+      steps: Record<string, string>
       sections: Record<string, string>
       fields: Record<string, string>
     }
@@ -276,6 +277,7 @@ export interface RiskDict {
     form: {
       sections: Record<string, string>
       fields: Record<string, string>
+      hazardTypeOptions: string[]
       sourceOptions: Record<string, string>
       statusOptions: Record<string, string>
     }

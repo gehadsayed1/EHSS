@@ -24,9 +24,6 @@ import {
   CircularProgress,
   Alert,
   Snackbar,
-  Dialog,
-  DialogTitle,
-  DialogContent,
   Card,
   CardContent,
   InputAdornment,
@@ -36,6 +33,8 @@ import {
 import { getJSAPaged } from '@/services/jsaService'
 import type { JSAResponse, JSAPagedParams } from '@/services/jsaService'
 import type { JSAPagedResponse } from '@/server/queries/jsaQueries'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { Site } from '@/services/sitesService'
 import { deleteJSAAction } from '@/server/actions/jsaActions'
 import { JSATaskStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -99,15 +98,12 @@ const LoadingState = () => (
 )
 
 type JSAListTableProps = {
-  /**
-   * Optional server-side pre-fetched first page of JSAs.
-   * When provided, the component skips its own initial getJSAPaged() call.
-   * Subsequent filter/page changes still run client-side as before.
-   */
   initialData?: JSAPagedResponse
+  departments?: Department[]
+  sites?: Site[]
 }
 
-const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
+const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTableProps = {}) => {
   const router = useRouter()
   const { lang: locale } = useParams()
   const searchParams = useSearchParams()
@@ -127,6 +123,7 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
     return s !== null && s !== '' ? Number(s) : ''
   })
   const [editTarget, setEditTarget] = useState<JSAResponse | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
 
   // Delete confirm state
   const [deleteTarget, setDeleteTarget] = useState<JSAResponse | null>(null)
@@ -216,7 +213,7 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
         <Button
           variant='contained'
           startIcon={<i className='ri-add-line' />}
-          onClick={() => router.push(`/${locale}/risk-management/job-risk-analysis/create`)}
+          onClick={() => setCreateOpen(true)}
           sx={{ textTransform: 'none', fontWeight: 600 }}
         >
           {j?.createJsa}
@@ -282,11 +279,7 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
       {loading ? (
         <LoadingState />
       ) : items.length === 0 ? (
-        <EmptyState
-          hasFilters={hasFilters}
-          t={t}
-          onCreateClick={() => router.push(`/${locale}/risk-management/job-risk-analysis/create`)}
-        />
+        <EmptyState hasFilters={hasFilters} t={t} onCreateClick={() => setCreateOpen(true)} />
       ) : (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
           <TableContainer component={Paper} elevation={0}>
@@ -294,10 +287,12 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
                   {[
+                    j?.columns?.jsaNumber,
                     j?.columns?.task,
                     j?.columns?.scope,
                     j?.columns?.status,
                     j?.columns?.steps,
+                    j?.columns?.expiry,
                     j?.columns?.created
                   ].map(col => (
                     <TableCell
@@ -341,7 +336,25 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
                       transition: 'background-color 0.15s'
                     }}
                   >
-                    {/* Task + JSA# */}
+                    {/* JSA Number */}
+                    <TableCell sx={{ py: 2, minWidth: 110 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <i
+                          className='ri-file-list-3-line'
+                          style={{ fontSize: 14, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }}
+                        />
+                        <Typography
+                          variant='caption'
+                          color='primary.main'
+                          fontWeight={700}
+                          sx={{ fontFamily: 'monospace' }}
+                        >
+                          {jsa.jsaNumber}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Task */}
                     <TableCell sx={{ py: 2, maxWidth: 280 }}>
                       <Typography variant='body2' fontWeight={600} noWrap>
                         {jsa.taskName}
@@ -351,9 +364,6 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
                           {jsa.taskNameAr}
                         </Typography>
                       )}
-                      <Typography variant='caption' color='text.disabled' sx={{ mt: 0.25, display: 'block' }}>
-                        {jsa.jsaNumber}
-                      </Typography>
                     </TableCell>
 
                     {/* Scope: location + department merged */}
@@ -388,21 +398,44 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
 
                     {/* Steps count */}
                     <TableCell sx={{ py: 2 }}>
-                      <Chip
-                        label={jsa.steps?.length ?? 0}
-                        size='small'
-                        variant='tonal'
-                        color='primary'
-                        sx={{ fontWeight: 600, minWidth: 32 }}
-                      />
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <i className='ri-list-ordered' style={{ fontSize: 14, opacity: 0.5 }} />
+                        <Chip
+                          label={jsa.steps?.length ?? 0}
+                          size='small'
+                          variant='tonal'
+                          color='primary'
+                          sx={{ fontWeight: 600, minWidth: 32 }}
+                        />
+                      </Box>
+                    </TableCell>
+
+                    {/* Expiry date */}
+                    <TableCell sx={{ py: 2 }}>
+                      {jsa.expiryDate ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                          <i className='ri-calendar-event-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                          <Typography variant='body2'>{new Date(jsa.expiryDate).toLocaleDateString()}</Typography>
+                        </Box>
+                      ) : (
+                        <Typography variant='body2' color='text.disabled'>
+                          —
+                        </Typography>
+                      )}
                     </TableCell>
 
                     {/* Created */}
                     <TableCell sx={{ py: 2 }}>
-                      <Typography variant='body2'>{new Date(jsa.createdAt).toLocaleDateString()}</Typography>
-                      <Typography variant='caption' color='text.disabled' display='block'>
-                        {jsa.createdByName}
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                        <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                        <Typography variant='body2'>{new Date(jsa.createdAt).toLocaleDateString()}</Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                        <Typography variant='caption' color='text.disabled'>
+                          {jsa.createdByName}
+                        </Typography>
+                      </Box>
                     </TableCell>
 
                     {/* Actions — stop propagation so row click doesn't fire */}
@@ -455,23 +488,36 @@ const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
         </Card>
       )}
 
-      {/* ── Edit Dialog ── */}
-      <Dialog open={!!editTarget} onClose={() => setEditTarget(null)} maxWidth='lg' fullWidth>
-        <DialogTitle>{j?.editDialogTitle?.replace('{jsaNumber}', editTarget?.jsaNumber ?? '')}</DialogTitle>
-        <DialogContent sx={{ pt: 2 }}>
-          {editTarget && (
-            <JSAForm
-              editJSA={editTarget}
-              onSuccess={updated => {
-                setEditTarget(null)
-                setSnackbar({ open: true, message: j?.snackbar?.updated ?? '...', severity: 'success' })
-                setItems(prev => prev.map(item => (item.id === updated.id ? updated : item)))
-              }}
-              onCancel={() => setEditTarget(null)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* ── Create Modal (wizard) ── */}
+      <JSAForm
+        open={createOpen}
+        useWizard
+        ssrDepartments={departments}
+        ssrSites={sites}
+        onSuccess={created => {
+          setCreateOpen(false)
+          setSnackbar({ open: true, message: j?.snackbar?.created ?? '...', severity: 'success' })
+          fetchData()
+        }}
+        onCancel={() => setCreateOpen(false)}
+      />
+
+      {/* ── Edit Modal (wizard) ── */}
+      {editTarget && (
+        <JSAForm
+          open={!!editTarget}
+          useWizard
+          editJSA={editTarget}
+          ssrDepartments={departments}
+          ssrSites={sites}
+          onSuccess={updated => {
+            setEditTarget(null)
+            setSnackbar({ open: true, message: j?.snackbar?.updated ?? '...', severity: 'success' })
+            setItems(prev => prev.map(item => (item.id === updated.id ? updated : item)))
+          }}
+          onCancel={() => setEditTarget(null)}
+        />
+      )}
 
       {/* ── Delete Confirm Dialog (replaces window.confirm) ── */}
       <JSADeleteConfirmDialog

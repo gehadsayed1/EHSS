@@ -59,8 +59,8 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
       '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
     },
     '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-    '& .MuiInputLabel-root': { fontSize: '1rem' },
-    '& .MuiOutlinedInput-input': { fontSize: '1rem' }
+    '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+    '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
   }
 
   const handleHazardIconChange = (event: { target: { value: string } }) => {
@@ -99,8 +99,8 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
     >
       <Box
         sx={{
-          width: 48,
-          height: 48,
+          width: 40,
+          height: 40,
           borderRadius: '14px',
           background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
           display: 'flex',
@@ -110,7 +110,7 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
           boxShadow: `0 4px 12px rgba(var(--mui-palette-${color}-mainChannel) / 0.35)`
         }}
       >
-        <i className={icon} style={{ fontSize: 22, color: 'white' }} />
+        <i className={icon} style={{ fontSize: 18, color: 'white' }} />
       </Box>
       <Box>
         <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
@@ -124,7 +124,7 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
   )
 
   return (
-    <Grid container spacing={3}>
+    <Grid container spacing={2}>
       {/* ── Page heading ── */}
       <Grid size={{ xs: 12 }}>
         <Box sx={{ textAlign: 'center', mb: 2 }}>
@@ -133,16 +133,16 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: 64,
-              height: 64,
+              width: 52,
+              height: 52,
               borderRadius: '14px',
               bgcolor: 'primary.lighter',
               mb: 2
             }}
           >
-            <i className='ri-file-list-3-line' style={{ fontSize: 34, color: 'var(--mui-palette-primary-main)' }} />
+            <i className='ri-file-list-3-line' style={{ fontSize: 26, color: 'var(--mui-palette-primary-main)' }} />
           </Box>
-          <Typography variant='h4' fontWeight={700} gutterBottom>
+          <Typography variant='h5' fontWeight={700} gutterBottom>
             {t?.form?.basicInfo?.sectionRiskIdentityTitle ?? 'Basic Information'}
           </Typography>
           <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
@@ -176,7 +176,7 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
           fullWidth
           label={t?.form?.review?.descriptionEn ?? 'Description (English)'}
           multiline
-          rows={3}
+          rows={2}
           value={formData.description}
           onChange={e => onInputChange('description')(e)}
           sx={fieldSx}
@@ -187,7 +187,7 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
           fullWidth
           label={t?.form?.review?.descriptionAr ?? 'Description (Arabic)'}
           multiline
-          rows={3}
+          rows={2}
           value={formData.descriptionAr}
           onChange={e => onInputChange('descriptionAr')(e)}
           sx={fieldSx}

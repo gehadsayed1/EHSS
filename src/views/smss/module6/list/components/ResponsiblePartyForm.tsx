@@ -42,8 +42,8 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
       '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
     },
     '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-    '& .MuiInputLabel-root': { fontSize: '1rem' },
-    '& .MuiOutlinedInput-input': { fontSize: '1rem' }
+    '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+    '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
   }
 
   const handleOwnershipTypeChange = (_: React.MouseEvent<HTMLElement>, newType: 'department' | 'user' | null) => {
@@ -57,7 +57,7 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
   }
 
   return (
-    <Grid container spacing={3}>
+    <Grid container spacing={2}>
       {/* ── Page heading ── */}
       <Grid size={{ xs: 12 }}>
         <Box sx={{ textAlign: 'center', mb: 2 }}>
@@ -66,16 +66,16 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: 64,
-              height: 64,
+              width: 52,
+              height: 52,
               borderRadius: '14px',
               bgcolor: 'info.lighter',
               mb: 2
             }}
           >
-            <i className='ri-team-line' style={{ fontSize: 34, color: 'var(--mui-palette-info-main)' }} />
+            <i className='ri-team-line' style={{ fontSize: 26, color: 'var(--mui-palette-info-main)' }} />
           </Box>
-          <Typography variant='h4' fontWeight={700} gutterBottom>
+          <Typography variant='h5' fontWeight={700} gutterBottom>
             {t?.form?.responsibleParty?.pageTitle ?? 'Ownership & Assignment'}
           </Typography>
           <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>

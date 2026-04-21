@@ -45,8 +45,8 @@ const SectionHeader = ({
   >
     <Box
       sx={{
-        width: 48,
-        height: 48,
+        width: 40,
+        height: 40,
         borderRadius: '14px',
         background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
         display: 'flex',
@@ -56,7 +56,7 @@ const SectionHeader = ({
         boxShadow: `0 4px 12px rgba(var(--mui-palette-${color}-mainChannel) / 0.35)`
       }}
     >
-      <i className={icon} style={{ fontSize: 22, color: 'white' }} />
+      <i className={icon} style={{ fontSize: 18, color: 'white' }} />
     </Box>
     <Box>
       <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
@@ -83,29 +83,29 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
       '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
     },
     '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-    '& .MuiInputLabel-root': { fontSize: '1rem' },
-    '& .MuiOutlinedInput-input': { fontSize: '1rem' }
+    '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+    '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
   }
 
   return (
     <Box sx={{ py: 1 }}>
       {/* ── Page heading — matches RiskTypeSelector width ── */}
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
+      <Box sx={{ textAlign: 'center', mb: 2 }}>
         <Box
           sx={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 64,
-            height: 64,
+            width: 52,
+            height: 52,
             borderRadius: '14px',
             bgcolor: 'success.lighter',
             mb: 2
           }}
         >
-          <i className='ri-map-pin-2-line' style={{ fontSize: 34, color: 'var(--mui-palette-success-main)' }} />
+          <i className='ri-map-pin-2-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
         </Box>
-        <Typography variant='h4' fontWeight={700} gutterBottom>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
           {t?.form?.locationInfo?.sectionLocationTitle ?? 'Location & Exposure'}
         </Typography>
         <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
@@ -115,7 +115,7 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
       </Box>
 
       {/* ── Location & Activity fields ── */}
-      <Grid container spacing={3} sx={{ mb: 4 }}>
+      <Grid container spacing={2} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Autocomplete
             fullWidth
@@ -210,13 +210,13 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
         }
       />
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <TextField
             fullWidth
             label={t?.form?.locationInfo?.exposureMechanismEn ?? 'Exposure Mechanism (English)'}
             multiline
-            rows={4}
+            rows={3}
             value={formData.exposureMechanism || ''}
             onChange={e => onInputChange('exposureMechanism')(e)}
             sx={fieldSx}
@@ -227,7 +227,7 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
             fullWidth
             label={t?.form?.locationInfo?.exposureMechanismAr ?? 'Exposure Mechanism (Arabic)'}
             multiline
-            rows={4}
+            rows={3}
             value={formData.exposureMechanismAr || ''}
             onChange={e => onInputChange('exposureMechanismAr')(e)}
             sx={fieldSx}

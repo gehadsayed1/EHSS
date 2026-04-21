@@ -14,13 +14,29 @@ import {
   FormControl,
   InputLabel,
   Select,
-  MenuItem
+  MenuItem,
+  useTheme
 } from '@mui/material'
 import type { HazardListItem } from '@/services/jsaService'
 import type { RiskDataType } from '@/services/riskService'
 import type { FormStep, FormHazard, FormControl as FormControlType } from '../JSAForm'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
 import JSAFormRiskPreview from './JSAFormRiskPreview'
+
+// ── Shared field style ────────────────────────────────────────────────────────
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
 
 type ControlTypeOption = { value: number; label: string }
 
@@ -36,6 +52,10 @@ type Props = {
   /** When true, renders the inline controls editor under each hazard.
    *  Set false in wizard mode (controls live on their own step 3). */
   showControls?: boolean
+  /** When true, only renders step definitions (no hazard details) */
+  stepsOnly?: boolean
+  /** When true, only renders hazard details within steps (no step add/remove) */
+  hazardsOnly?: boolean
   cardSx: object
   hdr: (bg: string) => object
   onAddStep: () => void
@@ -66,6 +86,8 @@ const JSAFormStepsHazards = ({
   risksLoading,
   controlTypeOptions,
   showControls = true,
+  stepsOnly = false,
+  hazardsOnly = false,
   cardSx,
   hdr,
   onAddStep,
@@ -84,537 +106,815 @@ const JSAFormStepsHazards = ({
   onUpdateControl,
   onAddPPETag,
   onRemovePPETag
-}: Props) => (
-  <Box>
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-      <Typography variant='subtitle1' fontWeight={700}>
-        {f.steps} <Chip label={steps.length} size='small' color='primary' variant='outlined' sx={{ ml: 1 }} />
-      </Typography>
-      <Button size='small' variant='contained' startIcon={<i className='ri-add-line' />} onClick={onAddStep}>
-        {f.addStep}
-      </Button>
-    </Box>
+}: Props) => {
+  const theme = useTheme()
 
-    {steps.length === 0 && (
-      <Box sx={{ textAlign: 'center', py: 4, border: '2px dashed', borderColor: 'divider', borderRadius: 2 }}>
-        <Typography variant='body2' color='text.disabled'>
-          {f.noStepsYet}
+  return (
+    <Box>
+      {/* Page heading */}
+      <Box sx={{ textAlign: 'center', mb: 3 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 52,
+            height: 52,
+            borderRadius: '14px',
+            bgcolor: hazardsOnly ? 'warning.lighter' : 'primary.lighter',
+            mb: 2
+          }}
+        >
+          <i
+            className={hazardsOnly ? 'ri-alert-line' : 'ri-list-ordered'}
+            style={{
+              fontSize: 26,
+              color: hazardsOnly ? 'var(--mui-palette-warning-main)' : 'var(--mui-palette-primary-main)'
+            }}
+          />
+        </Box>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
+          {hazardsOnly ? (f.hazards ?? 'Hazards') : (f.steps ?? 'Steps')}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {hazardsOnly
+            ? (f.noHazardsHint ?? 'Add hazards to each step and link them to the risk register')
+            : (f.noStepsYet ?? 'Define the job steps that make up this task')}
         </Typography>
       </Box>
-    )}
 
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-      {steps.map((step, si) => (
-        <Paper key={step._key} sx={cardSx} elevation={0}>
-          <Box sx={hdr('grey.100')}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: '50%',
-                  bgcolor: 'primary.main',
-                  color: '#fff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  flexShrink: 0
-                }}
-              >
-                {si + 1}
+      {!hazardsOnly && (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+          <Typography variant='subtitle1' fontWeight={700}>
+            {f.steps} <Chip label={steps.length} size='small' color='primary' variant='outlined' sx={{ ml: 1 }} />
+          </Typography>
+          <Button size='small' variant='contained' startIcon={<i className='ri-add-line' />} onClick={onAddStep}>
+            {f.addStep}
+          </Button>
+        </Box>
+      )}
+
+      {hazardsOnly && (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+          <Typography variant='subtitle1' fontWeight={700}>
+            {f.steps} <Chip label={steps.length} size='small' color='primary' variant='outlined' sx={{ ml: 1 }} />
+          </Typography>
+        </Box>
+      )}
+
+      {steps.length === 0 && (
+        <Box
+          sx={{
+            textAlign: 'center',
+            py: 5,
+            border: '2px dashed',
+            borderColor: 'divider',
+            borderRadius: '14px',
+            bgcolor: 'action.hover'
+          }}
+        >
+          <i className={hazardsOnly ? 'ri-alert-line' : 'ri-list-ordered'} style={{ fontSize: 32, opacity: 0.25 }} />
+          <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
+            {f.noStepsYet}
+          </Typography>
+        </Box>
+      )}
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {steps.map((step, si) => (
+          <Paper key={step._key} sx={cardSx} elevation={0}>
+            {/* Step header — theme-aware background, works in dark mode */}
+            <Box sx={hdr('')}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Box
+                  sx={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: '10px',
+                    background:
+                      'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    flexShrink: 0,
+                    boxShadow: '0 2px 8px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
+                  }}
+                >
+                  {si + 1}
+                </Box>
+                <Box>
+                  <Typography variant='body2' fontWeight={700} color='text.primary'>
+                    {step.description || (
+                      <span style={{ opacity: 0.4 }}>{f.stepLabel.replace('{n}', String(si + 1))}</span>
+                    )}
+                  </Typography>
+                  {step.descriptionAr && (
+                    <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                      {step.descriptionAr}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
-              <Typography variant='body2' fontWeight={600}>
-                {step.description || <span style={{ opacity: 0.4 }}>{f.stepLabel.replace('{n}', String(si + 1))}</span>}
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', gap: 0.5 }}>
-              <Tooltip title={step.expanded ? f.collapse : f.expand}>
-                <IconButton size='small' onClick={() => onUpdateStep(step._key, { expanded: !step.expanded })}>
-                  <i
-                    className={step.expanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'}
-                    style={{ fontSize: 18 }}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                {!hazardsOnly && (
+                  <Chip
+                    label={`${step.hazards.length} ${f.hazards ?? 'hazards'}`}
+                    size='small'
+                    color='warning'
+                    variant='tonal'
+                    icon={<i className='ri-alert-line' style={{ fontSize: 11, marginLeft: 6 }} />}
+                    sx={{ fontSize: '0.7rem', fontWeight: 600 }}
                   />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={f.removeStep}>
-                <IconButton size='small' color='error' onClick={() => onRemoveStep(step._key)}>
-                  <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          </Box>
-
-          <Collapse in={step.expanded}>
-            <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}>
-                <TextField
-                  label={f.descriptionEn}
-                  size='small'
-                  required
-                  multiline
-                  minRows={2}
-                  value={step.description}
-                  onChange={e => onUpdateStep(step._key, { description: e.target.value })}
-                />
-                <TextField
-                  label={f.descriptionAr}
-                  size='small'
-                  multiline
-                  minRows={2}
-                  value={step.descriptionAr}
-                  onChange={e => onUpdateStep(step._key, { descriptionAr: e.target.value })}
-                  inputProps={{ dir: 'rtl' }}
-                />
-              </Box>
-
-              {/* Hazards */}
-              <Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography
-                    variant='caption'
-                    fontWeight={700}
-                    color='error.main'
-                    sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
-                  >
-                    <i className='ri-alert-line' style={{ marginRight: 4 }} />
-                    {f.hazards}
-                    <Chip
-                      label={step.hazards.length}
+                )}
+                <Tooltip title={step.expanded ? f.collapse : f.expand}>
+                  <IconButton size='small' onClick={() => onUpdateStep(step._key, { expanded: !step.expanded })}>
+                    <i
+                      className={step.expanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'}
+                      style={{ fontSize: 18 }}
+                    />
+                  </IconButton>
+                </Tooltip>
+                {!hazardsOnly && (
+                  <Tooltip title={f.removeStep}>
+                    <IconButton
                       size='small'
                       color='error'
-                      variant='outlined'
-                      sx={{ ml: 1, height: 18, fontSize: '0.65rem' }}
-                    />
-                  </Typography>
-                  <Button
-                    size='small'
-                    color='error'
-                    variant='outlined'
-                    startIcon={<i className='ri-add-line' />}
-                    onClick={() => onAddHazard(step._key)}
-                    sx={{ py: 0.25, fontSize: '0.75rem' }}
-                  >
-                    {f.addHazard}
-                  </Button>
-                </Box>
+                      onClick={() => onRemoveStep(step._key)}
+                      sx={{ borderRadius: '8px', '&:hover': { bgcolor: 'error.lighter' } }}
+                    >
+                      <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </Box>
+            </Box>
 
-                {step.hazards.length === 0 && (
-                  <Box sx={{ py: 1.5, px: 2, bgcolor: 'error.lighter', borderRadius: 1 }}>
-                    <Typography variant='caption' color='error.main'>
-                      {f.noHazardsDefined}
-                    </Typography>
+            <Collapse in={step.expanded}>
+              <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                {/* Step description fields — shown in stepsOnly and full mode, hidden in hazardsOnly */}
+                {!hazardsOnly && (
+                  <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                    <TextField
+                      label={f.descriptionEn}
+                      required
+                      multiline
+                      rows={2}
+                      value={step.description}
+                      onChange={e => onUpdateStep(step._key, { description: e.target.value })}
+                      sx={fieldSx}
+                    />
+                    <TextField
+                      label={f.descriptionAr}
+                      multiline
+                      rows={2}
+                      value={step.descriptionAr}
+                      onChange={e => onUpdateStep(step._key, { descriptionAr: e.target.value })}
+                      inputProps={{ dir: 'rtl' }}
+                      sx={fieldSx}
+                    />
                   </Box>
                 )}
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                  {step.hazards.map((hazard, hi) => (
-                    <Paper
-                      key={hazard._key}
-                      elevation={0}
-                      sx={{ border: '1px solid', borderColor: 'error.light', borderRadius: 1.5 }}
+                {/* Hazards — shown in hazardsOnly and full mode, hidden in stepsOnly */}
+                {!stepsOnly && (
+                  <Box>
+                    {/* Hazards section header */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        mb: 1.5,
+                        pb: 1.5,
+                        borderBottom: '1px dashed',
+                        borderColor: 'divider'
+                      }}
                     >
-                      {/* Hazard header */}
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Box
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: '8px',
+                            bgcolor: 'warning.lighter',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                        >
+                          <i
+                            className='ri-alert-line'
+                            style={{ fontSize: 13, color: 'var(--mui-palette-warning-main)' }}
+                          />
+                        </Box>
+                        <Typography
+                          variant='caption'
+                          fontWeight={700}
+                          color='text.primary'
+                          sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+                        >
+                          {f.hazards}
+                        </Typography>
+                        <Chip
+                          label={step.hazards.length}
+                          size='small'
+                          color='warning'
+                          variant='tonal'
+                          sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700 }}
+                        />
+                      </Box>
+                      <Button
+                        size='small'
+                        variant='contained'
+                        color='warning'
+                        startIcon={<i className='ri-add-line' />}
+                        onClick={() => onAddHazard(step._key)}
+                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', py: 0.5 }}
+                      >
+                        {f.addHazard}
+                      </Button>
+                    </Box>
+
+                    {step.hazards.length === 0 && (
                       <Box
                         sx={{
-                          px: 2,
-                          py: 1,
-                          bgcolor: 'error.lighter',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between'
+                          py: 3,
+                          textAlign: 'center',
+                          border: '2px dashed',
+                          borderColor: 'warning.light',
+                          borderRadius: '14px',
+                          bgcolor: 'warning.lighter',
+                          mb: 1
                         }}
                       >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Typography variant='caption' fontWeight={700} color='error.dark'>
-                            {f.hazardLabel.replace('{n}', String(hi + 1))}
-                            {hazard.hazardType ? ` — ${hazard.hazardType}` : ''}
-                          </Typography>
-                          {hazard.riskRegisterId ? (
-                            <Chip
-                              label={`🟢 ${f.linkedToRisk}`}
-                              size='small'
-                              color='success'
-                              variant='outlined'
-                              sx={{ fontSize: '0.65rem', height: 18 }}
-                            />
-                          ) : (
-                            <Chip
-                              label={`⚪ ${f.notLinked}`}
-                              size='small'
-                              variant='outlined'
-                              sx={{ fontSize: '0.65rem', height: 18 }}
-                            />
-                          )}
-                        </Box>
-                        <Box sx={{ display: 'flex', gap: 0.5 }}>
-                          <Tooltip title={hazard.expanded ? f.collapse : f.expand}>
-                            <IconButton
-                              size='small'
-                              onClick={() => onUpdateHazard(step._key, hazard._key, { expanded: !hazard.expanded })}
-                            >
-                              <i
-                                className={hazard.expanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'}
-                                style={{ fontSize: 16 }}
-                              />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title={f.removeHazardShort}>
-                            <IconButton
-                              size='small'
-                              color='error'
-                              onClick={() => onRemoveHazard(step._key, hazard._key)}
-                            >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                            </IconButton>
-                          </Tooltip>
-                        </Box>
+                        <i
+                          className='ri-alert-line'
+                          style={{ fontSize: 28, color: 'var(--mui-palette-warning-main)', opacity: 0.5 }}
+                        />
+                        <Typography variant='body2' color='warning.dark' fontWeight={600} sx={{ mt: 1 }}>
+                          {f.noHazardsDefined}
+                        </Typography>
                       </Box>
+                    )}
 
-                      <Collapse in={hazard.expanded}>
-                        <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-                          <Autocomplete
-                            options={hazardsList}
-                            loading={loadingLookups}
-                            getOptionLabel={h =>
-                              h.hazardNumber
-                                ? `${h.hazardNumber} — ${h.hazardType || h.description}`
-                                : h.hazardType || h.description || h.id
-                            }
-                            isOptionEqualToValue={(o, v) => o.id === v.id}
-                            value={hazardsList.find(h => h.id === hazard.hazardId) ?? null}
-                            onChange={(_, v) => onHazardSelect(step._key, hazard._key, v)}
-                            renderOption={(props, h) => {
-                              const { key, ...r } = props
-                              return (
-                                <Box key={key} component='li' {...r}>
-                                  <Box>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                      {h.hazardNumber && (
-                                        <Chip
-                                          label={h.hazardNumber}
-                                          size='small'
-                                          variant='outlined'
-                                          sx={{ fontSize: '0.65rem', height: 18 }}
-                                        />
-                                      )}
-                                      <Typography variant='body2' color='error.main' fontWeight={500}>
-                                        {h.hazardType || '—'}
-                                      </Typography>
-                                      {h.statusName && (
-                                        <Chip
-                                          label={h.statusName}
-                                          size='small'
-                                          variant='outlined'
-                                          sx={{ fontSize: '0.65rem', height: 18 }}
-                                        />
-                                      )}
-                                    </Box>
-                                    <Typography variant='caption' color='text.secondary'>
-                                      {h.description}
-                                    </Typography>
-                                    {h.riskRegisterId && (
-                                      <Typography variant='caption' color='success.main' display='block'>
-                                        <i className='ri-links-line' style={{ marginRight: 2 }} />
-                                        {f.linkedToRiskLabel}
-                                      </Typography>
-                                    )}
-                                  </Box>
-                                </Box>
-                              )
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      {step.hazards.map((hazard, hi) => (
+                        <Paper
+                          key={hazard._key}
+                          elevation={0}
+                          sx={{
+                            border: '1.5px solid',
+                            borderColor: 'warning.light',
+                            borderRadius: '14px',
+                            overflow: 'hidden'
+                          }}
+                        >
+                          {/* Hazard header — theme-aware */}
+                          <Box
+                            sx={{
+                              px: 2.5,
+                              py: 1.25,
+                              bgcolor: 'action.selected',
+                              borderBottom: '1px solid',
+                              borderColor: 'divider',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between'
                             }}
-                            renderInput={p => (
-                              <TextField
-                                {...p}
-                                label={f.selectHazardFromRegistry}
-                                size='small'
-                                placeholder={f.searchHazardPlaceholder}
-                                helperText={f.hazardAutoFillHint}
-                              />
-                            )}
-                          />
-
-                          <JSAFormRiskPreview
-                            f={f}
-                            risk={hazard.linkedRisk}
-                            loading={hazard.riskLoading}
-                            error={hazard.riskError}
-                          />
-
-                          {hazard.linkedRisk && (hazard.linkedRisk.controlMeasures?.length ?? 0) > 0 && (
-                            <Button
-                              size='small'
-                              variant='outlined'
-                              color='info'
-                              startIcon={<i className='ri-magic-line' />}
-                              onClick={() => onSuggestControls(step._key, hazard._key, hazard.linkedRisk!)}
-                              sx={{ alignSelf: 'flex-start', fontSize: '0.75rem' }}
-                            >
-                              {f.suggestControls.replace('{count}', String(hazard.linkedRisk.controlMeasures.length))}
-                            </Button>
-                          )}
-
-                          {!hazard.riskRegisterId && hazard.hazardId && (
-                            <Box>
-                              {linkingHazardKey === `${step._key}::${hazard._key}` ? (
-                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                  <Autocomplete
-                                    options={risksList}
-                                    loading={risksLoading}
-                                    getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
-                                    isOptionEqualToValue={(o, v) => o.id === v.id}
-                                    onChange={(_, v) => {
-                                      if (v && hazard.hazardId)
-                                        onManualRiskLink(step._key, hazard._key, hazard.hazardId, v)
-                                    }}
-                                    renderInput={p => (
-                                      <TextField
-                                        {...p}
-                                        label={f.linkToRiskRegister}
-                                        size='small'
-                                        placeholder={f.searchRisk}
-                                      />
-                                    )}
-                                  />
-                                  <Button size='small' variant='text' onClick={onCancelRiskLink}>
-                                    {f.cancel}
-                                  </Button>
-                                </Box>
-                              ) : (
-                                <Button
-                                  size='small'
-                                  variant='outlined'
-                                  color='warning'
-                                  startIcon={<i className='ri-link' />}
-                                  onClick={() => onOpenRiskLinker(step._key, hazard._key)}
-                                  sx={{ fontSize: '0.75rem' }}
-                                >
-                                  {f.linkToRiskRegister}
-                                </Button>
-                              )}
-                            </Box>
-                          )}
-
-                          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}>
-                            <TextField
-                              label={f.hazardTypeEn}
-                              size='small'
-                              value={hazard.hazardType}
-                              onChange={e => onUpdateHazard(step._key, hazard._key, { hazardType: e.target.value })}
-                            />
-                            <TextField
-                              label={f.hazardTypeAr}
-                              size='small'
-                              value={hazard.hazardTypeAr}
-                              onChange={e => onUpdateHazard(step._key, hazard._key, { hazardTypeAr: e.target.value })}
-                              inputProps={{ dir: 'rtl' }}
-                            />
-                            <TextField
-                              label={f.descriptionEn}
-                              size='small'
-                              required
-                              multiline
-                              minRows={2}
-                              value={hazard.description}
-                              onChange={e => onUpdateHazard(step._key, hazard._key, { description: e.target.value })}
-                            />
-                            <TextField
-                              label={f.descriptionAr}
-                              size='small'
-                              multiline
-                              minRows={2}
-                              value={hazard.descriptionAr}
-                              onChange={e => onUpdateHazard(step._key, hazard._key, { descriptionAr: e.target.value })}
-                              inputProps={{ dir: 'rtl' }}
-                            />
-                          </Box>
-
-                          {/* ── Controls (flat/edit mode only — wizard uses step 3) ── */}
-                          {showControls && (
-                            <Box sx={{ pl: 0.5, borderLeft: '3px solid', borderLeftColor: 'success.light' }}>
+                          >
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
                               <Box
                                 sx={{
+                                  width: 22,
+                                  height: 22,
+                                  borderRadius: '7px',
+                                  background:
+                                    'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))',
+                                  color: '#fff',
                                   display: 'flex',
                                   alignItems: 'center',
-                                  justifyContent: 'space-between',
-                                  mb: 1,
-                                  pl: 1.5
+                                  justifyContent: 'center',
+                                  fontSize: '0.65rem',
+                                  fontWeight: 700,
+                                  flexShrink: 0
                                 }}
                               >
-                                <Typography
-                                  variant='caption'
-                                  fontWeight={700}
-                                  color='success.dark'
-                                  sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
-                                >
-                                  <i className='ri-shield-check-line' style={{ marginRight: 4 }} />
-                                  {f.controls}
-                                  <Chip
-                                    label={hazard.controls.length}
-                                    size='small'
-                                    color='success'
-                                    variant='outlined'
-                                    sx={{ ml: 1, height: 18, fontSize: '0.65rem' }}
-                                  />
-                                </Typography>
-                                <Button
+                                {hi + 1}
+                              </Box>
+                              <Typography variant='body2' fontWeight={700} color='text.primary'>
+                                {hazard.hazardType || f.hazardLabel.replace('{n}', String(hi + 1))}
+                              </Typography>
+                              {hazard.riskRegisterId ? (
+                                <Chip
+                                  label={f.linkedToRisk}
                                   size='small'
                                   color='success'
+                                  variant='tonal'
+                                  icon={<i className='ri-links-line' style={{ fontSize: 10, marginLeft: 6 }} />}
+                                  sx={{ fontSize: '0.65rem', height: 18, fontWeight: 600 }}
+                                />
+                              ) : (
+                                <Chip
+                                  label={f.notLinked}
+                                  size='small'
                                   variant='outlined'
-                                  startIcon={<i className='ri-add-line' />}
-                                  onClick={() => onAddControl(step._key, hazard._key)}
-                                  sx={{ py: 0.25, fontSize: '0.75rem' }}
+                                  sx={{ fontSize: '0.65rem', height: 18, opacity: 0.6 }}
+                                />
+                              )}
+                            </Box>
+                            <Box sx={{ display: 'flex', gap: 0.5 }}>
+                              <Tooltip title={hazard.expanded ? f.collapse : f.expand}>
+                                <IconButton
+                                  size='small'
+                                  onClick={() => onUpdateHazard(step._key, hazard._key, { expanded: !hazard.expanded })}
                                 >
-                                  {f.addControl}
-                                </Button>
-                              </Box>
+                                  <i
+                                    className={hazard.expanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'}
+                                    style={{ fontSize: 16 }}
+                                  />
+                                </IconButton>
+                              </Tooltip>
+                              <Tooltip title={f.removeHazardShort}>
+                                <IconButton
+                                  size='small'
+                                  color='error'
+                                  onClick={() => onRemoveHazard(step._key, hazard._key)}
+                                  sx={{ borderRadius: '8px', '&:hover': { bgcolor: 'error.lighter' } }}
+                                >
+                                  <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                                </IconButton>
+                              </Tooltip>
+                            </Box>
+                          </Box>
 
-                              {hazard.controls.length === 0 && (
-                                <Box sx={{ py: 1, px: 2, bgcolor: 'success.lighter', borderRadius: 1, ml: 1.5 }}>
-                                  <Typography variant='caption' color='success.dark'>
-                                    {f.noControlsDefined}
-                                  </Typography>
+                          <Collapse in={hazard.expanded}>
+                            <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              {/* Hazard registry selector */}
+                              <Autocomplete
+                                options={hazardsList}
+                                loading={loadingLookups}
+                                getOptionLabel={h =>
+                                  h.hazardNumber
+                                    ? `${h.hazardNumber} — ${h.hazardType || h.description}`
+                                    : h.hazardType || h.description || h.id
+                                }
+                                isOptionEqualToValue={(o, v) => o.id === v.id}
+                                value={hazardsList.find(h => h.id === hazard.hazardId) ?? null}
+                                onChange={(_, v) => onHazardSelect(step._key, hazard._key, v)}
+                                renderOption={(props, h) => {
+                                  const { key, ...r } = props
+                                  return (
+                                    <Box key={key} component='li' {...r}>
+                                      <Box>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                          {h.hazardNumber && (
+                                            <Chip
+                                              label={h.hazardNumber}
+                                              size='small'
+                                              variant='outlined'
+                                              sx={{ fontSize: '0.65rem', height: 18 }}
+                                            />
+                                          )}
+                                          <Typography variant='body2' color='error.main' fontWeight={500}>
+                                            {h.hazardType || '—'}
+                                          </Typography>
+                                          {h.statusName && (
+                                            <Chip
+                                              label={h.statusName}
+                                              size='small'
+                                              variant='outlined'
+                                              sx={{ fontSize: '0.65rem', height: 18 }}
+                                            />
+                                          )}
+                                        </Box>
+                                        <Typography variant='caption' color='text.secondary'>
+                                          {h.description}
+                                        </Typography>
+                                        {h.riskRegisterId && (
+                                          <Typography variant='caption' color='success.main' display='block'>
+                                            <i className='ri-links-line' style={{ marginRight: 2 }} />
+                                            {f.linkedToRiskLabel}
+                                          </Typography>
+                                        )}
+                                      </Box>
+                                    </Box>
+                                  )
+                                }}
+                                renderInput={p => (
+                                  <TextField
+                                    {...p}
+                                    label={f.selectHazardFromRegistry}
+                                    placeholder={f.searchHazardPlaceholder}
+                                    helperText={f.hazardAutoFillHint}
+                                    sx={fieldSx}
+                                  />
+                                )}
+                              />
+
+                              <JSAFormRiskPreview
+                                f={f}
+                                risk={hazard.linkedRisk}
+                                loading={hazard.riskLoading}
+                                error={hazard.riskError}
+                              />
+
+                              {hazard.linkedRisk && (hazard.linkedRisk.controlMeasures?.length ?? 0) > 0 && (
+                                <Box
+                                  sx={{
+                                    p: 1.5,
+                                    border: '1px dashed',
+                                    borderColor: 'info.light',
+                                    borderRadius: '14px',
+                                    bgcolor: 'info.lighter',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: 2
+                                  }}
+                                >
+                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <i
+                                      className='ri-magic-line'
+                                      style={{ fontSize: 16, color: 'var(--mui-palette-info-main)' }}
+                                    />
+                                    <Typography variant='body2' fontWeight={600} color='info.dark'>
+                                      {f.suggestControls.replace(
+                                        '{count}',
+                                        String(hazard.linkedRisk.controlMeasures.length)
+                                      )}
+                                    </Typography>
+                                  </Box>
+                                  <Button
+                                    size='small'
+                                    variant='contained'
+                                    color='info'
+                                    startIcon={<i className='ri-magic-line' />}
+                                    onClick={() => onSuggestControls(step._key, hazard._key, hazard.linkedRisk!)}
+                                    sx={{
+                                      textTransform: 'none',
+                                      fontWeight: 600,
+                                      borderRadius: '8px',
+                                      whiteSpace: 'nowrap'
+                                    }}
+                                  >
+                                    {f.suggestControls.replace(
+                                      '{count}',
+                                      String(hazard.linkedRisk.controlMeasures.length)
+                                    )}
+                                  </Button>
                                 </Box>
                               )}
 
-                              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pl: 1.5 }}>
-                                {hazard.controls.map((ctrl, ci) => (
-                                  <Paper
-                                    key={ctrl._key}
-                                    elevation={0}
-                                    sx={{ border: '1px solid', borderColor: 'success.light', borderRadius: 1.5, p: 2 }}
+                              {!hazard.riskRegisterId && hazard.hazardId && (
+                                <Box>
+                                  {linkingHazardKey === `${step._key}::${hazard._key}` ? (
+                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                      <Autocomplete
+                                        options={risksList}
+                                        loading={risksLoading}
+                                        getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
+                                        isOptionEqualToValue={(o, v) => o.id === v.id}
+                                        onChange={(_, v) => {
+                                          if (v && hazard.hazardId)
+                                            onManualRiskLink(step._key, hazard._key, hazard.hazardId, v)
+                                        }}
+                                        renderInput={p => (
+                                          <TextField
+                                            {...p}
+                                            label={f.linkToRiskRegister}
+                                            placeholder={f.searchRisk}
+                                            sx={fieldSx}
+                                          />
+                                        )}
+                                      />
+                                      <Button
+                                        size='small'
+                                        variant='text'
+                                        onClick={onCancelRiskLink}
+                                        sx={{ alignSelf: 'flex-start' }}
+                                      >
+                                        {f.cancel}
+                                      </Button>
+                                    </Box>
+                                  ) : (
+                                    <Button
+                                      size='small'
+                                      variant='outlined'
+                                      color='warning'
+                                      startIcon={<i className='ri-link-m' />}
+                                      onClick={() => onOpenRiskLinker(step._key, hazard._key)}
+                                      sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                                    >
+                                      {f.linkToRiskRegister}
+                                    </Button>
+                                  )}
+                                </Box>
+                              )}
+
+                              {/* Hazard type + description fields */}
+                              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                                <TextField
+                                  label={f.hazardTypeEn}
+                                  value={hazard.hazardType}
+                                  onChange={e => onUpdateHazard(step._key, hazard._key, { hazardType: e.target.value })}
+                                  sx={fieldSx}
+                                />
+                                <TextField
+                                  label={f.hazardTypeAr}
+                                  size='small'
+                                  value={hazard.hazardTypeAr}
+                                  onChange={e =>
+                                    onUpdateHazard(step._key, hazard._key, { hazardTypeAr: e.target.value })
+                                  }
+                                  inputProps={{ dir: 'rtl' }}
+                                  sx={fieldSx}
+                                />
+                                <TextField
+                                  label={f.descriptionEn}
+                                  required
+                                  multiline
+                                  rows={2}
+                                  value={hazard.description}
+                                  onChange={e =>
+                                    onUpdateHazard(step._key, hazard._key, { description: e.target.value })
+                                  }
+                                  sx={fieldSx}
+                                />
+                                <TextField
+                                  label={f.descriptionAr}
+                                  multiline
+                                  rows={2}
+                                  value={hazard.descriptionAr}
+                                  onChange={e =>
+                                    onUpdateHazard(step._key, hazard._key, { descriptionAr: e.target.value })
+                                  }
+                                  inputProps={{ dir: 'rtl' }}
+                                  sx={fieldSx}
+                                />
+                              </Box>
+
+                              {showControls && (
+                                <Box
+                                  sx={{
+                                    mt: 1,
+                                    p: 2,
+                                    border: '1.5px solid',
+                                    borderColor: 'success.light',
+                                    borderRadius: '14px',
+                                    bgcolor: 'success.lighter'
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'space-between',
+                                      mb: 1.5
+                                    }}
                                   >
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                      <i
+                                        className='ri-shield-check-line'
+                                        style={{ fontSize: 14, color: 'var(--mui-palette-success-main)' }}
+                                      />
+                                      <Typography
+                                        variant='caption'
+                                        fontWeight={700}
+                                        color='success.dark'
+                                        sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+                                      >
+                                        {f.controls}
+                                      </Typography>
+                                      <Chip
+                                        label={hazard.controls.length}
+                                        size='small'
+                                        color='success'
+                                        variant='tonal'
+                                        sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700 }}
+                                      />
+                                    </Box>
+                                    <Button
+                                      size='small'
+                                      color='success'
+                                      variant='contained'
+                                      startIcon={<i className='ri-add-line' />}
+                                      onClick={() => onAddControl(step._key, hazard._key)}
+                                      sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', py: 0.5 }}
+                                    >
+                                      {f.addControl}
+                                    </Button>
+                                  </Box>
+
+                                  {hazard.controls.length === 0 && (
                                     <Box
                                       sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        mb: 2
+                                        py: 2,
+                                        textAlign: 'center',
+                                        border: '1px dashed',
+                                        borderColor: 'success.main',
+                                        borderRadius: '10px',
+                                        bgcolor: 'background.paper',
+                                        opacity: 0.7
                                       }}
                                     >
-                                      <Typography variant='caption' fontWeight={700} color='success.dark'>
-                                        {f.controlLabel.replace('{n}', String(ci + 1))}
+                                      <i className='ri-shield-line' style={{ fontSize: 20, opacity: 0.4 }} />
+                                      <Typography
+                                        variant='caption'
+                                        color='success.dark'
+                                        display='block'
+                                        sx={{ mt: 0.5 }}
+                                      >
+                                        {f.noControlsDefined}
                                       </Typography>
-                                      <Tooltip title={f.removeControl}>
-                                        <IconButton
-                                          size='small'
-                                          color='error'
-                                          onClick={() => onRemoveControl(step._key, hazard._key, ctrl._key)}
+                                    </Box>
+                                  )}
+
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: 1.5,
+                                      mt: hazard.controls.length > 0 ? 1.5 : 0
+                                    }}
+                                  >
+                                    {hazard.controls.map((ctrl, ci) => (
+                                      <Paper
+                                        key={ctrl._key}
+                                        elevation={0}
+                                        sx={{
+                                          border: '1.5px solid',
+                                          borderColor: 'success.light',
+                                          borderRadius: '14px',
+                                          p: 2,
+                                          bgcolor: 'background.paper'
+                                        }}
+                                      >
+                                        <Box
                                           sx={{
-                                            border: '1px solid',
-                                            borderColor: 'error.light',
-                                            bgcolor: 'error.lighter',
-                                            '&:hover': {
-                                              bgcolor: 'error.main',
-                                              color: '#fff',
-                                              borderColor: 'error.main'
-                                            }
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            mb: 2
                                           }}
                                         >
-                                          <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                                        </IconButton>
-                                      </Tooltip>
-                                    </Box>
-
-                                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-                                      <FormControl size='small' fullWidth>
-                                        <InputLabel>{f.controlType}</InputLabel>
-                                        <Select
-                                          label={f.controlType}
-                                          value={ctrl.controlType}
-                                          onChange={e =>
-                                            onUpdateControl(step._key, hazard._key, ctrl._key, {
-                                              controlType: Number(e.target.value)
-                                            })
-                                          }
-                                        >
-                                          {controlTypeOptions.map(o => (
-                                            <MenuItem key={o.value} value={o.value}>
-                                              {o.label}
-                                            </MenuItem>
-                                          ))}
-                                        </Select>
-                                      </FormControl>
-
-                                      <Box>
-                                        <TextField
-                                          label={f.requiredPPEShort}
-                                          size='small'
-                                          fullWidth
-                                          value={ctrl.ppeInput}
-                                          onChange={e =>
-                                            onUpdateControl(step._key, hazard._key, ctrl._key, {
-                                              ppeInput: e.target.value
-                                            })
-                                          }
-                                          onKeyDown={e => {
-                                            if (e.key === 'Enter') {
-                                              e.preventDefault()
-                                              onAddPPETag(step._key, hazard._key, ctrl._key, ctrl.ppeInput)
-                                            }
-                                          }}
-                                        />
-                                        {ctrl.requiredPPE.length > 0 && (
-                                          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.75 }}>
-                                            {ctrl.requiredPPE.map(tag => (
-                                              <Chip
-                                                key={tag}
-                                                label={tag}
-                                                size='small'
-                                                variant='outlined'
-                                                onDelete={() => onRemovePPETag(step._key, hazard._key, ctrl._key, tag)}
-                                                sx={{ fontSize: '0.7rem' }}
-                                              />
-                                            ))}
+                                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <Box
+                                              sx={{
+                                                width: 22,
+                                                height: 22,
+                                                borderRadius: '7px',
+                                                bgcolor: 'success.main',
+                                                color: '#fff',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                fontSize: '0.65rem',
+                                                fontWeight: 700
+                                              }}
+                                            >
+                                              {ci + 1}
+                                            </Box>
+                                            <Typography variant='caption' fontWeight={700} color='success.dark'>
+                                              {f.controlLabel.replace('{n}', String(ci + 1))}
+                                            </Typography>
                                           </Box>
-                                        )}
-                                      </Box>
+                                          <Tooltip title={f.removeControl}>
+                                            <IconButton
+                                              size='small'
+                                              color='error'
+                                              onClick={() => onRemoveControl(step._key, hazard._key, ctrl._key)}
+                                              sx={{
+                                                borderRadius: '8px',
+                                                border: '1px solid',
+                                                borderColor: 'error.light',
+                                                bgcolor: 'error.lighter',
+                                                '&:hover': {
+                                                  bgcolor: 'error.main',
+                                                  color: '#fff',
+                                                  borderColor: 'error.main'
+                                                }
+                                              }}
+                                            >
+                                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                                            </IconButton>
+                                          </Tooltip>
+                                        </Box>
 
-                                      <TextField
-                                        label={f.descriptionEn}
-                                        size='small'
-                                        required
-                                        multiline
-                                        minRows={2}
-                                        value={ctrl.description}
-                                        onChange={e =>
-                                          onUpdateControl(step._key, hazard._key, ctrl._key, {
-                                            description: e.target.value
-                                          })
-                                        }
-                                      />
-                                      <TextField
-                                        label={f.descriptionAr}
-                                        size='small'
-                                        multiline
-                                        minRows={2}
-                                        value={ctrl.descriptionAr}
-                                        onChange={e =>
-                                          onUpdateControl(step._key, hazard._key, ctrl._key, {
-                                            descriptionAr: e.target.value
-                                          })
-                                        }
-                                        inputProps={{ dir: 'rtl' }}
-                                      />
-                                    </Box>
-                                  </Paper>
-                                ))}
-                              </Box>
+                                        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                                          <FormControl size='small' fullWidth>
+                                            <InputLabel>{f.controlType}</InputLabel>
+                                            <Select
+                                              label={f.controlType}
+                                              value={ctrl.controlType}
+                                              onChange={e =>
+                                                onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                                  controlType: Number(e.target.value)
+                                                })
+                                              }
+                                            >
+                                              {controlTypeOptions.map(o => (
+                                                <MenuItem key={o.value} value={o.value}>
+                                                  {o.label}
+                                                </MenuItem>
+                                              ))}
+                                            </Select>
+                                          </FormControl>
+
+                                          <Box>
+                                            <TextField
+                                              label={f.requiredPPEShort}
+                                              fullWidth
+                                              value={ctrl.ppeInput}
+                                              onChange={e =>
+                                                onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                                  ppeInput: e.target.value
+                                                })
+                                              }
+                                              onKeyDown={e => {
+                                                if (e.key === 'Enter') {
+                                                  e.preventDefault()
+                                                  onAddPPETag(step._key, hazard._key, ctrl._key, ctrl.ppeInput)
+                                                }
+                                              }}
+                                              slotProps={{
+                                                input: {
+                                                  startAdornment: (
+                                                    <i
+                                                      className='ri-hard-hat-line'
+                                                      style={{ marginInlineEnd: 6, fontSize: 14, opacity: 0.45 }}
+                                                    />
+                                                  )
+                                                }
+                                              }}
+                                              sx={fieldSx}
+                                            />
+                                            {ctrl.requiredPPE.length > 0 && (
+                                              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.75 }}>
+                                                {ctrl.requiredPPE.map(tag => (
+                                                  <Chip
+                                                    key={tag}
+                                                    label={tag}
+                                                    size='small'
+                                                    variant='tonal'
+                                                    onDelete={() =>
+                                                      onRemovePPETag(step._key, hazard._key, ctrl._key, tag)
+                                                    }
+                                                    sx={{ fontSize: '0.7rem' }}
+                                                  />
+                                                ))}
+                                              </Box>
+                                            )}
+                                          </Box>
+
+                                          <TextField
+                                            label={f.descriptionEn}
+                                            required
+                                            multiline
+                                            rows={2}
+                                            value={ctrl.description}
+                                            onChange={e =>
+                                              onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                                description: e.target.value
+                                              })
+                                            }
+                                            sx={fieldSx}
+                                          />
+                                          <TextField
+                                            label={f.descriptionAr}
+                                            multiline
+                                            rows={2}
+                                            value={ctrl.descriptionAr}
+                                            onChange={e =>
+                                              onUpdateControl(step._key, hazard._key, ctrl._key, {
+                                                descriptionAr: e.target.value
+                                              })
+                                            }
+                                            inputProps={{ dir: 'rtl' }}
+                                            sx={fieldSx}
+                                          />
+                                        </Box>
+                                      </Paper>
+                                    ))}
+                                  </Box>
+                                </Box>
+                              )}
                             </Box>
-                          )}
-                        </Box>
-                      </Collapse>
-                    </Paper>
-                  ))}
-                </Box>
+                          </Collapse>
+                        </Paper>
+                      ))}
+                    </Box>
+                  </Box>
+                )}
               </Box>
-            </Box>
-          </Collapse>
-        </Paper>
-      ))}
+            </Collapse>
+          </Paper>
+        ))}
+      </Box>
     </Box>
-  </Box>
-)
+  )
+}
 
 export default JSAFormStepsHazards

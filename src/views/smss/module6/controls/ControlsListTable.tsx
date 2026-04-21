@@ -35,8 +35,8 @@ import { getControls } from '@/services/controlService'
 import { invalidateControlsCache } from '@/services/controlService'
 import type { ControlItem, ControlPagedResponse } from '@/services/controlService'
 import { deleteControlAction } from '@/server/actions/controlActions'
-import { getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
+import type { Department } from '@/server/queries/lookupQueries'
 import { CONTROL_TYPES } from '@/constants/controlTypes'
 import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@configs/i18n'
@@ -115,15 +115,16 @@ const LoadingState = ({ l }: { l: Record<string, string> }) => (
 // ─── Component ────────────────────────────────────────────────────────────────
 
 type ControlsListTableProps = {
-  /**
-   * Optional server-side pre-fetched data.
-   * When provided, the component skips its own initial fetch.
-   * Subsequent filter/pagination changes still trigger client-side fetches.
-   */
   initialData?: ControlPagedResponse
+  users?: User[]
+  departments?: Department[]
 }
 
-const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
+const ControlsListTable = ({
+  initialData,
+  users: ssrUsers = [],
+  departments: ssrDepartments = []
+}: ControlsListTableProps = {}) => {
   const { lang: locale } = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -141,6 +142,13 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
     { value: 2 as const, label: v.verified ?? 'Verified' }
   ]
 
+  // Build translated control type options using enums translations
+  const ctEnum = t?.enums?.controlType
+  const translatedControlTypes = CONTROL_TYPES.map(item => ({
+    ...item,
+    displayName: ctEnum?.[String(item.index)] ?? item.englishName
+  }))
+
   const [items, setItems] = useState<ControlItem[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
@@ -156,7 +164,8 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
     return vs !== null ? Number(vs) : ''
   })
   const [responsibleUserFilter, setResponsibleUserFilter] = useState(() => searchParams.get('responsibleUserId') || '')
-  const [users, setUsers] = useState<User[]>([])
+  // Users come from SSR props — no client-side fetch needed
+  const [users] = useState<User[]>(ssrUsers)
   const [modalOpen, setModalOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<ControlItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ControlItem | null>(null)
@@ -167,12 +176,6 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
     message: '',
     severity: 'success'
   })
-
-  useEffect(() => {
-    getUsers()
-      .then(u => setUsers((u as any) ?? []))
-      .catch(() => {})
-  }, [])
 
   // hasHydratedRef: useRef so the guard never triggers a re-render.
   // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
@@ -296,9 +299,9 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
               }}
             >
               <MenuItem value=''>{l.allTypes}</MenuItem>
-              {CONTROL_TYPES.map(ct => (
+              {translatedControlTypes.map(ct => (
                 <MenuItem key={ct.index} value={ct.index}>
-                  {ct.englishName}
+                  {ct.displayName}
                 </MenuItem>
               ))}
             </Select>
@@ -377,7 +380,15 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                  {[col.control, col.linkedRisk, col.type, col.responsible, col.dueDate, col.verification].map(h => (
+                  {[
+                    col.controlNumber,
+                    col.control,
+                    col.linkedRisk,
+                    col.type,
+                    col.responsible,
+                    col.dueDate,
+                    col.verification
+                  ].map(h => (
                     <TableCell
                       key={h}
                       sx={{
@@ -410,7 +421,7 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
               <TableBody>
                 {items.map(ctrl => {
                   const verification = getVerificationChip(ctrl.verificationStatus, v)
-                  const ctrlType = CONTROL_TYPES.find(ct => ct.index === ctrl.controlType)
+                  const ctrlType = translatedControlTypes.find(ct => ct.index === ctrl.controlType)
                   const initials = ctrl.responsibleUserName?.charAt(0)?.toUpperCase() ?? '?'
 
                   return (
@@ -419,18 +430,32 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
                       hover
                       sx={{ '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
                     >
-                      {/* Control number + description */}
-                      <TableCell sx={{ py: 2, maxWidth: 280 }}>
-                        {ctrl.controlNumber && (
-                          <Typography
-                            variant='caption'
-                            color='primary.main'
-                            fontWeight={700}
-                            sx={{ fontFamily: 'monospace', display: 'block', mb: 0.25 }}
-                          >
-                            {ctrl.controlNumber}
+                      {/* Control number */}
+                      <TableCell sx={{ py: 2, minWidth: 110 }}>
+                        {ctrl.controlNumber ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i
+                              className='ri-shield-check-line'
+                              style={{ fontSize: 14, color: 'var(--mui-palette-success-main)', opacity: 0.8 }}
+                            />
+                            <Typography
+                              variant='caption'
+                              color='success.dark'
+                              fontWeight={700}
+                              sx={{ fontFamily: 'monospace' }}
+                            >
+                              {ctrl.controlNumber}
+                            </Typography>
+                          </Box>
+                        ) : (
+                          <Typography variant='body2' color='text.disabled'>
+                            —
                           </Typography>
                         )}
+                      </TableCell>
+
+                      {/* Control description */}
+                      <TableCell sx={{ py: 2, maxWidth: 260 }}>
                         <Typography variant='body2' fontWeight={600} noWrap>
                           {ctrl.description}
                         </Typography>
@@ -461,14 +486,20 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
                               }}
                             >
                               {ctrl.riskNumber && (
-                                <Typography
-                                  variant='caption'
-                                  color='primary.main'
-                                  fontWeight={700}
-                                  sx={{ fontFamily: 'monospace' }}
-                                >
-                                  {ctrl.riskNumber}
-                                </Typography>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                  <i
+                                    className='ri-links-line'
+                                    style={{ fontSize: 12, color: 'var(--mui-palette-primary-main)' }}
+                                  />
+                                  <Typography
+                                    variant='caption'
+                                    color='primary.main'
+                                    fontWeight={700}
+                                    sx={{ fontFamily: 'monospace' }}
+                                  >
+                                    {ctrl.riskNumber}
+                                  </Typography>
+                                </Box>
                               )}
                               <Typography
                                 className='risk-title'
@@ -479,6 +510,18 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
                               >
                                 {ctrl.riskTitle || '—'}
                               </Typography>
+                              {(ctrl as any).riskTitleAr && (
+                                <Typography
+                                  variant='caption'
+                                  color='text.secondary'
+                                  dir='rtl'
+                                  display='block'
+                                  noWrap
+                                  sx={{ maxWidth: 200 }}
+                                >
+                                  {(ctrl as any).riskTitleAr}
+                                </Typography>
+                              )}
                             </Box>
                           </Tooltip>
                         ) : (
@@ -515,7 +558,7 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
                         {ctrlType ? (
                           <Box>
                             <Chip
-                              label={ctrlType.englishName}
+                              label={ctrlType.displayName}
                               size='small'
                               variant='tonal'
                               color='primary'
@@ -679,6 +722,8 @@ const ControlsListTable = ({ initialData }: ControlsListTableProps = {}) => {
       <ControlModal
         open={modalOpen}
         editItem={editTarget}
+        ssrUsers={ssrUsers}
+        ssrDepartments={ssrDepartments}
         onClose={() => {
           setModalOpen(false)
           setEditTarget(null)

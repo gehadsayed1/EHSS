@@ -117,14 +117,20 @@ const RiskTable = ({
                 >
                   {/* Risk number + title */}
                   <TableCell sx={{ py: 2, maxWidth: 300 }}>
-                    <Typography
-                      variant='caption'
-                      color='primary.main'
-                      fontWeight={700}
-                      sx={{ fontFamily: 'monospace', display: 'block', mb: 0.25 }}
-                    >
-                      {risk.riskNumber}
-                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                      <i
+                        className='ri-error-warning-line'
+                        style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }}
+                      />
+                      <Typography
+                        variant='caption'
+                        color='primary.main'
+                        fontWeight={700}
+                        sx={{ fontFamily: 'monospace' }}
+                      >
+                        {risk.riskNumber}
+                      </Typography>
+                    </Box>
                     <Typography variant='body2' fontWeight={600} noWrap>
                       {risk.title}
                     </Typography>
@@ -163,29 +169,44 @@ const RiskTable = ({
                   {/* Hazard icon */}
                   <TableCell sx={{ py: 2 }}>
                     {risk.hazardIconUrl ? (
-                      <Avatar src={risk.hazardIconUrl} alt={risk.hazardIcon} sx={{ width: 32, height: 32 }} />
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <Avatar src={risk.hazardIconUrl} alt={risk.hazardIcon} sx={{ width: 32, height: 32 }} />
+                        {risk.hazardIcon && (
+                          <Typography variant='caption' color='text.secondary' noWrap sx={{ maxWidth: 100 }}>
+                            {risk.hazardIcon}
+                          </Typography>
+                        )}
+                      </Box>
                     ) : risk.hazardIcon ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <Avatar
+                        <Box
                           sx={{
                             width: 28,
                             height: 28,
+                            borderRadius: '8px',
                             bgcolor: 'warning.lighter',
-                            color: 'warning.main',
-                            fontSize: '0.75rem',
-                            fontWeight: 700
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
                           }}
                         >
-                          {risk.hazardIcon.charAt(0)}
-                        </Avatar>
-                        <Typography variant='caption' color='text.secondary' noWrap>
+                          <i
+                            className='ri-alert-line'
+                            style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)' }}
+                          />
+                        </Box>
+                        <Typography variant='caption' color='text.secondary' noWrap sx={{ maxWidth: 100 }}>
                           {risk.hazardIcon}
                         </Typography>
                       </Box>
                     ) : (
-                      <Typography variant='body2' color='text.disabled'>
-                        —
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <i className='ri-alert-line' style={{ fontSize: 14, opacity: 0.25 }} />
+                        <Typography variant='body2' color='text.disabled'>
+                          —
+                        </Typography>
+                      </Box>
                     )}
                   </TableCell>
 
@@ -250,10 +271,16 @@ const RiskTable = ({
 
                   {/* Created */}
                   <TableCell sx={{ py: 2 }}>
-                    <Typography variant='body2'>{new Date(risk.createdAt).toLocaleDateString()}</Typography>
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {risk.createdByName}
-                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                      <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                      <Typography variant='body2'>{new Date(risk.createdAt).toLocaleDateString()}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                      <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                      <Typography variant='caption' color='text.disabled'>
+                        {risk.createdByName}
+                      </Typography>
+                    </Box>
                   </TableCell>
 
                   {/* Actions */}

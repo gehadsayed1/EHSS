@@ -35,6 +35,7 @@ import {
 import { getHazardsPaged } from '@/services/hazardService'
 import type { HazardListItem, HazardPagedResponse } from '@/services/hazardService'
 import type { RiskListItemDTO } from '@/services/riskService'
+import type { Site } from '@/services/sitesService'
 import { getRiskLookup, getRiskLookupMap } from '@/services/riskLookupCache'
 import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -290,9 +291,10 @@ const LoadingState = () => (
 
 type HazardListTableProps = {
   initialData?: HazardPagedResponse
+  sites?: Site[]
 }
 
-const HazardListTable = ({ initialData }: HazardListTableProps) => {
+const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   const router = useRouter()
   const { lang: locale } = useParams()
   const searchParams = useSearchParams()
@@ -534,8 +536,10 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
                   {[
+                    h?.columns?.hazardNumber,
                     h?.columns?.hazard,
                     h?.columns?.taskScope,
+                    h?.columns?.consequence,
                     h?.columns?.source,
                     h?.columns?.linkedRisk,
                     h?.columns?.status,
@@ -578,8 +582,26 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                     onClick={() => navigateTo(item.id)}
                     sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
                   >
-                    {/* Hazard type + number + description */}
-                    <TableCell sx={{ py: 2, maxWidth: 280 }}>
+                    {/* Hazard number */}
+                    <TableCell sx={{ py: 2, minWidth: 110 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <i
+                          className='ri-alert-line'
+                          style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)', opacity: 0.8 }}
+                        />
+                        <Typography
+                          variant='caption'
+                          color='warning.dark'
+                          fontWeight={700}
+                          sx={{ fontFamily: 'monospace' }}
+                        >
+                          {item.hazardNumber ?? '—'}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Hazard type + description */}
+                    <TableCell sx={{ py: 2, maxWidth: 240 }}>
                       <Typography variant='body2' fontWeight={600} noWrap>
                         {item.hazardType}
                       </Typography>
@@ -588,9 +610,11 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                           {item.hazardTypeAr}
                         </Typography>
                       )}
-                      <Typography variant='caption' color='text.disabled' sx={{ mt: 0.25, display: 'block' }}>
-                        {item.hazardNumber}
-                      </Typography>
+                      {item.description && (
+                        <Typography variant='caption' color='text.disabled' noWrap display='block' sx={{ mt: 0.25 }}>
+                          {item.description}
+                        </Typography>
+                      )}
                     </TableCell>
 
                     {/* Task / Scope */}
@@ -618,6 +642,19 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                             {item.locationName}
                           </Typography>
                         </Box>
+                      )}
+                    </TableCell>
+
+                    {/* Potential Consequence */}
+                    <TableCell sx={{ py: 2, maxWidth: 200 }}>
+                      {item.potentialConsequence ? (
+                        <Typography variant='body2' color='text.secondary' noWrap>
+                          {item.potentialConsequence}
+                        </Typography>
+                      ) : (
+                        <Typography variant='body2' color='text.disabled'>
+                          —
+                        </Typography>
                       )}
                     </TableCell>
 
@@ -725,6 +762,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
       <HazardModal
         open={modalOpen}
         editItem={editTarget}
+        sites={sites}
         onClose={() => {
           setModalOpen(false)
           setEditTarget(null)

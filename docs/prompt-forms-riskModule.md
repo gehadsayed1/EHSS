@@ -32,8 +32,8 @@ const fieldSx = {
     '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
   },
   '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-  '& .MuiInputLabel-root': { fontSize: '1rem' },
-  '& .MuiOutlinedInput-input': { fontSize: '1rem' }
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
 }
 ```
 
@@ -70,8 +70,8 @@ const SectionHeader = ({ icon, color, title, subtitle }) => (
   >
     <Box
       sx={{
-        width: 48,
-        height: 48,
+        width: 40,
+        height: 40,
         borderRadius: '14px',
         background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
         display: 'flex',
@@ -81,7 +81,7 @@ const SectionHeader = ({ icon, color, title, subtitle }) => (
         boxShadow: `0 4px 12px rgba(var(--mui-palette-${color}-mainChannel) / 0.35)`
       }}
     >
-      <i className={icon} style={{ fontSize: 22, color: 'white' }} />
+      <i className={icon} style={{ fontSize: 18, color: 'white' }} />
     </Box>
     <Box>
       <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
@@ -98,22 +98,22 @@ const SectionHeader = ({ icon, color, title, subtitle }) => (
 ### Page-Level Step Heading (required at the top of every wizard step)
 
 ```tsx
-<Box sx={{ textAlign: 'center', mb: 4 }}>
+<Box sx={{ textAlign: 'center', mb: 2 }}>
   <Box
     sx={{
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      width: 64,
-      height: 64,
+      width: 52,
+      height: 52,
       borderRadius: '14px',
       bgcolor: `${color}.lighter`,
       mb: 2
     }}
   >
-    <i className={icon} style={{ fontSize: 34, color: `var(--mui-palette-${color}-main)` }} />
+    <i className={icon} style={{ fontSize: 26, color: `var(--mui-palette-${color}-main)` }} />
   </Box>
-  <Typography variant='h4' fontWeight={700} gutterBottom>
+  <Typography variant='h5' fontWeight={700} gutterBottom>
     {title}
   </Typography>
   <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
@@ -124,7 +124,7 @@ const SectionHeader = ({ icon, color, title, subtitle }) => (
 
 ### Typography Scale
 
-- Step heading: `variant='h4'`, `fontWeight={700}`
+- Step heading: `variant='h5'`, `fontWeight={700}` (reduced from h4 for compact fit)
 - Section header title: `variant='h6'`, `fontWeight={700}`
 - Section header subtitle: `variant='body2'`
 - Dropdown option primary: `variant='body1'`, `fontWeight={500}`
@@ -147,7 +147,20 @@ sx={{
 }}
 ```
 
-Content area: `sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 3 }}`
+Content area: `sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}`
+
+### Stepper
+
+```tsx
+sx={{
+  '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.8rem' },
+  '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, fontSize: '0.85rem' },
+  '& .MuiStepConnector-line': { borderTopWidth: 2 },
+  '& .MuiStepIcon-root': { fontSize: '1.4rem' },
+  '& .MuiStepIcon-root.Mui-active': { color: 'primary.main', fontSize: '1.5rem' },
+  '& .MuiStepIcon-root.Mui-completed': { color: 'success.main', fontSize: '1.4rem' }
+}}
+```
 
 ### Modal Header
 
@@ -168,12 +181,33 @@ Content area: `sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 3 }}`
 
 ### RTL Arrow Direction
 
+All directional icons and layout must respect the active text direction. Use `theme.direction` from `useTheme()`:
+
 ```tsx
+import { useTheme } from '@mui/material/styles'
+
 const theme = useTheme()
 const isRtl = theme.direction === 'rtl'
+
+// Back button arrow: points right in RTL (going back = going right)
 const backArrow = isRtl ? 'ri-arrow-right-line' : 'ri-arrow-left-line'
+
+// Next button arrow: points left in RTL (going forward = going left)
 const nextArrow = isRtl ? 'ri-arrow-left-line' : 'ri-arrow-right-line'
 ```
+
+**Layout direction rules:**
+
+- Use `insetInlineStart` / `insetInlineEnd` instead of `left` / `right` for positioned elements — these auto-flip in RTL
+- Use `marginInlineEnd` instead of `marginRight` for icon spacing inside buttons
+- MUI `flexDirection: 'row'` with `justifyContent: 'space-between'` auto-flips in RTL — Back button naturally moves to the right side
+- The `ModalHeader` accent bar uses `insetInlineStart: 0` so it appears on the correct side in both LTR and RTL
+
+**Already implemented in:**
+
+- `ModalFooter.tsx` — `backArrow` / `nextArrow` via `theme.direction`
+- `ModalHeader.tsx` — `insetInlineStart` for accent bar, `insetInlineEnd` for glow
+- `ResponsiblePartyForm.tsx` — `marginInlineEnd` for toggle button icons
 
 ### Cards / Selection Cards
 
@@ -202,7 +236,7 @@ sx={{
 ### Step Rules
 
 - Every step = separate component file, one concern only
-- Every step has a page-level centered heading (icon + h4 + body1 subtitle)
+- Every step has a page-level centered heading (icon + h5 + body1 subtitle)
 - Long steps get split — never scroll-heavy single steps
 - No duplicate fields — if a toggle/choice covers a field, remove the standalone version above it
 
@@ -238,8 +272,24 @@ const s = t?.form?.steps
 | 5 | `ChemicalRiskForm` | `sdsSections` | `ri-flask-line` | warning |
 | 6 | `ReviewStep` | `review` | `ri-checkbox-circle-line` | success |
 
-**Edit mode (2 steps):**
-`BasicInfoForm` (step 0) → `ReviewStep` (step 1), with inline chemical panel collapse.
+**Edit mode — Other risk (5 steps, same as create minus Risk Type selector):**
+| Step | Component | `t?.form?.steps` key |
+|------|-----------|----------------------|
+| 0 | `BasicInfoForm` | `basicInfo` |
+| 1 | `ResponsiblePartyForm` | `ownership` |
+| 2 | `LocationInfoForm` | `locationExposure` |
+| 3 | `OtherRiskForm` | `statusSubmit` |
+| 4 | `ReviewStep` | `review` |
+
+**Edit mode — Chemical risk (6 steps):**
+| Step | Component | `t?.form?.steps` key |
+|------|-----------|----------------------|
+| 0 | `BasicInfoForm` | `basicInfo` |
+| 1 | `ResponsiblePartyForm` | `ownership` |
+| 2 | `LocationInfoForm` | `locationExposure` |
+| 3 | `ChemicalDetailsForm` | `statusSubmit` |
+| 4 | `ChemicalRiskForm` | `sdsSections` |
+| 5 | `ReviewStep` | `review` |
 
 ---
 
@@ -305,6 +355,9 @@ page.tsx (Server Component)
 4. **`borderRadius` on accordions** — use `'14px !important'` to override MUI's default accordion border radius.
 5. **`borderRadius: 2`** (MUI numeric shorthand = 8px) — always replace with `'14px'` explicitly.
 6. **No `FormHelperTextProps`** — deprecated in MUI v6, use `slotProps.formHelperText` instead.
+7. **Grid spacing**: Use `spacing={2}` in all form Grid containers — not 3.
+8. **Multiline rows**: `rows={2}` for short fields, `rows={3}` for longer ones.
+9. **Font sizes**: `fieldSx` uses `0.875rem` for labels and inputs. Page headings use `variant='h5'`. Section header icons are 40×40px / fontSize 18.
 
 ---
 
