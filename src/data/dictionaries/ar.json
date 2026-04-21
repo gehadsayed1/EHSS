@@ -1515,6 +1515,10 @@
       "steps": {
         "type": "نوع الخطر",
         "basicInfo": "المعلومات الأساسية",
+        "ownership": "الملكية",
+        "locationExposure": "الموقع والتعرض",
+        "statusSubmit": "الحالة والإرسال",
+        "sdsSections": "أقسام صحيفة بيانات السلامة",
         "details": "التفاصيل",
         "review": "المراجعة"
       },
@@ -1712,6 +1716,18 @@
       },
       "implementationDueDate": "تاريخ استحقاق التنفيذ",
       "status": "الحالة",
+      "riskStatusSection": {
+        "sectionTitle": "حالة الخطر",
+        "sectionSubtitle": "حدد الحالة الحالية والجدول الزمني للتنفيذ لهذا الخطر",
+        "statusOpen": "مفتوح",
+        "statusInProgress": "قيد التنفيذ",
+        "statusMonitored": "تحت المراقبة",
+        "statusClosed": "مغلق",
+        "statusOpenDesc": "تم تحديد الخطر ولم تتم معالجته بعد",
+        "statusInProgressDesc": "جاري تنفيذ الضوابط",
+        "statusMonitoredDesc": "الضوابط موضوعة وتحت المراقبة",
+        "statusClosedDesc": "تم حل الخطر وإغلاقه"
+      },
       "editChemicalTitle": "تفاصيل المواد الكيميائية / صحيفة بيانات السلامة",
       "editChemicalCollapse": "انقر للطي",
       "editChemicalExpand": "انقر لعرض وتعديل حقول صحيفة بيانات السلامة",

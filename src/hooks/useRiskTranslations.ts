@@ -114,6 +114,7 @@ export interface RiskDict {
     review: Record<string, string>
     implementationDueDate: string
     status: string
+    riskStatusSection: Record<string, string>
     editChemicalTitle: string
     editChemicalCollapse: string
     editChemicalExpand: string

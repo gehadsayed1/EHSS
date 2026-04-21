@@ -1515,6 +1515,10 @@
       "steps": {
         "type": "Risk Type",
         "basicInfo": "Basic Information",
+        "ownership": "Ownership",
+        "locationExposure": "Location & Exposure",
+        "statusSubmit": "Status & Submit",
+        "sdsSections": "SDS Sections",
         "details": "Details",
         "review": "Review"
       },
@@ -1712,6 +1716,18 @@
       },
       "implementationDueDate": "Implementation Due Date",
       "status": "Status",
+      "riskStatusSection": {
+        "sectionTitle": "Risk Status",
+        "sectionSubtitle": "Set the current status and implementation timeline for this risk",
+        "statusOpen": "Open",
+        "statusInProgress": "In Progress",
+        "statusMonitored": "Monitored",
+        "statusClosed": "Closed",
+        "statusOpenDesc": "Risk identified, not yet addressed",
+        "statusInProgressDesc": "Controls are being implemented",
+        "statusMonitoredDesc": "Controls in place, under monitoring",
+        "statusClosedDesc": "Risk resolved and closed"
+      },
       "editChemicalTitle": "Chemical / SDS Details",
       "editChemicalCollapse": "Click to collapse",
       "editChemicalExpand": "Click to view and edit SDS fields",

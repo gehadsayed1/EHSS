@@ -1,3 +1,5 @@
+'use client'
+
 import Grid from '@mui/material/Grid'
 import TextField from '@mui/material/TextField'
 import Box from '@mui/material/Box'
@@ -15,15 +17,64 @@ type OtherRiskFormProps = {
   statuses: { status: string; statusName: string }[]
 }
 
-const STATUS_META: Record<string, { icon: string; color: string }> = {
-  '0': { icon: 'ri-checkbox-blank-circle-line', color: 'success' },
-  '1': { icon: 'ri-loader-4-line', color: 'info' },
-  '2': { icon: 'ri-eye-line', color: 'warning' },
-  '3': { icon: 'ri-lock-line', color: 'error' }
+const STATUS_META: Record<string, { icon: string; color: string; descKey: string }> = {
+  '0': { icon: 'ri-checkbox-blank-circle-line', color: 'success', descKey: 'statusOpenDesc' },
+  '1': { icon: 'ri-loader-4-line', color: 'info', descKey: 'statusInProgressDesc' },
+  '2': { icon: 'ri-eye-line', color: 'warning', descKey: 'statusMonitoredDesc' },
+  '3': { icon: 'ri-lock-line', color: 'error', descKey: 'statusClosedDesc' }
 }
+
+const SectionHeader = ({
+  icon,
+  color,
+  title,
+  subtitle
+}: {
+  icon: string
+  color: string
+  title: string
+  subtitle: string
+}) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+      mb: 3,
+      pb: 2,
+      borderBottom: '1.5px solid',
+      borderColor: 'divider'
+    }}
+  >
+    <Box
+      sx={{
+        width: 48,
+        height: 48,
+        borderRadius: '14px',
+        background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        boxShadow: `0 4px 12px rgba(var(--mui-palette-${color}-mainChannel) / 0.35)`
+      }}
+    >
+      <i className={icon} style={{ fontSize: 22, color: 'white' }} />
+    </Box>
+    <Box>
+      <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
+        {title}
+      </Typography>
+      <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+        {subtitle}
+      </Typography>
+    </Box>
+  </Box>
+)
 
 const OtherRiskForm = ({ formData, onInputChange }: OtherRiskFormProps) => {
   const t = useRiskTranslations()
+  const rs = t?.form?.riskStatusSection
 
   const fieldSx = {
     '& .MuiOutlinedInput-root': {
@@ -40,10 +91,13 @@ const OtherRiskForm = ({ formData, onInputChange }: OtherRiskFormProps) => {
   }
 
   const statusOptions = [
-    { value: String(RiskStatus.Open), label: t?.enums?.riskStatus?.['0'] ?? 'Open' },
-    { value: String(RiskStatus.InProgress), label: t?.enums?.riskStatus?.['1'] ?? 'In Progress' },
-    { value: String(RiskStatus.Monitored), label: t?.enums?.riskStatus?.['2'] ?? 'Monitored' },
-    { value: String(RiskStatus.Closed), label: t?.enums?.riskStatus?.['3'] ?? 'Closed' }
+    { value: String(RiskStatus.Open), label: t?.enums?.riskStatus?.['0'] ?? rs?.statusOpen ?? 'Open' },
+    {
+      value: String(RiskStatus.InProgress),
+      label: t?.enums?.riskStatus?.['1'] ?? rs?.statusInProgress ?? 'In Progress'
+    },
+    { value: String(RiskStatus.Monitored), label: t?.enums?.riskStatus?.['2'] ?? rs?.statusMonitored ?? 'Monitored' },
+    { value: String(RiskStatus.Closed), label: t?.enums?.riskStatus?.['3'] ?? rs?.statusClosed ?? 'Closed' }
   ]
 
   const selectedStatus =
@@ -66,15 +120,26 @@ const OtherRiskForm = ({ formData, onInputChange }: OtherRiskFormProps) => {
               mb: 2
             }}
           >
-            <i className='ri-shield-check-line' style={{ fontSize: 34, color: 'var(--mui-palette-primary-main)' }} />
+            <i className='ri-send-plane-line' style={{ fontSize: 34, color: 'var(--mui-palette-primary-main)' }} />
           </Box>
           <Typography variant='h4' fontWeight={700} gutterBottom>
-            {t?.form?.type?.other ?? 'Risk Details'}
+            {t?.form?.steps?.statusSubmit ?? 'Status & Submit'}
           </Typography>
           <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
-            {t?.form?.type?.otherDesc ?? 'Assess operational, safety, or environmental risks'}
+            {t?.form?.riskStatusSection?.sectionSubtitle ??
+              'Set the current status and implementation timeline for this risk'}
           </Typography>
         </Box>
+      </Grid>
+
+      {/* ── Risk Status section header ── */}
+      <Grid size={{ xs: 12 }}>
+        <SectionHeader
+          icon='ri-bar-chart-grouped-line'
+          color='primary'
+          title={rs?.sectionTitle ?? 'Risk Status'}
+          subtitle={rs?.sectionSubtitle ?? 'Set the current status and implementation timeline for this risk'}
+        />
       </Grid>
 
       {/* ── Implementation Due Date ── */}
@@ -90,7 +155,7 @@ const OtherRiskForm = ({ formData, onInputChange }: OtherRiskFormProps) => {
         />
       </Grid>
 
-      {/* ── Status — Autocomplete matching location/department style ── */}
+      {/* ── Status ── */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
           fullWidth
@@ -103,14 +168,14 @@ const OtherRiskForm = ({ formData, onInputChange }: OtherRiskFormProps) => {
           }
           renderOption={(props, option) => {
             const { key, ...rest } = props
-            const meta = STATUS_META[option.value] ?? { icon: 'ri-circle-line', color: 'default' }
+            const meta = STATUS_META[option.value] ?? { icon: 'ri-circle-line', color: 'default', descKey: '' }
             return (
               <Box key={key} component='li' {...rest}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <Box
                     sx={{
-                      width: 28,
-                      height: 28,
+                      width: 32,
+                      height: 32,
                       borderRadius: '8px',
                       flexShrink: 0,
                       display: 'flex',
@@ -119,9 +184,16 @@ const OtherRiskForm = ({ formData, onInputChange }: OtherRiskFormProps) => {
                       bgcolor: `${meta.color}.lighter`
                     }}
                   >
-                    <i className={meta.icon} style={{ fontSize: 15, color: `var(--mui-palette-${meta.color}-main)` }} />
+                    <i className={meta.icon} style={{ fontSize: 16, color: `var(--mui-palette-${meta.color}-main)` }} />
                   </Box>
-                  <Typography variant='body1'>{option.label}</Typography>
+                  <Box>
+                    <Typography variant='body1' fontWeight={500}>
+                      {option.label}
+                    </Typography>
+                    <Typography variant='body2' color='text.secondary'>
+                      {rs?.[meta.descKey] ?? ''}
+                    </Typography>
+                  </Box>
                 </Box>
               </Box>
             )

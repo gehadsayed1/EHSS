@@ -9,21 +9,13 @@ import AccordionSummary from '@mui/material/AccordionSummary'
 import AccordionDetails from '@mui/material/AccordionDetails'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
-import Divider from '@mui/material/Divider'
-import FormControl from '@mui/material/FormControl'
 import Grid from '@mui/material/Grid'
-import InputLabel from '@mui/material/InputLabel'
 import LinearProgress from '@mui/material/LinearProgress'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { alpha, useTheme } from '@mui/material/styles'
 import type { Theme } from '@mui/material/styles'
-
-// Enum Imports
-import { RiskStatus } from '@/types/risk/enums'
 
 // Translation Imports
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -125,7 +117,7 @@ const SdsSectionAccordion = ({
         border: '1px solid',
         borderColor: expanded ? color : 'divider',
         borderLeft: `4px solid ${color}`,
-        borderRadius: '8px !important',
+        borderRadius: '14px !important',
         mb: 1.5,
         transition: 'border-color 0.2s',
         '&:before': { display: 'none' },
@@ -208,7 +200,7 @@ const SdsSectionAccordion = ({
           sx={{
             mt: 1,
             '& .MuiOutlinedInput-root': {
-              borderRadius: '8px',
+              borderRadius: '14px',
               '& fieldset': { borderColor: 'divider' },
               '&:hover fieldset': { borderColor: color },
               '&.Mui-focused fieldset': { borderColor: color }
@@ -235,10 +227,6 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
 
   const handleToggle = (num: number) => {
     setExpandedSection(prev => (prev === num ? -1 : num))
-  }
-
-  const handleSelectChange = (field: string) => (event: { target: { value: string } }) => {
-    onInputChange(field)({ target: { value: event.target.value, name: field } })
   }
 
   const categories = [
@@ -284,7 +272,7 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
           p: 2,
           border: '1px solid',
           borderColor: 'divider',
-          borderRadius: 2,
+          borderRadius: '14px',
           bgcolor: 'background.paper'
         }}
       >
@@ -368,7 +356,7 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
           }}
           sx={{
             '& .MuiOutlinedInput-root': {
-              borderRadius: '8px',
+              borderRadius: '14px',
               '& fieldset': { borderColor: 'divider' },
               '&:hover fieldset': { borderColor: 'primary.main' },
               '&.Mui-focused fieldset': { borderColor: 'primary.main' }
@@ -376,65 +364,6 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
           }}
         />
       </Box>
-
-      <Divider sx={{ my: 3 }} />
-
-      {/* ── Risk Management Details ── */}
-      <Typography variant='subtitle1' fontWeight={700} sx={{ mb: 2, color: 'text.primary' }}>
-        {chemical?.riskManagementDetails ?? 'Risk Management Details'}
-      </Typography>
-
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <TextField
-            fullWidth
-            type='date'
-            label={t?.form?.implementationDueDate ?? 'Implementation Due Date'}
-            value={formData.implementationDueDate || ''}
-            onChange={e => onInputChange('implementationDueDate')(e)}
-            InputLabelProps={{ shrink: true }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '8px',
-                '& fieldset': { borderColor: 'divider' },
-                '&:hover fieldset': { borderColor: 'primary.main' },
-                '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-              }
-            }}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <FormControl fullWidth>
-            <InputLabel id='chem-status-label' shrink>
-              {t?.form?.status ?? 'Status'}
-            </InputLabel>
-            <Select
-              labelId='chem-status-label'
-              value={formData.status !== undefined && formData.status !== '' ? String(formData.status) : ''}
-              onChange={handleSelectChange('status')}
-              label={t?.form?.status ?? 'Status'}
-              notched
-              sx={{
-                borderRadius: '8px',
-                '& fieldset': { borderColor: 'divider' },
-                '&:hover fieldset': { borderColor: 'primary.main' },
-                '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-              }}
-            >
-              {[
-                { value: String(RiskStatus.Open), label: RiskStatus.getEnglishName(RiskStatus.Open) },
-                { value: String(RiskStatus.InProgress), label: RiskStatus.getEnglishName(RiskStatus.InProgress) },
-                { value: String(RiskStatus.Monitored), label: RiskStatus.getEnglishName(RiskStatus.Monitored) },
-                { value: String(RiskStatus.Closed), label: RiskStatus.getEnglishName(RiskStatus.Closed) }
-              ].map(opt => (
-                <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
-      </Grid>
     </Box>
   )
 }

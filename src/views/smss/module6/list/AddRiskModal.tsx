@@ -18,6 +18,7 @@ import RiskTypeSelector from './components/RiskTypeSelector'
 import BasicInfoForm from './components/BasicInfoForm'
 import ResponsiblePartyForm from './components/ResponsiblePartyForm'
 import LocationInfoForm from './components/LocationInfoForm'
+import ChemicalDetailsForm from './components/ChemicalDetailsForm'
 import ChemicalRiskForm from './components/ChemicalRiskForm'
 import OtherRiskForm from './components/OtherRiskForm'
 import ReviewStep from './components/ReviewStep'
@@ -323,16 +324,23 @@ const AddRiskModal = ({
               />
             )}
 
-            {/* ── CREATE: Chemical/Other details step (step 4) ── */}
+            {/* ── CREATE: Chemical Details (date + status) step 4 ── */}
             {!isEdit && currentStep === 4 && riskType === 'chemical' && (
-              <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
+              <ChemicalDetailsForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
             )}
+
+            {/* ── CREATE: Other Risk Details step 4 ── */}
             {!isEdit && currentStep === 4 && riskType === 'other' && (
               <OtherRiskForm formData={otherFormData} onInputChange={handleInputChange('other')} statuses={statuses} />
             )}
 
-            {/* ── Review step (create step 5 / edit step 1) ── */}
-            {((!isEdit && currentStep === 5) || (isEdit && currentStep === 1)) && (
+            {/* ── CREATE: SDS Sections step 5 (chemical only) ── */}
+            {!isEdit && currentStep === 5 && riskType === 'chemical' && (
+              <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
+            )}
+
+            {/* ── Review step (create step 5 other / step 6 chemical / edit step 1) ── */}
+            {((!isEdit && currentStep === steps.length - 1) || (isEdit && currentStep === 1)) && (
               <ReviewStep
                 baseFormData={baseFormData}
                 chemicalFormData={chemicalFormData}
