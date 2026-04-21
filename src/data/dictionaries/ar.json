@@ -1520,10 +1520,19 @@
       },
       "type": {
         "selectTitle": "اختر نوع الخطر",
+        "selectHint": "اختر الفئة التي تصف بشكل أفضل الخطر الذي تريد تسجيله.",
         "chemical": "خطر كيميائي",
         "chemicalDesc": "تقييم المخاطر الكيميائية وإجراءات السلامة والامتثال التنظيمي",
+        "chemicalFeature1": "أقسام صحيفة بيانات السلامة",
+        "chemicalFeature2": "تحديد المخاطر",
+        "chemicalFeature3": "ضوابط التعرض",
+        "chemicalFeature4": "المعلومات التنظيمية",
         "other": "خطر آخر",
-        "otherDesc": "تقييم المخاطر التشغيلية أو البيئية أو مخاطر السلامة"
+        "otherDesc": "تقييم المخاطر التشغيلية أو البيئية أو مخاطر السلامة",
+        "otherFeature1": "المخاطر التشغيلية",
+        "otherFeature2": "مخاطر السلامة",
+        "otherFeature3": "البيئة",
+        "otherFeature4": "مخاطر العمليات"
       },
       "basicInfo": {
         "hazardIconSection": "اختيار أيقونة الخطر",
@@ -1548,7 +1557,23 @@
         "searchDepartment": "ابحث عن قسم...",
         "searchUser": "ابحث عن مستخدم...",
         "searchSite": "ابحث عن موقع...",
-        "selectActivity": "اختر نشاطاً..."
+        "selectActivity": "اختر نشاطاً...",
+        "sectionRiskIdentityTitle": "هوية الخطر",
+        "sectionRiskIdentitySubtitle": "عنوان ووصف الخطر باللغتين",
+        "sectionHazardTitle": "تصنيف الخطر",
+        "sectionHazardSubtitle": "اختر أيقونة تصنيف الخطر لهذه المخاطرة",
+        "sectionOwnershipTitle": "الملكية والتعيين",
+        "sectionOwnershipSubtitle": "تعيين مالك الخطر والطرف المسؤول",
+        "responsibleDepartmentLabel": "القسم",
+        "riskOwnerLabel": "مالك الخطر"
+      },
+      "locationInfo": {
+        "sectionLocationTitle": "الموقع والنشاط",
+        "sectionLocationSubtitle": "أين يحدث هذا الخطر وما النشاط المرتبط به؟",
+        "sectionExposureTitle": "آلية التعرض",
+        "sectionExposureSubtitle": "صف كيف يتعرض الأشخاص أو البيئة لهذا الخطر.",
+        "exposureMechanismEn": "آلية التعرض (بالإنجليزية)",
+        "exposureMechanismAr": "آلية التعرض (بالعربية)"
       },
       "chemical": {
         "sdsCompletion": "اكتمال صحيفة بيانات السلامة",

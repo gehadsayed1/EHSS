@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography'
 // Component Imports
 import RiskTypeSelector from './components/RiskTypeSelector'
 import BasicInfoForm from './components/BasicInfoForm'
+import LocationInfoForm from './components/LocationInfoForm'
 import ChemicalRiskForm from './components/ChemicalRiskForm'
 import OtherRiskForm from './components/OtherRiskForm'
 import ReviewStep from './components/ReviewStep'
@@ -25,9 +26,14 @@ import ModalFooter from './components/ModalFooter'
 // Hook Imports
 import { useRiskForm } from './hooks/useRiskForm'
 import { useFormValidation } from './hooks/useFormValidation'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 // Type Imports
 import type { RiskModalProps } from './types'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
+import type { Activity } from '@/services/activitiesService'
 import { createRiskAction, updateRiskAction } from '@/server/actions/riskActions'
 
 const AddRiskModal = ({
@@ -36,15 +42,15 @@ const AddRiskModal = ({
   riskData,
   departments = [],
   users = [],
-  locations = [],
+  sites = [],
   activities = [],
   statuses = [],
   onSuccess
 }: RiskModalProps) => {
   const [loading, setLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
-  // Controls inline chemical panel visibility in edit mode
   const [chemicalPanelOpen, setChemicalPanelOpen] = useState(false)
+  const t = useRiskTranslations()
 
   const {
     currentStep,
@@ -153,8 +159,11 @@ const AddRiskModal = ({
           maxWidth: '1200px',
           maxHeight: '95vh',
           bgcolor: 'background.paper',
-          borderRadius: 0.5,
-          boxShadow: 24,
+          borderRadius: '14px',
+          boxShadow: theme =>
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+              : '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column'
@@ -164,8 +173,31 @@ const AddRiskModal = ({
 
         {/* Stepper — create mode only */}
         {!isEdit && (
-          <Box sx={{ px: 2, pt: 2 }}>
-            <Stepper activeStep={currentStep} alternativeLabel>
+          <Box
+            sx={{
+              px: 3,
+              pt: 2.5,
+              pb: 1,
+              bgcolor: theme =>
+                theme.palette.mode === 'dark'
+                  ? 'rgba(var(--mui-palette-background-defaultChannel) / 0.4)'
+                  : 'rgba(var(--mui-palette-background-defaultChannel) / 0.6)',
+              borderBottom: '1px solid',
+              borderColor: 'divider'
+            }}
+          >
+            <Stepper
+              activeStep={currentStep}
+              alternativeLabel
+              sx={{
+                '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.95rem' },
+                '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, fontSize: '1rem' },
+                '& .MuiStepConnector-line': { borderTopWidth: 2 },
+                '& .MuiStepIcon-root': { fontSize: '1.6rem' },
+                '& .MuiStepIcon-root.Mui-active': { color: 'primary.main', fontSize: '1.8rem' },
+                '& .MuiStepIcon-root.Mui-completed': { color: 'success.main', fontSize: '1.6rem' }
+              }}
+            >
               {steps.map(label => (
                 <Step key={label}>
                   <StepLabel>{label}</StepLabel>
@@ -175,9 +207,14 @@ const AddRiskModal = ({
           </Box>
         )}
 
-        <Box sx={{ flex: 1, overflowY: 'auto', p: 2 }}>
+        <Box sx={{ flex: 1, overflowY: 'auto', p: 3 }}>
           {submitError && (
-            <Alert severity='error' onClose={() => setSubmitError(null)} sx={{ mb: 2 }}>
+            <Alert
+              severity='error'
+              onClose={() => setSubmitError(null)}
+              sx={{ mb: 2.5, borderRadius: 0 }}
+              icon={<i className='ri-error-warning-line' style={{ fontSize: 20 }} />}
+            >
               {submitError}
             </Alert>
           )}
@@ -196,8 +233,6 @@ const AddRiskModal = ({
                   onInputChange={handleInputChange('base')}
                   departments={departments}
                   users={users}
-                  locations={locations}
-                  activities={activities}
                 />
 
                 {/* ── Inline chemical panel — edit mode only ── */}
@@ -210,7 +245,7 @@ const AddRiskModal = ({
                           sx={{
                             width: 32,
                             height: 32,
-                            borderRadius: 1,
+                            borderRadius: '14px',
                             bgcolor: 'warning.lighter',
                             display: 'flex',
                             alignItems: 'center',
@@ -224,10 +259,12 @@ const AddRiskModal = ({
                         </Box>
                         <Box>
                           <Typography variant='subtitle2' fontWeight={700}>
-                            Chemical / SDS Details
+                            {t?.form?.editChemicalTitle ?? 'Chemical / SDS Details'}
                           </Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            {chemicalPanelOpen ? 'Click to collapse' : 'Click to view and edit SDS fields'}
+                            {chemicalPanelOpen
+                              ? (t?.form?.editChemicalCollapse ?? 'Click to collapse')
+                              : (t?.form?.editChemicalExpand ?? 'Click to view and edit SDS fields')}
                           </Typography>
                         </Box>
                       </Box>
@@ -237,9 +274,11 @@ const AddRiskModal = ({
                         size='small'
                         startIcon={<i className={chemicalPanelOpen ? 'ri-arrow-up-s-line' : 'ri-edit-line'} />}
                         onClick={() => setChemicalPanelOpen(p => !p)}
-                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5 }}
+                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
                       >
-                        {chemicalPanelOpen ? 'Collapse' : 'Edit Chemical Fields'}
+                        {chemicalPanelOpen
+                          ? (t?.form?.collapseBtn ?? 'Collapse')
+                          : (t?.form?.editChemicalBtn ?? 'Edit Chemical Fields')}
                       </Button>
                     </Box>
 
@@ -250,7 +289,7 @@ const AddRiskModal = ({
                           p: 2.5,
                           border: '1px solid',
                           borderColor: 'warning.light',
-                          borderRadius: 2,
+                          borderRadius: '14px',
                           bgcolor: 'background.paper'
                         }}
                       >
@@ -262,16 +301,26 @@ const AddRiskModal = ({
               </>
             )}
 
+            {/* ── CREATE: Location & Exposure step ── */}
+            {!isEdit && currentStep === 2 && (
+              <LocationInfoForm
+                formData={baseFormData}
+                onInputChange={handleInputChange('base')}
+                sites={sites}
+                activities={activities}
+              />
+            )}
+
             {/* ── CREATE: Chemical/Other details step ── */}
-            {!isEdit && currentStep === 2 && riskType === 'chemical' && (
+            {!isEdit && currentStep === 3 && riskType === 'chemical' && (
               <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
             )}
-            {!isEdit && currentStep === 2 && riskType === 'other' && (
+            {!isEdit && currentStep === 3 && riskType === 'other' && (
               <OtherRiskForm formData={otherFormData} onInputChange={handleInputChange('other')} statuses={statuses} />
             )}
 
             {/* ── Review step ── */}
-            {((!isEdit && currentStep === 3) || (isEdit && currentStep === 1)) && (
+            {((!isEdit && currentStep === 4) || (isEdit && currentStep === 1)) && (
               <ReviewStep
                 baseFormData={baseFormData}
                 chemicalFormData={chemicalFormData}

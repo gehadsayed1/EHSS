@@ -1520,10 +1520,19 @@
       },
       "type": {
         "selectTitle": "Select Risk Type",
+        "selectHint": "Choose the category that best describes the risk you want to register.",
         "chemical": "Chemical Risk",
         "chemicalDesc": "Assess chemical hazards, safety measures, and regulatory compliance",
+        "chemicalFeature1": "SDS Sections",
+        "chemicalFeature2": "Hazard Identification",
+        "chemicalFeature3": "Exposure Controls",
+        "chemicalFeature4": "Regulatory Info",
         "other": "Other Risk",
-        "otherDesc": "Assess operational, safety, or environmental risks"
+        "otherDesc": "Assess operational, safety, or environmental risks",
+        "otherFeature1": "Operational Risks",
+        "otherFeature2": "Safety Hazards",
+        "otherFeature3": "Environmental",
+        "otherFeature4": "Process Risks"
       },
       "basicInfo": {
         "hazardIconSection": "Hazard Icon Selection",
@@ -1548,7 +1557,23 @@
         "searchDepartment": "Search for a department...",
         "searchUser": "Search for a user...",
         "searchSite": "Search for a site...",
-        "selectActivity": "Select activity..."
+        "selectActivity": "Select activity...",
+        "sectionRiskIdentityTitle": "Risk Identity",
+        "sectionRiskIdentitySubtitle": "Title and description of the risk in both languages",
+        "sectionHazardTitle": "Hazard Classification",
+        "sectionHazardSubtitle": "Select the hazard classification icon for this risk",
+        "sectionOwnershipTitle": "Ownership & Assignment",
+        "sectionOwnershipSubtitle": "Assign the risk owner and responsible party",
+        "responsibleDepartmentLabel": "Department",
+        "riskOwnerLabel": "Risk Owner"
+      },
+      "locationInfo": {
+        "sectionLocationTitle": "Location & Activity",
+        "sectionLocationSubtitle": "Where does this risk occur and what activity is involved?",
+        "sectionExposureTitle": "Exposure Mechanism",
+        "sectionExposureSubtitle": "Describe how people or the environment are exposed to this risk.",
+        "exposureMechanismEn": "Exposure Mechanism (English)",
+        "exposureMechanismAr": "Exposure Mechanism (Arabic)"
       },
       "chemical": {
         "sdsCompletion": "SDS Completion",

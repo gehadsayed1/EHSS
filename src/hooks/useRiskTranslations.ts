@@ -98,6 +98,7 @@ export interface RiskDict {
     steps: Record<string, string>
     type: Record<string, string>
     basicInfo: Record<string, string>
+    locationInfo: Record<string, string>
     chemical: {
       sdsCompletion: string
       sdsSections: string
