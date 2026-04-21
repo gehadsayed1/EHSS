@@ -161,6 +161,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
     handleSubmit,
     getValues,
     setValue,
+    setFocus,
     reset,
     trigger,
     formState: { errors }
@@ -219,14 +220,60 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
 
         if (policyResponse && policyResponse.data) {
           setPolicy(policyResponse.data)
-          const defaultValues = { type: 'standard', status: '' }
-          const currentValues = getValues()
 
-          const cleanIncomingData = Object.fromEntries(
-            Object.entries(policyResponse.data).filter(
-              ([_, value]) => value !== null && value !== undefined && value !== ''
-            )
-          )
+          const titlesOrder = ['preparedBy', 'safetyManager', 'owner', 'officialBody']
+
+          const defaultValues = {
+            type: 'standard',
+            status: '',
+            approvals: titlesOrder.map(title => ({
+              approverName: '',
+              approverRole: '',
+              approverTitle: title,
+              signatureImageBase64: ''
+            }))
+          }
+
+          const currentValues = getValues() as any
+          const incomingData = policyResponse.data
+
+          const cleanIncomingData = Object.entries(incomingData).reduce((acc, [key, value]) => {
+            const isDateKey = key.toLowerCase().includes('date')
+
+            if (isDateKey && value) {
+              acc[key] = new Date(value as string).toISOString().split('T')[0]
+
+              return acc
+            }
+
+            if (key === 'pdfUrl') {
+              acc[key] = value || currentValues[key] || ''
+
+              return acc
+            }
+
+            if (key === 'approvals' && Array.isArray(value)) {
+              acc[key] = titlesOrder.map((title, index) => {
+                const serverItem = value[index] || {}
+                const currentItem = currentValues?.approvals?.[index] || {}
+
+                return {
+                  approverName: serverItem.approverName ?? currentItem.approverName ?? '',
+                  approverRole: serverItem.approverRole ?? currentItem.approverRole ?? '',
+                  approverTitle: serverItem.approverTitle ?? title,
+                  signatureImageBase64: serverItem.signatureImageBase64 ?? currentItem.signatureImageBase64 ?? ''
+                }
+              })
+
+              return acc
+            }
+
+            const isEmpty = value === null || value === undefined || value === ''
+
+            acc[key] = isEmpty ? (currentValues[key] ?? '') : value
+
+            return acc
+          }, {} as any)
 
           reset(
             {
@@ -235,9 +282,11 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
               ...cleanIncomingData
             },
             {
-              keepDefaultValues: true
+              keepDefaultValues: true,
+              keepErrors: true
             }
           )
+
           console.log('policy', policyId)
           console.log('policy', policyResponse.data)
         }
@@ -322,11 +371,32 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
         handleSubmit(onFinalSubmit)()
       }
     } else {
-      currentFields.forEach(field => {
-        if (errors[field]) {
-          console.log(`Field [${field}] has error:`, errors[field].message)
+      const firstErrorField = currentFields.find(field => errors[field])
+
+      if (firstErrorField) {
+        const errorData = errors[firstErrorField]
+
+        if (Array.isArray(errorData)) {
+          const firstIndex = errorData.findIndex(indexError => indexError !== undefined)
+
+          if (firstIndex !== -1) {
+            const subFieldsWithErrors = Object.keys(errorData[firstIndex])
+            const firstSubField = subFieldsWithErrors[0]
+
+            const fullPath = `${firstErrorField}.${firstIndex}.${firstSubField}`
+
+            console.log(`المشكلة في حقل فرعي: ${fullPath}`)
+            console.log(`رسالة الخطأ:`, errorData[firstIndex][firstSubField]?.message)
+
+            setFocus(fullPath as any)
+          }
+        } else {
+          console.log(`المشكلة في حقل: ${firstErrorField}`)
+          console.log(`رسالة الخطأ:`, errorData?.message)
+          setFocus(firstErrorField as any)
         }
-      })
+      }
+
       console.log('يوجد أخطاء في التاب الحالية')
     }
   }
@@ -355,27 +425,38 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
     setIsSubmitting(true)
 
     try {
-      let base64String = ''
-
-      if (data.pdfUrl instanceof File) {
-        base64String = await fileToBase64(data.pdfUrl)
-      } else if (typeof data.pdfUrl === 'string') {
-        base64String = data.pdfUrl
-      }
-
-      const finalPayload = {
+      let finalPayload = {
         ...data,
-        pdfUrl: base64String,
+        pdfUrl: '',
+        id: policyId ?? '',
         approvals: processedApprovals
       }
 
       console.log('Final finalPayload:', finalPayload)
+      let response = null
 
-      const response = await safetyPolicyService.createPolicy(data as any)
+      if (policyId) {
+        finalPayload.id = policyId
+        response = await safetyPolicyService.updatePolicy(policyId, finalPayload as any)
+      } else {
+        response = await safetyPolicyService.createPolicy(finalPayload as any)
+      }
 
       if (response.status === 200 || response.status === 201) {
         console.log('تم حفظ السياسة بالكامل بنجاح!')
         console.log(response.data)
+
+        if (response.data.id || policyId) {
+          let policyIdToSent = response.data.id ?? policyId
+          const PolicyFormData = new FormData()
+
+          PolicyFormData.append('policyId', policyIdToSent)
+
+          PolicyFormData.append('policyFile', data.pdfUrl)
+          console.log(Object.fromEntries(PolicyFormData.entries()))
+          await safetyPolicyService.uploadPolicyPdf(policyIdToSent, PolicyFormData)
+          console.log('Policy created and Pdf uploaded successfully!')
+        }
 
         refetch()
         handleClose()
@@ -636,6 +717,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                     <div className='md:col-span-2'>
                       <Controller
                         name='pdfUrl'
+                        key='pdf-uploader-field'
                         control={control}
                         render={({ field, fieldState }) => (
                           <FileUploader

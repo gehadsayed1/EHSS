@@ -836,7 +836,8 @@
       "updateRole": "Update Role",
       "saveRole": "Save Role",
       "tooltips": {
-        "edit": "Edit Role"
+        "edit": "Edit Role",
+        "employeeAssign": "Assign Employee to Role"
       }
     },
     "safetyPolicy": {

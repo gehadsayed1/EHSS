@@ -226,7 +226,7 @@ const SafetyStructureListTable = () => {
           const isActive = row.original.isActive
 
           return (
-            <div className='flex items-center gap-1'>
+            <div className='flex items-center gap-1' onClick={e => e.stopPropagation()}>
               {/* تعديل الدور */}
               <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.edit}>
                 <span>
@@ -241,7 +241,7 @@ const SafetyStructureListTable = () => {
                 </span>
               </Tooltip>
               {/* تعيين موظف */}
-              <Tooltip title='تعيين موظف للدور'>
+              <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.employeeAssign}>
                 <span>
                   <OpenDialogOnElementClick
                     element={IconButton}
@@ -442,15 +442,23 @@ const SafetyStructureListTable = () => {
                       cursor: 'pointer'
                     }}
                     className={classnames({ selected: row.getIsSelected() })}
-
-                    /* onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
+                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                     onClick={() => {
                       router.push(`${window.location.pathname}/${row.original.id}`)
-                    }} */
+                    }}
                   >
                     {row.getVisibleCells().map(cell => (
-                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td
+                        key={cell.id}
+                        onClick={e => {
+                          if (cell.column.id === 'actions') {
+                            e.stopPropagation()
+                          }
+                        }}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
                     ))}
                   </tr>
                 ))

@@ -836,7 +836,8 @@
       "updateRole": "تحديث الدور",
       "saveRole": "حفظ الدور",
       "tooltips": {
-        "edit": "تعديل الدور"
+        "edit": "تعديل الدور",
+        "employeeAssign": "تعيين موظف للدور "
       }
     },
     "safetyPolicy": {
