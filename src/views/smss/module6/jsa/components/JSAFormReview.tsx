@@ -17,7 +17,6 @@ type Props = {
   taskNameAr: string
   selectedDept: { id: string; name: string } | null
   selectedSite: Site | null
-  expiryDate: string
   steps: FormStep[]
   controlTypeOptions: ControlTypeOption[]
   cardSx: object
@@ -30,7 +29,6 @@ const JSAFormReview = ({
   taskNameAr,
   selectedDept,
   selectedSite,
-  expiryDate,
   steps,
   controlTypeOptions
 }: Props) => (
@@ -87,8 +85,7 @@ const JSAFormReview = ({
             { label: f.taskNameEnLabel, value: taskName || '—' },
             { label: f.taskNameArLabel, value: taskNameAr || '—' },
             { label: f.departmentLabel, value: selectedDept?.name || '—' },
-            { label: f.locationLabel, value: selectedSite?.name || '—' },
-            { label: f.expiryDateLabel, value: expiryDate || f.noExpiry }
+            { label: f.locationLabel, value: selectedSite?.name || '—' }
           ].map(item => (
             <Grid key={item.label} size={{ xs: 12, sm: 6 }}>
               <Typography variant='caption' color='text.secondary' display='block'>

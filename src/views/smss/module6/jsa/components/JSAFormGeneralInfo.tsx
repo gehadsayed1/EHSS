@@ -76,7 +76,6 @@ type Props = {
   f: RiskDict['jsa']['form']
   taskName: string
   taskNameAr: string
-  expiryDate: string
   departments: { id: string; name: string }[]
   sites: Site[]
   selectedDept: { id: string; name: string } | null
@@ -87,14 +86,12 @@ type Props = {
   onTaskNameAr: (v: string) => void
   onDept: (v: { id: string; name: string } | null) => void
   onSite: (v: Site | null) => void
-  onExpiry: (v: string) => void
 }
 
 const JSAFormGeneralInfo = ({
   f,
   taskName,
   taskNameAr,
-  expiryDate,
   departments,
   sites,
   selectedDept,
@@ -104,8 +101,7 @@ const JSAFormGeneralInfo = ({
   onTaskName,
   onTaskNameAr,
   onDept,
-  onSite,
-  onExpiry
+  onSite
 }: Props) => (
   <Box>
     {/* Page heading */}
@@ -128,7 +124,7 @@ const JSAFormGeneralInfo = ({
         {f.generalInfo ?? 'General Information'}
       </Typography>
       <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
-        {f.generalInfoDesc ?? 'Task name, location, department and expiry date'}
+        {f.generalInfoDesc ?? 'Task name, location, and department'}
       </Typography>
     </Box>
 
@@ -136,7 +132,7 @@ const JSAFormGeneralInfo = ({
       icon='ri-file-text-line'
       color='primary'
       title={f.generalInfo ?? 'General Information'}
-      subtitle={f.generalInfoDesc ?? 'Task name, location, department and expiry date'}
+      subtitle={f.generalInfoDesc ?? 'Task name, location, and department'}
     />
 
     <Grid container spacing={2}>
@@ -223,18 +219,6 @@ const JSAFormGeneralInfo = ({
         />
       </Grid>
 
-      {/* Expiry Date */}
-      <Grid size={{ xs: 12, md: 6 }}>
-        <TextField
-          fullWidth
-          label={f.expiryDate ?? 'Expiry Date'}
-          type='date'
-          value={expiryDate}
-          onChange={e => onExpiry(e.target.value)}
-          InputLabelProps={{ shrink: true }}
-          sx={fieldSx}
-        />
-      </Grid>
     </Grid>
   </Box>
 )

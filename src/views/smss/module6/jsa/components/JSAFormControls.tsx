@@ -12,7 +12,7 @@ import Autocomplete from '@mui/material/Autocomplete'
 import type { FormStep, FormControl as FormControlType } from '../JSAForm'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
 
-type ControlTypeOption = { value: number; label: string }
+type ControlTypeOption = { value: number; label: string; icon?: string; color?: string; descKey?: string }
 
 type Props = {
   f: RiskDict['jsa']['form']
@@ -41,6 +41,54 @@ const fieldSx = {
   '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
 }
 
+// Section Header Component
+const SectionHeader = ({ icon, color, title, subtitle }: { icon: string; color: string; title: string; subtitle: string }) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+      mb: 3,
+      pb: 2,
+      borderBottom: '1.5px solid',
+      borderColor: 'divider'
+    }}
+  >
+    <Box
+      sx={{
+        width: 40,
+        height: 40,
+        borderRadius: '14px',
+        background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        boxShadow: `0 4px 12px rgba(var(--mui-palette-${color}-mainChannel) / 0.35)`
+      }}
+    >
+      <i className={icon} style={{ fontSize: 18, color: 'white' }} />
+    </Box>
+    <Box>
+      <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
+        {title}
+      </Typography>
+      <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+        {subtitle}
+      </Typography>
+    </Box>
+  </Box>
+)
+
+// Control Type Meta Pattern
+const CONTROL_TYPE_META: Record<string, { icon: string; color: string; descKey: string }> = {
+  '0': { icon: 'ri-delete-bin-line', color: 'error', descKey: 'eliminationDesc' },
+  '1': { icon: 'ri-refresh-line', color: 'warning', descKey: 'substitutionDesc' },
+  '2': { icon: 'ri-settings-3-line', color: 'info', descKey: 'engineeringDesc' },
+  '3': { icon: 'ri-file-list-3-line', color: 'primary', descKey: 'administrativeDesc' },
+  '4': { icon: 'ri-hard-hat-line', color: 'success', descKey: 'ppeDesc' }
+}
+
 const JSAFormControls = ({
   f,
   steps,
@@ -50,31 +98,40 @@ const JSAFormControls = ({
   onUpdateControl,
   onAddPPETag,
   onRemovePPETag
-}: Props) => (
-  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-    {/* Page heading */}
-    <Box sx={{ textAlign: 'center', mb: 1 }}>
-      <Box
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 52,
-          height: 52,
-          borderRadius: '14px',
-          bgcolor: 'success.lighter',
-          mb: 2
-        }}
-      >
-        <i className='ri-shield-check-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
+}: Props) => {
+  // Enhanced control type options with icons and descriptions
+  const enhancedControlTypeOptions = controlTypeOptions.map(option => ({
+    ...option,
+    icon: CONTROL_TYPE_META[option.value.toString()]?.icon || 'ri-shield-line',
+    color: CONTROL_TYPE_META[option.value.toString()]?.color || 'primary',
+    descKey: CONTROL_TYPE_META[option.value.toString()]?.descKey
+  }))
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {/* Page-level centered heading with success color */}
+      <Box sx={{ textAlign: 'center', mb: 2 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 52,
+            height: 52,
+            borderRadius: '14px',
+            bgcolor: 'success.lighter',
+            mb: 2
+          }}
+        >
+          <i className='ri-shield-check-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
+        </Box>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
+          {f.controls ?? 'Controls'}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {f.controlsDesc ?? 'Add control measures and PPE requirements per hazard'}
+        </Typography>
       </Box>
-      <Typography variant='h5' fontWeight={700} gutterBottom>
-        {f.controls ?? 'Controls'}
-      </Typography>
-      <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
-        {f.controlsDesc ?? 'Add control measures and PPE requirements per hazard'}
-      </Typography>
-    </Box>
 
     {steps.length === 0 && (
       <Box
@@ -94,13 +151,21 @@ const JSAFormControls = ({
       </Box>
     )}
 
-    {steps.map((step, si) => (
+    {steps.map((step, si) => {
+      const hazardCount = step.hazards.length
+      return (
       <Paper
         key={step._key}
         elevation={0}
         sx={{ border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}
       >
-        {/* Step header */}
+        {/* Step header with SectionHeader */}
+        <SectionHeader
+          icon="ri-list-ordered"
+          color="primary"
+          title={step.description || f.stepLabel?.replace('{n}', String(si + 1))}
+          subtitle={`${hazardCount} ${f.hazards ?? 'hazards'} identified`}
+        />
         <Box
           sx={{
             px: 2.5,
@@ -300,19 +365,43 @@ const JSAFormControls = ({
                           {f.controlLabel?.replace('{n}', String(ci + 1))}
                         </Typography>
                         <Autocomplete
-                          options={controlTypeOptions}
+                          options={enhancedControlTypeOptions}
                           getOptionLabel={o => o.label}
                           isOptionEqualToValue={(o, v) => o.value === v.value}
-                          value={controlTypeOptions.find(o => o.value === ctrl.controlType) ?? null}
+                          value={enhancedControlTypeOptions.find(o => o.value === ctrl.controlType) ?? null}
                           onChange={(_, v) =>
                             v && onUpdateControl(step._key, hazard._key, ctrl._key, { controlType: v.value })
                           }
-                          sx={{ minWidth: 200 }}
+                          sx={{ minWidth: 240 }}
                           renderOption={(props, o) => {
                             const { key, ...r } = props
+                            const meta = CONTROL_TYPE_META[o.value.toString()]
                             return (
-                              <Box key={key} component='li' {...r}>
-                                <Typography variant='body1'>{o.label}</Typography>
+                              <Box key={key} component='li' {...r} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1 }}>
+                                <Box
+                                  sx={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: '8px',
+                                    bgcolor: `${meta?.color || 'primary'}.lighter`,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: `${meta?.color || 'primary'}.main`
+                                  }}
+                                >
+                                  <i className={meta?.icon || 'ri-shield-line'} style={{ fontSize: 16 }} />
+                                </Box>
+                                <Box sx={{ flex: 1, minWidth: 0 }}>
+                                  <Typography variant='body1' fontWeight={500}>
+                                    {o.label}
+                                  </Typography>
+                                  {meta?.descKey && f[meta.descKey] && (
+                                    <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+                                      {f[meta.descKey]}
+                                    </Typography>
+                                  )}
+                                </Box>
                               </Box>
                             )
                           }}
@@ -414,12 +503,20 @@ const JSAFormControls = ({
                     startIcon={<i className='ri-add-line' />}
                     onClick={() => onAddControl(step._key, hazard._key)}
                     sx={{
-                      py: 0.875,
+                      py: 1.25,
                       borderStyle: 'dashed',
+                      borderWidth: '2px',
                       borderRadius: '14px',
                       fontWeight: 600,
                       textTransform: 'none',
-                      '&:hover': { borderStyle: 'solid', bgcolor: 'success.lighter' }
+                      fontSize: '0.875rem',
+                      '&:hover': { 
+                        borderStyle: 'solid', 
+                        bgcolor: 'success.lighter',
+                        transform: 'translateY(-1px)',
+                        boxShadow: '0 4px 12px rgba(var(--mui-palette-success-mainChannel) / 0.2)'
+                      },
+                      transition: 'all 0.2s ease'
                     }}
                   >
                     {f.addControl}
@@ -430,8 +527,10 @@ const JSAFormControls = ({
           </Box>
         )}
       </Paper>
-    ))}
-  </Box>
-)
+      )
+    })}
+    </Box>
+  )
+}
 
 export default JSAFormControls

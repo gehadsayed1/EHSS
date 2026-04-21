@@ -188,7 +188,6 @@ const JSAForm = ({
   const [taskNameAr, setTaskNameAr] = useState(editJSA?.taskNameAr ?? '')
   const [selectedSite, setSelectedSite] = useState<Site | null>(null)
   const [selectedDept, setSelectedDept] = useState<{ id: string; name: string } | null>(null)
-  const [expiryDate, setExpiryDate] = useState(editJSA?.expiryDate?.split('T')[0] ?? '')
 
   // Steps
   const [steps, setSteps] = useState<FormStep[]>(editJSA ? hydrateSteps(editJSA) : [newStep(1)])
@@ -507,7 +506,6 @@ const JSAForm = ({
       taskNameAr: taskNameAr || undefined,
       locationId: selectedSite?.id ?? null,
       departmentId: selectedDept?.id ?? null,
-      expiryDate: expiryDate || null,
       steps: steps.map((s, si) => ({
         ...(s.id ? { id: s.id } : {}),
         stepNumber: si + 1,
@@ -677,7 +675,6 @@ const JSAForm = ({
     f: f as any,
     taskName,
     taskNameAr,
-    expiryDate,
     departments,
     sites,
     selectedDept,
@@ -688,7 +685,6 @@ const JSAForm = ({
     onTaskNameAr: setTaskNameAr,
     onDept: setSelectedDept,
     onSite: setSelectedSite,
-    onExpiry: setExpiryDate
   }
 
   const sharedReviewProps = {
@@ -697,7 +693,6 @@ const JSAForm = ({
     taskNameAr,
     selectedDept,
     selectedSite,
-    expiryDate,
     steps,
     controlTypeOptions: CONTROL_TYPE_OPTIONS,
     cardSx,
