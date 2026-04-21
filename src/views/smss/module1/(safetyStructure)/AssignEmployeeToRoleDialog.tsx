@@ -10,6 +10,7 @@ import classNames from 'classnames'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
 import type { EmployeeAssignmentSchemaType } from '@/types/smss/companyDataModule/safetyStructureTypes'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 type Props = {
   open: boolean
@@ -21,6 +22,7 @@ type Props = {
 export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refetch }: Props) {
   const { settings } = useSettings()
   const [loading, setLoading] = useState(false)
+  const dictionary = useDictionary()
 
   const handleClose = () => setOpen(false)
 
@@ -82,8 +84,8 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
           <div className='w-12 h-12 flex items-center justify-center bg-primary rounded-full'>
             <UserPlus className='text-white' />
           </div>
-          <div className='max-sm:is-[80%] max-sm:text-center'>
-            <Typography>تعيين موظف للدور</Typography>
+          <div className='max-sm:is-[90%] max-sm:text-center'>
+            <Typography> {dictionary['module_1'].safetyRoles.tooltips.employeeAssign} </Typography>
           </div>
         </DialogTitle>
 

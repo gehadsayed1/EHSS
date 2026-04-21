@@ -383,8 +383,9 @@ const SafetyPolicyListTable = () => {
                         onClick: () => handleDownloadPdf(policyId as string),
                         className: 'text-error'
                       }
-                    },
-                    { divider: true },
+                    }
+
+                    /* { divider: true },
                     {
                       text: dictionary['module_1'].safetyPolicy.tooltips.delete,
                       icon: <i className='ri-delete-bin-7-line' />,
@@ -392,7 +393,7 @@ const SafetyPolicyListTable = () => {
                         onClick: () => handleOpenDialog(policyId as string, setIsDeleteOpen),
                         className: 'text-error'
                       }
-                    }
+                    } */
                   ]}
                 />
               </div>
@@ -512,7 +513,7 @@ const SafetyPolicyListTable = () => {
                   className: 'h-full min-w-[140px]'
                 }}
                 dialog={SafetyPolicyFormTabs}
-                dialogProps={{}}
+                dialogProps={{ refetch: refetch }}
               />
               <OpenDialogOnElementClick
                 element={Button}

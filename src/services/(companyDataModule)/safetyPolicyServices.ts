@@ -63,6 +63,21 @@ const safetyPolicyService = {
   // GET /api/SafetyPolicy/{id}/pdf
   getPolicyPdf: (id: string) => {
     return axiosInstance.get(`${API_BASE_URL}/${id}/pdf`, { responseType: 'blob' })
+  },
+  uploadPolicyPdf: async (id: string, formData: FormData): Promise<any> => {
+    try {
+      const response = await axiosInstance.post(`${API_BASE_URL}/${id}/upload-pdf`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      console.log(response.data)
+
+      return response.data
+    } catch (error) {
+      throw error
+    }
   }
 }
 

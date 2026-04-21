@@ -19,7 +19,7 @@ export const useNotifications = () => {
     if (!session?.accessToken) return
 
     const newConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`${process.env.NEXT_PUBLIC_API_URL}/ReceiveNotification`, {
+      .withUrl(`${process.env.NEXT_PUBLIC_DATABASE_URL}/notificationHub`, {
         accessTokenFactory: () => session?.accessToken ?? '',
         withCredentials: false
       })

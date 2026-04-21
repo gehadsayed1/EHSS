@@ -49,3 +49,14 @@ export interface EmployeeAssignment extends EmployeeAssignmentSchemaType {
 export interface AssignRolePayload {
   id?: any
 }
+export interface EmployeeAssignmentsParams {
+  Page?: number
+  PageSize?: number
+  SortBy?: string
+  SortOrder?: 'asc' | 'desc'
+  SearchTerm?: string
+
+  employeeId?: string
+  roleId?: number
+  isActive?: boolean
+}
