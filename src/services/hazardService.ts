@@ -108,7 +108,6 @@ export interface HazardUpdatePayload extends HazardCreatePayload {
  * - Search and pagination: client-side (API returns flat array, no paged envelope)
  */
 export const getHazardsPaged = async (params: HazardPagedParams = {}): Promise<HazardPagedResponse> => {
-  // Build query string manually — axios drops 0 as falsy even with String() conversion
   const qs = new URLSearchParams()
   if (params.status !== undefined && params.status !== '') {
     qs.set('status', String(params.status))
@@ -124,7 +123,6 @@ export const getHazardsPaged = async (params: HazardPagedParams = {}): Promise<H
   const data = response.data
   let allItems: HazardListItem[] = Array.isArray(data) ? data : (data?.items ?? [])
 
-  // Client-side search
   if (params.SearchTerm) {
     const q = params.SearchTerm.toLowerCase()
     allItems = allItems.filter(
@@ -138,7 +136,6 @@ export const getHazardsPaged = async (params: HazardPagedParams = {}): Promise<H
     )
   }
 
-  // Client-side pagination
   const page = params.Page ?? 1
   const pageSize = params.PageSize ?? 10
   const totalCount = allItems.length
@@ -157,40 +154,11 @@ export const getHazardsPaged = async (params: HazardPagedParams = {}): Promise<H
   }
 }
 
-/**
- * GET /Risk/hazards/{id} — full hazard record for detail view
- */
 export const getHazardById = async (id: string): Promise<HazardListItem> => {
   const response = await axiosInstance.get(`${ENDPOINT_PATHS.Risk.hazards}/${id}`)
   return response.data
 }
 
-/**
- * POST /Risk/hazards
- */
-export const createHazard = async (payload: HazardCreatePayload): Promise<HazardListItem> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.hazards, payload)
-  return response.data
-}
-
-/**
- * PUT /Risk/hazards/{id}
- */
-export const updateHazard = async (id: string, payload: HazardUpdatePayload): Promise<HazardListItem> => {
-  const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.hazards}/${id}`, payload)
-  return response.data
-}
-
-/**
- * DELETE /Risk/hazards/{id}
- */
-export const deleteHazard = async (id: string): Promise<void> => {
-  await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.hazards}/${id}`)
-}
-
-/**
- * POST /Risk/hazards/{hazardId}/link/{riskId}
- */
-export const linkHazardToRisk = async (hazardId: string, riskId: string): Promise<void> => {
-  await axiosInstance.post(`${ENDPOINT_PATHS.Risk.hazards}/${hazardId}/link/${riskId}`)
-}
+// ─── Mutation functions removed ───────────────────────────────────────────────
+// createHazard, updateHazard, deleteHazard, linkHazardToRisk have been replaced
+// by Server Actions in src/server/actions/hazardActions.ts.

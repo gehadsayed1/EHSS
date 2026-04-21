@@ -1571,82 +1571,98 @@
           "1": {
             "title": "Identification",
             "tooltip": "GHS Section 1 - Product name, supplier, emergency contact",
-            "helper": "Product name, supplier details, emergency contact"
+            "helper": "Product name, supplier details, emergency contact",
+            "placeholder": "Specify:\n- Product name / trade name\n- Chemical name\n- Supplier name and address\n- Emergency phone number\n- Recommended use and restrictions"
           },
           "2": {
             "title": "Hazard Identification",
             "tooltip": "GHS Section 2 - Classification, signal word, hazard statements",
-            "helper": "GHS classification, signal word, H/P statements"
+            "helper": "GHS classification, signal word, H/P statements",
+            "placeholder": "Specify:\n- GHS classification (e.g. Flammable Liquid Cat. 2)\n- Signal word (Danger / Warning)\n- Hazard statements (H-codes)\n- Precautionary statements (P-codes)\n- Pictograms"
           },
           "3": {
             "title": "Composition / Information on Ingredients",
             "tooltip": "GHS Section 3 - Chemical identity, CAS numbers, concentration",
-            "helper": "Chemical identity, CAS numbers, concentration ranges"
+            "helper": "Chemical identity, CAS numbers, concentration ranges",
+            "placeholder": "Specify:\n- Chemical name(s)\n- CAS number(s)\n- EC number(s)\n- Concentration or concentration range (%)\n- Impurities or stabilizing additives if relevant"
           },
           "4": {
             "title": "First Aid Measures",
             "tooltip": "GHS Section 4 - First aid by exposure route",
-            "helper": "First aid by route: inhalation, skin, eyes, ingestion"
+            "helper": "First aid by route: inhalation, skin, eyes, ingestion",
+            "placeholder": "Specify by route:\n- Inhalation: move to fresh air, seek medical attention if...\n- Skin contact: remove contaminated clothing, wash with water for X min\n- Eye contact: rinse with water for X min, remove contact lenses\n- Ingestion: do NOT induce vomiting, seek medical attention\n- Notes to physician"
           },
           "5": {
             "title": "Fire Fighting Measures",
             "tooltip": "GHS Section 5 - Extinguishing media, fire hazards, firefighter PPE",
-            "helper": "Extinguishing media, flash point, combustion hazards"
+            "helper": "Extinguishing media, flash point, combustion hazards",
+            "placeholder": "Specify:\n- Suitable extinguishing media (e.g. CO₂, dry powder, foam)\n- Unsuitable extinguishing media\n- Flash point and auto-ignition temperature\n- Specific fire hazards (toxic combustion products)\n- Special protective equipment for firefighters"
           },
           "6": {
             "title": "Accidental Release Measures",
             "tooltip": "GHS Section 6 - Spill/leak procedures, containment, cleanup",
-            "helper": "Spill containment, cleanup procedures, environmental precautions"
+            "helper": "Spill containment, cleanup procedures, environmental precautions",
+            "placeholder": "Specify:\n- Personal precautions and PPE required\n- Environmental precautions (prevent entry to drains/waterways)\n- Containment methods\n- Cleanup procedures\n- Reference to other sections (8, 13)"
           },
           "7": {
             "title": "Handling and Storage",
             "tooltip": "GHS Section 7 - Safe handling practices and storage conditions",
-            "helper": "Storage conditions, incompatibilities, ventilation"
+            "helper": "Storage conditions, incompatibilities, ventilation",
+            "placeholder": "Specify:\n- Safe handling precautions\n- Conditions for safe storage (temperature, humidity, light)\n- Incompatible materials to avoid storing nearby\n- Ventilation requirements\n- Container requirements"
           },
           "8": {
             "title": "Exposure Controls / Personal Protection",
             "tooltip": "GHS Section 8 - OELs, engineering controls, PPE requirements",
-            "helper": "OELs (TWA/STEL), PPE requirements, engineering controls"
+            "helper": "OELs (TWA/STEL), PPE requirements, engineering controls",
+            "placeholder": "Specify:\n- Occupational exposure limits (TWA / STEL / Ceiling)\n- Engineering controls (LEV, enclosure, ventilation)\n- Respiratory protection (type, filter class)\n- Hand protection (glove material, breakthrough time)\n- Eye/face protection\n- Skin/body protection"
           },
           "9": {
             "title": "Physical and Chemical Properties",
             "tooltip": "GHS Section 9 - Physical state, boiling point, flash point",
-            "helper": "Physical state, boiling/flash point, solubility, pH"
+            "helper": "Physical state, boiling/flash point, solubility, pH",
+            "placeholder": "Specify:\n- Physical state (solid / liquid / gas)\n- Color and odor\n- Boiling point / melting point\n- Flash point\n- Vapor pressure and density\n- Solubility in water\n- pH\n- Relative density"
           },
           "10": {
             "title": "Stability and Reactivity",
             "tooltip": "GHS Section 10 - Reactivity, stability, hazardous decomposition",
-            "helper": "Stability conditions, incompatible materials, decomposition products"
+            "helper": "Stability conditions, incompatible materials, decomposition products",
+            "placeholder": "Specify:\n- Chemical stability (stable / unstable under normal conditions)\n- Conditions to avoid (heat, moisture, light, shock)\n- Incompatible materials\n- Hazardous decomposition products\n- Possibility of hazardous reactions"
           },
           "11": {
             "title": "Toxicological Information",
             "tooltip": "GHS Section 11 - Acute/chronic toxicity, routes of exposure",
-            "helper": "LD50/LC50, carcinogenicity, STOT, sensitization"
+            "helper": "LD50/LC50, carcinogenicity, STOT, sensitization",
+            "placeholder": "Specify:\n- Acute toxicity (LD50 / LC50 values)\n- Skin corrosion / irritation\n- Serious eye damage / irritation\n- Respiratory or skin sensitization\n- Carcinogenicity / mutagenicity / reproductive toxicity\n- STOT (single / repeated exposure)\n- Aspiration hazard"
           },
           "12": {
             "title": "Ecological Information",
             "tooltip": "GHS Section 12 - Aquatic toxicity, persistence, bioaccumulation",
-            "helper": "Aquatic toxicity, biodegradability, bioaccumulation"
+            "helper": "Aquatic toxicity, biodegradability, bioaccumulation",
+            "placeholder": "Specify:\n- Aquatic toxicity (LC50 / EC50 for fish, daphnia, algae)\n- Persistence and degradability (BOD, COD, biodegradation %)\n- Bioaccumulative potential (log Kow, BCF)\n- Mobility in soil\n- Other adverse effects (ozone depletion, GWP)"
           },
           "13": {
             "title": "Disposal Considerations",
             "tooltip": "GHS Section 13 - Waste disposal methods and regulations",
-            "helper": "Waste codes, disposal methods, packaging disposal"
+            "helper": "Waste codes, disposal methods, packaging disposal",
+            "placeholder": "Specify:\n- Waste treatment methods\n- Applicable waste codes (EWC / local regulation)\n- Disposal precautions\n- Contaminated packaging disposal\n- Do NOT dispose via drain or municipal waste"
           },
           "14": {
             "title": "Transport Information",
             "tooltip": "GHS Section 14 - UN number, proper shipping name, hazard class",
-            "helper": "UN number, shipping name, packing group, ADR/IMDG/IATA"
+            "helper": "UN number, shipping name, packing group, ADR/IMDG/IATA",
+            "placeholder": "Specify:\n- UN number\n- UN proper shipping name\n- Transport hazard class(es)\n- Packing group (I / II / III)\n- Environmental hazards (marine pollutant)\n- Special precautions for user\n- Applicable regulations (ADR / IMDG / IATA)"
           },
           "15": {
             "title": "Regulatory Information",
             "tooltip": "GHS Section 15 - Safety, health, and environmental regulations",
-            "helper": "REACH, national regulations, restricted substance lists"
+            "helper": "REACH, national regulations, restricted substance lists",
+            "placeholder": "Specify:\n- Applicable national/regional regulations\n- REACH registration status\n- Substance listed on any restricted/prohibited lists\n- Chemical safety assessment performed (yes/no)"
           },
           "16": {
             "title": "Other Information",
             "tooltip": "GHS Section 16 - Revision date, abbreviations, references",
-            "helper": "Revision date, abbreviations, references, disclaimer"
+            "helper": "Revision date, abbreviations, references, disclaimer",
+            "placeholder": "Specify:\n- Date of preparation / last revision\n- List of H-statements in full\n- Key abbreviations used\n- Data sources and references\n- Disclaimer"
           }
         }
       },
@@ -2073,6 +2089,14 @@
         "saving": "Saving…",
         "createJsa": "Create JSA",
         "updateJsa": "Update JSA"
+      },
+      "delete": {
+        "title": "Delete JSA?",
+        "message": "You are about to permanently delete <strong>{jsaNumber}</strong>. This action cannot be undone and all associated steps, hazards, and controls will be removed.",
+        "messageFallback": "This action cannot be undone. The JSA and all its steps, hazards, and controls will be permanently removed.",
+        "confirm": "Delete",
+        "deleting": "Deleting…",
+        "cancel": "Cancel"
       }
     },
     "hazard": {
@@ -2105,8 +2129,8 @@
       "statusFilter": {
         "all": "All Statuses",
         "open": "Open",
-        "inProgress": "In Progress",
-        "monitored": "Monitored",
+        "inProgress": "Under Review",
+        "monitored": "In Progress",
         "closed": "Closed"
       },
       "sourceFilter": {
@@ -2231,8 +2255,8 @@
         },
         "statusOptions": {
           "open": "Open",
-          "inProgress": "In Progress",
-          "monitored": "Monitored",
+          "inProgress": "Under Review",
+          "monitored": "In Progress",
           "closed": "Closed"
         }
       },

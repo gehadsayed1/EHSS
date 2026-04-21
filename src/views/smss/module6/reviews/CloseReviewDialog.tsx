@@ -13,7 +13,7 @@ import {
   CircularProgress
 } from '@mui/material'
 import SignatureCanvas from 'react-signature-canvas'
-import { closeRisk } from '@/services/riskReviewService'
+import { closeRiskAction } from '@/server/actions/reviewActions'
 
 type Props = {
   open: boolean
@@ -44,7 +44,8 @@ const CloseReviewDialog = ({ open, riskId, onClose, onSuccess }: Props) => {
     const signature = sigRef.current.toDataURL('image/png')
     setSaving(true)
     try {
-      await closeRisk(riskId, { riskId, signature })
+      const result = await closeRiskAction(riskId, signature)
+      if (!result.success) throw new Error(result.error ?? 'Failed to close risk.')
       onSuccess()
       handleClose()
     } catch (err: any) {

@@ -13,8 +13,9 @@ import {
   Divider,
   Alert
 } from '@mui/material'
-import { getRisks, getRiskById } from '@/services/riskService'
+import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
+import { getRiskLookup } from '@/services/riskLookupCache'
 import { ControlType } from '@/types/risk/enums'
 import type { HazardFormState, HazardFormControl } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -97,8 +98,8 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
     if (riskOptions.length > 0) return
     setRisksLoading(true)
     try {
-      const res = await getRisks({ PageSize: 200 })
-      setRiskOptions(res.items ?? [])
+      const items = await getRiskLookup()
+      setRiskOptions(items as any)
     } catch {
       /* silent */
     } finally {

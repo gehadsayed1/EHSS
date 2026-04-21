@@ -19,7 +19,7 @@ import {
   alpha
 } from '@mui/material'
 
-import { getReviews, deleteReview, reopenRisk } from '@/services/riskReviewService'
+import { getReviews } from '@/services/riskReviewService'
 import type { RiskReviewResponse } from '@/services/riskReviewService'
 import { getRiskLifecycleStatus, isRiskClosed } from '@/utils/riskLifecycle'
 import { useRiskDetail } from '../RiskDetailContext'
@@ -27,6 +27,7 @@ import ReviewForm from '@/views/smss/module6/reviews/ReviewForm'
 import CloseReviewDialog from '@/views/smss/module6/reviews/CloseReviewDialog'
 import { useSession } from 'next-auth/react'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { deleteReviewAction, reopenRiskAction } from '@/server/actions/reviewActions'
 
 // ─── Effectiveness config ─────────────────────────────────────────────────────
 const effConfig = (
@@ -369,7 +370,8 @@ const ReviewsSection = () => {
   const handleDelete = async (review: RiskReviewResponse) => {
     if (!window.confirm(t?.common?.confirmDeleteMessage)) return
     try {
-      await deleteReview(review.id)
+      const result = await deleteReviewAction(review.id, risk.id)
+      if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: r?.snackbar?.deleted ?? '...', severity: 'success' })
       await fetchReviews()
       refreshRisk()
@@ -395,7 +397,8 @@ const ReviewsSection = () => {
   const handleReopen = async () => {
     setReopening(true)
     try {
-      await reopenRisk(risk)
+      const result = await reopenRiskAction(risk)
+      if (!result.success) throw new Error(result.error)
       setReopenOpen(false)
       setSnackbar({ open: true, message: r?.reopen?.success ?? '...', severity: 'success' })
       await fetchReviews()
@@ -403,7 +406,7 @@ const ReviewsSection = () => {
     } catch (err: any) {
       setSnackbar({
         open: true,
-        message: err?.response?.data?.message || err?.message || (r?.reopen?.failed ?? '...'),
+        message: err?.message || (r?.reopen?.failed ?? '...'),
         severity: 'error'
       })
     } finally {

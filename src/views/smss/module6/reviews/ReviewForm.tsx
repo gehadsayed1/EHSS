@@ -15,8 +15,8 @@ import {
   Checkbox,
   Typography
 } from '@mui/material'
-import { createReview } from '@/services/riskReviewService'
 import type { RiskReviewResponse, RiskReviewCreateData } from '@/services/riskReviewService'
+import { createReviewAction } from '@/server/actions/reviewActions'
 import { EffectivenessResult } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
@@ -64,8 +64,9 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
     }
     setSaving(true)
     try {
-      const result = await createReview(payload)
-      onSuccess(result)
+      const result = await createReviewAction(payload)
+      if (!result.success || !result.data) throw new Error(result.error ?? 'Failed to create review')
+      onSuccess(result.data)
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || (t?.review?.createFailed ?? '...'))
     } finally {

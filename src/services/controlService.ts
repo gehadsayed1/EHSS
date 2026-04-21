@@ -100,6 +100,9 @@ const invalidateCache = () => {
   _cacheTs = 0
 }
 
+// Export so client components can bust the in-memory cache after Server Action mutations
+export { invalidateCache as invalidateControlsCache }
+
 // ─── Fan-out fetch ────────────────────────────────────────────────────────────
 
 const fetchAllControls = async (): Promise<ControlItem[]> => {
@@ -219,40 +222,7 @@ export const getControlById = async (id: string): Promise<ControlItem> => {
   return response.data
 }
 
-export const createControl = async (payload: ControlCreatePayload): Promise<ControlItem> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.controls, payload)
-  invalidateCache()
-  return response.data
-}
-
-export const updateControl = async (id: string, payload: ControlUpdatePayload): Promise<ControlItem> => {
-  const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.controls}/${id}`, payload)
-  invalidateCache()
-  return response.data
-}
-
-export const deleteControl = async (id: string): Promise<void> => {
-  await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.controls}/${id}`)
-  invalidateCache()
-}
-
-/**
- * Link an unlinked control to a risk register record.
- * Sends a PUT with the existing control data + the new riskRegisterId.
- */
-export const linkControlToRisk = async (ctrl: ControlItem, riskId: string): Promise<ControlItem> => {
-  const payload: ControlUpdatePayload = {
-    id: ctrl.id,
-    riskRegisterId: riskId,
-    description: ctrl.description,
-    descriptionAr: ctrl.descriptionAr || undefined,
-    responsibleUserId: ctrl.responsibleUserId || undefined,
-    responsibleDepartmentId: ctrl.responsibleDepartmentId || undefined,
-    dueDate: ctrl.dueDate ?? null,
-    verificationMethod: ctrl.verificationMethod || undefined,
-    verificationMethodAr: ctrl.verificationMethodAr || undefined
-  }
-  const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.controls}/${ctrl.id}`, payload)
-  invalidateCache()
-  return response.data
-}
+// ─── Mutation functions removed ───────────────────────────────────────────────
+// createControl, updateControl, deleteControl, linkControlToRisk have been
+// replaced by Server Actions in src/server/actions/controlActions.ts.
+// All writes go through controlActions.ts ONLY.

@@ -12,11 +12,11 @@ import {
   InputLabel
 } from '@mui/material'
 import type { RiskControlData, UpdateRiskControlData } from '@/services/riskControlsService'
-import { createRiskControl, updateRiskControl } from '@/services/riskControlsService'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers, type User } from '@/services/usersService'
 import { getControlTypeOptions } from '@/constants/controlTypes'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { createRiskControlAction, updateControlAction } from '@/server/actions/controlActions'
 
 type Props = {
   riskId: string
@@ -130,7 +130,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
     try {
       if (editControl) {
         const d = controls[0] as RiskControlData
-        await updateRiskControl(editControl.id, {
+        const res = await updateControlAction(editControl.id, {
           id: editControl.id,
           description: d.description || '',
           descriptionAr: d.descriptionAr || '',
@@ -140,10 +140,11 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
           verificationMethod: d.verificationMethod || undefined,
           verificationMethodAr: d.verificationMethodAr || undefined
         } as UpdateRiskControlData)
+        if (!res.success) throw new Error(res.error ?? 'Failed to update control')
       } else {
-        await Promise.all(
+        const results = await Promise.all(
           controls.map(ctrl =>
-            createRiskControl({
+            createRiskControlAction({
               riskRegisterId: ctrl.riskRegisterId || riskId,
               controlType: ctrl.controlType ?? 0,
               description: ctrl.description || '',
@@ -157,6 +158,8 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
             } as RiskControlData)
           )
         )
+        const failed = results.find(r => !r.success)
+        if (failed) throw new Error(failed.error ?? 'Failed to create control')
       }
       onSuccess?.()
     } catch (error) {

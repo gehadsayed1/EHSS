@@ -15,7 +15,7 @@ import {
   Divider
 } from '@mui/material'
 import SignatureCanvas from 'react-signature-canvas'
-import { approveJSA } from '@/services/jsaService'
+import { approveJSAAction } from '@/server/actions/jsaActions'
 import type { JSAResponse } from '@/services/jsaService'
 
 type Props = {
@@ -43,12 +43,13 @@ const JSAApproveDialog = ({ open, jsaId, onClose, onSuccess }: Props) => {
 
     setSaving(true)
     try {
-      const result = await approveJSA(jsaId, {
+      const result = await approveJSAAction(jsaId, {
         jsaTaskId: jsaId,
         signature,
         expiryDate: expiryDate || null
       })
-      onSuccess(result, signature)
+      if (!result.success || !result.data) throw new Error(result.error ?? 'Failed to approve JSA.')
+      onSuccess(result.data, signature)
       onClose()
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || 'Failed to approve JSA.')

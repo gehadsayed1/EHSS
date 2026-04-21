@@ -1,0 +1,92 @@
+/**
+ * Server-only authenticated fetch wrapper.
+ *
+ * Use this in Server Components, layouts, and server/queries/*.ts files.
+ * Do NOT import this in 'use client' files — it calls getServerSession which
+ * is server-only. Client-side data fetching continues to use axiosInstance.
+ *
+ * Usage:
+ *   const data = await serverFetch<RiskResponse>('/Risk/paged?Page=1&PageSize=10')
+ *   const item = await serverFetch<RiskDataType>(`/Risk/${id}`)
+ */
+
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/libs/auth'
+
+// Prefer the server-only API_URL; fall back to the public one for compatibility
+const API_BASE = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL
+
+if (!API_BASE) {
+  // Warn at module load time so it's obvious in server logs
+  console.warn('[fetchWithAuth] NEXT_PUBLIC_API_URL is not set. Server-side fetches will fail.')
+}
+
+export type FetchOptions = Omit<RequestInit, 'headers'> & {
+  /** Additional headers merged on top of the defaults */
+  headers?: Record<string, string>
+  /**
+   * Next.js fetch extension.
+   * - { revalidate: 0 }   → always fresh / no cache (default for user-specific data)
+   * - { revalidate: N }   → ISR-style, revalidate every N seconds
+   * - { tags: ['tag'] }   → on-demand revalidation via revalidateTag()
+   */
+  next?: NextFetchRequestConfig
+}
+
+/**
+ * Authenticated server-side fetch.
+ * Throws on non-2xx responses with a structured error message.
+ */
+export async function serverFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
+  const session = await getServerSession(authOptions)
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options.headers ?? {})
+  }
+
+  if (session?.accessToken) {
+    headers['Authorization'] = `Bearer ${session.accessToken}`
+  }
+
+  const url = `${API_BASE}${path}`
+
+  const response = await fetch(url, {
+    ...options,
+    // next: { revalidate: 0 } is the Next.js 15/16 equivalent of cache: 'no-store'
+    next: { revalidate: 0, ...options.next },
+    headers
+  })
+
+  if (!response.ok) {
+    let errorBody: string
+    try {
+      errorBody = await response.text()
+    } catch {
+      errorBody = '(no body)'
+    }
+    throw new Error(
+      `[serverFetch] ${options.method ?? 'GET'} ${path} → ${response.status} ${response.statusText}: ${errorBody}`
+    )
+  }
+
+  // 204 No Content — return undefined cast to T
+  if (response.status === 204) {
+    return undefined as T
+  }
+
+  return response.json() as Promise<T>
+}
+
+/**
+ * Build a query string from a params object, omitting undefined/null/empty values.
+ *
+ * Usage:
+ *   buildQuery({ Page: 1, PageSize: 10, SearchTerm: undefined })
+ *   → '?Page=1&PageSize=10'
+ */
+export function buildQuery(params: Record<string, string | number | boolean | undefined | null>): string {
+  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+  if (entries.length === 0) return ''
+  return '?' + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
+}

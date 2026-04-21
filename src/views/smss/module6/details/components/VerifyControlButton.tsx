@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Button, CircularProgress, Tooltip } from '@mui/material'
 import { useSession } from 'next-auth/react'
-import { verifyControl } from '@/services/riskControlsService'
+import { verifyControlAction } from '@/server/actions/controlActions'
 
 // 0 = Not Verified, 1 = In Progress, 2 = Verified
 const NEXT_STATUS: Record<number, { status: number; labelEn: string; labelAr: string; color: 'warning' | 'success' }> =
@@ -48,7 +48,8 @@ const VerifyControlButton = ({ controlId, currentStatus, onSuccess, onError }: P
     }
     setLoading(true)
     try {
-      await verifyControl(controlId, next.status, session.user.id)
+      const result = await verifyControlAction(controlId, next.status, session.user.id)
+      if (!result.success) throw new Error(result.error ?? 'Failed to verify control')
       onSuccess(controlId, next.status)
     } catch {
       onError?.('Failed to update verification status.')

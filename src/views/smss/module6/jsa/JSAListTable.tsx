@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { useRouter, useParams } from 'next/navigation'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -33,13 +33,17 @@ import {
   Chip,
   Divider
 } from '@mui/material'
-import { getJSAPaged, deleteJSA } from '@/services/jsaService'
+import { getJSAPaged } from '@/services/jsaService'
 import type { JSAResponse, JSAPagedParams } from '@/services/jsaService'
+import type { JSAPagedResponse } from '@/server/queries/jsaQueries'
+import { deleteJSAAction } from '@/server/actions/jsaActions'
 import { JSATaskStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
 import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
+import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 // Status options are built from dictionary inside the component
@@ -94,20 +98,34 @@ const LoadingState = () => (
   </Box>
 )
 
-const JSAListTable = () => {
+type JSAListTableProps = {
+  /**
+   * Optional server-side pre-fetched first page of JSAs.
+   * When provided, the component skips its own initial getJSAPaged() call.
+   * Subsequent filter/page changes still run client-side as before.
+   */
+  initialData?: JSAPagedResponse
+}
+
+const JSAListTable = ({ initialData }: JSAListTableProps = {}) => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const j = t?.jsa
+  const dictionary = useDictionary()
 
   // ── State ──
-  const [items, setItems] = useState<JSAResponse[]>([])
-  const [totalCount, setTotalCount] = useState(0)
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<number | ''>('')
+  const [items, setItems] = useState<JSAResponse[]>(initialData?.items ?? [])
+  const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
+  const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
+  const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
+  const [loading, setLoading] = useState(!initialData)
+  const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+  const [statusFilter, setStatusFilter] = useState<number | ''>(() => {
+    const s = searchParams.get('status')
+    return s !== null && s !== '' ? Number(s) : ''
+  })
   const [editTarget, setEditTarget] = useState<JSAResponse | null>(null)
 
   // Delete confirm state
@@ -120,12 +138,16 @@ const JSAListTable = () => {
     severity: 'success'
   })
 
-  // ── Data fetching (unchanged) ──
+  // ── Data fetching ──
+  // hasHydratedRef: useRef so the guard never triggers a re-render.
+  // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
+  const hasHydratedRef = useRef(!!initialData)
+
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
       const params: JSAPagedParams = {
-        Page: page + 1,
+        Page: toUrlPage(page),
         PageSize: pageSize,
         SearchTerm: search || undefined,
         status: statusFilter !== '' ? String(statusFilter) : undefined
@@ -141,15 +163,31 @@ const JSAListTable = () => {
   }, [page, pageSize, search, statusFilter])
 
   useEffect(() => {
+    if (hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
     fetchData()
-  }, [fetchData])
+  }, [page, pageSize, search, statusFilter])
+
+  // ── URL sync (state → URL only) ──
+  useEffect(() => {
+    if (hasHydratedRef.current) return
+    const params = new URLSearchParams()
+    if (search) params.set('SearchTerm', search)
+    if (statusFilter !== '') params.set('status', String(statusFilter))
+    if (page > 0) params.set('page', String(toUrlPage(page)))
+    if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }, [search, statusFilter, page, pageSize])
 
   // ── Delete (replaces window.confirm) ──
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
     try {
-      await deleteJSA(deleteTarget.id)
+      const result = await deleteJSAAction(deleteTarget.id)
+      if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: j?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteTarget(null)
       fetchData()
@@ -410,6 +448,8 @@ const JSAListTable = () => {
               setPage(0)
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
+            labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
             sx={{ borderTop: 0 }}
           />
         </Card>

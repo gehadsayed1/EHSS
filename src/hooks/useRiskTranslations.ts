@@ -74,7 +74,13 @@ export interface RiskDict {
     actions: Record<string, string>
     filter: { status: string; department: string; allStatuses: string; allDepartments: string }
     delete: { title: string; message: string; success: string; failed: string }
-    snackbar: { created: string; updated: string; loadFailed: string }
+    snackbar: {
+      created: string
+      updated: string
+      loadFailed: string
+      statusUpdated: string
+      statusUpdateFailed: string
+    }
   }
   detail: {
     tabs: { overview: string; controls: string; assessments: string; reviews: string }
@@ -101,7 +107,7 @@ export interface RiskDict {
       sdsFileUrlHelper: string
       riskManagementDetails: string
       categories: Record<string, string>
-      sections: Record<string, { title: string; tooltip: string; helper: string }>
+      sections: Record<string, { title: string; tooltip: string; helper: string; placeholder?: string }>
     }
     review: Record<string, string>
     implementationDueDate: string
@@ -210,6 +216,14 @@ export interface RiskDict {
     snackbar: Record<string, string>
     form: Record<string, string>
     wizard: Record<string, string>
+    delete: {
+      title: string
+      message: string
+      messageFallback: string
+      confirm: string
+      deleting: string
+      cancel: string
+    }
   }
   hazard: {
     title: string

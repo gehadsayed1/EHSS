@@ -1,6 +1,56 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
+// ─── DTO Split ────────────────────────────────────────────────────────────────
+//
+// RiskListItemDTO — lean shape for list pages, tables, and dropdowns.
+// Contains only the fields needed to render a row or option.
+// Does NOT include SDS chemical fields, nested arrays, or implementation details.
+//
+// RiskDataType — full detail shape. Used for detail pages, forms, and edit views.
+// RiskDataType remains the canonical type; RiskListItemDTO is a strict subset.
+//
+// Migration rule:
+//   List queries  → return RiskListItemDTO[]
+//   Detail queries → return RiskDataType
+//   Dropdowns / lookups → use RiskListItemDTO (id + title + riskNumber only)
+
+export interface RiskListItemDTO {
+  id: string
+  riskNumber: string
+  title: string
+  titleAr: string
+  departmentId: string
+  departmentName: string
+  status: number
+  statusName: string
+  statusColor: string
+  riskOwnerId: string
+  riskOwnerName: string
+  responsibleDepartmentId: string | null
+  responsibleDepartmentName: string | null
+  hazardIcon: string
+  hazardIconUrl: string | null
+  locationId: string | null
+  locationName: string | null
+  activityId: number | null
+  activityName: string | null
+  createdById: string
+  createdByName: string
+  createdAt: string
+  updatedAt: string | null
+}
+
+export interface RiskListResponse {
+  items: RiskListItemDTO[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
 export interface RiskParams {
   Page?: number
   PageSize?: number
@@ -12,15 +62,9 @@ export interface RiskParams {
   riskLevel?: number
 }
 
-export interface RiskResponse {
-  items: RiskDataType[]
-  totalCount: number
-  page: number
-  pageSize: number
-  totalPages: number
-  hasPreviousPage: boolean
-  hasNextPage: boolean
-}
+// RiskResponse is kept as an alias for backward compatibility.
+// New code should use RiskListResponse directly.
+export type RiskResponse = RiskListResponse
 
 export interface RiskDataType {
   id: string
@@ -52,7 +96,7 @@ export interface RiskDataType {
   locationName: string | null
   departmentId: string
   departmentName: string
-  activityId: string | null
+  activityId: number | null
   activityName: string | null
   riskOwnerId: string
   riskOwnerName: string
@@ -83,35 +127,12 @@ export interface RiskDataType {
   updatedAt: string | null
 }
 
-export const getRisks = async (params: RiskParams = {}): Promise<RiskResponse> => {
+export const getRisks = async (params: RiskParams = {}): Promise<RiskListResponse> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.Risk.listing, { params })
-
     return response.data
   } catch (error) {
     console.error('Error fetching risks:', error)
-    throw error
-  }
-}
-
-export const addRisk = async (payload: Partial<RiskDataType>): Promise<RiskDataType> => {
-  try {
-    const response = await axiosInstance.post(ENDPOINT_PATHS.Risk.create, payload)
-
-    return response.data
-  } catch (error) {
-    console.error('Error adding risk:', error)
-    throw error
-  }
-}
-
-export const updateRisk = async (id: string, payload: Partial<RiskDataType>): Promise<RiskDataType> => {
-  try {
-    const response = await axiosInstance.put(`${ENDPOINT_PATHS.Risk.byId}/${id}`, payload)
-
-    return response.data
-  } catch (error) {
-    console.error('Error updating risk:', error)
     throw error
   }
 }
@@ -126,14 +147,9 @@ export const getRiskById = async (id: string): Promise<RiskDataType> => {
   }
 }
 
-export const deleteRisk = async (id: string): Promise<void> => {
-  try {
-    await axiosInstance.delete(`${ENDPOINT_PATHS.Risk.byId}/${id}`)
-  } catch (error) {
-    console.error('Error deleting risk:', error)
-    throw error
-  }
-}
+// ─── Mutation functions removed ───────────────────────────────────────────────
+// addRisk, updateRisk, deleteRisk have been replaced by Server Actions
+// in src/server/actions/riskActions.ts. All writes go through riskActions.ts ONLY.
 
 export interface RiskStatisticsGroupItem {
   label: string

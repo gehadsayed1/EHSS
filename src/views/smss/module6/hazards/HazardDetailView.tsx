@@ -18,10 +18,11 @@ import {
   Stack
 } from '@mui/material'
 import Link from '@/components/Link'
-import { getHazardById, deleteHazard } from '@/services/hazardService'
+import { getHazardById } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
+import { deleteHazardAction } from '@/server/actions/hazardActions'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -159,7 +160,8 @@ const HazardDetailView = ({ id }: Props) => {
   const handleDeleteConfirm = async () => {
     setDeleting(true)
     try {
-      await deleteHazard(id)
+      const result = await deleteHazardAction(id)
+      if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: d?.deletedSuccess ?? 'Hazard deleted.', severity: 'success' })
       setDeleteOpen(false)
       setTimeout(() => router.push(`/${locale}/risk-management/hazard-identification`), 1200)

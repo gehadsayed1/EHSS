@@ -1,4 +1,5 @@
-import { Typography, Box, Chip, Avatar } from '@mui/material'
+import { Typography, Box, Chip, Avatar, Divider, Grid } from '@mui/material'
+import { alpha, useTheme } from '@mui/material/styles'
 import type { RiskDataType } from '@/services/riskService'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -263,6 +264,186 @@ const OverviewSection = ({ risk, locale }: Props) => {
           />
         </Box>
       )}
+
+      {/* ── Chemical SDS Sections ── */}
+      {(risk.chemicalProductIdentifier ||
+        risk.chemicalHazardIdentification ||
+        risk.chemicalComposition ||
+        risk.chemicalFirstAid ||
+        risk.chemicalFireFighting ||
+        risk.chemicalAccidentalRelease ||
+        risk.chemicalHandlingStorage ||
+        risk.chemicalExposureControls ||
+        risk.chemicalPhysicalProperties ||
+        risk.chemicalStabilityReactivity ||
+        risk.chemicalToxicologicalInfo ||
+        risk.chemicalEcologicalInfo ||
+        risk.chemicalDisposal ||
+        risk.chemicalTransportInfo ||
+        risk.chemicalRegulatoryInfo ||
+        risk.chemicalOtherInfo) && <ChemicalSdsSections risk={risk} t={t} />}
+    </Box>
+  )
+}
+
+// ─── Chemical SDS Sections sub-component ─────────────────────────────────────
+
+type SdsEntry = { key: string; value: string | null; icon: string; colorKey: string }
+
+const SDS_DEFS: Omit<SdsEntry, 'value'>[] = [
+  { key: '1', icon: 'ri-information-2-line', colorKey: 'primary' },
+  { key: '2', icon: 'ri-alert-line', colorKey: 'primary' },
+  { key: '3', icon: 'ri-flask-line', colorKey: 'primary' },
+  { key: '4', icon: 'ri-first-aid-kit-line', colorKey: 'error' },
+  { key: '5', icon: 'ri-fire-line', colorKey: 'error' },
+  { key: '6', icon: 'ri-error-warning-line', colorKey: 'error' },
+  { key: '7', icon: 'ri-store-2-line', colorKey: 'warning' },
+  { key: '8', icon: 'ri-shield-user-line', colorKey: 'warning' },
+  { key: '9', icon: 'ri-test-tube-line', colorKey: 'info' },
+  { key: '10', icon: 'ri-pulse-line', colorKey: 'info' },
+  { key: '11', icon: 'ri-heart-pulse-line', colorKey: 'success' },
+  { key: '12', icon: 'ri-leaf-line', colorKey: 'success' },
+  { key: '13', icon: 'ri-delete-bin-line', colorKey: 'secondary' },
+  { key: '14', icon: 'ri-truck-line', colorKey: 'secondary' },
+  { key: '15', icon: 'ri-government-line', colorKey: 'secondary' },
+  { key: '16', icon: 'ri-more-line', colorKey: 'text' }
+]
+
+const ChemicalSdsSections = ({ risk, t }: { risk: RiskDataType; t: ReturnType<typeof useRiskTranslations> }) => {
+  const theme = useTheme()
+  const sections = t?.form?.chemical?.sections as Record<string, { title: string }> | undefined
+
+  const entries: SdsEntry[] = [
+    risk.chemicalProductIdentifier,
+    risk.chemicalHazardIdentification,
+    risk.chemicalComposition,
+    risk.chemicalFirstAid,
+    risk.chemicalFireFighting,
+    risk.chemicalAccidentalRelease,
+    risk.chemicalHandlingStorage,
+    risk.chemicalExposureControls,
+    risk.chemicalPhysicalProperties,
+    risk.chemicalStabilityReactivity,
+    risk.chemicalToxicologicalInfo,
+    risk.chemicalEcologicalInfo,
+    risk.chemicalDisposal,
+    risk.chemicalTransportInfo,
+    risk.chemicalRegulatoryInfo,
+    risk.chemicalOtherInfo
+  ]
+    .map((value, i) => ({ ...SDS_DEFS[i], value }))
+    .filter(s => s.value && s.value.trim() !== '')
+
+  const getColor = (colorKey: string) => {
+    if (colorKey === 'text') return theme.palette.text.secondary
+    return (
+      (theme.palette[colorKey as keyof typeof theme.palette] as { main: string })?.main ?? theme.palette.primary.main
+    )
+  }
+
+  return (
+    <Box sx={{ gridColumn: { md: 'span 2' } }}>
+      {/* Header */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
+        <Box
+          sx={{
+            width: 38,
+            height: 38,
+            borderRadius: 1,
+            bgcolor: alpha(theme.palette.warning.main, 0.12),
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            color: 'warning.main'
+          }}
+        >
+          <i className='ri-flask-line' style={{ fontSize: 20 }} />
+        </Box>
+        <Box>
+          <Typography
+            variant='caption'
+            sx={{ color: 'text.disabled', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}
+          >
+            {t?.form?.chemical?.sdsCompletion ?? 'SDS Information'}
+          </Typography>
+          <Typography variant='body1' fontWeight={700} color='warning.dark'>
+            {t?.form?.review?.chemical ?? 'Chemical / SDS Details'}
+          </Typography>
+        </Box>
+        <Chip
+          label={`${entries.length} / 16`}
+          size='small'
+          color='warning'
+          variant='tonal'
+          sx={{ ml: 'auto', fontWeight: 700, fontSize: '0.72rem' }}
+        />
+      </Box>
+
+      {/* Section cards */}
+      <Grid container spacing={2}>
+        {entries.map(({ key, value, icon, colorKey }) => {
+          const color = getColor(colorKey)
+          const numLabel = key.padStart(2, '0')
+          const sectionTitle = sections?.[key]?.title ?? `Section ${key}`
+
+          return (
+            <Grid key={key} size={{ xs: 12, md: 6 }}>
+              <Box
+                sx={{
+                  p: 2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderLeft: `4px solid ${color}`,
+                  borderRadius: 2,
+                  bgcolor: alpha(color, 0.04),
+                  height: '100%',
+                  transition: 'box-shadow 0.2s, border-color 0.2s',
+                  '&:hover': {
+                    boxShadow: `0 2px 12px ${alpha(color, 0.15)}`,
+                    borderColor: alpha(color, 0.4)
+                  }
+                }}
+              >
+                {/* Section header */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
+                  <Chip
+                    label={numLabel}
+                    size='small'
+                    sx={{
+                      bgcolor: alpha(color, 0.12),
+                      color,
+                      fontWeight: 700,
+                      fontSize: '0.7rem',
+                      height: 22,
+                      minWidth: 32,
+                      flexShrink: 0
+                    }}
+                  />
+                  <Box sx={{ color, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                    <i className={icon} style={{ fontSize: 15 }} />
+                  </Box>
+                  <Typography
+                    variant='caption'
+                    fontWeight={700}
+                    sx={{ color, lineHeight: 1.3, flex: 1, minWidth: 0 }}
+                    noWrap
+                  >
+                    {sectionTitle}
+                  </Typography>
+                </Box>
+                <Divider sx={{ mb: 1.25, borderColor: alpha(color, 0.2) }} />
+                <Typography
+                  variant='body2'
+                  sx={{ whiteSpace: 'pre-wrap', color: 'text.secondary', fontSize: '0.82rem', lineHeight: 1.65 }}
+                >
+                  {value}
+                </Typography>
+              </Box>
+            </Grid>
+          )
+        })}
+      </Grid>
     </Box>
   )
 }
