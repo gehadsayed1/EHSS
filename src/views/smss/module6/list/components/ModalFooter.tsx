@@ -2,6 +2,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
+import { useTheme } from '@mui/material/styles'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { StepNavigationProps } from '../types'
 
@@ -17,7 +18,13 @@ const ModalFooter = ({
   isEdit
 }: StepNavigationProps) => {
   const t = useRiskTranslations()
+  const theme = useTheme()
+  const isRtl = theme.direction === 'rtl'
   const isLastStep = currentStep === steps.length - 1
+
+  // Arrow icons flip based on text direction
+  const backArrow = isRtl ? 'ri-arrow-right-line' : 'ri-arrow-left-line'
+  const nextArrow = isRtl ? 'ri-arrow-left-line' : 'ri-arrow-right-line'
 
   return (
     <Box
@@ -46,7 +53,7 @@ const ModalFooter = ({
             currentStep === 0 ? (
               <i className='ri-close-line' style={{ fontSize: 16 }} />
             ) : (
-              <i className='ri-arrow-left-line' style={{ fontSize: 16 }} />
+              <i className={backArrow} style={{ fontSize: 16 }} />
             )
           }
           sx={{
@@ -96,7 +103,7 @@ const ModalFooter = ({
             variant='contained'
             disabled={!isStepValid() || loading}
             onClick={onNext}
-            endIcon={<i className='ri-arrow-right-line' style={{ fontSize: 16 }} />}
+            endIcon={<i className={nextArrow} style={{ fontSize: 16 }} />}
             sx={{
               borderRadius: '6px',
               px: 4,

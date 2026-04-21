@@ -89,16 +89,32 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
 
   return (
     <Box sx={{ py: 1 }}>
-      {/* ── Location & Activity ── */}
-      <SectionHeader
-        icon='ri-map-pin-2-line'
-        color='success'
-        title={t?.form?.locationInfo?.sectionLocationTitle ?? 'Location & Activity'}
-        subtitle={
-          t?.form?.locationInfo?.sectionLocationSubtitle ?? 'Where does this risk occur and what activity is involved?'
-        }
-      />
+      {/* ── Page heading — matches RiskTypeSelector width ── */}
+      <Box sx={{ textAlign: 'center', mb: 4 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 64,
+            height: 64,
+            borderRadius: '14px',
+            bgcolor: 'success.lighter',
+            mb: 2
+          }}
+        >
+          <i className='ri-map-pin-2-line' style={{ fontSize: 34, color: 'var(--mui-palette-success-main)' }} />
+        </Box>
+        <Typography variant='h4' fontWeight={700} gutterBottom>
+          {t?.form?.locationInfo?.sectionLocationTitle ?? 'Location & Exposure'}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {t?.form?.locationInfo?.sectionLocationSubtitle ??
+            'Where does this risk occur and what activity is involved?'}
+        </Typography>
+      </Box>
 
+      {/* ── Location & Activity fields ── */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Autocomplete

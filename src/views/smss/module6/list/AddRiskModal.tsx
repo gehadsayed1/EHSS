@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography'
 // Component Imports
 import RiskTypeSelector from './components/RiskTypeSelector'
 import BasicInfoForm from './components/BasicInfoForm'
+import ResponsiblePartyForm from './components/ResponsiblePartyForm'
 import LocationInfoForm from './components/LocationInfoForm'
 import ChemicalRiskForm from './components/ChemicalRiskForm'
 import OtherRiskForm from './components/OtherRiskForm'
@@ -157,6 +158,7 @@ const AddRiskModal = ({
           transform: 'translate(-50%, -50%)',
           width: { xs: '95%', sm: '90%', md: '85%', lg: '80%' },
           maxWidth: '1200px',
+          height: '95vh',
           maxHeight: '95vh',
           bgcolor: 'background.paper',
           borderRadius: '14px',
@@ -207,7 +209,7 @@ const AddRiskModal = ({
           </Box>
         )}
 
-        <Box sx={{ flex: 1, overflowY: 'auto', p: 3 }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 3 }}>
           {submitError && (
             <Alert
               severity='error'
@@ -301,8 +303,18 @@ const AddRiskModal = ({
               </>
             )}
 
-            {/* ── CREATE: Location & Exposure step ── */}
+            {/* ── CREATE: Ownership step (step 2) ── */}
             {!isEdit && currentStep === 2 && (
+              <ResponsiblePartyForm
+                formData={baseFormData}
+                onInputChange={handleInputChange('base')}
+                departments={departments}
+                users={users}
+              />
+            )}
+
+            {/* ── CREATE: Location & Exposure step (step 3) ── */}
+            {!isEdit && currentStep === 3 && (
               <LocationInfoForm
                 formData={baseFormData}
                 onInputChange={handleInputChange('base')}
@@ -311,16 +323,16 @@ const AddRiskModal = ({
               />
             )}
 
-            {/* ── CREATE: Chemical/Other details step ── */}
-            {!isEdit && currentStep === 3 && riskType === 'chemical' && (
+            {/* ── CREATE: Chemical/Other details step (step 4) ── */}
+            {!isEdit && currentStep === 4 && riskType === 'chemical' && (
               <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
             )}
-            {!isEdit && currentStep === 3 && riskType === 'other' && (
+            {!isEdit && currentStep === 4 && riskType === 'other' && (
               <OtherRiskForm formData={otherFormData} onInputChange={handleInputChange('other')} statuses={statuses} />
             )}
 
-            {/* ── Review step ── */}
-            {((!isEdit && currentStep === 4) || (isEdit && currentStep === 1)) && (
+            {/* ── Review step (create step 5 / edit step 1) ── */}
+            {((!isEdit && currentStep === 5) || (isEdit && currentStep === 1)) && (
               <ReviewStep
                 baseFormData={baseFormData}
                 chemicalFormData={chemicalFormData}

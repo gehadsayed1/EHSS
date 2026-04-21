@@ -1567,6 +1567,12 @@
         "responsibleDepartmentLabel": "Department",
         "riskOwnerLabel": "Risk Owner"
       },
+      "responsibleParty": {
+        "pageTitle": "Ownership & Assignment",
+        "pageSubtitle": "Assign the risk owner, department, and responsible party",
+        "sectionTitle": "Responsible Party",
+        "sectionSubtitle": "Assign responsibility to a department or a specific user — not both"
+      },
       "locationInfo": {
         "sectionLocationTitle": "Location & Activity",
         "sectionLocationSubtitle": "Where does this risk occur and what activity is involved?",

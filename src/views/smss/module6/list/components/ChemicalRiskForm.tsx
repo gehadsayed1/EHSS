@@ -253,6 +253,30 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
 
   return (
     <Box>
+      {/* ── Page heading ── */}
+      <Box sx={{ textAlign: 'center', mb: 4 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 64,
+            height: 64,
+            borderRadius: '14px',
+            bgcolor: 'warning.lighter',
+            mb: 2
+          }}
+        >
+          <i className='ri-flask-line' style={{ fontSize: 34, color: 'var(--mui-palette-warning-main)' }} />
+        </Box>
+        <Typography variant='h4' fontWeight={700} gutterBottom>
+          {chemical?.riskManagementDetails ?? 'Chemical Details'}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {t?.form?.type?.chemicalDesc ?? 'Assess chemical hazards, safety measures, and regulatory compliance'}
+        </Typography>
+      </Box>
+
       {/* ── Progress Header ── */}
       <Box
         sx={{

@@ -1567,6 +1567,12 @@
         "responsibleDepartmentLabel": "القسم",
         "riskOwnerLabel": "مالك الخطر"
       },
+      "responsibleParty": {
+        "pageTitle": "الملكية والتعيين",
+        "pageSubtitle": "تعيين مالك الخطر والقسم والطرف المسؤول",
+        "sectionTitle": "الطرف المسؤول",
+        "sectionSubtitle": "تعيين المسؤولية لقسم أو مستخدم محدد - وليس كليهما"
+      },
       "locationInfo": {
         "sectionLocationTitle": "الموقع والنشاط",
         "sectionLocationSubtitle": "أين يحدث هذا الخطر وما النشاط المرتبط به؟",
