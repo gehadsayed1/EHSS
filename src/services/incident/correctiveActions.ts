@@ -29,12 +29,11 @@ export type CreateCorrectiveActionPayload = {
   investigationTaskId: string
   description: string
   descriptionAr?: string
-  actionType: string
-  assignmentType: 'User' | 'Department'
+  actionType: number
   assignedToUserId?: string | null
   assignedToDepartmentId?: string | null
   dueDate: string
-  priority: string
+  priority: number
 }
 
 export const createCorrectiveAction = async (
