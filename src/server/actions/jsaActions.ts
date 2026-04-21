@@ -10,7 +10,7 @@
  * READ functions (getJSAPaged, getJSAById, getHazardsList) remain in jsaService.ts.
  */
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { JSACreateData, JSAUpdateData, JSAResponse, JSAApprovePayload } from '@/services/jsaService'
@@ -30,8 +30,8 @@ export async function createJSAAction(payload: JSACreateData): Promise<ActionRes
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.jsas)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.jsas)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {
@@ -50,8 +50,8 @@ export async function updateJSAAction(id: string, payload: JSAUpdateData): Promi
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.jsaById(id))
-    revalidateTag(CACHE_TAGS.jsas)
+    updateTag(CACHE_TAGS.jsaById(id))
+    updateTag(CACHE_TAGS.jsas)
 
     return { success: true, data }
   } catch (err) {
@@ -67,9 +67,9 @@ export async function deleteJSAAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/jsas/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.jsaById(id))
-    revalidateTag(CACHE_TAGS.jsas)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.jsaById(id))
+    updateTag(CACHE_TAGS.jsas)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -88,8 +88,8 @@ export async function approveJSAAction(id: string, payload: JSAApprovePayload): 
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.jsaById(id))
-    revalidateTag(CACHE_TAGS.jsas)
+    updateTag(CACHE_TAGS.jsaById(id))
+    updateTag(CACHE_TAGS.jsas)
 
     return { success: true, data }
   } catch (err) {
@@ -110,9 +110,9 @@ export async function expireJSAAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/jsas/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.jsaById(id))
-    revalidateTag(CACHE_TAGS.jsas)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.jsaById(id))
+    updateTag(CACHE_TAGS.jsas)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {

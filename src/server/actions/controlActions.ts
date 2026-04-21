@@ -11,7 +11,7 @@
  * READ functions (getControls, getRiskControls) remain in their service files — untouched.
  */
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/services/controlService'
@@ -39,10 +39,10 @@ export async function createControlAction(payload: ControlCreatePayload): Promis
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controls)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.statistics)
     if (payload.riskRegisterId) {
-      revalidateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId))
+      updateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId))
     }
 
     return { success: true, data }
@@ -67,9 +67,9 @@ export async function createRiskControlAction(payload: RiskControlData): Promise
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controls)
-    revalidateTag(CACHE_TAGS.statistics)
-    revalidateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId))
+    updateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -96,12 +96,12 @@ export async function updateControlAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controlById(id))
-    revalidateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.controlById(id))
+    updateTag(CACHE_TAGS.controls)
     // Invalidate per-risk scope if riskRegisterId is present in payload
     const riskId = (payload as ControlUpdatePayload).riskRegisterId
     if (riskId) {
-      revalidateTag(CACHE_TAGS.controlsByRisk(riskId))
+      updateTag(CACHE_TAGS.controlsByRisk(riskId))
     }
 
     return { success: true, data }
@@ -123,11 +123,11 @@ export async function deleteControlAction(id: string, riskId?: string): Promise<
   try {
     await serverFetch(`/Risk/controls/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.controlById(id))
-    revalidateTag(CACHE_TAGS.controls)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.controlById(id))
+    updateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.statistics)
     if (riskId) {
-      revalidateTag(CACHE_TAGS.controlsByRisk(riskId))
+      updateTag(CACHE_TAGS.controlsByRisk(riskId))
     }
 
     return { success: true }
@@ -156,8 +156,8 @@ export async function verifyControlAction(
       body: JSON.stringify({ controlId, status, signature })
     })
 
-    revalidateTag(CACHE_TAGS.controlById(controlId))
-    revalidateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.controlById(controlId))
+    updateTag(CACHE_TAGS.controls)
 
     return { success: true, data }
   } catch (err) {
@@ -193,10 +193,10 @@ export async function linkControlAction(ctrl: ControlItem, riskId: string): Prom
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.controlById(ctrl.id))
-    revalidateTag(CACHE_TAGS.controls)
-    revalidateTag(CACHE_TAGS.riskById(riskId))
-    revalidateTag(CACHE_TAGS.controlsByRisk(riskId))
+    updateTag(CACHE_TAGS.controlById(ctrl.id))
+    updateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.riskById(riskId))
+    updateTag(CACHE_TAGS.controlsByRisk(riskId))
 
     return { success: true, data }
   } catch (err) {

@@ -10,7 +10,7 @@
  * READ functions (getHazardsPaged, getHazardById) remain in hazardService.ts.
  */
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { HazardCreatePayload, HazardUpdatePayload, HazardListItem } from '@/services/hazardService'
@@ -30,8 +30,8 @@ export async function createHazardAction(payload: HazardCreatePayload): Promise<
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.hazards)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.hazards)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {
@@ -53,8 +53,8 @@ export async function updateHazardAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.hazardById(id))
-    revalidateTag(CACHE_TAGS.hazards)
+    updateTag(CACHE_TAGS.hazardById(id))
+    updateTag(CACHE_TAGS.hazards)
 
     return { success: true, data }
   } catch (err) {
@@ -70,9 +70,9 @@ export async function deleteHazardAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/hazards/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.hazardById(id))
-    revalidateTag(CACHE_TAGS.hazards)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.hazardById(id))
+    updateTag(CACHE_TAGS.hazards)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -88,9 +88,9 @@ export async function linkHazardToRiskAction(hazardId: string, riskId: string): 
   try {
     await serverFetch(`/Risk/hazards/${hazardId}/link/${riskId}`, { method: 'POST' })
 
-    revalidateTag(CACHE_TAGS.hazardById(hazardId))
-    revalidateTag(CACHE_TAGS.hazards)
-    revalidateTag(CACHE_TAGS.riskById(riskId))
+    updateTag(CACHE_TAGS.hazardById(hazardId))
+    updateTag(CACHE_TAGS.hazards)
+    updateTag(CACHE_TAGS.riskById(riskId))
 
     return { success: true }
   } catch (err) {

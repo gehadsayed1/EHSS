@@ -10,7 +10,7 @@
  * READ functions (getReviews, getAllReviewsPaged) remain in riskReviewService.ts.
  */
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { RiskReviewCreateData, RiskReviewResponse } from '@/services/riskReviewService'
@@ -31,8 +31,8 @@ export async function createReviewAction(payload: RiskReviewCreateData): Promise
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.reviews)
-    revalidateTag(CACHE_TAGS.reviewsByRisk(payload.riskRegisterId))
+    updateTag(CACHE_TAGS.reviews)
+    updateTag(CACHE_TAGS.reviewsByRisk(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -48,9 +48,9 @@ export async function deleteReviewAction(id: string, riskId?: string): Promise<A
   try {
     await serverFetch(`/Risk/reviews/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.reviews)
+    updateTag(CACHE_TAGS.reviews)
     if (riskId) {
-      revalidateTag(CACHE_TAGS.reviewsByRisk(riskId))
+      updateTag(CACHE_TAGS.reviewsByRisk(riskId))
     }
 
     return { success: true }
@@ -70,10 +70,10 @@ export async function closeRiskAction(riskId: string, signature: string): Promis
       body: JSON.stringify({ riskId, signature })
     })
 
-    revalidateTag(CACHE_TAGS.riskById(riskId))
-    revalidateTag(CACHE_TAGS.risks)
-    revalidateTag(CACHE_TAGS.reviews)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.riskById(riskId))
+    updateTag(CACHE_TAGS.risks)
+    updateTag(CACHE_TAGS.reviews)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -102,9 +102,9 @@ export async function reopenRiskAction(risk: RiskDataType): Promise<ActionResult
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.riskById(risk.id))
-    revalidateTag(CACHE_TAGS.risks)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.riskById(risk.id))
+    updateTag(CACHE_TAGS.risks)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {

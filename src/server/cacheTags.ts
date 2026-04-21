@@ -1,11 +1,11 @@
 /**
  * Canonical cache tag registry.
  *
- * ALL revalidateTag() calls in the codebase MUST use this file.
+ * ALL updateTag() calls in the codebase MUST use this file.
  * No magic strings allowed anywhere else.
  *
- * revalidateTag(tag) — single argument only. The two-argument profile form
- * requires cacheLife configuration and is not used in this project.
+ * updateTag(tag) — single argument only, used in Server Actions for
+ * read-your-own-writes semantics (Next.js 16+).
  *
  * Tag granularity:
  *   - List tags  (e.g. CACHE_TAGS.risks)        → invalidated on create/delete

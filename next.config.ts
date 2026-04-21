@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
         locale: false
       },
 
+      // Redirect /dashboard (singular) to /dashboards/crm (plural)
+      {
+        source: '/:lang(ar|en)/dashboard',
+        destination: '/:lang/dashboards/crm',
+        permanent: true,
+        locale: false
+      },
+
       {
         source: '/:path((?!ar|en|front-pages|images|api|favicon.ico).*)',
         destination: '/ar/:path*',

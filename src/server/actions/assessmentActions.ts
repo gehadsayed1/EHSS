@@ -10,7 +10,7 @@
  * READ functions (getRiskAssessments) remain in riskAssessmentService.ts.
  */
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { RiskAssessmentData, RiskAssessmentResponse } from '@/services/riskAssessmentService'
@@ -32,9 +32,9 @@ export async function createAssessmentAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.assessments)
-    revalidateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId))
-    revalidateTag(CACHE_TAGS.riskById(payload.riskRegisterId))
+    updateTag(CACHE_TAGS.assessments)
+    updateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId))
+    updateTag(CACHE_TAGS.riskById(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -56,8 +56,8 @@ export async function updateAssessmentAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.assessments)
-    revalidateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId))
+    updateTag(CACHE_TAGS.assessments)
+    updateTag(CACHE_TAGS.assessmentsByRisk(payload.riskRegisterId))
 
     return { success: true, data }
   } catch (err) {
@@ -73,9 +73,9 @@ export async function deleteAssessmentAction(id: string, riskId: string): Promis
   try {
     await serverFetch(`/Risk/assessments/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.assessments)
-    revalidateTag(CACHE_TAGS.assessmentsByRisk(riskId))
-    revalidateTag(CACHE_TAGS.riskById(riskId))
+    updateTag(CACHE_TAGS.assessments)
+    updateTag(CACHE_TAGS.assessmentsByRisk(riskId))
+    updateTag(CACHE_TAGS.riskById(riskId))
 
     return { success: true }
   } catch (err) {

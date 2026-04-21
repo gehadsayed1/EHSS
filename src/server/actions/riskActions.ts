@@ -5,13 +5,13 @@
  *
  * Single mutation entry point for all Risk domain writes.
  * Client Components call these instead of riskService.addRisk / updateRisk.
- * After every mutation, revalidateTag() busts the server-side cache so the
+ * After every mutation, updateTag() busts the server-side cache so the
  * next SSR render of the listing page shows fresh data.
  *
  * READ functions (getRisks, getRiskById) remain in riskService.ts — untouched.
  */
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { RiskDataType } from '@/services/riskService'
@@ -30,8 +30,8 @@ export async function deleteRiskAction(id: string): Promise<ActionResult> {
   try {
     await serverFetch(`/Risk/${id}`, { method: 'DELETE' })
 
-    revalidateTag(CACHE_TAGS.risks)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.risks)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true }
   } catch (err) {
@@ -56,8 +56,8 @@ export async function createRiskAction(payload: Partial<RiskDataType>): Promise<
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.risks)
-    revalidateTag(CACHE_TAGS.statistics)
+    updateTag(CACHE_TAGS.risks)
+    updateTag(CACHE_TAGS.statistics)
 
     return { success: true, data }
   } catch (err) {
@@ -85,8 +85,8 @@ export async function updateRiskAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.riskById(id))
-    revalidateTag(CACHE_TAGS.risks)
+    updateTag(CACHE_TAGS.riskById(id))
+    updateTag(CACHE_TAGS.risks)
 
     return { success: true, data }
   } catch (err) {
@@ -113,8 +113,8 @@ export async function updateRiskStatusAction(
       body: JSON.stringify(payload)
     })
 
-    revalidateTag(CACHE_TAGS.riskById(id))
-    revalidateTag(CACHE_TAGS.risks)
+    updateTag(CACHE_TAGS.riskById(id))
+    updateTag(CACHE_TAGS.risks)
 
     return { success: true, data }
   } catch (err) {
