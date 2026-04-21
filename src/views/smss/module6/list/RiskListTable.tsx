@@ -268,7 +268,7 @@ const RiskListTable = ({
   }, [globalFilter, filters, page, pageSize])
 
   const hasFilters = !!globalFilter || !!filters.status || !!filters.departmentId
-  const navigateTo = (id: string) => router.push(getLocalizedUrl(`/apps/risk/${id}`, locale as Locale))
+  const navigateTo = (id: string) => router.push(getLocalizedUrl(`/apps/risk/${id}/overview`, locale as Locale))
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
