@@ -17,9 +17,9 @@ import {
   Tooltip
 } from '@mui/material'
 import type { RiskAssessmentData, RiskAssessmentResponse } from '@/services/riskAssessmentService'
-import { createRiskAssessment, updateRiskAssessment } from '@/services/riskAssessmentService'
 import type { RiskControlResponse } from '@/services/riskControlsService'
 import { getRiskControls } from '@/services/riskControlsService'
+import { createAssessmentAction, updateAssessmentAction } from '@/server/actions/assessmentActions'
 import { useSession } from 'next-auth/react'
 import {
   calcRiskScore,
@@ -166,9 +166,11 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
         })
       }
       if (editAssessment) {
-        await updateRiskAssessment(editAssessment.id, payload)
+        const result = await updateAssessmentAction(editAssessment.id, payload)
+        if (!result.success) throw new Error(result.error ?? 'Failed to update assessment')
       } else {
-        await createRiskAssessment(payload)
+        const result = await createAssessmentAction(payload)
+        if (!result.success) throw new Error(result.error ?? 'Failed to create assessment')
       }
       onSuccess()
     } catch (err: any) {

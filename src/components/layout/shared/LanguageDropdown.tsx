@@ -27,13 +27,32 @@ type LanguageDataType = {
   langName: string
 }
 
-const getLocalePath = (pathName: string, locale: string) => {
+/**
+ * Swap the locale segment in a pathname while preserving the query string.
+ *
+ * usePathname() returns only the pathname — never the search string.
+ * We read window.location.search directly so that any active filters,
+ * pagination, or search terms survive the locale switch.
+ *
+ * Example:
+ *   pathname = '/ar/risk-management/risk-listing'
+ *   search   = '?page=2&pageSize=5&SearchTerm=fire'
+ *   locale   = 'en'
+ *   result   = '/en/risk-management/risk-listing?page=2&pageSize=5&SearchTerm=fire'
+ */
+const getLocalePath = (pathName: string, locale: string): string => {
   if (!pathName) return '/'
+
+  // Replace the locale segment (always index 1 in /{locale}/... paths)
   const segments = pathName.split('/')
-
   segments[1] = locale
+  const newPathname = segments.join('/')
 
-  return segments.join('/')
+  // Preserve query string — window is only available client-side, which is
+  // fine here because LanguageDropdown is a 'use client' component.
+  const search = typeof window !== 'undefined' ? window.location.search : ''
+
+  return search ? `${newPathname}${search}` : newPathname
 }
 
 // Vars

@@ -17,9 +17,9 @@ import {
 } from '@mui/material'
 import { getControlTypeName } from '@/constants/controlTypes'
 import { VerificationStatus } from '@/types/risk/enums'
-import { deleteRiskControl } from '@/services/riskControlsService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import RiskControlsForm from './RiskControlsForm'
+import { deleteControlAction } from '@/server/actions/controlActions'
 
 type ControlDetailsDialogProps = {
   open: boolean
@@ -154,7 +154,8 @@ const ControlDetailsDialog = ({
     if (!window.confirm(c?.delete?.confirm)) return
     setLoading(true)
     try {
-      await deleteRiskControl(control.id)
+      const result = await deleteControlAction(control.id)
+      if (!result.success) throw new Error(result.error ?? 'Failed to delete control')
       setNotification({ open: true, message: c?.snackbar?.verificationUpdated ?? '...', severity: 'success' })
       onControlDeleted?.()
       setTimeout(() => onClose(), 1500)

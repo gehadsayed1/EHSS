@@ -21,8 +21,9 @@ import {
   Chip
 } from '@mui/material'
 import Link from '@/components/Link'
-import { getJSAById, expireJSA } from '@/services/jsaService'
+import { getJSAById } from '@/services/jsaService'
 import type { JSAResponse } from '@/services/jsaService'
+import { expireJSAAction } from '@/server/actions/jsaActions'
 import { JSATaskStatus } from '@/types/risk/enums'
 import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMapper'
 import type { JSARiskSummary } from '@/types/jsa/index'
@@ -87,7 +88,8 @@ const JSADetailView = ({ id }: Props) => {
   const handleDeleteConfirm = async () => {
     setDeleting(true)
     try {
-      await expireJSA(id)
+      const result = await expireJSAAction(id)
+      if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: j?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteOpen(false)
       setTimeout(() => router.push(`/${locale}/risk-management/job-risk-analysis`), 1200)

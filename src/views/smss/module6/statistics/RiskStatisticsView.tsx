@@ -91,19 +91,32 @@ const ChartSkeleton = ({ height = 280 }: { height?: number }) => (
 
 // ─── Main View ────────────────────────────────────────────────────────────────
 
-const RiskStatisticsView = () => {
+type RiskStatisticsViewProps = {
+  /**
+   * Optional server-side pre-fetched statistics.
+   * When provided, the component skips its own initial fetch and renders
+   * immediately with data — no loading skeleton on first visit.
+   * The getRiskStatistics() import is kept for future manual refresh support.
+   */
+  initialData?: RiskStatisticsResponse
+}
+
+const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
   const t = useRiskTranslations()
   const s = t?.statistics
 
-  const [data, setData] = useState<RiskStatisticsResponse | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<RiskStatisticsResponse | null>(initialData ?? null)
+  const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Skip the initial fetch when server-side data was provided
+    if (initialData) return
     getRiskStatistics()
       .then(setData)
       .catch(() => setError(s?.loadFailed ?? '...'))
       .finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // ── Donut: Risks by Status ──────────────────────────────────────────────────

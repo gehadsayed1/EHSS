@@ -14,10 +14,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Box, Button, Alert, CircularProgress, Divider, Snackbar } from '@mui/material'
 import JSAWizard from './JSAWizard'
-import { createJSA, updateJSA, getHazardsList, linkHazardToRisk } from '@/services/jsaService'
+import { getHazardsList } from '@/services/jsaService'
 import type { JSAResponse, HazardListItem } from '@/services/jsaService'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
+import { getRiskLookup } from '@/services/riskLookupCache'
+import { createJSAAction, updateJSAAction } from '@/server/actions/jsaActions'
+import { linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { getDepartments } from '@/services/departmentService'
 import { getSites } from '@/services/sitesService'
 import type { Site } from '@/services/sitesService'
@@ -332,9 +335,8 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     if (risksList.length === 0) {
       setRisksLoading(true)
       try {
-        const { getRisks } = await import('@/services/riskService')
-        const res = await getRisks({ PageSize: 200 })
-        setRisksList(res.items ?? [])
+        const items = await getRiskLookup()
+        setRisksList(items as any)
       } catch {
         /* silent */
       } finally {
@@ -345,7 +347,8 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
 
   const handleManualRiskLink = async (stepKey: string, hazardKey: string, hazardId: string, risk: RiskDataType) => {
     try {
-      await linkHazardToRisk(hazardId, risk.id)
+      const result = await linkHazardToRiskAction(hazardId, risk.id)
+      if (!result.success) throw new Error(result.error)
       riskCache.current[risk.id] = risk
       updateHazardInner(stepKey, hazardKey, {
         riskRegisterId: risk.id,
@@ -522,8 +525,8 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
 
     setSaving(true)
     try {
-      const result = editJSA
-        ? await updateJSA(editJSA.id, {
+      const actionResult = editJSA
+        ? await updateJSAAction(editJSA.id, {
             ...payload,
             id: editJSA.id,
             jsaNumber: editJSA.jsaNumber,
@@ -540,8 +543,9 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
             createdAt: editJSA.createdAt,
             updatedAt: editJSA.updatedAt
           })
-        : await createJSA(payload)
-      onSuccess(result)
+        : await createJSAAction(payload)
+      if (!actionResult.success || !actionResult.data) throw new Error(actionResult.error ?? 'Failed to save JSA.')
+      onSuccess(actionResult.data)
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || f.saveError || 'Failed to save JSA.')
     } finally {

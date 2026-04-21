@@ -17,7 +17,7 @@ import {
   CircularProgress
 } from '@mui/material'
 import type { RiskAssessmentResponse } from '@/services/riskAssessmentService'
-import { deleteRiskAssessment } from '@/services/riskAssessmentService'
+import { deleteAssessmentAction } from '@/server/actions/assessmentActions'
 import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -182,7 +182,8 @@ const AssessmentDetailsDialog = ({ open, onClose, assessment, onEdit, onDeleted 
   const handleDeleteConfirm = async () => {
     setDeleting(true)
     try {
-      await deleteRiskAssessment(assessment.id)
+      const result = await deleteAssessmentAction(assessment.id, assessment.riskRegisterId)
+      if (!result.success) throw new Error(result.error)
       setConfirmOpen(false)
       onClose()
       onDeleted?.()

@@ -20,7 +20,8 @@ import {
   DialogContent
 } from '@mui/material'
 import type { RiskAssessmentResponse } from '@/services/riskAssessmentService'
-import { getRiskAssessments, deleteRiskAssessment } from '@/services/riskAssessmentService'
+import { getRiskAssessments } from '@/services/riskAssessmentService'
+import { deleteAssessmentAction } from '@/server/actions/assessmentActions'
 import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { useSession } from 'next-auth/react'
@@ -81,7 +82,8 @@ const AssessmentsSection = ({ riskId }: Props) => {
   const handleDelete = async (assessment: RiskAssessmentResponse) => {
     if (!window.confirm(t?.common?.confirmDeleteMessage)) return
     try {
-      await deleteRiskAssessment(assessment.id)
+      const result = await deleteAssessmentAction(assessment.id, riskId)
+      if (!result.success) throw new Error(result.error)
       await refresh()
     } catch {
       // warn only

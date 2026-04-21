@@ -739,7 +739,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Autocomplete
-          key={`activity-${apiActivities.length}`}
+          key={`activity-${apiActivities.length}-${formData.activityId}`}
           fullWidth
           options={apiActivities}
           loading={loadingActivities}
@@ -770,6 +770,7 @@ const BasicInfoForm = ({ formData, onInputChange, departments, users, locations,
           )}
           value={apiActivities.find(a => String(a.id) === String(formData.activityId)) || null}
           onChange={(_, newValue) => {
+            // Store as string — backend expects string on POST/PUT, numeric id coerced
             onInputChange('activityId')({
               target: { value: newValue ? String(newValue.id) : '', name: 'activityId' }
             })

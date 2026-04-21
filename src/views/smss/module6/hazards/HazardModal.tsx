@@ -14,8 +14,8 @@ import {
   Alert,
   IconButton
 } from '@mui/material'
-import { createHazard, updateHazard } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
+import { createHazardAction, updateHazardAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import HazardStepBasicInfo from './steps/HazardStepBasicInfo'
 import HazardStepRiskLink from './steps/HazardStepRiskLink'
@@ -177,10 +177,12 @@ const HazardModal = ({ open, editItem, onClose, onSuccess }: Props) => {
         }))
       }
 
-      const apiResult =
+      const actionResult =
         isEdit && editItem
-          ? await updateHazard(editItem.id, { ...payload, id: editItem.id })
-          : await createHazard(payload)
+          ? await updateHazardAction(editItem.id, { ...payload, id: editItem.id })
+          : await createHazardAction(payload)
+      if (!actionResult.success || !actionResult.data) throw new Error(actionResult.error ?? 'Failed to save hazard.')
+      const apiResult = actionResult.data
 
       const merged: HazardListItem = {
         ...(editItem ?? {}),

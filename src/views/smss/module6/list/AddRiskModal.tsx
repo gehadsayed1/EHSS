@@ -28,7 +28,7 @@ import { useFormValidation } from './hooks/useFormValidation'
 
 // Type Imports
 import type { RiskModalProps } from './types'
-import { addRisk, updateRisk } from '@/services/riskService'
+import { createRiskAction, updateRiskAction } from '@/server/actions/riskActions'
 
 const AddRiskModal = ({
   open,
@@ -88,16 +88,35 @@ const AddRiskModal = ({
       const finalData = getFinalData()
 
       if (isEdit && riskData) {
+        const rawStatus = riskType === 'chemical' ? (chemicalFormData as any).status : (otherFormData as any).status
+        const resolvedStatus = rawStatus != null && rawStatus !== '' ? Number(rawStatus) : riskData.status
         const updatePayload = {
           ...riskData,
           ...finalData,
+          status: resolvedStatus,
           assessments: undefined,
           controlMeasures: undefined,
           reviews: undefined
         }
-        await updateRisk(riskData.id, updatePayload)
+        const result = await updateRiskAction(riskData.id, updatePayload)
+        if (!result.success) throw new Error(result.error ?? 'Failed to update risk')
       } else {
-        await addRisk(finalData)
+        const createResult = await createRiskAction(finalData as any)
+        if (!createResult.success || !createResult.data) throw new Error(createResult.error ?? 'Failed to create risk')
+        // POST /Risk doesn't accept status — if user selected non-Open status,
+        // immediately PUT the created risk to apply it
+        const rawStatus = riskType === 'chemical' ? (chemicalFormData as any).status : (otherFormData as any).status
+        const resolvedStatus = rawStatus != null && rawStatus !== '' ? Number(rawStatus) : null
+        if (resolvedStatus !== null && !isNaN(resolvedStatus) && resolvedStatus !== 0) {
+          const statusResult = await updateRiskAction(createResult.data.id, {
+            ...createResult.data,
+            status: resolvedStatus,
+            assessments: undefined,
+            controlMeasures: undefined,
+            reviews: undefined
+          } as any)
+          if (!statusResult.success) throw new Error(statusResult.error ?? 'Failed to set risk status')
+        }
       }
 
       if (onSuccess) onSuccess()

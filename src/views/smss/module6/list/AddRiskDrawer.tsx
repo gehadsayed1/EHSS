@@ -21,7 +21,7 @@ import IconButton from '@mui/material/IconButton'
 // Type Imports
 import type { RiskDataType } from '@/services/riskService'
 import type { Locale } from '@configs/i18n'
-import { addRisk, updateRisk } from '@/services/riskService'
+import { createRiskAction, updateRiskAction } from '@/server/actions/riskActions'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -51,7 +51,15 @@ type RiskData = {
   status: string
 }
 
-const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = [], statuses = [], onSuccess }: Props) => {
+const AddRiskDrawer = ({
+  open,
+  handleClose,
+  riskData,
+  departments = [],
+  users = [],
+  statuses = [],
+  onSuccess
+}: Props) => {
   // States
   const [formData, setFormData] = useState<RiskData>({
     title: '',
@@ -115,18 +123,20 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
 
     try {
       if (isEdit && riskData) {
-        await updateRisk(riskData.id, { ...formData, status: Number(formData.status) })
+        const result = await updateRiskAction(riskData.id, { ...formData, status: Number(formData.status) } as any)
+        if (!result.success) throw new Error(result.error ?? 'Failed to update risk')
         console.log('Risk updated successfully')
       } else {
-        await addRisk({ ...formData, status: Number(formData.status) })
+        const result = await createRiskAction({ ...formData, status: Number(formData.status) } as any)
+        if (!result.success) throw new Error(result.error ?? 'Failed to create risk')
         console.log('Risk added successfully')
       }
-      
+
       // Call onSuccess callback to refresh the table
       if (onSuccess) {
         onSuccess()
       }
-      
+
       // Close drawer on success
       handleClose()
     } catch (error) {
@@ -136,12 +146,13 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
     }
   }
 
-  const handleInputChange = (field: keyof RiskData) => (event: React.ChangeEvent<HTMLInputElement | { name?: string; value: unknown }>) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: event.target.value
-    }))
-  }
+  const handleInputChange =
+    (field: keyof RiskData) => (event: React.ChangeEvent<HTMLInputElement | { name?: string; value: unknown }>) => {
+      setFormData(prev => ({
+        ...prev,
+        [field]: event.target.value
+      }))
+    }
 
   const handleSelectChange = (field: keyof RiskData) => (event: any) => {
     setFormData(prev => ({
@@ -318,7 +329,7 @@ const AddRiskDrawer = ({ open, handleClose, riskData, departments = [], users = 
               </FormControl>
             </Grid>
           </Grid>
-          
+
           <div className='flex items-center gap-4 mt-6'>
             <Button variant='outlined' color='secondary' onClick={handleClose} disabled={loading}>
               Cancel

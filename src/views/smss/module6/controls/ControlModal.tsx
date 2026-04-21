@@ -20,15 +20,16 @@ import {
   Grid,
   InputAdornment
 } from '@mui/material'
-import { createControl, updateControl } from '@/services/controlService'
-import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/services/controlService'
-import { getRisks } from '@/services/riskService'
-import type { RiskDataType } from '@/services/riskService'
+import { getRiskLookup } from '@/services/riskLookupCache'
+import type { RiskListItemDTO } from '@/services/riskService'
 import { getDepartments } from '@/services/departmentService'
 import { getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
 import { CONTROL_TYPES } from '@/constants/controlTypes'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { createControlAction, updateControlAction } from '@/server/actions/controlActions'
+import { invalidateControlsCache } from '@/services/controlService'
+import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/services/controlService'
 
 interface ControlFormState {
   riskRegisterId: string
@@ -121,7 +122,7 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loadingLookups, setLoadingLookups] = useState(false)
-  const [risks, setRisks] = useState<RiskDataType[]>([])
+  const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
 
@@ -137,9 +138,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
   useEffect(() => {
     if (!open) return
     setLoadingLookups(true)
-    Promise.allSettled([getRisks({ PageSize: 200 }), getUsers(), getDepartments()])
+    Promise.allSettled([getRiskLookup(), getUsers(), getDepartments()])
       .then(([r, u, d]) => {
-        if (r.status === 'fulfilled') setRisks(r.value.items ?? [])
+        if (r.status === 'fulfilled') setRisks(r.value ?? [])
         if (u.status === 'fulfilled') setUsers((u.value as any) ?? [])
         if (d.status === 'fulfilled') setDepartments((d.value as any) ?? [])
       })
@@ -177,7 +178,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           verificationMethod: form.verificationMethod || undefined,
           verificationMethodAr: form.verificationMethodAr || undefined
         }
-        result = await updateControl(editItem.id, payload)
+        const res = await updateControlAction(editItem.id, payload)
+        if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to update control')
+        result = res.data
       } else {
         const payload: ControlCreatePayload = {
           riskRegisterId: form.riskRegisterId,
@@ -191,8 +194,11 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
           verificationMethod: form.verificationMethod || undefined,
           verificationMethodAr: form.verificationMethodAr || undefined
         }
-        result = await createControl(payload)
+        const res = await createControlAction(payload)
+        if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to create control')
+        result = res.data
       }
+      invalidateControlsCache()
       onSuccess(result)
       onClose()
     } catch (err: any) {
