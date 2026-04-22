@@ -211,7 +211,7 @@ const RiskListTable = ({
       showSnackbar(t?.table?.delete?.success ?? '...', 'success')
       fetchRisks()
     } else {
-      showSnackbar(t?.table?.delete?.failed ?? '...', 'error')
+      showSnackbar(t?.table?.delete?.failedHasRelated ?? t?.table?.delete?.failed ?? '...', 'error')
     }
     setDeleteDialog({ open: false, risk: null, deleting: false })
   }

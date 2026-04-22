@@ -1508,7 +1508,8 @@
         "title": "Delete Risk",
         "message": "Are you sure you want to delete {riskNumber}? This action cannot be undone.",
         "success": "Risk deleted successfully.",
-        "failed": "Failed to delete risk."
+        "failed": "Failed to delete risk.",
+        "failedHasRelated": "Cannot delete this risk. Please delete all associated controls, assessments, and reviews first, then try again."
       },
       "snackbar": {
         "created": "Risk created successfully.",
