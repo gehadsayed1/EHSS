@@ -23,23 +23,27 @@ export interface LicenseParams {
 export type LicenseStatus = 'active' | 'expired' | 'pending' | 'cancelled'
 
 export interface LicenseDataType {
-  id: number
-
-  type: string
-  number: string
-  issuer: string
+  id?: string
+  licenseNumber: string
+  licenseTypeId: number
+  licenseTypeName: string
+  licenseTypeNameAr: string
+  issuingAuthorityId: string
+  issuingAuthorityName: string
+  issueDate: string
   expiryDate: string
-  status: LicenseStatus
-
-  issueDate?: string
-  renewalDate?: string
-
-  attachments?: string[]
+  renewalDate: string
+  status: string
+  statusColor: string
+  attachmentsCount: number
+  notes: string
+  createdByName: string
+  createdAt: string
 }
 
 export const licenseSchema = (dictionary: any) =>
   v.object({
-    id: v.optional(v.number()),
+    id: v.optional(v.string()),
 
     licenseNumber: v.pipe(
       v.string(),
@@ -72,5 +76,12 @@ export const licenseSchema = (dictionary: any) =>
 export type LicenseSchemaType = v.InferOutput<ReturnType<typeof licenseSchema>>
 
 export interface License extends LicenseSchemaType {
-  id?: number
+  id?: string
+}
+
+export interface LicenseRenewRequest {
+  licenseId: string
+  newExpiryDate: string
+  renewalDate: string
+  attachment?: File
 }

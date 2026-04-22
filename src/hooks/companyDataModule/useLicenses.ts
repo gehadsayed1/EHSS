@@ -35,8 +35,11 @@ export const useLicenses = (initialParams: LicenseParams) => {
     try {
       const response = await licenseService.getPagedLicenses(fetchParams)
 
-      const { items, totalCount, page, pageSize, totalPages } = response.data
+      console.log(response)
 
+      const { items, totalCount, page, pageSize, totalPages } = response
+
+      console.log(items)
       setData(items || [])
       setMeta({
         totalCount: totalCount || 0,
