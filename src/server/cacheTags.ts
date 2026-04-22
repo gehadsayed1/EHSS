@@ -54,5 +54,15 @@ export const CACHE_TAGS = {
 
   // ── Statistics ─────────────────────────────────────────────────────────────
   /** Invalidate: any mutation that changes aggregate counts */
-  statistics: 'statistics'
+  statistics: 'statistics',
+
+  // ── Lookup / reference data ────────────────────────────────────────────────
+  /** Departments list — rarely changes; revalidate on department mutations */
+  departments: 'departments',
+  /** Users list — revalidate on user mutations */
+  users: 'users',
+  /** Sites/locations list — revalidate on site mutations */
+  sites: 'sites',
+  /** Activities lookup — revalidate on activity mutations */
+  activities: 'activities'
 } as const

@@ -20,17 +20,18 @@ const DetailItem = ({
   <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start' }}>
     <Box
       sx={{
-        width: 38,
-        height: 38,
-        bgcolor: 'action.hover',
+        width: 40,
+        height: 40,
+        borderRadius: '14px',
+        background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
-        color: 'primary.main'
+        boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
       }}
     >
-      <i className={icon} style={{ fontSize: 20 }} />
+      <i className={icon} style={{ fontSize: 18, color: 'white' }} />
     </Box>
     <Box>
       <Typography
@@ -94,7 +95,7 @@ const OverviewSection = ({ risk, locale }: Props) => {
             label={`${lifecycle.statusColor} ${lifecycle.statusName}`}
             size='small'
             variant='outlined'
-            sx={{ fontWeight: 600, borderRadius: '4px' }}
+            sx={{ fontWeight: 600, borderRadius: '6px' }}
           />
         }
       />
@@ -197,8 +198,8 @@ const OverviewSection = ({ risk, locale }: Props) => {
                       gap: 2,
                       p: 1.5,
                       bgcolor: 'action.hover',
-                      borderRadius: 1,
-                      border: '1px solid',
+                      borderRadius: '14px',
+                      border: '1.5px solid',
                       borderColor: 'divider'
                     }}
                   >
@@ -344,31 +345,38 @@ const ChemicalSdsSections = ({ risk, t }: { risk: RiskDataType; t: ReturnType<ty
   return (
     <Box sx={{ gridColumn: { md: 'span 2' } }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 3,
+          pb: 2,
+          borderBottom: '1.5px solid',
+          borderColor: 'divider'
+        }}
+      >
         <Box
           sx={{
-            width: 38,
-            height: 38,
-            borderRadius: 1,
-            bgcolor: alpha(theme.palette.warning.main, 0.12),
+            width: 40,
+            height: 40,
+            borderRadius: '14px',
+            background: `linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            color: 'warning.main'
+            boxShadow: `0 4px 12px rgba(var(--mui-palette-warning-mainChannel) / 0.35)`
           }}
         >
-          <i className='ri-flask-line' style={{ fontSize: 20 }} />
+          <i className='ri-flask-line' style={{ fontSize: 18, color: 'white' }} />
         </Box>
         <Box>
-          <Typography
-            variant='caption'
-            sx={{ color: 'text.disabled', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}
-          >
-            {t?.form?.chemical?.sdsCompletion ?? 'SDS Information'}
-          </Typography>
-          <Typography variant='body1' fontWeight={700} color='warning.dark'>
+          <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
             {t?.form?.review?.chemical ?? 'Chemical / SDS Details'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+            {t?.form?.chemical?.sdsCompletion ?? 'SDS Information'}
           </Typography>
         </Box>
         <Chip
@@ -376,7 +384,7 @@ const ChemicalSdsSections = ({ risk, t }: { risk: RiskDataType; t: ReturnType<ty
           size='small'
           color='warning'
           variant='tonal'
-          sx={{ ml: 'auto', fontWeight: 700, fontSize: '0.72rem' }}
+          sx={{ ml: 'auto', fontWeight: 700, fontSize: '0.72rem', borderRadius: '6px' }}
         />
       </Box>
 
@@ -392,10 +400,10 @@ const ChemicalSdsSections = ({ risk, t }: { risk: RiskDataType; t: ReturnType<ty
               <Box
                 sx={{
                   p: 2,
-                  border: '1px solid',
+                  border: '1.5px solid',
                   borderColor: 'divider',
                   borderLeft: `4px solid ${color}`,
-                  borderRadius: 2,
+                  borderRadius: '14px',
                   bgcolor: alpha(color, 0.04),
                   height: '100%',
                   transition: 'box-shadow 0.2s, border-color 0.2s',
@@ -417,7 +425,8 @@ const ChemicalSdsSections = ({ risk, t }: { risk: RiskDataType; t: ReturnType<ty
                       fontSize: '0.7rem',
                       height: 22,
                       minWidth: 32,
-                      flexShrink: 0
+                      flexShrink: 0,
+                      borderRadius: '6px'
                     }}
                   />
                   <Box sx={{ color, display: 'flex', alignItems: 'center', flexShrink: 0 }}>

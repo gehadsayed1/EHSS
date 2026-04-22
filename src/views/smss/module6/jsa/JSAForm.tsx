@@ -21,8 +21,6 @@ import type { RiskDataType } from '@/services/riskService'
 import { getRiskLookup } from '@/services/riskLookupCache'
 import { createJSAAction, updateJSAAction } from '@/server/actions/jsaActions'
 import { linkHazardToRiskAction } from '@/server/actions/hazardActions'
-import { getDepartments } from '@/services/departmentService'
-import { getSites } from '@/services/sitesService'
 import type { Site } from '@/services/sitesService'
 import { ControlType } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -153,13 +151,25 @@ type Props = {
   onSuccess: (jsa: JSAResponse) => void
   onCancel: () => void
   useWizard?: boolean
+  open?: boolean
+  /** SSR-provided lookups — avoids client-side fetch on open */
+  ssrDepartments?: { id: string; name: string }[]
+  ssrSites?: Site[]
 }
 
 // ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
 
-const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => {
+const JSAForm = ({
+  editJSA,
+  onSuccess,
+  onCancel,
+  useWizard = false,
+  open = true,
+  ssrDepartments = [],
+  ssrSites = []
+}: Props) => {
   const t = useRiskTranslations()
   const j = t?.jsa
   const f = j?.form ?? {}
@@ -178,14 +188,13 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
   const [taskNameAr, setTaskNameAr] = useState(editJSA?.taskNameAr ?? '')
   const [selectedSite, setSelectedSite] = useState<Site | null>(null)
   const [selectedDept, setSelectedDept] = useState<{ id: string; name: string } | null>(null)
-  const [expiryDate, setExpiryDate] = useState(editJSA?.expiryDate?.split('T')[0] ?? '')
 
   // Steps
   const [steps, setSteps] = useState<FormStep[]>(editJSA ? hydrateSteps(editJSA) : [newStep(1)])
 
-  // Lookups
-  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
-  const [sites, setSites] = useState<Site[]>([])
+  // Lookups — departments/sites come from SSR props; only hazards need client fetch
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>(ssrDepartments)
+  const [sites, setSites] = useState<Site[]>(ssrSites)
   const [hazardsList, setHazardsList] = useState<HazardListItem[]>([])
   const [loadingLookups, setLoadingLookups] = useState(false)
 
@@ -200,16 +209,13 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  // ── Fetch lookups on mount ──────────────────────────────────────────────
-
+  // Fetch only hazards client-side — departments/sites come from SSR props
   useEffect(() => {
     setLoadingLookups(true)
-    Promise.allSettled([getDepartments(), getSites(), getHazardsList()]).then(([d, s, h]) => {
-      if (d.status === 'fulfilled') setDepartments(d.value ?? [])
-      if (s.status === 'fulfilled') setSites(s.value ?? [])
-      if (h.status === 'fulfilled') setHazardsList(h.value ?? [])
-      setLoadingLookups(false)
-    })
+    getHazardsList()
+      .then(h => setHazardsList(h ?? []))
+      .catch(() => {})
+      .finally(() => setLoadingLookups(false))
   }, [])
 
   useEffect(() => {
@@ -500,7 +506,6 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
       taskNameAr: taskNameAr || undefined,
       locationId: selectedSite?.id ?? null,
       departmentId: selectedDept?.id ?? null,
-      expiryDate: expiryDate || null,
       steps: steps.map((s, si) => ({
         ...(s.id ? { id: s.id } : {}),
         stepNumber: si + 1,
@@ -564,6 +569,11 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
       if (steps.length === 0) return f.noStepsYet ?? 'At least one step is required.'
       for (let si = 0; si < steps.length; si++) {
         if (!steps[si].description.trim()) return `Step ${si + 1}: description is required.`
+      }
+      return null
+    }
+    if (step === 2) {
+      for (let si = 0; si < steps.length; si++) {
         for (let hi = 0; hi < steps[si].hazards.length; hi++) {
           if (!steps[si].hazards[hi].description.trim())
             return `Step ${si + 1} › Hazard ${hi + 1}: description is required.`
@@ -571,7 +581,7 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
       }
       return null
     }
-    if (step === 2) {
+    if (step === 3) {
       for (let si = 0; si < steps.length; si++) {
         for (let hi = 0; hi < steps[si].hazards.length; hi++) {
           for (let ci = 0; ci < steps[si].hazards[hi].controls.length; ci++) {
@@ -599,14 +609,22 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
 
   // ── Shared styles ───────────────────────────────────────────────────────
 
-  const cardSx = { border: '1px solid', borderColor: 'divider', borderRadius: 2 }
-  const hdr = (bg: string) => ({
-    px: 2,
-    py: 1.25,
-    bgcolor: bg,
+  const cardSx = {
+    border: '1.5px solid',
+    borderColor: 'divider',
+    borderRadius: '14px',
+    overflow: 'hidden'
+  }
+  // hdr uses theme-aware background — works in both light and dark mode
+  const hdr = (_bg: string) => ({
+    px: 2.5,
+    py: 1.5,
+    bgcolor: 'action.hover',
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    borderBottom: '1px solid',
+    borderColor: 'divider'
   })
 
   // ── Shared props for sub-components ────────────────────────────────────
@@ -657,7 +675,6 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     f: f as any,
     taskName,
     taskNameAr,
-    expiryDate,
     departments,
     sites,
     selectedDept,
@@ -668,9 +685,6 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     onTaskNameAr: setTaskNameAr,
     onDept: setSelectedDept,
     onSite: setSelectedSite,
-    onExpiry: setExpiryDate,
-    cardSx,
-    hdr
   }
 
   const sharedReviewProps = {
@@ -679,7 +693,6 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     taskNameAr,
     selectedDept,
     selectedSite,
-    expiryDate,
     steps,
     controlTypeOptions: CONTROL_TYPE_OPTIONS,
     cardSx,
@@ -691,7 +704,8 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
   if (useWizard) {
     const stepRenderers = [
       () => <JSAFormGeneralInfo {...sharedGeneralInfoProps} />,
-      () => <JSAFormStepsHazards {...sharedStepsHazardsProps} showControls={false} />,
+      () => <JSAFormStepsHazards {...sharedStepsHazardsProps} showControls={false} stepsOnly />,
+      () => <JSAFormStepsHazards {...sharedStepsHazardsProps} showControls={false} hazardsOnly />,
       () => <JSAFormControls {...sharedControlsProps} />,
       () => <JSAFormReview {...sharedReviewProps} />
     ]
@@ -699,6 +713,7 @@ const JSAForm = ({ editJSA, onSuccess, onCancel, useWizard = false }: Props) => 
     return (
       <>
         <JSAWizard
+          open={open}
           renderStep={step => stepRenderers[step]?.() ?? null}
           onSubmit={handleWizardSubmit}
           onCancel={onCancel}

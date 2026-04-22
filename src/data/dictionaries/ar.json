@@ -1515,15 +1515,28 @@
       "steps": {
         "type": "نوع الخطر",
         "basicInfo": "المعلومات الأساسية",
+        "ownership": "الملكية",
+        "locationExposure": "الموقع والتعرض",
+        "statusSubmit": "الحالة والإرسال",
+        "sdsSections": "أقسام صحيفة بيانات السلامة",
         "details": "التفاصيل",
         "review": "المراجعة"
       },
       "type": {
         "selectTitle": "اختر نوع الخطر",
+        "selectHint": "اختر الفئة التي تصف بشكل أفضل الخطر الذي تريد تسجيله.",
         "chemical": "خطر كيميائي",
         "chemicalDesc": "تقييم المخاطر الكيميائية وإجراءات السلامة والامتثال التنظيمي",
+        "chemicalFeature1": "أقسام صحيفة بيانات السلامة",
+        "chemicalFeature2": "تحديد المخاطر",
+        "chemicalFeature3": "ضوابط التعرض",
+        "chemicalFeature4": "المعلومات التنظيمية",
         "other": "خطر آخر",
-        "otherDesc": "تقييم المخاطر التشغيلية أو البيئية أو مخاطر السلامة"
+        "otherDesc": "تقييم المخاطر التشغيلية أو البيئية أو مخاطر السلامة",
+        "otherFeature1": "المخاطر التشغيلية",
+        "otherFeature2": "مخاطر السلامة",
+        "otherFeature3": "البيئة",
+        "otherFeature4": "مخاطر العمليات"
       },
       "basicInfo": {
         "hazardIconSection": "اختيار أيقونة الخطر",
@@ -1548,7 +1561,29 @@
         "searchDepartment": "ابحث عن قسم...",
         "searchUser": "ابحث عن مستخدم...",
         "searchSite": "ابحث عن موقع...",
-        "selectActivity": "اختر نشاطاً..."
+        "selectActivity": "اختر نشاطاً...",
+        "sectionRiskIdentityTitle": "هوية الخطر",
+        "sectionRiskIdentitySubtitle": "عنوان ووصف الخطر باللغتين",
+        "sectionHazardTitle": "تصنيف الخطر",
+        "sectionHazardSubtitle": "اختر أيقونة تصنيف الخطر لهذه المخاطرة",
+        "sectionOwnershipTitle": "الملكية والتعيين",
+        "sectionOwnershipSubtitle": "تعيين مالك الخطر والطرف المسؤول",
+        "responsibleDepartmentLabel": "القسم",
+        "riskOwnerLabel": "مالك الخطر"
+      },
+      "responsibleParty": {
+        "pageTitle": "الملكية والتعيين",
+        "pageSubtitle": "تعيين مالك الخطر والقسم والطرف المسؤول",
+        "sectionTitle": "الطرف المسؤول",
+        "sectionSubtitle": "تعيين المسؤولية لقسم أو مستخدم محدد - وليس كليهما"
+      },
+      "locationInfo": {
+        "sectionLocationTitle": "الموقع والنشاط",
+        "sectionLocationSubtitle": "أين يحدث هذا الخطر وما النشاط المرتبط به؟",
+        "sectionExposureTitle": "آلية التعرض",
+        "sectionExposureSubtitle": "صف كيف يتعرض الأشخاص أو البيئة لهذا الخطر.",
+        "exposureMechanismEn": "آلية التعرض (بالإنجليزية)",
+        "exposureMechanismAr": "آلية التعرض (بالعربية)"
       },
       "chemical": {
         "sdsCompletion": "اكتمال صحيفة بيانات السلامة",
@@ -1681,6 +1716,18 @@
       },
       "implementationDueDate": "تاريخ استحقاق التنفيذ",
       "status": "الحالة",
+      "riskStatusSection": {
+        "sectionTitle": "حالة الخطر",
+        "sectionSubtitle": "حدد الحالة الحالية والجدول الزمني للتنفيذ لهذا الخطر",
+        "statusOpen": "مفتوح",
+        "statusInProgress": "قيد التنفيذ",
+        "statusMonitored": "تحت المراقبة",
+        "statusClosed": "مغلق",
+        "statusOpenDesc": "تم تحديد الخطر ولم تتم معالجته بعد",
+        "statusInProgressDesc": "جاري تنفيذ الضوابط",
+        "statusMonitoredDesc": "الضوابط موضوعة وتحت المراقبة",
+        "statusClosedDesc": "تم حل الخطر وإغلاقه"
+      },
       "editChemicalTitle": "تفاصيل المواد الكيميائية / صحيفة بيانات السلامة",
       "editChemicalCollapse": "انقر للطي",
       "editChemicalExpand": "انقر لعرض وتعديل حقول صحيفة بيانات السلامة",
@@ -1734,6 +1781,7 @@
         "dueDate": "تاريخ الاستحقاق",
         "verificationStatus": "حالة التحقق",
         "actions": "الإجراءات",
+        "controlNumber": "رقم الإجراء",
         "control": "إجراء التحكم",
         "linkedRisk": "الخطر المرتبط",
         "type": "النوع",
@@ -1817,6 +1865,11 @@
         "saveFailed": "فشل حفظ إجراء التحكم.",
         "riskRequired": "سجل المخاطر مطلوب.",
         "descriptionRequired": "الوصف (EN) مطلوب.",
+        "steps": {
+          "classification": "التصنيف",
+          "descriptionResponsibility": "الوصف والمسؤولية",
+          "verificationReview": "التحقق والمراجعة"
+        },
         "sections": {
           "riskClassification": "تصنيف الخطر وإجراء التحكم",
           "description": "الوصف",
@@ -1970,10 +2023,12 @@
       "searchPlaceholder": "بحث باسم المهمة أو رقم التحليل...",
       "editDialogTitle": "تعديل التحليل - {jsaNumber}",
       "columns": {
+        "jsaNumber": "رقم التحليل",
         "task": "المهمة",
         "scope": "النطاق",
         "status": "الحالة",
         "steps": "الخطوات",
+        "expiry": "تاريخ الانتهاء",
         "created": "أنشئ في",
         "actions": "الإجراءات"
       },
@@ -2000,6 +2055,9 @@
       },
       "form": {
         "generalInfo": "المعلومات العامة",
+        "generalInfoDesc": "اسم المهمة والموقع والقسم وتاريخ الانتهاء",
+        "controlsDesc": "إضافة تدابير التحكم ومتطلبات معدات الحماية الشخصية لكل خطر",
+        "reviewDesc": "مراجعة جميع المعلومات قبل الإرسال",
         "taskNameEn": "اسم المهمة (EN)",
         "taskNameAr": "اسم المهمة (AR)",
         "department": "القسم",
@@ -2076,6 +2134,10 @@
       "wizard": {
         "stepGeneralInfo": "المعلومات العامة",
         "stepGeneralInfoDesc": "اسم المهمة، الموقع، القسم",
+        "stepStepsDefinition": "الخطوات",
+        "stepStepsDefinitionDesc": "تحديد خطوات المهمة",
+        "stepHazards": "الأخطار",
+        "stepHazardsDesc": "إضافة أخطار لكل خطوة",
         "stepStepsHazards": "الخطوات والأخطار",
         "stepStepsHazardsDesc": "تحديد خطوات المهمة والأخطار",
         "stepControls": "الضوابط",
@@ -2105,10 +2167,12 @@
       "identifyHazard": "تحديد خطر",
       "searchPlaceholder": "بحث بنوع الخطر أو الوصف أو الرقم...",
       "columns": {
+        "hazardNumber": "رقم الخطر",
         "hazard": "الخطر",
         "taskScope": "المهمة / النطاق",
         "source": "المصدر",
         "status": "الحالة",
+        "consequence": "العواقب المحتملة",
         "reported": "تاريخ الإبلاغ",
         "linkedRisk": "الخطر المرتبط",
         "actions": "الإجراءات"
@@ -2210,7 +2274,8 @@
         "updateButton": "تحديث الخطر",
         "saveFailed": "فشل حفظ الخطر.",
         "steps": {
-          "basicInfo": "المعلومات الأساسية",
+          "basicInfo": "هوية الخطر",
+          "taskConsequence": "المهمة والعواقب",
           "riskLinking": "ربط المخاطر",
           "controls": "الضوابط",
           "review": "مراجعة وإرسال"
@@ -2225,7 +2290,10 @@
         "sections": {
           "hazardIdentity": "هوية الخطر",
           "taskConsequence": "المهمة والعواقب المحتملة",
-          "locationClassification": "الموقع والتصنيف"
+          "locationClassification": "الموقع والتصنيف",
+          "taskConsequenceSubtitle": "صف المهمة المعنية والعواقب المحتملة",
+          "locationClassificationSubtitle": "مكان حدوث الخطر وكيفية تصنيفه",
+          "hazardIdentitySubtitle": "تحديد الخطر وتصنيفه"
         },
         "fields": {
           "hazardTypeEn": "نوع الخطر (EN)",
@@ -2246,6 +2314,20 @@
           "sourceNone": "لا يوجد",
           "status": "الحالة"
         },
+        "hazardTypeOptions": [
+          "جسدي",
+          "كيميائي",
+          "بيولوجي",
+          "إرغونومي",
+          "نفسي اجتماعي",
+          "كهربائي",
+          "ميكانيكي",
+          "حريق",
+          "انزلاق / تعثر",
+          "بيئي",
+          "إشعاعي",
+          "أخرى"
+        ],
         "sourceOptions": {
           "incident": "حادثة",
           "observation": "ملاحظة",

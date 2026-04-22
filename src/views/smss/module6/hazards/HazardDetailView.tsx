@@ -579,6 +579,7 @@ const HazardDetailView = ({ id }: Props) => {
       <HazardModal
         open={editOpen}
         editItem={hazard}
+        sites={[]}
         onClose={() => setEditOpen(false)}
         onSuccess={updated => {
           setHazard(updated)

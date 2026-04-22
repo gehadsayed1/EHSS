@@ -1,16 +1,13 @@
 /**
  * Controls Management page — Server Component.
  *
- * Fetches the first page of controls server-side (fan-out strategy via controlQueries).
- * ControlsListTable receives initialData and skips its own first fetch.
- * All subsequent filter/pagination interactions remain fully client-side.
- *
- * searchParams is typed as Promise<...> per Next.js 15+ requirement.
- * Falls back gracefully if the server fetch fails.
+ * Fetches the first page of controls + form lookup data (users, departments)
+ * server-side so the table renders with data and the modal opens instantly.
  */
 
 import ControlsListTable from '@/views/smss/module6/controls/ControlsListTable'
 import { fetchControls } from '@/server/queries/controlQueries'
+import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 
 type Props = {
@@ -20,16 +17,20 @@ type Props = {
 const ControlsManagementPage = async ({ searchParams }: Props) => {
   const params = await searchParams
 
-  const initialData = await fetchControls({
-    Page: parsePage(params),
-    PageSize: parsePageSize(params),
-    SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
-    controlType: typeof params.controlType === 'string' ? Number(params.controlType) : undefined,
-    verificationStatus: typeof params.verificationStatus === 'string' ? Number(params.verificationStatus) : undefined,
-    responsibleUserId: typeof params.responsibleUserId === 'string' ? params.responsibleUserId : undefined
-  }).catch(() => undefined)
+  const [initialData, users, departments] = await Promise.all([
+    fetchControls({
+      Page: parsePage(params),
+      PageSize: parsePageSize(params),
+      SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
+      controlType: typeof params.controlType === 'string' ? Number(params.controlType) : undefined,
+      verificationStatus: typeof params.verificationStatus === 'string' ? Number(params.verificationStatus) : undefined,
+      responsibleUserId: typeof params.responsibleUserId === 'string' ? params.responsibleUserId : undefined
+    }).catch(() => undefined),
+    fetchUsers(),
+    fetchDepartments()
+  ])
 
-  return <ControlsListTable initialData={initialData} />
+  return <ControlsListTable initialData={initialData} users={users} departments={departments} />
 }
 
 export default ControlsManagementPage

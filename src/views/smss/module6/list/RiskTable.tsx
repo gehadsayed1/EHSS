@@ -69,9 +69,10 @@ const RiskTable = ({
   const dictionary = useDictionary()
 
   return (
-    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
-      <TableContainer component={Paper} elevation={0}>
-        <Table>
+    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+      <Box sx={{ overflowX: 'auto' }}>
+        <TableContainer component={Paper} elevation={0} sx={{ minWidth: 900 }}>
+          <Table sx={{ tableLayout: 'fixed' }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
               {[
@@ -81,10 +82,13 @@ const RiskTable = ({
                 { key: 'owner', label: t?.table?.columns?.owner },
                 { key: 'status', label: t?.table?.columns?.status },
                 { key: 'created', label: t?.table?.columns?.created }
-              ].map(col => (
+              ].map((col, index) => (
                 <TableCell
                   key={col.key}
-                  sx={{ fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: 0.5, py: 1.75 }}
+                  sx={{ 
+                    fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: 0.5, py: 1.75,
+                    ...(index === 0 && { position: 'sticky', left: 0, zIndex: 1, bgcolor: 'customColors.tableHeaderBg', borderRight: '1px solid', borderColor: 'divider' })
+                  }}
                 >
                   {col.label}
                 </TableCell>
@@ -97,7 +101,13 @@ const RiskTable = ({
                   textTransform: 'uppercase',
                   letterSpacing: 0.5,
                   py: 1.75,
-                  width: 100
+                  width: 100,
+                  position: 'sticky',
+                  right: 0,
+                  zIndex: 1,
+                  bgcolor: 'customColors.tableHeaderBg',
+                  borderLeft: '1px solid',
+                  borderColor: 'divider'
                 }}
               >
                 {t?.table?.columns?.action}
@@ -116,15 +126,21 @@ const RiskTable = ({
                   sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
                 >
                   {/* Risk number + title */}
-                  <TableCell sx={{ py: 2, maxWidth: 300 }}>
-                    <Typography
-                      variant='caption'
-                      color='primary.main'
-                      fontWeight={700}
-                      sx={{ fontFamily: 'monospace', display: 'block', mb: 0.25 }}
-                    >
-                      {risk.riskNumber}
-                    </Typography>
+                  <TableCell sx={{ py: 2, minWidth: 280, width: 280, position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                      <i
+                        className='ri-error-warning-line'
+                        style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }}
+                      />
+                      <Typography
+                        variant='caption'
+                        color='primary.main'
+                        fontWeight={700}
+                        sx={{ fontFamily: 'monospace' }}
+                      >
+                        {risk.riskNumber}
+                      </Typography>
+                    </Box>
                     <Typography variant='body2' fontWeight={600} noWrap>
                       {risk.title}
                     </Typography>
@@ -136,7 +152,7 @@ const RiskTable = ({
                   </TableCell>
 
                   {/* Scope */}
-                  <TableCell sx={{ py: 2, minWidth: 160 }}>
+                  <TableCell sx={{ py: 2, minWidth: 160, width: 160 }}>
                     {risk.locationName && (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
                         <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
@@ -161,36 +177,51 @@ const RiskTable = ({
                   </TableCell>
 
                   {/* Hazard icon */}
-                  <TableCell sx={{ py: 2 }}>
+                  <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
                     {risk.hazardIconUrl ? (
-                      <Avatar src={risk.hazardIconUrl} alt={risk.hazardIcon} sx={{ width: 32, height: 32 }} />
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <Avatar src={risk.hazardIconUrl} alt={risk.hazardIcon} sx={{ width: 32, height: 32 }} />
+                        {risk.hazardIcon && (
+                          <Typography variant='caption' color='text.secondary' noWrap sx={{ maxWidth: 100 }}>
+                            {risk.hazardIcon}
+                          </Typography>
+                        )}
+                      </Box>
                     ) : risk.hazardIcon ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <Avatar
+                        <Box
                           sx={{
                             width: 28,
                             height: 28,
+                            borderRadius: '8px',
                             bgcolor: 'warning.lighter',
-                            color: 'warning.main',
-                            fontSize: '0.75rem',
-                            fontWeight: 700
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
                           }}
                         >
-                          {risk.hazardIcon.charAt(0)}
-                        </Avatar>
-                        <Typography variant='caption' color='text.secondary' noWrap>
+                          <i
+                            className='ri-alert-line'
+                            style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)' }}
+                          />
+                        </Box>
+                        <Typography variant='caption' color='text.secondary' noWrap sx={{ maxWidth: 100 }}>
                           {risk.hazardIcon}
                         </Typography>
                       </Box>
                     ) : (
-                      <Typography variant='body2' color='text.disabled'>
-                        —
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <i className='ri-alert-line' style={{ fontSize: 14, opacity: 0.25 }} />
+                        <Typography variant='body2' color='text.disabled'>
+                          —
+                        </Typography>
+                      </Box>
                     )}
                   </TableCell>
 
                   {/* Owner */}
-                  <TableCell sx={{ py: 2 }}>
+                  <TableCell sx={{ py: 2, minWidth: 140, width: 140 }}>
                     {risk.responsibleDepartmentName ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                         <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
@@ -209,7 +240,7 @@ const RiskTable = ({
                   </TableCell>
 
                   {/* Status inline select */}
-                  <TableCell sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
+                  <TableCell sx={{ py: 2, minWidth: 120, width: 120 }} onClick={e => e.stopPropagation()}>
                     <Select
                       size='small'
                       value={lifecycle.status}
@@ -249,15 +280,21 @@ const RiskTable = ({
                   </TableCell>
 
                   {/* Created */}
-                  <TableCell sx={{ py: 2 }}>
-                    <Typography variant='body2'>{new Date(risk.createdAt).toLocaleDateString()}</Typography>
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {risk.createdByName}
-                    </Typography>
+                  <TableCell sx={{ py: 2, minWidth: 140, width: 140 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                      <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                      <Typography variant='body2'>{new Date(risk.createdAt).toLocaleDateString()}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                      <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                      <Typography variant='caption' color='text.disabled'>
+                        {risk.createdByName}
+                      </Typography>
+                    </Box>
                   </TableCell>
 
                   {/* Actions */}
-                  <TableCell align='center' sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
+                  <TableCell align='center' sx={{ py: 2, width: 100, position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }} onClick={e => e.stopPropagation()}>
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
                       <Tooltip title={t?.table?.actions?.view} arrow>
                         <IconButton size='small' onClick={() => onRowClick(risk.id)} sx={{ color: 'primary.main' }}>
@@ -291,6 +328,7 @@ const RiskTable = ({
           </TableBody>
         </Table>
       </TableContainer>
+        </Box>
 
       <Divider />
 

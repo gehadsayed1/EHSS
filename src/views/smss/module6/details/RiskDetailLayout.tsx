@@ -47,9 +47,20 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const fetchRisk = useCallback(() => {
     if (!id) return
     setLoading(true)
+    setError(null)
     getRiskById(id)
-      .then(setRisk)
-      .catch(() => setError(t?.detail?.loadFailed ?? '...'))
+      .then(data => {
+        if (!data) {
+          setError(t?.detail?.notFound ?? 'Risk not found.')
+        } else {
+          setRisk(data)
+        }
+      })
+      .catch(err => {
+        const msg = err?.response?.data?.message || err?.message || t?.detail?.loadFailed || 'Failed to load risk.'
+        setError(msg)
+        console.error('[RiskDetailLayout] client fetch failed:', msg)
+      })
       .finally(() => setLoading(false))
   }, [id])
 
