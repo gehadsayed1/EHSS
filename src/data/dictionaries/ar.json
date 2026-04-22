@@ -502,7 +502,8 @@
     "delete": "حذف",
     "archive": "أرشفة",
     "all": "الكل",
-    "activate": "تفعيل"
+    "activate": "تفعيل",
+    "noOptions": "لا يوجد خيارات"
   },
   "profile": {
     "tasks": {
@@ -838,6 +839,21 @@
       "tooltips": {
         "edit": "تعديل الدور",
         "employeeAssign": "تعيين موظف للدور "
+      },
+      "Employees_List_Details": {
+        "employee": "الموظف",
+        "department": "القسم",
+        "status": "الحالة",
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "actions": "الإجراءات",
+        "roleName": "اسم الدور",
+        "noRoles": "لا توجد أدوار لهذا الموظف",
+        "close": "إغلاق",
+        "tooltips": {
+          "viewRoles": "أدوار الموظف",
+          "endAssignment": "إنهاء التكليف"
+        }
       }
     },
     "safetyPolicy": {
@@ -1029,7 +1045,8 @@
         "issuingAuthority": "الجهة المانحة",
         "issueDate": "تاريخ الإصدار",
         "renewalDate": "تاريخ التجديد",
-        "attachments": "مرفقات الترخيص"
+        "attachments": "مرفقات الترخيص",
+        "notes": "ملاحظات"
       },
       "placeholders": {
         "select": "اختر",
@@ -1075,7 +1092,12 @@
         "deleteTitle": "إزالة ترخيص",
         "deleteDescription": "هل أنت متأكد من حذف هذا الترخيص؟",
         "save": "حفظ",
+        "saving": "جاري الحفظ...",
         "cancel": "إلغاء"
+      },
+      "messages": {
+        "success": "تم حفظ البيانات بنجاح",
+        "error": "حدث خطأ أثناء الحفظ، يرجى المحاولة مرة أخرى"
       }
     },
     "contracts": {

@@ -502,7 +502,8 @@
     "delete": "Delete",
     "archive": "Archive",
     "all": "All",
-    "activate": "Activate"
+    "activate": "Activate",
+    "noOptions": "No Options"
   },
   "profile": {
     "tasks": {
@@ -838,6 +839,21 @@
       "tooltips": {
         "edit": "Edit Role",
         "employeeAssign": "Assign Employee to Role"
+      },
+      "Employees_List_Details": {
+        "employee": "Employee",
+        "department": "Department",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "actions": "Actions",
+        "roleName": "Role Name",
+        "noRoles": "No roles found for this employee",
+        "close": "Close",
+        "tooltips": {
+          "viewRoles": "Employee Roles",
+          "endAssignment": "End Assignment"
+        }
       }
     },
     "safetyPolicy": {
@@ -1029,7 +1045,8 @@
         "issuingAuthority": "Issuing Authority",
         "issueDate": "Issue Date",
         "renewalDate": "Renewal Date",
-        "attachments": "License Attachments"
+        "attachments": "License Attachments",
+        "notes": "Notes"
       },
       "placeholders": {
         "select": "Select",
@@ -1075,7 +1092,12 @@
         "deleteTitle": "Remove License",
         "deleteDescription": "Are you sure you want to delete this license?",
         "save": "Save",
+        "saving": "Saving...",
         "cancel": "Cancel"
+      },
+      "messages": {
+        "success": "Data saved successfully",
+        "error": "An error occurred while saving, please try again"
       }
     },
     "contracts": {

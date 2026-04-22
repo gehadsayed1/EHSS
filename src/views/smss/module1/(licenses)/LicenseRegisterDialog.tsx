@@ -1,52 +1,47 @@
 'use client'
 
-import { Dialog, DialogTitle, TextField, MenuItem, Button, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
+
+import { useParams } from 'next/navigation'
+
+import {
+  Dialog,
+  DialogTitle,
+  TextField,
+  MenuItem,
+  Button,
+  Typography,
+  Autocomplete,
+  CircularProgress
+} from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import classNames from 'classnames'
 import { Award } from 'lucide-react'
-import * as v from 'valibot'
+import { toast } from 'react-toastify'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import { useSettings } from '@/@core/hooks/useSettings'
+import type { LicenseSchemaType } from '@/types/smss/companyDataModule/licensesTypes'
+import { licenseSchema } from '@/types/smss/companyDataModule/licensesTypes'
+import { licenseService } from '@/services/(companyDataModule)/licenseService'
 
 type Props = {
   open: boolean
   handleClose: () => void
   setOpen: (open: boolean) => void
+  refetch: () => void
 }
 
-export const licenseSchema = (dictionary: any) =>
-  v.object({
-    licenseType: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].licenses.validation.licenseType)),
-
-    licenseNumber: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].licenses.validation.licenseNumber)),
-
-    issuingAuthority: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].licenses.validation.issuingAuthority)),
-
-    issueDate: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].licenses.validation.issueDate)),
-
-    expiryDate: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].licenses.validation.expiryDate)),
-
-    renewalDate: v.optional(v.string()),
-
-    status: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].licenses.validation.status)),
-
-    attachments: v.pipe(
-      v.array(v.instance(File)),
-      v.minLength(1, dictionary['module_1'].licenses.validation.attachments)
-    )
-  })
-
-export default function LicenseRegisterDialog({ open, setOpen }: Props) {
+export default function LicenseRegisterDialog({ open, setOpen, refetch }: Props) {
   const dictionary = useDictionary()
   const { settings } = useSettings()
 
+  const params = useParams()
+  const { lang: locale } = params
   const schema = licenseSchema(dictionary)
-
-  type FormValues = v.InferOutput<typeof schema>
 
   const handleClose = () => {
     setOpen(false)
@@ -55,25 +50,82 @@ export default function LicenseRegisterDialog({ open, setOpen }: Props) {
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors }
-  } = useForm<FormValues>({
+  } = useForm<LicenseSchemaType>({
     resolver: valibotResolver(schema),
     defaultValues: {
-      licenseType: '',
       licenseNumber: '',
-      issuingAuthority: '',
+      licenseTypeId: 0,
+      issuingAuthorityId: '',
       issueDate: '',
       expiryDate: '',
       renewalDate: '',
-      status: '',
-      attachments: []
+      notes: ''
     }
   })
 
   const t = dictionary['module_1'].licenses
 
-  const onSubmit = (data: FormValues) => {
-    console.log(data)
+  const [options, setOptions] = useState<{
+    licenseTypes: any[]
+    authorities: any[]
+  }>({
+    licenseTypes: [],
+    authorities: []
+  })
+
+  const [loadingOptions, setLoadingOptions] = useState(false)
+
+  useEffect(() => {
+    const fetchAllOptions = async () => {
+      if (open) {
+        setLoadingOptions(true)
+
+        try {
+          const [typesRes, authoritiesRes] = await Promise.all([
+            licenseService.getLicenseTypesPaged({ PageSize: 1000 }),
+
+            licenseService.getIssuingAuthorities({ PageSize: 1000 })
+          ])
+
+          setOptions({
+            licenseTypes: typesRes?.items || [],
+            authorities: authoritiesRes?.items || []
+          })
+        } catch (error) {
+          console.error('Error fetching form options:', error)
+        } finally {
+          setLoadingOptions(false)
+        }
+      }
+    }
+
+    fetchAllOptions()
+  }, [open])
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const onSubmit = async (data: LicenseSchemaType) => {
+    setIsSubmitting(true)
+
+    try {
+      const response = await licenseService.createLicense(data)
+
+      if (response) {
+        toast.success(t.messages.success)
+
+        console.log('Created successfully:', response)
+
+        handleClose()
+
+        if (refetch) refetch()
+      }
+    } catch (error: any) {
+      console.error('Submission error:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -110,25 +162,28 @@ export default function LicenseRegisterDialog({ open, setOpen }: Props) {
               onSubmit={handleSubmit(onSubmit)}
               className='grid grid-cols-1 md:grid-cols-2 gap-6 p-6 w-full max-w-[1200px] m-auto'
             >
-              {/* License Type */}
+              {/* License Type (Autocomplete) */}
               <Controller
-                name='licenseType'
+                name='licenseTypeId'
                 control={control}
-                render={({ field }) => (
-                  <TextField
-                    select
-                    error={!!errors.licenseType}
-                    fullWidth
-                    label={t.fields.licenseType}
-                    helperText={errors.licenseType?.message}
+                render={({ field: { onChange, value, ...field } }) => (
+                  <Autocomplete
                     {...field}
-                  >
-                    {Object.entries(t.types).map(([key, value]) => (
-                      <MenuItem key={key} value={key}>
-                        {value as string}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                    options={options.licenseTypes}
+                    loading={loadingOptions}
+                    getOptionLabel={opt => (locale == 'ar' ? opt.nameAr : opt.name) || ''}
+                    isOptionEqualToValue={(opt, val) => opt.id === val}
+                    value={options.licenseTypes.find(opt => opt.id === value) || null}
+                    onChange={(_, data) => onChange(data ? data.id : 0)}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        label={t.fields.licenseType}
+                        error={!!errors.licenseTypeId}
+                        helperText={errors.licenseTypeId?.message}
+                      />
+                    )}
+                  />
                 )}
               />
 
@@ -138,48 +193,54 @@ export default function LicenseRegisterDialog({ open, setOpen }: Props) {
                 control={control}
                 render={({ field }) => (
                   <TextField
-                    helperText={errors.licenseNumber?.message}
+                    {...field}
                     fullWidth
-                    error={!!errors.licenseNumber}
                     label={t.fields.licenseNumber}
                     placeholder={t.placeholders.licenseNumber}
-                    {...field}
+                    error={!!errors.licenseNumber}
+                    helperText={errors.licenseNumber?.message}
                   />
                 )}
               />
 
-              {/* Issuing Authority */}
+              {/* Issuing Authority (Autocomplete) */}
               <Controller
-                name='issuingAuthority'
+                name='issuingAuthorityId'
                 control={control}
-                render={({ field }) => (
-                  <TextField
-                    helperText={errors.issuingAuthority?.message}
-                    select
-                    error={!!errors.issuingAuthority}
-                    fullWidth
-                    label={t.fields.issuingAuthority}
+                render={({ field: { onChange, value, ...field } }) => (
+                  <Autocomplete
                     {...field}
-                  >
-                    <MenuItem value='external1'>Authority 1</MenuItem>
-                    <MenuItem value='external2'>Authority 2</MenuItem>
-                  </TextField>
+                    options={options.authorities}
+                    loading={loadingOptions}
+                    getOptionLabel={opt => opt.name || ''}
+                    isOptionEqualToValue={(opt, val) => opt.id === val}
+                    value={options.authorities.find(opt => opt.id === value) || null}
+                    onChange={(_, data) => onChange(data ? data.id : '')}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        label={t.fields.issuingAuthority}
+                        error={!!errors.issuingAuthorityId}
+                        helperText={errors.issuingAuthorityId?.message}
+                      />
+                    )}
+                  />
                 )}
               />
 
-              {/* Dates */}
+              {/* Dates Section */}
               <Controller
                 name='issueDate'
                 control={control}
                 render={({ field }) => (
                   <TextField
-                    helperText={errors.issueDate?.message}
+                    {...field}
                     type='date'
-                    error={!!errors.issueDate}
                     fullWidth
                     label={t.fields.issueDate}
                     InputLabelProps={{ shrink: true }}
-                    {...field}
+                    error={!!errors.issueDate}
+                    helperText={errors.issueDate?.message}
                   />
                 )}
               />
@@ -189,12 +250,13 @@ export default function LicenseRegisterDialog({ open, setOpen }: Props) {
                 control={control}
                 render={({ field }) => (
                   <TextField
-                    helperText={errors.expiryDate?.message}
+                    {...field}
                     type='date'
-                    error={!!errors.expiryDate}
                     fullWidth
                     label={t.fields.expiryDate}
-                    {...field}
+                    InputLabelProps={{ shrink: true }}
+                    error={!!errors.expiryDate}
+                    helperText={errors.expiryDate?.message}
                   />
                 )}
               />
@@ -204,68 +266,50 @@ export default function LicenseRegisterDialog({ open, setOpen }: Props) {
                 control={control}
                 render={({ field }) => (
                   <TextField
-                    helperText={errors.renewalDate?.message}
-                    error={!!errors.renewalDate}
+                    {...field}
                     type='date'
                     fullWidth
                     label={t.fields.renewalDate}
-                    {...field}
+                    InputLabelProps={{ shrink: true }}
+                    error={!!errors.renewalDate}
+                    helperText={errors.renewalDate?.message}
                   />
                 )}
               />
 
-              {/* Status */}
-              <Controller
-                name='status'
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    helperText={errors.status?.message}
-                    select
-                    error={!!errors.status}
-                    fullWidth
-                    label={t.fields.status}
-                    {...field}
-                  >
-                    {Object.entries(t.statusOptions).map(([key, value]) => (
-                      <MenuItem key={key} value={key}>
-                        {value as string}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
-
-              {/* File Upload */}
-              <Controller
-                name='attachments'
-                control={control}
-                render={({ field, fieldState }) => (
-                  <div className='flex flex-col'>
-                    <FileUploader
-                      onChange={field.onChange}
-                      label={dictionary['module_1'].safetyPolicy.fields.companyLogo}
-                      error={fieldState.error?.message}
+              {/* Notes (Full Width) */}
+              <div className='md:col-span-2'>
+                <Controller
+                  name='notes'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      multiline
+                      rows={3}
+                      label={t.fields.notes}
+                      error={!!errors.notes}
+                      helperText={errors.notes?.message}
                     />
-                    {/* {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>} */}
-                  </div>
-                )}
-              />
+                  )}
+                />
+              </div>
 
               {/* Alert */}
               <div className='md:col-span-2'>
-                <Typography variant='body2' color='warning.main'>
-                  ⚠ {t.alerts.renewal}
+                <Typography variant='body2' color='warning.main' className='flex items-center gap-2'>
+                  <span>⚠</span> {t.alerts.renewal}
                 </Typography>
               </div>
 
               {/* Actions */}
               <div className='flex gap-4 md:col-span-2 justify-end'>
-                <Button variant='outlined' onClick={handleClose}>
+                <Button variant='outlined' onClick={handleClose} color='secondary'>
                   {t.actions.cancel}
                 </Button>
-                <Button variant='contained' type='submit'>
-                  {t.actions.save}
+                <Button variant='contained' type='submit' disabled={isSubmitting}>
+                  {isSubmitting ? t.actions.saving : t.actions.save}
                 </Button>
               </div>
             </form>

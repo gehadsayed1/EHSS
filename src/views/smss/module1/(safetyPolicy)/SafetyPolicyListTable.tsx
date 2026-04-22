@@ -251,7 +251,7 @@ const SafetyPolicyListTable = () => {
                         children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
                       }}
                       dialog={SafetyPolicyFormTabs}
-                      dialogProps={{ mode: 'edit', data: row.original, policyId: policyId }}
+                      dialogProps={{ mode: 'edit', data: row.original, policyId: policyId, refetch: refetch }}
                     />
                   </span>
                 </Tooltip>
