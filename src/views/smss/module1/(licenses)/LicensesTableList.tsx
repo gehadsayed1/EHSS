@@ -5,7 +5,8 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import classNames from 'classnames'
+import classnames from 'classnames'
+
 import { Award, Trash2 } from 'lucide-react'
 
 // MUI Imports
@@ -34,7 +35,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, IconButton } from '@mui/material'
+import { Box, Button, IconButton, TablePagination } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -49,23 +50,9 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import LicenseRegisterDialog from './LicenseRegisterDialog'
+import { useLicenses } from '@/hooks/companyDataModule/useLicenses'
+import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
 
-type LicenseStatus = 'active' | 'expired' | 'pending' | 'cancelled'
-
-type LicenseDataType = {
-  id: number
-
-  type: string
-  number: string
-  issuer: string
-  expiryDate: string
-  status: LicenseStatus
-
-  issueDate?: string
-  renewalDate?: string
-
-  attachments?: string[]
-}
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -116,6 +103,8 @@ const DebouncedInput = ({
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
+
+const columnHelper = createColumnHelper<LicenseDataType>()
 
 const LicensesTableList = () => {
   const dictionary = useDictionary()
@@ -182,14 +171,22 @@ const LicensesTableList = () => {
 
   // States
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  //const [data, setData] = useState(...[employeesTable])
-  const [data, setData] = useState(...[licensesTable])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
-  //const columnHelper = createColumnHelper<EmployeeDataType>()
-  const columnHelper = createColumnHelper<LicenseDataType>()
+  const {
+    data,
+    loading,
+    meta,
+    params: queryParams,
+    updateParams,
+    refetch
+  } = useLicenses({
+    Page: 1,
+    PageSize: 10,
+    SortBy: 'id',
+    SortOrder: 'desc'
+  })
 
   const columns = useMemo<ColumnDef<LicenseDataType, any>[]>(
     () => [
@@ -260,39 +257,47 @@ const LicensesTableList = () => {
     []
   )
 
+  const sorting = useMemo(() => {
+    return queryParams.SortBy ? [{ id: queryParams.SortBy, desc: queryParams.SortOrder === 'desc' }] : []
+  }, [queryParams.SortBy, queryParams.SortOrder])
+
   const table = useReactTable({
     data,
     columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
+    filterFns: { fuzzy: fuzzyFilter },
     state: {
-      rowSelection,
-      globalFilter
+      sorting
     },
-    initialState: {
-      pagination: {
-        pageSize: 7
+
+    onSortingChange: updater => {
+      const newSorting = typeof updater === 'function' ? updater(table.getState().sorting) : updater
+
+      if (newSorting.length > 0) {
+        const newSortBy = newSorting[0].id
+        const newSortOrder = newSorting[0].desc ? 'desc' : 'asc'
+
+        if (newSortBy === queryParams.SortBy && newSortOrder === queryParams.SortOrder) {
+          return
+        }
+
+        updateParams({
+          SortBy: newSortBy,
+          SortOrder: newSortOrder
+        })
       }
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
+
+    manualPagination: true,
+    manualSorting: true,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    getSortedRowModel: getSortedRowModel()
   })
 
   return (
     <div className='flex bs-full justify-center'>
       <div
-        className={classNames(
+        className={classnames(
           'flex bs-full items-start justify-center flex-1 relative md:!min-is-[unset] [background:var(--c1-bg-linear)]',
           {
             'border-ie': settings.skin === 'bordered'
@@ -339,7 +344,7 @@ const LicensesTableList = () => {
                           className: 'h-full min-w-[140px]'
                         }}
                         dialog={LicenseRegisterDialog}
-                        dialogProps={{}}
+                        dialogProps={{ refetch: refetch }}
                       />
                       <OpenDialogOnElementClick
                         element={Button}
@@ -355,61 +360,104 @@ const LicensesTableList = () => {
                   </div>
                 }
               />
-              <div className='overflow-x-auto' ref={tableRef}>
-                <table className={tableStyles.table}>
-                  <thead>
-                    {table.getHeaderGroups().map(headerGroup => (
-                      <tr key={headerGroup.id}>
-                        {headerGroup.headers.map(header => (
-                          <th key={header.id}>
-                            {header.isPlaceholder ? null : (
-                              <>
-                                <div
-                                  className={classNames({
-                                    'flex items-center': header.column.getIsSorted(),
-                                    'cursor-pointer select-none': header.column.getCanSort()
-                                  })}
-                                  onClick={header.column.getToggleSortingHandler()}
-                                >
-                                  {flexRender(header.column.columnDef.header, header.getContext())}
-                                  {{
-                                    asc: <i className='ri-arrow-up-s-line text-xl' />,
-                                    desc: <i className='ri-arrow-down-s-line text-xl' />
-                                  }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                                </div>
-                              </>
-                            )}
-                          </th>
-                        ))}
-                      </tr>
-                    ))}
-                  </thead>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
+              <Box
+                sx={{
+                  borderRadius: 0.2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+
+                  overflow: 'hidden'
+                }}
+              >
+                <div className='overflow-x-auto' ref={tableRef}>
+                  <table className={tableStyles.table}>
+                    <thead>
+                      {table.getHeaderGroups().map(headerGroup => (
+                        <tr key={headerGroup.id}>
+                          {headerGroup.headers.map(header => (
+                            <th key={header.id}>
+                              {header.isPlaceholder ? null : (
+                                <>
+                                  <div
+                                    className={classnames({
+                                      'flex items-center': header.column.getIsSorted(),
+                                      'cursor-pointer select-none': header.column.getCanSort()
+                                    })}
+                                    onClick={header.column.getToggleSortingHandler()}
+                                  >
+                                    {flexRender(header.column.columnDef.header, header.getContext())}
+                                    {{
+                                      asc: <i className='ri-arrow-up-s-line text-xl' />,
+                                      desc: <i className='ri-arrow-down-s-line text-xl' />
+                                    }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                  </div>
+                                </>
+                              )}
+                            </th>
+                          ))}
+                        </tr>
+                      ))}
+                    </thead>
                     <tbody>
-                      <tr>
-                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                          {dictionary['shared'].No_data_available}
-                        </td>
-                      </tr>
+                      {loading ? (
+                        <tr>
+                          <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                              <Box
+                                sx={{
+                                  width: 40,
+                                  height: 40,
+                                  borderRadius: '50%',
+                                  border: '3px solid',
+                                  borderColor: 'primary.main',
+                                  borderTopColor: 'transparent',
+                                  animation: 'spin 0.8s linear infinite',
+                                  '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                                }}
+                              />
+                              <Typography variant='body2' color='text.secondary'>
+                                {dictionary['shared'].Loading}
+                              </Typography>
+                            </Box>
+                          </td>
+                        </tr>
+                      ) : data.length === 0 ? (
+                        <tr>
+                          <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                              <i
+                                className='ri-file-search-line'
+                                style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
+                              />
+                              <Typography variant='body1' color='text.secondary' fontWeight={500}>
+                                {dictionary['shared'].No_data_available}
+                              </Typography>
+                            </Box>
+                          </td>
+                        </tr>
+                      ) : (
+                        table.getRowModel().rows.map(row => (
+                          <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                            {row.getVisibleCells().map(cell => (
+                              <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                            ))}
+                          </tr>
+                        ))
+                      )}
                     </tbody>
-                  ) : (
-                    <tbody>
-                      {table
-                        .getRowModel()
-                        .rows.slice(0, table.getState().pagination.pageSize)
-                        .map(row => {
-                          return (
-                            <tr key={row.id} className={classNames({ selected: row.getIsSelected() })}>
-                              {row.getVisibleCells().map(cell => (
-                                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                              ))}
-                            </tr>
-                          )
-                        })}
-                    </tbody>
-                  )}
-                </table>
-              </div>
+                  </table>
+                </div>
+                <TablePagination
+                  component='div'
+                  count={meta.totalCount}
+                  page={meta.page - 1}
+                  rowsPerPage={meta.pageSize}
+                  onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+                  onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+                  labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+                  labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                />
+              </Box>
             </Card>
           </div>
         </div>

@@ -21,7 +21,9 @@ export const useNotifications = () => {
     const newConnection = new signalR.HubConnectionBuilder()
       .withUrl(`${process.env.NEXT_PUBLIC_DATABASE_URL}/notificationHub`, {
         accessTokenFactory: () => session?.accessToken ?? '',
-        withCredentials: false
+        withCredentials: true,
+
+        transport: signalR.HttpTransportType.WebSockets
       })
       .withAutomaticReconnect()
       .build()
@@ -32,7 +34,12 @@ export const useNotifications = () => {
   useEffect(() => {
     if (!connection) return
 
-    connection.start()
+    if (connection.state === signalR.HubConnectionState.Disconnected) {
+      connection
+        .start()
+        .then(() => console.log('Connected!'))
+        .catch(err => console.error('Connection failed: ', err))
+    }
 
     const handler = (data: any) => {
       dispatch(addNotification(data))

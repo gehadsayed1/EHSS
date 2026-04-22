@@ -1007,7 +1007,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                               onChange={(_, data) => {
                                 const role = typeof data === 'string' ? { name: data } : data
 
-                                field.onChange(role.name)
+                                if (role.name) field.onChange(role.name)
                                 setValue(`approvals.${index}.approverRoleAr`, role.name, { shouldValidate: true })
                               }}
                               renderInput={params => (

@@ -7,6 +7,8 @@ import { useState, useEffect, useRef } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
+import classNames from 'classnames'
+
 // MUI
 import {
   Card,
@@ -19,6 +21,7 @@ import {
   IconButton,
   Tooltip
 } from '@mui/material'
+import { ShieldCheck } from 'lucide-react'
 
 // Table
 import {
@@ -36,7 +39,6 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 
 // Hooks & Services
@@ -49,6 +51,10 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import tableStyles from '@core/styles/table.module.css'
 import { useEmployeeAssignments } from '@/hooks/useEmployeeAssignments'
 import { employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
+import { useSettings } from '@/@core/hooks/useSettings'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
+import EmployeeRolesView from './EmployeeRolesView'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -108,6 +114,7 @@ const columnHelper = createColumnHelper<any>()
 const SafetyRoleDetails = ({ id }: { id: string }) => {
   const router = useRouter()
   const dictionary = useDictionary()
+  const { settings } = useSettings()
 
   const roleId = id
 
@@ -139,38 +146,69 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
   const columns = useMemo(
     () => [
       columnHelper.accessor('employeeName', {
-        header: 'Employee',
+        header: dictionary['module_1'].safetyRoles.Employees_List_Details.employee,
         cell: info => <Typography>{info.getValue()}</Typography>
       }),
       columnHelper.accessor('departmentName', {
-        header: 'Department',
+        header: dictionary['module_1'].safetyRoles.Employees_List_Details.department,
         cell: info => <Typography>{info.getValue()}</Typography>
       }),
       columnHelper.accessor('isActive', {
-        header: 'Status',
-        cell: ({ row }) => <Typography>{row.original.isActive ? 'Active' : 'Inactive'}</Typography>
+        header: dictionary['module_1'].safetyRoles.Employees_List_Details.status,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.isActive
+              ? dictionary['module_1'].safetyRoles.Employees_List_Details.active
+              : dictionary['module_1'].safetyRoles.Employees_List_Details.inactive}
+          </Typography>
+        )
       }),
       columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: dictionary['module_1'].safetyRoles.Employees_List_Details.actions,
         cell: ({ row }) => (
           <div className='flex gap-2' onClick={e => e.stopPropagation()}>
-            <Tooltip title='Employee Roles'>
-              <IconButton onClick={() => handleViewRoles(row.original.employeeId)}>
-                <i className='ri-eye-line' />
-              </IconButton>
+            <Tooltip title={dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.viewRoles}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    children: <i className={`ri-eye-line`} />
+                  }}
+                  dialog={EmployeeRolesView} //roles view
+                  dialogProps={{
+                    type: 'delete',
+                    id: roleId,
+                    title: dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.viewRoles,
+                    employeeId: row.original.employeeId
+                  }}
+                />
+              </span>
             </Tooltip>
 
-            <Tooltip title='End Assignment'>
-              <IconButton onClick={() => handleEnd(row.original.assignmentId)}>
-                <i className='ri-close-circle-line text-error' />
-              </IconButton>
+            <Tooltip title={dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.endAssignment}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    children: <i className={`ri-close-circle-line text-error`} />
+                  }}
+                  dialog={GlobalConfirmationDialog} //confirmatio ndialog
+                  dialogProps={{
+                    type: 'delete',
+                    id: roleId,
+                    title: dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.endAssignment,
+                    actionService: () => employeeSafetyService.endAssignment(row.original.assignmentId as number),
+                    refetch
+                  }}
+                />
+              </span>
             </Tooltip>
           </div>
         )
       })
     ],
-    []
+    [dictionary]
   )
 
   const table = useReactTable({
@@ -194,142 +232,161 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
   )
 
   return (
-    <Card sx={{ boxShadow: 0 }}>
-      <CardHeader
-        title={
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-            {/* 🔝 Top Row */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-              {/* 🔙 Back */}
-              <IconButton
-                onClick={() => router.back()}
-                sx={{
-                  bgcolor: 'action.hover',
-                  border: '1px solid',
-                  borderColor: 'divider'
-                }}
-              >
-                <i className='ri-arrow-left-line' />
-              </IconButton>
-
-              {/* 🏷 Title */}
-              <Typography variant='h5' fontWeight={700}>
-                {dictionary['module_1'].safetyRoles.Employees_List}
-              </Typography>
-            </Box>
-
-            {/* 🔍 Search Row */}
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <DebouncedInput
-                value={queryParams.SearchTerm ?? ''}
-                onChange={handleSearch}
-                placeholder={dictionary['shared'].Search || 'Search...'}
-                fullWidth
-              />
-            </Box>
-          </Box>
-        }
-      />
-
-      <Box
-        sx={{
-          borderRadius: 0.2,
-          border: '1px solid',
-          borderColor: 'divider',
-
-          overflow: 'hidden'
-        }}
-      >
+    <>
+      <div className='flex bs-full justify-center'>
         <div
-          className='overflow-x-auto'
-          style={{
-            border: '1px solid var(--mui-palette-divider)',
-            borderRadius: 6,
-            overflow: 'hidden'
-          }}
+          className={classNames(
+            'flex bs-full items-start justify-center flex-1 relative [background:var(--c1-bg-linear)]',
+            {
+              'border-ie': settings.skin === 'bordered'
+            }
+          )}
         >
-          <table className={tableStyles.table}>
-            <thead style={{ background: 'var(--mui-palette-background-default)' }}>
-              {table.getHeaderGroups().map(headerGroup => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <th key={header.id} style={{ backgroundColor: 'var(--mui-palette-background-paper)' }}>
-                      {header.isPlaceholder ? null : (
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
+          <div className='flex flex-1 flex-col'>
+            <div className='grid grid-cols-1 gap-5 p-6 pt-0 m-auto flex-1 w-full '>
+              <Card sx={{ boxShadow: 0 }}>
+                <CardHeader
+                  title={
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                      {/* 🔝 Top Row */}
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                        {/* 🔙 Back */}
+                        <IconButton
+                          onClick={() => router.back()}
+                          sx={{
+                            bgcolor: 'action.hover',
+                            border: '1px solid',
+                            borderColor: 'divider'
+                          }}
                         >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          <i className='ri-arrow-left-line' />
+                        </IconButton>
 
-                          {{
-                            asc: <i className='ri-arrow-up-s-line text-xl' />,
-                            desc: <i className='ri-arrow-down-s-line text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
+                        {/* 🏷 Title */}
+                        <Typography variant='h5' fontWeight={700}>
+                          {dictionary['module_1'].safetyRoles.Employees_List}
+                        </Typography>
+                      </Box>
 
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={columns.length} className='text-center py-10'>
-                    {dictionary['shared'].loading}
-                  </td>
-                </tr>
-              ) : data.length === 0 ? (
-                <tr>
-                  <td colSpan={columns.length} className='text-center py-10'>
-                    {dictionary['shared'].No_data_available}
-                  </td>
-                </tr>
-              ) : (
-                table.getRowModel().rows.map(row => (
-                  <tr
-                    key={row.id}
+                      {/* 🔍 Search Row */}
+                      <Box sx={{ display: 'flex', gap: 2 }}>
+                        <DebouncedInput
+                          value={queryParams.SearchTerm ?? ''}
+                          onChange={handleSearch}
+                          placeholder={dictionary['shared'].Search || 'Search...'}
+                          fullWidth
+                        />
+                      </Box>
+                    </Box>
+                  }
+                />
+
+                <Box
+                  sx={{
+                    borderRadius: 0.2,
+                    border: '1px solid',
+                    borderColor: 'divider',
+
+                    overflow: 'hidden'
+                  }}
+                >
+                  <div
+                    className='overflow-x-auto'
                     style={{
-                      borderBottom: '1px solid var(--mui-palette-divider)',
-                      transition: 'background 0.15s',
-                      cursor: 'pointer'
+                      border: '1px solid var(--mui-palette-divider)',
+                      borderRadius: 6,
+                      overflow: 'hidden'
                     }}
-                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
-                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                   >
-                    {row.getVisibleCells().map(cell => (
-                      <td
-                        key={cell.id}
-                        onClick={e => {
-                          if (cell.column.id === 'actions') {
-                            e.stopPropagation()
-                          }
-                        }}
-                      >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    <table className={tableStyles.table}>
+                      <thead>
+                        {table.getHeaderGroups().map(headerGroup => (
+                          <tr key={headerGroup.id}>
+                            {headerGroup.headers.map(header => (
+                              <th key={header.id}>
+                                {header.isPlaceholder ? null : (
+                                  <div
+                                    className={classNames({
+                                      'flex items-center': header.column.getIsSorted(),
+                                      'cursor-pointer select-none': header.column.getCanSort()
+                                    })}
+                                    onClick={header.column.getToggleSortingHandler()}
+                                  >
+                                    {flexRender(header.column.columnDef.header, header.getContext())}
 
-        <TablePagination
-          component='div'
-          count={meta.totalCount}
-          page={meta.page - 1}
-          rowsPerPage={meta.pageSize}
-          onPageChange={(_, page) => updateParams({ Page: page + 1 })}
-          onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
-        />
-      </Box>
-    </Card>
+                                    {{
+                                      asc: <i className='ri-arrow-up-s-line text-xl' />,
+                                      desc: <i className='ri-arrow-down-s-line text-xl' />
+                                    }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                  </div>
+                                )}
+                              </th>
+                            ))}
+                          </tr>
+                        ))}
+                      </thead>
+
+                      <tbody>
+                        {loading ? (
+                          <tr>
+                            <td colSpan={columns.length} className='text-center py-10'>
+                              {dictionary['shared'].loading}
+                            </td>
+                          </tr>
+                        ) : data.length === 0 ? (
+                          <tr>
+                            <td colSpan={columns.length} className='text-center py-10'>
+                              {dictionary['shared'].No_data_available}
+                            </td>
+                          </tr>
+                        ) : (
+                          table.getRowModel().rows.map(row => (
+                            <tr
+                              key={row.id}
+                              style={{
+                                borderBottom: '1px solid var(--mui-palette-divider)',
+                                transition: 'background 0.15s',
+                                cursor: 'pointer'
+                              }}
+                              onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
+                              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                            >
+                              {row.getVisibleCells().map(cell => (
+                                <td
+                                  key={cell.id}
+                                  onClick={e => {
+                                    if (cell.column.id === 'actions') {
+                                      e.stopPropagation()
+                                    }
+                                  }}
+                                >
+                                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                </td>
+                              ))}
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <TablePagination
+                    component='div'
+                    count={meta.totalCount}
+                    page={meta.page - 1}
+                    rowsPerPage={meta.pageSize}
+                    onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+                    onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+                    labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+                    labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                  />
+                </Box>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
 
