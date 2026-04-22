@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
@@ -58,15 +57,33 @@ const RiskScoreCard = ({
       elevation={0}
       sx={{
         p: 2.5,
-        border: '1px solid',
+        border: '1.5px solid',
         borderColor: 'divider',
-        borderRadius: 1,
+        borderRadius: '14px',
         textAlign: 'center',
-        borderTop: `3px solid var(--mui-palette-${accentColor}-main)`
+        transition: 'border-color 0.2s, box-shadow 0.2s',
+        borderTop: `3px solid var(--mui-palette-${accentColor}-main)`,
+        '&:hover': {
+          borderColor: `${accentColor}.light`,
+          boxShadow: `0 4px 16px rgba(var(--mui-palette-${accentColor}-mainChannel) / 0.15)`
+        }
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 1.5 }}>
-        <i className={icon} style={{ fontSize: 15, color: `var(--mui-palette-${accentColor}-main)` }} />
+        <Box
+          sx={{
+            width: 32,
+            height: 32,
+            borderRadius: '10px',
+            background: `linear-gradient(135deg, var(--mui-palette-${accentColor}-light), var(--mui-palette-${accentColor}-dark))`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          }}
+        >
+          <i className={icon} style={{ fontSize: 15, color: 'white' }} />
+        </Box>
         <Typography
           variant='caption'
           color='text.secondary'
@@ -78,7 +95,7 @@ const RiskScoreCard = ({
       <Typography variant='h3' fontWeight={800} color={`${accentColor}.main`} sx={{ lineHeight: 1, mb: 1.25 }}>
         {score}
       </Typography>
-      <Chip label={getRiskLevelLabel(level)} color={chipColor} size='small' sx={{ fontWeight: 600 }} />
+      <Chip label={getRiskLevelLabel(level)} color={chipColor} size='small' variant='tonal' sx={{ fontWeight: 700 }} />
       <Box
         sx={{
           display: 'flex',
@@ -93,11 +110,11 @@ const RiskScoreCard = ({
           <Typography
             variant='caption'
             color='text.disabled'
-            sx={{ display: 'block', fontWeight: 700, letterSpacing: 0.4 }}
+            sx={{ display: 'block', fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase' }}
           >
             {likelihoodLabel}
           </Typography>
-          <Typography variant='body2' fontWeight={700}>
+          <Typography variant='body1' fontWeight={700} color={`${accentColor}.main`}>
             {likelihood + 1}
           </Typography>
         </Box>
@@ -106,11 +123,11 @@ const RiskScoreCard = ({
           <Typography
             variant='caption'
             color='text.disabled'
-            sx={{ display: 'block', fontWeight: 700, letterSpacing: 0.4 }}
+            sx={{ display: 'block', fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase' }}
           >
             {severityLabel}
           </Typography>
-          <Typography variant='body2' fontWeight={700}>
+          <Typography variant='body1' fontWeight={700} color={`${accentColor}.main`}>
             {severity + 1}
           </Typography>
         </Box>
@@ -119,35 +136,90 @@ const RiskScoreCard = ({
   )
 }
 
-// ─── InfoRow ──────────────────────────────────────────────────────────────────
+// ─── InfoCard ─────────────────────────────────────────────────────────────────
 
-const InfoRow = ({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) => (
-  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+const InfoCard = ({
+  icon,
+  label,
+  color = 'primary',
+  children
+}: {
+  icon: string
+  label: string
+  color?: string
+  children: React.ReactNode
+}) => (
+  <Paper
+    elevation={0}
+    sx={{
+      p: 2,
+      border: '1.5px solid',
+      borderColor: 'divider',
+      borderRadius: '14px',
+      height: '100%',
+      transition: 'border-color 0.2s',
+      '&:hover': { borderColor: `${color}.light` }
+    }}
+  >
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+      <Box
+        sx={{
+          width: 28,
+          height: 28,
+          borderRadius: '8px',
+          background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0
+        }}
+      >
+        <i className={icon} style={{ fontSize: 13, color: 'white' }} />
+      </Box>
+      <Typography
+        variant='caption'
+        color='text.disabled'
+        sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}
+      >
+        {label}
+      </Typography>
+    </Box>
+    {children}
+  </Paper>
+)
+
+// ─── SectionHeader ────────────────────────────────────────────────────────────
+
+const SectionHeader = ({ icon, color, title }: { icon: string; color: string; title: string }) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.5,
+      mb: 2,
+      pb: 1.5,
+      borderBottom: '1.5px solid',
+      borderColor: 'divider'
+    }}
+  >
     <Box
       sx={{
         width: 32,
         height: 32,
-        borderRadius: 1,
-        bgcolor: 'action.hover',
+        borderRadius: '10px',
+        background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
-        mt: 0.25
+        boxShadow: `0 3px 8px rgba(var(--mui-palette-${color}-mainChannel) / 0.3)`
       }}
     >
-      <i className={icon} style={{ fontSize: 15, color: 'var(--mui-palette-text-secondary)' }} />
+      <i className={icon} style={{ fontSize: 15, color: 'white' }} />
     </Box>
-    <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography
-        variant='caption'
-        color='text.disabled'
-        sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
-      >
-        {label}
-      </Typography>
-      {children}
-    </Box>
+    <Typography variant='subtitle2' fontWeight={700} color='text.primary' sx={{ letterSpacing: 0.3 }}>
+      {title}
+    </Typography>
   </Box>
 )
 
@@ -188,134 +260,183 @@ const AssessmentDetailsDialog = ({ open, onClose, assessment, onEdit, onDeleted 
       onClose()
       onDeleted?.()
     } catch {
-      // keep dialog open on error — parent snackbar handles messaging
+      // keep dialog open on error
     } finally {
       setDeleting(false)
     }
   }
 
-  const sectionLabel = (text: string) => (
-    <Typography
-      variant='caption'
-      color='text.disabled'
-      sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, px: 1 }}
-    >
-      {text}
-    </Typography>
-  )
-
   return (
     <>
       {/* ── Main details dialog ── */}
-      <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
-        {/* Header */}
-        <DialogTitle
+      <Dialog
+        open={open}
+        onClose={onClose}
+        maxWidth='md'
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '14px',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: '90vh'
+          }
+        }}
+      >
+        {/* ── Gradient Header ── */}
+        <Box
           sx={{
-            bgcolor: 'primary.main',
+            position: 'relative',
             px: 3,
-            py: 2,
+            py: 2.5,
+            background:
+              'linear-gradient(135deg, var(--mui-palette-primary-dark) 0%, var(--mui-palette-primary-main) 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 2
+            flexShrink: 0,
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              insetInlineStart: 0,
+              top: 0,
+              bottom: 0,
+              width: 5,
+              background: 'rgba(255,255,255,0.35)',
+              borderRadius: '0 4px 4px 0'
+            },
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              insetInlineEnd: 60,
+              top: -20,
+              width: 120,
+              height: 120,
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%)',
+              pointerEvents: 'none'
+            }
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
             <Box
               sx={{
-                width: 40,
-                height: 40,
-                borderRadius: 1,
-                bgcolor: 'rgba(255,255,255,0.15)',
+                width: 48,
+                height: 48,
+                borderRadius: '14px',
+                bgcolor: 'rgba(255,255,255,0.18)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                flexShrink: 0
+                flexShrink: 0,
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
               }}
             >
-              <i className='ri-survey-line' style={{ fontSize: 20, color: '#fff' }} />
+              <i className='ri-survey-line' style={{ fontSize: 24, color: '#fff' }} />
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography variant='h6' fontWeight={700} color='white' sx={{ lineHeight: 1.3 }}>
-                {a?.conductAssessment}
+                {a?.conductAssessment ?? 'Assessment Details'}
               </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
                 <i className='ri-calendar-event-line' style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }} />
-                <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.8)' }}>
+                <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.85)', fontWeight: 600 }}>
                   {new Date(assessment.assessmentDate).toLocaleDateString(undefined, {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric'
                   })}
                 </Typography>
+                {assessment.assessorName && (
+                  <>
+                    <Box sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.4)', mx: 0.5 }} />
+                    <i className='ri-user-star-line' style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }} />
+                    <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.85)' }}>
+                      {assessment.assessorName}
+                    </Typography>
+                  </>
+                )}
               </Box>
             </Box>
           </Box>
           <IconButton
             onClick={onClose}
             size='small'
-            sx={{ color: 'rgba(255,255,255,0.75)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.12)' } }}
+            sx={{
+              color: 'rgba(255,255,255,0.75)',
+              borderRadius: '10px',
+              flexShrink: 0,
+              transition: 'all 0.2s',
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.15)', transform: 'rotate(90deg)' }
+            }}
           >
-            <i className='ri-close-line' style={{ fontSize: 18 }} />
+            <i className='ri-close-line' style={{ fontSize: 20 }} />
           </IconButton>
-        </DialogTitle>
+        </Box>
 
-        <DialogContent sx={{ p: 3 }}>
+        {/* ── Content ── */}
+        <DialogContent sx={{ p: 3, overflowY: 'auto', flex: 1, minHeight: 0 }}>
           <Grid container spacing={2.5}>
-            {/* Risk Score Cards */}
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <RiskScoreCard
-                title={f?.inherentRisk ?? ''}
-                icon='ri-alert-line'
-                likelihood={assessment.inherentLikelihood}
-                severity={assessment.inherentSeverity}
-                accentColor='error'
-                likelihoodLabel={f?.inherentLikelihood ?? ''}
-                severityLabel={f?.inherentSeverity ?? ''}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <RiskScoreCard
-                title={f?.residualRisk ?? ''}
-                icon='ri-shield-check-line'
-                likelihood={assessment.residualLikelihood}
-                severity={assessment.residualSeverity}
-                accentColor='success'
-                likelihoodLabel={f?.residualLikelihood ?? ''}
-                severityLabel={f?.residualSeverity ?? ''}
-              />
+            {/* ── Risk Score Cards ── */}
+            <Grid size={{ xs: 12 }}>
+              <SectionHeader icon='ri-bar-chart-2-line' color='primary' title={f?.inherentRisk ?? 'Risk Scores'} />
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <RiskScoreCard
+                    title={f?.inherentRisk ?? 'Inherent Risk'}
+                    icon='ri-alert-line'
+                    likelihood={assessment.inherentLikelihood}
+                    severity={assessment.inherentSeverity}
+                    accentColor='error'
+                    likelihoodLabel={f?.inherentLikelihood ?? 'Likelihood'}
+                    severityLabel={f?.inherentSeverity ?? 'Severity'}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <RiskScoreCard
+                    title={f?.residualRisk ?? 'Residual Risk'}
+                    icon='ri-shield-check-line'
+                    likelihood={assessment.residualLikelihood}
+                    severity={assessment.residualSeverity}
+                    accentColor='success'
+                    likelihoodLabel={f?.residualLikelihood ?? 'Likelihood'}
+                    severityLabel={f?.residualSeverity ?? 'Severity'}
+                  />
+                </Grid>
+              </Grid>
             </Grid>
 
-            {/* Decision */}
+            {/* ── Decision ── */}
             <Grid size={{ xs: 12 }}>
-              <Box
+              <SectionHeader icon='ri-checkbox-circle-line' color={decisionColor} title={f?.decision ?? 'Decision'} />
+              <Paper
+                elevation={0}
                 sx={{
+                  p: 2,
+                  border: '1.5px solid',
+                  borderColor: `${decisionColor}.light`,
+                  borderRadius: '14px',
+                  bgcolor: `${decisionColor}.lighter`,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 1.5,
-                  p: 1.75,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  borderRadius: 1,
-                  bgcolor: 'action.hover'
+                  gap: 2
                 }}
               >
                 <Box
                   sx={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 1,
-                    bgcolor: `${decisionColor}.lighter`,
+                    width: 44,
+                    height: 44,
+                    borderRadius: '14px',
+                    background: `linear-gradient(135deg, var(--mui-palette-${decisionColor}-light), var(--mui-palette-${decisionColor}-dark))`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    flexShrink: 0
+                    flexShrink: 0,
+                    boxShadow: `0 4px 12px rgba(var(--mui-palette-${decisionColor}-mainChannel) / 0.35)`
                   }}
                 >
-                  <i
-                    className={decisionIcon}
-                    style={{ fontSize: 16, color: `var(--mui-palette-${decisionColor}-main)` }}
-                  />
+                  <i className={decisionIcon} style={{ fontSize: 20, color: 'white' }} />
                 </Box>
                 <Box>
                   <Typography
@@ -323,172 +444,215 @@ const AssessmentDetailsDialog = ({ open, onClose, assessment, onEdit, onDeleted 
                     color='text.disabled'
                     sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
                   >
-                    {f?.decision}
+                    {f?.decision ?? 'Decision'}
                   </Typography>
-                  <Chip label={decisionLabel} color={decisionColor} size='small' sx={{ fontWeight: 700, mt: 0.25 }} />
+                  <Chip label={decisionLabel} color={decisionColor} variant='tonal' sx={{ fontWeight: 700, mt: 0.5 }} />
                 </Box>
-              </Box>
+              </Paper>
             </Grid>
 
-            {/* Controls & Notes */}
+            {/* ── Controls & Notes ── */}
             {(assessment.existingControls ||
               assessment.existingControlsAr ||
               assessment.notes ||
               assessment.notesAr) && (
-              <>
-                <Grid size={{ xs: 12 }}>
-                  <Divider>{sectionLabel(f?.existingControls ?? '')}</Divider>
+              <Grid size={{ xs: 12 }}>
+                <SectionHeader
+                  icon='ri-shield-flash-line'
+                  color='info'
+                  title={f?.existingControls ?? 'Controls & Notes'}
+                />
+                <Grid container spacing={2}>
+                  {assessment.existingControls && (
+                    <Grid size={{ xs: 12, md: assessment.existingControlsAr ? 6 : 12 }}>
+                      <InfoCard
+                        icon='ri-shield-flash-line'
+                        label={f?.existingControlsEn ?? 'Existing Controls (EN)'}
+                        color='info'
+                      >
+                        <Typography variant='body2' sx={{ lineHeight: 1.8 }}>
+                          {assessment.existingControls}
+                        </Typography>
+                      </InfoCard>
+                    </Grid>
+                  )}
+                  {assessment.existingControlsAr && (
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <InfoCard
+                        icon='ri-shield-flash-line'
+                        label={f?.existingControlsAr ?? 'Existing Controls (AR)'}
+                        color='info'
+                      >
+                        <Typography variant='body2' dir='rtl' sx={{ lineHeight: 1.8 }}>
+                          {assessment.existingControlsAr}
+                        </Typography>
+                      </InfoCard>
+                    </Grid>
+                  )}
+                  {assessment.notes && (
+                    <Grid size={{ xs: 12, md: assessment.notesAr ? 6 : 12 }}>
+                      <InfoCard icon='ri-sticky-note-line' label={f?.notesEn ?? 'Notes (EN)'} color='warning'>
+                        <Typography variant='body2' sx={{ lineHeight: 1.8 }}>
+                          {assessment.notes}
+                        </Typography>
+                      </InfoCard>
+                    </Grid>
+                  )}
+                  {assessment.notesAr && (
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <InfoCard icon='ri-sticky-note-line' label={f?.notesAr ?? 'Notes (AR)'} color='warning'>
+                        <Typography variant='body2' dir='rtl' sx={{ lineHeight: 1.8 }}>
+                          {assessment.notesAr}
+                        </Typography>
+                      </InfoCard>
+                    </Grid>
+                  )}
                 </Grid>
-                {assessment.existingControls && (
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <InfoRow icon='ri-shield-flash-line' label={f?.existingControlsEn ?? ''}>
-                      <Typography variant='body2' sx={{ mt: 0.5, lineHeight: 1.7 }}>
-                        {assessment.existingControls}
-                      </Typography>
-                    </InfoRow>
-                  </Grid>
-                )}
-                {assessment.existingControlsAr && (
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <InfoRow icon='ri-shield-flash-line' label={f?.existingControlsAr ?? ''}>
-                      <Typography variant='body2' dir='rtl' sx={{ mt: 0.5, lineHeight: 1.7 }}>
-                        {assessment.existingControlsAr}
-                      </Typography>
-                    </InfoRow>
-                  </Grid>
-                )}
-                {assessment.notes && (
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <InfoRow icon='ri-sticky-note-line' label={f?.notesEn ?? ''}>
-                      <Typography variant='body2' sx={{ mt: 0.5, lineHeight: 1.7 }}>
-                        {assessment.notes}
-                      </Typography>
-                    </InfoRow>
-                  </Grid>
-                )}
-                {assessment.notesAr && (
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <InfoRow icon='ri-sticky-note-line' label={f?.notesAr ?? ''}>
-                      <Typography variant='body2' dir='rtl' sx={{ mt: 0.5, lineHeight: 1.7 }}>
-                        {assessment.notesAr}
-                      </Typography>
-                    </InfoRow>
-                  </Grid>
-                )}
-              </>
-            )}
-
-            {/* Meta */}
-            <Grid size={{ xs: 12 }}>
-              <Divider>{sectionLabel('Meta')}</Divider>
-            </Grid>
-            <Grid size={{ xs: 12, sm: assessment.assessorName ? 6 : 12 }}>
-              <InfoRow icon='ri-time-line' label={a?.columns?.assessmentDate ?? ''}>
-                <Typography variant='body2' fontWeight={500} sx={{ mt: 0.5 }}>
-                  {new Date(assessment.createdAt).toLocaleDateString(undefined, {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  })}
-                </Typography>
-              </InfoRow>
-            </Grid>
-            {assessment.assessorName && (
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <InfoRow icon='ri-user-star-line' label={f?.assessor ?? ''}>
-                  <Typography variant='body2' fontWeight={500} sx={{ mt: 0.5 }}>
-                    {assessment.assessorName}
-                  </Typography>
-                </InfoRow>
               </Grid>
             )}
+
+            {/* ── Meta ── */}
+            <Grid size={{ xs: 12 }}>
+              <Divider sx={{ my: 0.5 }} />
+              <Grid container spacing={2} sx={{ mt: 0.5 }}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <i
+                      className='ri-calendar-line'
+                      style={{ fontSize: 14, color: 'var(--mui-palette-text-disabled)' }}
+                    />
+                    <Typography variant='caption' color='text.disabled'>
+                      {a?.columns?.assessmentDate ?? 'Date'}:{' '}
+                      <Typography component='span' variant='caption' color='text.secondary' fontWeight={600}>
+                        {new Date(assessment.createdAt).toLocaleDateString(undefined, {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </Typography>
+                    </Typography>
+                  </Box>
+                </Grid>
+                {assessment.assessorName && (
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <i
+                        className='ri-user-star-line'
+                        style={{ fontSize: 14, color: 'var(--mui-palette-text-disabled)' }}
+                      />
+                      <Typography variant='caption' color='text.disabled'>
+                        {f?.assessor ?? 'Assessor'}:{' '}
+                        <Typography component='span' variant='caption' color='text.secondary' fontWeight={600}>
+                          {assessment.assessorName}
+                        </Typography>
+                      </Typography>
+                    </Box>
+                  </Grid>
+                )}
+              </Grid>
+            </Grid>
           </Grid>
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Box sx={{ display: 'flex', gap: 1, width: '100%', justifyContent: 'space-between' }}>
-            {/* Left: destructive actions */}
-            <Button
-              variant='outlined'
-              color='error'
-              startIcon={<i className='ri-delete-bin-line' />}
-              onClick={() => setConfirmOpen(true)}
-              sx={{ textTransform: 'none', fontWeight: 600 }}
-            >
-              {t?.common?.delete}
-            </Button>
-
-            {/* Right: non-destructive actions */}
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              <Button
-                variant='outlined'
-                color='warning'
-                startIcon={<i className='ri-edit-line' />}
-                onClick={onEdit}
-                sx={{ textTransform: 'none', fontWeight: 600 }}
-              >
-                {t?.common?.edit}
-              </Button>
-              <Button onClick={onClose} variant='outlined' sx={{ textTransform: 'none', fontWeight: 600 }}>
-                {t?.common?.close}
-              </Button>
-            </Box>
-          </Box>
+        {/* ── Footer ── */}
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: '1.5px solid',
+            borderColor: 'divider',
+            bgcolor: 'action.hover',
+            flexShrink: 0,
+            gap: 1
+          }}
+        >
+          <Button
+            variant='outlined'
+            color='error'
+            startIcon={<i className='ri-delete-bin-line' />}
+            onClick={() => setConfirmOpen(true)}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
+            {t?.common?.delete}
+          </Button>
+          <Box sx={{ flex: 1 }} />
+          <Button
+            variant='outlined'
+            color='warning'
+            startIcon={<i className='ri-edit-line' />}
+            onClick={onEdit}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
+            {t?.common?.edit}
+          </Button>
+          <Button
+            onClick={onClose}
+            variant='outlined'
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
+            {t?.common?.close}
+          </Button>
         </DialogActions>
       </Dialog>
 
       {/* ── Delete confirmation dialog ── */}
-      <Dialog open={confirmOpen} onClose={() => !deleting && setConfirmOpen(false)} maxWidth='xs' fullWidth>
-        <DialogTitle sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      <Dialog
+        open={confirmOpen}
+        onClose={() => !deleting && setConfirmOpen(false)}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '14px' } }}
+      >
+        <Box sx={{ p: 3, textAlign: 'center' }}>
           <Box
             sx={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
+              width: 56,
+              height: 56,
+              borderRadius: '14px',
               bgcolor: 'error.lighter',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              flexShrink: 0
+              mb: 2
             }}
           >
-            <i className='ri-delete-bin-line' style={{ fontSize: 18, color: 'var(--mui-palette-error-main)' }} />
+            <i className='ri-delete-bin-line' style={{ fontSize: 26, color: 'var(--mui-palette-error-main)' }} />
           </Box>
-          {t?.common?.confirmDeleteTitle}
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.7 }}>
-            {t?.common?.confirmDeleteMessage}
+          <Typography variant='h6' fontWeight={700} gutterBottom>
+            {t?.common?.confirmDeleteTitle ?? 'Delete Assessment?'}
           </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
-          <Button
-            variant='outlined'
-            size='small'
-            onClick={() => setConfirmOpen(false)}
-            disabled={deleting}
-            sx={{ textTransform: 'none', borderRadius: 1.5 }}
-          >
-            {t?.common?.cancel}
-          </Button>
-          <Button
-            variant='contained'
-            color='error'
-            size='small'
-            onClick={handleDeleteConfirm}
-            disabled={deleting}
-            startIcon={
-              deleting ? (
-                <CircularProgress size={13} color='inherit' />
-              ) : (
-                <i className='ri-delete-bin-line' style={{ fontSize: 13 }} />
-              )
-            }
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5 }}
-          >
-            {deleting ? t?.common?.deleting : t?.common?.delete}
-          </Button>
-        </DialogActions>
+          <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.7, mb: 3 }}>
+            {t?.common?.confirmDeleteMessage ?? 'This action cannot be undone.'}
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center' }}>
+            <Button
+              variant='outlined'
+              size='small'
+              onClick={() => setConfirmOpen(false)}
+              disabled={deleting}
+              sx={{ textTransform: 'none', borderRadius: '6px', minWidth: 100 }}
+            >
+              {t?.common?.cancel}
+            </Button>
+            <Button
+              variant='contained'
+              color='error'
+              size='small'
+              onClick={handleDeleteConfirm}
+              disabled={deleting}
+              startIcon={
+                deleting ? (
+                  <CircularProgress size={13} color='inherit' />
+                ) : (
+                  <i className='ri-delete-bin-line' style={{ fontSize: 13 }} />
+                )
+              }
+              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', minWidth: 100 }}
+            >
+              {deleting ? (t?.common?.deleting ?? 'Deleting…') : t?.common?.delete}
+            </Button>
+          </Box>
+        </Box>
       </Dialog>
     </>
   )

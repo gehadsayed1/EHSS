@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import {
   Box,
+  Grid,
   TextField,
   Button,
   Alert,
@@ -13,13 +14,88 @@ import {
   MenuItem,
   FormControlLabel,
   Checkbox,
-  Typography
+  Typography,
+  Paper,
+  Chip
 } from '@mui/material'
 import type { RiskReviewResponse, RiskReviewCreateData } from '@/services/riskReviewService'
 import { createReviewAction } from '@/server/actions/reviewActions'
 import { EffectivenessResult } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
+// ── Design system ─────────────────────────────────────────────────────────────
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
+
+const SectionHeader = ({
+  icon,
+  color,
+  title,
+  subtitle
+}: {
+  icon: string
+  color: string
+  title: string
+  subtitle?: string
+}) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+      mb: 2.5,
+      pb: 2,
+      borderBottom: '1.5px solid',
+      borderColor: 'divider'
+    }}
+  >
+    <Box
+      sx={{
+        width: 36,
+        height: 36,
+        borderRadius: '10px',
+        background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        boxShadow: `0 3px 8px rgba(var(--mui-palette-${color}-mainChannel) / 0.3)`
+      }}
+    >
+      <i className={icon} style={{ fontSize: 16, color: 'white' }} />
+    </Box>
+    <Box>
+      <Typography variant='subtitle1' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
+        {title}
+      </Typography>
+      {subtitle && (
+        <Typography variant='caption' color='text.secondary' sx={{ mt: 0.25, display: 'block' }}>
+          {subtitle}
+        </Typography>
+      )}
+    </Box>
+  </Box>
+)
+
+// ── Effectiveness config ──────────────────────────────────────────────────────
+const EFF_META: Record<number, { icon: string; color: 'success' | 'warning' | 'error' }> = {
+  [EffectivenessResult.Effective]: { icon: 'ri-checkbox-circle-line', color: 'success' },
+  [EffectivenessResult.PartiallyEffective]: { icon: 'ri-error-warning-line', color: 'warning' },
+  [EffectivenessResult.NotEffective]: { icon: 'ri-close-circle-line', color: 'error' }
+}
+
+// ── Props ─────────────────────────────────────────────────────────────────────
 type Props = {
   riskId: string
   onSuccess: (review: RiskReviewResponse) => void
@@ -41,15 +117,15 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
   const [saving, setSaving] = useState(false)
 
   const effectivenessOptions = [
-    { value: EffectivenessResult.Effective, label: t?.enums?.effectiveness?.['0'] },
-    { value: EffectivenessResult.PartiallyEffective, label: t?.enums?.effectiveness?.['1'] },
-    { value: EffectivenessResult.NotEffective, label: t?.enums?.effectiveness?.['2'] }
+    { value: EffectivenessResult.Effective, label: t?.enums?.effectiveness?.['0'] ?? 'Effective' },
+    { value: EffectivenessResult.PartiallyEffective, label: t?.enums?.effectiveness?.['1'] ?? 'Partially Effective' },
+    { value: EffectivenessResult.NotEffective, label: t?.enums?.effectiveness?.['2'] ?? 'Not Effective' }
   ]
 
   const handleSubmit = async () => {
     setError(null)
     if (!reviewDate) {
-      setError(t?.review?.validation?.dateRequired ?? '...')
+      setError(t?.review?.validation?.dateRequired ?? 'Review date is required.')
       return
     }
     const payload: RiskReviewCreateData = {
@@ -68,97 +144,316 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
       if (!result.success || !result.data) throw new Error(result.error ?? 'Failed to create review')
       onSuccess(result.data)
     } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || (t?.review?.createFailed ?? '...'))
+      setError(err?.response?.data?.message || err?.message || (t?.review?.createFailed ?? 'Failed to create review.'))
     } finally {
       setSaving(false)
     }
   }
 
+  const currentMeta = EFF_META[effectivenessResult]
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+    <Box sx={{ p: 2.5 }}>
+      {/* Page heading */}
+      <Box sx={{ textAlign: 'center', mb: 3.5 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 52,
+            height: 52,
+            borderRadius: '14px',
+            bgcolor: 'primary.lighter',
+            mb: 1.5
+          }}
+        >
+          <i className='ri-search-eye-line' style={{ fontSize: 26, color: 'var(--mui-palette-primary-main)' }} />
+        </Box>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
+          {t?.review?.addReview ?? 'Add Review'}
+        </Typography>
+        <Typography variant='body2' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {t?.review?.dialogSubtitle ?? 'Record the effectiveness review for this risk'}
+        </Typography>
+      </Box>
+
       {error && (
-        <Alert severity='error' onClose={() => setError(null)}>
+        <Alert severity='error' onClose={() => setError(null)} sx={{ mb: 2.5, borderRadius: '14px' }}>
           {error}
         </Alert>
       )}
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-        <TextField
-          label={f?.reviewDate}
-          type='date'
-          size='small'
-          required
-          value={reviewDate}
-          onChange={e => setReviewDate(e.target.value)}
-          InputLabelProps={{ shrink: true }}
-        />
-        <FormControl size='small' required>
-          <InputLabel>{f?.effectivenessResult}</InputLabel>
-          <Select
-            label={f?.effectivenessResult}
-            value={effectivenessResult}
-            onChange={e => setEffectivenessResult(Number(e.target.value))}
-          >
-            {effectivenessOptions.map(o => (
-              <MenuItem key={o.value} value={o.value}>
-                {o.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <TextField
-          label={f?.effectivenessNotes}
-          size='small'
-          multiline
-          minRows={3}
-          value={effectivenessNotes}
-          onChange={e => setEffectivenessNotes(e.target.value)}
-          sx={{ gridColumn: '1 / -1' }}
-        />
-        <TextField
-          label={f?.newActionsEn}
-          size='small'
-          multiline
-          minRows={2}
-          value={newActions}
-          onChange={e => setNewActions(e.target.value)}
-        />
-        <TextField
-          label={f?.newActionsAr}
-          size='small'
-          multiline
-          minRows={2}
-          value={newActionsAr}
-          onChange={e => setNewActionsAr(e.target.value)}
-          inputProps={{ dir: 'rtl' }}
-        />
-        <TextField
-          label={f?.nextReviewDate}
-          type='date'
-          size='small'
-          value={nextReviewDate}
-          onChange={e => setNextReviewDate(e.target.value)}
-          InputLabelProps={{ shrink: true }}
-        />
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <FormControlLabel
-            control={<Checkbox checked={requiresUpdate} onChange={e => setRequiresUpdate(e.target.checked)} />}
-            label={<Typography variant='body2'>{f?.requiresUpdate}</Typography>}
+
+      <Grid container spacing={2.5}>
+        {/* ── Section 1: Review Details ── */}
+        <Grid size={{ xs: 12 }}>
+          <SectionHeader
+            icon='ri-calendar-check-line'
+            color='primary'
+            title={f?.reviewDate ?? 'Review Details'}
+            subtitle='Date and effectiveness assessment'
           />
-        </Box>
-      </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-        <Button variant='outlined' onClick={onCancel} disabled={saving}>
-          {t?.common?.cancel}
-        </Button>
-        <Button
-          variant='contained'
-          onClick={handleSubmit}
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
-        >
-          {t?.review?.addReview}
-        </Button>
-      </Box>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField
+                fullWidth
+                required
+                label={f?.reviewDate ?? 'Review Date'}
+                type='date'
+                value={reviewDate}
+                onChange={e => setReviewDate(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                sx={fieldSx}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <FormControl fullWidth required>
+                <InputLabel sx={{ fontSize: '0.875rem' }}>{f?.effectivenessResult ?? 'Effectiveness'}</InputLabel>
+                <Select
+                  label={f?.effectivenessResult ?? 'Effectiveness'}
+                  value={effectivenessResult}
+                  onChange={e => setEffectivenessResult(Number(e.target.value))}
+                  sx={fieldSx}
+                  renderValue={val => {
+                    const meta = EFF_META[val as number]
+                    const opt = effectivenessOptions.find(o => o.value === val)
+                    return (
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {meta && (
+                          <i
+                            className={meta.icon}
+                            style={{ fontSize: 16, color: `var(--mui-palette-${meta.color}-main)` }}
+                          />
+                        )}
+                        <Typography variant='body2' fontWeight={500}>
+                          {opt?.label}
+                        </Typography>
+                      </Box>
+                    )
+                  }}
+                >
+                  {effectivenessOptions.map(o => {
+                    const meta = EFF_META[o.value]
+                    return (
+                      <MenuItem key={o.value} value={o.value}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                          {meta && (
+                            <Box
+                              sx={{
+                                width: 28,
+                                height: 28,
+                                borderRadius: '8px',
+                                bgcolor: `${meta.color}.lighter`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0
+                              }}
+                            >
+                              <i
+                                className={meta.icon}
+                                style={{ fontSize: 14, color: `var(--mui-palette-${meta.color}-main)` }}
+                              />
+                            </Box>
+                          )}
+                          <Typography variant='body2' fontWeight={500}>
+                            {o.label}
+                          </Typography>
+                        </Box>
+                      </MenuItem>
+                    )
+                  })}
+                </Select>
+              </FormControl>
+            </Grid>
+
+            {/* Effectiveness result preview */}
+            {currentMeta && (
+              <Grid size={{ xs: 12 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 1.5,
+                    border: '1.5px solid',
+                    borderColor: `${currentMeta.color}.light`,
+                    borderRadius: '14px',
+                    bgcolor: `${currentMeta.color}.lighter`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.5
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: '10px',
+                      background: `linear-gradient(135deg, var(--mui-palette-${currentMeta.color}-light), var(--mui-palette-${currentMeta.color}-dark))`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}
+                  >
+                    <i className={currentMeta.icon} style={{ fontSize: 18, color: 'white' }} />
+                  </Box>
+                  <Box>
+                    <Typography
+                      variant='caption'
+                      color='text.disabled'
+                      sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
+                    >
+                      {f?.effectivenessResult ?? 'Effectiveness'}
+                    </Typography>
+                    <Chip
+                      label={effectivenessOptions.find(o => o.value === effectivenessResult)?.label}
+                      color={currentMeta.color}
+                      size='small'
+                      variant='tonal'
+                      sx={{ fontWeight: 700, mt: 0.25 }}
+                    />
+                  </Box>
+                </Paper>
+              </Grid>
+            )}
+
+            <Grid size={{ xs: 12 }}>
+              <TextField
+                fullWidth
+                label={f?.effectivenessNotes ?? 'Effectiveness Notes'}
+                multiline
+                rows={3}
+                value={effectivenessNotes}
+                onChange={e => setEffectivenessNotes(e.target.value)}
+                placeholder='Describe the effectiveness of current controls…'
+                sx={fieldSx}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+
+        {/* ── Section 2: Actions & Next Review ── */}
+        <Grid size={{ xs: 12 }}>
+          <SectionHeader
+            icon='ri-task-line'
+            color='warning'
+            title={f?.newActionsEn ?? 'Actions & Next Review'}
+            subtitle='New actions required and next review schedule'
+          />
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField
+                fullWidth
+                label={f?.newActionsEn ?? 'New Actions (EN)'}
+                multiline
+                rows={3}
+                value={newActions}
+                onChange={e => setNewActions(e.target.value)}
+                placeholder='Describe new actions to be taken…'
+                sx={fieldSx}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField
+                fullWidth
+                label={f?.newActionsAr ?? 'New Actions (AR)'}
+                multiline
+                rows={3}
+                value={newActionsAr}
+                onChange={e => setNewActionsAr(e.target.value)}
+                inputProps={{ dir: 'rtl' }}
+                sx={fieldSx}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField
+                fullWidth
+                label={f?.nextReviewDate ?? 'Next Review Date'}
+                type='date'
+                value={nextReviewDate}
+                onChange={e => setNextReviewDate(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                sx={fieldSx}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2,
+                  border: '1.5px solid',
+                  borderColor: requiresUpdate ? 'warning.light' : 'divider',
+                  borderRadius: '14px',
+                  bgcolor: requiresUpdate ? 'warning.lighter' : 'action.hover',
+                  transition: 'all 0.2s',
+                  cursor: 'pointer',
+                  height: '100%',
+                  display: 'flex',
+                  alignItems: 'center'
+                }}
+                onClick={() => setRequiresUpdate(v => !v)}
+              >
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={requiresUpdate}
+                      onChange={e => setRequiresUpdate(e.target.checked)}
+                      color='warning'
+                      sx={{ '& .MuiSvgIcon-root': { fontSize: 20 } }}
+                    />
+                  }
+                  label={
+                    <Box>
+                      <Typography
+                        variant='body2'
+                        fontWeight={600}
+                        color={requiresUpdate ? 'warning.dark' : 'text.primary'}
+                      >
+                        {f?.requiresUpdate ?? 'Requires Update'}
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        Mark if this risk requires a risk register update
+                      </Typography>
+                    </Box>
+                  }
+                  sx={{ m: 0, width: '100%' }}
+                />
+              </Paper>
+            </Grid>
+          </Grid>
+        </Grid>
+
+        {/* ── Actions ── */}
+        <Grid size={{ xs: 12 }}>
+          <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'flex-end', pt: 1 }}>
+            <Button
+              variant='outlined'
+              onClick={onCancel}
+              disabled={saving}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', minWidth: 100 }}
+            >
+              {t?.common?.cancel}
+            </Button>
+            <Button
+              variant='contained'
+              onClick={handleSubmit}
+              disabled={saving}
+              startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: '6px',
+                minWidth: 140,
+                background:
+                  'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
+              }}
+            >
+              {saving ? (t?.common?.saving ?? 'Saving…') : (t?.review?.addReview ?? 'Add Review')}
+            </Button>
+          </Box>
+        </Grid>
+      </Grid>
     </Box>
   )
 }

@@ -638,33 +638,33 @@ const ReviewsSection = () => {
 
       {/* Action buttons */}
       <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
+        <Button
+          variant='contained'
+          size='small'
+          startIcon={<i className='ri-add-line' style={{ fontSize: 14 }} />}
+          onClick={() => setShowForm(true)}
+          sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
+        >
+          {r?.addReview}
+        </Button>
+        {!isClosed && (
           <Button
-            variant='contained'
+            variant='outlined'
             size='small'
-            startIcon={<i className='ri-add-line' style={{ fontSize: 14 }} />}
-            onClick={() => setShowForm(true)}
+            color='error'
+            startIcon={<i className='ri-lock-line' style={{ fontSize: 14 }} />}
+            onClick={() => setCloseRiskOpen(true)}
             sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
           >
-            {r?.addReview}
+            {r?.closeRisk}
           </Button>
-          {!isClosed && (
-            <Button
-              variant='outlined'
-              size='small'
-              color='error'
-              startIcon={<i className='ri-lock-line' style={{ fontSize: 14 }} />}
-              onClick={() => setCloseRiskOpen(true)}
-              sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
-            >
-              {r?.closeRisk}
-            </Button>
-          )}
-          <Tooltip title={t?.common?.refresh}>
-            <IconButton size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }} onClick={fetchReviews}>
-              <i className='ri-refresh-line' style={{ fontSize: 16 }} />
-            </IconButton>
-          </Tooltip>
-        </Box>
+        )}
+        <Tooltip title={t?.common?.refresh}>
+          <IconButton size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }} onClick={fetchReviews}>
+            <i className='ri-refresh-line' style={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+      </Box>
 
       {/* ── Timeline ── */}
       {reviews.length > 0 ? (
@@ -725,15 +725,75 @@ const ReviewsSection = () => {
       )}
 
       {/* ── Dialogs ── */}
-      <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth='md' fullWidth
+      <Dialog
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        maxWidth='md'
+        fullWidth
         PaperProps={{
           sx: {
-            borderRadius: '14px'
+            borderRadius: '14px',
+            overflow: 'hidden'
           }
         }}
       >
-        <DialogTitle>{r?.dialogTitle}</DialogTitle>
-        <DialogContent>
+        {/* Gradient header */}
+        <Box
+          sx={{
+            position: 'relative',
+            px: 3,
+            py: 2.5,
+            background:
+              'linear-gradient(135deg, var(--mui-palette-primary-dark) 0%, var(--mui-palette-primary-main) 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexShrink: 0,
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              insetInlineStart: 0,
+              top: 0,
+              bottom: 0,
+              width: 5,
+              background: 'rgba(255,255,255,0.35)',
+              borderRadius: '0 4px 4px 0'
+            }
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: '14px',
+                bgcolor: 'rgba(255,255,255,0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-search-eye-line' style={{ fontSize: 20, color: '#fff' }} />
+            </Box>
+            <Typography variant='h6' fontWeight={700} color='white'>
+              {r?.dialogTitle ?? 'Add Review'}
+            </Typography>
+          </Box>
+          <IconButton
+            onClick={() => setShowForm(false)}
+            size='small'
+            sx={{
+              color: 'rgba(255,255,255,0.75)',
+              borderRadius: '10px',
+              transition: 'all 0.2s',
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.15)', transform: 'rotate(90deg)' }
+            }}
+          >
+            <i className='ri-close-line' style={{ fontSize: 18 }} />
+          </IconButton>
+        </Box>
+        <DialogContent sx={{ p: 0 }}>
           <ReviewForm riskId={risk.id} onSuccess={handleFormSuccess} onCancel={() => setShowForm(false)} />
         </DialogContent>
       </Dialog>

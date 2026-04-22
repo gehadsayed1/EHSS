@@ -14,10 +14,11 @@ import {
   Tooltip,
   Button,
   Dialog,
-  DialogTitle,
   DialogContent,
+  DialogActions,
   Snackbar,
-  Alert
+  Alert,
+  CircularProgress
 } from '@mui/material'
 import type { RiskDataType } from '@/services/riskService'
 import { getUsers, type User } from '@/services/usersService'
@@ -39,6 +40,8 @@ const ControlsSection = ({ risk }: Props) => {
   const [showForm, setShowForm] = useState(false)
   const [showDetailsDialog, setShowDetailsDialog] = useState(false)
   const [selectedControl, setSelectedControl] = useState<any>(null)
+  const [deleteTarget, setDeleteTarget] = useState<any>(null)
+  const [deleting, setDeleting] = useState(false)
   const [users, setUsers] = useState<User[]>([])
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
   const [controls, setControls] = useState<RiskControlResponse[]>([])
@@ -75,13 +78,21 @@ const ControlsSection = ({ risk }: Props) => {
       .catch(() => {})
 
   const handleDeleteControl = async (control: any) => {
-    if (!window.confirm(c?.delete?.confirm)) return
+    setDeleteTarget(control)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
     try {
-      const result = await deleteControlAction(control.id)
+      const result = await deleteControlAction(deleteTarget.id)
       if (!result.success) throw new Error(result.error ?? 'Failed to delete control')
+      setDeleteTarget(null)
       refreshControls()
     } catch {
-      setToast({ open: true, message: c?.delete?.failed ?? '...', severity: 'error' })
+      setToast({ open: true, message: c?.delete?.failed ?? 'Failed to delete control.', severity: 'error' })
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -199,7 +210,12 @@ const ControlsSection = ({ risk }: Props) => {
                   const vStatus = control.verificationStatus ?? 0
                   const vLabel = t?.enums?.verificationStatus?.[String(vStatus)] ?? ''
                   const vColor = vStatus === 2 ? 'success' : vStatus === 1 ? 'warning' : 'error'
-                  const vEmoji = vStatus === 2 ? '🟢' : vStatus === 1 ? '🟡' : '🔴'
+                  const vIcon =
+                    vStatus === 2
+                      ? 'ri-checkbox-circle-line'
+                      : vStatus === 1
+                        ? 'ri-loader-4-line'
+                        : 'ri-close-circle-line'
 
                   return (
                     <TableRow
@@ -306,11 +322,11 @@ const ControlsSection = ({ risk }: Props) => {
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }}>
                         <Chip
-                          icon={<span style={{ fontSize: 12, marginLeft: 4 }}>{vEmoji}</span>}
+                          icon={<i className={vIcon} style={{ fontSize: 12, marginLeft: 4 }} />}
                           label={vLabel}
                           color={vColor as any}
                           size='small'
-                          variant='outlined'
+                          variant='tonal'
                           sx={{ fontWeight: 600, fontSize: '0.7rem', borderRadius: '6px' }}
                         />
                       </TableCell>
@@ -408,10 +424,10 @@ const ControlsSection = ({ risk }: Props) => {
             >
               {c?.addControl}
             </Button>
-            <Button 
-              variant='text' 
-              size='small' 
-              startIcon={<i className='ri-refresh-line' />} 
+            <Button
+              variant='text'
+              size='small'
+              startIcon={<i className='ri-refresh-line' />}
               onClick={refreshControls}
               sx={{ borderRadius: '6px' }}
             >
@@ -421,10 +437,10 @@ const ControlsSection = ({ risk }: Props) => {
         </Box>
       )}
 
-      <Dialog 
-        open={showForm} 
-        onClose={() => setShowForm(false)} 
-        maxWidth='md' 
+      <Dialog
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        maxWidth='md'
         fullWidth
         PaperProps={{
           sx: {
@@ -432,8 +448,63 @@ const ControlsSection = ({ risk }: Props) => {
           }
         }}
       >
-        <DialogTitle>{c?.dialogTitle}</DialogTitle>
-        <DialogContent>
+        {/* Gradient header */}
+        <Box
+          sx={{
+            position: 'relative',
+            px: 3,
+            py: 2.5,
+            background:
+              'linear-gradient(135deg, var(--mui-palette-primary-dark) 0%, var(--mui-palette-primary-main) 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexShrink: 0,
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              insetInlineStart: 0,
+              top: 0,
+              bottom: 0,
+              width: 5,
+              background: 'rgba(255,255,255,0.35)',
+              borderRadius: '0 4px 4px 0'
+            }
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: '14px',
+                bgcolor: 'rgba(255,255,255,0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-shield-check-line' style={{ fontSize: 20, color: '#fff' }} />
+            </Box>
+            <Typography variant='h6' fontWeight={700} color='white'>
+              {c?.createControl ?? 'Add Control'}
+            </Typography>
+          </Box>
+          <IconButton
+            onClick={() => setShowForm(false)}
+            size='small'
+            sx={{
+              color: 'rgba(255,255,255,0.75)',
+              borderRadius: '10px',
+              transition: 'all 0.2s',
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.15)', transform: 'rotate(90deg)' }
+            }}
+          >
+            <i className='ri-close-line' style={{ fontSize: 18 }} />
+          </IconButton>
+        </Box>
+        <DialogContent sx={{ p: 0 }}>
           <RiskControlsForm
             riskId={risk.id}
             onSuccess={async () => {
@@ -447,6 +518,64 @@ const ControlsSection = ({ risk }: Props) => {
             onCancel={() => setShowForm(false)}
           />
         </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <Dialog
+        open={!!deleteTarget}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '14px' } }}
+      >
+        <Box sx={{ p: 3, textAlign: 'center' }}>
+          <Box
+            sx={{
+              width: 56,
+              height: 56,
+              borderRadius: '14px',
+              bgcolor: 'error.lighter',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              mb: 2
+            }}
+          >
+            <i className='ri-delete-bin-line' style={{ fontSize: 26, color: 'var(--mui-palette-error-main)' }} />
+          </Box>
+          <Typography variant='h6' fontWeight={700} gutterBottom>
+            {t?.common?.confirmDeleteTitle ?? 'Delete Control?'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.7, mb: 3 }}>
+            {t?.common?.confirmDeleteMessage ?? 'This action cannot be undone.'}
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center' }}>
+            <Button
+              variant='outlined'
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              sx={{ textTransform: 'none', borderRadius: '6px', minWidth: 100 }}
+            >
+              {t?.common?.cancel}
+            </Button>
+            <Button
+              variant='contained'
+              color='error'
+              onClick={handleDeleteConfirm}
+              disabled={deleting}
+              startIcon={
+                deleting ? (
+                  <CircularProgress size={14} color='inherit' />
+                ) : (
+                  <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                )
+              }
+              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', minWidth: 100 }}
+            >
+              {deleting ? (t?.common?.deleting ?? 'Deleting…') : t?.common?.delete}
+            </Button>
+          </Box>
+        </Box>
       </Dialog>
 
       <ControlDetailsDialog
@@ -468,9 +597,14 @@ const ControlsSection = ({ risk }: Props) => {
         open={toast.open}
         autoHideDuration={3500}
         onClose={() => setToast(p => ({ ...p, open: false }))}
-        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity={toast.severity} onClose={() => setToast(p => ({ ...p, open: false }))} sx={{ width: '100%' }}>
+        <Alert
+          severity={toast.severity}
+          variant='filled'
+          onClose={() => setToast(p => ({ ...p, open: false }))}
+          sx={{ width: '100%' }}
+        >
           {toast.message}
         </Alert>
       </Snackbar>
