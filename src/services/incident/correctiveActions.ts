@@ -76,7 +76,7 @@ export const approveCorrectiveAction = async (id: string, payload: { id: string;
   })
 }
 
-export const generateCorrectiveActionNumber = async (): Promise<{ actionNumber: string }> => {
+export const generateCorrectiveActionNumber = async (): Promise<{ number: string }> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionGenerateNumber)
   
   return response.data
@@ -125,6 +125,6 @@ export const getActionAttachments = async (actionId: string): Promise<any[]> => 
 
 export const deleteActionAttachment = async (actionId: string, attachmentId: string): Promise<void> => {
   await axiosInstance.delete(
-    `${ENDPOINT_PATHS.incidents.correctiveActionAttachments.replace('{actionId}', actionId)}/${attachmentId}`
+    ENDPOINT_PATHS.incidents.correctiveActionAttachmentDelete.replace('{attachmentId}', attachmentId)
   )
 }

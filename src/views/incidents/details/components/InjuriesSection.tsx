@@ -92,14 +92,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
       )
     ),
-    jobTitle: v.pipe(
-      v.string(),
-      v.nonEmpty(isArabic ? 'المسمى الوظيفي مطلوب' : 'Job title is required'),
-      v.regex(
-        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
-        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
-      )
-    ),
+    jobTitle: v.string(),
     injuryType: v.pipe(v.number(isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required'), v.minValue(1, isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required')),
     bodyArea: v.pipe(v.string(), v.nonEmpty(isArabic ? 'منطقة الجسم مطلوبة' : 'Body area is required')),
     firstAidType: v.pipe(v.number(isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required'), v.minValue(1, isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required')),
@@ -293,7 +286,7 @@ return options
       type: 'custom',
       gridCols: 12,
       render: (field, { setValue }) => {
-        const names = (field.value || '').split(',').filter(Boolean)
+        const names = (field.value || '').split(',').map((n: string) => n.trim()).filter(Boolean)
         const slugs = names.map((name: string) => BODY_PARTS_REVERSE_MAP_ALL[name] || BODY_PARTS_REVERSE_MAP_ALL[name.toLowerCase()] || name)
         const slugsValue = slugs.join(',')
 

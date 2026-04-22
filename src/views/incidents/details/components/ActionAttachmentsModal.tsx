@@ -81,16 +81,30 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
     }
   }
 
-  const handleDelete = async (attachmentId: string) => {
-    if (!window.confirm(shared.ConfirmDelete || 'Are you sure?')) return
+  const [openDeleteConfirm, setOpenDeleteConfirm] = useState(false)
+  const [attachmentToDelete, setAttachmentToDelete] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  const handleDelete = (attachmentId: string) => {
+    setAttachmentToDelete(attachmentId)
+    setOpenDeleteConfirm(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!attachmentToDelete || !actionId) return
+    setDeleting(true)
 
     try {
-      await deleteActionAttachment(actionId, attachmentId)
+      await deleteActionAttachment(actionId, attachmentToDelete)
       toast.success(shared.DeletedSuccessfully || 'Deleted successfully')
+      setOpenDeleteConfirm(false)
+      setAttachmentToDelete(null)
       fetchAttachments()
     } catch (error) {
       console.error('Delete failed:', error)
       toast.error(shared.DeleteError || 'Failed to delete')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -234,11 +248,27 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 6, py: 4 }}>
+      <DialogActions sx={{ px: 6, py: 4 , mt: 3}}>
         <Button variant='outlined' color='secondary' onClick={onClose} sx={{ borderRadius: '8px' }}>
           {shared.Close || 'Close'}
         </Button>
       </DialogActions>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={openDeleteConfirm} onClose={() => setOpenDeleteConfirm(false)} maxWidth='xs' fullWidth>
+        <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
+        <DialogContent>
+          <Typography>
+            {locale === 'ar' ? 'هل أنت متأكد من حذف هذا المرفق؟' : 'Are you sure you want to delete this attachment?'}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenDeleteConfirm(false)}>{shared.Cancel || 'Cancel'}</Button>
+          <Button onClick={handleConfirmDelete} color='error' variant='contained' disabled={deleting}>
+            {deleting ? <CircularProgress size={18} color='inherit' /> : (shared.Delete || 'Delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Dialog>
   )
 }

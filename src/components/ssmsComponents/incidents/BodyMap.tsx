@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 
-import { Box, Typography, Button, ButtonGroup, Divider } from '@mui/material'
+import { Box, Typography, Button, ButtonGroup } from '@mui/material'
 
 import Body from "@mjcdev/react-body-highlighter"
 
@@ -18,8 +18,6 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
   const dictionary = useDictionary()
   const [selectedParts, setSelectedParts] = useState<string[]>([])
   const [side, setSide] = useState<'front' | 'back'>('front')
-  const containerRef = useRef<HTMLDivElement>(null)
-  const lastClickX = useRef<number>(0)
 
   // Sync with prop value
   useEffect(() => {
@@ -44,24 +42,17 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
     }
   }, [value])
 
-  const handleClick = (bodyPart: any) => {
-    let part = bodyPart.slug
+  const handleClick = (bodyPart: any, clickedSide?: string) => {
+    const slug = bodyPart.slug
+    const sideInfo = clickedSide || bodyPart.side
 
-    if (!part) return
+    if (!slug) return
 
-    // Automatic side detection
-    if (containerRef.current) {
-      const center = containerRef.current.clientWidth / 2
-      const isLeftSideOfScreen = lastClickX.current < center
+    // Use library's detected side if available, otherwise just use slug
+    let part = slug
 
-      // Screen-based detection (Intuitive for user)
-      // Screen Left = Left, Screen Right = Right
-      const detectedSide: 'left' | 'right' = isLeftSideOfScreen ? 'left' : 'right'
-
-      // Only apply prefix if the part doesn't already have one
-      if (detectedSide && !part.startsWith('left-') && !part.startsWith('right-')) {
-        part = `${detectedSide}-${part}`
-      }
+    if (sideInfo && !part.startsWith('left-') && !part.startsWith('right-')) {
+      part = `${sideInfo}-${part}`
     }
 
     const updated = selectedParts.includes(part)
@@ -70,14 +61,6 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
 
     setSelectedParts(updated)
     onChange(updated.join(','))
-  }
-
-  const handleContainerMouseDown = (e: React.MouseEvent) => {
-    if (containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect()
-
-      lastClickX.current = e.clientX - rect.left
-    }
   }
 
   return (
@@ -117,7 +100,7 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
               bgcolor: 'primary.lighter'
             }}
           >
-            <i className='ri-arrow-left-line' /> {dictionary['shared']?.Left || 'Your Left / يسارك'}
+            <i className='ri-arrow-left-line' /> {dictionary['shared']?.Left || 'Anatomical Right (Viewer Left) / يمين المصاب'}
           </Typography>
           <Typography
             variant='caption'
@@ -133,7 +116,7 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
               bgcolor: 'primary.lighter'
             }}
           >
-            {dictionary['shared']?.Right || 'Your Right / يمينك'} <i className='ri-arrow-right-line' />
+            {dictionary['shared']?.Right || 'Anatomical Left (Viewer Right) / يسار المصاب'} <i className='ri-arrow-right-line' />
           </Typography>
         </Box>
 
@@ -162,8 +145,6 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
 
         {/* Interactive Body Component */}
         <Box
-          ref={containerRef}
-          onMouseDown={handleContainerMouseDown}
           sx={{
             display: 'flex',
             justifyContent: 'center',
@@ -180,15 +161,32 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
           }}
         >
           <Body
-            data={selectedParts.map(p => {
-              const sideVal = p.startsWith('left-') ? 'left' : p.startsWith('right-') ? 'right' : undefined
-              const baseSlug = p.replace('left-', '').replace('right-', '')
+            data={Object.entries(
+              selectedParts.reduce((acc, p) => {
+                const isLeft = p.startsWith('left-')
+                const isRight = p.startsWith('right-')
+                const baseSlug = p.replace('left-', '').replace('right-', '')
 
-              return {
-                slug: baseSlug as any,
-                intensity: 2,
-                side: sideVal
+                if (!acc[baseSlug]) acc[baseSlug] = { left: false, right: false, generic: false }
+                if (isLeft) acc[baseSlug].left = true
+                else if (isRight) acc[baseSlug].right = true
+                else acc[baseSlug].generic = true
+
+                return acc
+              }, {} as Record<string, { left: boolean; right: boolean; generic: boolean }>)
+            ).flatMap(([slug, flags]) => {
+              // If both sides are selected, or the generic part is selected,
+              // return a single entry without a side to highlight everything
+              if (flags.generic || (flags.left && flags.right)) {
+                return [{ slug: slug as any, intensity: 2 }]
               }
+
+              const results = []
+
+              if (flags.left) results.push({ slug: slug as any, intensity: 2, side: 'left' as const })
+              if (flags.right) results.push({ slug: slug as any, intensity: 2, side: 'right' as const })
+
+              return results
             })}
             onBodyPartClick={handleClick}
             side={side}
