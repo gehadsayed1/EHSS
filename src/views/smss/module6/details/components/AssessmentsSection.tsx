@@ -16,8 +16,9 @@ import {
   Tooltip,
   Button,
   Dialog,
-  DialogTitle,
-  DialogContent
+  DialogContent,
+  DialogActions,
+  CircularProgress
 } from '@mui/material'
 import type { RiskAssessmentResponse } from '@/services/riskAssessmentService'
 import { getRiskAssessments } from '@/services/riskAssessmentService'
@@ -62,6 +63,8 @@ const AssessmentsSection = ({ riskId }: Props) => {
   const [showForm, setShowForm] = useState(false)
   const [editAssessment, setEditAssessment] = useState<RiskAssessmentResponse | null>(null)
   const [viewAssessment, setViewAssessment] = useState<RiskAssessmentResponse | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<RiskAssessmentResponse | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const refresh = async () => {
     try {
@@ -80,13 +83,21 @@ const AssessmentsSection = ({ riskId }: Props) => {
   }, [riskId])
 
   const handleDelete = async (assessment: RiskAssessmentResponse) => {
-    if (!window.confirm(t?.common?.confirmDeleteMessage)) return
+    setDeleteTarget(assessment)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
     try {
-      const result = await deleteAssessmentAction(assessment.id, riskId)
+      const result = await deleteAssessmentAction(deleteTarget.id, riskId)
       if (!result.success) throw new Error(result.error)
+      setDeleteTarget(null)
       await refresh()
     } catch {
       // warn only
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -278,61 +289,72 @@ const AssessmentsSection = ({ riskId }: Props) => {
                         />
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }} align='center'>
-                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
                           <Tooltip title={t?.common?.view}>
                             <Button
                               variant='outlined'
                               size='small'
-                              startIcon={<i className='ri-eye-line' style={{ fontSize: 14 }} />}
+                              startIcon={<i className='ri-eye-line' style={{ fontSize: 13 }} />}
                               onClick={() => setViewAssessment(assessment)}
                               sx={{
                                 textTransform: 'none',
-                                fontSize: '0.75rem',
+                                fontSize: '0.72rem',
                                 fontWeight: 600,
-                                px: 2,
-                                py: 1,
+                                width: 90,
+                                height: 32,
+                                px: 0,
                                 borderColor: 'primary.main',
                                 color: 'primary.main',
                                 borderRadius: '6px',
-                                '&:hover': { bgcolor: 'primary.lighter' }
+                                '&:hover': { borderColor: 'primary.dark', bgcolor: 'primary.lighter' }
                               }}
                             >
                               {t?.common?.view}
                             </Button>
                           </Tooltip>
                           <Tooltip title={t?.common?.edit}>
-                            <IconButton
+                            <Button
+                              variant='outlined'
                               size='small'
+                              startIcon={<i className='ri-edit-line' style={{ fontSize: 13 }} />}
                               onClick={() => openEdit(assessment)}
                               sx={{
-                                color: 'warning.main',
-                                border: '1px solid',
+                                textTransform: 'none',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                width: 90,
+                                height: 32,
+                                px: 0,
                                 borderColor: 'warning.main',
-                                bgcolor: 'warning.lighter',
-                                p: 1.25,
+                                color: 'warning.main',
                                 borderRadius: '6px',
-                                '&:hover': { bgcolor: 'warning.light' }
+                                '&:hover': { borderColor: 'warning.dark', bgcolor: 'warning.lighter' }
                               }}
                             >
-                              <i className='ri-edit-line' style={{ fontSize: 14 }} />
-                            </IconButton>
+                              {t?.common?.edit}
+                            </Button>
                           </Tooltip>
                           <Tooltip title={t?.common?.delete}>
-                            <IconButton
+                            <Button
+                              variant='outlined'
                               size='small'
+                              startIcon={<i className='ri-delete-bin-line' style={{ fontSize: 13 }} />}
                               onClick={() => handleDelete(assessment)}
                               sx={{
-                                color: 'error.main',
-                                border: '1px solid',
+                                textTransform: 'none',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                width: 90,
+                                height: 32,
+                                px: 0,
                                 borderColor: 'error.main',
-                                bgcolor: 'error.lighter',
-                                p: 1.25,
+                                color: 'error.main',
                                 borderRadius: '6px',
-                                '&:hover': { bgcolor: 'error.light' }
+                                '&:hover': { borderColor: 'error.dark', bgcolor: 'error.lighter' }
                               }}
                             >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                            </IconButton>
+                              {t?.common?.delete}
+                            </Button>
                           </Tooltip>
                         </Box>
                       </TableCell>
@@ -388,12 +410,72 @@ const AssessmentsSection = ({ riskId }: Props) => {
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: '14px'
+            borderRadius: '14px',
+            overflow: 'hidden'
           }
         }}
       >
-        <DialogTitle>{editAssessment ? a?.editAssessment : a?.conductAssessment}</DialogTitle>
-        <DialogContent>
+        {/* Gradient header */}
+        <Box
+          sx={{
+            position: 'relative',
+            px: 3,
+            py: 2.5,
+            background: editAssessment
+              ? 'linear-gradient(135deg, var(--mui-palette-warning-dark) 0%, var(--mui-palette-warning-main) 100%)'
+              : 'linear-gradient(135deg, var(--mui-palette-primary-dark) 0%, var(--mui-palette-primary-main) 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexShrink: 0,
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              insetInlineStart: 0,
+              top: 0,
+              bottom: 0,
+              width: 5,
+              background: 'rgba(255,255,255,0.35)',
+              borderRadius: '0 4px 4px 0'
+            }
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: '14px',
+                bgcolor: 'rgba(255,255,255,0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-survey-line' style={{ fontSize: 20, color: '#fff' }} />
+            </Box>
+            <Typography variant='h6' fontWeight={700} color='white'>
+              {editAssessment ? a?.editAssessment : a?.conductAssessment}
+            </Typography>
+          </Box>
+          <IconButton
+            onClick={() => {
+              setShowForm(false)
+              setEditAssessment(null)
+            }}
+            size='small'
+            sx={{
+              color: 'rgba(255,255,255,0.75)',
+              borderRadius: '10px',
+              transition: 'all 0.2s',
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.15)', transform: 'rotate(90deg)' }
+            }}
+          >
+            <i className='ri-close-line' style={{ fontSize: 18 }} />
+          </IconButton>
+        </Box>
+        <DialogContent sx={{ p: 0 }}>
           <AssessmentForm
             riskId={riskId}
             editAssessment={editAssessment}
@@ -406,6 +488,64 @@ const AssessmentsSection = ({ riskId }: Props) => {
         </DialogContent>
       </Dialog>
 
+      {/* Delete Confirmation */}
+      <Dialog
+        open={!!deleteTarget}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '14px' } }}
+      >
+        <Box sx={{ p: 3, textAlign: 'center' }}>
+          <Box
+            sx={{
+              width: 56,
+              height: 56,
+              borderRadius: '14px',
+              bgcolor: 'error.lighter',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              mb: 2
+            }}
+          >
+            <i className='ri-delete-bin-line' style={{ fontSize: 26, color: 'var(--mui-palette-error-main)' }} />
+          </Box>
+          <Typography variant='h6' fontWeight={700} gutterBottom>
+            {t?.common?.confirmDeleteTitle ?? 'Delete Assessment?'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.7, mb: 3 }}>
+            {t?.common?.confirmDeleteMessage ?? 'This action cannot be undone.'}
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center' }}>
+            <Button
+              variant='outlined'
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              sx={{ textTransform: 'none', borderRadius: '6px', minWidth: 100 }}
+            >
+              {t?.common?.cancel}
+            </Button>
+            <Button
+              variant='contained'
+              color='error'
+              onClick={handleDeleteConfirm}
+              disabled={deleting}
+              startIcon={
+                deleting ? (
+                  <CircularProgress size={14} color='inherit' />
+                ) : (
+                  <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                )
+              }
+              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', minWidth: 100 }}
+            >
+              {deleting ? (t?.common?.deleting ?? 'Deleting…') : t?.common?.delete}
+            </Button>
+          </Box>
+        </Box>
+      </Dialog>
+
       <AssessmentDetailsDialog
         open={!!viewAssessment}
         onClose={() => setViewAssessment(null)}
@@ -413,6 +553,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
         onEdit={() => viewAssessment && openEdit(viewAssessment)}
         onDeleted={async () => {
           setViewAssessment(null)
+          setDeleteTarget(null)
           await refresh()
         }}
       />
