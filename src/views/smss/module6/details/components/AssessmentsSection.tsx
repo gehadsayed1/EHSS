@@ -41,7 +41,7 @@ const RiskChip = ({ likelihood, severity }: { likelihood: number; severity: numb
       label={`${getRiskLevelLabel(level)} (${score})`}
       size='small'
       color={getRiskLevelMuiColor(level)}
-      sx={{ fontWeight: 600, fontSize: '0.75rem' }}
+      sx={{ fontWeight: 600, fontSize: '0.75rem', borderRadius: '6px' }}
     />
   )
 }
@@ -113,39 +113,69 @@ const AssessmentsSection = ({ riskId }: Props) => {
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Typography variant='h6' fontWeight={600}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 3,
+          pb: 2,
+          borderBottom: '1.5px solid',
+          borderColor: 'divider'
+        }}
+      >
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: '14px',
+            background: `linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            boxShadow: `0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)`
+          }}
+        >
+          <i className='ri-clipboard-check-line' style={{ fontSize: 18, color: 'white' }} />
+        </Box>
+        <Box>
+          <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
             {a?.title}
           </Typography>
-          <Chip
-            label={assessments.length}
-            size='small'
-            color='primary'
-            variant='outlined'
-            sx={{ height: 24, fontSize: '0.75rem' }}
-          />
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+            {assessments.length} {assessments.length === 1 ? 'assessment' : 'assessments'}
+          </Typography>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' style={{ fontSize: 16 }} />}
-            onClick={() => {
-              setEditAssessment(null)
-              setShowForm(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 500, px: 2, py: 0.75, borderRadius: 1 }}
-          >
-            {a?.conductAssessment}
-          </Button>
-          <IconButton
-            size='small'
-            sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
-            onClick={refresh}
-          >
-            <i className='ri-refresh-line' />
-          </IconButton>
-        </Box>
+        <Chip
+          label={assessments.length}
+          size='small'
+          color='primary'
+          variant='outlined'
+          sx={{ ml: 'auto', height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+        />
+      </Box>
+
+      {/* Action buttons */}
+      <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
+        <Button
+          variant='contained'
+          startIcon={<i className='ri-add-line' style={{ fontSize: 16 }} />}
+          onClick={() => {
+            setEditAssessment(null)
+            setShowForm(true)
+          }}
+          sx={{ textTransform: 'none', fontWeight: 600, px: 2, py: 0.75, borderRadius: '6px' }}
+        >
+          {a?.conductAssessment}
+        </Button>
+        <IconButton
+          size='small'
+          sx={{ color: 'text.secondary', borderRadius: '6px', '&:hover': { color: 'primary.main' } }}
+          onClick={refresh}
+        >
+          <i className='ri-refresh-line' />
+        </IconButton>
       </Box>
 
       {/* Table */}
@@ -155,9 +185,9 @@ const AssessmentsSection = ({ riskId }: Props) => {
             component={Paper}
             elevation={0}
             sx={{
-              border: '1px solid',
+              border: '1.5px solid',
               borderColor: 'grey.300',
-              borderRadius: 0,
+              borderRadius: '14px',
               overflow: 'hidden',
               minWidth: 'max-content'
             }}
@@ -244,7 +274,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
                           label={decisionLabel}
                           size='small'
                           color={decisionColor}
-                          sx={{ fontWeight: 600, fontSize: '0.75rem' }}
+                          sx={{ fontWeight: 600, fontSize: '0.75rem', borderRadius: '6px' }}
                         />
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }} align='center'>
@@ -258,11 +288,12 @@ const AssessmentsSection = ({ riskId }: Props) => {
                               sx={{
                                 textTransform: 'none',
                                 fontSize: '0.75rem',
-                                fontWeight: 500,
+                                fontWeight: 600,
                                 px: 2,
                                 py: 1,
                                 borderColor: 'primary.main',
                                 color: 'primary.main',
+                                borderRadius: '6px',
                                 '&:hover': { bgcolor: 'primary.lighter' }
                               }}
                             >
@@ -279,6 +310,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
                                 borderColor: 'warning.main',
                                 bgcolor: 'warning.lighter',
                                 p: 1.25,
+                                borderRadius: '6px',
                                 '&:hover': { bgcolor: 'warning.light' }
                               }}
                             >
@@ -295,6 +327,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
                                 borderColor: 'error.main',
                                 bgcolor: 'error.lighter',
                                 p: 1.25,
+                                borderRadius: '6px',
                                 '&:hover': { bgcolor: 'error.light' }
                               }}
                             >
@@ -317,7 +350,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
             py: 8,
             border: '2px dashed',
             borderColor: 'divider',
-            borderRadius: 2,
+            borderRadius: '14px',
             bgcolor: 'action.hover'
           }}
         >
@@ -338,6 +371,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
             size='small'
             startIcon={<i className='ri-add-line' />}
             onClick={() => setShowForm(true)}
+            sx={{ borderRadius: '6px' }}
           >
             {a?.conductAssessment}
           </Button>
@@ -352,6 +386,11 @@ const AssessmentsSection = ({ riskId }: Props) => {
         }}
         maxWidth='md'
         fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '14px'
+          }
+        }}
       >
         <DialogTitle>{editAssessment ? a?.editAssessment : a?.conductAssessment}</DialogTitle>
         <DialogContent>

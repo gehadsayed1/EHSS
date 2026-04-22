@@ -177,6 +177,7 @@ const ReviewEntry = ({
               bgcolor: alpha(eff.accent, 0.1),
               color: eff.accent,
               border: `1px solid ${alpha(eff.accent, 0.25)}`,
+              borderRadius: '6px',
               '& .MuiChip-icon': { marginLeft: '4px' }
             }}
           />
@@ -192,7 +193,8 @@ const ReviewEntry = ({
                 fontWeight: 700,
                 bgcolor: alpha(isDark ? '#fbbf24' : '#d97706', 0.1),
                 color: isDark ? '#fbbf24' : '#d97706',
-                border: `1px solid ${alpha(isDark ? '#fbbf24' : '#d97706', 0.25)}`
+                border: `1px solid ${alpha(isDark ? '#fbbf24' : '#d97706', 0.25)}`,
+                borderRadius: '6px'
               }}
             />
           )}
@@ -212,6 +214,7 @@ const ReviewEntry = ({
                 sx={{
                   p: 0.5,
                   color: 'text.disabled',
+                  borderRadius: '6px',
                   '&:hover': { color: 'error.main', bgcolor: alpha(theme.palette.error.main, 0.08) }
                 }}
               >
@@ -569,16 +572,40 @@ const ReviewsSection = () => {
         sx={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          gap: 2,
           mb: 3,
-          flexWrap: 'wrap',
-          gap: 1.5
+          pb: 2,
+          borderBottom: '1.5px solid',
+          borderColor: 'divider',
+          flexWrap: 'wrap'
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Typography variant='h6' fontWeight={700}>
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: '14px',
+            background: `linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            boxShadow: `0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)`
+          }}
+        >
+          <i className='ri-search-eye-line' style={{ fontSize: 18, color: 'white' }} />
+        </Box>
+        <Box>
+          <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
             {r?.title}
           </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+            {reviews.length !== 1
+              ? r?.reviewCountPlural?.replace('{count}', String(reviews.length))
+              : r?.reviewCount?.replace('{count}', String(reviews.length))}
+          </Typography>
+        </Box>
+        <Box sx={{ ml: 'auto', display: 'flex', gap: 1, alignItems: 'center' }}>
           <Chip
             label={
               reviews.length !== 1
@@ -588,7 +615,7 @@ const ReviewsSection = () => {
             size='small'
             color='primary'
             variant='outlined'
-            sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600 }}
+            sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600, borderRadius: '6px' }}
           />
           {isClosed && (
             <Chip
@@ -601,18 +628,22 @@ const ReviewsSection = () => {
                 fontWeight: 700,
                 bgcolor: alpha(theme.palette.error.main, 0.1),
                 color: 'error.main',
-                border: `1px solid ${alpha(theme.palette.error.main, 0.25)}`
+                border: `1px solid ${alpha(theme.palette.error.main, 0.25)}`,
+                borderRadius: '6px'
               }}
             />
           )}
         </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
+      </Box>
+
+      {/* Action buttons */}
+      <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
           <Button
             variant='contained'
             size='small'
             startIcon={<i className='ri-add-line' style={{ fontSize: 14 }} />}
             onClick={() => setShowForm(true)}
-            sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: 1.5, fontSize: '0.8rem' }}
+            sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
           >
             {r?.addReview}
           </Button>
@@ -623,18 +654,17 @@ const ReviewsSection = () => {
               color='error'
               startIcon={<i className='ri-lock-line' style={{ fontSize: 14 }} />}
               onClick={() => setCloseRiskOpen(true)}
-              sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: 1.5, fontSize: '0.8rem' }}
+              sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
             >
               {r?.closeRisk}
             </Button>
           )}
           <Tooltip title={t?.common?.refresh}>
-            <IconButton size='small' sx={{ color: 'text.secondary' }} onClick={fetchReviews}>
+            <IconButton size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }} onClick={fetchReviews}>
               <i className='ri-refresh-line' style={{ fontSize: 16 }} />
             </IconButton>
           </Tooltip>
         </Box>
-      </Box>
 
       {/* ── Timeline ── */}
       {reviews.length > 0 ? (
@@ -656,7 +686,7 @@ const ReviewsSection = () => {
           sx={{
             textAlign: 'center',
             py: 8,
-            borderRadius: 2,
+            borderRadius: '14px',
             border: `2px dashed ${theme.palette.divider}`,
             bgcolor: alpha(theme.palette.action.hover, 0.4)
           }}
@@ -687,7 +717,7 @@ const ReviewsSection = () => {
             size='small'
             startIcon={<i className='ri-add-line' />}
             onClick={() => setShowForm(true)}
-            sx={{ textTransform: 'none', borderRadius: 1.5 }}
+            sx={{ textTransform: 'none', borderRadius: '6px' }}
           >
             {r?.addFirstReview}
           </Button>
@@ -695,7 +725,13 @@ const ReviewsSection = () => {
       )}
 
       {/* ── Dialogs ── */}
-      <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth='md' fullWidth>
+      <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth='md' fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '14px'
+          }
+        }}
+      >
         <DialogTitle>{r?.dialogTitle}</DialogTitle>
         <DialogContent>
           <ReviewForm riskId={risk.id} onSuccess={handleFormSuccess} onCancel={() => setShowForm(false)} />
@@ -738,7 +774,7 @@ const ReviewsSection = () => {
             size='small'
             onClick={() => setReopenOpen(false)}
             disabled={reopening}
-            sx={{ textTransform: 'none', borderRadius: 1.5 }}
+            sx={{ textTransform: 'none', borderRadius: '6px' }}
           >
             {t?.common?.cancel}
           </Button>
@@ -755,7 +791,7 @@ const ReviewsSection = () => {
                 <i className='ri-lock-unlock-line' style={{ fontSize: 13 }} />
               )
             }
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5 }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
           >
             {reopening ? r?.reopen?.confirming : r?.reopen?.confirm}
           </Button>

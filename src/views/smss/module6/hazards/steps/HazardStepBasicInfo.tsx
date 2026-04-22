@@ -221,30 +221,34 @@ const HazardStepBasicInfo = ({
                 sx={fieldSx}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField
-                fullWidth
-                required
-                multiline
-                rows={2}
-                label={f?.descriptionEn ?? 'Description (EN)'}
-                value={form.description}
-                onChange={e => patch({ description: e.target.value })}
-                placeholder={f?.descriptionEnPlaceholder ?? 'Describe the hazard in detail…'}
-                sx={fieldSx}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField
-                fullWidth
-                multiline
-                rows={2}
-                label={f?.descriptionAr ?? 'Description (AR)'}
-                value={form.descriptionAr}
-                onChange={e => patch({ descriptionAr: e.target.value })}
-                inputProps={{ dir: 'rtl' }}
-                sx={fieldSx}
-              />
+            <Grid size={{ xs: 12 }}>
+              <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+                <Box sx={{ flex: 1 }}>
+                  <TextField
+                    fullWidth
+                    required
+                    multiline
+                    rows={2}
+                    label={f?.descriptionEn ?? 'Description (EN)'}
+                    value={form.description}
+                    onChange={e => patch({ description: e.target.value })}
+                    placeholder={f?.descriptionEnPlaceholder ?? 'Describe the hazard in detail…'}
+                    sx={fieldSx}
+                  />
+                </Box>
+                <Box sx={{ flex: 1 }}>
+                  <TextField
+                    fullWidth
+                    multiline
+                    rows={2}
+                    label={f?.descriptionAr ?? 'Description (AR)'}
+                    value={form.descriptionAr}
+                    onChange={e => patch({ descriptionAr: e.target.value })}
+                    inputProps={{ dir: 'rtl' }}
+                    sx={fieldSx}
+                  />
+                </Box>
+              </Box>
             </Grid>
           </Grid>
         </Box>
@@ -261,49 +265,57 @@ const HazardStepBasicInfo = ({
               subtitle={s?.taskConsequenceSubtitle ?? 'Describe the task involved and potential consequences'}
             />
             <Grid container spacing={2}>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label={f?.taskProcessEn ?? 'Task or Process (EN)'}
-                  value={form.taskOrProcess}
-                  onChange={e => patch({ taskOrProcess: e.target.value })}
-                  placeholder={f?.taskProcessEnPlaceholder ?? 'e.g. Maintenance, Chemical handling…'}
-                  sx={fieldSx}
-                />
+              <Grid size={{ xs: 12 }}>
+                <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+                  <Box sx={{ flex: 1 }}>
+                    <TextField
+                      fullWidth
+                      label={f?.taskProcessEn ?? 'Task or Process (EN)'}
+                      value={form.taskOrProcess}
+                      onChange={e => patch({ taskOrProcess: e.target.value })}
+                      placeholder={f?.taskProcessEnPlaceholder ?? 'e.g. Maintenance, Chemical handling…'}
+                      sx={fieldSx}
+                    />
+                  </Box>
+                  <Box sx={{ flex: 1 }}>
+                    <TextField
+                      fullWidth
+                      label={f?.taskProcessAr ?? 'Task or Process (AR)'}
+                      value={form.taskOrProcessAr}
+                      onChange={e => patch({ taskOrProcessAr: e.target.value })}
+                      inputProps={{ dir: 'rtl' }}
+                      sx={fieldSx}
+                    />
+                  </Box>
+                </Box>
               </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label={f?.taskProcessAr ?? 'Task or Process (AR)'}
-                  value={form.taskOrProcessAr}
-                  onChange={e => patch({ taskOrProcessAr: e.target.value })}
-                  inputProps={{ dir: 'rtl' }}
-                  sx={fieldSx}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={2}
-                  label={f?.potentialConsequenceEn ?? 'Potential Consequence (EN)'}
-                  value={form.potentialConsequence}
-                  onChange={e => patch({ potentialConsequence: e.target.value })}
-                  placeholder={f?.potentialConsequenceEnPlaceholder ?? 'e.g. Chemical burns, respiratory issues…'}
-                  sx={fieldSx}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={2}
-                  label={f?.potentialConsequenceAr ?? 'Potential Consequence (AR)'}
-                  value={form.potentialConsequenceAr}
-                  onChange={e => patch({ potentialConsequenceAr: e.target.value })}
-                  inputProps={{ dir: 'rtl' }}
-                  sx={fieldSx}
-                />
+              <Grid size={{ xs: 12 }}>
+                <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+                  <Box sx={{ flex: 1 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      rows={2}
+                      label={f?.potentialConsequenceEn ?? 'Potential Consequence (EN)'}
+                      value={form.potentialConsequence}
+                      onChange={e => patch({ potentialConsequence: e.target.value })}
+                      placeholder={f?.potentialConsequenceEnPlaceholder ?? 'e.g. Chemical burns, respiratory issues…'}
+                      sx={fieldSx}
+                    />
+                  </Box>
+                  <Box sx={{ flex: 1 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      rows={2}
+                      label={f?.potentialConsequenceAr ?? 'Potential Consequence (AR)'}
+                      value={form.potentialConsequenceAr}
+                      onChange={e => patch({ potentialConsequenceAr: e.target.value })}
+                      inputProps={{ dir: 'rtl' }}
+                      sx={fieldSx}
+                    />
+                  </Box>
+                </Box>
               </Grid>
             </Grid>
           </Box>

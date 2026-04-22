@@ -373,19 +373,23 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
         </Grid>
 
         {/* Notes */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <TextField fullWidth multiline rows={3} label={f?.notesEn} value={form.notes} onChange={set('notes')} />
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <TextField
-            fullWidth
-            multiline
-            rows={3}
-            label={f?.notesAr}
-            value={form.notesAr}
-            onChange={set('notesAr')}
-            inputProps={{ dir: 'rtl' }}
-          />
+        <Grid size={{ xs: 12 }}>
+          <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
+            <Box sx={{ flex: 1 }}>
+              <TextField fullWidth multiline rows={3} label={f?.notesEn} value={form.notes} onChange={set('notes')} />
+            </Box>
+            <Box sx={{ flex: 1 }}>
+              <TextField
+                fullWidth
+                multiline
+                rows={3}
+                label={f?.notesAr}
+                value={form.notesAr}
+                onChange={set('notesAr')}
+                inputProps={{ dir: 'rtl' }}
+              />
+            </Box>
+          </Box>
         </Grid>
 
         {/* Actions */}

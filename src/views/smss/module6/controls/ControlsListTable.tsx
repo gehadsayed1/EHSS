@@ -29,8 +29,24 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Avatar
+  Avatar,
+  Autocomplete
 } from '@mui/material'
+
+// Field styling from design system
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
 import { getControls } from '@/services/controlService'
 import { invalidateControlsCache } from '@/services/controlService'
 import type { ControlItem, ControlPagedResponse } from '@/services/controlService'
@@ -135,19 +151,31 @@ const ControlsListTable = ({
   const v = c?.verification ?? {}
   const dictionary = useDictionary()
 
-  const VERIFICATION_OPTIONS = [
-    { value: '' as const, label: l.allStatuses ?? 'All Statuses' },
-    { value: 0 as const, label: v.notVerified ?? 'Not Verified' },
-    { value: 1 as const, label: v.inProgress ?? 'In Progress' },
-    { value: 2 as const, label: v.verified ?? 'Verified' }
+  // Options for Autocomplete components
+  const CONTROL_TYPE_OPTIONS = [
+    { value: '', label: l?.allTypes ?? 'All Types', description: 'Show all control types' },
+    ...CONTROL_TYPES.map(item => ({
+      value: item.index,
+      label: item.englishName,
+      description: `Filter by ${item.englishName} control type`
+    }))
   ]
 
-  // Build translated control type options using enums translations
-  const ctEnum = t?.enums?.controlType
-  const translatedControlTypes = CONTROL_TYPES.map(item => ({
-    ...item,
-    displayName: ctEnum?.[String(item.index)] ?? item.englishName
-  }))
+  const VERIFICATION_OPTIONS = [
+    { value: '', label: v?.all ?? 'All Verification', description: 'Show all verification statuses' },
+    { value: 0, label: v?.notVerified ?? 'Not Verified', description: 'Controls requiring verification' },
+    { value: 1, label: v?.inProgress ?? 'In Progress', description: 'Verification in progress' },
+    { value: 2, label: v?.verified ?? 'Verified', description: 'Verified controls' }
+  ]
+
+  const USER_OPTIONS = [
+    { value: '', label: l?.allUsers ?? 'All Users', description: 'Show all responsible users' },
+    ...ssrUsers.map(u => ({
+      value: u.id,
+      label: (u as any).fullName ?? (u as any).userName ?? u.id,
+      description: `Filter by ${(u as any).fullName ?? (u as any).userName ?? u.id}`
+    }))
+  ]
 
   const [items, setItems] = useState<ControlItem[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
@@ -167,6 +195,10 @@ const ControlsListTable = ({
   // Users come from SSR props — no client-side fetch needed
   const [users] = useState<User[]>(ssrUsers)
   const [modalOpen, setModalOpen] = useState(false)
+
+  const selectedControlType = CONTROL_TYPE_OPTIONS.find(o => String(o.value) === String(controlTypeFilter)) ?? CONTROL_TYPE_OPTIONS[0]
+  const selectedVerification = VERIFICATION_OPTIONS.find(o => String(o.value) === String(verificationFilter)) ?? VERIFICATION_OPTIONS[0]
+  const selectedUser = USER_OPTIONS.find(o => o.value === responsibleUserFilter) ?? USER_OPTIONS[0]
   const [editTarget, setEditTarget] = useState<ControlItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ControlItem | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -267,7 +299,7 @@ const ControlsListTable = ({
       </Box>
 
       {/* Filter Card */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
         <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
           <TextField
             size='small'
@@ -284,69 +316,115 @@ const ControlsListTable = ({
                 </InputAdornment>
               )
             }}
-            sx={{ flex: 1, minWidth: 220 }}
+            sx={{ flex: 1, minWidth: 220, ...fieldSx }}
           />
 
-          <FormControl size='small' sx={{ minWidth: 175 }}>
-            <InputLabel>{l.controlTypeFilter ?? 'Control Type'}</InputLabel>
-            <Select
-              label={l.controlTypeFilter ?? 'Control Type'}
-              value={controlTypeFilter}
-              onChange={e => {
-                const v = e.target.value as unknown as string
-                setControlTypeFilter(v === '' ? '' : Number(v))
-                setPage(0)
-              }}
-            >
-              <MenuItem value=''>{l.allTypes}</MenuItem>
-              {translatedControlTypes.map(ct => (
-                <MenuItem key={ct.index} value={ct.index}>
-                  {ct.displayName}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Autocomplete
+            size='small'
+            options={CONTROL_TYPE_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedControlType}
+            onChange={(_, v) => {
+              const val = v?.value
+              setControlTypeFilter(val === '' ? '' : Number(val))
+              setPage(0)
+            }}
+            renderOption={(props, o) => {
+              const { key, ...r } = props
+              return (
+                <Box key={key} component='li' {...r}>
+                  <Typography variant='body1'>{o.label}</Typography>
+                  {o.description && (
+                    <Typography variant='caption' color='text.disabled' display='block'>
+                      {o.description}
+                    </Typography>
+                  )}
+                </Box>
+              )
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={l.controlTypeFilter ?? 'Control Type'}
+                placeholder={l.allTypes}
+                sx={fieldSx}
+              />
+            )}
+            sx={{ minWidth: 175 }}
+          />
 
-          <FormControl size='small' sx={{ minWidth: 165 }}>
-            <InputLabel>{l.verificationFilter ?? 'Verification'}</InputLabel>
-            <Select
-              label={l.verificationFilter ?? 'Verification'}
-              value={verificationFilter}
-              onChange={e => {
-                const v = e.target.value as unknown as string
-                setVerificationFilter(v === '' ? '' : Number(v))
-                setPage(0)
-              }}
-            >
-              {VERIFICATION_OPTIONS.map(o => (
-                <MenuItem key={String(o.value)} value={o.value}>
-                  {o.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Autocomplete
+            size='small'
+            options={VERIFICATION_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedVerification}
+            onChange={(_, v) => {
+              const val = v?.value
+              setVerificationFilter(val === '' ? '' : Number(val))
+              setPage(0)
+            }}
+            renderOption={(props, o) => {
+              const { key, ...r } = props
+              return (
+                <Box key={key} component='li' {...r}>
+                  <Typography variant='body1'>{o.label}</Typography>
+                  {o.description && (
+                    <Typography variant='caption' color='text.disabled' display='block'>
+                      {o.description}
+                    </Typography>
+                  )}
+                </Box>
+              )
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={l.verificationFilter ?? 'Verification'}
+                placeholder={v?.all}
+                sx={fieldSx}
+              />
+            )}
+            sx={{ minWidth: 165 }}
+          />
 
-          <FormControl size='small' sx={{ minWidth: 175 }}>
-            <InputLabel>{l.responsibleUserFilter ?? 'Responsible User'}</InputLabel>
-            <Select
-              label={l.responsibleUserFilter ?? 'Responsible User'}
-              value={responsibleUserFilter}
-              onChange={e => {
-                setResponsibleUserFilter(e.target.value)
-                setPage(0)
-              }}
-            >
-              <MenuItem value=''>{l.allUsers}</MenuItem>
-              {users.map(u => (
-                <MenuItem key={u.id} value={u.id}>
-                  {(u as any).fullName ?? (u as any).userName ?? u.id}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Autocomplete
+            size='small'
+            options={USER_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedUser}
+            onChange={(_, v) => {
+              setResponsibleUserFilter(v?.value ?? '')
+              setPage(0)
+            }}
+            renderOption={(props, o) => {
+              const { key, ...r } = props
+              return (
+                <Box key={key} component='li' {...r}>
+                  <Typography variant='body1'>{o.label}</Typography>
+                  {o.description && (
+                    <Typography variant='caption' color='text.disabled' display='block'>
+                      {o.description}
+                    </Typography>
+                  )}
+                </Box>
+              )
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={l.responsibleUserFilter ?? 'Responsible User'}
+                placeholder={l.allUsers}
+                sx={fieldSx}
+              />
+            )}
+            sx={{ minWidth: 175 }}
+          />
 
           <Tooltip title={t?.common?.refresh}>
-            <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary' }}>
+            <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }}>
               <i className='ri-refresh-line' />
             </IconButton>
           </Tooltip>
@@ -375,9 +453,10 @@ const ControlsListTable = ({
           l={{ ...l, createControl: c?.createControl ?? '' }}
         />
       ) : (
-        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
-          <TableContainer component={Paper} elevation={0}>
-            <Table>
+        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+          <Box sx={{ overflowX: 'auto' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ minWidth: 1000 }}>
+              <Table sx={{ tableLayout: 'fixed' }}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
                   {[
@@ -388,7 +467,7 @@ const ControlsListTable = ({
                     col.responsible,
                     col.dueDate,
                     col.verification
-                  ].map(h => (
+                  ].map((h, index) => (
                     <TableCell
                       key={h}
                       sx={{
@@ -396,7 +475,8 @@ const ControlsListTable = ({
                         fontSize: '0.8rem',
                         textTransform: 'uppercase',
                         letterSpacing: 0.5,
-                        py: 1.75
+                        py: 1.75,
+                        ...(index === 0 && { position: 'sticky', left: 0, zIndex: 2, bgcolor: 'customColors.tableHeaderBg', borderRight: '1px solid', borderColor: 'divider' })
                       }}
                     >
                       {h}
@@ -410,7 +490,13 @@ const ControlsListTable = ({
                       textTransform: 'uppercase',
                       letterSpacing: 0.5,
                       py: 1.75,
-                      width: 100
+                      width: 100,
+                      position: 'sticky',
+                      right: 0,
+                      zIndex: 1,
+                      bgcolor: 'customColors.tableHeaderBg',
+                      borderLeft: '1px solid',
+                      borderColor: 'divider'
                     }}
                   >
                     {col.actions}
@@ -431,7 +517,7 @@ const ControlsListTable = ({
                       sx={{ '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
                     >
                       {/* Control number */}
-                      <TableCell sx={{ py: 2, minWidth: 110 }}>
+                      <TableCell sx={{ py: 2, minWidth: 110, width: 110, position: 'sticky', left: 0, zIndex: 2, bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
                         {ctrl.controlNumber ? (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                             <i
@@ -455,7 +541,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Control description */}
-                      <TableCell sx={{ py: 2, maxWidth: 260 }}>
+                      <TableCell sx={{ py: 2, minWidth: 240, width: 240 }}>
                         <Typography variant='body2' fontWeight={600} noWrap>
                           {ctrl.description}
                         </Typography>
@@ -467,7 +553,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Linked Risk */}
-                      <TableCell sx={{ py: 2, minWidth: 200 }}>
+                      <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
                         {ctrl.riskRegisterId ? (
                           <Tooltip title={l.openRiskDetail ?? 'Open Risk Detail'} arrow>
                             <Box
@@ -554,7 +640,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Control type */}
-                      <TableCell sx={{ py: 2 }}>
+                      <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
                         {ctrlType ? (
                           <Box>
                             <Chip
@@ -576,7 +662,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Responsible user */}
-                      <TableCell sx={{ py: 2 }}>
+                      <TableCell sx={{ py: 2, minWidth: 140, width: 140 }}>
                         {ctrl.responsibleUserName ? (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Avatar
@@ -609,7 +695,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Due date */}
-                      <TableCell sx={{ py: 2 }}>
+                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
                         {ctrl.dueDate ? (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                             <i className='ri-calendar-check-line' style={{ fontSize: 13, opacity: 0.5 }} />
@@ -623,7 +709,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Verification status */}
-                      <TableCell sx={{ py: 2 }}>
+                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
                         <Chip
                           icon={<span style={{ fontSize: 11, marginLeft: 4 }}>{verification.emoji}</span>}
                           label={verification.label}
@@ -640,7 +726,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Actions */}
-                      <TableCell align='center' sx={{ py: 2 }}>
+                      <TableCell align='center' sx={{ py: 2, width: 100, position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
                           {!ctrl.riskRegisterId && (
                             <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
@@ -697,6 +783,7 @@ const ControlsListTable = ({
               </TableBody>
             </Table>
           </TableContainer>
+            </Box>
 
           <Divider />
 
