@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 
 import { getUsersPaged, createUser } from '@/services/userService'
+import { getDepartments } from '@/services/departmentService'
 
 interface UserPickerProps {
   label: string
@@ -26,9 +27,10 @@ interface UserPickerProps {
   onChange: (value: string, jobTitle?: string, id?: string) => void
   error?: boolean
   helperText?: string
+  locale?: string
 }
 
-const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerProps) => {
+const UserPicker = ({ label, value, onChange, error, helperText, locale }: UserPickerProps) => {
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
@@ -43,8 +45,18 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
     jobTitle: '',
     jobTitleAr: '',
     employeeId: '',
+    departmentId: '',
+    gender: '0',
     roles: ['Employee']
   })
+
+  const [departments, setDepartments] = useState<any[]>([])
+
+  useEffect(() => {
+    if (registerOpen) {
+      getDepartments().then(setDepartments).catch(console.error)
+    }
+  }, [registerOpen])
 
   useEffect(() => {
     let active = true
@@ -81,12 +93,13 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
     setSaving(true)
 
     try {
-      await createUser({
+      const payload = {
         ...newUser,
-        password: 'Update@123', // Default password as discussed
-        isActive: true,
-        gender: 0
-      })
+        password: 'Update@123',
+        isActive: true
+      }
+
+      await createUser(payload)
 
       // Select the newly created user's name
       // Note: If createUser started returning an id, we could pass it here.
@@ -99,6 +112,8 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
         jobTitle: '',
         jobTitleAr: '',
         employeeId: '',
+        departmentId: '',
+        gender: '0',
         roles: ['Employee']
       })
     } catch (err) {
@@ -154,11 +169,20 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
             />
           )}
         />
-        <Tooltip title="Add New Employee / إضافة موظف جديد">
+        <Tooltip title={locale === 'ar' ? 'إضافة موظف جديد' : 'Add New Employee'}>
           <IconButton
             color="primary"
             onClick={() => setRegisterOpen(true)}
-            sx={{ bgcolor: 'primary.lighter', '&:hover': { bgcolor: 'primary.light' } }}
+            sx={{
+              bgcolor: 'primary.lighter',
+              border: '1px solid',
+              borderColor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.light' },
+              mt: 4,
+              borderRadius: '8px',
+              width: 44,
+              height: 44
+            }}
           >
             <i className="ri-user-add-line" />
           </IconButton>
@@ -169,44 +193,64 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
       <Dialog open={registerOpen} onClose={() => !saving && setRegisterOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <i className="ri-user-add-line" style={{ color: 'var(--mui-palette-primary-main)' }} />
-
+          <span>{locale === 'ar' ? 'تسجيل موظف جديد' : 'Register New Employee'}</span>
         </DialogTitle>
         <DialogContent>
           <Box sx={{ pt: 2 }}>
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
-                  fullWidth label="Full Name (EN)" variant="filled"
-                  value={newUser.fullName} onChange={e => setNewUser({...newUser, fullName: e.target.value})}
+                  fullWidth label={locale === 'ar' ? 'الاسم الكامل (English)' : 'Full Name (EN)'} variant="filled"
+                  value={newUser.fullName || ''} onChange={e => setNewUser({...newUser, fullName: e.target.value})}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
-                  fullWidth label="الاسم بالكامل (AR)" variant="filled"
-                  value={newUser.fullNameAr} onChange={e => setNewUser({...newUser, fullNameAr: e.target.value})}
+                  fullWidth label={locale === 'ar' ? 'الاسم الكامل (Arabic)' : 'Full Name (AR)'} variant="filled"
+                  value={newUser.fullNameAr || ''} onChange={e => setNewUser({...newUser, fullNameAr: e.target.value})}
+                  inputProps={{ dir: 'rtl' }}
                 />
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <TextField
-                  fullWidth label="Email / البريد الإلكتروني" variant="filled"
-                  value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})}
+                  fullWidth label={locale === 'ar' ? 'البريد الإلكتروني' : 'Email Address'} variant="filled"
+                  value={newUser.email || ''} onChange={e => setNewUser({...newUser, email: e.target.value})}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
-                  fullWidth label="Job Title (EN)" variant="filled"
-                  value={newUser.jobTitle} onChange={e => setNewUser({...newUser, jobTitle: e.target.value})}
+                  fullWidth label={locale === 'ar' ? 'المسمى الوظيفي (English)' : 'Job Title (EN)'} variant="filled"
+                  value={newUser.jobTitle || ''} onChange={e => setNewUser({...newUser, jobTitle: e.target.value})}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
-                  fullWidth label="المسمى الوظيفي (AR)" variant="filled"
-                  value={newUser.jobTitleAr} onChange={e => setNewUser({...newUser, jobTitleAr: e.target.value})}
+                  fullWidth label={locale === 'ar' ? 'المسمى الوظيفي (Arabic)' : 'Job Title (AR)'} variant="filled"
+                  value={newUser.jobTitleAr || ''} onChange={e => setNewUser({...newUser, jobTitleAr: e.target.value})}
+                  inputProps={{ dir: 'rtl' }}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth label={locale === 'ar' ? 'الجنس' : 'Gender'} variant="filled" select
+                  value={newUser.gender || '0'} onChange={e => setNewUser({...newUser, gender: e.target.value})}
+                >
+                  <MenuItem value="0">{locale === 'ar' ? 'ذكر' : 'Male'}</MenuItem>
+                  <MenuItem value="1">{locale === 'ar' ? 'أنثى' : 'Female'}</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Autocomplete
+                  options={departments}
+                  getOptionLabel={option => locale === 'ar' ? option.nameAr : option.name}
+                  value={departments.find(d => d.id === newUser.departmentId) || null}
+                  onChange={(_, val) => setNewUser({...newUser, departmentId: val?.id || ''})}
+                  renderInput={params => <TextField {...params} label={locale === 'ar' ? 'القسم' : 'Department'} variant="filled" />}
                 />
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <TextField
-                  fullWidth label="Employee ID / الرقم الوظيفي" variant="filled"
+                  fullWidth label={locale === 'ar' ? 'الرقم الوظيفي' : 'Employee ID'} variant="filled"
                   value={newUser.employeeId} onChange={e => setNewUser({...newUser, employeeId: e.target.value})}
                 />
               </Grid>
@@ -214,9 +258,11 @@ const UserPicker = ({ label, value, onChange, error, helperText }: UserPickerPro
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button variant="outlined" color="secondary" onClick={() => setRegisterOpen(false)}>Cancel / إلغاء</Button>
+          <Button variant="outlined" color="secondary" onClick={() => setRegisterOpen(false)}>
+            {locale === 'ar' ? 'إلغاء' : 'Cancel'}
+          </Button>
           <Button variant="contained" onClick={handleRegisterSave} disabled={saving}>
-            {saving ? <CircularProgress size={20} color="inherit" /> : 'Register / تسجيل'}
+            {saving ? <CircularProgress size={20} color="inherit" /> : (locale === 'ar' ? 'تسجيل' : 'Register')}
           </Button>
         </DialogActions>
       </Dialog>

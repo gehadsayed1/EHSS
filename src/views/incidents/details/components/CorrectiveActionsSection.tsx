@@ -60,7 +60,6 @@ type Props = {
   exporting?: boolean
 }
 
-
 type FormValues = v.InferInput<typeof correctiveActionSchemaBase>
 
 // We'll define a base type but create the actual schema inside the component for localization
@@ -78,12 +77,11 @@ const correctiveActionSchemaBase = v.object({
 })
 
 const ACTION_TYPES = [
-  { id: 0, nameEn: 'Administrative', nameAr: 'إداري' },
-  { id: 1, nameEn: 'Technical', nameAr: 'فني' },
-  { id: 2, nameEn: 'Engineering', nameAr: 'هندسي' },
-  { id: 3, nameEn: 'PPE', nameAr: 'معدات حماية شخصية' },
-  { id: 4, nameEn: 'Corrective', nameAr: 'تصحيحية' },
-  { id: 5, nameEn: 'Preventive', nameAr: 'وقائية' }
+  { id: 1, nameEn: 'Elimination', nameAr: '1. الإزالة (الحلول التصحيحية للخطر)' },
+  { id: 2, nameEn: 'Substitution', nameAr: '2. الاستبدال' },
+  { id: 3, nameEn: 'Engineering Solution', nameAr: '3. الحل الهندسي' },
+  { id: 4, nameEn: 'Administrative Solution', nameAr: '4. الحل الإداري' },
+  { id: 5, nameEn: 'PPE', nameAr: '5. حلول أدوات الوقاية الشخصية (PPE)' }
 ]
 
 const PRIORITIES = [
@@ -106,17 +104,22 @@ const getStatusColor = (status: number) => {
   const map: Record<number, string> = {
     0: 'success', // New
     1: 'success', // Assigned / New
-    2: 'info',    // In Progress
+    2: 'info', // In Progress
     3: 'primary', // Completed / Waiting Approval
     4: 'success', // Approved / Done
-    5: 'error',   // Rejected / Closed
+    5: 'error', // Rejected / Closed
     6: 'default'
   }
 
   return (map[status] || 'default') as any
 }
 
-const DepartmentPicker = ({ label, value, onChange, locale }: {
+const DepartmentPicker = ({
+  label,
+  value,
+  onChange,
+  locale
+}: {
   label: string
   value: string
   onChange: (val: string) => void
@@ -142,7 +145,9 @@ const DepartmentPicker = ({ label, value, onChange, locale }: {
       }
     })()
 
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [open])
 
   const selected = options.find(o => o.id === value) || null
@@ -179,13 +184,7 @@ const DepartmentPicker = ({ label, value, onChange, locale }: {
   )
 }
 
-const CorrectiveActionsSection = ({
-  incidentId,
-  investigationTaskId,
-  locale,
-  onExport,
-  exporting = false
-}: Props) => {
+const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onExport, exporting = false }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const isArabic = locale === 'ar'
@@ -203,13 +202,22 @@ const CorrectiveActionsSection = ({
       v.nonEmpty(isArabic ? 'وصف الإجراء مطلوب' : 'Action description (Arabic) is required'),
       v.regex(ARABIC_REGEX, isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
     ),
-    actionType: v.pipe(v.any(), v.check(val => val !== '' && val !== undefined, isArabic ? 'نوع الإجراء مطلوب' : 'Action type is required')),
-    priority: v.pipe(v.any(), v.check(val => val !== '' && val !== undefined, isArabic ? 'الأولوية مطلوبة' : 'Priority is required')),
+    actionType: v.pipe(
+      v.any(),
+      v.check(val => val !== '' && val !== undefined, isArabic ? 'نوع الإجراء مطلوب' : 'Action type is required')
+    ),
+    priority: v.pipe(
+      v.any(),
+      v.check(val => val !== '' && val !== undefined, isArabic ? 'الأولوية مطلوبة' : 'Priority is required')
+    ),
     assignmentType: v.union([v.literal('User'), v.literal('Department')]),
     assignedToUserName: v.optional(v.string(), ''),
     assignedToUserId: v.optional(v.string(), ''),
     assignedToDepartmentId: v.optional(v.string(), ''),
-    dueDate: v.pipe(v.any(), v.check(val => !!val, isArabic ? 'تاريخ الاستحقاق مطلوب' : 'Due date is required'))
+    dueDate: v.pipe(
+      v.any(),
+      v.check(val => !!val, isArabic ? 'تاريخ الاستحقاق مطلوب' : 'Due date is required')
+    )
   })
 
   const [page, setPage] = useState(0)
@@ -262,21 +270,41 @@ const CorrectiveActionsSection = ({
   const handleOpen = async (action?: CorrectiveAction) => {
     if (action) {
       setSelectedAction(action)
+
       reset({
         actionNumber: action.actionNumber,
         description: action.description,
-        descriptionAr: action.descriptionAr || '',
-        actionType: action.actionType as any,
-        priority: action.priority as any,
-        assignmentType: action.assignmentType,
-        assignedToUserName: action.assignedToUserName || '',
-        assignedToUserId: action.assignedToUserId || '',
-        assignedToDepartmentId: action.assignedToDepartmentId || '',
+        descriptionAr: action.descriptionAr,
+        actionType: action.actionType,
+        priority: action.priority,
+        assignmentType: action.assignedToUserId ? 'User' : 'Department',
+        assignedToUserId: action.assignedToUserId || undefined,
+        assignedToUserName: action.assignedToUserName || undefined,
+        assignedToDepartmentId: action.assignedToDepartmentId || undefined,
         dueDate: action.dueDate ? new Date(action.dueDate) : null
       })
     } else {
       setSelectedAction(null)
-      reset()
+
+      try {
+        const numRes = await generateCorrectiveActionNumber()
+
+        reset({
+          actionNumber: numRes.number,
+          description: '',
+          descriptionAr: '',
+          actionType: '' as any,
+          priority: '' as any,
+          assignmentType: 'User',
+          assignedToUserId: '',
+          assignedToUserName: '',
+          assignedToDepartmentId: '',
+          dueDate: null
+        })
+      } catch (err) {
+        console.error('Failed to generate action number:', err)
+        reset()
+      }
     }
 
     setOpenDialog(true)
@@ -311,9 +339,9 @@ const CorrectiveActionsSection = ({
         descriptionAr: data.descriptionAr,
         actionType: Number(data.actionType),
         priority: Number(data.priority),
-        assignedToUserId: data.assignmentType === 'User' ? (data as any).assignedToUserId : null,
-        assignedToDepartmentId: data.assignmentType === 'Department' ? data.assignedToDepartmentId : null,
-        dueDate: (data.dueDate as Date).toISOString()
+        assignedToUserId: data.assignmentType === 'User' ? data.assignedToUserId || null : null,
+        assignedToDepartmentId: data.assignmentType === 'Department' ? data.assignedToDepartmentId || null : null,
+        dueDate: data.dueDate ? (data.dueDate as Date).toISOString() : new Date().toISOString()
       }
 
       if (selectedAction) {
@@ -453,7 +481,7 @@ const CorrectiveActionsSection = ({
                   '&:hover': { bgcolor: 'action.hover' }
                 }}
               >
-                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+                {exporting ? <CircularProgress size={20} color='inherit' /> : <i className='ri-file-pdf-line' />}
               </IconButton>
             </Tooltip>
           )}
@@ -498,7 +526,13 @@ const CorrectiveActionsSection = ({
                 <th style={headerStyle}>{shared.ActionType || 'Type'}</th>
                 <th style={headerStyle}>{shared.AssignedTo || 'Assigned To'}</th>
                 <th style={headerStyle}>{shared.DueDate || 'Due Date'}</th>
-                <th style={headerStyle}>{shared.Priority === 'PRIORITY' ? (locale === 'ar' ? 'الأولوية' : 'Priority') : (shared.Priority || 'Priority')}</th>
+                <th style={headerStyle}>
+                  {shared.Priority === 'PRIORITY'
+                    ? locale === 'ar'
+                      ? 'الأولوية'
+                      : 'Priority'
+                    : shared.Priority || 'Priority'}
+                </th>
                 <th style={headerStyle}>{shared.Status || 'Status'}</th>
                 <th style={{ ...headerStyle, width: 60, textAlign: 'center' }}>{shared.Actions || 'Actions'}</th>
               </tr>
@@ -557,7 +591,7 @@ const CorrectiveActionsSection = ({
                       sx={{ fontWeight: 600 }}
                     />
                   </td>
-                    <td style={{ ...cellStyle, textAlign: 'center' }}>
+                  <td style={{ ...cellStyle, textAlign: 'center' }}>
                     <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
                       {hasPermission('CorrectiveActions.Edit') && (
                         <IconButton size='small' onClick={() => handleOpen(action)}>
@@ -566,23 +600,47 @@ const CorrectiveActionsSection = ({
                       )}
 
                       {[0, 1, 2].includes(action.status) && (
-                        <IconButton size='small' onClick={() => { setOpenCompleteModal(true); setActionMenuAction(action); }}>
+                        <IconButton
+                          size='small'
+                          onClick={() => {
+                            setOpenCompleteModal(true)
+                            setActionMenuAction(action)
+                          }}
+                        >
                           <i className='ri-check-double-line' style={{ color: '#4caf50' }} />
                         </IconButton>
                       )}
 
                       {action.status === 3 && (
-                        <IconButton size='small' onClick={() => { setOpenApproveModal(true); setActionMenuAction(action); }}>
+                        <IconButton
+                          size='small'
+                          onClick={() => {
+                            setOpenApproveModal(true)
+                            setActionMenuAction(action)
+                          }}
+                        >
                           <i className='ri-thumb-up-line' style={{ color: '#2196f3' }} />
                         </IconButton>
                       )}
 
-                      <IconButton size='small' onClick={() => { setActionMenuAction(action); setOpenAttachmentsModal(true); }}>
+                      <IconButton
+                        size='small'
+                        onClick={() => {
+                          setActionMenuAction(action)
+                          setOpenAttachmentsModal(true)
+                        }}
+                      >
                         <i className='ri-attachment-line' style={{ color: 'var(--mui-palette-text-secondary)' }} />
                       </IconButton>
 
                       {hasPermission('CorrectiveActions.Delete') && (
-                        <IconButton size='small' onClick={() => { setOpenDeleteModal(true); setActionMenuAction(action); }}>
+                        <IconButton
+                          size='small'
+                          onClick={() => {
+                            setOpenDeleteModal(true)
+                            setActionMenuAction(action)
+                          }}
+                        >
                           <i className='ri-delete-bin-line' style={{ color: '#f44336' }} />
                         </IconButton>
                       )}
@@ -598,7 +656,7 @@ const CorrectiveActionsSection = ({
             page={page}
             onPageChange={(_, newPage) => setPage(newPage)}
             rowsPerPage={pageSize}
-            onRowsPerPageChange={(e) => {
+            onRowsPerPageChange={e => {
               setPageSize(parseInt(e.target.value, 10))
               setPage(0)
             }}
@@ -626,10 +684,13 @@ const CorrectiveActionsSection = ({
           </Box>
           <Box>
             <Typography variant='h6' fontWeight={700}>
-              {shared.AddNewAction || (locale === 'ar' ? 'إضافة إجراء تصحيحي جديد' : 'Add New Corrective Action')}
+              {selectedAction
+                ? `${shared.EditAction || (locale === 'ar' ? 'تعديل الإجراء' : 'Edit Action')}: ${watch('actionNumber') || ''}`
+                : `${shared.AddNewAction || (locale === 'ar' ? 'إضافة إجراء جديد' : 'Add New Action')}${watch('actionNumber') ? ': ' + watch('actionNumber') : ''}`}
             </Typography>
             <Typography variant='caption' color='text.disabled'>
-              {shared.FillActionDetails || (locale === 'ar' ? 'أدخل تفاصيل الإجراء المطلوب' : 'Fill in the details of the required action')}
+              {shared.FillActionDetails ||
+                (locale === 'ar' ? 'أدخل تفاصيل الإجراء المطلوب' : 'Fill in the details of the required action')}
             </Typography>
           </Box>
         </DialogTitle>
@@ -752,7 +813,7 @@ const CorrectiveActionsSection = ({
                           variant='filled'
                           label={locale === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date'}
                           error={!!errors.dueDate}
-                          helperText={(errors.dueDate?.message as any)}
+                          helperText={errors.dueDate?.message as any}
                         />
                       }
                     />
@@ -762,16 +823,19 @@ const CorrectiveActionsSection = ({
 
               {/* Assignment Type Section with Highlight */}
               <Grid size={{ xs: 12 }}>
-                <Box sx={{
-                  p: 6,
-                  bgcolor: (theme: any) => theme.palette.mode === 'light' ? 'primary.lighter' : 'rgba(102, 108, 255, 0.1)',
-                  borderRadius: '12px',
-                  border: '1px solid',
-                  borderColor: 'primary.light',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 4
-                }}>
+                <Box
+                  sx={{
+                    p: 6,
+                    bgcolor: (theme: any) =>
+                      theme.palette.mode === 'light' ? 'primary.lighter' : 'rgba(102, 108, 255, 0.1)',
+                    borderRadius: '12px',
+                    border: '1px solid',
+                    borderColor: 'primary.light',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4
+                  }}
+                >
                   <Box>
                     <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 2 }}>
                       {locale === 'ar' ? 'نوع الإسناد' : 'Assignment Type'}
@@ -783,7 +847,9 @@ const CorrectiveActionsSection = ({
                         <ToggleButtonGroup
                           value={field.value}
                           exclusive
-                          onChange={(_, val) => { if (val) field.onChange(val) }}
+                          onChange={(_, val) => {
+                            if (val) field.onChange(val)
+                          }}
                           size='small'
                         >
                           <ToggleButton value='User' sx={{ px: 4 }}>
@@ -820,6 +886,7 @@ const CorrectiveActionsSection = ({
                               if (id) setValue('assignedToUserId' as any, id)
                             }}
                             label={locale === 'ar' ? 'اختر المسؤول' : 'Select Assignee'}
+                            locale={locale}
                           />
                         )}
                       />
@@ -840,21 +907,30 @@ const CorrectiveActionsSection = ({
                   </Box>
                 </Box>
               </Grid>
-
             </Grid>
           </form>
         </DialogContent>
+        <DialogActions
+          sx={{
+            pt: 12,
+            borderTop: '1px solid',
+            borderColor: 'divider',
 
-        <DialogActions sx={{
-          px: 12,
-          pb: 10,
-          pt: 4,
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          justifyContent: 'center',
-          gap: 6
-        }}>
-          <Button variant='outlined' color='secondary' onClick={handleClose} disabled={submitting} sx={{ minWidth: 120, borderRadius: '10px' }}>
+            minHeight: 100,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+
+            gap: 2
+          }}
+        >
+          <Button
+            variant='outlined'
+            color='secondary'
+            onClick={handleClose}
+            disabled={submitting}
+            sx={{ minWidth: 120, borderRadius: '10px' }}
+          >
             {shared.Cancel || 'Cancel'}
           </Button>
           <Button
@@ -863,7 +939,7 @@ const CorrectiveActionsSection = ({
             variant='contained'
             disabled={submitting}
             startIcon={submitting ? <CircularProgress size={18} color='inherit' /> : <i className='ri-save-line' />}
-            sx={{ minWidth: 180, fontWeight: 700, borderRadius: '10px', py: 1.5, mt: 2   }}
+            sx={{ minWidth: 200, fontWeight: 700, borderRadius: '10px', py: 2.5 }}
           >
             {shared.AddAction || (locale === 'ar' ? 'إضافة الإجراء' : 'Add Action')}
           </Button>
@@ -874,7 +950,9 @@ const CorrectiveActionsSection = ({
       <Dialog open={openDeleteModal} onClose={() => setOpenDeleteModal(false)} maxWidth='xs' fullWidth>
         <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
         <DialogContent>
-          <Typography>{locale === 'ar' ? 'هل أنت متأكد من حذف هذا الإجراء؟' : 'Are you sure you want to delete this action?'}</Typography>
+          <Typography>
+            {locale === 'ar' ? 'هل أنت متأكد من حذف هذا الإجراء؟' : 'Are you sure you want to delete this action?'}
+          </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenDeleteModal(false)}>{shared.Cancel || 'Cancel'}</Button>
@@ -889,13 +967,12 @@ const CorrectiveActionsSection = ({
         <DialogTitle>{locale === 'ar' ? 'تنفيذ الإجراء التصحيحي' : 'Complete Corrective Action'}</DialogTitle>
         <DialogContent>
           <Typography sx={{ mb: 4, mt: 2 }}>
-            {locale === 'ar' ? 'قم بإدخال توقيعك لتأكيد إنجاز هذا الإجراء.' : 'Please enter your signature to confirm completion.'}
+            {locale === 'ar'
+              ? 'قم بإدخال توقيعك لتأكيد إنجاز هذا الإجراء.'
+              : 'Please enter your signature to confirm completion.'}
           </Typography>
           <Box sx={{ mt: 2 }}>
-            <SignaturePadField
-              value={signature}
-              onChange={setSignature}
-            />
+            <SignaturePadField value={signature} onChange={setSignature} />
           </Box>
         </DialogContent>
         <DialogActions>
@@ -910,7 +987,9 @@ const CorrectiveActionsSection = ({
       <Dialog open={openApproveModal} onClose={() => setOpenApproveModal(false)} maxWidth='xs' fullWidth>
         <DialogTitle>{locale === 'ar' ? 'اعتماد الإجراء' : 'Approve Action'}</DialogTitle>
         <DialogContent>
-          <Typography sx={{ mt: 2 }}>{locale === 'ar' ? 'هل أنت متأكد من اعتماد هذا الإجراء؟' : 'Are you sure you want to approve this action?'}</Typography>
+          <Typography sx={{ mt: 2 }}>
+            {locale === 'ar' ? 'هل أنت متأكد من اعتماد هذا الإجراء؟' : 'Are you sure you want to approve this action?'}
+          </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenApproveModal(false)}>{shared.Cancel || 'Cancel'}</Button>

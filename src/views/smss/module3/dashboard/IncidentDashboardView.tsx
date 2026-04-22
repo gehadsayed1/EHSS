@@ -6,9 +6,11 @@ import dynamic from 'next/dynamic'
 
 import { useParams } from 'next/navigation'
 
-import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button, Dialog, DialogContent, IconButton, CircularProgress } from '@mui/material'
+import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button, Dialog, DialogContent, IconButton, CircularProgress, Tooltip, ButtonBase } from '@mui/material'
 
 import type { ApexOptions } from 'apexcharts'
+
+import { createPortal } from 'react-dom'
 
 import Link from '@/components/Link'
 import IncidentForm from '@/views/incidents/IncidentForm'
@@ -18,6 +20,7 @@ import { getIncidentCauses, type IncidentCause } from '@/services/incident/looku
 import type { IncidentStatistics } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { exportToPdf } from '@/utils/exportToPdf'
+import DashboardReportTemplate from '@/components/reports/DashboardReportTemplate'
 
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
@@ -146,25 +149,32 @@ const IncidentDashboardView = () => {
   const [error, setError] = useState<string | null>(null)
   const [openReportDialog, setOpenReportDialog] = useState(false)
   const [exporting, setExporting] = useState(false)
- 
+
   const locale = theme.direction === 'rtl' ? 'ar' : 'en'
   const params = useParams()
   const lang = params.lang as string
- 
-  const handleExportPdf = async () => {
-    const element = document.getElementById('dashboard-export-root')
 
-    if (!element) return
+  const handleExportPdf = async () => {
+    if (!data) return
 
     setExporting(true)
 
     try {
-      await exportToPdf(element, {
-        fileName: `incident-dashboard-${new Date().toISOString().split('T')[0]}.pdf`
-      })
+      // Small delay to ensure template is rendered in portal if needed,
+      // though here we trigger it immediately
+      setTimeout(async () => {
+        const element = document.getElementById('dashboard-report-root')
+
+        if (element) {
+          await exportToPdf(element, {
+            fileName: `incident-dashboard-${new Date().toISOString().split('T')[0]}.pdf`
+          })
+        }
+
+        setExporting(false)
+      }, 500)
     } catch (error) {
       console.error('Dashboard export failed:', error)
-    } finally {
       setExporting(false)
     }
   }
@@ -179,54 +189,76 @@ const IncidentDashboardView = () => {
       .catch(() => setError('Failed to load incident statistics'))
       .finally(() => setLoading(false))
   }
- 
+
   useEffect(() => {
     fetchData()
   }, [])
 
   // ─── Helpers ───────────────────────────────────────────────────────────────
   const getStatusLabel = (key: string) => {
-    // Check if it's a numeric key or a string name
-    switch (String(key)) {
-      case '1':
-        return (
-          dictionary['module_3']?.incidents?.status?.underInvestigation ||
-          (locale === 'ar' ? 'قيد التحقيق' : 'Under Investigation')
-        )
-      case '2':
-        return dictionary['module_3']?.incidents?.status?.completed || (locale === 'ar' ? 'مكتمل' : 'Completed')
-      case 'Open':
-        return dictionary['module_3']?.incidents?.status?.open || (locale === 'ar' ? 'مفتوح' : 'Open')
-      case 'Closed':
-        return dictionary['module_3']?.incidents?.status?.closed || (locale === 'ar' ? 'مغلق' : 'Closed')
-      default:
-        return key
+    // Check for Arabic keys from API or numeric IDs
+    const statusKey = String(key)
+
+    if (statusKey === '1' || statusKey === 'قيد التحقيق' || statusKey.toLowerCase() === 'under investigation') {
+      return dictionary['module_3']?.incidents?.status?.underInvestigation || (locale === 'ar' ? 'قيد التحقيق' : 'Under Investigation')
     }
+
+    if (statusKey === '2' || statusKey === 'مكتمل' || statusKey.toLowerCase() === 'completed') {
+      return dictionary['module_3']?.incidents?.status?.completed || (locale === 'ar' ? 'مكتمل' : 'Completed')
+    }
+
+    if (statusKey === 'Open' || statusKey === 'مفتوح' || statusKey.toLowerCase() === 'open') {
+      return dictionary['module_3']?.incidents?.status?.open || (locale === 'ar' ? 'مفتوح' : 'Open')
+    }
+
+    if (statusKey === 'Closed' || statusKey === 'مغلق' || statusKey.toLowerCase() === 'closed') {
+      return dictionary['module_3']?.incidents?.status?.closed || (locale === 'ar' ? 'مغلق' : 'Closed')
+    }
+
+    if (statusKey === 'قيد الاستكمال') {
+      return locale === 'ar' ? 'قيد الاستكمال' : 'Pending Completion'
+    }
+
+    if (statusKey === 'بانتظار التنفيذ') {
+      return locale === 'ar' ? 'بانتظار التنفيذ' : 'Awaiting Action'
+    }
+
+    return statusKey
   }
 
   const getTypeLabel = (key: string) => {
-    switch (String(key)) {
-      case '0':
-        return dictionary['module_3']?.incidents?.types?.incident || (locale === 'ar' ? 'حادثة' : 'Incident')
-      case '1':
-        return dictionary['module_3']?.incidents?.types?.workInjury || (locale === 'ar' ? 'إصابة عمل' : 'Work Injury')
-      case '2':
-        return dictionary['module_3']?.incidents?.types?.nearMiss || (locale === 'ar' ? 'حادث وشيك' : 'Near Miss')
-      case '3':
-        return (
-          dictionary['module_3']?.incidents?.types?.propertyDamage || (locale === 'ar' ? 'تلف ممتلكات' : 'Property Damage')
-        )
-      default:
-        return key
+    const typeKey = String(key)
+
+    if (typeKey === '0' || typeKey === 'واقعة بدون إصابات' || typeKey.toLowerCase() === 'incident') {
+      return dictionary['module_3']?.incidents?.types?.incident || (locale === 'ar' ? 'حادثة' : 'Incident')
     }
+
+    if (typeKey === '1' || typeKey === 'حادث فيه إصابة' || typeKey.toLowerCase() === 'work injury') {
+      return dictionary['module_3']?.incidents?.types?.workInjury || (locale === 'ar' ? 'إصابة عمل' : 'Work Injury')
+    }
+
+    if (typeKey === '2' || typeKey === 'حادث أوشك الوقوع' || typeKey.toLowerCase() === 'near miss') {
+      return dictionary['module_3']?.incidents?.types?.nearMiss || (locale === 'ar' ? 'حادث وشيك' : 'Near Miss')
+    }
+
+    if (typeKey === '3' || typeKey.toLowerCase() === 'property damage') {
+      return (
+        dictionary['module_3']?.incidents?.types?.propertyDamage || (locale === 'ar' ? 'تلف ممتلكات' : 'Property Damage')
+      )
+    }
+
+    return typeKey
   }
 
   const getCauseLabel = (key: string) => {
     const causeId = Number(key)
-    const cause = causes.find(c => c.id === causeId)
 
-    if (cause) {
-      return locale === 'ar' ? cause.nameAr : cause.nameEn
+    if (!isNaN(causeId)) {
+      const cause = causes.find(c => c.id === causeId)
+
+      if (cause) {
+        return locale === 'ar' ? cause.nameAr : cause.nameEn
+      }
     }
 
     return key
@@ -241,7 +273,7 @@ const IncidentDashboardView = () => {
     chart: { type: 'donut' },
     labels: statusLabels,
     colors: ['#32475C', '#FEB019', '#00CFE8', '#8C57FF', '#28C76F'],
-    legend: { position: 'bottom', fontSize: '13px', labels: { colors: theme.palette.text.secondary } },
+    legend: { position: 'bottom', fontSize: '13px', labels: { colors: '#32475C' } },
     dataLabels: { enabled: true, formatter: (val: number) => `${Math.round(val || 0)}%` },
     plotOptions: {
       pie: {
@@ -253,10 +285,10 @@ const IncidentDashboardView = () => {
               show: true,
               label: locale === 'ar' ? 'الإجمالي' : 'Total',
               formatter: () => String(data?.totalIncidents || 0),
-              color: theme.palette.text.primary
+              color: '#32475C'
             },
-            name: { color: theme.palette.text.secondary },
-            value: { color: theme.palette.text.primary, fontSize: '20px', fontWeight: 600 }
+            name: { color: '#666' },
+            value: { color: '#32475C', fontSize: '20px', fontWeight: 600 }
           }
         }
       }
@@ -280,12 +312,27 @@ const IncidentDashboardView = () => {
     colors: ['#FF4C51', '#FF9F43', '#00BAD1', '#8C57FF'],
     xaxis: {
       categories: typeLabels,
-      labels: { style: { fontSize: '12px', colors: theme.palette.text.secondary } }
+      labels: {
+        show: true,
+        rotate: -45,
+        rotateAlways: false,
+        hideOverlappingLabels: true,
+        trim: true,
+        minHeight: 60,
+        style: { fontSize: '12px', fontWeight: 500, colors: '#32475C' }
+      },
+      axisBorder: { show: false },
+      axisTicks: { show: false }
     },
-    yaxis: { labels: { style: { colors: theme.palette.text.secondary } } },
+    yaxis: { labels: { style: { colors: '#32475C' } } },
     legend: { show: false },
     dataLabels: { enabled: true, style: { fontWeight: 600 } },
-    grid: { show: false },
+    grid: {
+      show: false,
+      padding: {
+        bottom: 20
+      }
+    },
     tooltip: {
       y: {
         formatter: (val: number) => `${val || 0}`
@@ -300,15 +347,51 @@ const IncidentDashboardView = () => {
 
   const causeBarOptions: ApexOptions = {
     chart: { type: 'bar', toolbar: { show: false } },
-    plotOptions: { bar: { horizontal: true, borderRadius: 6, barHeight: '50%' } },
-    colors: ['#8C57FF'],
+    plotOptions: {
+      bar: {
+        horizontal: true,
+        borderRadius: 4,
+        barHeight: '70%',
+        distributed: true
+      }
+    },
+    colors: ['#8C57FF', '#FF9F43', '#00CFE8', '#28C76F', '#FF4C51'],
     xaxis: {
       categories: causeLabels,
-      labels: { style: { colors: theme.palette.text.secondary } }
+      labels: {
+        show: true,
+        style: { colors: theme.palette.text.secondary, fontSize: '13px' },
+        formatter: (val: string) => String(val)
+      },
+      axisBorder: { show: false },
+      axisTicks: { show: false }
     },
-    yaxis: { labels: { style: { colors: theme.palette.text.secondary } } },
-    dataLabels: { enabled: true, style: { fontWeight: 600 } },
-    grid: { borderColor: theme.palette.divider, xaxis: { lines: { show: true } } },
+    yaxis: {
+      labels: {
+        show: true,
+        style: {
+          colors: theme.palette.text.secondary,
+          fontSize: '13px',
+          fontWeight: 600
+        },
+        maxWidth: 250,
+        align: 'right'
+      }
+    },
+    dataLabels: {
+      enabled: true,
+      style: { fontWeight: 700, colors: ['#fff'] },
+      offsetX: 10,
+      formatter: (val: number) => String(val)
+    },
+    grid: {
+      borderColor: theme.palette.divider,
+      xaxis: { lines: { show: true } },
+      padding: {
+        left: 20,
+        right: 20
+      }
+    },
     tooltip: {
       y: {
         formatter: (val: number) => `${val || 0}`
@@ -343,41 +426,64 @@ const IncidentDashboardView = () => {
               : 'Real-time overview of safety metrics and incident distributions'}
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', gap: 3 }}>
-          <Button
-            variant='outlined'
-            color='primary'
-            startIcon={exporting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-file-pdf-line' />}
-            onClick={handleExportPdf}
-            disabled={exporting}
-            sx={{
-              fontWeight: 700,
-              px: 4,
-              borderRadius: '10px',
-              borderWidth: 2,
-              '&:hover': { borderWidth: 2 }
-            }}
-          >
-            {exporting ? (locale === 'ar' ? 'جاري التصدير...' : 'Exporting...') : (locale === 'ar' ? 'تصدير الإحصائيات' : 'Export Reports')}
-          </Button>
+        <Box sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+          <Tooltip title={locale === 'ar' ? 'تصدير الإحصائيات' : 'Export Reports'}>
+            <IconButton
+              color='primary'
+              onClick={handleExportPdf}
+              disabled={exporting}
+              sx={{
+                bgcolor: 'primary.main',
+                color: 'white',
+                '&:hover': { bgcolor: 'primary.dark' },
+                '&.Mui-disabled': { bgcolor: 'action.disabledBackground' }
+              }}
+            >
+              {exporting ? <CircularProgress size={20} color='inherit' /> : <i className='ri-file-pdf-line' />}
+            </IconButton>
+          </Tooltip>
 
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
+          <ButtonBase
             onClick={() => setOpenReportDialog(true)}
             sx={{
-              fontWeight: 700,
-              px: 6,
-              py: 2.5,
-              borderRadius: '10px',
-              boxShadow: theme => `0 4px 14px 0 ${theme.palette.primary.main}40`,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 1.5,
+              borderRadius: '16px',
+              p: 2.5,
+              transition: 'all 0.3s ease',
               '&:hover': {
-                boxShadow: theme => `0 6px 20px 0 ${theme.palette.primary.main}60`
+                transform: 'translateY(-4px)',
+                '& img': {
+                  filter: 'drop-shadow(0 12px 20px rgba(0,0,0,0.15))',
+                  transform: 'scale(1.1)'
+                }
               }
             }}
           >
-            {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
-          </Button>
+            <Box
+              component='img'
+              src='/images/smss/incidents/report-header.png'
+              sx={{
+                width: 100,
+                height: 100,
+                objectFit: 'contain',
+                transition: 'all 0.3s ease'
+              }}
+            />
+            <Typography
+              variant='subtitle2'
+              sx={{
+                fontWeight: 800,
+                color: 'primary.main',
+                textTransform: 'uppercase',
+                letterSpacing: 0.5
+              }}
+            >
+              {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
+            </Typography>
+          </ButtonBase>
         </Box>
       </Box>
 
@@ -577,33 +683,33 @@ const IncidentDashboardView = () => {
             </Box>
           </Grid>
         </Grid>
-
-        {/* ── Causes Chart ── */}
-        <Grid container spacing={4} sx={{ mb: 6 }}>
-          <Grid size={{ xs: 12 }}>
-            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-              <CardHeader title={locale === 'ar' ? 'الأسباب الأكثر شيوعاً' : 'Most Frequent Causes'} />
-              <CardContent>
-                {loading ? (
-                  <ChartSkeleton height={300} />
-                ) : causeSeries.length > 0 ? (
-                  <AppReactApexCharts
-                    type='bar'
-                    height={Math.max(250, causeLabels.length * 40)}
-                    width='100%'
-                    series={[{ name: locale === 'ar' ? 'تكرار' : 'Frequency', data: causeSeries }]}
-                    options={causeBarOptions}
-                  />
-                ) : (
-                  <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
-                    {dictionary?.['shared']?.No_data_available || 'No Data'}
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
       </Box>
+
+      {/* Hidden Container for PDF Capture */}
+      {data &&
+        createPortal(
+          <Box
+            id='export-portal-container'
+            sx={{
+              position: 'absolute',
+              top: 0,
+              left: '-10000px',
+              width: '210mm',
+              zIndex: -1,
+              bgcolor: '#ffffff',
+              pointerEvents: 'none'
+            }}
+          >
+            <DashboardReportTemplate
+              data={data}
+              locale={lang}
+              getStatusLabel={getStatusLabel}
+              getTypeLabel={getTypeLabel}
+              getCauseLabel={getCauseLabel}
+            />
+          </Box>,
+          document.body
+        )}
     </Box>
   )
 }
