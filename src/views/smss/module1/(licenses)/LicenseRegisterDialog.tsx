@@ -27,6 +27,8 @@ import { useSettings } from '@/@core/hooks/useSettings'
 import type { LicenseSchemaType } from '@/types/smss/companyDataModule/licensesTypes'
 import { licenseSchema } from '@/types/smss/companyDataModule/licensesTypes'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
+import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
+import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 
 type Props = {
   open: boolean
@@ -69,7 +71,7 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch }: Props)
 
   const [options, setOptions] = useState<{
     licenseTypes: any[]
-    authorities: any[]
+    authorities: ExternalEntitiesType[]
   }>({
     licenseTypes: [],
     authorities: []
@@ -86,7 +88,7 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch }: Props)
           const [typesRes, authoritiesRes] = await Promise.all([
             licenseService.getLicenseTypesPaged({ PageSize: 1000 }),
 
-            licenseService.getIssuingAuthorities({ PageSize: 1000 })
+            externalEntitiesService.getPagedExternalEntities({ PageSize: 1000 })
           ])
 
           setOptions({
@@ -212,8 +214,8 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch }: Props)
                     {...field}
                     options={options.authorities}
                     loading={loadingOptions}
-                    getOptionLabel={opt => opt.name || ''}
-                    isOptionEqualToValue={(opt, val) => opt.id === val}
+                    getOptionLabel={option => (locale == 'ar' ? option.nameAr : option.name) || ''}
+                    isOptionEqualToValue={(option, val) => option.id === (typeof val === 'object' ? val?.id : val)}
                     value={options.authorities.find(opt => opt.id === value) || null}
                     onChange={(_, data) => onChange(data ? data.id : '')}
                     renderInput={params => (

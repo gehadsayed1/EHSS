@@ -27,20 +27,20 @@ export const licenseService = {
     return data
   },
 
-  updateLicense: async (id: number, licenseData: any) => {
+  updateLicense: async (id: string, licenseData: any) => {
     const { data } = await axiosInstance.put(`${API_BASE_URL}/${id}`, licenseData)
 
     return data
   },
 
-  deleteLicense: async (id: number) => {
+  deleteLicense: async (id: string) => {
     const { data } = await axiosInstance.delete(`${API_BASE_URL}/${id}`)
 
     return data
   },
 
-  renewLicense: async (id: number) => {
-    const { data } = await axiosInstance.post(`${API_BASE_URL}/${id}/renew`)
+  renewLicense: async (id: string, licenseData: any) => {
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/${id}/renew`, licenseData)
 
     return data
   },
@@ -59,5 +59,20 @@ export const licenseService = {
     const { data } = await axiosInstance.get(`${API_BASE_URL}/types`, { params })
 
     return data
+  },
+  uploadAttachments: async (id: string, formData: FormData): Promise<any> => {
+    try {
+      const response = await axiosInstance.post(`${API_BASE_URL}/${id}/attachments`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      console.log(response.data)
+
+      return response.data
+    } catch (error) {
+      throw error
+    }
   }
 }

@@ -52,6 +52,7 @@ import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import LicenseRegisterDialog from './LicenseRegisterDialog'
 import { useLicenses } from '@/hooks/companyDataModule/useLicenses'
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
+import RenewLicenseDialog from './RenewLicenseDialog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -123,33 +124,6 @@ const LicensesTableList = () => {
     variant
   })
 
-  const licensesTable: LicenseDataType[] = [
-    {
-      id: 1,
-      type: 'Civil Defense License',
-      number: 'CD-12345',
-      issuer: 'Civil Defense Authority',
-      expiryDate: '2026-05-01',
-      status: 'active'
-    },
-    {
-      id: 2,
-      type: 'Environmental License',
-      number: 'ENV-98765',
-      issuer: 'Environmental Agency',
-      expiryDate: '2025-12-15',
-      status: 'expired'
-    },
-    {
-      id: 3,
-      type: 'Fire System License',
-      number: 'FS-45678',
-      issuer: 'Fire Department',
-      expiryDate: '2026-01-20',
-      status: 'pending'
-    }
-  ]
-
   const statusMap = {
     active: {
       label: dictionary['module_1'].licenses.status.active,
@@ -190,30 +164,37 @@ const LicensesTableList = () => {
 
   const columns = useMemo<ColumnDef<LicenseDataType, any>[]>(
     () => [
-      columnHelper.accessor('type', {
+      columnHelper.accessor('licenseTypeName', {
         header: dictionary['module_1'].licenses.fields.type,
-        cell: ({ row }) => <Typography className='font-medium'>{row.original.type}</Typography>
+        cell: ({ row }) => <Typography className='font-medium'>{row.original.licenseTypeName}</Typography>
       }),
 
-      columnHelper.accessor('number', {
+      columnHelper.accessor('licenseNumber', {
         header: dictionary['module_1'].licenses.fields.number,
-        cell: ({ row }) => <Typography>{row.original.number}</Typography>
+        cell: ({ row }) => <Typography>{row.original.licenseNumber}</Typography>
       }),
 
-      columnHelper.accessor('issuer', {
+      columnHelper.accessor('issuingAuthorityName', {
         header: dictionary['module_1'].licenses.fields.issuer,
-        cell: ({ row }) => <Typography>{row.original.issuer}</Typography>
+        cell: ({ row }) => <Typography>{row.original.issuingAuthorityName}</Typography>
       }),
 
       columnHelper.accessor('expiryDate', {
         header: dictionary['module_1'].licenses.fields.expiryDate,
-        cell: ({ row }) => <Typography>{row.original.expiryDate}</Typography>
+        cell: ({ row }) => (
+          <Typography>
+            {new Date(row.original.expiryDate!).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+          </Typography>
+        )
       }),
 
       columnHelper.accessor('status', {
         header: dictionary['module_1'].licenses.fields.status,
         cell: ({ row }) => {
-          const status = statusMap[row.original.status]
+          const statusKey = row.original.status.toLowerCase() as keyof typeof statusMap
+          const status = statusMap[statusKey]
+
+          if (!status) return row.original.status
 
           return <span className={`px-2 py-1 text-xs rounded-full ${status.class}`}>{status.label}</span>
         }
@@ -233,7 +214,19 @@ const LicensesTableList = () => {
               dialogProps={{ mode: 'edit', data: row.original }}
               dialog={LicenseRegisterDialog}
             />
-
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-success',
+                title: 'Renew License',
+                children: <i className='ri-refresh-line text-[22px]' />
+              }}
+              dialog={RenewLicenseDialog}
+              dialogProps={{
+                licenseData: row.original,
+                refreshData: () => refetch()
+              }}
+            />
             {/* Delete */}
             <OpenDialogOnElementClick
               element={IconButton}
