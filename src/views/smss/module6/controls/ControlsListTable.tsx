@@ -151,6 +151,12 @@ const ControlsListTable = ({
   const v = c?.verification ?? {}
   const dictionary = useDictionary()
 
+  // Create translated control types based on current locale
+  const translatedControlTypes = CONTROL_TYPES.map(type => ({
+    ...type,
+    name: locale === 'ar' ? type.arabicName : type.englishName
+  }))
+
   // Options for Autocomplete components
   const CONTROL_TYPE_OPTIONS = [
     { value: '', label: l?.allTypes ?? 'All Types', description: 'Show all control types' },
@@ -644,7 +650,7 @@ const ControlsListTable = ({
                         {ctrlType ? (
                           <Box>
                             <Chip
-                              label={ctrlType.displayName}
+                              label={ctrlType.name}
                               size='small'
                               variant='tonal'
                               color='primary'
