@@ -43,6 +43,10 @@ export const ENDPOINT_PATHS = {
     investigationInterview: '/Incident/investigations/{taskId}/interview',
     fieldInvestigation: '/Incident/investigations/{id}/field',
     fieldAttachments: '/Incident/investigations/{id}/attachments',
+    fieldAttachmentsPaged: '/Incident/investigations/{id}/attachments/paged',
+    attachments: '/Incident/{incidentId}/attachments',
+    attachmentsPaged: '/Incident/{incidentId}/attachments/paged',
+    attachmentDelete: '/Incident/attachments/{attachmentId}',
     close: '/Incident/{id}/close',
     exportExcel: '/Incident/export/excel'
   },

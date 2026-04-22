@@ -47,3 +47,9 @@ export type {
 } from './capa'
 
 export type { IncidentReportData } from './report'
+
+export type {
+  IncidentAttachment,
+  IncidentAttachmentPagedResult,
+  GetIncidentAttachmentsParams
+} from './attachment'

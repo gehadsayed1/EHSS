@@ -136,14 +136,15 @@ export const saveFieldInvestigation = async (taskId: string, payload: FieldInves
   }
 }
 
-export const uploadInvestigationAttachments = async (taskId: string, files: File[]): Promise<void> => {
+export const uploadInvestigationAttachments = async (taskId: string, files: File[], description?: string): Promise<void> => {
   try {
     const uploadPromises = files.map(file => {
       const formData = new FormData()
 
-      formData.append('file', file)
+      formData.append('File', file)
 
       return axiosInstance.post(ENDPOINT_PATHS.incidents.fieldAttachments.replace('{id}', taskId), formData, {
+        params: { Description: description },
         headers: { 'Content-Type': undefined }
       })
     })
@@ -151,6 +152,16 @@ export const uploadInvestigationAttachments = async (taskId: string, files: File
     await Promise.all(uploadPromises)
   } catch (error: any) {
     console.error('Failed to upload investigation attachments:', error?.message || 'Upload failed')
+    throw error
+  }
+}
+
+export const deleteInvestigationAttachment = async (attachmentId: string): Promise<void> => {
+  try {
+    // Using the generic attachment delete endpoint as indicated in Swagger discovery
+    await axiosInstance.delete(ENDPOINT_PATHS.incidents.attachmentDelete.replace('{attachmentId}', attachmentId))
+  } catch (error) {
+    console.error('Error deleting investigation attachment:', error)
     throw error
   }
 }

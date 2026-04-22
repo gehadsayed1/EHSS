@@ -39,6 +39,7 @@ import InjuriesSection from './components/InjuriesSection'
 import CausesSection from './components/CausesSection'
 import SiteInfoSection from './components/SiteInfoSection'
 import WitnessesSection from './components/WitnessesSection'
+import GeneralAttachmentsSection from './components/GeneralAttachmentsSection'
 
 // Force TS refresh
 
@@ -233,6 +234,15 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
             exporting={exportingStates['corrective-actions']}
           />
         )
+      })
+    }
+
+    if (hasPermission('Incidents.View')) {
+      tabs.push({
+        id: 'attachments',
+        icon: 'ri-attachment-2',
+        label: (dictionary['shared'] as any)?.Attachments || 'Attachments',
+        component: <GeneralAttachmentsSection incidentId={incident.id} locale={locale as string} />
       })
     }
 

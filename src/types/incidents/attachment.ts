@@ -1,0 +1,23 @@
+import type { PagedResult } from './paged'
+
+export type IncidentAttachment = {
+  id: string
+  incidentId: string
+  fileName: string
+  fileType: string
+  fileSize: number
+  url: string
+  description: string
+  uploadedAt: string
+  uploadedByName: string
+  contentType?: string
+  filePath?: string
+}
+
+export type GetIncidentAttachmentsParams = {
+  page?: number
+  pageSize?: number
+  incidentId: string
+}
+
+export type IncidentAttachmentPagedResult = PagedResult<IncidentAttachment>

@@ -555,7 +555,7 @@ const InvestigationsSection = ({
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <i className='ri-file-search-line' style={{ fontSize: '24px', color: 'var(--mui-palette-primary-main)' }} />
-            <Typography variant='h6' sx={{ fontWeight: 700 }}>
+            <Typography variant='h6' sx={{ fontWeight: 700 }} component='div'>
               {dictionary['shared']?.CreateInvestigationTask || 'Create New Investigation Task'}
             </Typography>
           </Box>
