@@ -190,6 +190,7 @@ const Login = ({ mode }: { mode: Mode }) => {
                       backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.04)'
                     }
                   }}
+                  id='login-email'
                   autoFocus
                   type='email'
                   label={dictionary['login'].email}
