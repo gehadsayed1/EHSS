@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+
 import {
   Box,
   Grid,
@@ -18,11 +19,13 @@ import {
   Paper,
   CircularProgress
 } from '@mui/material'
+
+import { useSession } from 'next-auth/react'
+
 import type { RiskAssessmentData, RiskAssessmentResponse } from '@/services/riskAssessmentService'
 import type { RiskControlResponse } from '@/services/riskControlsService'
 import { getRiskControls } from '@/services/riskControlsService'
 import { createAssessmentAction, updateAssessmentAction } from '@/server/actions/assessmentActions'
-import { useSession } from 'next-auth/react'
 import {
   calcRiskScore,
   calcRiskLevel,
@@ -197,8 +200,10 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
   const assessorLabel = useMemo(() => {
     const en = session?.user?.fullName
     const ar = session?.user?.fullNameAr
+
     if (en && ar) return `${en} / ${ar}`
-    return en || ar || ''
+
+return en || ar || ''
   }, [session])
 
   const [form, setForm] = useState<RiskAssessmentData>(() => ({
@@ -206,6 +211,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
     ...(prefillLikelihood !== undefined ? { inherentLikelihood: prefillLikelihood } : {}),
     ...(prefillSeverity !== undefined ? { inherentSeverity: prefillSeverity } : {})
   }))
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [controls, setControls] = useState<RiskControlResponse[]>([])
@@ -246,6 +252,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
   useEffect(() => {
     if (!editAssessment) {
       const level = calcRiskLevel(calcRiskScore(form.residualLikelihood, form.residualSeverity))
+
       setForm(prev => ({ ...prev, decision: suggestDecision(level) }))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,6 +264,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
     e.preventDefault()
     setLoading(true)
     setError(null)
+
     try {
       const payload = {
         ...form,
@@ -266,13 +274,17 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
           existingControlsAr: buildControlsStringAr(selectedControls)
         })
       }
+
       if (editAssessment) {
         const result = await updateAssessmentAction(editAssessment.id, payload)
+
         if (!result.success) throw new Error(result.error ?? 'Failed to update assessment')
       } else {
         const result = await createAssessmentAction(payload)
+
         if (!result.success) throw new Error(result.error ?? 'Failed to create assessment')
       }
+
       onSuccess()
     } catch (err: any) {
       setError(err?.response?.data?.message ?? t?.assessment?.saveFailed ?? 'Failed to save assessment.')
@@ -479,7 +491,9 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
               renderTags={(value, getTagProps) =>
                 value.map((option, index) => {
                   const { key, ...tagProps } = getTagProps({ index })
-                  return (
+
+
+return (
                     <Tooltip key={key ?? option.id} title={`${option.description} / ${option.descriptionAr}`}>
                       <Chip
                         {...tagProps}
@@ -581,9 +595,12 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
                   sx={fieldSx}
                   renderValue={val => {
                     const meta = DECISION_META[val as number]
+
                     const label =
                       t?.enums?.decision?.[String(val)] ?? AcceptanceDecision.getEnglishName(val as AcceptanceDecision)
-                    return (
+
+
+return (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         {meta && (
                           <i
@@ -600,7 +617,9 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
                 >
                   {DECISION_OPTIONS.map(o => {
                     const meta = DECISION_META[o.value]
-                    return (
+
+
+return (
                       <MenuItem key={o.value} value={o.value}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                           {meta && (

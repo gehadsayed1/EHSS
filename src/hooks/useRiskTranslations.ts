@@ -7,6 +7,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
  */
 export const useRiskTranslations = () => {
   const dict = useDictionary()
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (dict as any)?.risk as RiskDict | undefined
 }

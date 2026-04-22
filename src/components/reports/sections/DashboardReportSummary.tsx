@@ -1,4 +1,5 @@
 import { Box, Grid, Typography, Paper } from '@mui/material'
+
 import type { IncidentStatistics } from '@/types/incidents'
 
 interface DashboardReportSummaryProps {
@@ -28,9 +29,9 @@ const DashboardReportSummary = ({ data, locale = 'en' }: DashboardReportSummaryP
       <Grid container spacing={4}>
         {metrics.map((metric, index) => (
           <Grid size={{ xs: 3 }} key={index}>
-            <Box sx={{ 
-              p: 2, 
-              border: '1px solid #e0e0e0', 
+            <Box sx={{
+              p: 2,
+              border: '1px solid #e0e0e0',
               textAlign: 'center',
               bgcolor: '#fafafa'
             }}>
