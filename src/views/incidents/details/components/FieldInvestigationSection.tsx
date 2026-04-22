@@ -22,7 +22,11 @@ import {
   Avatar,
   Card,
   CardContent,
-  Fade
+  Fade,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material'
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
@@ -35,7 +39,8 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import {
   saveFieldInvestigation,
   uploadInvestigationAttachments,
-  getInvestigationById
+  getInvestigationById,
+  deleteInvestigationAttachment
 } from '@/services/incident/investigations'
 import { getWitnesses } from '@/services/incident/witnesses'
 import type { Witness } from '@/types/incidents/witness'
@@ -58,6 +63,7 @@ type FormValues = {
   witnessIdsToReinterview: string[]
   newWitnesses: NewWitness[]
   attachments: File[]
+  attachmentDescription: string
 }
 
 const getFieldInvestigationSchema = (dictionary: any, isArabic: boolean) => {
@@ -139,6 +145,11 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
   const { hasPermission, hasAnyPermission } = useAppPermission()
   const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Field'])
 
+  // Delete state
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [attachmentToDelete, setAttachmentToDelete] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
   const {
     control,
     handleSubmit,
@@ -153,7 +164,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
       siteSketch: null,
       witnessIdsToReinterview: [],
       newWitnesses: [],
-      attachments: []
+      attachments: [],
+      attachmentDescription: ''
     }
   })
 
@@ -185,7 +197,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
             siteSketch: fieldData.siteSketch || null,
             witnessIdsToReinterview: fieldData.witnessesToReinterview?.map((w: any) => w.id) || fieldData.witnessIdsToReinterview || [],
             newWitnesses: fieldData.newWitnesses || [],
-            attachments: []
+            attachments: [],
+            attachmentDescription: ''
           })
         }
       } catch (error) {
@@ -231,10 +244,12 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
       await saveFieldInvestigation(taskId, payload)
 
       if (data.attachments.length > 0) {
-        await uploadInvestigationAttachments(taskId, data.attachments)
+        await uploadInvestigationAttachments(taskId, data.attachments, data.attachmentDescription)
       }
 
       toast.success(shared.SavedSuccessfully || 'تم الحفظ بنجاح')
+
+      reset({ ...data, attachments: [], attachmentDescription: '' })
 
       const investigationData = await getInvestigationById(taskId)
 
@@ -244,6 +259,32 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
       toast.error(shared.ErrorSaving || 'خطأ أثناء الحفظ')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDeleteClick = (id: string) => {
+    setAttachmentToDelete(id)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!attachmentToDelete) return
+    setDeleting(true)
+
+    try {
+      await deleteInvestigationAttachment(attachmentToDelete)
+      toast.success(shared.DeletedSuccessfully || 'Deleted successfully')
+      setDeleteDialogOpen(false)
+      setAttachmentToDelete(null)
+
+      const investigationData = await getInvestigationById(taskId)
+
+      setServerAttachments(investigationData.attachments || [])
+    } catch (error) {
+      console.error('Delete failed:', error)
+      toast.error(shared.DeleteError || 'Failed to delete')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -628,33 +669,50 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
             }}
           >
             <CardContent sx={{ p: 6 }}>
-              <Controller
-                name='attachments'
-                control={control}
-                render={({ field }) => (
-                  <FileUploader
-                    multiple
-                    value={field.value}
-                    onChange={field.onChange}
-                    label={shared.UploadFieldAttachments}
-                    acceptType='all'
-                    disabled={!canEdit}
-                  />
-                )}
-              />
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <Controller
+                  name='attachments'
+                  control={control}
+                  render={({ field }) => (
+                    <FileUploader
+                      multiple
+                      value={field.value}
+                      onChange={field.onChange}
+                      label={shared.UploadFieldAttachments}
+                      acceptType='all'
+                      disabled={!canEdit}
+                    />
+                  )}
+                />
+                <Controller
+                  name='attachmentDescription'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      variant='filled'
+                      size='small'
+                      label={shared.AttachmentDescription || (isArabic ? 'وصف المرفقات' : 'Attachment Description')}
+                      disabled={!canEdit}
+                      placeholder={isArabic ? 'أدخل وصفاً اختيارياً لهذه المرفقات...' : 'Enter an optional description for these attachments...'}
+                    />
+                  )}
+                />
+              </Box>
 
               {serverAttachments.length > 0 && (
                 <Box sx={{ mt: 8 }}>
                   <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
                     <i className='ri-gallery-line text-info' />
-                    {shared.AttachmentsGallery}
+                    {shared.AttachmentsGallery || (isArabic ? 'معرض المرفقات' : 'Attachments Gallery')}
                   </Typography>
                   <Grid container spacing={4}>
                     {serverAttachments.map((att, idx) => {
                       const isVideo = att.contentType?.includes('video') || att.fileName?.match(/\.(mp4|webm|ogg)$/i)
 
                       return (
-                        <Grid size={{ xs: 6, sm: 4, md: 3, lg: 2.4 }} key={idx}>
+                        <Grid size={{ xs: 6, sm: 4, md: 3, lg: 2.4 }} key={idx || att.id}>
                           <Paper
                             elevation={0}
                             sx={{
@@ -673,9 +731,38 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                               }
                             }}
                           >
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                top: 8,
+                                right: 8,
+                                display: 'flex',
+                                gap: 1,
+                                zIndex: 10
+                              }}
+                            >
+                              {canEdit && (
+                                <Tooltip title={shared.Delete || 'Delete'}>
+                                  <IconButton
+                                    size='small'
+                                    onClick={() => handleDeleteClick(att.id)}
+                                    sx={{
+                                      bgcolor: 'background.paper',
+                                      color: 'error.main',
+                                      width: 32,
+                                      height: 32,
+                                      '&:hover': { bgcolor: 'error.lighterOpacity' }
+                                    }}
+                                  >
+                                    <i className='ri-delete-bin-line text-[16px]' />
+                                  </IconButton>
+                                </Tooltip>
+                              )}
+                            </Box>
+
                             {isVideo ? (
                               <Box sx={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'grey.900' }}>
-                                <i className='ri-play-circle-fill' style={{ color: 'white', fontSize: 48, opacity: 0.8 }} />
+                                <i className='ri-play-circle-fill' style={{ color: 'white', fontSize: 40, opacity: 0.8 }} />
                               </Box>
                             ) : (
                               <Box
@@ -729,7 +816,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                                 left: 0,
                                 right: 0,
                                 p: 2,
-                                bgcolor: 'rgba(255,255,255,0.9)',
+                                bgcolor: 'rgba(255,255,255,0.95)',
                                 borderTop: '1px solid',
                                 borderColor: 'divider',
                                 transform: 'translateY(100%)',
@@ -739,6 +826,11 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                               <Typography variant='caption' sx={{ fontWeight: 700, color: 'text.primary', display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                                 {att.fileName}
                               </Typography>
+                              {att.description && (
+                                <Typography variant='caption' sx={{ fontSize: '10px', color: 'text.secondary', display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                                  {att.description}
+                                </Typography>
+                              )}
                             </Box>
                           </Paper>
                         </Grid>
@@ -751,6 +843,28 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
           </Card>
         </Grid>
       </Grid>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onClose={() => !deleting && setDeleteDialogOpen(false)} maxWidth='xs' fullWidth>
+        <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
+        <DialogContent>
+          <Typography>
+            {isArabic ? 'هل أنت متأكد من حذف هذا المرفق؟' : 'Are you sure you want to delete this attachment?'}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 4 }}>
+          <Button onClick={() => setDeleteDialogOpen(false)} disabled={deleting}>{shared.Cancel || 'Cancel'}</Button>
+          <Button
+            onClick={handleConfirmDelete}
+            color='error'
+            variant='contained'
+            disabled={deleting}
+            startIcon={deleting ? <CircularProgress size={18} color='inherit' /> : <i className='ri-delete-bin-line' />}
+          >
+            {deleting ? (shared.Deleting || 'Deleting...') : (shared.Delete || 'Delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }

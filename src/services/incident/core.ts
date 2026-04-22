@@ -7,7 +7,10 @@ import type {
   PagedResult,
   IncidentListItem,
   IncidentStatistics,
-  IncidentDetails
+  IncidentDetails,
+  IncidentAttachment,
+  IncidentAttachmentPagedResult,
+  GetIncidentAttachmentsParams
 } from '@/types/incidents'
 
 export const getIncidentStatistics = async (): Promise<IncidentStatistics> => {
@@ -207,6 +210,47 @@ export const exportIncidentsToExcel = async (params: Partial<GetIncidentsParams>
     window.URL.revokeObjectURL(url)
   } catch (error) {
     console.error('Error exporting incidents to excel:', error)
+    throw error
+  }
+}
+
+export const getIncidentAttachmentsPaged = async (params: GetIncidentAttachmentsParams): Promise<IncidentAttachmentPagedResult> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.attachmentsPaged.replace('{incidentId}', params.incidentId), {
+      params: {
+        Page: params.page,
+        PageSize: params.pageSize
+      }
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching paged incident attachments:', error)
+    throw error
+  }
+}
+
+export const uploadIncidentAttachment = async (incidentId: string, file: File, description?: string): Promise<void> => {
+  try {
+    const formData = new FormData()
+
+    formData.append('File', file)
+
+    await axiosInstance.post(ENDPOINT_PATHS.incidents.attachments.replace('{incidentId}', incidentId), formData, {
+      params: { Description: description },
+      headers: { 'Content-Type': undefined }
+    })
+  } catch (error) {
+    console.error('Error uploading incident attachment:', error)
+    throw error
+  }
+}
+
+export const deleteIncidentAttachment = async (attachmentId: string): Promise<void> => {
+  try {
+    await axiosInstance.delete(ENDPOINT_PATHS.incidents.attachmentDelete.replace('{attachmentId}', attachmentId))
+  } catch (error) {
+    console.error('Error deleting incident attachment:', error)
     throw error
   }
 }

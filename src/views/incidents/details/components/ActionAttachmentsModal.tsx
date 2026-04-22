@@ -23,7 +23,11 @@ import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
-import { uploadActionAttachments, getActionAttachments, deleteActionAttachment } from '@/services/incident/correctiveActions'
+import {
+  uploadActionAttachments,
+  getActionAttachments,
+  deleteActionAttachment
+} from '@/services/incident/correctiveActions'
 
 type Props = {
   open: boolean
@@ -127,7 +131,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
             <i className='ri-attachment-2' style={{ fontSize: 24 }} />
           </Box>
           <Box>
-            <Typography variant='h6' fontWeight={700}>
+            <Typography variant='h6' fontWeight={700} component='div'>
               {shared.ActionAttachments || (locale === 'ar' ? 'مرفقات الإجراء' : 'Action Attachments')}
             </Typography>
             <Typography variant='caption' color='text.disabled' fontWeight={600}>
@@ -158,11 +162,15 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
               <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                 <Button
                   variant='contained'
-                  startIcon={uploading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-upload-2-line' />}
+                  startIcon={
+                    uploading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-upload-2-line' />
+                  }
                   onClick={handleUpload}
                   disabled={uploading}
                 >
-                  {uploading ? (shared.Uploading || 'Uploading...') : (shared.StartUpload || (locale === 'ar' ? 'بدء الرفع' : 'Start Upload'))}
+                  {uploading
+                    ? shared.Uploading || 'Uploading...'
+                    : shared.StartUpload || (locale === 'ar' ? 'بدء الرفع' : 'Start Upload')}
                 </Button>
               </Box>
             )}
@@ -182,9 +190,19 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
               <CircularProgress size={30} />
             </Box>
           ) : attachments.length === 0 ? (
-            <Box sx={{ py: 8, textAlign: 'center', bgcolor: 'action.hover', borderRadius: '12px', border: '1px dashed', borderColor: 'divider' }}>
+            <Box
+              sx={{
+                py: 8,
+                textAlign: 'center',
+                bgcolor: 'action.hover',
+                borderRadius: '12px',
+                border: '1px dashed',
+                borderColor: 'divider'
+              }}
+            >
               <Typography color='text.disabled' variant='body2'>
-                {shared.NoAttachmentsFound || (locale === 'ar' ? 'لا توجد مرفقات لهذا الإجراء.' : 'No attachments found for this action.')}
+                {shared.NoAttachmentsFound ||
+                  (locale === 'ar' ? 'لا توجد مرفقات لهذا الإجراء.' : 'No attachments found for this action.')}
               </Typography>
             </Box>
           ) : (
@@ -208,7 +226,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
                     >
                       <Avatar
                         variant='rounded'
-                        src={isImage ? (att.url || att.filePath) : undefined}
+                        src={isImage ? att.url || att.filePath : undefined}
                         sx={{ bgcolor: 'info.lighterOpacity', color: 'info.main' }}
                       >
                         {!isImage && <i className='ri-file-text-line' />}
@@ -248,7 +266,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 6, py: 4 , mt: 3}}>
+      <DialogActions sx={{ px: 6, py: 4, mt: 2 }}>
         <Button variant='outlined' color='secondary' onClick={onClose} sx={{ borderRadius: '8px' }}>
           {shared.Close || 'Close'}
         </Button>
@@ -265,7 +283,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
         <DialogActions>
           <Button onClick={() => setOpenDeleteConfirm(false)}>{shared.Cancel || 'Cancel'}</Button>
           <Button onClick={handleConfirmDelete} color='error' variant='contained' disabled={deleting}>
-            {deleting ? <CircularProgress size={18} color='inherit' /> : (shared.Delete || 'Delete')}
+            {deleting ? <CircularProgress size={18} color='inherit' /> : shared.Delete || 'Delete'}
           </Button>
         </DialogActions>
       </Dialog>
