@@ -293,7 +293,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
                         {att.fileName}
                       </Typography>
                       {att.description && (
-                        <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 2, height: 32, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                        <Typography variant='caption' color='text.secondary' sx={{ mb: 2, height: 32, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
                           {att.description}
                         </Typography>
                       )}
@@ -341,7 +341,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
             <FileUploader
               multiple
               value={filesToUpload}
-              onChange={setFilesToUpload}
+              onChange={files => setFilesToUpload(files || [])}
               label={shared.DropFilesHere || 'Drop files here or click to upload'}
             />
             

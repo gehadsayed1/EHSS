@@ -287,7 +287,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
   const DECISION_META: Record<number, { icon: string; color: 'success' | 'warning' | 'error' }> = {
     [AcceptanceDecision.Accept]: { icon: 'ri-checkbox-circle-line', color: 'success' },
     [AcceptanceDecision.Reduce]: { icon: 'ri-arrow-down-circle-line', color: 'warning' },
-    [AcceptanceDecision.Reject]: { icon: 'ri-stop-circle-line', color: 'error' }
+    [AcceptanceDecision.Stop]: { icon: 'ri-stop-circle-line', color: 'error' }
   }
 
   return (

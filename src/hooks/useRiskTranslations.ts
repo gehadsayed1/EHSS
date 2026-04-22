@@ -26,6 +26,7 @@ export interface RiskDict {
     add: string
     create: string
     update: string
+    updated: string
     close: string
     back: string
     next: string
@@ -140,6 +141,7 @@ export interface RiskDict {
     loading: string
     loadingData: string
     dialogTitle: string
+    viewControl: string
     columns: Record<string, string>
     fields: Record<string, string>
     empty: { title: string; message: string }
@@ -185,6 +187,7 @@ export interface RiskDict {
     closeRisk: string
     reopenRisk: string
     dialogTitle: string
+    dialogSubtitle: string
     updateRequired: string
     nextReview: string
     lockedTooltip: string

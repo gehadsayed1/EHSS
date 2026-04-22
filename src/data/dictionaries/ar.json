@@ -1374,6 +1374,7 @@
       "add": "إضافة",
       "create": "إنشاء",
       "update": "تحديث",
+      "updated": "تم التحديث",
       "close": "إغلاق",
       "back": "رجوع",
       "next": "التالي",
@@ -1784,6 +1785,7 @@
     "controls": {
       "title": "إجراءات التحكم",
       "createControl": "إنشاء إجراء تحكم",
+      "viewControl": "تفاصيل إجراء التحكم",
       "addControl": "إضافة إجراء تحكم",
       "editControl": "تعديل إجراء التحكم",
       "addControls": "إضافة إجراءات التحكم",
@@ -1974,6 +1976,7 @@
       "closeRisk": "إغلاق الخطر",
       "reopenRisk": "إعادة فتح الخطر",
       "dialogTitle": "إضافة مراجعة",
+      "dialogSubtitle": "تسجيل مراجعة فعالية هذا الخطر",
       "fields": {
         "reviewDate": "تاريخ المراجعة",
         "effectivenessResult": "نتيجة الفعالية",

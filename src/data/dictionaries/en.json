@@ -1373,6 +1373,7 @@
       "add": "Add",
       "create": "Create",
       "update": "Update",
+      "updated": "Updated",
       "close": "Close",
       "back": "Back",
       "next": "Next",
@@ -1782,7 +1783,8 @@
     },
     "controls": {
       "title": "Control Measures",
-      "createControl": "Create Control",
+      "createControl": "Create Control Measure",
+      "viewControl": "Control Details",
       "addControl": "Add Control Measure",
       "editControl": "Edit Risk Control",
       "addControls": "Add Risk Controls",
@@ -1973,6 +1975,7 @@
       "closeRisk": "Close Risk",
       "reopenRisk": "Reopen Risk",
       "dialogTitle": "Add Review",
+      "dialogSubtitle": "Record the effectiveness review for this risk",
       "fields": {
         "reviewDate": "Review Date",
         "effectivenessResult": "Effectiveness Result",
