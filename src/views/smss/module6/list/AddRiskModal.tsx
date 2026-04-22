@@ -8,14 +8,14 @@ import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import Collapse from '@mui/material/Collapse'
-import Divider from '@mui/material/Divider'
 import Typography from '@mui/material/Typography'
 
 // Component Imports
 import RiskTypeSelector from './components/RiskTypeSelector'
 import BasicInfoForm from './components/BasicInfoForm'
+import ResponsiblePartyForm from './components/ResponsiblePartyForm'
+import LocationInfoForm from './components/LocationInfoForm'
+import ChemicalDetailsForm from './components/ChemicalDetailsForm'
 import ChemicalRiskForm from './components/ChemicalRiskForm'
 import OtherRiskForm from './components/OtherRiskForm'
 import ReviewStep from './components/ReviewStep'
@@ -25,9 +25,14 @@ import ModalFooter from './components/ModalFooter'
 // Hook Imports
 import { useRiskForm } from './hooks/useRiskForm'
 import { useFormValidation } from './hooks/useFormValidation'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 // Type Imports
 import type { RiskModalProps } from './types'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
+import type { Activity } from '@/services/activitiesService'
 import { createRiskAction, updateRiskAction } from '@/server/actions/riskActions'
 
 const AddRiskModal = ({
@@ -36,15 +41,14 @@ const AddRiskModal = ({
   riskData,
   departments = [],
   users = [],
-  locations = [],
+  sites = [],
   activities = [],
   statuses = [],
   onSuccess
 }: RiskModalProps) => {
   const [loading, setLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
-  // Controls inline chemical panel visibility in edit mode
-  const [chemicalPanelOpen, setChemicalPanelOpen] = useState(false)
+  const t = useRiskTranslations()
 
   const {
     currentStep,
@@ -69,11 +73,8 @@ const AddRiskModal = ({
   const isEdit = riskData !== null
   const steps = getSteps()
 
-  // Reset chemical panel when modal closes/opens
+  // Reset form when modal closes
   useEffect(() => {
-    if (!open) {
-      setChemicalPanelOpen(false)
-    }
     if (open && !isEdit) {
       resetForm()
     }
@@ -151,10 +152,14 @@ const AddRiskModal = ({
           transform: 'translate(-50%, -50%)',
           width: { xs: '95%', sm: '90%', md: '85%', lg: '80%' },
           maxWidth: '1200px',
+          height: '95vh',
           maxHeight: '95vh',
           bgcolor: 'background.paper',
-          borderRadius: 0.5,
-          boxShadow: 24,
+          borderRadius: '14px',
+          boxShadow: theme =>
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+              : '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column'
@@ -162,116 +167,119 @@ const AddRiskModal = ({
       >
         <ModalHeader isEdit={isEdit} onClose={handleClose} />
 
-        {/* Stepper — create mode only */}
-        {!isEdit && (
-          <Box sx={{ px: 2, pt: 2 }}>
-            <Stepper activeStep={currentStep} alternativeLabel>
-              {steps.map(label => (
-                <Step key={label}>
-                  <StepLabel>{label}</StepLabel>
-                </Step>
-              ))}
-            </Stepper>
-          </Box>
-        )}
+        {/* Stepper — always shown */}
+        <Box
+          sx={{
+            px: 3,
+            pt: 1.5,
+            pb: 0.5,
+            bgcolor: theme =>
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel) / 0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel) / 0.6)',
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          <Stepper
+            activeStep={currentStep}
+            alternativeLabel
+            sx={{
+              '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.8rem' },
+              '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, fontSize: '0.85rem' },
+              '& .MuiStepConnector-line': { borderTopWidth: 2 },
+              '& .MuiStepIcon-root': { fontSize: '1.4rem' },
+              '& .MuiStepIcon-root.Mui-active': { color: 'primary.main', fontSize: '1.5rem' },
+              '& .MuiStepIcon-root.Mui-completed': { color: 'success.main', fontSize: '1.4rem' }
+            }}
+          >
+            {steps.map(label => (
+              <Step key={label}>
+                <StepLabel>{label}</StepLabel>
+              </Step>
+            ))}
+          </Stepper>
+        </Box>
 
-        <Box sx={{ flex: 1, overflowY: 'auto', p: 2 }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
           {submitError && (
-            <Alert severity='error' onClose={() => setSubmitError(null)} sx={{ mb: 2 }}>
+            <Alert
+              severity='error'
+              onClose={() => setSubmitError(null)}
+              sx={{ mb: 2.5, borderRadius: 0 }}
+              icon={<i className='ri-error-warning-line' style={{ fontSize: 20 }} />}
+            >
               {submitError}
             </Alert>
           )}
 
           <form onSubmit={handleSubmit}>
-            {/* ── CREATE: Risk Type step ── */}
+            {/* ── Step 0 create: Risk Type selector ── */}
             {currentStep === 0 && !isEdit && (
               <RiskTypeSelector selectedRiskType={riskType} onRiskTypeSelect={setRiskType} />
             )}
 
-            {/* ── Basic Info (create step 1 / edit step 0) ── */}
-            {(currentStep === 1 || (currentStep === 0 && isEdit)) && (
-              <>
-                <BasicInfoForm
-                  formData={baseFormData}
-                  onInputChange={handleInputChange('base')}
-                  departments={departments}
-                  users={users}
-                  locations={locations}
-                  activities={activities}
-                />
-
-                {/* ── Inline chemical panel — edit mode only ── */}
-                {isEdit && riskType === 'chemical' && (
-                  <Box sx={{ mt: 3 }}>
-                    <Divider sx={{ mb: 2 }} />
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Box
-                          sx={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 1,
-                            bgcolor: 'warning.lighter',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}
-                        >
-                          <i
-                            className='ri-flask-line'
-                            style={{ fontSize: 18, color: 'var(--mui-palette-warning-main)' }}
-                          />
-                        </Box>
-                        <Box>
-                          <Typography variant='subtitle2' fontWeight={700}>
-                            Chemical / SDS Details
-                          </Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {chemicalPanelOpen ? 'Click to collapse' : 'Click to view and edit SDS fields'}
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Button
-                        variant={chemicalPanelOpen ? 'outlined' : 'contained'}
-                        color='warning'
-                        size='small'
-                        startIcon={<i className={chemicalPanelOpen ? 'ri-arrow-up-s-line' : 'ri-edit-line'} />}
-                        onClick={() => setChemicalPanelOpen(p => !p)}
-                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5 }}
-                      >
-                        {chemicalPanelOpen ? 'Collapse' : 'Edit Chemical Fields'}
-                      </Button>
-                    </Box>
-
-                    <Collapse in={chemicalPanelOpen} timeout={300}>
-                      <Box
-                        sx={{
-                          mt: 1,
-                          p: 2.5,
-                          border: '1px solid',
-                          borderColor: 'warning.light',
-                          borderRadius: 2,
-                          bgcolor: 'background.paper'
-                        }}
-                      >
-                        <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
-                      </Box>
-                    </Collapse>
-                  </Box>
-                )}
-              </>
+            {/* ── Basic Information
+                  create: step 1
+                  edit:   step 0  ── */}
+            {((!isEdit && currentStep === 1) || (isEdit && currentStep === 0)) && (
+              <BasicInfoForm
+                formData={baseFormData}
+                onInputChange={handleInputChange('base')}
+                departments={departments}
+                users={users}
+              />
             )}
 
-            {/* ── CREATE: Chemical/Other details step ── */}
-            {!isEdit && currentStep === 2 && riskType === 'chemical' && (
-              <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
+            {/* ── Ownership
+                  create: step 2
+                  edit:   step 1  ── */}
+            {((!isEdit && currentStep === 2) || (isEdit && currentStep === 1)) && (
+              <ResponsiblePartyForm
+                formData={baseFormData}
+                onInputChange={handleInputChange('base')}
+                departments={departments}
+                users={users}
+              />
             )}
-            {!isEdit && currentStep === 2 && riskType === 'other' && (
+
+            {/* ── Location & Exposure
+                  create: step 3
+                  edit:   step 2  ── */}
+            {((!isEdit && currentStep === 3) || (isEdit && currentStep === 2)) && (
+              <LocationInfoForm
+                formData={baseFormData}
+                onInputChange={handleInputChange('base')}
+                sites={sites}
+                activities={activities}
+              />
+            )}
+
+            {/* ── Status & Submit (chemical)
+                  create: step 4
+                  edit:   step 3  ── */}
+            {((!isEdit && currentStep === 4) || (isEdit && currentStep === 3)) && riskType === 'chemical' && (
+              <ChemicalDetailsForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
+            )}
+
+            {/* ── Status & Submit (other)
+                  create: step 4
+                  edit:   step 3  ── */}
+            {((!isEdit && currentStep === 4) || (isEdit && currentStep === 3)) && riskType === 'other' && (
               <OtherRiskForm formData={otherFormData} onInputChange={handleInputChange('other')} statuses={statuses} />
             )}
 
-            {/* ── Review step ── */}
-            {((!isEdit && currentStep === 3) || (isEdit && currentStep === 1)) && (
+            {/* ── SDS Sections (chemical only)
+                  create: step 5
+                  edit:   step 4  ── */}
+            {((!isEdit && currentStep === 5) || (isEdit && currentStep === 4)) && riskType === 'chemical' && (
+              <ChemicalRiskForm formData={chemicalFormData} onInputChange={handleInputChange('chemical')} />
+            )}
+
+            {/* ── Review
+                  create: step 5 (other) / step 6 (chemical)
+                  edit:   step 4 (other) / step 5 (chemical)  ── */}
+            {currentStep === steps.length - 1 && (
               <ReviewStep
                 baseFormData={baseFormData}
                 chemicalFormData={chemicalFormData}

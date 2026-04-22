@@ -28,13 +28,14 @@ const ReviewSection = ({
   color: string
   children: React.ReactNode
 }) => (
-  <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+  <Paper elevation={0} sx={{ border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}>
     <Box
       sx={{
         px: 2.5,
         py: 1.5,
         bgcolor: `${color}.lighter`,
-        borderRadius: '8px 8px 0 0',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
         display: 'flex',
         alignItems: 'center',
         gap: 1
@@ -65,34 +66,32 @@ const HazardStepReview = ({ form }: Props) => {
   ][form.status]
 
   const controlTypeLabel = (type: number) =>
-    cs?.types?.[String(type)] ??
-    ['Elimination', 'Substitution', 'Engineering Controls', 'Administrative Controls', 'PPE'][type] ??
-    `Type ${type}`
+    cs?.types?.[String(type)] ?? t?.enums?.controlType?.[String(type)] ?? `${type}`
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+      {/* Page heading */}
+      <Box sx={{ textAlign: 'center', mb: 1 }}>
         <Box
           sx={{
-            width: 36,
-            height: 36,
-            borderRadius: 1.5,
-            bgcolor: 'primary.lighter',
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            width: 52,
+            height: 52,
+            borderRadius: '14px',
+            bgcolor: 'success.lighter',
+            mb: 2
           }}
         >
-          <i className='ri-eye-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+          <i className='ri-checkbox-circle-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
         </Box>
-        <Box>
-          <Typography variant='h6' fontWeight={700}>
-            {rv?.title ?? 'Review & Submit'}
-          </Typography>
-          <Typography variant='caption' color='text.secondary'>
-            {rv?.subtitle ?? 'Confirm all details before saving'}
-          </Typography>
-        </Box>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
+          {rv?.title ?? 'Review & Submit'}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {rv?.subtitle ?? 'Confirm all details before saving'}
+        </Typography>
       </Box>
 
       {/* Identity */}

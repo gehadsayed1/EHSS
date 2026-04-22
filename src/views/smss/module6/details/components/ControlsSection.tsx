@@ -106,39 +106,69 @@ const ControlsSection = ({ risk }: Props) => {
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Typography variant='h6' fontWeight={600}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 3,
+          pb: 2,
+          borderBottom: '1.5px solid',
+          borderColor: 'divider'
+        }}
+      >
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: '14px',
+            background: `linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            boxShadow: `0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)`
+          }}
+        >
+          <i className='ri-shield-check-line' style={{ fontSize: 18, color: 'white' }} />
+        </Box>
+        <Box>
+          <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
             {c?.title}
           </Typography>
-          <Chip
-            label={controls.length}
-            size='small'
-            color='primary'
-            variant='outlined'
-            sx={{ height: 24, fontSize: '0.75rem' }}
-          />
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+            {controls.length} {controls.length === 1 ? 'control measure' : 'control measures'}
+          </Typography>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' style={{ fontSize: 16 }} />}
-            onClick={() => setShowForm(true)}
-            sx={{ textTransform: 'none', fontWeight: 500, px: 2, py: 0.75, borderRadius: 1 }}
-          >
-            {c?.createControl}
-          </Button>
-          <Tooltip title={t?.common?.refresh}>
-            <IconButton size='small' sx={{ color: 'text.secondary' }} onClick={refreshControls}>
-              <i className='ri-refresh-line' />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={t?.common?.export}>
-            <IconButton size='small' sx={{ color: 'text.secondary' }}>
-              <i className='ri-download-line' />
-            </IconButton>
-          </Tooltip>
-        </Box>
+        <Chip
+          label={controls.length}
+          size='small'
+          color='primary'
+          variant='outlined'
+          sx={{ ml: 'auto', height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+        />
+      </Box>
+
+      {/* Action buttons */}
+      <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
+        <Button
+          variant='contained'
+          startIcon={<i className='ri-add-line' style={{ fontSize: 16 }} />}
+          onClick={() => setShowForm(true)}
+          sx={{ textTransform: 'none', fontWeight: 600, px: 2, py: 0.75, borderRadius: '6px' }}
+        >
+          {c?.createControl}
+        </Button>
+        <Tooltip title={t?.common?.refresh}>
+          <IconButton size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }} onClick={refreshControls}>
+            <i className='ri-refresh-line' />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title={t?.common?.export}>
+          <IconButton size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }}>
+            <i className='ri-download-line' />
+          </IconButton>
+        </Tooltip>
       </Box>
 
       {controls.length > 0 ? (
@@ -146,7 +176,7 @@ const ControlsSection = ({ risk }: Props) => {
           <TableContainer
             component={Paper}
             elevation={0}
-            sx={{ border: '1px solid', borderColor: 'grey.300', borderRadius: 0, overflow: 'auto' }}
+            sx={{ border: '1.5px solid', borderColor: 'grey.300', borderRadius: '14px', overflow: 'auto' }}
           >
             <Table>
               <TableHead>
@@ -190,7 +220,8 @@ const ControlsSection = ({ risk }: Props) => {
                             color: 'primary.main',
                             fontWeight: 600,
                             fontSize: '0.75rem',
-                            height: 24
+                            height: 24,
+                            borderRadius: '6px'
                           }}
                         />
                       </TableCell>
@@ -280,7 +311,7 @@ const ControlsSection = ({ risk }: Props) => {
                           color={vColor as any}
                           size='small'
                           variant='outlined'
-                          sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+                          sx={{ fontWeight: 600, fontSize: '0.7rem', borderRadius: '6px' }}
                         />
                       </TableCell>
                       <TableCell sx={{ py: 2, width: 360 }} align='center'>
@@ -309,6 +340,7 @@ const ControlsSection = ({ risk }: Props) => {
                                 px: 0,
                                 borderColor: 'primary.main',
                                 color: 'primary.main',
+                                borderRadius: '6px',
                                 '&:hover': { borderColor: 'primary.dark', bgcolor: 'primary.lighter' }
                               }}
                             >
@@ -330,6 +362,7 @@ const ControlsSection = ({ risk }: Props) => {
                                 px: 0,
                                 borderColor: 'error.main',
                                 color: 'error.main',
+                                borderRadius: '6px',
                                 '&:hover': { borderColor: 'error.dark', bgcolor: 'error.lighter' }
                               }}
                             >
@@ -352,7 +385,7 @@ const ControlsSection = ({ risk }: Props) => {
             py: 8,
             border: '2px dashed',
             borderColor: 'divider',
-            borderRadius: 2,
+            borderRadius: '14px',
             bgcolor: 'action.hover'
           }}
         >
@@ -371,17 +404,34 @@ const ControlsSection = ({ risk }: Props) => {
               size='small'
               startIcon={<i className='ri-add-line' />}
               onClick={() => setShowForm(true)}
+              sx={{ borderRadius: '6px' }}
             >
               {c?.addControl}
             </Button>
-            <Button variant='text' size='small' startIcon={<i className='ri-refresh-line' />} onClick={refreshControls}>
+            <Button 
+              variant='text' 
+              size='small' 
+              startIcon={<i className='ri-refresh-line' />} 
+              onClick={refreshControls}
+              sx={{ borderRadius: '6px' }}
+            >
               {t?.common?.refresh}
             </Button>
           </Box>
         </Box>
       )}
 
-      <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth='md' fullWidth>
+      <Dialog 
+        open={showForm} 
+        onClose={() => setShowForm(false)} 
+        maxWidth='md' 
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '14px'
+          }
+        }}
+      >
         <DialogTitle>{c?.dialogTitle}</DialogTitle>
         <DialogContent>
           <RiskControlsForm

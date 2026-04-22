@@ -1,27 +1,41 @@
-// Type Imports
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { FormValidationProps } from '../types'
 
 export const useFormValidation = ({ currentStep, isEdit, riskType, baseFormData }: FormValidationProps) => {
+  const t = useRiskTranslations()
+  const s = t?.form?.steps
+
   const isStepValid = () => {
-    if (currentStep === 0 && !isEdit) {
-      return riskType !== null
-    }
-    if (currentStep === 1 || (currentStep === 0 && isEdit)) {
-      return baseFormData.title.trim() !== ''
-    }
+    // First step always requires a title (both create step 1 and edit step 0)
+    if (currentStep === 0 && !isEdit) return riskType !== null
+    if (currentStep === 1 && !isEdit) return baseFormData.title.trim() !== ''
+    if (currentStep === 0 && isEdit) return baseFormData.title.trim() !== ''
     return true
   }
 
   const getSteps = () => {
-    if (isEdit) {
-      // Chemical details are shown inline on the Basic Info step — no separate step needed
-      return ['Basic Information', 'Review']
+    if (riskType === 'chemical') {
+      const steps = [
+        s?.basicInfo ?? 'Basic Information',
+        s?.ownership ?? 'Ownership',
+        s?.locationExposure ?? 'Location & Exposure',
+        s?.statusSubmit ?? 'Status & Submit',
+        s?.sdsSections ?? 'SDS Sections',
+        s?.review ?? 'Review'
+      ]
+      // Create mode prepends Risk Type selector
+      return isEdit ? steps : [s?.type ?? 'Risk Type', ...steps]
     }
-    return ['Risk Type', 'Basic Information', riskType === 'chemical' ? 'Chemical Details' : 'Risk Details', 'Review']
+
+    const steps = [
+      s?.basicInfo ?? 'Basic Information',
+      s?.ownership ?? 'Ownership',
+      s?.locationExposure ?? 'Location & Exposure',
+      s?.statusSubmit ?? 'Status & Submit',
+      s?.review ?? 'Review'
+    ]
+    return isEdit ? steps : [s?.type ?? 'Risk Type', ...steps]
   }
 
-  return {
-    isStepValid,
-    getSteps
-  }
+  return { isStepValid, getSteps }
 }

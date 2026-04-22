@@ -144,7 +144,23 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
     patch({ controls: [...form.controls, ...suggested] })
   }
 
-  const currentRisk = riskOptions.find(r => r.id === form.riskRegisterId) ?? null
+  // When riskOptions hasn't loaded yet but we have a linked risk (edit mode),
+  // synthesize a minimal option so the autocomplete shows the selected value.
+  const linkedRiskAsOption =
+    form.riskRegisterId && form.linkedRisk
+      ? ({
+          id: form.linkedRisk.id,
+          riskNumber: form.linkedRisk.riskNumber,
+          title: form.linkedRisk.title,
+          titleAr: (form.linkedRisk as any).titleAr
+        } as any)
+      : null
+
+  // Placeholder while the linked risk is still being fetched (riskRegisterId set, linkedRisk null)
+  const placeholderOption =
+    form.riskRegisterId && !form.linkedRisk ? ({ id: form.riskRegisterId, riskNumber: '…', title: '…' } as any) : null
+
+  const currentRisk = riskOptions.find(r => r.id === form.riskRegisterId) ?? linkedRiskAsOption ?? placeholderOption
   const measureCount = form.linkedRisk?.controlMeasures?.length ?? 0
 
   const suggestTitle =
@@ -154,10 +170,46 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-        <Box sx={{ px: 2.5, py: 1.5, bgcolor: 'info.lighter', borderRadius: '8px 8px 0 0' }}>
+      {/* Page heading */}
+      <Box sx={{ textAlign: 'center', mb: 1 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 52,
+            height: 52,
+            borderRadius: '14px',
+            bgcolor: 'info.lighter',
+            mb: 2
+          }}
+        >
+          <i className='ri-links-line' style={{ fontSize: 26, color: 'var(--mui-palette-info-main)' }} />
+        </Box>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
+          {rl.sectionTitle ?? 'Link to Risk Register'}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {rl.description ??
+            'Linking this hazard to an existing Risk Register record enables automatic control suggestions.'}
+        </Typography>
+      </Box>
+
+      <Box sx={{ border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}>
+        <Box
+          sx={{
+            px: 2.5,
+            py: 1.5,
+            bgcolor: 'info.lighter',
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1
+          }}
+        >
+          <i className='ri-links-line' style={{ color: 'var(--mui-palette-info-main)' }} />
           <Typography variant='subtitle2' fontWeight={700} color='info.dark'>
-            <i className='ri-links-line' style={{ marginRight: 8 }} />
             {rl.sectionTitle ?? 'Link to Risk Register (Optional)'}
           </Typography>
         </Box>
@@ -168,7 +220,11 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
           </Typography>
 
           <Autocomplete
-            options={riskOptions}
+            options={
+              riskOptions.length === 0 && (linkedRiskAsOption ?? placeholderOption)
+                ? [linkedRiskAsOption ?? placeholderOption]
+                : riskOptions
+            }
             loading={risksLoading || fetchingDetail}
             getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
             isOptionEqualToValue={(o, v) => o.id === v.id}
@@ -187,7 +243,7 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
                       sx={{ fontFamily: 'monospace', fontSize: '0.7rem' }}
                     />
                     <Box>
-                      <Typography variant='body2' fontWeight={500}>
+                      <Typography variant='body1' fontWeight={500}>
                         {r.title}
                       </Typography>
                       {r.departmentName && (
@@ -204,16 +260,30 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
               <TextField
                 {...p}
                 label={rl.searchLabel ?? 'Link to Risk Register'}
-                size='small'
                 placeholder={rl.searchPlaceholder ?? 'Search by risk number or title…'}
-                InputProps={{
-                  ...p.InputProps,
-                  endAdornment: (
-                    <>
-                      {(risksLoading || fetchingDetail) && <CircularProgress size={16} />}
-                      {p.InputProps.endAdornment}
-                    </>
-                  )
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '14px',
+                    transition: 'box-shadow 0.2s, border-color 0.2s',
+                    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+                    '&:hover fieldset': { borderColor: 'primary.light' },
+                    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+                    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+                  },
+                  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+                  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+                  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+                }}
+                slotProps={{
+                  input: {
+                    ...p.InputProps,
+                    endAdornment: (
+                      <>
+                        {(risksLoading || fetchingDetail) && <CircularProgress size={16} />}
+                        {p.InputProps.endAdornment}
+                      </>
+                    )
+                  }
                 }}
               />
             )}
@@ -227,7 +297,7 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
                 p: 2,
                 border: '1px dashed',
                 borderColor: 'success.light',
-                borderRadius: 1.5,
+                borderRadius: '14px',
                 bgcolor: 'success.lighter',
                 display: 'flex',
                 alignItems: 'center',
@@ -237,7 +307,7 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
             >
               <Box>
                 <Typography variant='body2' fontWeight={600} color='success.dark'>
-                  <i className='ri-magic-line' style={{ marginRight: 6 }} />
+                  <i className='ri-magic-line' style={{ marginInlineEnd: 6 }} />
                   {suggestTitle}
                 </Typography>
                 <Typography variant='caption' color='text.secondary'>
@@ -250,7 +320,7 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
                 size='small'
                 startIcon={<i className='ri-magic-line' />}
                 onClick={suggestControls}
-                sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}
+                sx={{ textTransform: 'none', whiteSpace: 'nowrap', borderRadius: '6px' }}
               >
                 {rl.suggestControlsButton ?? 'Suggest Controls'}
               </Button>
@@ -258,9 +328,8 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
           )}
 
           {form.riskRegisterId && !form.linkedRisk && !fetchingDetail && (
-            <Alert severity='info' icon={<i className='ri-information-line' />}>
-              {rl.linkedNoDetail ??
-                'Hazard is linked. Control suggestions are only available when the full risk record is loaded.'}
+            <Alert severity='info' icon={<i className='ri-loader-4-line' />}>
+              {rl.linkedNoDetail ?? 'Hazard is linked. Loading risk details…'}
             </Alert>
           )}
 
@@ -270,7 +339,7 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
             </Alert>
           )}
         </Box>
-      </Paper>
+      </Box>
     </Box>
   )
 }

@@ -4,18 +4,21 @@
  * Reads searchParams on the server so deep-linked / bookmarked filtered URLs
  * render the correct data on first load (no client-side snap).
  *
+ * Also pre-fetches all form lookup data (departments, users, sites, activities)
+ * server-side so the Add/Edit modal opens instantly with no loading spinners.
+ *
  * Flow:
  *   Server reads searchParams → fetchRisks(params) → initialData
- *   → RiskList → RiskListTable seeds state from initialData
+ *   Server fetches lookups in parallel → departments, users, sites, activities
+ *   → RiskList receives all data as props
+ *   → RiskListTable seeds state from initialData, passes lookups to AddRiskModal
  *   → hasHydrated skips the first client fetch
  *   → subsequent filter/page changes run client-side as before
- *
- * Falls back gracefully if the server fetch fails — RiskListTable
- * will run its own client-side fetch on mount.
  */
 
 import RiskList from '@/views/smss/module6/list'
 import { fetchRisks } from '@/server/queries/riskQueries'
+import { fetchDepartments, fetchUsers, fetchSites, fetchActivities } from '@/server/queries/lookupQueries'
 import type { RiskParams } from '@/server/queries/riskQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 
@@ -44,15 +47,18 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
     departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined
   }
 
-  let initialData
+  // Fetch risks + all form lookups in parallel — none block each other
+  const [initialData, departments, users, sites, activities] = await Promise.all([
+    fetchRisks(serverParams).catch(() => undefined),
+    fetchDepartments(),
+    fetchUsers(),
+    fetchSites(),
+    fetchActivities()
+  ])
 
-  try {
-    initialData = await fetchRisks(serverParams)
-  } catch (err) {
-    console.error('[RiskRegisterPage] Server-side prefetch failed:', err)
-  }
-
-  return <RiskList initialData={initialData} />
+  return (
+    <RiskList initialData={initialData} departments={departments} users={users} sites={sites} activities={activities} />
+  )
 }
 
 export default RiskRegisterPage

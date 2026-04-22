@@ -27,6 +27,11 @@ import {
   Card,
   CardContent,
   InputAdornment,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
   Chip,
   Divider,
   Autocomplete,
@@ -35,6 +40,7 @@ import {
 import { getHazardsPaged } from '@/services/hazardService'
 import type { HazardListItem, HazardPagedResponse } from '@/services/hazardService'
 import type { RiskListItemDTO } from '@/services/riskService'
+import type { Site } from '@/services/sitesService'
 import { getRiskLookup, getRiskLookupMap } from '@/services/riskLookupCache'
 import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -42,6 +48,23 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+
+// Field styling from design system
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
+
+// ─── Constants ──────────────────────────────────────────────────────────────────
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -63,6 +86,7 @@ type LinkedRiskCellProps = {
 }
 
 const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) => {
+  console.log('LinkedRiskCell item:', item)
   const [open, setOpen] = useState(false)
   const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [risksLoading, setRisksLoading] = useState(false)
@@ -115,15 +139,21 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
               size='small'
               color='info'
               variant='outlined'
-              sx={{ fontFamily: 'monospace', fontSize: '0.68rem', height: 20 }}
+              sx={{ fontFamily: 'monospace', fontSize: '0.68rem', height: 20, borderRadius: '6px' }}
             />
           )}
-          {item.riskTitle && (
-            <Typography variant='body2' fontWeight={600} noWrap>
+          {item.riskTitle ? (
+            <Typography variant='caption' fontWeight={600} noWrap sx={{ fontSize: '0.72rem' }}>
               {item.riskTitle}
             </Typography>
-          )}
-          {!item.riskTitle && !item.riskNumber && (
+          ) : item.riskNumber ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <i className='ri-links-line' style={{ fontSize: 12, color: 'var(--mui-palette-info-main)' }} />
+              <Typography variant='caption' color='info.main' fontWeight={600}>
+                {lr.notLinked ? '' : 'Risk Linked'}
+              </Typography>
+            </Box>
+          ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <i className='ri-links-line' style={{ fontSize: 12, color: 'var(--mui-palette-info-main)' }} />
               <Typography variant='caption' color='info.main' fontWeight={600}>
@@ -132,9 +162,9 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
             </Box>
           )}
         </Box>
-        {item.riskTitleAr && (
-          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap sx={{ mt: 0.25 }}>
-            {item.riskTitleAr}
+        {(item.riskTitleAr || (item.riskNumber && !item.riskTitle)) && (
+          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap sx={{ mt: 0.25, fontSize: '0.68rem' }}>
+            {item.riskTitleAr || ''}
           </Typography>
         )}
       </Box>
@@ -154,7 +184,7 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
                 gap: 0.75,
                 px: 1.25,
                 py: 0.5,
-                borderRadius: 1.5,
+                borderRadius: '6px',
                 border: '1px dashed',
                 borderColor: 'warning.main',
                 color: 'warning.dark',
@@ -172,7 +202,7 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
             </Box>
           </Tooltip>
         ) : (
-          <Box sx={{ minWidth: 240 }}>
+          <Box sx={{ minWidth: 180, maxWidth: 200 }}>
             <Autocomplete
               size='small'
               options={risks}
@@ -192,14 +222,14 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
                           label={r.riskNumber}
                           size='small'
                           variant='outlined'
-                          sx={{ fontFamily: 'monospace', fontSize: '0.65rem', height: 18 }}
+                          sx={{ fontFamily: 'monospace', fontSize: '0.65rem', height: 18, borderRadius: '6px' }}
                         />
-                        <Typography variant='body2' fontWeight={500} noWrap>
+                        <Typography variant='caption' fontWeight={500} noWrap sx={{ fontSize: '0.72rem' }}>
                           {r.title}
                         </Typography>
                       </Box>
                       {r.titleAr && (
-                        <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
+                        <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap sx={{ fontSize: '0.68rem' }}>
                           {r.titleAr}
                         </Typography>
                       )}
@@ -228,7 +258,7 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
               size='small'
               variant='text'
               onClick={() => setOpen(false)}
-              sx={{ mt: 0.5, fontSize: '0.72rem', py: 0.25 }}
+              sx={{ mt: 0.5, fontSize: '0.72rem', py: 0.25, borderRadius: '6px' }}
             >
               {lr.cancel ?? 'Cancel'}
             </Button>
@@ -252,7 +282,7 @@ const EmptyState = ({
 }) => (
   <Card
     elevation={0}
-    sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, textAlign: 'center', py: 8, px: 3 }}
+    sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: '14px', textAlign: 'center', py: 8, px: 3 }}
   >
     <Box
       sx={{
@@ -275,7 +305,7 @@ const EmptyState = ({
       {hasFilters ? t?.common?.noResultsHint : t?.hazard?.empty?.message}
     </Typography>
     {!hasFilters && (
-      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
+      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick} sx={{ borderRadius: '6px' }}>
         {t?.hazard?.identifyHazard}
       </Button>
     )}
@@ -290,9 +320,10 @@ const LoadingState = () => (
 
 type HazardListTableProps = {
   initialData?: HazardPagedResponse
+  sites?: Site[]
 }
 
-const HazardListTable = ({ initialData }: HazardListTableProps) => {
+const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   const router = useRouter()
   const { lang: locale } = useParams()
   const searchParams = useSearchParams()
@@ -315,6 +346,25 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
   })
   const [sourceFilter, setSourceFilter] = useState(() => searchParams.get('source') || '')
   const [modalOpen, setModalOpen] = useState(false)
+
+  // Options for Autocomplete components
+  const STATUS_OPTIONS = [
+    { value: '', label: h?.statusFilter?.all ?? 'All Statuses', description: h?.statusFilter?.allDesc ?? 'Show all hazards' },
+    { value: '0', label: h?.statusFilter?.open ?? 'Open', description: h?.statusFilter?.openDesc ?? 'Open hazards requiring attention' },
+    { value: '1', label: h?.statusFilter?.inProgress ?? 'In Progress', description: h?.statusFilter?.inProgressDesc ?? 'Hazards being addressed' },
+    { value: '2', label: h?.statusFilter?.monitored ?? 'Monitored', description: h?.statusFilter?.monitoredDesc ?? 'Hazards under monitoring' },
+    { value: '3', label: h?.statusFilter?.closed ?? 'Closed', description: h?.statusFilter?.closedDesc ?? 'Resolved hazards' }
+  ]
+
+  const SOURCE_OPTIONS = [
+    { value: '', label: h?.sourceFilter?.all ?? 'All Sources', description: h?.sourceFilter?.allDesc ?? 'Show all hazard sources' },
+    { value: 'Incident', label: h?.sourceFilter?.incident ?? 'Incident', description: h?.sourceFilter?.incidentDesc ?? 'Hazards from incidents' },
+    { value: 'Observation', label: h?.sourceFilter?.observation ?? 'Observation', description: h?.sourceFilter?.observationDesc ?? 'Hazards from observations' },
+    { value: 'Inspection', label: h?.sourceFilter?.inspection ?? 'Inspection', description: h?.sourceFilter?.inspectionDesc ?? 'Hazards from inspections' }
+  ]
+
+  const selectedStatus = STATUS_OPTIONS.find(o => String(o.value) === String(statusFilter)) ?? STATUS_OPTIONS[0]
+  const selectedSource = SOURCE_OPTIONS.find(o => o.value === sourceFilter) ?? SOURCE_OPTIONS[0]
   const [editTarget, setEditTarget] = useState<HazardListItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<HazardListItem | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -344,12 +394,16 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
       if (riskIds.length > 0) {
         try {
           const riskMap = await getRiskLookupMap()
+          console.log('Risk lookup map size:', riskMap.size)
+          console.log('Risk IDs to lookup:', riskIds)
           hazards = hazards.map(h => {
             if (!h.riskRegisterId) return h
             const risk = riskMap.get(h.riskRegisterId)
+            console.log('Hazard', h.hazardNumber, 'linked to risk', h.riskRegisterId, 'found risk:', risk)
             return risk ? { ...h, riskTitle: risk.title, riskTitleAr: risk.titleAr, riskNumber: risk.riskNumber } : h
           })
-        } catch {
+        } catch (error) {
+          console.error('Error fetching risk lookup map:', error)
           /* silent — risk names are supplementary */
         }
       }
@@ -442,14 +496,14 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
             setEditTarget(null)
             setModalOpen(true)
           }}
-          sx={{ textTransform: 'none', fontWeight: 600 }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
           {h?.identifyHazard}
         </Button>
       </Box>
 
       {/* ── Filter Card ── */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
         <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
           <TextField
             size='small'
@@ -466,47 +520,79 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                 </InputAdornment>
               )
             }}
-            sx={{ flex: 1, minWidth: 220 }}
+            sx={{ flex: 1, minWidth: 220, ...fieldSx }}
           />
 
-          <FormControl size='small' sx={{ minWidth: 155 }}>
-            <InputLabel>{t?.table?.columns?.status}</InputLabel>
-            <Select
-              label={t?.table?.columns?.status}
-              value={statusFilter}
-              onChange={e => {
-                const v = e.target.value as unknown as string
-                setStatusFilter(v === '' ? '' : Number(v))
-                setPage(0)
-              }}
-            >
-              <MenuItem value=''>{h?.statusFilter?.all}</MenuItem>
-              <MenuItem value={0}>{h?.statusFilter?.open}</MenuItem>
-              <MenuItem value={1}>{h?.statusFilter?.inProgress}</MenuItem>
-              <MenuItem value={2}>{h?.statusFilter?.monitored}</MenuItem>
-              <MenuItem value={3}>{h?.statusFilter?.closed}</MenuItem>
-            </Select>
-          </FormControl>
+          <Autocomplete
+            size='small'
+            options={STATUS_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedStatus}
+            onChange={(_, v) => {
+              setStatusFilter(v?.value === '' ? '' : Number(v?.value))
+              setPage(0)
+            }}
+            renderOption={(props, o) => {
+              const { key, ...r } = props
+              return (
+                <Box key={key} component='li' {...r}>
+                  <Typography variant='body1'>{o.label}</Typography>
+                  {o.description && (
+                    <Typography variant='caption' color='text.disabled' display='block'>
+                      {o.description}
+                    </Typography>
+                  )}
+                </Box>
+              )
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={t?.table?.columns?.status}
+                placeholder={h?.statusFilter?.all}
+                sx={fieldSx}
+              />
+            )}
+            sx={{ minWidth: 155 }}
+          />
 
-          <FormControl size='small' sx={{ minWidth: 145 }}>
-            <InputLabel>{h?.columns?.source}</InputLabel>
-            <Select
-              label={h?.columns?.source}
-              value={sourceFilter}
-              onChange={e => {
-                setSourceFilter(e.target.value)
-                setPage(0)
-              }}
-            >
-              <MenuItem value=''>{h?.sourceFilter?.all}</MenuItem>
-              <MenuItem value='Incident'>{h?.sourceFilter?.incident}</MenuItem>
-              <MenuItem value='Observation'>{h?.sourceFilter?.observation}</MenuItem>
-              <MenuItem value='Inspection'>{h?.sourceFilter?.inspection}</MenuItem>
-            </Select>
-          </FormControl>
+          <Autocomplete
+            size='small'
+            options={SOURCE_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedSource}
+            onChange={(_, v) => {
+              setSourceFilter(v?.value ?? '')
+              setPage(0)
+            }}
+            renderOption={(props, o) => {
+              const { key, ...r } = props
+              return (
+                <Box key={key} component='li' {...r}>
+                  <Typography variant='body1'>{o.label}</Typography>
+                  {o.description && (
+                    <Typography variant='caption' color='text.disabled' display='block'>
+                      {o.description}
+                    </Typography>
+                  )}
+                </Box>
+              )
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={h?.columns?.source}
+                placeholder={h?.sourceFilter?.all}
+                sx={fieldSx}
+              />
+            )}
+            sx={{ minWidth: 145 }}
+          />
 
           <Tooltip title={t?.common?.refresh}>
-            <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary' }}>
+            <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }}>
               <i className='ri-refresh-line' />
             </IconButton>
           </Tooltip>
@@ -528,19 +614,20 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
       ) : items.length === 0 ? (
         <EmptyState hasFilters={hasFilters} t={t} onCreateClick={() => setModalOpen(true)} />
       ) : (
-        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
-          <TableContainer component={Paper} elevation={0}>
-            <Table>
+        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+          <Box sx={{ overflowX: 'auto' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ minWidth: 800 }}>
+            <Table sx={{ tableLayout: 'fixed' }}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
                   {[
+                    h?.columns?.hazardNumber,
                     h?.columns?.hazard,
                     h?.columns?.taskScope,
                     h?.columns?.source,
                     h?.columns?.linkedRisk,
-                    h?.columns?.status,
-                    h?.columns?.reported
-                  ].map(col => (
+                    h?.columns?.status
+                  ].map((col, index) => (
                     <TableCell
                       key={col}
                       sx={{
@@ -548,7 +635,8 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                         fontSize: '0.8rem',
                         textTransform: 'uppercase',
                         letterSpacing: 0.5,
-                        py: 1.75
+                        py: 1.75,
+                        ...(index === 0 && { position: 'sticky', left: 0, zIndex: 1, bgcolor: 'customColors.tableHeaderBg', borderRight: '1px solid', borderColor: 'divider' })
                       }}
                     >
                       {col}
@@ -562,7 +650,13 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                       textTransform: 'uppercase',
                       letterSpacing: 0.5,
                       py: 1.75,
-                      width: 100
+                      width: 80,
+                      position: 'sticky',
+                      right: 0,
+                      zIndex: 1,
+                      bgcolor: 'customColors.tableHeaderBg',
+                      borderLeft: '1px solid',
+                      borderColor: 'divider'
                     }}
                   >
                     {h?.columns?.actions}
@@ -578,8 +672,26 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                     onClick={() => navigateTo(item.id)}
                     sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
                   >
-                    {/* Hazard type + number + description */}
-                    <TableCell sx={{ py: 2, maxWidth: 280 }}>
+                    {/* Hazard number */}
+                    <TableCell sx={{ py: 2, minWidth: 100, width: 100, position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <i
+                          className='ri-alert-line'
+                          style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)', opacity: 0.8 }}
+                        />
+                        <Typography
+                          variant='caption'
+                          color='warning.dark'
+                          fontWeight={700}
+                          sx={{ fontFamily: 'monospace' }}
+                        >
+                          {item.hazardNumber ?? '—'}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Hazard type + description */}
+                    <TableCell sx={{ py: 2, minWidth: 220, width: 220 }}>
                       <Typography variant='body2' fontWeight={600} noWrap>
                         {item.hazardType}
                       </Typography>
@@ -588,13 +700,15 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                           {item.hazardTypeAr}
                         </Typography>
                       )}
-                      <Typography variant='caption' color='text.disabled' sx={{ mt: 0.25, display: 'block' }}>
-                        {item.hazardNumber}
-                      </Typography>
+                      {item.description && (
+                        <Typography variant='caption' color='text.disabled' noWrap display='block' sx={{ mt: 0.25 }}>
+                          {item.description}
+                        </Typography>
+                      )}
                     </TableCell>
 
                     {/* Task / Scope */}
-                    <TableCell sx={{ py: 2, minWidth: 180 }}>
+                    <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
                       {item.taskOrProcess ? (
                         <>
                           <Typography variant='body2' color='text.secondary' noWrap>
@@ -622,13 +736,13 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                     </TableCell>
 
                     {/* Source */}
-                    <TableCell sx={{ py: 2 }}>
+                    <TableCell sx={{ py: 2, minWidth: 80, width: 80 }}>
                       {item.source ? (
                         <Chip
                           label={item.source}
                           size='small'
                           variant='outlined'
-                          sx={{ fontWeight: 600, fontSize: '0.72rem' }}
+                          sx={{ fontWeight: 600, fontSize: '0.68rem', borderRadius: '6px' }}
                         />
                       ) : (
                         <Typography variant='body2' color='text.disabled'>
@@ -638,7 +752,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                     </TableCell>
 
                     {/* Linked Risk */}
-                    <TableCell sx={{ py: 2, minWidth: 200 }} onClick={e => e.stopPropagation()}>
+                    <TableCell sx={{ py: 2, minWidth: 180, width: 180 }} onClick={e => e.stopPropagation()}>
                       <LinkedRiskCell
                         item={item}
                         lr={lr}
@@ -648,31 +762,21 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                     </TableCell>
 
                     {/* Status */}
-                    <TableCell sx={{ py: 2 }}>
+                    <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
                       <Chip
                         label={item.statusName ?? t?.enums?.hazardStatus?.[String(item.status)] ?? ''}
                         color={getStatusColor(item.status)}
                         variant='tonal'
                         size='small'
-                        sx={{ fontWeight: 600 }}
+                        sx={{ fontWeight: 600, borderRadius: '6px' }}
                       />
                     </TableCell>
 
-                    {/* Reported */}
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant='body2'>
-                        {item.reportedAt ? new Date(item.reportedAt).toLocaleDateString() : '—'}
-                      </Typography>
-                      <Typography variant='caption' color='text.disabled' display='block'>
-                        {item.reportedByName}
-                      </Typography>
-                    </TableCell>
-
                     {/* Actions */}
-                    <TableCell align='center' sx={{ py: 2 }} onClick={e => e.stopPropagation()}>
+                    <TableCell align='center' sx={{ py: 2, width: 80, position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }} onClick={e => e.stopPropagation()}>
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
                         <Tooltip title={h?.tooltips?.viewDetails} arrow>
-                          <IconButton size='small' onClick={() => navigateTo(item.id)} sx={{ color: 'primary.main' }}>
+                          <IconButton size='small' onClick={() => navigateTo(item.id)} sx={{ color: 'primary.main', borderRadius: '6px' }}>
                             <i className='ri-eye-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
@@ -683,13 +787,13 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
                               setEditTarget(item)
                               setModalOpen(true)
                             }}
-                            sx={{ color: 'warning.main' }}
+                            sx={{ color: 'warning.main', borderRadius: '6px' }}
                           >
                             <i className='ri-edit-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title={h?.tooltips?.delete} arrow>
-                          <IconButton size='small' onClick={() => setDeleteTarget(item)} sx={{ color: 'error.main' }}>
+                          <IconButton size='small' onClick={() => setDeleteTarget(item)} sx={{ color: 'error.main', borderRadius: '6px' }}>
                             <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
@@ -718,6 +822,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
             labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
             sx={{ borderTop: 0 }}
           />
+          </Box>
         </Card>
       )}
 
@@ -725,6 +830,7 @@ const HazardListTable = ({ initialData }: HazardListTableProps) => {
       <HazardModal
         open={modalOpen}
         editItem={editTarget}
+        sites={sites}
         onClose={() => {
           setModalOpen(false)
           setEditTarget(null)

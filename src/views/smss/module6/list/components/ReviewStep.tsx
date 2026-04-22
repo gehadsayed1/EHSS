@@ -56,11 +56,31 @@ const ReviewStep = ({ baseFormData, chemicalFormData, otherFormData, riskType }:
   const filledChemicalSections = chemicalSections.filter(s => s.value && s.value.trim() !== '')
 
   return (
-    <Grid container spacing={3}>
+    <Grid container spacing={2}>
       <Grid size={{ xs: 12 }}>
-        <Typography variant='h6' sx={{ mb: 3, fontWeight: 600 }}>
-          {t?.form?.review?.title}
-        </Typography>
+        {/* ── Page heading ── */}
+        <Box sx={{ textAlign: 'center', mb: 2 }}>
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 52,
+              height: 52,
+              borderRadius: '14px',
+              bgcolor: 'success.lighter',
+              mb: 2
+            }}
+          >
+            <i className='ri-checkbox-circle-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
+          </Box>
+          <Typography variant='h5' fontWeight={700} gutterBottom>
+            {t?.form?.review?.title ?? 'Review'}
+          </Typography>
+          <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+            {t?.form?.steps?.review ?? 'Review all information before submitting'}
+          </Typography>
+        </Box>
 
         {/* ── Basic Info ── */}
         <Card sx={{ mb: 2 }}>

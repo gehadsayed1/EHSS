@@ -231,8 +231,8 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
       hazardIcon: toStringOrNull(baseFormData.hazardIcon),
       hazardIconUrl: toStringOrNull(baseFormData.hazardIconUrl),
       locationId: toUuidOrNull(baseFormData.locationId),
-      // activityId: backend stores as numeric but API contract expects string — coerce both ways
-      activityId: baseFormData.activityId ? String(baseFormData.activityId) : null,
+      // activityId: backend expects an integer — parse from string form state
+      activityId: baseFormData.activityId ? parseInt(baseFormData.activityId, 10) : null,
       departmentId: toUuidOrNull(baseFormData.departmentId),
       riskOwnerId: toUuidOrNull(baseFormData.riskOwnerId),
       currentControls: toStringOrNull(baseFormData.currentControls),

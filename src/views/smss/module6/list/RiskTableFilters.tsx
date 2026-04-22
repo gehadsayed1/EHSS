@@ -20,8 +20,24 @@ import {
   Typography,
   FormControl,
   InputLabel,
-  Select
+  Select,
+  Autocomplete
 } from '@mui/material'
+
+// Field styling from design system
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 export type RiskFilters = {
@@ -54,8 +70,30 @@ const RiskTableFilters = ({
 }: Props) => {
   const t = useRiskTranslations()
 
+  // Options for Autocomplete components
+  const STATUS_OPTIONS = [
+    { value: '', label: t?.table?.filter?.allStatuses ?? 'All Statuses', description: 'Show all risk statuses' },
+    ...statuses.map(s => ({
+      value: s.status.toString(),
+      label: s.statusName,
+      description: `Filter by ${s.statusName} status`
+    }))
+  ]
+
+  const DEPARTMENT_OPTIONS = [
+    { value: '', label: t?.table?.filter?.allDepartments ?? 'All Departments', description: 'Show all departments' },
+    ...departments.map(d => ({
+      value: d.id,
+      label: d.name,
+      description: `Filter by ${d.name} department`
+    }))
+  ]
+
+  const selectedStatus = STATUS_OPTIONS.find(o => o.value === filters.status) ?? STATUS_OPTIONS[0]
+  const selectedDepartment = DEPARTMENT_OPTIONS.find(o => o.value === filters.departmentId) ?? DEPARTMENT_OPTIONS[0]
+
   return (
-    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
       <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
         <TextField
           size='small'
@@ -69,43 +107,73 @@ const RiskTableFilters = ({
               </InputAdornment>
             )
           }}
-          sx={{ flex: 1, minWidth: 220 }}
+          sx={{ flex: 1, minWidth: 220, ...fieldSx }}
         />
 
-        <FormControl size='small' sx={{ minWidth: 155 }}>
-          <InputLabel>{t?.table?.columns?.status}</InputLabel>
-          <Select
-            label={t?.table?.columns?.status}
-            value={filters.status}
-            onChange={e => onFiltersChange({ ...filters, status: e.target.value })}
-          >
-            <MenuItem value=''>{t?.table?.filter?.allStatuses}</MenuItem>
-            {statuses.map(s => (
-              <MenuItem key={s.status} value={s.status.toString()}>
-                {s.statusName}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <Autocomplete
+          size='small'
+          options={STATUS_OPTIONS}
+          getOptionLabel={o => o.label}
+          isOptionEqualToValue={(o, v) => o.value === v.value}
+          value={selectedStatus}
+          onChange={(_, v) => onFiltersChange({ ...filters, status: v?.value ?? '' })}
+          renderOption={(props, o) => {
+            const { key, ...r } = props
+            return (
+              <Box key={key} component='li' {...r}>
+                <Typography variant='body1'>{o.label}</Typography>
+                {o.description && (
+                  <Typography variant='caption' color='text.disabled' display='block'>
+                    {o.description}
+                  </Typography>
+                )}
+              </Box>
+            )
+          }}
+          renderInput={params => (
+            <TextField
+              {...params}
+              label={t?.table?.columns?.status}
+              placeholder={t?.table?.filter?.allStatuses}
+              sx={fieldSx}
+            />
+          )}
+          sx={{ minWidth: 155 }}
+        />
 
-        <FormControl size='small' sx={{ minWidth: 165 }}>
-          <InputLabel>{t?.table?.columns?.department}</InputLabel>
-          <Select
-            label={t?.table?.columns?.department}
-            value={filters.departmentId}
-            onChange={e => onFiltersChange({ ...filters, departmentId: e.target.value })}
-          >
-            <MenuItem value=''>{t?.table?.filter?.allDepartments}</MenuItem>
-            {departments.map(d => (
-              <MenuItem key={d.id} value={d.id}>
-                {d.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <Autocomplete
+          size='small'
+          options={DEPARTMENT_OPTIONS}
+          getOptionLabel={o => o.label}
+          isOptionEqualToValue={(o, v) => o.value === v.value}
+          value={selectedDepartment}
+          onChange={(_, v) => onFiltersChange({ ...filters, departmentId: v?.value ?? '' })}
+          renderOption={(props, o) => {
+            const { key, ...r } = props
+            return (
+              <Box key={key} component='li' {...r}>
+                <Typography variant='body1'>{o.label}</Typography>
+                {o.description && (
+                  <Typography variant='caption' color='text.disabled' display='block'>
+                    {o.description}
+                  </Typography>
+                )}
+              </Box>
+            )
+          }}
+          renderInput={params => (
+            <TextField
+              {...params}
+              label={t?.table?.columns?.department}
+              placeholder={t?.table?.filter?.allDepartments}
+              sx={fieldSx}
+            />
+          )}
+          sx={{ minWidth: 165 }}
+        />
 
         <Tooltip title={t?.common?.refresh}>
-          <IconButton onClick={onRefresh} size='small' sx={{ color: 'text.secondary' }}>
+          <IconButton onClick={onRefresh} size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }}>
             <i className='ri-refresh-line' />
           </IconButton>
         </Tooltip>

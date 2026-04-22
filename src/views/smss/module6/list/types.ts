@@ -1,3 +1,8 @@
+import type { Department } from '@/server/queries/lookupQueries'
+import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
+import type { Activity } from '@/services/activitiesService'
+
 export type RiskType = 'chemical' | 'other'
 
 export type BaseRiskData = {
@@ -51,10 +56,10 @@ export type RiskModalProps = {
   open: boolean
   handleClose: () => void
   riskData?: any | null
-  departments?: { id: string; name: string }[]
-  users?: { id: string; name: string }[]
-  locations?: { id: string; name: string }[]
-  activities?: { id: string; name: string }[]
+  departments?: Department[]
+  users?: User[]
+  sites?: Site[]
+  activities?: Activity[]
   statuses?: { status: string; statusName: string }[]
   onSuccess?: () => void
 }

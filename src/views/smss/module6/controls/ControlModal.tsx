@@ -1,36 +1,94 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import {
-  Modal,
-  Box,
-  Typography,
-  Button,
-  Divider,
-  CircularProgress,
-  Alert,
-  IconButton,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Autocomplete,
-  Paper,
-  Grid,
-  InputAdornment
-} from '@mui/material'
+import Modal from '@mui/material/Modal'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import Alert from '@mui/material/Alert'
+import TextField from '@mui/material/TextField'
+import Autocomplete from '@mui/material/Autocomplete'
+import Grid from '@mui/material/Grid'
+import Stepper from '@mui/material/Stepper'
+import Step from '@mui/material/Step'
+import StepLabel from '@mui/material/StepLabel'
+import { useTheme } from '@mui/material/styles'
 import { getRiskLookup } from '@/services/riskLookupCache'
 import type { RiskListItemDTO } from '@/services/riskService'
-import { getDepartments } from '@/services/departmentService'
-import { getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
+import type { Department } from '@/server/queries/lookupQueries'
 import { CONTROL_TYPES } from '@/constants/controlTypes'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { createControlAction, updateControlAction } from '@/server/actions/controlActions'
 import { invalidateControlsCache } from '@/services/controlService'
 import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/services/controlService'
+import ModalHeader from '../list/components/ModalHeader'
+import ModalFooter from '../list/components/ModalFooter'
 
+// ── Shared field style ────────────────────────────────────────────────────────
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
+
+// ── Section header ────────────────────────────────────────────────────────────
+const SectionHeader = ({
+  icon,
+  color,
+  title,
+  subtitle
+}: {
+  icon: string
+  color: string
+  title: string
+  subtitle: string
+}) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+      mb: 3,
+      pb: 2,
+      borderBottom: '1.5px solid',
+      borderColor: 'divider'
+    }}
+  >
+    <Box
+      sx={{
+        width: 40,
+        height: 40,
+        borderRadius: '14px',
+        background: `linear-gradient(135deg, var(--mui-palette-${color}-light), var(--mui-palette-${color}-dark))`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        boxShadow: `0 4px 12px rgba(var(--mui-palette-${color}-mainChannel) / 0.35)`
+      }}
+    >
+      <i className={icon} style={{ fontSize: 18, color: 'white' }} />
+    </Box>
+    <Box>
+      <Typography variant='h6' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
+        {title}
+      </Typography>
+      <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+        {subtitle}
+      </Typography>
+    </Box>
+  </Box>
+)
+
+// ── Form state ────────────────────────────────────────────────────────────────
 interface ControlFormState {
   riskRegisterId: string
   controlType: number
@@ -70,64 +128,47 @@ const hydrateForm = (item: ControlItem): ControlFormState => ({
   verificationMethodAr: item.verificationMethodAr ?? ''
 })
 
-const SectionCard = ({
-  icon,
-  title,
-  color,
-  children
-}: {
-  icon: string
-  title: string
-  color: string
-  children: React.ReactNode
-}) => (
-  <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-    <Box
-      sx={{
-        px: 2.5,
-        py: 1.5,
-        bgcolor: `${color}.lighter`,
-        borderRadius: '8px 8px 0 0',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1
-      }}
-    >
-      <i className={icon} style={{ fontSize: 16, color: `var(--mui-palette-${color}-main)` }} />
-      <Typography variant='subtitle2' fontWeight={700} color={`${color}.dark`}>
-        {title}
-      </Typography>
-    </Box>
-    <Box sx={{ p: 3 }}>{children}</Box>
-  </Paper>
-)
-
+// ── Props ─────────────────────────────────────────────────────────────────────
 type Props = {
   open: boolean
   editItem?: ControlItem | null
   defaultRiskId?: string
   onClose: () => void
   onSuccess: (item: ControlItem) => void
+  ssrUsers?: User[]
+  ssrDepartments?: Department[]
 }
 
-const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Props) => {
+const ControlModal = ({
+  open,
+  editItem,
+  defaultRiskId,
+  onClose,
+  onSuccess,
+  ssrUsers = [],
+  ssrDepartments = []
+}: Props) => {
   const isEdit = !!editItem
   const t = useRiskTranslations()
   const c = t?.controls
   const m = c?.modal
   const mf = m?.fields
   const ms = m?.sections
+  const theme = useTheme()
 
+  const [step, setStep] = useState(0)
   const [form, setForm] = useState<ControlFormState>(emptyForm())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [loadingLookups, setLoadingLookups] = useState(false)
   const [risks, setRisks] = useState<RiskListItemDTO[]>([])
-  const [users, setUsers] = useState<User[]>([])
-  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
+  const [risksLoading, setRisksLoading] = useState(false)
+
+  const users = ssrUsers
+  const departments = ssrDepartments
 
   useEffect(() => {
     if (open) {
+      setStep(0)
       setError(null)
       const base = editItem ? hydrateForm(editItem) : emptyForm()
       if (!editItem && defaultRiskId) base.riskRegisterId = defaultRiskId
@@ -136,28 +177,56 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
   }, [open, editItem, defaultRiskId])
 
   useEffect(() => {
-    if (!open) return
-    setLoadingLookups(true)
-    Promise.allSettled([getRiskLookup(), getUsers(), getDepartments()])
-      .then(([r, u, d]) => {
-        if (r.status === 'fulfilled') setRisks(r.value ?? [])
-        if (u.status === 'fulfilled') setUsers((u.value as any) ?? [])
-        if (d.status === 'fulfilled') setDepartments((d.value as any) ?? [])
-      })
-      .finally(() => setLoadingLookups(false))
+    if (!open || risks.length > 0) return
+    setRisksLoading(true)
+    getRiskLookup()
+      .then(r => setRisks(r ?? []))
+      .catch(() => {})
+      .finally(() => setRisksLoading(false))
   }, [open])
 
   const patch = useCallback((partial: Partial<ControlFormState>) => {
     setForm(prev => ({ ...prev, ...partial }))
   }, [])
 
-  const validate = (): string | null => {
-    if (!form.riskRegisterId) return m?.riskRequired ?? 'Risk Register is required.'
-    if (!form.description.trim()) return m?.descriptionRequired ?? 'Description (EN) is required.'
+  const STEPS = [
+    m?.steps?.classification ?? 'Classification',
+    m?.steps?.descriptionResponsibility ?? 'Description & Responsibility',
+    m?.steps?.verificationReview ?? 'Verification & Review'
+  ]
+
+  const validateStep = (s: number): string | null => {
+    if (s === 0) {
+      if (!form.riskRegisterId) return m?.riskRequired ?? 'Risk Register is required.'
+      return null
+    }
+    if (s === 1) {
+      if (!form.description.trim()) return m?.descriptionRequired ?? 'Description (EN) is required.'
+      return null
+    }
     return null
   }
 
-  const handleSubmit = async () => {
+  const validate = (): string | null => validateStep(0) ?? validateStep(1)
+
+  const handleNext = () => {
+    const err = validateStep(step)
+    if (err) {
+      setError(err)
+      return
+    }
+    setError(null)
+    setStep(s => s + 1)
+  }
+
+  const handleBack = () => {
+    setError(null)
+    if (step === 0) onClose()
+    else setStep(s => s - 1)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
     const err = validate()
     if (err) {
       setError(err)
@@ -212,102 +281,209 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
   const selectedUser = users.find(u => u.id === form.responsibleUserId) ?? null
   const selectedDept = departments.find(d => d.id === form.responsibleDepartmentId) ?? null
 
-  return (
-    <Modal open={open} onClose={saving ? undefined : onClose}>
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: { xs: '96%', sm: '92%', md: '82%', lg: '72%' },
-          maxWidth: 960,
-          maxHeight: '92vh',
-          bgcolor: 'background.paper',
-          borderRadius: 2,
-          boxShadow: 24,
-          display: 'flex',
-          flexDirection: 'column'
-        }}
-      >
-        {/* Header */}
-        <Box
-          sx={{
-            px: 3,
-            py: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            flexShrink: 0
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+  // Build translated control type options using enums translations
+  const ct = t?.enums?.controlType
+  const translatedControlTypes = CONTROL_TYPES.map(item => ({
+    ...item,
+    displayName: ct?.[String(item.index)] ?? item.englishName,
+    displayNameAr: item.arabicName
+  }))
+  const selectedControlType =
+    translatedControlTypes.find(ct => ct.index === form.controlType) ?? translatedControlTypes[0]
+
+  const renderStep = () => {
+    if (step === 0)
+      return (
+        <Box>
+          <Box sx={{ textAlign: 'center', mb: 3 }}>
             <Box
               sx={{
-                width: 36,
-                height: 36,
-                borderRadius: 1.5,
-                bgcolor: 'success.lighter',
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center'
+                justifyContent: 'center',
+                width: 52,
+                height: 52,
+                borderRadius: '14px',
+                bgcolor: 'primary.lighter',
+                mb: 2
               }}
             >
-              <i className='ri-shield-check-line' style={{ fontSize: 18, color: 'var(--mui-palette-success-main)' }} />
+              <i className='ri-links-line' style={{ fontSize: 26, color: 'var(--mui-palette-primary-main)' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700} gutterBottom>
+              {ms?.riskClassification ?? 'Risk & Control Classification'}
+            </Typography>
+            <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+              {isEdit
+                ? (m?.editingSubtitle ?? 'Editing {number}').replace('{number}', editItem?.controlNumber ?? '')
+                : (m?.newSubtitle ?? 'Link to a risk and select the control hierarchy level')}
+            </Typography>
+          </Box>
+          <SectionHeader
+            icon='ri-links-line'
+            color='primary'
+            title={ms?.riskClassification ?? 'Risk & Control Classification'}
+            subtitle='Link to a risk and select the control hierarchy level'
+          />
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 8 }}>
+              <Autocomplete
+                options={risks}
+                loading={risksLoading}
+                getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
+                isOptionEqualToValue={(o, v) => o.id === v.id}
+                value={selectedRisk}
+                disabled={isEdit}
+                onChange={(_, v) => patch({ riskRegisterId: v?.id ?? '' })}
+                renderOption={(props, r) => {
+                  const { key, ...rest } = props
+                  return (
+                    <Box key={key} component='li' {...rest}>
+                      <Box>
+                        <Typography variant='body1' fontWeight={600}>
+                          {r.riskNumber}
+                        </Typography>
+                        <Typography variant='body2' color='text.secondary' noWrap>
+                          {r.title}
+                        </Typography>
+                        {r.titleAr && (
+                          <Typography variant='caption' color='text.disabled' dir='rtl' display='block' noWrap>
+                            {r.titleAr}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                  )
+                }}
+                renderInput={p => (
+                  <TextField
+                    {...p}
+                    label={mf?.riskRegister ?? 'Risk Register'}
+                    required
+                    placeholder={mf?.riskSearchPlaceholder ?? 'Search by risk number or title…'}
+                    sx={fieldSx}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 4 }}>
+              <Autocomplete
+                options={translatedControlTypes}
+                getOptionLabel={ct => ct.displayName}
+                isOptionEqualToValue={(o, v) => o.index === v.index}
+                value={selectedControlType}
+                disabled={isEdit}
+                disableClearable
+                onChange={(_, v) => v && patch({ controlType: v.index })}
+                renderOption={(props, ct) => {
+                  const { key, ...rest } = props
+                  return (
+                    <Box key={key} component='li' {...rest}>
+                      <Box>
+                        <Typography variant='body1'>{ct.displayName}</Typography>
+                        <Typography variant='body2' color='text.secondary'>
+                          {ct.displayNameAr}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  )
+                }}
+                renderInput={p => <TextField {...p} label={mf?.controlType ?? 'Control Type'} sx={fieldSx} />}
+              />
+            </Grid>
+          </Grid>
+        </Box>
+      )
+
+    if (step === 1)
+      return (
+        <Box>
+          <Box sx={{ textAlign: 'center', mb: 3 }}>
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 52,
+                height: 52,
+                borderRadius: '14px',
+                bgcolor: 'warning.lighter',
+                mb: 2
+              }}
+            >
+              <i className='ri-file-text-line' style={{ fontSize: 26, color: 'var(--mui-palette-warning-main)' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700} gutterBottom>
+              {ms?.description ?? 'Description & Responsibility'}
+            </Typography>
+            <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+              Describe the control measure and assign responsibility
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box>
+              <SectionHeader
+                icon='ri-file-text-line'
+                color='warning'
+                title={ms?.description ?? 'Description'}
+                subtitle='Describe the control measure in both languages'
+              />
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    fullWidth
+                    required
+                    multiline
+                    rows={2}
+                    label={mf?.descriptionEn ?? 'Description (EN)'}
+                    value={form.description}
+                    onChange={e => patch({ description: e.target.value })}
+                    placeholder={mf?.descriptionEnPlaceholder ?? 'Describe the control measure…'}
+                    sx={fieldSx}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    fullWidth
+                    multiline
+                    rows={2}
+                    label={mf?.descriptionAr ?? 'Description (AR)'}
+                    value={form.descriptionAr}
+                    onChange={e => patch({ descriptionAr: e.target.value })}
+                    inputProps={{ dir: 'rtl' }}
+                    sx={fieldSx}
+                  />
+                </Grid>
+              </Grid>
             </Box>
             <Box>
-              <Typography variant='h6' fontWeight={700}>
-                {isEdit ? (m?.editTitle ?? 'Edit Control') : (m?.createTitle ?? 'Create Control')}
-              </Typography>
-              <Typography variant='caption' color='text.secondary'>
-                {isEdit
-                  ? (m?.editingSubtitle ?? 'Editing {number}').replace('{number}', editItem?.controlNumber ?? '')
-                  : (m?.newSubtitle ?? 'New risk control measure')}
-              </Typography>
-            </Box>
-          </Box>
-          <IconButton onClick={onClose} disabled={saving} size='small'>
-            <i className='ri-close-line' style={{ fontSize: 20 }} />
-          </IconButton>
-        </Box>
-
-        {/* Content */}
-        <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 2.5, minHeight: 0 }}>
-          {error && (
-            <Alert severity='error' onClose={() => setError(null)} sx={{ mb: 2.5 }}>
-              {error}
-            </Alert>
-          )}
-
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            {/* Risk & Control Type */}
-            <SectionCard
-              icon='ri-links-line'
-              title={ms?.riskClassification ?? 'Risk & Control Classification'}
-              color='primary'
-            >
-              <Grid container spacing={3}>
-                <Grid size={{ xs: 12, sm: 8 }}>
+              <SectionHeader
+                icon='ri-user-settings-line'
+                color='info'
+                title={ms?.responsibilityTimeline ?? 'Responsibility & Timeline'}
+                subtitle='Assign responsibility and set implementation dates'
+              />
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Autocomplete
-                    options={risks}
-                    loading={loadingLookups}
-                    getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
+                    options={users}
+                    getOptionLabel={u => (u as any).fullName ?? (u as any).userName ?? u.id}
                     isOptionEqualToValue={(o, v) => o.id === v.id}
-                    value={selectedRisk}
-                    disabled={isEdit}
-                    onChange={(_, v) => patch({ riskRegisterId: v?.id ?? '' })}
-                    renderOption={(props, r) => {
+                    value={selectedUser}
+                    onChange={(_, v) => patch({ responsibleUserId: v?.id ?? '' })}
+                    renderOption={(props, u) => {
                       const { key, ...rest } = props
                       return (
                         <Box key={key} component='li' {...rest}>
                           <Box>
-                            <Typography variant='body2' fontWeight={600}>
-                              {r.riskNumber}
-                            </Typography>
-                            <Typography variant='caption' color='text.secondary' noWrap>
-                              {r.title}
+                            <Typography variant='body1'>{(u as any).fullName ?? (u as any).userName}</Typography>
+                            {(u as any).fullNameAr && (
+                              <Typography variant='body2' color='text.secondary'>
+                                {(u as any).fullNameAr}
+                              </Typography>
+                            )}
+                            <Typography variant='caption' color='text.disabled' display='block'>
+                              {u.email}
                             </Typography>
                           </Box>
                         </Box>
@@ -316,107 +492,9 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                     renderInput={p => (
                       <TextField
                         {...p}
-                        label={mf?.riskRegister ?? 'Risk Register'}
-                        size='small'
-                        required
-                        placeholder={mf?.riskSearchPlaceholder ?? 'Search by risk number or title…'}
-                        InputProps={{
-                          ...p.InputProps,
-                          startAdornment: (
-                            <InputAdornment position='start'>
-                              <i className='ri-file-list-3-line' style={{ fontSize: 14, opacity: 0.45 }} />
-                            </InputAdornment>
-                          )
-                        }}
-                      />
-                    )}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormControl size='small' fullWidth disabled={isEdit}>
-                    <InputLabel>{mf?.controlType ?? 'Control Type'}</InputLabel>
-                    <Select
-                      label={mf?.controlType ?? 'Control Type'}
-                      value={form.controlType}
-                      onChange={e => patch({ controlType: Number(e.target.value) })}
-                    >
-                      {CONTROL_TYPES.map(ct => (
-                        <MenuItem key={ct.index} value={ct.index}>
-                          <Box>
-                            <Typography variant='body2'>{ct.englishName}</Typography>
-                            <Typography variant='caption' color='text.secondary'>
-                              {ct.arabicName}
-                            </Typography>
-                          </Box>
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-              </Grid>
-            </SectionCard>
-
-            {/* Description */}
-            <SectionCard icon='ri-file-text-line' title={ms?.description ?? 'Description'} color='warning'>
-              <Grid container spacing={3}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    label={mf?.descriptionEn ?? 'Description (EN)'}
-                    size='small'
-                    fullWidth
-                    required
-                    multiline
-                    minRows={3}
-                    value={form.description}
-                    onChange={e => patch({ description: e.target.value })}
-                    placeholder={mf?.descriptionEnPlaceholder ?? 'Describe the control measure…'}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    label={mf?.descriptionAr ?? 'Description (AR)'}
-                    size='small'
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    value={form.descriptionAr}
-                    onChange={e => patch({ descriptionAr: e.target.value })}
-                    inputProps={{ dir: 'rtl' }}
-                    placeholder='وصف إجراء التحكم'
-                  />
-                </Grid>
-              </Grid>
-            </SectionCard>
-
-            {/* Responsibility & Dates */}
-            <SectionCard
-              icon='ri-user-settings-line'
-              title={ms?.responsibilityTimeline ?? 'Responsibility & Timeline'}
-              color='info'
-            >
-              <Grid container spacing={3}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Autocomplete
-                    options={users}
-                    loading={loadingLookups}
-                    getOptionLabel={u => (u as any).fullName ?? (u as any).userName ?? u.id}
-                    isOptionEqualToValue={(o, v) => o.id === v.id}
-                    value={selectedUser}
-                    onChange={(_, v) => patch({ responsibleUserId: v?.id ?? '' })}
-                    renderInput={p => (
-                      <TextField
-                        {...p}
                         label={mf?.responsibleUser ?? 'Responsible User'}
-                        size='small'
                         placeholder={mf?.responsibleUserPlaceholder ?? 'Select responsible user'}
-                        InputProps={{
-                          ...p.InputProps,
-                          startAdornment: (
-                            <InputAdornment position='start'>
-                              <i className='ri-user-line' style={{ fontSize: 14, opacity: 0.45 }} />
-                            </InputAdornment>
-                          )
-                        }}
+                        sx={fieldSx}
                       />
                     )}
                   />
@@ -424,149 +502,203 @@ const ControlModal = ({ open, editItem, defaultRiskId, onClose, onSuccess }: Pro
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Autocomplete
                     options={departments}
-                    loading={loadingLookups}
                     getOptionLabel={d => d.name}
                     isOptionEqualToValue={(o, v) => o.id === v.id}
                     value={selectedDept}
                     onChange={(_, v) => patch({ responsibleDepartmentId: v?.id ?? '' })}
+                    renderOption={(props, d) => {
+                      const { key, ...rest } = props
+                      return (
+                        <Box key={key} component='li' {...rest}>
+                          <Typography variant='body1'>{d.name}</Typography>
+                          {d.description && (
+                            <Typography variant='body2' color='text.secondary'>
+                              {d.description}
+                            </Typography>
+                          )}
+                        </Box>
+                      )
+                    }}
                     renderInput={p => (
                       <TextField
                         {...p}
                         label={mf?.responsibleDepartment ?? 'Responsible Department'}
-                        size='small'
                         placeholder={mf?.responsibleDepartmentPlaceholder ?? 'Select department'}
-                        InputProps={{
-                          ...p.InputProps,
-                          startAdornment: (
-                            <InputAdornment position='start'>
-                              <i className='ri-building-line' style={{ fontSize: 14, opacity: 0.45 }} />
-                            </InputAdornment>
-                          )
-                        }}
+                        sx={fieldSx}
                       />
                     )}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label={mf?.startDate ?? 'Start Date'}
-                    size='small'
                     fullWidth
                     type='date'
+                    label={mf?.startDate ?? 'Start Date'}
                     value={form.startDate}
                     onChange={e => patch({ startDate: e.target.value })}
                     InputLabelProps={{ shrink: true }}
                     disabled={isEdit}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position='start'>
-                          <i className='ri-calendar-line' style={{ fontSize: 14, opacity: 0.45 }} />
-                        </InputAdornment>
-                      )
-                    }}
+                    sx={fieldSx}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label={mf?.dueDate ?? 'Due Date'}
-                    size='small'
                     fullWidth
                     type='date'
+                    label={mf?.dueDate ?? 'Due Date'}
                     value={form.dueDate}
                     onChange={e => patch({ dueDate: e.target.value })}
                     InputLabelProps={{ shrink: true }}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position='start'>
-                          <i className='ri-calendar-check-line' style={{ fontSize: 14, opacity: 0.45 }} />
-                        </InputAdornment>
-                      )
-                    }}
+                    sx={fieldSx}
                   />
                 </Grid>
               </Grid>
-            </SectionCard>
-
-            {/* Verification */}
-            <SectionCard
-              icon='ri-checkbox-circle-line'
-              title={ms?.verificationMethod ?? 'Verification Method'}
-              color='success'
-            >
-              <Grid container spacing={3}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    label={mf?.verificationMethodEn ?? 'Verification Method (EN)'}
-                    size='small'
-                    fullWidth
-                    multiline
-                    minRows={2}
-                    value={form.verificationMethod}
-                    onChange={e => patch({ verificationMethod: e.target.value })}
-                    placeholder={mf?.verificationEnPlaceholder ?? 'How will this control be verified?'}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    label={mf?.verificationMethodAr ?? 'Verification Method (AR)'}
-                    size='small'
-                    fullWidth
-                    multiline
-                    minRows={2}
-                    value={form.verificationMethodAr}
-                    onChange={e => patch({ verificationMethodAr: e.target.value })}
-                    inputProps={{ dir: 'rtl' }}
-                    placeholder={mf?.verificationArPlaceholder ?? 'كيف سيتم التحقق من هذا الإجراء؟'}
-                  />
-                </Grid>
-              </Grid>
-            </SectionCard>
+            </Box>
           </Box>
         </Box>
+      )
 
-        {/* Footer */}
-        <Divider />
+    // step === 2
+    return (
+      <Box>
+        <Box sx={{ textAlign: 'center', mb: 3 }}>
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 52,
+              height: 52,
+              borderRadius: '14px',
+              bgcolor: 'success.lighter',
+              mb: 2
+            }}
+          >
+            <i className='ri-checkbox-circle-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
+          </Box>
+          <Typography variant='h5' fontWeight={700} gutterBottom>
+            {ms?.verificationMethod ?? 'Verification & Review'}
+          </Typography>
+          <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+            How will this control measure be verified?
+          </Typography>
+        </Box>
+        <SectionHeader
+          icon='ri-checkbox-circle-line'
+          color='success'
+          title={ms?.verificationMethod ?? 'Verification Method'}
+          subtitle='How will this control measure be verified?'
+        />
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              fullWidth
+              multiline
+              rows={3}
+              label={mf?.verificationMethodEn ?? 'Verification Method (EN)'}
+              value={form.verificationMethod}
+              onChange={e => patch({ verificationMethod: e.target.value })}
+              placeholder={mf?.verificationEnPlaceholder ?? 'How will this control be verified?'}
+              sx={fieldSx}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              fullWidth
+              multiline
+              rows={3}
+              label={mf?.verificationMethodAr ?? 'Verification Method (AR)'}
+              value={form.verificationMethodAr}
+              onChange={e => patch({ verificationMethodAr: e.target.value })}
+              inputProps={{ dir: 'rtl' }}
+              sx={fieldSx}
+            />
+          </Grid>
+        </Grid>
+      </Box>
+    )
+  }
+
+  return (
+    <Modal open={open} onClose={saving ? undefined : onClose}>
+      <Box
+        sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: { xs: '95%', sm: '90%', md: '85%', lg: '80%' },
+          maxWidth: '1200px',
+          height: '95vh',
+          maxHeight: '95vh',
+          bgcolor: 'background.paper',
+          borderRadius: '14px',
+          boxShadow:
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+              : '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column'
+        }}
+      >
+        <ModalHeader isEdit={isEdit} onClose={onClose} />
+
+        {/* Stepper */}
         <Box
           sx={{
             px: 3,
-            py: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexShrink: 0,
-            bgcolor: 'background.paper'
+            pt: 1.5,
+            pb: 0.5,
+            bgcolor:
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel) / 0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel) / 0.6)',
+            borderBottom: '1px solid',
+            borderColor: 'divider'
           }}
         >
-          <Typography variant='caption' color='text.disabled'>
-            {isEdit
-              ? (m?.editingHint ?? 'Editing existing control')
-              : (m?.requiredHint ?? 'All required fields must be filled')}
-          </Typography>
-          <Box sx={{ display: 'flex', gap: 1.5 }}>
-            <Button
-              variant='outlined'
-              onClick={onClose}
-              disabled={saving}
-              startIcon={<i className='ri-close-line' />}
-              sx={{ textTransform: 'none' }}
-            >
-              {m?.cancel ?? 'Cancel'}
-            </Button>
-            <Button
-              variant='contained'
-              onClick={handleSubmit}
-              disabled={saving}
-              startIcon={saving ? <CircularProgress size={15} color='inherit' /> : <i className='ri-save-line' />}
-              sx={{ textTransform: 'none', minWidth: 140 }}
-            >
-              {saving
-                ? (m?.saving ?? 'Saving…')
-                : isEdit
-                  ? (m?.updateButton ?? 'Update Control')
-                  : (m?.createButton ?? 'Create Control')}
-            </Button>
-          </Box>
+          <Stepper
+            activeStep={step}
+            alternativeLabel
+            sx={{
+              '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.8rem' },
+              '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, fontSize: '0.85rem' },
+              '& .MuiStepConnector-line': { borderTopWidth: 2 },
+              '& .MuiStepIcon-root': { fontSize: '1.4rem' },
+              '& .MuiStepIcon-root.Mui-active': { color: 'primary.main', fontSize: '1.5rem' },
+              '& .MuiStepIcon-root.Mui-completed': { color: 'success.main', fontSize: '1.4rem' }
+            }}
+          >
+            {STEPS.map((label, i) => (
+              <Step key={label} completed={step > i}>
+                <StepLabel>{label}</StepLabel>
+              </Step>
+            ))}
+          </Stepper>
         </Box>
+
+        {/* Content */}
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
+          {error && (
+            <Alert severity='error' onClose={() => setError(null)} sx={{ mb: 2, borderRadius: '14px' }}>
+              {error}
+            </Alert>
+          )}
+          <form onSubmit={handleSubmit}>{renderStep()}</form>
+        </Box>
+
+        <ModalFooter
+          currentStep={step}
+          steps={STEPS}
+          isStepValid={() => validateStep(step) === null}
+          loading={saving}
+          onBack={handleBack}
+          onNext={handleNext}
+          onClose={onClose}
+          onSubmit={handleSubmit}
+          isEdit={isEdit}
+        />
       </Box>
     </Modal>
   )

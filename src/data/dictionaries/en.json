@@ -1537,15 +1537,28 @@
       "steps": {
         "type": "Risk Type",
         "basicInfo": "Basic Information",
+        "ownership": "Ownership",
+        "locationExposure": "Location & Exposure",
+        "statusSubmit": "Status & Submit",
+        "sdsSections": "SDS Sections",
         "details": "Details",
         "review": "Review"
       },
       "type": {
         "selectTitle": "Select Risk Type",
+        "selectHint": "Choose the category that best describes the risk you want to register.",
         "chemical": "Chemical Risk",
         "chemicalDesc": "Assess chemical hazards, safety measures, and regulatory compliance",
+        "chemicalFeature1": "SDS Sections",
+        "chemicalFeature2": "Hazard Identification",
+        "chemicalFeature3": "Exposure Controls",
+        "chemicalFeature4": "Regulatory Info",
         "other": "Other Risk",
-        "otherDesc": "Assess operational, safety, or environmental risks"
+        "otherDesc": "Assess operational, safety, or environmental risks",
+        "otherFeature1": "Operational Risks",
+        "otherFeature2": "Safety Hazards",
+        "otherFeature3": "Environmental",
+        "otherFeature4": "Process Risks"
       },
       "basicInfo": {
         "hazardIconSection": "Hazard Icon Selection",
@@ -1570,7 +1583,29 @@
         "searchDepartment": "Search for a department...",
         "searchUser": "Search for a user...",
         "searchSite": "Search for a site...",
-        "selectActivity": "Select activity..."
+        "selectActivity": "Select activity...",
+        "sectionRiskIdentityTitle": "Risk Identity",
+        "sectionRiskIdentitySubtitle": "Title and description of the risk in both languages",
+        "sectionHazardTitle": "Hazard Classification",
+        "sectionHazardSubtitle": "Select the hazard classification icon for this risk",
+        "sectionOwnershipTitle": "Ownership & Assignment",
+        "sectionOwnershipSubtitle": "Assign the risk owner and responsible party",
+        "responsibleDepartmentLabel": "Department",
+        "riskOwnerLabel": "Risk Owner"
+      },
+      "responsibleParty": {
+        "pageTitle": "Ownership & Assignment",
+        "pageSubtitle": "Assign the risk owner, department, and responsible party",
+        "sectionTitle": "Responsible Party",
+        "sectionSubtitle": "Assign responsibility to a department or a specific user — not both"
+      },
+      "locationInfo": {
+        "sectionLocationTitle": "Location & Activity",
+        "sectionLocationSubtitle": "Where does this risk occur and what activity is involved?",
+        "sectionExposureTitle": "Exposure Mechanism",
+        "sectionExposureSubtitle": "Describe how people or the environment are exposed to this risk.",
+        "exposureMechanismEn": "Exposure Mechanism (English)",
+        "exposureMechanismAr": "Exposure Mechanism (Arabic)"
       },
       "chemical": {
         "sdsCompletion": "SDS Completion",
@@ -1703,6 +1738,18 @@
       },
       "implementationDueDate": "Implementation Due Date",
       "status": "Status",
+      "riskStatusSection": {
+        "sectionTitle": "Risk Status",
+        "sectionSubtitle": "Set the current status and implementation timeline for this risk",
+        "statusOpen": "Open",
+        "statusInProgress": "In Progress",
+        "statusMonitored": "Monitored",
+        "statusClosed": "Closed",
+        "statusOpenDesc": "Risk identified, not yet addressed",
+        "statusInProgressDesc": "Controls are being implemented",
+        "statusMonitoredDesc": "Controls in place, under monitoring",
+        "statusClosedDesc": "Risk resolved and closed"
+      },
       "editChemicalTitle": "Chemical / SDS Details",
       "editChemicalCollapse": "Click to collapse",
       "editChemicalExpand": "Click to view and edit SDS fields",
@@ -1756,6 +1803,7 @@
         "dueDate": "Due Date",
         "verificationStatus": "Verification Status",
         "actions": "Actions",
+        "controlNumber": "Control #",
         "control": "Control",
         "linkedRisk": "Linked Risk",
         "type": "Type",
@@ -1839,6 +1887,11 @@
         "saveFailed": "Failed to save control.",
         "riskRequired": "Risk Register is required.",
         "descriptionRequired": "Description (EN) is required.",
+        "steps": {
+          "classification": "Classification",
+          "descriptionResponsibility": "Description & Responsibility",
+          "verificationReview": "Verification & Review"
+        },
         "sections": {
           "riskClassification": "Risk & Control Classification",
           "description": "Description",
@@ -1992,10 +2045,12 @@
       "searchPlaceholder": "Search by task name or JSA number...",
       "editDialogTitle": "Edit JSA - {jsaNumber}",
       "columns": {
+        "jsaNumber": "JSA #",
         "task": "Task",
         "scope": "Scope",
         "status": "Status",
         "steps": "Steps",
+        "expiry": "Expiry",
         "created": "Created",
         "actions": "Actions"
       },
@@ -2022,6 +2077,9 @@
       },
       "form": {
         "generalInfo": "General Information",
+        "generalInfoDesc": "Task name, location, department and expiry date",
+        "controlsDesc": "Add control measures and PPE requirements per hazard",
+        "reviewDesc": "Review all information before submitting",
         "taskNameEn": "Task Name (EN)",
         "taskNameAr": "Task Name (AR)",
         "department": "Department",
@@ -2098,6 +2156,10 @@
       "wizard": {
         "stepGeneralInfo": "General Info",
         "stepGeneralInfoDesc": "Task name, location, department",
+        "stepStepsDefinition": "Steps",
+        "stepStepsDefinitionDesc": "Define the job steps",
+        "stepHazards": "Hazards",
+        "stepHazardsDesc": "Add hazards per step",
         "stepStepsHazards": "Steps & Hazards",
         "stepStepsHazardsDesc": "Define task steps and hazards",
         "stepControls": "Controls",
@@ -2127,10 +2189,12 @@
       "identifyHazard": "Identify Hazard",
       "searchPlaceholder": "Search by hazard type, description or number...",
       "columns": {
+        "hazardNumber": "Hazard #",
         "hazard": "Hazard",
         "taskScope": "Task / Scope",
         "source": "Source",
         "status": "Status",
+        "consequence": "Consequence",
         "reported": "Reported",
         "linkedRisk": "Linked Risk",
         "actions": "Actions"
@@ -2232,7 +2296,8 @@
         "updateButton": "Update Hazard",
         "saveFailed": "Failed to save hazard.",
         "steps": {
-          "basicInfo": "Basic Info",
+          "basicInfo": "Hazard Identity",
+          "taskConsequence": "Task & Consequence",
           "riskLinking": "Risk Linking",
           "controls": "Controls",
           "review": "Review & Submit"
@@ -2247,7 +2312,10 @@
         "sections": {
           "hazardIdentity": "Hazard Identity",
           "taskConsequence": "Task & Potential Consequence",
-          "locationClassification": "Location & Classification"
+          "locationClassification": "Location & Classification",
+          "taskConsequenceSubtitle": "Describe the task involved and potential consequences",
+          "locationClassificationSubtitle": "Where the hazard occurs and how it is classified",
+          "hazardIdentitySubtitle": "Identify and classify the hazard"
         },
         "fields": {
           "hazardTypeEn": "Hazard Type (EN)",
@@ -2268,6 +2336,20 @@
           "sourceNone": "None",
           "status": "Status"
         },
+        "hazardTypeOptions": [
+          "Physical",
+          "Chemical",
+          "Biological",
+          "Ergonomic",
+          "Psychosocial",
+          "Electrical",
+          "Mechanical",
+          "Fire",
+          "Slip / Trip",
+          "Environmental",
+          "Radiation",
+          "Other"
+        ],
         "sourceOptions": {
           "incident": "Incident",
           "observation": "Observation",

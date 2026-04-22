@@ -32,10 +32,12 @@ import {
 import AddRiskModal from './AddRiskModal'
 import RiskTableFilters from './RiskTableFilters'
 import RiskTable from './RiskTable'
-import { getDepartments } from '@/services/departmentService'
-import { getUsers } from '@/services/usersService'
 import { getRisks, getRiskById } from '@/services/riskService'
 import type { RiskDataType, RiskListItemDTO, RiskParams, RiskResponse } from '@/services/riskService'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
+import type { Activity } from '@/services/activitiesService'
 import { deleteRiskAction, updateRiskStatusAction } from '@/server/actions/riskActions'
 import { RiskStatus } from '@/types/risk/enums'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -96,9 +98,19 @@ const LoadingState = () => (
 
 type RiskListTableProps = {
   initialData?: RiskResponse
+  departments?: Department[]
+  users?: User[]
+  sites?: Site[]
+  activities?: Activity[]
 }
 
-const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
+const RiskListTable = ({
+  initialData,
+  departments: ssrDepartments = [],
+  users: ssrUsers = [],
+  sites: ssrSites = [],
+  activities: ssrActivities = []
+}: RiskListTableProps = {}) => {
   const { lang: locale } = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -122,9 +134,11 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
     departmentId: searchParams.get('departmentId') || ''
   }))
 
-  // ── Lookup state ──
-  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
-  const [users, setUsers] = useState<{ id: string; name: string }[]>([])
+  // ── Lookup state — seeded from SSR props, no client-side fetch needed ──
+  const [departments] = useState<Department[]>(ssrDepartments)
+  const [users] = useState<User[]>(ssrUsers)
+  const [sites] = useState<Site[]>(ssrSites)
+  const [activities] = useState<Activity[]>(ssrActivities)
   const [statuses] = useState([
     { status: RiskStatus.Open, statusName: t?.enums?.riskStatus?.['0'] ?? 'Open' },
     { status: RiskStatus.InProgress, statusName: t?.enums?.riskStatus?.['1'] ?? 'In Progress' },
@@ -202,20 +216,6 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
     setDeleteDialog({ open: false, risk: null, deleting: false })
   }
 
-  // ── Lookups ──
-  useEffect(() => {
-    getDepartments()
-      .then(d => setDepartments(d || []))
-      .catch(() => {})
-    getUsers()
-      .then(u =>
-        setUsers(
-          (u || []).map((user: any) => ({ id: user.id, name: user.fullName || user.userName || user.email || '' }))
-        )
-      )
-      .catch(() => {})
-  }, [])
-
   // ── Data fetch ──
   // hasHydratedRef: useRef so the guard never triggers a re-render.
   // It is set to true on the FIRST render only, then cleared so all
@@ -268,7 +268,7 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
   }, [globalFilter, filters, page, pageSize])
 
   const hasFilters = !!globalFilter || !!filters.status || !!filters.departmentId
-  const navigateTo = (id: string) => router.push(getLocalizedUrl(`/apps/risk/${id}`, locale as Locale))
+  const navigateTo = (id: string) => router.push(getLocalizedUrl(`/apps/risk/${id}/overview`, locale as Locale))
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -357,6 +357,8 @@ const RiskListTable = ({ initialData }: RiskListTableProps = {}) => {
         riskData={selectedRisk}
         departments={departments}
         users={users}
+        sites={sites}
+        activities={activities}
         statuses={statuses.map(s => ({ ...s, status: s.status.toString() }))}
         onSuccess={() => {
           fetchRisks()

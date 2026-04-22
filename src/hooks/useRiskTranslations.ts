@@ -98,6 +98,8 @@ export interface RiskDict {
     steps: Record<string, string>
     type: Record<string, string>
     basicInfo: Record<string, string>
+    locationInfo: Record<string, string>
+    responsibleParty: Record<string, string>
     chemical: {
       sdsCompletion: string
       sdsSections: string
@@ -112,6 +114,7 @@ export interface RiskDict {
     review: Record<string, string>
     implementationDueDate: string
     status: string
+    riskStatusSection: Record<string, string>
     editChemicalTitle: string
     editChemicalCollapse: string
     editChemicalExpand: string
@@ -157,6 +160,7 @@ export interface RiskDict {
       saveFailed: string
       riskRequired: string
       descriptionRequired: string
+      steps: Record<string, string>
       sections: Record<string, string>
       fields: Record<string, string>
     }
@@ -273,6 +277,7 @@ export interface RiskDict {
     form: {
       sections: Record<string, string>
       fields: Record<string, string>
+      hazardTypeOptions: string[]
       sourceOptions: Record<string, string>
       statusOptions: Record<string, string>
     }

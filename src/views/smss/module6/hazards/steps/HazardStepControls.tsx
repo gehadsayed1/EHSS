@@ -1,27 +1,35 @@
 'use client'
 
-import {
-  Box,
-  Typography,
-  Paper,
-  Button,
-  IconButton,
-  Tooltip,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Chip,
-  InputAdornment,
-  Divider
-} from '@mui/material'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import Paper from '@mui/material/Paper'
+import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
+import TextField from '@mui/material/TextField'
+import Autocomplete from '@mui/material/Autocomplete'
+import Chip from '@mui/material/Chip'
+import Grid from '@mui/material/Grid'
 import { ControlType } from '@/types/risk/enums'
 import type { HazardFormState, HazardFormControl } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 let _seq = 100
 const uid = () => `hcs${++_seq}`
+
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
 
 type Props = {
   form: HazardFormState
@@ -88,40 +96,30 @@ const HazardStepControls = ({ form, patch }: Props) => {
     })
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {/* Page heading */}
+      <Box sx={{ textAlign: 'center', mb: 1 }}>
         <Box
           sx={{
-            width: 36,
-            height: 36,
-            borderRadius: 1.5,
-            bgcolor: 'success.lighter',
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            width: 52,
+            height: 52,
+            borderRadius: '14px',
+            bgcolor: 'success.lighter',
+            mb: 2
           }}
         >
-          <i className='ri-shield-check-line' style={{ fontSize: 18, color: 'var(--mui-palette-success-main)' }} />
+          <i className='ri-shield-check-line' style={{ fontSize: 26, color: 'var(--mui-palette-success-main)' }} />
         </Box>
-        <Box>
-          <Typography variant='subtitle1' fontWeight={700}>
-            {cs?.title ?? 'Control Measures'}
-          </Typography>
-          <Typography variant='caption' color='text.secondary'>
-            {cs?.subtitle ?? 'Define how this hazard is controlled or mitigated'}
-          </Typography>
-        </Box>
-        <Chip
-          label={form.controls.length}
-          size='small'
-          color='success'
-          variant='tonal'
-          sx={{ fontWeight: 700, ml: 'auto' }}
-        />
+        <Typography variant='h5' fontWeight={700} gutterBottom>
+          {cs?.title ?? 'Control Measures'}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {cs?.subtitle ?? 'Define how this hazard is controlled or mitigated'}
+        </Typography>
       </Box>
-
-      <Divider />
 
       {/* Empty state */}
       {form.controls.length === 0 && (
@@ -131,7 +129,7 @@ const HazardStepControls = ({ form, patch }: Props) => {
             textAlign: 'center',
             border: '2px dashed',
             borderColor: 'success.light',
-            borderRadius: 2,
+            borderRadius: '14px',
             bgcolor: 'success.lighter'
           }}
         >
@@ -151,21 +149,21 @@ const HazardStepControls = ({ form, patch }: Props) => {
           key={ctrl._key}
           elevation={0}
           sx={{
-            border: '1px solid',
+            border: '1.5px solid',
             borderColor: 'success.light',
             borderLeft: '3px solid',
             borderLeftColor: 'success.main',
-            borderRadius: 2,
+            borderRadius: '14px',
             p: 2.5
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
               <Box
                 sx={{
                   width: 26,
                   height: 26,
-                  borderRadius: '50%',
+                  borderRadius: '8px',
                   bgcolor: 'success.main',
                   color: '#fff',
                   display: 'flex',
@@ -180,13 +178,8 @@ const HazardStepControls = ({ form, patch }: Props) => {
               <Typography variant='body2' fontWeight={700} color='success.dark'>
                 {(cs?.controlLabel ?? 'Control {n}').replace('{n}', String(ci + 1))}
               </Typography>
-              {ctrl.description && (
-                <Typography variant='caption' color='text.secondary' noWrap sx={{ maxWidth: 220 }}>
-                  — {ctrl.description}
-                </Typography>
-              )}
             </Box>
-            <Tooltip title={cs?.removeControl ?? 'Remove this control'} arrow>
+            <Tooltip title={cs?.removeControl ?? 'Remove'} arrow>
               <IconButton
                 size='small'
                 color='error'
@@ -195,7 +188,8 @@ const HazardStepControls = ({ form, patch }: Props) => {
                   border: '1px solid',
                   borderColor: 'error.light',
                   bgcolor: 'error.lighter',
-                  '&:hover': { bgcolor: 'error.main', color: '#fff', borderColor: 'error.main' }
+                  borderRadius: '8px',
+                  '&:hover': { bgcolor: 'error.main', color: '#fff' }
                 }}
               >
                 <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
@@ -203,30 +197,36 @@ const HazardStepControls = ({ form, patch }: Props) => {
             </Tooltip>
           </Box>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
-            <FormControl size='small' fullWidth>
-              <InputLabel>{cs?.controlType ?? 'Control Type'}</InputLabel>
-              <Select
-                label={cs?.controlType ?? 'Control Type'}
-                value={ctrl.controlType}
-                onChange={e => updateControl(ctrl._key, { controlType: Number(e.target.value) })}
-              >
-                {CONTROL_TYPES.map(o => (
-                  <MenuItem key={o.value} value={o.value}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <i className={o.icon} style={{ fontSize: 14, opacity: 0.6 }} />
-                      {o.label}
+          <Grid container spacing={2} sx={{ mb: 2 }}>
+            {/* Control type — Autocomplete */}
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Autocomplete
+                options={CONTROL_TYPES}
+                getOptionLabel={o => o.label}
+                isOptionEqualToValue={(o, v) => o.value === v.value}
+                value={CONTROL_TYPES.find(o => o.value === ctrl.controlType) ?? CONTROL_TYPES[0]}
+                onChange={(_, v) => v && updateControl(ctrl._key, { controlType: v.value })}
+                disableClearable
+                renderOption={(props, o) => {
+                  const { key, ...r } = props
+                  return (
+                    <Box key={key} component='li' {...r}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <i className={o.icon} style={{ fontSize: 14, opacity: 0.6 }} />
+                        <Typography variant='body1'>{o.label}</Typography>
+                      </Box>
                     </Box>
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+                  )
+                }}
+                renderInput={p => <TextField {...p} label={cs?.controlType ?? 'Control Type'} sx={fieldSx} />}
+              />
+            </Grid>
 
-            <Box>
+            {/* PPE tags */}
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
-                label={cs?.requiredPPE ?? 'Required PPE — press Enter to add'}
-                size='small'
                 fullWidth
+                label={cs?.requiredPPE ?? 'Required PPE — press Enter to add'}
                 value={ctrl.ppeInput}
                 onChange={e => updateControl(ctrl._key, { ppeInput: e.target.value })}
                 onKeyDown={e => {
@@ -235,13 +235,14 @@ const HazardStepControls = ({ form, patch }: Props) => {
                     addPPE(ctrl._key, ctrl.ppeInput)
                   }
                 }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position='start'>
-                      <i className='ri-hard-hat-line' style={{ fontSize: 14, opacity: 0.45 }} />
-                    </InputAdornment>
-                  )
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <i className='ri-hard-hat-line' style={{ marginInlineEnd: 6, fontSize: 14, opacity: 0.45 }} />
+                    )
+                  }
                 }}
+                sx={fieldSx}
               />
               {ctrl.requiredPPE.length > 0 && (
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1 }}>
@@ -257,33 +258,36 @@ const HazardStepControls = ({ form, patch }: Props) => {
                   ))}
                 </Box>
               )}
-            </Box>
-          </Box>
+            </Grid>
+          </Grid>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-            <TextField
-              label={cs?.descriptionEn ?? 'Description (EN)'}
-              size='small'
-              required
-              multiline
-              minRows={2}
-              fullWidth
-              value={ctrl.description}
-              onChange={e => updateControl(ctrl._key, { description: e.target.value })}
-              placeholder={cs?.descriptionEnPlaceholder ?? 'Describe the control measure…'}
-            />
-            <TextField
-              label={cs?.descriptionAr ?? 'Description (AR)'}
-              size='small'
-              multiline
-              minRows={2}
-              fullWidth
-              value={ctrl.descriptionAr}
-              onChange={e => updateControl(ctrl._key, { descriptionAr: e.target.value })}
-              inputProps={{ dir: 'rtl' }}
-              placeholder='وصف إجراء التحكم'
-            />
-          </Box>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                required
+                multiline
+                rows={2}
+                label={cs?.descriptionEn ?? 'Description (EN)'}
+                value={ctrl.description}
+                onChange={e => updateControl(ctrl._key, { description: e.target.value })}
+                placeholder={cs?.descriptionEnPlaceholder ?? 'Describe the control measure…'}
+                sx={fieldSx}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                multiline
+                rows={2}
+                label={cs?.descriptionAr ?? 'Description (AR)'}
+                value={ctrl.descriptionAr}
+                onChange={e => updateControl(ctrl._key, { descriptionAr: e.target.value })}
+                inputProps={{ dir: 'rtl' }}
+                sx={fieldSx}
+              />
+            </Grid>
+          </Grid>
         </Paper>
       ))}
 
@@ -291,14 +295,15 @@ const HazardStepControls = ({ form, patch }: Props) => {
       <Button
         variant='outlined'
         color='success'
+        fullWidth
         startIcon={<i className='ri-add-line' />}
         onClick={addControl}
-        fullWidth
         sx={{
           py: 1.25,
           borderStyle: 'dashed',
           fontWeight: 600,
-          borderRadius: 1.5,
+          borderRadius: '14px',
+          textTransform: 'none',
           '&:hover': { borderStyle: 'solid', bgcolor: 'success.lighter' }
         }}
       >

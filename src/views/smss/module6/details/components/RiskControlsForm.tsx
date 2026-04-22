@@ -44,6 +44,21 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
   const f = t?.controls?.fields
   const c = t?.controls
 
+  // Field styling according to design system
+  const fieldSx = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '14px',
+      transition: 'box-shadow 0.2s, border-color 0.2s',
+      '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+      '&:hover fieldset': { borderColor: 'primary.light' },
+      '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+      '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+    },
+    '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+    '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+    '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+  }
+
   const [controls, setControls] = useState<Partial<RiskControlData>[]>([emptyControl(riskId)])
   const [users, setUsers] = useState<User[]>([])
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
@@ -185,12 +200,32 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
 
   return (
     <Box component='form' onSubmit={handleSubmit} sx={{ p: 2 }}>
-      <Typography variant='h6' sx={{ mb: 3 }}>
-        {editControl ? c?.editControl : c?.addControls}
-      </Typography>
+      {/* Page-level heading */}
+      <Box sx={{ textAlign: 'center', mb: 4 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 52,
+            height: 52,
+            borderRadius: '14px',
+            bgcolor: 'primary.lighter',
+            mb: 2
+          }}
+        >
+          <i className='ri-shield-check-line' style={{ fontSize: 26, color: 'var(--mui-palette-primary-main)' }} />
+        </Box>
+        <Typography variant='h5' fontWeight={700} gutterBottom>
+          {editControl ? c?.editControl : c?.addControls}
+        </Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
+          {editControl ? 'Update the control measure details below' : 'Add new control measures to manage this risk'}
+        </Typography>
+      </Box>
 
       {controls.map((control, index) => (
-        <Box key={index} sx={{ mb: 4, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+        <Box key={index} sx={{ mb: 4, p: 3, border: '1.5px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
             <Typography variant='subtitle1' fontWeight={600}>
               {c?.controlNumber?.replace('{number}', String(index + 1))}
@@ -203,13 +238,14 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                 startIcon={<i className='ri-delete-bin-line' />}
                 onClick={() => setControls(prev => prev.filter((_, i) => i !== index))}
                 size='small'
+                sx={{ borderRadius: '6px' }}
               >
                 {c?.removeControl}
               </Button>
             )}
           </Box>
 
-          <Grid container spacing={3}>
+          <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
               {editControl ? (
                 <TextField
@@ -217,6 +253,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                   label={f?.controlType}
                   value={controlTypeOptions.find(o => o.value === (control.controlType || 0))?.label || ''}
                   InputProps={{ readOnly: true }}
+                  sx={fieldSx}
                 />
               ) : (
                 <FormControl fullWidth>
@@ -225,6 +262,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                     value={control.controlType || 0}
                     onChange={e => handleInputChange(index, 'controlType')(e)}
                     label={f?.controlType}
+                    sx={fieldSx}
                   >
                     {controlTypeOptions.map(o => (
                       <MenuItem key={o.value} value={o.value}>
@@ -247,6 +285,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                     label={f?.responsibleUser}
                     placeholder={f?.responsibleUserPlaceholder}
                     disabled={dataLoading}
+                    sx={fieldSx}
                   />
                 )}
                 value={getUserById(control.responsibleUserId)}
@@ -265,6 +304,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                     label={f?.responsibleDepartment}
                     placeholder={f?.responsibleDepartmentPlaceholder}
                     disabled={dataLoading}
+                    sx={fieldSx}
                   />
                 )}
                 value={getDeptById(control.responsibleDepartmentId)}
@@ -280,6 +320,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                 value={control.startDate || ''}
                 onChange={e => handleInputChange(index, 'startDate')(e)}
                 InputLabelProps={{ shrink: true }}
+                sx={fieldSx}
               />
             </Grid>
 
@@ -291,6 +332,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                 value={control.dueDate || ''}
                 onChange={e => handleInputChange(index, 'dueDate')(e)}
                 InputLabelProps={{ shrink: true }}
+                sx={fieldSx}
               />
             </Grid>
 
@@ -302,6 +344,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                 rows={3}
                 value={control.description || ''}
                 onChange={e => handleInputChange(index, 'description')(e)}
+                sx={fieldSx}
               />
             </Grid>
 
@@ -313,6 +356,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                 rows={3}
                 value={control.descriptionAr || ''}
                 onChange={e => handleInputChange(index, 'descriptionAr')(e)}
+                sx={fieldSx}
               />
             </Grid>
 
@@ -324,6 +368,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                 rows={2}
                 value={control.verificationMethod || ''}
                 onChange={e => handleInputChange(index, 'verificationMethod')(e)}
+                sx={fieldSx}
               />
             </Grid>
 
@@ -335,6 +380,7 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
                 rows={2}
                 value={control.verificationMethodAr || ''}
                 onChange={e => handleInputChange(index, 'verificationMethodAr')(e)}
+                sx={fieldSx}
               />
             </Grid>
           </Grid>
@@ -350,15 +396,25 @@ const RiskControlsForm = ({ riskId, editControl, onSuccess, onCancel }: Props) =
               startIcon={<i className='ri-add-line' />}
               onClick={() => setControls(prev => [...prev, emptyControl(riskId)])}
               disabled={loading || dataLoading}
+              sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600 }}
             >
               {c?.addAnotherControl}
             </Button>
           )}
           <Box sx={{ display: 'flex', gap: 2, ml: editControl ? 'auto' : 0 }}>
-            <Button onClick={onCancel} disabled={loading}>
+            <Button 
+              onClick={onCancel} 
+              disabled={loading}
+              sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600 }}
+            >
               {t?.common?.cancel}
             </Button>
-            <Button type='submit' variant='contained' disabled={loading}>
+            <Button 
+              type='submit' 
+              variant='contained' 
+              disabled={loading}
+              sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600 }}
+            >
               {loading
                 ? editControl
                   ? c?.updatingControl
