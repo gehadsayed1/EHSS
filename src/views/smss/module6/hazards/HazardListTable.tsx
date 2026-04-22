@@ -530,7 +530,7 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
             isOptionEqualToValue={(o, v) => o.value === v.value}
             value={selectedStatus}
             onChange={(_, v) => {
-              setStatusFilter(v?.value ?? '')
+              setStatusFilter(v?.value === '' ? '' : Number(v?.value))
               setPage(0)
             }}
             renderOption={(props, o) => {
