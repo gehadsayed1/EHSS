@@ -1,4 +1,4 @@
-import { Box, Grid, Typography, Paper } from '@mui/material'
+import { Box, Grid, Typography } from '@mui/material'
 
 import type { IncidentStatistics } from '@/types/incidents'
 
