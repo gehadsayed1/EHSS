@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -37,6 +39,7 @@ import {
   Autocomplete,
   ClickAwayListener
 } from '@mui/material'
+
 import { getHazardsPaged } from '@/services/hazardService'
 import type { HazardListItem, HazardPagedResponse } from '@/services/hazardService'
 import type { RiskListItemDTO } from '@/services/riskService'
@@ -73,7 +76,8 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
   if (status === 1) return 'warning'
   if (status === 2) return 'warning'
   if (status === 3) return 'error'
-  return 'default'
+
+return 'default'
 }
 
 // ─── LinkedRiskCell ───────────────────────────────────────────────────────────
@@ -96,8 +100,10 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
   const loadRisks = async () => {
     if (loaded.current) return
     setRisksLoading(true)
+
     try {
       const items = await getRiskLookup()
+
       setRisks(items)
       loaded.current = true
     } catch {
@@ -116,8 +122,10 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
   const handleSelect = async (risk: RiskListItemDTO | null) => {
     if (!risk) return
     setLinking(true)
+
     try {
       const result = await linkHazardToRiskAction(item.id, risk.id)
+
       if (!result.success) throw new Error(result.error)
       onLinked(item.id, risk)
       setOpen(false)
@@ -221,7 +229,9 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
               openOnFocus
               renderOption={(props, r) => {
                 const { key, ...rest } = props
-                return (
+
+
+return (
                   <Box key={key} component='li' {...rest}>
                     <Box>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -364,15 +374,20 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
       hasHydratedRef.current = false
     }
   }, [initialData])
+  const [items, setItems] = useState<HazardListItem[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
   const [search, setSearch] = useState(() => searchParams.get('search') || '')
+
   const [statusFilter, setStatusFilter] = useState<number | ''>(() => {
     const s = searchParams.get('status')
-    return s !== null && s !== '' ? Number(s) : ''
+
+
+return s !== null && s !== '' ? Number(s) : ''
   })
+
   const [sourceFilter, setSourceFilter] = useState(() => searchParams.get('source') || '')
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -433,6 +448,7 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   const [editTarget, setEditTarget] = useState<HazardListItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<HazardListItem | null>(null)
   const [deleting, setDeleting] = useState(false)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -441,6 +457,7 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
 
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const res = await getHazardsPaged({
         Page: toUrlPage(page),
@@ -456,19 +473,24 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
       // One cache fetch shared across all concurrent callers — no duplicate getRisks() calls.
       // TODO (Backend DTO gap): remove once riskTitle/riskNumber are in the hazard list response.
       const riskIds = [...new Set(hazards.map(h => h.riskRegisterId).filter(Boolean))] as string[]
+
       if (riskIds.length > 0) {
         try {
           const riskMap = await getRiskLookupMap()
+
           console.log('Risk lookup map size:', riskMap.size)
           console.log('Risk IDs to lookup:', riskIds)
           hazards = hazards.map(h => {
             if (!h.riskRegisterId) return h
             const risk = riskMap.get(h.riskRegisterId)
+
             console.log('Hazard', h.hazardNumber, 'linked to risk', h.riskRegisterId, 'found risk:', risk)
-            return risk ? { ...h, riskTitle: risk.title, riskTitleAr: risk.titleAr, riskNumber: risk.riskNumber } : h
+
+return risk ? { ...h, riskTitle: risk.title, riskTitleAr: risk.titleAr, riskNumber: risk.riskNumber } : h
           })
         } catch (error) {
           console.error('Error fetching risk lookup map:', error)
+
           /* silent — risk names are supplementary */
         }
       }
@@ -488,8 +510,10 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+
+return
     }
+
     fetchData()
   }, [page, pageSize, search, statusFilter, sourceFilter])
 
@@ -497,6 +521,7 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   useEffect(() => {
     if (hasHydratedRef.current) return
     const urlParams = new URLSearchParams()
+
     if (search) urlParams.set('search', search)
     if (statusFilter !== '') urlParams.set('status', String(statusFilter))
     if (sourceFilter) urlParams.set('source', sourceFilter)
@@ -508,8 +533,10 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteHazardAction(deleteTarget.id)
+
       if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: h?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteTarget(null)
@@ -600,7 +627,9 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
             }}
             renderOption={(props, o) => {
               const { key, ...r } = props
-              return (
+
+
+return (
                 <Box key={key} component='li' {...r}>
                   <Typography variant='body1'>{o.label}</Typography>
                   {o.description && (
@@ -634,7 +663,9 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
             }}
             renderOption={(props, o) => {
               const { key, ...r } = props
-              return (
+
+
+return (
                 <Box key={key} component='li' {...r}>
                   <Typography variant='body1'>{o.label}</Typography>
                   {o.description && (
@@ -948,7 +979,9 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
           })
           setItems(prev => {
             const exists = prev.find(i => i.id === saved.id)
-            return exists ? prev.map(i => (i.id === saved.id ? saved : i)) : [saved, ...prev]
+
+
+return exists ? prev.map(i => (i.id === saved.id ? saved : i)) : [saved, ...prev]
           })
           setTotalCount(c => (editTarget ? c : c + 1))
         }}
