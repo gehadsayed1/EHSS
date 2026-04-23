@@ -236,9 +236,14 @@ export const uploadIncidentAttachment = async (incidentId: string, file: File, d
 
     formData.append('File', file)
 
+    if (description) {
+      formData.append('description', description)
+    }
+
     await axiosInstance.post(ENDPOINT_PATHS.incidents.attachments.replace('{incidentId}', incidentId), formData, {
-      params: { Description: description },
-      headers: { 'Content-Type': undefined }
+      headers: {
+        'Content-Type': undefined
+      }
     })
   } catch (error) {
     console.error('Error uploading incident attachment:', error)

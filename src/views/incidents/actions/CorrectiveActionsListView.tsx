@@ -13,7 +13,11 @@ import {
   CardContent,
   Tooltip,
   TextField,
-  InputAdornment
+  InputAdornment,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
 } from '@mui/material'
 
 import { useSession } from 'next-auth/react'
@@ -29,6 +33,16 @@ const PRIORITIES = [
   { id: 1, nameEn: 'Medium', nameAr: 'متوسطة', color: '#ff9800' },
   { id: 2, nameEn: 'Low', nameAr: 'منخفضة', color: '#4caf50' },
   { id: 3, nameEn: 'Critical', nameAr: 'حرجة', color: '#9c27b0' }
+]
+
+const CAPA_STATUSES = [
+  { id: 0, nameEn: 'New', nameAr: 'جديد' },
+  { id: 1, nameEn: 'Assigned', nameAr: 'مسند' },
+  { id: 2, nameEn: 'In Progress', nameAr: 'قيد التنفيذ' },
+  { id: 3, nameEn: 'Waiting Approval', nameAr: 'انتظار الموافقة' },
+  { id: 4, nameEn: 'Approved', nameAr: 'تمت الموافقة' },
+  { id: 5, nameEn: 'Rejected', nameAr: 'مرفوض' },
+  { id: 6, nameEn: 'Closed', nameAr: 'مغلق' }
 ]
 
 const getPriorityColor = (priority: string | number) =>
@@ -83,6 +97,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const [pageSize, setPageSize] = useState(10)
   const [searchTerm, setSearchTerm] = useState('')
   const [searchValue, setSearchValue] = useState('') // For the input value
+  const [statusFilter, setStatusFilter] = useState<number | 'all'>('all')
 
   const fetchActions = useCallback(async () => {
     if (!session?.user?.id && !session?.user?.departmentId) return
@@ -96,7 +111,8 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
         page: page + 1,
         pageSize,
         sortOrder: 'asc',
-        searchTerm: searchTerm || undefined
+        searchTerm: searchTerm || undefined,
+        status: statusFilter === 'all' ? undefined : statusFilter
       })
 
       setItems(response.items)
@@ -107,7 +123,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
     } finally {
       setLoading(false)
     }
-  }, [session?.user?.id, session?.user?.departmentId, page, pageSize, searchTerm, shared.Error])
+  }, [session?.user?.id, session?.user?.departmentId, page, pageSize, searchTerm, statusFilter, shared.Error])
 
   useEffect(() => {
     fetchActions()
@@ -143,29 +159,12 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
             display: 'flex',
             alignItems: { xs: 'flex-start', sm: 'center' },
             justifyContent: 'space-between',
-            flexDirection: { xs: 'column', sm: 'row-reverse' },
+            flexDirection: { xs: 'column', sm: 'row' },
             gap: 4,
             mb: 6
           }}
         >
-          <Box sx={{ width: { xs: '100%', sm: 300 } }}>
-            <TextField
-              fullWidth
-              size='small'
-              placeholder={shared.Search || 'Search...'}
-              value={searchValue}
-              onChange={e => setSearchValue(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position='start'>
-                    <i className='ri-search-line' style={{ display: 'flex', alignItems: 'center', transform: 'translateY(-6px)' }} />
-                  </InputAdornment>
-                )
-              }}
-            />
-          </Box>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
             <Box
               sx={{
                 width: 44,
@@ -188,6 +187,44 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
                 {shared.TotalCases || 'Total cases'}: {totalCount}
               </Typography>
             </Box>
+          </Box>
+
+          <Box sx={{ width: { xs: '100%', sm: 200 } }}>
+            <FormControl fullWidth size='small'>
+              <InputLabel>{shared.Status || 'Status'}</InputLabel>
+              <Select
+                value={statusFilter}
+                label={shared.Status || 'Status'}
+                onChange={e => {
+                  setStatusFilter(e.target.value as any)
+                  setPage(0)
+                }}
+              >
+                <MenuItem value='all'>{shared.All || 'All'}</MenuItem>
+                {CAPA_STATUSES.map(status => (
+                  <MenuItem key={status.id} value={status.id}>
+                    {locale === 'ar' ? status.nameAr : status.nameEn}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+
+          <Box sx={{ width: { xs: '100%', sm: 300 } }}>
+            <TextField
+              fullWidth
+              size='small'
+              placeholder={shared.Search || 'Search...'}
+              value={searchValue}
+              onChange={e => setSearchValue(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position='start'>
+                    <i className='ri-search-line' style={{ display: 'flex', alignItems: 'center', transform: 'translateY(-6px)' }} />
+                  </InputAdornment>
+                )
+              }}
+            />
           </Box>
         </Box>
 

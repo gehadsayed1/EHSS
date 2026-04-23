@@ -43,14 +43,14 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const isArabic = locale === 'ar'
-  
+
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(true)
   const [attachments, setAttachments] = useState<IncidentAttachment[]>([])
   const [totalCount, setTotalCount] = useState(0)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
-  
+
   const { hasPermission } = useAppPermission()
   const canEdit = hasPermission('Incidents.Edit')
 
@@ -104,12 +104,12 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
 
     try {
       // API currently takes one file at a time based on Discovery
-      const uploadPromises = filesToUpload.map(file => 
+      const uploadPromises = filesToUpload.map(file =>
         uploadIncidentAttachment(incidentId, file, description)
       )
 
       await Promise.all(uploadPromises)
-      
+
       toast.success(shared.UploadSuccess || 'Files uploaded successfully')
       setShowUploadDialog(false)
       setFilesToUpload([])
@@ -211,8 +211,12 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
         <Box>
           <Grid container spacing={6}>
             {attachments.map((att, idx) => {
-              const isImage = att.contentType?.includes('image') || att.fileName?.match(/\.(jpg|jpeg|png|gif|webp)$/i)
-              const isVideo = att.contentType?.includes('video') || att.fileName?.match(/\.(mp4|webm|ogg)$/i)
+              const fullUrl = att.fileUrl?.startsWith('http')
+                ? att.fileUrl
+                : `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/api$/, '')}${att.fileUrl}`
+
+              const isImage = att.fileType?.match(/(jpg|jpeg|png|gif|webp)$/i) || att.fileName?.match(/\.(jpg|jpeg|png|gif|webp)$/i)
+              const isVideo = att.fileType?.match(/(mp4|webm|ogg)$/i) || att.fileName?.match(/\.(mp4|webm|ogg)$/i)
 
               return (
                 <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={att.id}>
@@ -233,7 +237,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
                       {isImage ? (
                         <Box
                           component='img'
-                          src={att.url || att.filePath}
+                          src={fullUrl}
                           sx={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       ) : (
@@ -253,7 +257,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
                           <i className={isVideo ? 'ri-video-line text-[40px]' : 'ri-file-text-line text-[40px]'} />
                         </Box>
                       )}
-                      
+
                       <Box
                         sx={{
                           position: 'absolute',
@@ -267,7 +271,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
                           <IconButton
                             size='small'
                             component='a'
-                            href={att.url || att.filePath}
+                            href={fullUrl}
                             target='_blank'
                             download
                             sx={{ bgcolor: 'background.paper', '&:hover': { bgcolor: 'primary.lighterOpacity' } }}
@@ -311,7 +315,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
               )
             })}
           </Grid>
-          
+
           <TablePagination
             component='div'
             count={totalCount}
@@ -344,7 +348,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
               onChange={files => setFilesToUpload(files || [])}
               label={shared.DropFilesHere || 'Drop files here or click to upload'}
             />
-            
+
             <TextField
               fullWidth
               multiline
@@ -366,7 +370,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
             onClick={handleUpload}
             disabled={uploading || filesToUpload.length === 0}
             startIcon={uploading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-upload-cloud-line' />}
-            sx={{ minWidth: 120 }}
+            sx={{ minWidth: 120 , marginTop:2 }}
           >
             {uploading ? (shared.Uploading || 'Uploading...') : (shared.Upload || 'Upload')}
           </Button>

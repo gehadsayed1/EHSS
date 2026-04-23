@@ -32,6 +32,7 @@ export const getUserCorrectiveActions = async (params: {
   pageSize?: number
   sortOrder?: string
   searchTerm?: string
+  status?: number
 }): Promise<CorrectiveActionPagedResponse> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.listCorrectiveIncidentsActions, {

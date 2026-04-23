@@ -6,9 +6,11 @@ export type IncidentAttachment = {
   fileName: string
   fileType: string
   fileSize: number
-  url: string
+  fileUrl: string
+  url?: string
   description: string
   uploadedAt: string
+  uploadedById?: string
   uploadedByName: string
   contentType?: string
   filePath?: string
