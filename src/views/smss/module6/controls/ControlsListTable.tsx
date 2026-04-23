@@ -159,27 +159,33 @@ const ControlsListTable = ({
 
   // Options for Autocomplete components
   const CONTROL_TYPE_OPTIONS = [
-    { value: '', label: l?.allTypes ?? 'All Types', description: 'Show all control types' },
+    { value: '', label: l?.allTypes ?? 'All Types' },
     ...CONTROL_TYPES.map(item => ({
       value: item.index,
-      label: item.englishName,
-      description: `Filter by ${item.englishName} control type`
+      label: locale === 'ar' ? item.arabicName : item.englishName
     }))
   ]
 
   const VERIFICATION_OPTIONS = [
-    { value: '', label: v?.all ?? 'All Verification', description: 'Show all verification statuses' },
-    { value: 0, label: v?.notVerified ?? 'Not Verified', description: 'Controls requiring verification' },
-    { value: 1, label: v?.inProgress ?? 'In Progress', description: 'Verification in progress' },
-    { value: 2, label: v?.verified ?? 'Verified', description: 'Verified controls' }
+    { value: '', label: v?.all ?? (locale === 'ar' ? 'جميع الحالات' : 'All Verification') },
+    { value: 0, label: t?.enums?.verificationStatus?.['0'] ?? (locale === 'ar' ? 'غير محقق' : 'Not Verified') },
+    { value: 1, label: t?.enums?.verificationStatus?.['1'] ?? (locale === 'ar' ? 'قيد التحقق' : 'In Progress') },
+    { value: 2, label: t?.enums?.verificationStatus?.['2'] ?? (locale === 'ar' ? 'محقق' : 'Verified') }
   ]
 
   const USER_OPTIONS = [
-    { value: '', label: l?.allUsers ?? 'All Users', description: 'Show all responsible users' },
+    { value: '', label: l?.allUsers ?? 'All Users' },
     ...ssrUsers.map(u => ({
       value: u.id,
-      label: (u as any).fullName ?? (u as any).userName ?? u.id,
-      description: `Filter by ${(u as any).fullName ?? (u as any).userName ?? u.id}`
+      label: locale === 'ar' && u.fullNameAr ? u.fullNameAr : ((u as any).fullName ?? (u as any).userName ?? u.id)
+    }))
+  ]
+
+  const DEPARTMENT_OPTIONS = [
+    { value: '', label: l?.allDepartments ?? 'All Departments' },
+    ...ssrDepartments.map(d => ({
+      value: d.id,
+      label: locale === 'ar' && d.nameAr ? d.nameAr : d.name
     }))
   ]
 
@@ -198,13 +204,18 @@ const ControlsListTable = ({
     return vs !== null ? Number(vs) : ''
   })
   const [responsibleUserFilter, setResponsibleUserFilter] = useState(() => searchParams.get('responsibleUserId') || '')
-  // Users come from SSR props — no client-side fetch needed
-  const [users] = useState<User[]>(ssrUsers)
+  const [responsibleDepartmentFilter, setResponsibleDepartmentFilter] = useState(
+    () => searchParams.get('responsibleDepartmentId') || ''
+  )
   const [modalOpen, setModalOpen] = useState(false)
 
-  const selectedControlType = CONTROL_TYPE_OPTIONS.find(o => String(o.value) === String(controlTypeFilter)) ?? CONTROL_TYPE_OPTIONS[0]
-  const selectedVerification = VERIFICATION_OPTIONS.find(o => String(o.value) === String(verificationFilter)) ?? VERIFICATION_OPTIONS[0]
+  const selectedControlType =
+    CONTROL_TYPE_OPTIONS.find(o => String(o.value) === String(controlTypeFilter)) ?? CONTROL_TYPE_OPTIONS[0]
+  const selectedVerification =
+    VERIFICATION_OPTIONS.find(o => String(o.value) === String(verificationFilter)) ?? VERIFICATION_OPTIONS[0]
   const selectedUser = USER_OPTIONS.find(o => o.value === responsibleUserFilter) ?? USER_OPTIONS[0]
+  const selectedDepartment =
+    DEPARTMENT_OPTIONS.find(o => o.value === responsibleDepartmentFilter) ?? DEPARTMENT_OPTIONS[0]
   const [editTarget, setEditTarget] = useState<ControlItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ControlItem | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -219,6 +230,19 @@ const ControlsListTable = ({
   // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
   const hasHydratedRef = useRef(!!initialData)
 
+  // When the server re-renders with new initialData (e.g. after a locale switch),
+  // sync it directly into state so the table updates without a client fetch.
+  const prevInitialDataRef = useRef(initialData)
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setItems(initialData.items ?? [])
+      setTotalCount(initialData.totalCount ?? 0)
+      // Reset the hydration guard so subsequent filter/page changes fetch normally
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
+
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
@@ -228,7 +252,8 @@ const ControlsListTable = ({
         SearchTerm: search || undefined,
         controlType: controlTypeFilter !== '' ? controlTypeFilter : undefined,
         verificationStatus: verificationFilter !== '' ? verificationFilter : undefined,
-        responsibleUserId: responsibleUserFilter || undefined
+        responsibleUserId: responsibleUserFilter || undefined,
+        responsibleDepartmentId: responsibleDepartmentFilter || undefined
       })
       setItems(res.items ?? [])
       setTotalCount(res.totalCount ?? 0)
@@ -237,7 +262,15 @@ const ControlsListTable = ({
     } finally {
       setLoading(false)
     }
-  }, [page, pageSize, search, controlTypeFilter, verificationFilter, responsibleUserFilter])
+  }, [
+    page,
+    pageSize,
+    search,
+    controlTypeFilter,
+    verificationFilter,
+    responsibleUserFilter,
+    responsibleDepartmentFilter
+  ])
 
   useEffect(() => {
     if (hasHydratedRef.current) {
@@ -245,7 +278,15 @@ const ControlsListTable = ({
       return
     }
     fetchData()
-  }, [page, pageSize, search, controlTypeFilter, verificationFilter, responsibleUserFilter])
+  }, [
+    page,
+    pageSize,
+    search,
+    controlTypeFilter,
+    verificationFilter,
+    responsibleUserFilter,
+    responsibleDepartmentFilter
+  ])
 
   // ── URL sync (state → URL only) ──
   useEffect(() => {
@@ -255,10 +296,19 @@ const ControlsListTable = ({
     if (controlTypeFilter !== '') params.set('controlType', String(controlTypeFilter))
     if (verificationFilter !== '') params.set('verificationStatus', String(verificationFilter))
     if (responsibleUserFilter) params.set('responsibleUserId', responsibleUserFilter)
+    if (responsibleDepartmentFilter) params.set('responsibleDepartmentId', responsibleDepartmentFilter)
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
-  }, [search, controlTypeFilter, verificationFilter, responsibleUserFilter, page, pageSize])
+  }, [
+    search,
+    controlTypeFilter,
+    verificationFilter,
+    responsibleUserFilter,
+    responsibleDepartmentFilter,
+    page,
+    pageSize
+  ])
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
@@ -277,7 +327,12 @@ const ControlsListTable = ({
     }
   }
 
-  const hasFilters = !!search || controlTypeFilter !== '' || verificationFilter !== '' || !!responsibleUserFilter
+  const hasFilters =
+    !!search ||
+    controlTypeFilter !== '' ||
+    verificationFilter !== '' ||
+    !!responsibleUserFilter ||
+    !!responsibleDepartmentFilter
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -336,19 +391,6 @@ const ControlsListTable = ({
               setControlTypeFilter(val === '' ? '' : Number(val))
               setPage(0)
             }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
             renderInput={params => (
               <TextField
                 {...params}
@@ -371,26 +413,8 @@ const ControlsListTable = ({
               setVerificationFilter(val === '' ? '' : Number(val))
               setPage(0)
             }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
             renderInput={params => (
-              <TextField
-                {...params}
-                label={l.verificationFilter ?? 'Verification'}
-                placeholder={v?.all}
-                sx={fieldSx}
-              />
+              <TextField {...params} label={l.verificationFilter ?? 'Verification'} placeholder={v?.all} sx={fieldSx} />
             )}
             sx={{ minWidth: 165 }}
           />
@@ -405,19 +429,6 @@ const ControlsListTable = ({
               setResponsibleUserFilter(v?.value ?? '')
               setPage(0)
             }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
             renderInput={params => (
               <TextField
                 {...params}
@@ -427,6 +438,27 @@ const ControlsListTable = ({
               />
             )}
             sx={{ minWidth: 175 }}
+          />
+
+          <Autocomplete
+            size='small'
+            options={DEPARTMENT_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedDepartment}
+            onChange={(_, v) => {
+              setResponsibleDepartmentFilter(v?.value ?? '')
+              setPage(0)
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={l.responsibleDepartmentFilter ?? col.responsibleDepartment ?? 'Responsible Department'}
+                placeholder={l.allDepartments ?? 'All Departments'}
+                sx={fieldSx}
+              />
+            )}
+            sx={{ minWidth: 190 }}
           />
 
           <Tooltip title={t?.common?.refresh}>
@@ -459,337 +491,415 @@ const ControlsListTable = ({
           l={{ ...l, createControl: c?.createControl ?? '' }}
         />
       ) : (
-        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+        <Card
+          elevation={0}
+          sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}
+        >
           <Box sx={{ overflowX: 'auto' }}>
             <TableContainer component={Paper} elevation={0} sx={{ minWidth: 1000 }}>
               <Table sx={{ tableLayout: 'fixed' }}>
-              <TableHead>
-                <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                  {[
-                    col.controlNumber,
-                    col.control,
-                    col.linkedRisk,
-                    col.type,
-                    col.responsible,
-                    col.dueDate,
-                    col.verification
-                  ].map((h, index) => (
+                <TableHead>
+                  <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                    {[
+                      col.controlNumber,
+                      col.control,
+                      col.linkedRisk,
+                      col.type,
+                      col.responsible,
+                      col.responsibleDepartment ?? col.responsible,
+                      col.dueDate,
+                      col.verification
+                    ].map((h, index) => (
+                      <TableCell
+                        key={h}
+                        sx={{
+                          fontWeight: 600,
+                          fontSize: '0.8rem',
+                          textTransform: 'uppercase',
+                          letterSpacing: 0.5,
+                          py: 1.75,
+                          ...(index === 0 && {
+                            position: 'sticky',
+                            left: 0,
+                            zIndex: 2,
+                            bgcolor: 'customColors.tableHeaderBg',
+                            borderRight: '1px solid',
+                            borderColor: 'divider'
+                          })
+                        }}
+                      >
+                        {h}
+                      </TableCell>
+                    ))}
                     <TableCell
-                      key={h}
+                      align='center'
                       sx={{
                         fontWeight: 600,
                         fontSize: '0.8rem',
                         textTransform: 'uppercase',
                         letterSpacing: 0.5,
                         py: 1.75,
-                        ...(index === 0 && { position: 'sticky', left: 0, zIndex: 2, bgcolor: 'customColors.tableHeaderBg', borderRight: '1px solid', borderColor: 'divider' })
+                        width: 100,
+                        position: 'sticky',
+                        right: 0,
+                        zIndex: 1,
+                        bgcolor: 'customColors.tableHeaderBg',
+                        borderLeft: '1px solid',
+                        borderColor: 'divider'
                       }}
                     >
-                      {h}
+                      {col.actions}
                     </TableCell>
-                  ))}
-                  <TableCell
-                    align='center'
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75,
-                      width: 100,
-                      position: 'sticky',
-                      right: 0,
-                      zIndex: 1,
-                      bgcolor: 'customColors.tableHeaderBg',
-                      borderLeft: '1px solid',
-                      borderColor: 'divider'
-                    }}
-                  >
-                    {col.actions}
-                  </TableCell>
-                </TableRow>
-              </TableHead>
+                  </TableRow>
+                </TableHead>
 
-              <TableBody>
-                {items.map(ctrl => {
-                  const verification = getVerificationChip(ctrl.verificationStatus, v)
-                  const ctrlType = translatedControlTypes.find(ct => ct.index === ctrl.controlType)
-                  const initials = ctrl.responsibleUserName?.charAt(0)?.toUpperCase() ?? '?'
+                <TableBody>
+                  {items.map(ctrl => {
+                    const verification = getVerificationChip(ctrl.verificationStatus, v)
+                    const ctrlType = translatedControlTypes.find(ct => ct.index === ctrl.controlType)
+                    const initials = ctrl.responsibleUserName?.charAt(0)?.toUpperCase() ?? '?'
 
-                  return (
-                    <TableRow
-                      key={ctrl.id}
-                      hover
-                      sx={{ '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
-                    >
-                      {/* Control number */}
-                      <TableCell sx={{ py: 2, minWidth: 110, width: 110, position: 'sticky', left: 0, zIndex: 2, bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
-                        {ctrl.controlNumber ? (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                            <i
-                              className='ri-shield-check-line'
-                              style={{ fontSize: 14, color: 'var(--mui-palette-success-main)', opacity: 0.8 }}
-                            />
-                            <Typography
-                              variant='caption'
-                              color='success.dark'
-                              fontWeight={700}
-                              sx={{ fontFamily: 'monospace' }}
-                            >
-                              {ctrl.controlNumber}
+                    return (
+                      <TableRow
+                        key={ctrl.id}
+                        hover
+                        sx={{ '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
+                      >
+                        {/* Control number */}
+                        <TableCell
+                          sx={{
+                            py: 2,
+                            minWidth: 110,
+                            width: 110,
+                            position: 'sticky',
+                            left: 0,
+                            zIndex: 2,
+                            bgcolor: 'background.paper',
+                            borderRight: '1px solid',
+                            borderColor: 'divider'
+                          }}
+                        >
+                          {ctrl.controlNumber ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                              <i
+                                className='ri-shield-check-line'
+                                style={{ fontSize: 14, color: 'var(--mui-palette-success-main)', opacity: 0.8 }}
+                              />
+                              <Typography
+                                variant='caption'
+                                color='success.dark'
+                                fontWeight={700}
+                                sx={{ fontFamily: 'monospace' }}
+                              >
+                                {ctrl.controlNumber}
+                              </Typography>
+                            </Box>
+                          ) : (
+                            <Typography variant='body2' color='text.disabled'>
+                              —
                             </Typography>
-                          </Box>
-                        ) : (
-                          <Typography variant='body2' color='text.disabled'>
-                            —
-                          </Typography>
-                        )}
-                      </TableCell>
+                          )}
+                        </TableCell>
 
-                      {/* Control description */}
-                      <TableCell sx={{ py: 2, minWidth: 240, width: 240 }}>
-                        <Typography variant='body2' fontWeight={600} noWrap>
-                          {ctrl.description}
-                        </Typography>
-                        {ctrl.descriptionAr && (
-                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
-                            {ctrl.descriptionAr}
-                          </Typography>
-                        )}
-                      </TableCell>
-
-                      {/* Linked Risk */}
-                      <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
-                        {ctrl.riskRegisterId ? (
-                          <Tooltip title={l.openRiskDetail ?? 'Open Risk Detail'} arrow>
-                            <Box
-                              onClick={e => {
-                                e.stopPropagation()
-                                router.push(
-                                  getLocalizedUrl(`/apps/risk/${ctrl.riskRegisterId}/controls`, locale as Locale)
-                                )
-                              }}
+                        {/* Control description */}
+                        <TableCell sx={{ py: 2, minWidth: 200, maxWidth: 240, width: 240, overflow: 'hidden' }}>
+                          <Tooltip title={ctrl.description || ''} arrow placement='top-start'>
+                            <Typography
+                              variant='body2'
+                              fontWeight={600}
                               sx={{
-                                display: 'inline-flex',
-                                flexDirection: 'column',
-                                gap: 0.25,
-                                cursor: 'pointer',
-                                '&:hover .risk-title': { color: 'primary.main', textDecoration: 'underline' }
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                display: 'block'
                               }}
                             >
-                              {ctrl.riskNumber && (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                  <i
-                                    className='ri-links-line'
-                                    style={{ fontSize: 12, color: 'var(--mui-palette-primary-main)' }}
-                                  />
+                              {ctrl.description}
+                            </Typography>
+                          </Tooltip>
+                          {ctrl.descriptionAr && (
+                            <Tooltip title={ctrl.descriptionAr} arrow placement='bottom-start'>
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                dir='rtl'
+                                sx={{
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                  display: 'block'
+                                }}
+                              >
+                                {ctrl.descriptionAr}
+                              </Typography>
+                            </Tooltip>
+                          )}
+                        </TableCell>
+
+                        {/* Linked Risk */}
+                        <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
+                          {ctrl.riskRegisterId ? (
+                            <Tooltip title={l.openRiskDetail ?? 'Open Risk Detail'} arrow>
+                              <Box
+                                onClick={e => {
+                                  e.stopPropagation()
+                                  router.push(
+                                    getLocalizedUrl(`/apps/risk/${ctrl.riskRegisterId}/controls`, locale as Locale)
+                                  )
+                                }}
+                                sx={{
+                                  display: 'inline-flex',
+                                  flexDirection: 'column',
+                                  gap: 0.25,
+                                  cursor: 'pointer',
+                                  '&:hover .risk-title': { color: 'primary.main', textDecoration: 'underline' }
+                                }}
+                              >
+                                {ctrl.riskNumber && (
+                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                    <i
+                                      className='ri-links-line'
+                                      style={{ fontSize: 12, color: 'var(--mui-palette-primary-main)' }}
+                                    />
+                                    <Typography
+                                      variant='caption'
+                                      color='primary.main'
+                                      fontWeight={700}
+                                      sx={{ fontFamily: 'monospace' }}
+                                    >
+                                      {ctrl.riskNumber}
+                                    </Typography>
+                                  </Box>
+                                )}
+                                <Typography
+                                  className='risk-title'
+                                  variant='body2'
+                                  fontWeight={500}
+                                  noWrap
+                                  sx={{ maxWidth: 200, transition: 'color 0.15s' }}
+                                >
+                                  {ctrl.riskTitle || '—'}
+                                </Typography>
+                                {(ctrl as any).riskTitleAr && (
                                   <Typography
                                     variant='caption'
-                                    color='primary.main'
-                                    fontWeight={700}
-                                    sx={{ fontFamily: 'monospace' }}
+                                    color='text.secondary'
+                                    dir='rtl'
+                                    display='block'
+                                    noWrap
+                                    sx={{ maxWidth: 200 }}
                                   >
-                                    {ctrl.riskNumber}
+                                    {(ctrl as any).riskTitleAr}
                                   </Typography>
-                                </Box>
-                              )}
-                              <Typography
-                                className='risk-title'
-                                variant='body2'
-                                fontWeight={500}
-                                noWrap
-                                sx={{ maxWidth: 200, transition: 'color 0.15s' }}
+                                )}
+                              </Box>
+                            </Tooltip>
+                          ) : (
+                            <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
+                              <Box
+                                onClick={() => setLinkTarget(ctrl)}
+                                sx={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 0.75,
+                                  px: 1.25,
+                                  py: 0.5,
+                                  borderRadius: 1.5,
+                                  border: '1px dashed',
+                                  borderColor: 'warning.main',
+                                  color: 'warning.dark',
+                                  cursor: 'pointer',
+                                  bgcolor: 'warning.lighter',
+                                  transition: 'all 0.15s',
+                                  '&:hover': { bgcolor: 'warning.light', borderStyle: 'solid' }
+                                }}
                               >
-                                {ctrl.riskTitle || '—'}
-                              </Typography>
-                              {(ctrl as any).riskTitleAr && (
-                                <Typography
-                                  variant='caption'
-                                  color='text.secondary'
-                                  dir='rtl'
-                                  display='block'
-                                  noWrap
-                                  sx={{ maxWidth: 200 }}
-                                >
-                                  {(ctrl as any).riskTitleAr}
+                                <i className='ri-link-m' style={{ fontSize: 14 }} />
+                                <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+                                  {l.linkRisk ?? 'Link to Risk'}
                                 </Typography>
-                              )}
-                            </Box>
-                          </Tooltip>
-                        ) : (
-                          <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
-                            <Box
-                              onClick={() => setLinkTarget(ctrl)}
-                              sx={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 0.75,
-                                px: 1.25,
-                                py: 0.5,
-                                borderRadius: 1.5,
-                                border: '1px dashed',
-                                borderColor: 'warning.main',
-                                color: 'warning.dark',
-                                cursor: 'pointer',
-                                bgcolor: 'warning.lighter',
-                                transition: 'all 0.15s',
-                                '&:hover': { bgcolor: 'warning.light', borderStyle: 'solid' }
-                              }}
-                            >
-                              <i className='ri-link-m' style={{ fontSize: 14 }} />
-                              <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
-                                {l.linkRisk ?? 'Link to Risk'}
-                              </Typography>
-                            </Box>
-                          </Tooltip>
-                        )}
-                      </TableCell>
+                              </Box>
+                            </Tooltip>
+                          )}
+                        </TableCell>
 
-                      {/* Control type */}
-                      <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
-                        {ctrlType ? (
-                          <Box>
+                        {/* Control type */}
+                        <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
+                          {ctrlType ? (
                             <Chip
                               label={ctrlType.name}
                               size='small'
                               variant='tonal'
                               color='primary'
-                              sx={{ fontWeight: 600, fontSize: '0.72rem', mb: 0.25 }}
+                              sx={{ fontWeight: 600, fontSize: '0.72rem' }}
                             />
-                            <Typography variant='caption' color='text.secondary' display='block'>
-                              {ctrlType.arabicName}
+                          ) : (
+                            <Typography variant='body2' color='text.disabled'>
+                              —
                             </Typography>
-                          </Box>
-                        ) : (
-                          <Typography variant='body2' color='text.disabled'>
-                            —
-                          </Typography>
-                        )}
-                      </TableCell>
+                          )}
+                        </TableCell>
 
-                      {/* Responsible user */}
-                      <TableCell sx={{ py: 2, minWidth: 140, width: 140 }}>
-                        {ctrl.responsibleUserName ? (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Avatar
-                              sx={{
-                                width: 28,
-                                height: 28,
-                                bgcolor: 'primary.main',
-                                fontSize: '0.7rem',
-                                fontWeight: 700
-                              }}
-                            >
-                              {initials}
-                            </Avatar>
-                            <Box>
+                        {/* Responsible user */}
+                        <TableCell sx={{ py: 2, minWidth: 140, width: 140 }}>
+                          {ctrl.responsibleUserName ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Avatar
+                                sx={{
+                                  width: 28,
+                                  height: 28,
+                                  bgcolor: 'primary.main',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 700
+                                }}
+                              >
+                                {initials}
+                              </Avatar>
                               <Typography variant='body2' noWrap>
                                 {ctrl.responsibleUserName}
                               </Typography>
-                              {ctrl.responsibleDepartmentName && (
-                                <Typography variant='caption' color='text.disabled' noWrap>
+                            </Box>
+                          ) : (
+                            <Typography variant='body2' color='text.disabled'>
+                              —
+                            </Typography>
+                          )}
+                        </TableCell>
+
+                        {/* Responsible department */}
+                        <TableCell sx={{ py: 2, minWidth: 140, width: 140 }}>
+                          {ctrl.responsibleDepartmentName ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Box
+                                sx={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: '8px',
+                                  background:
+                                    'linear-gradient(135deg, var(--mui-palette-secondary-light), var(--mui-palette-secondary-dark))',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0
+                                }}
+                              >
+                                <i className='ri-building-line' style={{ fontSize: 13, color: 'white' }} />
+                              </Box>
+                              <Tooltip title={ctrl.responsibleDepartmentName} arrow>
+                                <Typography variant='body2' noWrap>
                                   {ctrl.responsibleDepartmentName}
                                 </Typography>
-                              )}
+                              </Tooltip>
                             </Box>
-                          </Box>
-                        ) : (
-                          <Typography variant='body2' color='text.disabled'>
-                            —
-                          </Typography>
-                        )}
-                      </TableCell>
+                          ) : (
+                            <Typography variant='body2' color='text.disabled'>
+                              —
+                            </Typography>
+                          )}
+                        </TableCell>
 
-                      {/* Due date */}
-                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
-                        {ctrl.dueDate ? (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                            <i className='ri-calendar-check-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                            <Typography variant='body2'>{new Date(ctrl.dueDate).toLocaleDateString()}</Typography>
-                          </Box>
-                        ) : (
-                          <Typography variant='body2' color='text.disabled'>
-                            —
-                          </Typography>
-                        )}
-                      </TableCell>
+                        {/* Due date */}
+                        <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                          {ctrl.dueDate ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                              <i className='ri-calendar-check-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                              <Typography variant='body2'>{new Date(ctrl.dueDate).toLocaleDateString()}</Typography>
+                            </Box>
+                          ) : (
+                            <Typography variant='body2' color='text.disabled'>
+                              —
+                            </Typography>
+                          )}
+                        </TableCell>
 
-                      {/* Verification status */}
-                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
-                        <Chip
-                          icon={<span style={{ fontSize: 11, marginLeft: 4 }}>{verification.emoji}</span>}
-                          label={verification.label}
-                          color={verification.color}
-                          variant='tonal'
-                          size='small'
-                          sx={{ fontWeight: 600, fontSize: '0.72rem' }}
-                        />
-                        {ctrl.verifiedAt && (
-                          <Typography variant='caption' color='text.disabled' display='block' sx={{ mt: 0.25 }}>
-                            {new Date(ctrl.verifiedAt).toLocaleDateString()}
-                          </Typography>
-                        )}
-                      </TableCell>
+                        {/* Verification status */}
+                        <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                          <Chip
+                            icon={<span style={{ fontSize: 11, marginLeft: 4 }}>{verification.emoji}</span>}
+                            label={verification.label}
+                            color={verification.color}
+                            variant='tonal'
+                            size='small'
+                            sx={{ fontWeight: 600, fontSize: '0.72rem' }}
+                          />
+                          {ctrl.verifiedAt && (
+                            <Typography variant='caption' color='text.disabled' display='block' sx={{ mt: 0.25 }}>
+                              {new Date(ctrl.verifiedAt).toLocaleDateString()}
+                            </Typography>
+                          )}
+                        </TableCell>
 
-                      {/* Actions */}
-                      <TableCell align='center' sx={{ py: 2, width: 100, position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                          {!ctrl.riskRegisterId && (
-                            <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
+                        {/* Actions */}
+                        <TableCell
+                          align='center'
+                          sx={{
+                            py: 2,
+                            width: 100,
+                            position: 'sticky',
+                            right: 0,
+                            zIndex: 1,
+                            bgcolor: 'background.paper',
+                            borderLeft: '1px solid',
+                            borderColor: 'divider'
+                          }}
+                        >
+                          <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                            {!ctrl.riskRegisterId && (
+                              <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
+                                <IconButton
+                                  size='small'
+                                  onClick={() => setLinkTarget(ctrl)}
+                                  sx={{ color: 'warning.main', '&:hover': { bgcolor: 'warning.lighter' } }}
+                                >
+                                  <i className='ri-link-m' style={{ fontSize: 16 }} />
+                                </IconButton>
+                              </Tooltip>
+                            )}
+                            {ctrl.riskRegisterId && (
+                              <Tooltip title={l.viewRisk ?? 'View Risk'} arrow>
+                                <IconButton
+                                  size='small'
+                                  onClick={() =>
+                                    router.push(
+                                      getLocalizedUrl(`/apps/risk/${ctrl.riskRegisterId}/controls`, locale as Locale)
+                                    )
+                                  }
+                                  sx={{ color: 'primary.main', '&:hover': { bgcolor: 'primary.lighter' } }}
+                                >
+                                  <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                                </IconButton>
+                              </Tooltip>
+                            )}
+                            <Tooltip title={t?.common?.edit} arrow>
                               <IconButton
                                 size='small'
-                                onClick={() => setLinkTarget(ctrl)}
+                                onClick={() => {
+                                  setEditTarget(ctrl)
+                                  setModalOpen(true)
+                                }}
                                 sx={{ color: 'warning.main', '&:hover': { bgcolor: 'warning.lighter' } }}
                               >
-                                <i className='ri-link-m' style={{ fontSize: 16 }} />
+                                <i className='ri-edit-line' style={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
-                          )}
-                          {ctrl.riskRegisterId && (
-                            <Tooltip title={l.viewRisk ?? 'View Risk'} arrow>
+                            <Tooltip title={t?.common?.delete} arrow>
                               <IconButton
                                 size='small'
-                                onClick={() =>
-                                  router.push(
-                                    getLocalizedUrl(`/apps/risk/${ctrl.riskRegisterId}/controls`, locale as Locale)
-                                  )
-                                }
-                                sx={{ color: 'primary.main', '&:hover': { bgcolor: 'primary.lighter' } }}
+                                onClick={() => setDeleteTarget(ctrl)}
+                                sx={{ color: 'error.main', '&:hover': { bgcolor: 'error.lighter' } }}
                               >
-                                <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
-                          )}
-                          <Tooltip title={t?.common?.edit} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => {
-                                setEditTarget(ctrl)
-                                setModalOpen(true)
-                              }}
-                              sx={{ color: 'warning.main', '&:hover': { bgcolor: 'warning.lighter' } }}
-                            >
-                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title={t?.common?.delete} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => setDeleteTarget(ctrl)}
-                              sx={{ color: 'error.main', '&:hover': { bgcolor: 'error.lighter' } }}
-                            >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                        </Box>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </TableContainer>
-            </Box>
+                          </Box>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
 
           <Divider />
 

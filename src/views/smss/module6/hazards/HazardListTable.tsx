@@ -163,7 +163,14 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
           )}
         </Box>
         {(item.riskTitleAr || (item.riskNumber && !item.riskTitle)) && (
-          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap sx={{ mt: 0.25, fontSize: '0.68rem' }}>
+          <Typography
+            variant='caption'
+            color='text.secondary'
+            dir='rtl'
+            display='block'
+            noWrap
+            sx={{ mt: 0.25, fontSize: '0.68rem' }}
+          >
             {item.riskTitleAr || ''}
           </Typography>
         )}
@@ -229,7 +236,14 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
                         </Typography>
                       </Box>
                       {r.titleAr && (
-                        <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap sx={{ fontSize: '0.68rem' }}>
+                        <Typography
+                          variant='caption'
+                          color='text.secondary'
+                          dir='rtl'
+                          display='block'
+                          noWrap
+                          sx={{ fontSize: '0.68rem' }}
+                        >
                           {r.titleAr}
                         </Typography>
                       )}
@@ -305,7 +319,12 @@ const EmptyState = ({
       {hasFilters ? t?.common?.noResultsHint : t?.hazard?.empty?.message}
     </Typography>
     {!hasFilters && (
-      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick} sx={{ borderRadius: '6px' }}>
+      <Button
+        variant='contained'
+        startIcon={<i className='ri-add-line' />}
+        onClick={onCreateClick}
+        sx={{ borderRadius: '6px' }}
+      >
         {t?.hazard?.identifyHazard}
       </Button>
     )}
@@ -333,8 +352,18 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   const dictionary = useDictionary()
 
   const hasHydratedRef = useRef(!!initialData)
+  const prevInitialDataRef = useRef(initialData)
 
-  const [items, setItems] = useState<HazardListItem[]>(initialData?.items ?? [])
+  // When the server re-renders with new initialData (e.g. after a locale switch),
+  // sync it directly into state so the table updates without a client fetch.
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setItems(initialData.items ?? [])
+      setTotalCount(initialData.totalCount ?? 0)
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
@@ -349,18 +378,54 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
 
   // Options for Autocomplete components
   const STATUS_OPTIONS = [
-    { value: '', label: h?.statusFilter?.all ?? 'All Statuses', description: h?.statusFilter?.allDesc ?? 'Show all hazards' },
-    { value: '0', label: h?.statusFilter?.open ?? 'Open', description: h?.statusFilter?.openDesc ?? 'Open hazards requiring attention' },
-    { value: '1', label: h?.statusFilter?.inProgress ?? 'In Progress', description: h?.statusFilter?.inProgressDesc ?? 'Hazards being addressed' },
-    { value: '2', label: h?.statusFilter?.monitored ?? 'Monitored', description: h?.statusFilter?.monitoredDesc ?? 'Hazards under monitoring' },
-    { value: '3', label: h?.statusFilter?.closed ?? 'Closed', description: h?.statusFilter?.closedDesc ?? 'Resolved hazards' }
+    {
+      value: '',
+      label: h?.statusFilter?.all ?? 'All Statuses',
+      description: h?.statusFilter?.allDesc ?? 'Show all hazards'
+    },
+    {
+      value: '0',
+      label: h?.statusFilter?.open ?? 'Open',
+      description: h?.statusFilter?.openDesc ?? 'Open hazards requiring attention'
+    },
+    {
+      value: '1',
+      label: h?.statusFilter?.inProgress ?? 'In Progress',
+      description: h?.statusFilter?.inProgressDesc ?? 'Hazards being addressed'
+    },
+    {
+      value: '2',
+      label: h?.statusFilter?.monitored ?? 'Monitored',
+      description: h?.statusFilter?.monitoredDesc ?? 'Hazards under monitoring'
+    },
+    {
+      value: '3',
+      label: h?.statusFilter?.closed ?? 'Closed',
+      description: h?.statusFilter?.closedDesc ?? 'Resolved hazards'
+    }
   ]
 
   const SOURCE_OPTIONS = [
-    { value: '', label: h?.sourceFilter?.all ?? 'All Sources', description: h?.sourceFilter?.allDesc ?? 'Show all hazard sources' },
-    { value: 'Incident', label: h?.sourceFilter?.incident ?? 'Incident', description: h?.sourceFilter?.incidentDesc ?? 'Hazards from incidents' },
-    { value: 'Observation', label: h?.sourceFilter?.observation ?? 'Observation', description: h?.sourceFilter?.observationDesc ?? 'Hazards from observations' },
-    { value: 'Inspection', label: h?.sourceFilter?.inspection ?? 'Inspection', description: h?.sourceFilter?.inspectionDesc ?? 'Hazards from inspections' }
+    {
+      value: '',
+      label: h?.sourceFilter?.all ?? 'All Sources',
+      description: h?.sourceFilter?.allDesc ?? 'Show all hazard sources'
+    },
+    {
+      value: 'Incident',
+      label: h?.sourceFilter?.incident ?? 'Incident',
+      description: h?.sourceFilter?.incidentDesc ?? 'Hazards from incidents'
+    },
+    {
+      value: 'Observation',
+      label: h?.sourceFilter?.observation ?? 'Observation',
+      description: h?.sourceFilter?.observationDesc ?? 'Hazards from observations'
+    },
+    {
+      value: 'Inspection',
+      label: h?.sourceFilter?.inspection ?? 'Inspection',
+      description: h?.sourceFilter?.inspectionDesc ?? 'Hazards from inspections'
+    }
   ]
 
   const selectedStatus = STATUS_OPTIONS.find(o => String(o.value) === String(statusFilter)) ?? STATUS_OPTIONS[0]
@@ -581,12 +646,7 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
               )
             }}
             renderInput={params => (
-              <TextField
-                {...params}
-                label={h?.columns?.source}
-                placeholder={h?.sourceFilter?.all}
-                sx={fieldSx}
-              />
+              <TextField {...params} label={h?.columns?.source} placeholder={h?.sourceFilter?.all} sx={fieldSx} />
             )}
             sx={{ minWidth: 145 }}
           />
@@ -614,214 +674,257 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
       ) : items.length === 0 ? (
         <EmptyState hasFilters={hasFilters} t={t} onCreateClick={() => setModalOpen(true)} />
       ) : (
-        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+        <Card
+          elevation={0}
+          sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}
+        >
           <Box sx={{ overflowX: 'auto' }}>
             <TableContainer component={Paper} elevation={0} sx={{ minWidth: 800 }}>
-            <Table sx={{ tableLayout: 'fixed' }}>
-              <TableHead>
-                <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                  {[
-                    h?.columns?.hazardNumber,
-                    h?.columns?.hazard,
-                    h?.columns?.taskScope,
-                    h?.columns?.source,
-                    h?.columns?.linkedRisk,
-                    h?.columns?.status
-                  ].map((col, index) => (
+              <Table sx={{ tableLayout: 'fixed' }}>
+                <TableHead>
+                  <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                    {[
+                      h?.columns?.hazardNumber,
+                      h?.columns?.hazard,
+                      h?.columns?.taskScope,
+                      h?.columns?.source,
+                      h?.columns?.linkedRisk,
+                      h?.columns?.status
+                    ].map((col, index) => (
+                      <TableCell
+                        key={col}
+                        sx={{
+                          fontWeight: 600,
+                          fontSize: '0.8rem',
+                          textTransform: 'uppercase',
+                          letterSpacing: 0.5,
+                          py: 1.75,
+                          ...(index === 0 && {
+                            position: 'sticky',
+                            left: 0,
+                            zIndex: 1,
+                            bgcolor: 'customColors.tableHeaderBg',
+                            borderRight: '1px solid',
+                            borderColor: 'divider'
+                          })
+                        }}
+                      >
+                        {col}
+                      </TableCell>
+                    ))}
                     <TableCell
-                      key={col}
+                      align='center'
                       sx={{
                         fontWeight: 600,
                         fontSize: '0.8rem',
                         textTransform: 'uppercase',
                         letterSpacing: 0.5,
                         py: 1.75,
-                        ...(index === 0 && { position: 'sticky', left: 0, zIndex: 1, bgcolor: 'customColors.tableHeaderBg', borderRight: '1px solid', borderColor: 'divider' })
+                        width: 80,
+                        position: 'sticky',
+                        right: 0,
+                        zIndex: 1,
+                        bgcolor: 'customColors.tableHeaderBg',
+                        borderLeft: '1px solid',
+                        borderColor: 'divider'
                       }}
                     >
-                      {col}
-                    </TableCell>
-                  ))}
-                  <TableCell
-                    align='center'
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75,
-                      width: 80,
-                      position: 'sticky',
-                      right: 0,
-                      zIndex: 1,
-                      bgcolor: 'customColors.tableHeaderBg',
-                      borderLeft: '1px solid',
-                      borderColor: 'divider'
-                    }}
-                  >
-                    {h?.columns?.actions}
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-
-              <TableBody>
-                {items.map(item => (
-                  <TableRow
-                    key={item.id}
-                    hover
-                    onClick={() => navigateTo(item.id)}
-                    sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
-                  >
-                    {/* Hazard number */}
-                    <TableCell sx={{ py: 2, minWidth: 100, width: 100, position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <i
-                          className='ri-alert-line'
-                          style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)', opacity: 0.8 }}
-                        />
-                        <Typography
-                          variant='caption'
-                          color='warning.dark'
-                          fontWeight={700}
-                          sx={{ fontFamily: 'monospace' }}
-                        >
-                          {item.hazardNumber ?? '—'}
-                        </Typography>
-                      </Box>
-                    </TableCell>
-
-                    {/* Hazard type + description */}
-                    <TableCell sx={{ py: 2, minWidth: 220, width: 220 }}>
-                      <Typography variant='body2' fontWeight={600} noWrap>
-                        {item.hazardType}
-                      </Typography>
-                      {item.hazardTypeAr && (
-                        <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
-                          {item.hazardTypeAr}
-                        </Typography>
-                      )}
-                      {item.description && (
-                        <Typography variant='caption' color='text.disabled' noWrap display='block' sx={{ mt: 0.25 }}>
-                          {item.description}
-                        </Typography>
-                      )}
-                    </TableCell>
-
-                    {/* Task / Scope */}
-                    <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
-                      {item.taskOrProcess ? (
-                        <>
-                          <Typography variant='body2' color='text.secondary' noWrap>
-                            {item.taskOrProcess}
-                          </Typography>
-                          {item.taskOrProcessAr && (
-                            <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
-                              {item.taskOrProcessAr}
-                            </Typography>
-                          )}
-                        </>
-                      ) : (
-                        <Typography variant='body2' color='text.disabled'>
-                          —
-                        </Typography>
-                      )}
-                      {item.locationName && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
-                          <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                          <Typography variant='caption' color='text.disabled' noWrap>
-                            {item.locationName}
-                          </Typography>
-                        </Box>
-                      )}
-                    </TableCell>
-
-                    {/* Source */}
-                    <TableCell sx={{ py: 2, minWidth: 80, width: 80 }}>
-                      {item.source ? (
-                        <Chip
-                          label={item.source}
-                          size='small'
-                          variant='outlined'
-                          sx={{ fontWeight: 600, fontSize: '0.68rem', borderRadius: '6px' }}
-                        />
-                      ) : (
-                        <Typography variant='body2' color='text.disabled'>
-                          —
-                        </Typography>
-                      )}
-                    </TableCell>
-
-                    {/* Linked Risk */}
-                    <TableCell sx={{ py: 2, minWidth: 180, width: 180 }} onClick={e => e.stopPropagation()}>
-                      <LinkedRiskCell
-                        item={item}
-                        lr={lr}
-                        onLinked={handleRiskLinked}
-                        onError={msg => setSnackbar({ open: true, message: msg, severity: 'error' })}
-                      />
-                    </TableCell>
-
-                    {/* Status */}
-                    <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
-                      <Chip
-                        label={item.statusName ?? t?.enums?.hazardStatus?.[String(item.status)] ?? ''}
-                        color={getStatusColor(item.status)}
-                        variant='tonal'
-                        size='small'
-                        sx={{ fontWeight: 600, borderRadius: '6px' }}
-                      />
-                    </TableCell>
-
-                    {/* Actions */}
-                    <TableCell align='center' sx={{ py: 2, width: 80, position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }} onClick={e => e.stopPropagation()}>
-                      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title={h?.tooltips?.viewDetails} arrow>
-                          <IconButton size='small' onClick={() => navigateTo(item.id)} sx={{ color: 'primary.main', borderRadius: '6px' }}>
-                            <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={h?.tooltips?.edit} arrow>
-                          <IconButton
-                            size='small'
-                            onClick={() => {
-                              setEditTarget(item)
-                              setModalOpen(true)
-                            }}
-                            sx={{ color: 'warning.main', borderRadius: '6px' }}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={h?.tooltips?.delete} arrow>
-                          <IconButton size='small' onClick={() => setDeleteTarget(item)} sx={{ color: 'error.main', borderRadius: '6px' }}>
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                      </Box>
+                      {h?.columns?.actions}
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                </TableHead>
 
-          <Divider />
+                <TableBody>
+                  {items.map(item => (
+                    <TableRow
+                      key={item.id}
+                      hover
+                      onClick={() => navigateTo(item.id)}
+                      sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
+                    >
+                      {/* Hazard number */}
+                      <TableCell
+                        sx={{
+                          py: 2,
+                          minWidth: 100,
+                          width: 100,
+                          position: 'sticky',
+                          left: 0,
+                          zIndex: 1,
+                          bgcolor: 'background.paper',
+                          borderRight: '1px solid',
+                          borderColor: 'divider'
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                          <i
+                            className='ri-alert-line'
+                            style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)', opacity: 0.8 }}
+                          />
+                          <Typography
+                            variant='caption'
+                            color='warning.dark'
+                            fontWeight={700}
+                            sx={{ fontFamily: 'monospace' }}
+                          >
+                            {item.hazardNumber ?? '—'}
+                          </Typography>
+                        </Box>
+                      </TableCell>
 
-          <TablePagination
-            component='div'
-            count={totalCount}
-            page={page}
-            onPageChange={(_, p) => setPage(p)}
-            rowsPerPage={pageSize}
-            onRowsPerPageChange={e => {
-              setPageSize(parseInt(e.target.value))
-              setPage(0)
-            }}
-            rowsPerPageOptions={[5, 10, 25, 50]}
-            labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
-            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
-            sx={{ borderTop: 0 }}
-          />
+                      {/* Hazard type + description */}
+                      <TableCell sx={{ py: 2, minWidth: 220, width: 220 }}>
+                        <Typography variant='body2' fontWeight={600} noWrap>
+                          {item.hazardType}
+                        </Typography>
+                        {item.hazardTypeAr && (
+                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
+                            {item.hazardTypeAr}
+                          </Typography>
+                        )}
+                        {item.description && (
+                          <Typography variant='caption' color='text.disabled' noWrap display='block' sx={{ mt: 0.25 }}>
+                            {item.description}
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Task / Scope */}
+                      <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
+                        {item.taskOrProcess ? (
+                          <>
+                            <Typography variant='body2' color='text.secondary' noWrap>
+                              {item.taskOrProcess}
+                            </Typography>
+                            {item.taskOrProcessAr && (
+                              <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
+                                {item.taskOrProcessAr}
+                              </Typography>
+                            )}
+                          </>
+                        ) : (
+                          <Typography variant='body2' color='text.disabled'>
+                            —
+                          </Typography>
+                        )}
+                        {item.locationName && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
+                            <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='caption' color='text.disabled' noWrap>
+                              {item.locationName}
+                            </Typography>
+                          </Box>
+                        )}
+                      </TableCell>
+
+                      {/* Source */}
+                      <TableCell sx={{ py: 2, minWidth: 80, width: 80 }}>
+                        {item.source ? (
+                          <Chip
+                            label={item.source}
+                            size='small'
+                            variant='outlined'
+                            sx={{ fontWeight: 600, fontSize: '0.68rem', borderRadius: '6px' }}
+                          />
+                        ) : (
+                          <Typography variant='body2' color='text.disabled'>
+                            —
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Linked Risk */}
+                      <TableCell sx={{ py: 2, minWidth: 180, width: 180 }} onClick={e => e.stopPropagation()}>
+                        <LinkedRiskCell
+                          item={item}
+                          lr={lr}
+                          onLinked={handleRiskLinked}
+                          onError={msg => setSnackbar({ open: true, message: msg, severity: 'error' })}
+                        />
+                      </TableCell>
+
+                      {/* Status */}
+                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                        <Chip
+                          label={item.statusName ?? t?.enums?.hazardStatus?.[String(item.status)] ?? ''}
+                          color={getStatusColor(item.status)}
+                          variant='tonal'
+                          size='small'
+                          sx={{ fontWeight: 600, borderRadius: '6px' }}
+                        />
+                      </TableCell>
+
+                      {/* Actions */}
+                      <TableCell
+                        align='center'
+                        sx={{
+                          py: 2,
+                          width: 80,
+                          position: 'sticky',
+                          right: 0,
+                          zIndex: 1,
+                          bgcolor: 'background.paper',
+                          borderLeft: '1px solid',
+                          borderColor: 'divider'
+                        }}
+                        onClick={e => e.stopPropagation()}
+                      >
+                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                          <Tooltip title={h?.tooltips?.viewDetails} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => navigateTo(item.id)}
+                              sx={{ color: 'primary.main', borderRadius: '6px' }}
+                            >
+                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title={h?.tooltips?.edit} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => {
+                                setEditTarget(item)
+                                setModalOpen(true)
+                              }}
+                              sx={{ color: 'warning.main', borderRadius: '6px' }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title={h?.tooltips?.delete} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => setDeleteTarget(item)}
+                              sx={{ color: 'error.main', borderRadius: '6px' }}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            <Divider />
+
+            <TablePagination
+              component='div'
+              count={totalCount}
+              page={page}
+              onPageChange={(_, p) => setPage(p)}
+              rowsPerPage={pageSize}
+              onRowsPerPageChange={e => {
+                setPageSize(parseInt(e.target.value))
+                setPage(0)
+              }}
+              rowsPerPageOptions={[5, 10, 25, 50]}
+              labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+              labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
+              sx={{ borderTop: 0 }}
+            />
           </Box>
         </Card>
       )}

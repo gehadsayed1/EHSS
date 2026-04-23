@@ -60,6 +60,18 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
   // Track whether we've already hydrated from server-provided initialData.
   // useRef so the guard never triggers a re-render.
   const hasHydratedRef = useRef(!!initialData)
+  const prevInitialDataRef = useRef(initialData)
+
+  // When the server re-renders with new initialData (e.g. after a locale switch),
+  // sync it directly into state so the table updates without a client fetch.
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setItems(initialData.items ?? [])
+      setTotalCount(initialData.totalCount ?? 0)
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
 
   const fetchData = useCallback(async () => {
     setLoading(true)

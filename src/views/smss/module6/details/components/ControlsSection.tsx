@@ -14,8 +14,6 @@ import {
   Tooltip,
   Button,
   Dialog,
-  DialogContent,
-  DialogActions,
   Snackbar,
   Alert,
   CircularProgress
@@ -26,10 +24,11 @@ import { getDepartments } from '@/services/departmentService'
 import { getRiskControls, type RiskControlResponse } from '@/services/riskControlsService'
 import { getControlTypeName } from '@/constants/controlTypes'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
-import RiskControlsForm from './RiskControlsForm'
+import ControlModal from '../../controls/ControlModal'
 import ControlDetailsDialog from './ControlDetailsDialog'
 import VerifyControlButton from './VerifyControlButton'
 import { deleteControlAction } from '@/server/actions/controlActions'
+import type { ControlItem } from '@/services/controlService'
 
 type Props = { risk: RiskDataType }
 
@@ -39,7 +38,9 @@ const ControlsSection = ({ risk }: Props) => {
 
   const [showForm, setShowForm] = useState(false)
   const [showDetailsDialog, setShowDetailsDialog] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
   const [selectedControl, setSelectedControl] = useState<any>(null)
+  const [editControl, setEditControl] = useState<any>(null)
   const [deleteTarget, setDeleteTarget] = useState<any>(null)
   const [deleting, setDeleting] = useState(false)
   const [users, setUsers] = useState<User[]>([])
@@ -241,19 +242,40 @@ const ControlsSection = ({ risk }: Props) => {
                           }}
                         />
                       </TableCell>
-                      <TableCell sx={{ py: 2.5, maxWidth: 180 }}>
+                      <TableCell sx={{ py: 2.5, maxWidth: 200, overflow: 'hidden' }}>
                         <Box>
-                          <Typography variant='body2' fontWeight={500} sx={{ mb: 0.25, fontSize: '0.82rem' }}>
-                            {(control.description || '').length > 50
-                              ? `${(control.description || '').slice(0, 50)}…`
-                              : control.description}
-                          </Typography>
-                          {control.descriptionAr && (
-                            <Typography variant='caption' color='text.secondary' sx={{ lineHeight: 1.3 }}>
-                              {control.descriptionAr.length > 50
-                                ? `${control.descriptionAr.slice(0, 50)}…`
-                                : control.descriptionAr}
+                          <Tooltip title={control.description || ''} arrow placement='top-start'>
+                            <Typography
+                              variant='body2'
+                              fontWeight={500}
+                              sx={{
+                                mb: 0.25,
+                                fontSize: '0.82rem',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                display: 'block'
+                              }}
+                            >
+                              {control.description}
                             </Typography>
+                          </Tooltip>
+                          {control.descriptionAr && (
+                            <Tooltip title={control.descriptionAr} arrow placement='bottom-start'>
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                sx={{
+                                  lineHeight: 1.3,
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                  display: 'block'
+                                }}
+                              >
+                                {control.descriptionAr}
+                              </Typography>
+                            </Tooltip>
                           )}
                         </Box>
                       </TableCell>
@@ -330,7 +352,7 @@ const ControlsSection = ({ risk }: Props) => {
                           sx={{ fontWeight: 600, fontSize: '0.7rem', borderRadius: '6px' }}
                         />
                       </TableCell>
-                      <TableCell sx={{ py: 2, width: 360 }} align='center'>
+                      <TableCell sx={{ py: 2, width: 420 }} align='center'>
                         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
                           <VerifyControlButton
                             controlId={control.id}
@@ -361,6 +383,31 @@ const ControlsSection = ({ risk }: Props) => {
                               }}
                             >
                               {t?.common?.view}
+                            </Button>
+                          </Tooltip>
+                          <Tooltip title={t?.common?.edit}>
+                            <Button
+                              variant='outlined'
+                              size='small'
+                              startIcon={<i className='ri-edit-line' style={{ fontSize: 13 }} />}
+                              onClick={() => {
+                                setEditControl(control)
+                                setShowEditModal(true)
+                              }}
+                              sx={{
+                                textTransform: 'none',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                width: 90,
+                                height: 32,
+                                px: 0,
+                                borderColor: 'warning.main',
+                                color: 'warning.main',
+                                borderRadius: '6px',
+                                '&:hover': { borderColor: 'warning.dark', bgcolor: 'warning.lighter' }
+                              }}
+                            >
+                              {t?.common?.edit}
                             </Button>
                           </Tooltip>
                           <Tooltip title={t?.common?.delete}>
@@ -437,88 +484,35 @@ const ControlsSection = ({ risk }: Props) => {
         </Box>
       )}
 
-      <Dialog
+      <ControlModal
         open={showForm}
+        lockedRisk={{ id: risk.id, riskNumber: risk.riskNumber, title: risk.title, titleAr: risk.titleAr }}
+        ssrUsers={users}
+        ssrDepartments={departments}
         onClose={() => setShowForm(false)}
-        maxWidth='md'
-        fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '14px'
-          }
+        onSuccess={async (_item: ControlItem) => {
+          setShowForm(false)
+          await refreshControls()
         }}
-      >
-        {/* Gradient header */}
-        <Box
-          sx={{
-            position: 'relative',
-            px: 3,
-            py: 2.5,
-            background:
-              'linear-gradient(135deg, var(--mui-palette-primary-dark) 0%, var(--mui-palette-primary-main) 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexShrink: 0,
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              insetInlineStart: 0,
-              top: 0,
-              bottom: 0,
-              width: 5,
-              background: 'rgba(255,255,255,0.35)',
-              borderRadius: '0 4px 4px 0'
-            }
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: '14px',
-                bgcolor: 'rgba(255,255,255,0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <i className='ri-shield-check-line' style={{ fontSize: 20, color: '#fff' }} />
-            </Box>
-            <Typography variant='h6' fontWeight={700} color='white'>
-              {c?.createControl ?? 'Add Control'}
-            </Typography>
-          </Box>
-          <IconButton
-            onClick={() => setShowForm(false)}
-            size='small'
-            sx={{
-              color: 'rgba(255,255,255,0.75)',
-              borderRadius: '10px',
-              transition: 'all 0.2s',
-              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.15)', transform: 'rotate(90deg)' }
-            }}
-          >
-            <i className='ri-close-line' style={{ fontSize: 18 }} />
-          </IconButton>
-        </Box>
-        <DialogContent sx={{ p: 0 }}>
-          <RiskControlsForm
-            riskId={risk.id}
-            onSuccess={async () => {
-              setShowForm(false)
-              await refreshControls()
-            }}
-            onControlsAdded={async () => {
-              setShowForm(false)
-              await refreshControls()
-            }}
-            onCancel={() => setShowForm(false)}
-          />
-        </DialogContent>
-      </Dialog>
+      />
+
+      {/* Edit Control modal — opened directly from table row */}
+      <ControlModal
+        open={showEditModal}
+        lockedRisk={{ id: risk.id, riskNumber: risk.riskNumber, title: risk.title, titleAr: risk.titleAr }}
+        editItem={editControl as ControlItem}
+        ssrUsers={users}
+        ssrDepartments={departments}
+        onClose={() => {
+          setShowEditModal(false)
+          setEditControl(null)
+        }}
+        onSuccess={async (_item: ControlItem) => {
+          setShowEditModal(false)
+          setEditControl(null)
+          await refreshControls()
+        }}
+      />
 
       {/* Delete Confirmation */}
       <Dialog
@@ -586,6 +580,11 @@ const ControlsSection = ({ risk }: Props) => {
         }}
         control={selectedControl}
         riskId={risk.id}
+        riskNumber={risk.riskNumber}
+        riskTitle={risk.title}
+        riskTitleAr={risk.titleAr}
+        ssrUsers={users}
+        ssrDepartments={departments}
         onControlDeleted={refreshControls}
         onControlAdded={refreshControls}
         onControlUpdated={async () => {

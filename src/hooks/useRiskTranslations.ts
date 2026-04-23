@@ -166,6 +166,7 @@ export interface RiskDict {
       steps: Record<string, string>
       sections: Record<string, string>
       fields: Record<string, string>
+      subtitles: Record<string, string>
     }
     verification: Record<string, string>
   }
