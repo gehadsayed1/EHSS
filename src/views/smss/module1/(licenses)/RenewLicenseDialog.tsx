@@ -1,16 +1,28 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Box } from '@mui/material'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
 
+import { valibotResolver } from '@hookform/resolvers/valibot'
+
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
-import type { LicenseRenewRequest } from '@/types/smss/companyDataModule/licensesTypes'
+import {
+  type LicenseDataType,
+  type LicenseRenewRequest,
+  getRenewLicenseSchema,
+  type RenewLicenseFormData
+} from '@/types/smss/companyDataModule/licensesTypes'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
+import FileUploader from '@/components/ssmsComponents/FileUploader'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import GlobalFileUploader from '../GlobalFileUploader'
 
 interface RenewDialogProps {
   open: boolean
 
-  licenseData: { id: string; licenseNumber: string }
+  licenseData: LicenseDataType
   handleClose: () => void
   setOpen: (open: boolean) => void
 
@@ -19,30 +31,39 @@ interface RenewDialogProps {
 
 const RenewLicenseDialog = ({ open, setOpen, licenseData, refreshData }: RenewDialogProps) => {
   const [loading, setLoading] = useState(false)
+  const t = useDictionary().module_1.licenses
 
   const onClose = () => {
     setOpen(false)
   }
 
+  const schema = getRenewLicenseSchema(t)
+
   const {
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors }
-  } = useForm<LicenseRenewRequest>({
+  } = useForm<RenewLicenseFormData>({
+    resolver: valibotResolver(schema),
     defaultValues: {
-      licenseId: licenseData.id,
+      renewalDate: '',
       newExpiryDate: '',
-      renewalDate: new Date().toISOString().split('T')[0]
+      attachment: undefined
     }
   })
 
   const onSubmit = async (data: LicenseRenewRequest) => {
     setLoading(true)
 
+    if (!licenseData.id) {
+      return
+    }
+
     try {
       await licenseService.renewLicense(licenseData.id, {
-        licenseId: data.licenseId,
+        licenseId: licenseData.id,
         newExpiryDate: data.newExpiryDate,
         renewalDate: data.renewalDate
       })
@@ -55,11 +76,11 @@ const RenewLicenseDialog = ({ open, setOpen, licenseData, refreshData }: RenewDi
         await licenseService.uploadAttachments(licenseData.id, formData)
       }
 
-      toast.success('تم تجديد الرخصة بنجاح')
+      toast.success(t.renew.success)
       refreshData()
       handleClose()
     } catch (error) {
-      toast.error('حدث خطأ أثناء التجديد')
+      toast.error(t.renew.error)
     } finally {
       setLoading(false)
     }
@@ -70,9 +91,21 @@ const RenewLicenseDialog = ({ open, setOpen, licenseData, refreshData }: RenewDi
     onClose()
   }
 
+  useEffect(() => {
+    if (open && licenseData) {
+      reset({
+        renewalDate: licenseData.renewalDate || new Date().toISOString(),
+        newExpiryDate: licenseData.expiryDate || '',
+        attachment: null
+      })
+    }
+  }, [open, licenseData, reset])
+
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth='sm'>
-      <DialogTitle>تجديد رخصة: {licenseData.licenseNumber}</DialogTitle>
+    <Dialog open={open} onClose={handleClose} fullWidth maxWidth='md'>
+      <DialogTitle>
+        {t.renew.title} {licenseData.licenseNumber}
+      </DialogTitle>
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent>
@@ -81,16 +114,20 @@ const RenewLicenseDialog = ({ open, setOpen, licenseData, refreshData }: RenewDi
             <Controller
               name='renewalDate'
               control={control}
-              rules={{ required: 'هذا الحقل مطلوب' }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type='date'
-                  label='تاريخ التجديد'
-                  fullWidth
-                  InputLabelProps={{ shrink: true }}
-                  error={!!errors.renewalDate}
-                  helperText={errors.renewalDate?.message}
+              rules={{ required: t.renew.required }}
+              render={({ field, fieldState }) => (
+                <AppReactDatepicker
+                  selected={field.value ? new Date(field.value) : null}
+                  onChange={(date: Date | null) => field.onChange(date?.toISOString())}
+                  popperProps={{ strategy: 'fixed' }}
+                  customInput={
+                    <TextField
+                      fullWidth
+                      label={t.renew.renewal_date}
+                      error={!!fieldState.error}
+                      helperText={fieldState.error?.message}
+                    />
+                  }
                 />
               )}
             />
@@ -99,45 +136,50 @@ const RenewLicenseDialog = ({ open, setOpen, licenseData, refreshData }: RenewDi
             <Controller
               name='newExpiryDate'
               control={control}
-              rules={{ required: 'هذا الحقل مطلوب' }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type='date'
-                  label='تاريخ الانتهاء الجديد'
-                  fullWidth
-                  InputLabelProps={{ shrink: true }}
-                  error={!!errors.newExpiryDate}
-                  helperText={errors.newExpiryDate?.message}
+              rules={{ required: t.renew.required }}
+              render={({ field, fieldState }) => (
+                <AppReactDatepicker
+                  selected={field.value ? new Date(field.value) : null}
+                  onChange={(date: Date | null) => field.onChange(date?.toISOString())}
+                  minDate={watch('renewalDate') ? new Date(watch('renewalDate')) : undefined}
+                  popperProps={{ strategy: 'fixed' }}
+                  customInput={
+                    <TextField
+                      fullWidth
+                      label={t.renew.expiry_date}
+                      error={!!fieldState.error}
+                      helperText={fieldState.error?.message}
+                    />
+                  }
                 />
               )}
             />
 
-            {/* حقل رفع الملف */}
+            {/* حقل رفع الملف (FileUploader) */}
             <Controller
               name='attachment'
+              key='attachment-uploader-field'
               control={control}
-              render={({ field: { onChange } }) => (
-                <TextField
-                  type='file'
-                  label='المرفقات (اختياري)'
-                  fullWidth
-                  InputLabelProps={{ shrink: true }}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    if (e.target.files?.[0]) onChange(e.target.files[0])
-                  }}
+              render={({ field, fieldState }) => (
+                <GlobalFileUploader
+                  value={field.value}
+                  onChange={field.onChange}
+                  acceptType='all'
+                  label={t.renew.attachments_opt}
+                  error={fieldState.error?.message}
                 />
               )}
             />
           </Box>
+          {errors.root && <p className='text-error text-xs mt-1'>{errors.root.message}</p>}
         </DialogContent>
 
         <DialogActions>
           <Button onClick={handleClose} color='secondary'>
-            إلغاء
+            {t.renew.cancel}
           </Button>
           <Button type='submit' variant='contained' disabled={loading}>
-            {loading ? 'جاري التجديد...' : 'تأكيد التجديد'}
+            {loading ? t.renew.loading : t.renew.confirm}
           </Button>
         </DialogActions>
       </form>

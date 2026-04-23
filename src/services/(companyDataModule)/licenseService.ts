@@ -60,6 +60,11 @@ export const licenseService = {
 
     return data
   },
+  getLicenseAttachments: async (id: string) => {
+    const data = await axiosInstance.get(`${API_BASE_URL}/${id}/attachments`)
+
+    return data
+  },
   uploadAttachments: async (id: string, formData: FormData): Promise<any> => {
     try {
       const response = await axiosInstance.post(`${API_BASE_URL}/${id}/attachments`, formData, {
@@ -74,5 +79,10 @@ export const licenseService = {
     } catch (error) {
       throw error
     }
+  },
+  deleteLicenseAttachments: async (id: string) => {
+    const data = await axiosInstance.delete(`${API_BASE_URL}/attachments/${id}`)
+
+    return data
   }
 }

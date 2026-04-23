@@ -53,6 +53,10 @@ import LicenseRegisterDialog from './LicenseRegisterDialog'
 import { useLicenses } from '@/hooks/companyDataModule/useLicenses'
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
 import RenewLicenseDialog from './RenewLicenseDialog'
+import ViewAttachmentsDialog from './ViewAttachmentsDialog'
+import type { FilterField } from '../SearchFilterBar'
+import SearchFilterBar from '../SearchFilterBar'
+import { licenseService } from '@/services/(companyDataModule)/licenseService'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -166,7 +170,11 @@ const LicensesTableList = () => {
     () => [
       columnHelper.accessor('licenseTypeName', {
         header: dictionary['module_1'].licenses.fields.type,
-        cell: ({ row }) => <Typography className='font-medium'>{row.original.licenseTypeName}</Typography>
+        cell: ({ row }) => (
+          <Typography className='font-medium'>
+            {locale == 'ar' ? row.original.licenseTypeNameAr : row.original.licenseTypeName}
+          </Typography>
+        )
       }),
 
       columnHelper.accessor('licenseNumber', {
@@ -201,7 +209,7 @@ const LicensesTableList = () => {
       }),
 
       columnHelper.accessor('id', {
-        header: 'Action',
+        header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
             {/* Edit */}
@@ -209,6 +217,8 @@ const LicensesTableList = () => {
               element={IconButton}
               elementProps={{
                 className: 'text-primary',
+                title: dictionary['module_1'].licenses.actions.edit,
+
                 children: <i className='ri-edit-box-line text-[22px]' />
               }}
               dialogProps={{ mode: 'edit', data: row.original }}
@@ -217,8 +227,21 @@ const LicensesTableList = () => {
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
+                className: 'text-info',
+                title: dictionary['module_1'].licenses.actions.view_attachments,
+                children: <i className='ri-eye-line text-[22px]' />
+              }}
+              dialog={ViewAttachmentsDialog}
+              dialogProps={{
+                licenseData: row.original,
+                locale: locale
+              }}
+            />
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
                 className: 'text-success',
-                title: 'Renew License',
+                title: dictionary['module_1'].licenses.actions.renew_license,
                 children: <i className='ri-refresh-line text-[22px]' />
               }}
               dialog={RenewLicenseDialog}
@@ -232,6 +255,7 @@ const LicensesTableList = () => {
               element={IconButton}
               elementProps={{
                 className: 'text-error',
+                title: dictionary['module_1'].licenses.actions.deleteTitle,
                 children: <Trash2 />
               }}
               dialog={ConfirmDialog}
@@ -287,6 +311,64 @@ const LicensesTableList = () => {
     getSortedRowModel: getSortedRowModel()
   })
 
+  const [licenseTypesOptions, setLicenseTypesOptions] = useState<any[]>([])
+
+  useEffect(() => {
+    const fetchAllOptions = async () => {
+      try {
+        let typesRes = await licenseService.getLicenseTypesPaged({ PageSize: 1000 })
+
+        setLicenseTypesOptions(typesRes?.items || [])
+      } catch (error) {
+        console.error('Error fetching form options:', error)
+      }
+    }
+
+    fetchAllOptions()
+  }, [])
+
+  const filterFields: FilterField[] = [
+    {
+      name: 'SearchTerm',
+      label: dictionary['module_1'].licenses.Search_Licenses,
+      type: 'text',
+      size: { xs: 12, md: 4 }
+    },
+    {
+      name: 'status',
+      label: dictionary['module_1'].licenses.fields.status,
+      type: 'select',
+      options: [
+        { label: 'All', value: '' },
+        { label: 'Active', value: 'active' },
+        { label: 'Inactive', value: 'inactive' }
+      ],
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'licenseTypeId',
+      label: dictionary['module_1'].licenses.fields.licenseType,
+      type: 'select',
+      options: licenseTypesOptions.map(item => ({
+        label: locale === 'ar' ? item.nameAr : item.name,
+        value: item.id
+      })),
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'from',
+      label: dictionary['shared'].FromDate,
+      type: 'date',
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'to',
+      label: dictionary['shared'].ToDate,
+      type: 'date',
+      size: { xs: 12, md: 2 }
+    }
+  ]
+
   return (
     <div className='flex bs-full justify-center'>
       <div
@@ -318,12 +400,12 @@ const LicensesTableList = () => {
                 className='flex flex-wrap gap-4'
                 action={
                   <div className='flex items-center gap-2'>
-                    <DebouncedInput
+                    {/* <DebouncedInput
                       value={globalFilter ?? ''}
                       onChange={value => setGlobalFilter(String(value))}
                       placeholder={dictionary['module_1'].licenses.Search_Licenses}
                       className='min-w-[200px]'
-                    />
+                    /> */}
 
                     <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
                       <OpenDialogOnElementClick
@@ -353,6 +435,7 @@ const LicensesTableList = () => {
                   </div>
                 }
               />
+              <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
               <Box
                 sx={{
                   borderRadius: 0.2,
