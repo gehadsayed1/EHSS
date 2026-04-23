@@ -1943,7 +1943,22 @@
           "verificationMethodEn": "طريقة التحقق (EN)",
           "verificationMethodAr": "طريقة التحقق (AR)",
           "verificationEnPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟",
-          "verificationArPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟"
+          "verificationArPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟",
+          "lockedRiskLabel": "سجل المخاطر",
+          "responsiblePartyTitle": "الطرف المسؤول",
+          "responsiblePartyHint": "حدد المسؤولية لقسم أو مستخدم محدد - وليس كليهما",
+          "departmentAssigned": "تم تعيين القسم",
+          "userAssigned": "تم تعيين المستخدم",
+          "assignToDepartment": "تعيين لقسم",
+          "assignToUser": "تعيين لمستخدم"
+        },
+        "subtitles": {
+          "classificationLocked": "اختر نوع إجراء التحكم لهذا الخطر",
+          "classificationFree": "اربط بخطر واختر مستوى التحكم",
+          "descriptionStep": "صف إجراء التحكم وحدد المسؤولية",
+          "descriptionSection": "صف إجراء التحكم باللغتين",
+          "responsibilitySection": "حدد المسؤولية وضع الجدول الزمني للتنفيذ",
+          "verificationStep": "كيف سيتم التحقق من إجراء التحكم هذا؟"
         }
       },
       "verification": {
@@ -1976,7 +1991,18 @@
         "score": "الدرجة: {score}",
         "suggested": "مقترح: {name} بناءً على الخطر المتبقي",
         "noControls": "لا توجد ضوابط متاحة لهذا الخطر",
-        "selectControls": "اختر طرق التحكم"
+        "selectControls": "اختر طرق التحكم",
+        "assessmentInfoTitle": "معلومات التقييم",
+        "assessmentInfoSubtitle": "تاريخ التقييم وبيانات المقيّم",
+        "inherentRiskSubtitle": "مستوى الخطر قبل تطبيق أي ضوابط",
+        "existingControlsSubtitleEdit": "الضوابط المطبقة على هذا الخطر",
+        "existingControlsSubtitleNew": "اختر الضوابط المطبقة بالفعل",
+        "residualRiskSubtitle": "مستوى الخطر بعد تطبيق الضوابط",
+        "decisionSubtitle": "قرار قبول الخطر بناءً على مستوى الخطر المتبقي",
+        "notesTitle": "ملاحظات",
+        "notesSubtitle": "ملاحظات إضافية حول هذا التقييم (اختياري)",
+        "editSubtitle": "قم بتحديث تفاصيل تقييم المخاطر أدناه",
+        "newSubtitle": "قيّم مستويات الخطر الكامن والمتبقي لهذا الخطر"
       },
       "columns": {
         "assessmentDate": "تاريخ التقييم",

@@ -11,6 +11,9 @@ import Grid from '@mui/material/Grid'
 import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
+import Chip from '@mui/material/Chip'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { useTheme } from '@mui/material/styles'
 import { getRiskLookup } from '@/services/riskLookupCache'
 import type { RiskListItemDTO } from '@/services/riskService'
@@ -128,11 +131,21 @@ const hydrateForm = (item: ControlItem): ControlFormState => ({
   verificationMethodAr: item.verificationMethodAr ?? ''
 })
 
+// ── Locked risk shape (when opened from risk detail page) ─────────────────────
+export interface LockedRisk {
+  id: string
+  riskNumber?: string
+  title?: string
+  titleAr?: string
+}
+
 // ── Props ─────────────────────────────────────────────────────────────────────
 type Props = {
   open: boolean
   editItem?: ControlItem | null
   defaultRiskId?: string
+  /** When set, step 0 shows the risk as a read-only card instead of a search field */
+  lockedRisk?: LockedRisk | null
   onClose: () => void
   onSuccess: (item: ControlItem) => void
   ssrUsers?: User[]
@@ -143,6 +156,7 @@ const ControlModal = ({
   open,
   editItem,
   defaultRiskId,
+  lockedRisk,
   onClose,
   onSuccess,
   ssrUsers = [],
@@ -162,6 +176,7 @@ const ControlModal = ({
   const [error, setError] = useState<string | null>(null)
   const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [risksLoading, setRisksLoading] = useState(false)
+  const [ownershipType, setOwnershipType] = useState<'department' | 'user'>('user')
 
   const users = ssrUsers
   const departments = ssrDepartments
@@ -172,18 +187,23 @@ const ControlModal = ({
       setError(null)
       const base = editItem ? hydrateForm(editItem) : emptyForm()
       if (!editItem && defaultRiskId) base.riskRegisterId = defaultRiskId
+      if (!editItem && lockedRisk) base.riskRegisterId = lockedRisk.id
       setForm(base)
+      // Derive toggle from existing data
+      setOwnershipType(base.responsibleDepartmentId ? 'department' : 'user')
     }
-  }, [open, editItem, defaultRiskId])
+  }, [open, editItem, defaultRiskId, lockedRisk])
 
   useEffect(() => {
-    if (!open || risks.length > 0) return
+    if (!open || risks.length > 0 || lockedRisk) return
     setRisksLoading(true)
     getRiskLookup()
       .then(r => setRisks(r ?? []))
       .catch(() => {})
       .finally(() => setRisksLoading(false))
-  }, [open])
+  }, [open, lockedRisk])
+
+  const mb = m?.subtitles
 
   const patch = useCallback((partial: Partial<ControlFormState>) => {
     setForm(prev => ({ ...prev, ...partial }))
@@ -197,7 +217,7 @@ const ControlModal = ({
 
   const validateStep = (s: number): string | null => {
     if (s === 0) {
-      if (!form.riskRegisterId) return m?.riskRequired ?? 'Risk Register is required.'
+      if (!lockedRisk && !form.riskRegisterId) return m?.riskRequired ?? 'Risk Register is required.'
       return null
     }
     if (s === 1) {
@@ -243,7 +263,7 @@ const ControlModal = ({
           descriptionAr: form.descriptionAr || undefined,
           responsibleUserId: form.responsibleUserId || undefined,
           responsibleDepartmentId: form.responsibleDepartmentId || undefined,
-          dueDate: form.dueDate ? new Date(form.dueDate).toISOString() : null,
+          ...(form.dueDate ? { dueDate: new Date(form.dueDate).toISOString() } : {}),
           verificationMethod: form.verificationMethod || undefined,
           verificationMethodAr: form.verificationMethodAr || undefined
         }
@@ -258,8 +278,8 @@ const ControlModal = ({
           descriptionAr: form.descriptionAr || undefined,
           responsibleUserId: form.responsibleUserId || undefined,
           responsibleDepartmentId: form.responsibleDepartmentId || undefined,
-          startDate: form.startDate ? new Date(form.startDate).toISOString() : null,
-          dueDate: form.dueDate ? new Date(form.dueDate).toISOString() : null,
+          ...(form.startDate ? { startDate: new Date(form.startDate).toISOString() } : {}),
+          ...(form.dueDate ? { dueDate: new Date(form.dueDate).toISOString() } : {}),
           verificationMethod: form.verificationMethod || undefined,
           verificationMethodAr: form.verificationMethodAr || undefined
         }
@@ -316,55 +336,118 @@ const ControlModal = ({
             <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
               {isEdit
                 ? (m?.editingSubtitle ?? 'Editing {number}').replace('{number}', editItem?.controlNumber ?? '')
-                : (m?.newSubtitle ?? 'Link to a risk and select the control hierarchy level')}
+                : lockedRisk
+                  ? (mb?.classificationLocked ?? 'Select the control type for this risk')
+                  : (mb?.classificationFree ?? 'Link to a risk and select the control hierarchy level')}
             </Typography>
           </Box>
           <SectionHeader
             icon='ri-links-line'
             color='primary'
             title={ms?.riskClassification ?? 'Risk & Control Classification'}
-            subtitle='Link to a risk and select the control hierarchy level'
+            subtitle={
+              lockedRisk
+                ? (mb?.classificationLocked ?? 'Select the control type for this risk')
+                : (mb?.classificationFree ?? 'Link to a risk and select the control hierarchy level')
+            }
           />
           <Grid container spacing={2}>
+            {/* Risk field — locked card or searchable autocomplete */}
             <Grid size={{ xs: 12, sm: 8 }}>
-              <Autocomplete
-                options={risks}
-                loading={risksLoading}
-                getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
-                isOptionEqualToValue={(o, v) => o.id === v.id}
-                value={selectedRisk}
-                disabled={isEdit}
-                onChange={(_, v) => patch({ riskRegisterId: v?.id ?? '' })}
-                renderOption={(props, r) => {
-                  const { key, ...rest } = props
-                  return (
-                    <Box key={key} component='li' {...rest}>
-                      <Box>
-                        <Typography variant='body1' fontWeight={600}>
-                          {r.riskNumber}
-                        </Typography>
-                        <Typography variant='body2' color='text.secondary' noWrap>
-                          {r.title}
-                        </Typography>
-                        {r.titleAr && (
-                          <Typography variant='caption' color='text.disabled' dir='rtl' display='block' noWrap>
-                            {r.titleAr}
-                          </Typography>
-                        )}
-                      </Box>
-                    </Box>
-                  )
-                }}
-                renderInput={p => (
-                  <TextField
-                    {...p}
-                    label={mf?.riskRegister ?? 'Risk Register'}
-                    required
-                    placeholder={mf?.riskSearchPlaceholder ?? 'Search by risk number or title…'}
-                    sx={fieldSx}
+              {lockedRisk ? (
+                <Box
+                  sx={{
+                    p: 2,
+                    border: '1.5px solid',
+                    borderColor: 'primary.light',
+                    borderRadius: '14px',
+                    bgcolor: theme =>
+                      theme.palette.mode === 'dark'
+                        ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)'
+                        : 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.5
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: '10px',
+                      background:
+                        'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}
+                  >
+                    <i className='ri-file-warning-line' style={{ fontSize: 18, color: 'white' }} />
+                  </Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography
+                      variant='caption'
+                      color='text.disabled'
+                      sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
+                    >
+                      {mf?.riskRegister ?? 'Risk Register'}
+                    </Typography>
+                    <Typography variant='body1' fontWeight={700} noWrap>
+                      {lockedRisk.riskNumber && <span style={{ marginInlineEnd: 8 }}>{lockedRisk.riskNumber}</span>}
+                      {lockedRisk.title}
+                    </Typography>
+                    {lockedRisk.titleAr && (
+                      <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
+                        {lockedRisk.titleAr}
+                      </Typography>
+                    )}
+                  </Box>
+                  <i
+                    className='ri-lock-line'
+                    style={{ fontSize: 16, color: 'var(--mui-palette-primary-main)', flexShrink: 0 }}
                   />
-                )}
-              />
+                </Box>
+              ) : (
+                <Autocomplete
+                  options={risks}
+                  loading={risksLoading}
+                  getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
+                  isOptionEqualToValue={(o, v) => o.id === v.id}
+                  value={selectedRisk}
+                  disabled={isEdit}
+                  onChange={(_, v) => patch({ riskRegisterId: v?.id ?? '' })}
+                  renderOption={(props, r) => {
+                    const { key, ...rest } = props
+                    return (
+                      <Box key={key} component='li' {...rest}>
+                        <Box>
+                          <Typography variant='body1' fontWeight={600}>
+                            {r.riskNumber}
+                          </Typography>
+                          <Typography variant='body2' color='text.secondary' noWrap>
+                            {r.title}
+                          </Typography>
+                          {r.titleAr && (
+                            <Typography variant='caption' color='text.disabled' dir='rtl' display='block' noWrap>
+                              {r.titleAr}
+                            </Typography>
+                          )}
+                        </Box>
+                      </Box>
+                    )
+                  }}
+                  renderInput={p => (
+                    <TextField
+                      {...p}
+                      label={mf?.riskRegister ?? 'Risk Register'}
+                      required
+                      placeholder={mf?.riskSearchPlaceholder ?? 'Search by risk number or title…'}
+                      sx={fieldSx}
+                    />
+                  )}
+                />
+              )}
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
               <Autocomplete
@@ -417,7 +500,7 @@ const ControlModal = ({
               {ms?.description ?? 'Description & Responsibility'}
             </Typography>
             <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
-              Describe the control measure and assign responsibility
+              {mb?.descriptionStep ?? 'Describe the control measure and assign responsibility'}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -426,7 +509,7 @@ const ControlModal = ({
                 icon='ri-file-text-line'
                 color='warning'
                 title={ms?.description ?? 'Description'}
-                subtitle='Describe the control measure in both languages'
+                subtitle={mb?.descriptionSection ?? 'Describe the control measure in both languages'}
               />
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -461,73 +544,180 @@ const ControlModal = ({
                 icon='ri-user-settings-line'
                 color='info'
                 title={ms?.responsibilityTimeline ?? 'Responsibility & Timeline'}
-                subtitle='Assign responsibility and set implementation dates'
+                subtitle={mb?.responsibilitySection ?? 'Assign responsibility and set implementation dates'}
               />
               <Grid container spacing={2}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Autocomplete
-                    options={users}
-                    getOptionLabel={u => (u as any).fullName ?? (u as any).userName ?? u.id}
-                    isOptionEqualToValue={(o, v) => o.id === v.id}
-                    value={selectedUser}
-                    onChange={(_, v) => patch({ responsibleUserId: v?.id ?? '' })}
-                    renderOption={(props, u) => {
-                      const { key, ...rest } = props
-                      return (
-                        <Box key={key} component='li' {...rest}>
-                          <Box>
-                            <Typography variant='body1'>{(u as any).fullName ?? (u as any).userName}</Typography>
-                            {(u as any).fullNameAr && (
-                              <Typography variant='body2' color='text.secondary'>
-                                {(u as any).fullNameAr}
-                              </Typography>
-                            )}
-                            <Typography variant='caption' color='text.disabled' display='block'>
-                              {u.email}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      )
+                <Grid size={{ xs: 12 }}>
+                  <Box
+                    sx={{
+                      p: 2.5,
+                      border: '1.5px solid',
+                      borderColor: 'divider',
+                      borderRadius: '14px',
+                      bgcolor: theme =>
+                        theme.palette.mode === 'dark'
+                          ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)'
+                          : 'rgba(var(--mui-palette-primary-mainChannel) / 0.02)',
+                      transition: 'border-color 0.2s',
+                      '&:focus-within': { borderColor: 'primary.light' }
                     }}
-                    renderInput={p => (
-                      <TextField
-                        {...p}
-                        label={mf?.responsibleUser ?? 'Responsible User'}
-                        placeholder={mf?.responsibleUserPlaceholder ?? 'Select responsible user'}
-                        sx={fieldSx}
+                  >
+                    {/* Header row */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                      <Box>
+                        <Typography variant='subtitle1' fontWeight={700} color='text.primary'>
+                          {mf?.responsiblePartyTitle ??
+                            mf?.responsibleUser?.replace(' User', '') ??
+                            'Responsible Party'}
+                        </Typography>
+                        <Typography variant='body2' color='text.secondary'>
+                          {mf?.responsiblePartyHint ??
+                            'Assign responsibility to a department or a specific user — not both'}
+                        </Typography>
+                      </Box>
+                      {ownershipType === 'department' && form.responsibleDepartmentId && (
+                        <Chip
+                          label={mf?.departmentAssigned ?? 'Department assigned'}
+                          size='small'
+                          color='primary'
+                          variant='tonal'
+                          icon={<i className='ri-building-line' style={{ fontSize: 14 }} />}
+                        />
+                      )}
+                      {ownershipType === 'user' && form.responsibleUserId && (
+                        <Chip
+                          label={mf?.userAssigned ?? 'User assigned'}
+                          size='small'
+                          color='success'
+                          variant='tonal'
+                          icon={<i className='ri-user-line' style={{ fontSize: 14 }} />}
+                        />
+                      )}
+                    </Box>
+
+                    {/* Toggle */}
+                    <ToggleButtonGroup
+                      value={ownershipType}
+                      exclusive
+                      onChange={(_, newType: 'department' | 'user' | null) => {
+                        if (!newType) return
+                        setOwnershipType(newType)
+                        if (newType === 'department') {
+                          patch({ responsibleUserId: '' })
+                        } else {
+                          patch({ responsibleDepartmentId: '' })
+                        }
+                      }}
+                      size='small'
+                      sx={{
+                        mb: 2.5,
+                        bgcolor: 'action.hover',
+                        borderRadius: '14px',
+                        p: 0.5,
+                        gap: 0.5,
+                        '& .MuiToggleButton-root': {
+                          border: 'none',
+                          borderRadius: '10px !important',
+                          px: 2.5,
+                          py: 0.75,
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          fontSize: '0.95rem',
+                          color: 'text.secondary',
+                          transition: 'all 0.2s',
+                          '&.Mui-selected': {
+                            bgcolor: 'background.paper',
+                            color: 'primary.main',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                            '&:hover': { bgcolor: 'background.paper' }
+                          },
+                          '&:hover': { bgcolor: 'action.selected' }
+                        }
+                      }}
+                    >
+                      <ToggleButton value='department'>
+                        <i className='ri-building-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
+                        {mf?.assignToDepartment ?? 'Assign to Department'}
+                      </ToggleButton>
+                      <ToggleButton value='user'>
+                        <i className='ri-user-line' style={{ fontSize: 16, marginInlineEnd: 6 }} />
+                        {mf?.assignToUser ?? 'Assign to User'}
+                      </ToggleButton>
+                    </ToggleButtonGroup>
+
+                    {/* Department autocomplete */}
+                    {ownershipType === 'department' && (
+                      <Autocomplete
+                        fullWidth
+                        options={departments}
+                        getOptionLabel={d => d.name}
+                        isOptionEqualToValue={(o, v) => o.id === v.id}
+                        value={selectedDept}
+                        onChange={(_, v) => patch({ responsibleDepartmentId: v?.id ?? '', responsibleUserId: '' })}
+                        renderOption={(props, d) => {
+                          const { key, ...rest } = props
+                          return (
+                            <Box key={key} component='li' {...rest}>
+                              <Box>
+                                <Typography variant='body1'>{d.name}</Typography>
+                                {d.description && (
+                                  <Typography variant='body2' color='text.secondary'>
+                                    {d.description}
+                                  </Typography>
+                                )}
+                              </Box>
+                            </Box>
+                          )
+                        }}
+                        renderInput={p => (
+                          <TextField
+                            {...p}
+                            label={mf?.responsibleDepartment ?? 'Responsible Department'}
+                            placeholder={mf?.responsibleDepartmentPlaceholder ?? 'Select department'}
+                            sx={fieldSx}
+                          />
+                        )}
                       />
                     )}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Autocomplete
-                    options={departments}
-                    getOptionLabel={d => d.name}
-                    isOptionEqualToValue={(o, v) => o.id === v.id}
-                    value={selectedDept}
-                    onChange={(_, v) => patch({ responsibleDepartmentId: v?.id ?? '' })}
-                    renderOption={(props, d) => {
-                      const { key, ...rest } = props
-                      return (
-                        <Box key={key} component='li' {...rest}>
-                          <Typography variant='body1'>{d.name}</Typography>
-                          {d.description && (
-                            <Typography variant='body2' color='text.secondary'>
-                              {d.description}
-                            </Typography>
-                          )}
-                        </Box>
-                      )
-                    }}
-                    renderInput={p => (
-                      <TextField
-                        {...p}
-                        label={mf?.responsibleDepartment ?? 'Responsible Department'}
-                        placeholder={mf?.responsibleDepartmentPlaceholder ?? 'Select department'}
-                        sx={fieldSx}
+
+                    {/* User autocomplete */}
+                    {ownershipType === 'user' && (
+                      <Autocomplete
+                        fullWidth
+                        options={users}
+                        getOptionLabel={u => (u as any).fullName ?? (u as any).userName ?? u.id}
+                        isOptionEqualToValue={(o, v) => o.id === v.id}
+                        value={selectedUser}
+                        onChange={(_, v) => patch({ responsibleUserId: v?.id ?? '', responsibleDepartmentId: '' })}
+                        renderOption={(props, u) => {
+                          const { key, ...rest } = props
+                          return (
+                            <Box key={key} component='li' {...rest}>
+                              <Box>
+                                <Typography variant='body1'>{(u as any).fullName ?? (u as any).userName}</Typography>
+                                {(u as any).fullNameAr && (
+                                  <Typography variant='body2' color='text.secondary'>
+                                    {(u as any).fullNameAr}
+                                  </Typography>
+                                )}
+                                <Typography variant='caption' color='text.disabled' display='block'>
+                                  {u.email}
+                                </Typography>
+                              </Box>
+                            </Box>
+                          )
+                        }}
+                        renderInput={p => (
+                          <TextField
+                            {...p}
+                            label={mf?.responsibleUser ?? 'Responsible User'}
+                            placeholder={mf?.responsibleUserPlaceholder ?? 'Select responsible user'}
+                            sx={fieldSx}
+                          />
+                        )}
                       />
                     )}
-                  />
+                  </Box>
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
@@ -580,14 +770,14 @@ const ControlModal = ({
             {ms?.verificationMethod ?? 'Verification & Review'}
           </Typography>
           <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
-            How will this control measure be verified?
+            {mb?.verificationStep ?? 'How will this control measure be verified?'}
           </Typography>
         </Box>
         <SectionHeader
           icon='ri-checkbox-circle-line'
           color='success'
           title={ms?.verificationMethod ?? 'Verification Method'}
-          subtitle='How will this control measure be verified?'
+          subtitle={mb?.verificationStep ?? 'How will this control measure be verified?'}
         />
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>

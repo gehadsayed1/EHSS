@@ -21,14 +21,22 @@ import {
 import { getControlTypeName } from '@/constants/controlTypes'
 import { VerificationStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
-import RiskControlsForm from './RiskControlsForm'
+import ControlModal from '../../controls/ControlModal'
+import type { ControlItem } from '@/services/controlService'
 import { deleteControlAction } from '@/server/actions/controlActions'
+import type { User } from '@/services/usersService'
+import type { Department } from '@/server/queries/lookupQueries'
 
 type ControlDetailsDialogProps = {
   open: boolean
   onClose: () => void
   control: any
   riskId: string
+  riskNumber?: string
+  riskTitle?: string
+  riskTitleAr?: string
+  ssrUsers?: User[]
+  ssrDepartments?: Department[]
   onControlDeleted?: () => void
   onControlAdded?: () => void
   onControlUpdated?: () => void
@@ -75,7 +83,11 @@ const InfoCard = ({
       >
         <i className={icon} style={{ fontSize: 13, color: 'white' }} />
       </Box>
-      <Typography variant='caption' color='text.disabled' sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+      <Typography
+        variant='caption'
+        color='text.disabled'
+        sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}
+      >
         {label}
       </Typography>
     </Box>
@@ -84,7 +96,17 @@ const InfoCard = ({
 )
 
 const SectionHeader = ({ icon, color, title }: { icon: string; color: string; title: string }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, pb: 1.5, borderBottom: '1.5px solid', borderColor: 'divider' }}>
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.5,
+      mb: 2,
+      pb: 1.5,
+      borderBottom: '1.5px solid',
+      borderColor: 'divider'
+    }}
+  >
     <Box
       sx={{
         width: 32,
@@ -121,7 +143,13 @@ const SubDialog = ({
   accentColor?: string
   children: React.ReactNode
 }) => (
-  <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth PaperProps={{ sx: { borderRadius: '14px', overflow: 'hidden' } }}>
+  <Dialog
+    open={open}
+    onClose={onClose}
+    maxWidth='md'
+    fullWidth
+    PaperProps={{ sx: { borderRadius: '14px', overflow: 'hidden' } }}
+  >
     <Box
       sx={{
         position: 'relative',
@@ -146,16 +174,34 @@ const SubDialog = ({
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
         {icon && (
-          <Box sx={{ width: 40, height: 40, borderRadius: '14px', bgcolor: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: '14px',
+              bgcolor: 'rgba(255,255,255,0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
+          >
             <i className={icon} style={{ fontSize: 20, color: '#fff' }} />
           </Box>
         )}
-        <Typography variant='h6' fontWeight={700} color='white'>{title}</Typography>
+        <Typography variant='h6' fontWeight={700} color='white'>
+          {title}
+        </Typography>
       </Box>
       <IconButton
         onClick={onClose}
         size='small'
-        sx={{ color: 'rgba(255,255,255,0.75)', borderRadius: '10px', transition: 'all 0.2s', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.15)', transform: 'rotate(90deg)' } }}
+        sx={{
+          color: 'rgba(255,255,255,0.75)',
+          borderRadius: '10px',
+          transition: 'all 0.2s',
+          '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.15)', transform: 'rotate(90deg)' }
+        }}
       >
         <i className='ri-close-line' style={{ fontSize: 18 }} />
       </IconButton>
@@ -169,6 +215,11 @@ const ControlDetailsDialog = ({
   onClose,
   control,
   riskId,
+  riskNumber,
+  riskTitle,
+  riskTitleAr,
+  ssrUsers = [],
+  ssrDepartments = [],
   onControlDeleted,
   onControlAdded,
   onControlUpdated
@@ -182,7 +233,9 @@ const ControlDetailsDialog = ({
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [notification, setNotification] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
-    open: false, message: '', severity: 'success'
+    open: false,
+    message: '',
+    severity: 'success'
   })
 
   if (!control) return null
@@ -191,9 +244,17 @@ const ControlDetailsDialog = ({
   const vStatus = control.verificationStatus ?? VerificationStatus.NotVerified
   const vLabel = t?.enums?.verificationStatus?.[String(vStatus)] ?? ''
   const vColor: 'success' | 'warning' | 'error' =
-    vStatus === VerificationStatus.Verified ? 'success' : vStatus === VerificationStatus.InProgress ? 'warning' : 'error'
+    vStatus === VerificationStatus.Verified
+      ? 'success'
+      : vStatus === VerificationStatus.InProgress
+        ? 'warning'
+        : 'error'
   const vIcon =
-    vStatus === VerificationStatus.Verified ? 'ri-checkbox-circle-line' : vStatus === VerificationStatus.InProgress ? 'ri-loader-4-line' : 'ri-close-circle-line'
+    vStatus === VerificationStatus.Verified
+      ? 'ri-checkbox-circle-line'
+      : vStatus === VerificationStatus.InProgress
+        ? 'ri-loader-4-line'
+        : 'ri-close-circle-line'
 
   const handleDeleteControl = async () => {
     setLoading(true)
@@ -230,7 +291,9 @@ const ControlDetailsDialog = ({
         onClose={onClose}
         maxWidth='md'
         fullWidth
-        PaperProps={{ sx: { borderRadius: '14px', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' } }}
+        PaperProps={{
+          sx: { borderRadius: '14px', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }
+        }}
       >
         {/* Gradient Header */}
         <Box
@@ -238,7 +301,8 @@ const ControlDetailsDialog = ({
             position: 'relative',
             px: 3,
             py: 2.5,
-            background: 'linear-gradient(135deg, var(--mui-palette-success-dark) 0%, var(--mui-palette-success-main) 100%)',
+            background:
+              'linear-gradient(135deg, var(--mui-palette-success-dark) 0%, var(--mui-palette-success-main) 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -295,7 +359,10 @@ const ControlDetailsDialog = ({
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
                 <i className='ri-hashtag' style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }} />
-                <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'monospace', fontWeight: 700 }}>
+                <Typography
+                  variant='caption'
+                  sx={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'monospace', fontWeight: 700 }}
+                >
                   {control.controlNumber || `CTL-${control.id?.slice(0, 8)}`}
                 </Typography>
                 <Box sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.4)', mx: 0.5 }} />
@@ -327,15 +394,22 @@ const ControlDetailsDialog = ({
         {/* Content */}
         <DialogContent sx={{ p: 3, overflowY: 'auto', flex: 1, minHeight: 0 }}>
           <Grid container spacing={2.5}>
-
             {/* Description */}
             <Grid size={{ xs: 12 }}>
-              <SectionHeader icon='ri-file-text-line' color='primary' title={f?.descriptionEn?.replace(' (English)', '') ?? 'Description'} />
+              <SectionHeader
+                icon='ri-file-text-line'
+                color='primary'
+                title={f?.descriptionEn?.replace(' (English)', '') ?? 'Description'}
+              />
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: control.descriptionAr ? 6 : 12 }}>
                   <InfoCard icon='ri-translate-2' label={f?.descriptionEn ?? 'Description (EN)'} color='primary'>
                     <Typography variant='body2' sx={{ lineHeight: 1.8 }}>
-                      {control.description || <Typography component='span' color='text.disabled'>—</Typography>}
+                      {control.description || (
+                        <Typography component='span' color='text.disabled'>
+                          —
+                        </Typography>
+                      )}
                     </Typography>
                   </InfoCard>
                 </Grid>
@@ -354,19 +428,27 @@ const ControlDetailsDialog = ({
             {/* Verification Method */}
             {(control.verificationMethod || control.verificationMethodAr) && (
               <Grid size={{ xs: 12 }}>
-                <SectionHeader icon='ri-search-eye-line' color='info' title={f?.verificationMethodEn?.replace(' (English)', '') ?? 'Verification Method'} />
+                <SectionHeader
+                  icon='ri-search-eye-line'
+                  color='info'
+                  title={f?.verificationMethodEn?.replace(' (English)', '') ?? 'Verification Method'}
+                />
                 <Grid container spacing={2}>
                   {control.verificationMethod && (
                     <Grid size={{ xs: 12, md: control.verificationMethodAr ? 6 : 12 }}>
                       <InfoCard icon='ri-search-eye-line' label={f?.verificationMethodEn ?? 'Method (EN)'} color='info'>
-                        <Typography variant='body2' sx={{ lineHeight: 1.8 }}>{control.verificationMethod}</Typography>
+                        <Typography variant='body2' sx={{ lineHeight: 1.8 }}>
+                          {control.verificationMethod}
+                        </Typography>
                       </InfoCard>
                     </Grid>
                   )}
                   {control.verificationMethodAr && (
                     <Grid size={{ xs: 12, md: 6 }}>
                       <InfoCard icon='ri-search-eye-line' label={f?.verificationMethodAr ?? 'Method (AR)'} color='info'>
-                        <Typography variant='body2' dir='rtl' sx={{ lineHeight: 1.8 }}>{control.verificationMethodAr}</Typography>
+                        <Typography variant='body2' dir='rtl' sx={{ lineHeight: 1.8 }}>
+                          {control.verificationMethodAr}
+                        </Typography>
                       </InfoCard>
                     </Grid>
                   )}
@@ -376,34 +458,97 @@ const ControlDetailsDialog = ({
 
             {/* Responsibility */}
             <Grid size={{ xs: 12 }}>
-              <SectionHeader icon='ri-team-line' color='warning' title={f?.responsibleUser?.replace(' User', '') ?? 'Responsibility'} />
+              <SectionHeader
+                icon='ri-team-line'
+                color='warning'
+                title={f?.responsibleUser?.replace(' User', '') ?? 'Responsibility'}
+              />
               <Grid container spacing={2}>
                 {control.responsibleUserName && (
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Paper elevation={0} sx={{ p: 2, border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', display: 'flex', alignItems: 'center', gap: 1.5, transition: 'border-color 0.2s', '&:hover': { borderColor: 'warning.light' } }}>
-                      <Avatar sx={{ bgcolor: 'warning.main', width: 40, height: 40, fontSize: '1rem', fontWeight: 700, flexShrink: 0 }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 2,
+                        border: '1.5px solid',
+                        borderColor: 'divider',
+                        borderRadius: '14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        transition: 'border-color 0.2s',
+                        '&:hover': { borderColor: 'warning.light' }
+                      }}
+                    >
+                      <Avatar
+                        sx={{
+                          bgcolor: 'warning.main',
+                          width: 40,
+                          height: 40,
+                          fontSize: '1rem',
+                          fontWeight: 700,
+                          flexShrink: 0
+                        }}
+                      >
                         {control.responsibleUserName.charAt(0).toUpperCase()}
                       </Avatar>
                       <Box>
-                        <Typography variant='caption' color='text.disabled' sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>
+                        <Typography
+                          variant='caption'
+                          color='text.disabled'
+                          sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
+                        >
                           {f?.responsibleUser ?? 'Responsible User'}
                         </Typography>
-                        <Typography variant='body2' fontWeight={600}>{control.responsibleUserName}</Typography>
+                        <Typography variant='body2' fontWeight={600}>
+                          {control.responsibleUserName}
+                        </Typography>
                       </Box>
                     </Paper>
                   </Grid>
                 )}
                 {control.responsibleDepartmentName && (
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Paper elevation={0} sx={{ p: 2, border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', display: 'flex', alignItems: 'center', gap: 1.5, transition: 'border-color 0.2s', '&:hover': { borderColor: 'secondary.light' } }}>
-                      <Box sx={{ width: 40, height: 40, borderRadius: '14px', background: 'linear-gradient(135deg, var(--mui-palette-secondary-light), var(--mui-palette-secondary-dark))', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 2,
+                        border: '1.5px solid',
+                        borderColor: 'divider',
+                        borderRadius: '14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        transition: 'border-color 0.2s',
+                        '&:hover': { borderColor: 'secondary.light' }
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: '14px',
+                          background:
+                            'linear-gradient(135deg, var(--mui-palette-secondary-light), var(--mui-palette-secondary-dark))',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0
+                        }}
+                      >
                         <i className='ri-building-2-line' style={{ fontSize: 18, color: 'white' }} />
                       </Box>
                       <Box>
-                        <Typography variant='caption' color='text.disabled' sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>
+                        <Typography
+                          variant='caption'
+                          color='text.disabled'
+                          sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}
+                        >
                           {f?.responsibleDepartment ?? 'Department'}
                         </Typography>
-                        <Typography variant='body2' fontWeight={600}>{control.responsibleDepartmentName}</Typography>
+                        <Typography variant='body2' fontWeight={600}>
+                          {control.responsibleDepartmentName}
+                        </Typography>
                       </Box>
                     </Paper>
                   </Grid>
@@ -413,24 +558,45 @@ const ControlDetailsDialog = ({
 
             {/* Timeline & Status */}
             <Grid size={{ xs: 12 }}>
-              <SectionHeader icon='ri-calendar-check-line' color='success' title={`${c?.columns?.startDate ?? 'Timeline'} & ${c?.columns?.verificationStatus ?? 'Status'}`} />
+              <SectionHeader
+                icon='ri-calendar-check-line'
+                color='success'
+                title={`${c?.columns?.startDate ?? 'Timeline'} & ${c?.columns?.verificationStatus ?? 'Status'}`}
+              />
               <Grid container spacing={2}>
                 {control.startDate && (
                   <Grid size={{ xs: 12, sm: 4 }}>
-                    <InfoCard icon='ri-calendar-check-line' label={c?.columns?.startDate ?? 'Start Date'} color='success'>
-                      <Typography variant='body2' fontWeight={600}>{formatDate(control.startDate)}</Typography>
+                    <InfoCard
+                      icon='ri-calendar-check-line'
+                      label={c?.columns?.startDate ?? 'Start Date'}
+                      color='success'
+                    >
+                      <Typography variant='body2' fontWeight={600}>
+                        {formatDate(control.startDate)}
+                      </Typography>
                     </InfoCard>
                   </Grid>
                 )}
                 {control.dueDate && (
                   <Grid size={{ xs: 12, sm: 4 }}>
                     <InfoCard icon='ri-calendar-close-line' label={c?.columns?.dueDate ?? 'Due Date'} color='error'>
-                      <Typography variant='body2' fontWeight={600}>{formatDate(control.dueDate)}</Typography>
+                      <Typography variant='body2' fontWeight={600}>
+                        {formatDate(control.dueDate)}
+                      </Typography>
                     </InfoCard>
                   </Grid>
                 )}
-                <Grid size={{ xs: 12, sm: control.startDate && control.dueDate ? 4 : control.startDate || control.dueDate ? 8 : 12 }}>
-                  <InfoCard icon='ri-verified-badge-line' label={c?.columns?.verificationStatus ?? 'Verification'} color={vColor}>
+                <Grid
+                  size={{
+                    xs: 12,
+                    sm: control.startDate && control.dueDate ? 4 : control.startDate || control.dueDate ? 8 : 12
+                  }}
+                >
+                  <InfoCard
+                    icon='ri-verified-badge-line'
+                    label={c?.columns?.verificationStatus ?? 'Verification'}
+                    color={vColor}
+                  >
                     <Box sx={{ mt: 0.5 }}>
                       <Chip
                         icon={<i className={vIcon} style={{ fontSize: 13, marginLeft: 4 }} />}
@@ -449,7 +615,11 @@ const ControlDetailsDialog = ({
             {/* Attachments */}
             {control.attachments && control.attachments.length > 0 && (
               <Grid size={{ xs: 12 }}>
-                <SectionHeader icon='ri-attachment-2' color='primary' title={`Attachments (${control.attachments.length})`} />
+                <SectionHeader
+                  icon='ri-attachment-2'
+                  color='primary'
+                  title={`Attachments (${control.attachments.length})`}
+                />
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                   {control.attachments.map((attachment: any, index: number) => (
                     <Chip
@@ -471,7 +641,10 @@ const ControlDetailsDialog = ({
               <Grid container spacing={2} sx={{ mt: 0.5 }}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <i className='ri-calendar-line' style={{ fontSize: 14, color: 'var(--mui-palette-text-disabled)' }} />
+                    <i
+                      className='ri-calendar-line'
+                      style={{ fontSize: 14, color: 'var(--mui-palette-text-disabled)' }}
+                    />
                     <Typography variant='caption' color='text.disabled'>
                       {t?.table?.columns?.created ?? 'Created'}:{' '}
                       <Typography component='span' variant='caption' color='text.secondary' fontWeight={600}>
@@ -482,11 +655,14 @@ const ControlDetailsDialog = ({
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <i className='ri-refresh-line' style={{ fontSize: 14, color: 'var(--mui-palette-text-disabled)' }} />
+                    <i
+                      className='ri-refresh-line'
+                      style={{ fontSize: 14, color: 'var(--mui-palette-text-disabled)' }}
+                    />
                     <Typography variant='caption' color='text.disabled'>
                       {t?.common?.updated ?? 'Updated'}:{' '}
                       <Typography component='span' variant='caption' color='text.secondary' fontWeight={600}>
-                        {control.updatedAt ? formatDate(control.updatedAt) : t?.common?.notSpecified ?? '—'}
+                        {control.updatedAt ? formatDate(control.updatedAt) : (t?.common?.notSpecified ?? '—')}
                       </Typography>
                     </Typography>
                   </Box>
@@ -497,7 +673,17 @@ const ControlDetailsDialog = ({
         </DialogContent>
 
         {/* Footer */}
-        <DialogActions sx={{ px: 3, py: 2, borderTop: '1.5px solid', borderColor: 'divider', bgcolor: 'action.hover', flexShrink: 0, gap: 1 }}>
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: '1.5px solid',
+            borderColor: 'divider',
+            bgcolor: 'action.hover',
+            flexShrink: 0,
+            gap: 1
+          }}
+        >
           <Button
             variant='outlined'
             color='error'
@@ -534,16 +720,37 @@ const ControlDetailsDialog = ({
           >
             {t?.common?.edit}
           </Button>
-          <Button onClick={onClose} variant='outlined' sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}>
+          <Button
+            onClick={onClose}
+            variant='outlined'
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
             {t?.common?.close}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Delete Confirmation */}
-      <Dialog open={confirmOpen} onClose={() => !loading && setConfirmOpen(false)} maxWidth='xs' fullWidth PaperProps={{ sx: { borderRadius: '14px' } }}>
+      <Dialog
+        open={confirmOpen}
+        onClose={() => !loading && setConfirmOpen(false)}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '14px' } }}
+      >
         <Box sx={{ p: 3, textAlign: 'center' }}>
-          <Box sx={{ width: 56, height: 56, borderRadius: '14px', bgcolor: 'error.lighter', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+          <Box
+            sx={{
+              width: 56,
+              height: 56,
+              borderRadius: '14px',
+              bgcolor: 'error.lighter',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              mb: 2
+            }}
+          >
             <i className='ri-delete-bin-line' style={{ fontSize: 26, color: 'var(--mui-palette-error-main)' }} />
           </Box>
           <Typography variant='h6' fontWeight={700} gutterBottom>
@@ -553,7 +760,12 @@ const ControlDetailsDialog = ({
             {t?.common?.confirmDeleteMessage ?? 'This action cannot be undone.'}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center' }}>
-            <Button variant='outlined' onClick={() => setConfirmOpen(false)} disabled={loading} sx={{ textTransform: 'none', borderRadius: '6px', minWidth: 100 }}>
+            <Button
+              variant='outlined'
+              onClick={() => setConfirmOpen(false)}
+              disabled={loading}
+              sx={{ textTransform: 'none', borderRadius: '6px', minWidth: 100 }}
+            >
               {t?.common?.cancel}
             </Button>
             <Button
@@ -561,24 +773,41 @@ const ControlDetailsDialog = ({
               color='error'
               onClick={handleDeleteControl}
               disabled={loading}
-              startIcon={loading ? <CircularProgress size={14} color='inherit' /> : <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />}
+              startIcon={
+                loading ? (
+                  <CircularProgress size={14} color='inherit' />
+                ) : (
+                  <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                )
+              }
               sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', minWidth: 100 }}
             >
-              {loading ? t?.common?.deleting ?? 'Deleting…' : t?.common?.delete}
+              {loading ? (t?.common?.deleting ?? 'Deleting…') : t?.common?.delete}
             </Button>
           </Box>
         </Box>
       </Dialog>
 
       {/* Add Control sub-dialog */}
-      <SubDialog open={showAddForm} onClose={() => setShowAddForm(false)} title={c?.addControl ?? 'Add Control'} icon='ri-add-circle-line' accentColor='primary'>
-        <RiskControlsForm riskId={riskId} onSuccess={handleControlAdded} onCancel={() => setShowAddForm(false)} />
-      </SubDialog>
+      <ControlModal
+        open={showAddForm}
+        lockedRisk={{ id: riskId, riskNumber, title: riskTitle, titleAr: riskTitleAr }}
+        ssrUsers={ssrUsers}
+        ssrDepartments={ssrDepartments}
+        onClose={() => setShowAddForm(false)}
+        onSuccess={(_item: ControlItem) => handleControlAdded()}
+      />
 
       {/* Edit Control sub-dialog */}
-      <SubDialog open={showEditForm} onClose={() => setShowEditForm(false)} title={c?.editControl ?? 'Edit Control'} icon='ri-edit-line' accentColor='warning'>
-        <RiskControlsForm riskId={riskId} editControl={control} onSuccess={handleControlUpdated} onCancel={() => setShowEditForm(false)} />
-      </SubDialog>
+      <ControlModal
+        open={showEditForm}
+        lockedRisk={{ id: riskId, riskNumber, title: riskTitle, titleAr: riskTitleAr }}
+        editItem={control as ControlItem}
+        ssrUsers={ssrUsers}
+        ssrDepartments={ssrDepartments}
+        onClose={() => setShowEditForm(false)}
+        onSuccess={(_item: ControlItem) => handleControlUpdated()}
+      />
 
       {/* Snackbar */}
       <Snackbar
@@ -587,7 +816,12 @@ const ControlDetailsDialog = ({
         onClose={() => setNotification(p => ({ ...p, open: false }))}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity={notification.severity} variant='filled' onClose={() => setNotification(p => ({ ...p, open: false }))} sx={{ width: '100%' }}>
+        <Alert
+          severity={notification.severity}
+          variant='filled'
+          onClose={() => setNotification(p => ({ ...p, open: false }))}
+          sx={{ width: '100%' }}
+        >
           {notification.message}
         </Alert>
       </Snackbar>

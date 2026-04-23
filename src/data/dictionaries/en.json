@@ -1943,7 +1943,22 @@
           "verificationMethodEn": "Verification Method (EN)",
           "verificationMethodAr": "Verification Method (AR)",
           "verificationEnPlaceholder": "How will this control be verified?",
-          "verificationArPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟"
+          "verificationArPlaceholder": "كيف سيتم التحقق من هذا الإجراء؟",
+          "lockedRiskLabel": "Risk Register",
+          "responsiblePartyTitle": "Responsible Party",
+          "responsiblePartyHint": "Assign responsibility to a department or a specific user — not both",
+          "departmentAssigned": "Department assigned",
+          "userAssigned": "User assigned",
+          "assignToDepartment": "Assign to Department",
+          "assignToUser": "Assign to User"
+        },
+        "subtitles": {
+          "classificationLocked": "Select the control type for this risk",
+          "classificationFree": "Link to a risk and select the control hierarchy level",
+          "descriptionStep": "Describe the control measure and assign responsibility",
+          "descriptionSection": "Describe the control measure in both languages",
+          "responsibilitySection": "Assign responsibility and set implementation dates",
+          "verificationStep": "How will this control measure be verified?"
         }
       },
       "verification": {
@@ -1976,7 +1991,18 @@
         "score": "Score: {score}",
         "suggested": "Suggested: {name} based on residual risk",
         "noControls": "No controls available for this risk",
-        "selectControls": "Select control methods"
+        "selectControls": "Select control methods",
+        "assessmentInfoTitle": "Assessment Information",
+        "assessmentInfoSubtitle": "Date and assessor details",
+        "inherentRiskSubtitle": "Risk level before any controls are applied",
+        "existingControlsSubtitleEdit": "Controls applied to this risk",
+        "existingControlsSubtitleNew": "Select controls already in place",
+        "residualRiskSubtitle": "Risk level after controls are applied",
+        "decisionSubtitle": "Risk acceptance decision based on residual risk level",
+        "notesTitle": "Notes",
+        "notesSubtitle": "Additional notes about this assessment (optional)",
+        "editSubtitle": "Update the risk assessment details below",
+        "newSubtitle": "Evaluate inherent and residual risk levels for this risk"
       },
       "columns": {
         "assessmentDate": "Assessment Date",

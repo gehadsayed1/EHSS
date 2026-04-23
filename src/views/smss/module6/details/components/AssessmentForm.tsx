@@ -203,7 +203,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
 
     if (en && ar) return `${en} / ${ar}`
 
-return en || ar || ''
+    return en || ar || ''
   }, [session])
 
   const [form, setForm] = useState<RiskAssessmentData>(() => ({
@@ -325,8 +325,8 @@ return en || ar || ''
         </Typography>
         <Typography variant='body2' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
           {isEditMode
-            ? 'Update the risk assessment details below'
-            : 'Evaluate inherent and residual risk levels for this risk'}
+            ? (f?.editSubtitle ?? 'Update the risk assessment details below')
+            : (f?.newSubtitle ?? 'Evaluate inherent and residual risk levels for this risk')}
         </Typography>
       </Box>
 
@@ -342,8 +342,8 @@ return en || ar || ''
           <SectionHeader
             icon='ri-calendar-check-line'
             color='primary'
-            title={f?.assessmentDate ?? 'Assessment Information'}
-            subtitle='Date and assessor details'
+            title={f?.assessmentInfoTitle ?? f?.assessmentDate ?? 'Assessment Information'}
+            subtitle={f?.assessmentInfoSubtitle ?? 'Date and assessor details'}
           />
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
@@ -382,7 +382,7 @@ return en || ar || ''
             icon='ri-alert-line'
             color='error'
             title={f?.inherentRisk ?? 'Inherent Risk'}
-            subtitle='Risk level before any controls are applied'
+            subtitle={f?.inherentRiskSubtitle ?? 'Risk level before any controls are applied'}
           />
           <Grid container spacing={2} alignItems='stretch'>
             <Grid size={{ xs: 12, md: 5 }}>
@@ -442,7 +442,11 @@ return en || ar || ''
             icon='ri-shield-flash-line'
             color='info'
             title={f?.existingControls ?? 'Existing Controls'}
-            subtitle={isEditMode ? 'Controls applied to this risk' : 'Select controls already in place'}
+            subtitle={
+              isEditMode
+                ? (f?.existingControlsSubtitleEdit ?? 'Controls applied to this risk')
+                : (f?.existingControlsSubtitleNew ?? 'Select controls already in place')
+            }
           />
           {isEditMode ? (
             <Grid container spacing={2}>
@@ -492,8 +496,7 @@ return en || ar || ''
                 value.map((option, index) => {
                   const { key, ...tagProps } = getTagProps({ index })
 
-
-return (
+                  return (
                     <Tooltip key={key ?? option.id} title={`${option.description} / ${option.descriptionAr}`}>
                       <Chip
                         {...tagProps}
@@ -524,7 +527,7 @@ return (
             icon='ri-shield-check-line'
             color='success'
             title={f?.residualRisk ?? 'Residual Risk'}
-            subtitle='Risk level after controls are applied'
+            subtitle={f?.residualRiskSubtitle ?? 'Risk level after controls are applied'}
           />
           <Grid container spacing={2} alignItems='stretch'>
             <Grid size={{ xs: 12, md: 5 }}>
@@ -582,7 +585,7 @@ return (
             icon='ri-checkbox-circle-line'
             color='warning'
             title={f?.decision ?? 'Decision'}
-            subtitle='Risk acceptance decision based on residual risk level'
+            subtitle={f?.decisionSubtitle ?? 'Risk acceptance decision based on residual risk level'}
           />
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
@@ -599,8 +602,7 @@ return (
                     const label =
                       t?.enums?.decision?.[String(val)] ?? AcceptanceDecision.getEnglishName(val as AcceptanceDecision)
 
-
-return (
+                    return (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         {meta && (
                           <i
@@ -618,8 +620,7 @@ return (
                   {DECISION_OPTIONS.map(o => {
                     const meta = DECISION_META[o.value]
 
-
-return (
+                    return (
                       <MenuItem key={o.value} value={o.value}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                           {meta && (
@@ -671,8 +672,8 @@ return (
           <SectionHeader
             icon='ri-sticky-note-line'
             color='secondary'
-            title={f?.notesEn ?? 'Notes'}
-            subtitle='Additional notes about this assessment (optional)'
+            title={f?.notesTitle ?? f?.notesEn ?? 'Notes'}
+            subtitle={f?.notesSubtitle ?? 'Additional notes about this assessment (optional)'}
           />
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
