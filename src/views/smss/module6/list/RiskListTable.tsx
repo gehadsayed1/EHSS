@@ -216,11 +216,22 @@ const RiskListTable = ({
     setDeleteDialog({ open: false, risk: null, deleting: false })
   }
 
-  // ── Data fetch ──
   // hasHydratedRef: useRef so the guard never triggers a re-render.
   // It is set to true on the FIRST render only, then cleared so all
   // subsequent dependency changes (filters, page, pageSize) trigger fetchRisks.
   const hasHydratedRef = useRef(!!initialData)
+  const prevInitialDataRef = useRef(initialData)
+
+  // When the server re-renders with new initialData (e.g. after a locale switch),
+  // sync it directly into state so the table updates without a client fetch.
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setData(initialData.items ?? [])
+      setTotalRows(initialData.totalCount ?? 0)
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
 
   const fetchRisks = async () => {
     setLoading(true)

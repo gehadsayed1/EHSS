@@ -159,27 +159,33 @@ const ControlsListTable = ({
 
   // Options for Autocomplete components
   const CONTROL_TYPE_OPTIONS = [
-    { value: '', label: l?.allTypes ?? 'All Types', description: 'Show all control types' },
+    { value: '', label: l?.allTypes ?? 'All Types' },
     ...CONTROL_TYPES.map(item => ({
       value: item.index,
-      label: item.englishName,
-      description: `Filter by ${item.englishName} control type`
+      label: locale === 'ar' ? item.arabicName : item.englishName
     }))
   ]
 
   const VERIFICATION_OPTIONS = [
-    { value: '', label: v?.all ?? 'All Verification', description: 'Show all verification statuses' },
-    { value: 0, label: v?.notVerified ?? 'Not Verified', description: 'Controls requiring verification' },
-    { value: 1, label: v?.inProgress ?? 'In Progress', description: 'Verification in progress' },
-    { value: 2, label: v?.verified ?? 'Verified', description: 'Verified controls' }
+    { value: '', label: v?.all ?? (locale === 'ar' ? 'جميع الحالات' : 'All Verification') },
+    { value: 0, label: t?.enums?.verificationStatus?.['0'] ?? (locale === 'ar' ? 'غير محقق' : 'Not Verified') },
+    { value: 1, label: t?.enums?.verificationStatus?.['1'] ?? (locale === 'ar' ? 'قيد التحقق' : 'In Progress') },
+    { value: 2, label: t?.enums?.verificationStatus?.['2'] ?? (locale === 'ar' ? 'محقق' : 'Verified') }
   ]
 
   const USER_OPTIONS = [
-    { value: '', label: l?.allUsers ?? 'All Users', description: 'Show all responsible users' },
+    { value: '', label: l?.allUsers ?? 'All Users' },
     ...ssrUsers.map(u => ({
       value: u.id,
-      label: (u as any).fullName ?? (u as any).userName ?? u.id,
-      description: `Filter by ${(u as any).fullName ?? (u as any).userName ?? u.id}`
+      label: locale === 'ar' && u.fullNameAr ? u.fullNameAr : ((u as any).fullName ?? (u as any).userName ?? u.id)
+    }))
+  ]
+
+  const DEPARTMENT_OPTIONS = [
+    { value: '', label: l?.allDepartments ?? 'All Departments' },
+    ...ssrDepartments.map(d => ({
+      value: d.id,
+      label: locale === 'ar' && d.nameAr ? d.nameAr : d.name
     }))
   ]
 
@@ -198,8 +204,9 @@ const ControlsListTable = ({
     return vs !== null ? Number(vs) : ''
   })
   const [responsibleUserFilter, setResponsibleUserFilter] = useState(() => searchParams.get('responsibleUserId') || '')
-  // Users come from SSR props — no client-side fetch needed
-  const [users] = useState<User[]>(ssrUsers)
+  const [responsibleDepartmentFilter, setResponsibleDepartmentFilter] = useState(
+    () => searchParams.get('responsibleDepartmentId') || ''
+  )
   const [modalOpen, setModalOpen] = useState(false)
 
   const selectedControlType =
@@ -207,6 +214,8 @@ const ControlsListTable = ({
   const selectedVerification =
     VERIFICATION_OPTIONS.find(o => String(o.value) === String(verificationFilter)) ?? VERIFICATION_OPTIONS[0]
   const selectedUser = USER_OPTIONS.find(o => o.value === responsibleUserFilter) ?? USER_OPTIONS[0]
+  const selectedDepartment =
+    DEPARTMENT_OPTIONS.find(o => o.value === responsibleDepartmentFilter) ?? DEPARTMENT_OPTIONS[0]
   const [editTarget, setEditTarget] = useState<ControlItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ControlItem | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -221,6 +230,19 @@ const ControlsListTable = ({
   // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
   const hasHydratedRef = useRef(!!initialData)
 
+  // When the server re-renders with new initialData (e.g. after a locale switch),
+  // sync it directly into state so the table updates without a client fetch.
+  const prevInitialDataRef = useRef(initialData)
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setItems(initialData.items ?? [])
+      setTotalCount(initialData.totalCount ?? 0)
+      // Reset the hydration guard so subsequent filter/page changes fetch normally
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
+
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
@@ -230,7 +252,8 @@ const ControlsListTable = ({
         SearchTerm: search || undefined,
         controlType: controlTypeFilter !== '' ? controlTypeFilter : undefined,
         verificationStatus: verificationFilter !== '' ? verificationFilter : undefined,
-        responsibleUserId: responsibleUserFilter || undefined
+        responsibleUserId: responsibleUserFilter || undefined,
+        responsibleDepartmentId: responsibleDepartmentFilter || undefined
       })
       setItems(res.items ?? [])
       setTotalCount(res.totalCount ?? 0)
@@ -239,7 +262,15 @@ const ControlsListTable = ({
     } finally {
       setLoading(false)
     }
-  }, [page, pageSize, search, controlTypeFilter, verificationFilter, responsibleUserFilter])
+  }, [
+    page,
+    pageSize,
+    search,
+    controlTypeFilter,
+    verificationFilter,
+    responsibleUserFilter,
+    responsibleDepartmentFilter
+  ])
 
   useEffect(() => {
     if (hasHydratedRef.current) {
@@ -247,7 +278,15 @@ const ControlsListTable = ({
       return
     }
     fetchData()
-  }, [page, pageSize, search, controlTypeFilter, verificationFilter, responsibleUserFilter])
+  }, [
+    page,
+    pageSize,
+    search,
+    controlTypeFilter,
+    verificationFilter,
+    responsibleUserFilter,
+    responsibleDepartmentFilter
+  ])
 
   // ── URL sync (state → URL only) ──
   useEffect(() => {
@@ -257,10 +296,19 @@ const ControlsListTable = ({
     if (controlTypeFilter !== '') params.set('controlType', String(controlTypeFilter))
     if (verificationFilter !== '') params.set('verificationStatus', String(verificationFilter))
     if (responsibleUserFilter) params.set('responsibleUserId', responsibleUserFilter)
+    if (responsibleDepartmentFilter) params.set('responsibleDepartmentId', responsibleDepartmentFilter)
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
-  }, [search, controlTypeFilter, verificationFilter, responsibleUserFilter, page, pageSize])
+  }, [
+    search,
+    controlTypeFilter,
+    verificationFilter,
+    responsibleUserFilter,
+    responsibleDepartmentFilter,
+    page,
+    pageSize
+  ])
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
@@ -279,7 +327,12 @@ const ControlsListTable = ({
     }
   }
 
-  const hasFilters = !!search || controlTypeFilter !== '' || verificationFilter !== '' || !!responsibleUserFilter
+  const hasFilters =
+    !!search ||
+    controlTypeFilter !== '' ||
+    verificationFilter !== '' ||
+    !!responsibleUserFilter ||
+    !!responsibleDepartmentFilter
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -338,19 +391,6 @@ const ControlsListTable = ({
               setControlTypeFilter(val === '' ? '' : Number(val))
               setPage(0)
             }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
             renderInput={params => (
               <TextField
                 {...params}
@@ -373,19 +413,6 @@ const ControlsListTable = ({
               setVerificationFilter(val === '' ? '' : Number(val))
               setPage(0)
             }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
             renderInput={params => (
               <TextField {...params} label={l.verificationFilter ?? 'Verification'} placeholder={v?.all} sx={fieldSx} />
             )}
@@ -402,19 +429,6 @@ const ControlsListTable = ({
               setResponsibleUserFilter(v?.value ?? '')
               setPage(0)
             }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
             renderInput={params => (
               <TextField
                 {...params}
@@ -424,6 +438,27 @@ const ControlsListTable = ({
               />
             )}
             sx={{ minWidth: 175 }}
+          />
+
+          <Autocomplete
+            size='small'
+            options={DEPARTMENT_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedDepartment}
+            onChange={(_, v) => {
+              setResponsibleDepartmentFilter(v?.value ?? '')
+              setPage(0)
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={l.responsibleDepartmentFilter ?? col.responsibleDepartment ?? 'Responsible Department'}
+                placeholder={l.allDepartments ?? 'All Departments'}
+                sx={fieldSx}
+              />
+            )}
+            sx={{ minWidth: 190 }}
           />
 
           <Tooltip title={t?.common?.refresh}>
@@ -471,6 +506,7 @@ const ControlsListTable = ({
                       col.linkedRisk,
                       col.type,
                       col.responsible,
+                      col.responsibleDepartment ?? col.responsible,
                       col.dueDate,
                       col.verification
                     ].map((h, index) => (
@@ -690,18 +726,13 @@ const ControlsListTable = ({
                         {/* Control type */}
                         <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
                           {ctrlType ? (
-                            <Box>
-                              <Chip
-                                label={ctrlType.name}
-                                size='small'
-                                variant='tonal'
-                                color='primary'
-                                sx={{ fontWeight: 600, fontSize: '0.72rem', mb: 0.25 }}
-                              />
-                              <Typography variant='caption' color='text.secondary' display='block'>
-                                {ctrlType.arabicName}
-                              </Typography>
-                            </Box>
+                            <Chip
+                              label={ctrlType.name}
+                              size='small'
+                              variant='tonal'
+                              color='primary'
+                              sx={{ fontWeight: 600, fontSize: '0.72rem' }}
+                            />
                           ) : (
                             <Typography variant='body2' color='text.disabled'>
                               —
@@ -724,16 +755,41 @@ const ControlsListTable = ({
                               >
                                 {initials}
                               </Avatar>
-                              <Box>
-                                <Typography variant='body2' noWrap>
-                                  {ctrl.responsibleUserName}
-                                </Typography>
-                                {ctrl.responsibleDepartmentName && (
-                                  <Typography variant='caption' color='text.disabled' noWrap>
-                                    {ctrl.responsibleDepartmentName}
-                                  </Typography>
-                                )}
+                              <Typography variant='body2' noWrap>
+                                {ctrl.responsibleUserName}
+                              </Typography>
+                            </Box>
+                          ) : (
+                            <Typography variant='body2' color='text.disabled'>
+                              —
+                            </Typography>
+                          )}
+                        </TableCell>
+
+                        {/* Responsible department */}
+                        <TableCell sx={{ py: 2, minWidth: 140, width: 140 }}>
+                          {ctrl.responsibleDepartmentName ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Box
+                                sx={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: '8px',
+                                  background:
+                                    'linear-gradient(135deg, var(--mui-palette-secondary-light), var(--mui-palette-secondary-dark))',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0
+                                }}
+                              >
+                                <i className='ri-building-line' style={{ fontSize: 13, color: 'white' }} />
                               </Box>
+                              <Tooltip title={ctrl.responsibleDepartmentName} arrow>
+                                <Typography variant='body2' noWrap>
+                                  {ctrl.responsibleDepartmentName}
+                                </Typography>
+                              </Tooltip>
                             </Box>
                           ) : (
                             <Typography variant='body2' color='text.disabled'>

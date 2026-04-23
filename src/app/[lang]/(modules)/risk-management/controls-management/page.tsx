@@ -24,7 +24,9 @@ const ControlsManagementPage = async ({ searchParams }: Props) => {
       SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
       controlType: typeof params.controlType === 'string' ? Number(params.controlType) : undefined,
       verificationStatus: typeof params.verificationStatus === 'string' ? Number(params.verificationStatus) : undefined,
-      responsibleUserId: typeof params.responsibleUserId === 'string' ? params.responsibleUserId : undefined
+      responsibleUserId: typeof params.responsibleUserId === 'string' ? params.responsibleUserId : undefined,
+      responsibleDepartmentId:
+        typeof params.responsibleDepartmentId === 'string' ? params.responsibleDepartmentId : undefined
     }).catch(() => undefined),
     fetchUsers(),
     fetchDepartments()

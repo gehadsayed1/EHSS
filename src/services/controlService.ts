@@ -47,6 +47,7 @@ export interface ControlPagedParams {
   controlType?: number | ''
   verificationStatus?: number | ''
   responsibleUserId?: string
+  responsibleDepartmentId?: string
   riskRegisterId?: string
   dueDateFrom?: string
   dueDateTo?: string
@@ -177,6 +178,9 @@ export const getControls = async (params: ControlPagedParams = {}): Promise<Cont
   }
   if (params.responsibleUserId) {
     items = items.filter(c => c.responsibleUserId === params.responsibleUserId)
+  }
+  if (params.responsibleDepartmentId) {
+    items = items.filter(c => c.responsibleDepartmentId === params.responsibleDepartmentId)
   }
   if (params.dueDateFrom) {
     const from = new Date(params.dueDateFrom).getTime()

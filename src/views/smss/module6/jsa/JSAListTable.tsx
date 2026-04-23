@@ -166,6 +166,18 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
   // hasHydratedRef: useRef so the guard never triggers a re-render.
   // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
   const hasHydratedRef = useRef(!!initialData)
+  const prevInitialDataRef = useRef(initialData)
+
+  // When the server re-renders with new initialData (e.g. after a locale switch),
+  // sync it directly into state so the table updates without a client fetch.
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setItems(initialData.items ?? [])
+      setTotalCount(initialData.totalCount ?? 0)
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
 
   const fetchData = useCallback(async () => {
     setLoading(true)
@@ -325,201 +337,244 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
       ) : items.length === 0 ? (
         <EmptyState hasFilters={hasFilters} t={t} onCreateClick={() => setCreateOpen(true)} />
       ) : (
-        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+        <Card
+          elevation={0}
+          sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}
+        >
           <Box sx={{ overflowX: 'auto' }}>
             <TableContainer component={Paper} elevation={0} sx={{ minWidth: 900 }}>
               <Table sx={{ tableLayout: 'fixed' }}>
-              <TableHead>
-                <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                  {[
-                    j?.columns?.jsaNumber,
-                    j?.columns?.task,
-                    j?.columns?.scope,
-                    j?.columns?.status,
-                    j?.columns?.steps,
-                    j?.columns?.expiry,
-                    j?.columns?.created
-                  ].map((col, index) => (
+                <TableHead>
+                  <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                    {[
+                      j?.columns?.jsaNumber,
+                      j?.columns?.task,
+                      j?.columns?.scope,
+                      j?.columns?.status,
+                      j?.columns?.steps,
+                      j?.columns?.expiry,
+                      j?.columns?.created
+                    ].map((col, index) => (
+                      <TableCell
+                        key={col}
+                        sx={{
+                          fontWeight: 600,
+                          fontSize: '0.8rem',
+                          textTransform: 'uppercase',
+                          letterSpacing: 0.5,
+                          py: 1.75,
+                          ...(index === 0 && {
+                            position: 'sticky',
+                            left: 0,
+                            zIndex: 1,
+                            bgcolor: 'customColors.tableHeaderBg',
+                            borderRight: '1px solid',
+                            borderColor: 'divider'
+                          })
+                        }}
+                      >
+                        {col}
+                      </TableCell>
+                    ))}
                     <TableCell
-                      key={col}
+                      align='center'
                       sx={{
                         fontWeight: 600,
                         fontSize: '0.8rem',
                         textTransform: 'uppercase',
                         letterSpacing: 0.5,
                         py: 1.75,
-                        ...(index === 0 && { position: 'sticky', left: 0, zIndex: 1, bgcolor: 'customColors.tableHeaderBg', borderRight: '1px solid', borderColor: 'divider' })
+                        width: 100,
+                        position: 'sticky',
+                        right: 0,
+                        zIndex: 1,
+                        bgcolor: 'customColors.tableHeaderBg',
+                        borderLeft: '1px solid',
+                        borderColor: 'divider'
                       }}
                     >
-                      {col}
-                    </TableCell>
-                  ))}
-                  <TableCell
-                    align='center'
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      py: 1.75,
-                      width: 100,
-                      position: 'sticky',
-                      right: 0,
-                      zIndex: 1,
-                      bgcolor: 'customColors.tableHeaderBg',
-                      borderLeft: '1px solid',
-                      borderColor: 'divider'
-                    }}
-                  >
-                    {j?.columns?.actions}
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-
-              <TableBody>
-                {items.map(jsa => (
-                  <TableRow
-                    key={jsa.id}
-                    hover
-                    onClick={() => navigateTo(jsa.id)}
-                    sx={{
-                      cursor: 'pointer',
-                      '&:last-child td': { border: 0 },
-                      transition: 'background-color 0.15s'
-                    }}
-                  >
-                    {/* JSA Number */}
-                    <TableCell sx={{ py: 2, minWidth: 110, width: 110, position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <i
-                          className='ri-file-list-3-line'
-                          style={{ fontSize: 14, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }}
-                        />
-                        <Typography
-                          variant='caption'
-                          color='primary.main'
-                          fontWeight={700}
-                          sx={{ fontFamily: 'monospace' }}
-                        >
-                          {jsa.jsaNumber}
-                        </Typography>
-                      </Box>
-                    </TableCell>
-
-                    {/* Task */}
-                    <TableCell sx={{ py: 2, minWidth: 250, width: 250 }}>
-                      <Typography variant='body2' fontWeight={600} noWrap>
-                        {jsa.taskName}
-                      </Typography>
-                      {jsa.taskNameAr && (
-                        <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
-                          {jsa.taskNameAr}
-                        </Typography>
-                      )}
-                    </TableCell>
-
-                    {/* Scope: location + department merged */}
-                    <TableCell sx={{ py: 2, minWidth: 160, width: 160 }}>
-                      {jsa.locationName && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
-                          <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                          <Typography variant='body2' color='text.secondary' noWrap>
-                            {jsa.locationName}
-                          </Typography>
-                        </Box>
-                      )}
-                      {jsa.departmentName && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                          <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                          <Typography variant='body2' color='text.secondary' noWrap>
-                            {jsa.departmentName}
-                          </Typography>
-                        </Box>
-                      )}
-                      {!jsa.locationName && !jsa.departmentName && (
-                        <Typography variant='body2' color='text.disabled'>
-                          —
-                        </Typography>
-                      )}
-                    </TableCell>
-
-                    {/* Status */}
-                    <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
-                      <JSAStatusChip status={jsa.status as JSATaskStatus} />
-                    </TableCell>
-
-                    {/* Steps count */}
-                    <TableCell sx={{ py: 2, minWidth: 80, width: 80 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <i className='ri-list-ordered' style={{ fontSize: 14, opacity: 0.5 }} />
-                        <Chip
-                          label={jsa.steps?.length ?? 0}
-                          size='small'
-                          variant='tonal'
-                          color='primary'
-                          sx={{ fontWeight: 600, minWidth: 32 }}
-                        />
-                      </Box>
-                    </TableCell>
-
-                    {/* Expiry date */}
-                    <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
-                      {jsa.expiryDate ? (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                          <i className='ri-calendar-event-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                          <Typography variant='body2'>{new Date(jsa.expiryDate).toLocaleDateString()}</Typography>
-                        </Box>
-                      ) : (
-                        <Typography variant='body2' color='text.disabled'>
-                          —
-                        </Typography>
-                      )}
-                    </TableCell>
-
-                    {/* Created */}
-                    <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
-                        <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                        <Typography variant='body2'>{new Date(jsa.createdAt).toLocaleDateString()}</Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                        <Typography variant='caption' color='text.disabled'>
-                          {jsa.createdByName}
-                        </Typography>
-                      </Box>
-                    </TableCell>
-
-                    {/* Actions — stop propagation so row click doesn't fire */}
-                    <TableCell align='center' sx={{ py: 2, width: 100, position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }} onClick={e => e.stopPropagation()}>
-                      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title={j?.tooltips?.viewDetails} arrow>
-                          <IconButton size='small' onClick={() => navigateTo(jsa.id)} sx={{ color: 'primary.main' }}>
-                            <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        {jsa.status === JSATaskStatus.Draft && (
-                          <Tooltip title={j?.tooltips?.edit} arrow>
-                            <IconButton size='small' onClick={() => setEditTarget(jsa)} sx={{ color: 'warning.main' }}>
-                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        {jsa.status === JSATaskStatus.Draft && (
-                          <Tooltip title={j?.tooltips?.delete} arrow>
-                            <IconButton size='small' onClick={() => setDeleteTarget(jsa)} sx={{ color: 'error.main' }}>
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                      </Box>
+                      {j?.columns?.actions}
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-            </Box>
+                </TableHead>
+
+                <TableBody>
+                  {items.map(jsa => (
+                    <TableRow
+                      key={jsa.id}
+                      hover
+                      onClick={() => navigateTo(jsa.id)}
+                      sx={{
+                        cursor: 'pointer',
+                        '&:last-child td': { border: 0 },
+                        transition: 'background-color 0.15s'
+                      }}
+                    >
+                      {/* JSA Number */}
+                      <TableCell
+                        sx={{
+                          py: 2,
+                          minWidth: 110,
+                          width: 110,
+                          position: 'sticky',
+                          left: 0,
+                          zIndex: 1,
+                          bgcolor: 'background.paper',
+                          borderRight: '1px solid',
+                          borderColor: 'divider'
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                          <i
+                            className='ri-file-list-3-line'
+                            style={{ fontSize: 14, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }}
+                          />
+                          <Typography
+                            variant='caption'
+                            color='primary.main'
+                            fontWeight={700}
+                            sx={{ fontFamily: 'monospace' }}
+                          >
+                            {jsa.jsaNumber}
+                          </Typography>
+                        </Box>
+                      </TableCell>
+
+                      {/* Task */}
+                      <TableCell sx={{ py: 2, minWidth: 250, width: 250 }}>
+                        <Typography variant='body2' fontWeight={600} noWrap>
+                          {jsa.taskName}
+                        </Typography>
+                        {jsa.taskNameAr && (
+                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
+                            {jsa.taskNameAr}
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Scope: location + department merged */}
+                      <TableCell sx={{ py: 2, minWidth: 160, width: 160 }}>
+                        {jsa.locationName && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
+                            <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' color='text.secondary' noWrap>
+                              {jsa.locationName}
+                            </Typography>
+                          </Box>
+                        )}
+                        {jsa.departmentName && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' color='text.secondary' noWrap>
+                              {jsa.departmentName}
+                            </Typography>
+                          </Box>
+                        )}
+                        {!jsa.locationName && !jsa.departmentName && (
+                          <Typography variant='body2' color='text.disabled'>
+                            —
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Status */}
+                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                        <JSAStatusChip status={jsa.status as JSATaskStatus} />
+                      </TableCell>
+
+                      {/* Steps count */}
+                      <TableCell sx={{ py: 2, minWidth: 80, width: 80 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                          <i className='ri-list-ordered' style={{ fontSize: 14, opacity: 0.5 }} />
+                          <Chip
+                            label={jsa.steps?.length ?? 0}
+                            size='small'
+                            variant='tonal'
+                            color='primary'
+                            sx={{ fontWeight: 600, minWidth: 32 }}
+                          />
+                        </Box>
+                      </TableCell>
+
+                      {/* Expiry date */}
+                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                        {jsa.expiryDate ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-calendar-event-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2'>{new Date(jsa.expiryDate).toLocaleDateString()}</Typography>
+                          </Box>
+                        ) : (
+                          <Typography variant='body2' color='text.disabled'>
+                            —
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      {/* Created */}
+                      <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                          <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                          <Typography variant='body2'>{new Date(jsa.createdAt).toLocaleDateString()}</Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                          <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                          <Typography variant='caption' color='text.disabled'>
+                            {jsa.createdByName}
+                          </Typography>
+                        </Box>
+                      </TableCell>
+
+                      {/* Actions — stop propagation so row click doesn't fire */}
+                      <TableCell
+                        align='center'
+                        sx={{
+                          py: 2,
+                          width: 100,
+                          position: 'sticky',
+                          right: 0,
+                          zIndex: 1,
+                          bgcolor: 'background.paper',
+                          borderLeft: '1px solid',
+                          borderColor: 'divider'
+                        }}
+                        onClick={e => e.stopPropagation()}
+                      >
+                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                          <Tooltip title={j?.tooltips?.viewDetails} arrow>
+                            <IconButton size='small' onClick={() => navigateTo(jsa.id)} sx={{ color: 'primary.main' }}>
+                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                          {jsa.status === JSATaskStatus.Draft && (
+                            <Tooltip title={j?.tooltips?.edit} arrow>
+                              <IconButton
+                                size='small'
+                                onClick={() => setEditTarget(jsa)}
+                                sx={{ color: 'warning.main' }}
+                              >
+                                <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {jsa.status === JSATaskStatus.Draft && (
+                            <Tooltip title={j?.tooltips?.delete} arrow>
+                              <IconButton
+                                size='small'
+                                onClick={() => setDeleteTarget(jsa)}
+                                sx={{ color: 'error.main' }}
+                              >
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
 
           <Divider />
 
