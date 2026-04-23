@@ -236,31 +236,59 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           </SubMenu>
 
           <SubMenu label={dictionary['navigation'].module6_title} icon={<i className='ri-asterisk' />}>
-            <MenuItem href={`/${locale}/risk-management/risk-listing`}>
+            <MenuItem
+              href={`/${locale}/risk-management/risk-listing`}
+              exactMatch={false}
+              activeUrls={['/risk-management/risk-listing', '/apps/risk/']}
+            >
               {dictionary['navigation'].module6_services.risk_register}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/job-risk-analysis`}>
+            <MenuItem
+              href={`/${locale}/risk-management/job-risk-analysis`}
+              exactMatch={false}
+              activeUrl='/risk-management/job-risk-analysis'
+            >
               {dictionary['navigation'].module6_services.job_risk_analysis}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/hazard-identification`}>
+            <MenuItem
+              href={`/${locale}/risk-management/hazard-identification`}
+              exactMatch={false}
+              activeUrl='/risk-management/hazard-identification'
+            >
               {dictionary['navigation'].module6_services.hazard_identification}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/controls-management`}>
+            <MenuItem
+              href={`/${locale}/risk-management/controls-management`}
+              exactMatch={false}
+              activeUrl='/risk-management/controls-management'
+            >
               {dictionary['navigation'].module6_services.controls_management}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/risk-assessment`}>
+            <MenuItem
+              href={`/${locale}/risk-management/risk-assessment`}
+              exactMatch={false}
+              activeUrl='/risk-management/risk-assessment'
+            >
               {dictionary['navigation'].module6_services.risk_assessment}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/risk-review-monitoring`}>
+            <MenuItem
+              href={`/${locale}/risk-management/risk-review-monitoring`}
+              exactMatch={false}
+              activeUrl='/risk-management/risk-review-monitoring'
+            >
               {dictionary['navigation'].module6_services.risk_review_monitoring}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/risk-management/statistics`}>
+            <MenuItem
+              href={`/${locale}/risk-management/statistics`}
+              exactMatch={false}
+              activeUrl='/risk-management/statistics'
+            >
               {dictionary['navigation'].module6_services.risk_statistics}
             </MenuItem>
           </SubMenu>

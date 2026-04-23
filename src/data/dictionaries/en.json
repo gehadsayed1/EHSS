@@ -2283,7 +2283,9 @@
           "hazardDetails": "Hazard Details",
           "classificationReporting": "Classification & Reporting",
           "controlMeasures": "Control Measures",
-          "linkedRisk": "Linked to Risk Register"
+          "linkedRisk": "Linked to Risk Register",
+          "viewRisk": "View Risk",
+          "loadingRisk": "Loading risk details…"
         },
         "fields": {
           "descriptionEn": "Description (EN)",
