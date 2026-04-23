@@ -319,7 +319,6 @@
     "Print": "طباعة",
     "BodyAreas": "اجزاء الجسم",
     "Title": "العنوان",
-
     "Attachments": "المرفقات",
     "Stage": "المرحلة",
     "No_data_available": "لا يوجد معلومات",
@@ -1095,11 +1094,36 @@
         "deleteDescription": "هل أنت متأكد من حذف هذا الترخيص؟",
         "save": "حفظ",
         "saving": "جاري الحفظ...",
-        "cancel": "إلغاء"
+        "cancel": "إلغاء",
+        "edit": "تعديل",
+        "view_attachments": "عرض المرفقات",
+        "renew_license": "تجديد الترخيص"
       },
       "messages": {
         "success": "تم حفظ البيانات بنجاح",
         "error": "حدث خطأ أثناء الحفظ، يرجى المحاولة مرة أخرى"
+      },
+      "attachments": {
+        "title": "المرفقات الخاصة بـ :",
+        "no_attachments": "لا توجد مرفقات حالياً.",
+        "file_no_name": "مرفق بدون اسم",
+        "close": "إغلاق",
+        "delete_confirm_title": "هل أنت متأكد من مسح هذا المرفق؟",
+        "upload_success": "تم رفع الملف بنجاح",
+        "delete_success": "تم مسح المرفق بنجاح"
+      },
+      "renew": {
+        "title": "تجديد رخصة:",
+        "renewal_date": "تاريخ التجديد",
+        "expiry_date": "تاريخ الانتهاء الجديد",
+        "attachments_opt": "المرفقات (اختياري)",
+        "required": "هذا الحقل مطلوب",
+        "cancel": "إلغاء",
+        "confirm": "تأكيد التجديد",
+        "loading": "جاري التجديد...",
+        "success": "تم تجديد الرخصة بنجاح",
+        "error": "حدث خطأ أثناء التجديد",
+        "date_error": "يجب أن يكون تاريخ الانتهاء بعد تاريخ التجديد"
       }
     },
     "contracts": {

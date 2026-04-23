@@ -1094,11 +1094,36 @@
         "deleteDescription": "Are you sure you want to delete this license?",
         "save": "Save",
         "saving": "Saving...",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "view_attachments": "View Attachments",
+        "renew_license": "Renew License"
       },
       "messages": {
         "success": "Data saved successfully",
         "error": "An error occurred while saving, please try again"
+      },
+      "attachments": {
+        "title": "Attachments for:",
+        "no_attachments": "No attachments available.",
+        "file_no_name": "Unnamed attachment",
+        "close": "Close",
+        "delete_confirm_title": "Are you sure you want to delete this attachment?",
+        "upload_success": "File uploaded successfully",
+        "delete_success": "Attachment deleted successfully"
+      },
+      "renew": {
+        "title": "Renew License:",
+        "renewal_date": "Renewal Date",
+        "expiry_date": "New Expiry Date",
+        "attachments_opt": "Attachments (Optional)",
+        "required": "This field is required",
+        "cancel": "Cancel",
+        "confirm": "Confirm Renewal",
+        "loading": "Renewing...",
+        "success": "License renewed successfully",
+        "error": "An error occurred during renewal",
+        "date_error": "يجب أن يكون تاريخ الانتهاء بعد تاريخ التجديد"
       }
     },
     "contracts": {

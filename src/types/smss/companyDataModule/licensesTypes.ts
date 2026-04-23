@@ -79,9 +79,23 @@ export interface License extends LicenseSchemaType {
   id?: string
 }
 
-export interface LicenseRenewRequest {
-  licenseId: string
-  newExpiryDate: string
-  renewalDate: string
-  attachment?: File
+export const getRenewLicenseSchema = (t: any) => {
+  return v.pipe(
+    v.object({
+      renewalDate: v.pipe(v.string(), v.nonEmpty(t.renew.required)),
+      newExpiryDate: v.pipe(v.string(), v.nonEmpty(t.renew.required)),
+      attachment: v.optional(v.any())
+    }),
+
+    v.check(input => {
+      if (!input.newExpiryDate || !input.renewalDate) return true
+
+      return new Date(input.newExpiryDate) > new Date(input.renewalDate)
+    }, t.renew.date_error)
+  )
+}
+
+export type RenewLicenseFormData = v.InferOutput<ReturnType<typeof getRenewLicenseSchema>>
+export interface LicenseRenewRequest extends RenewLicenseFormData {
+  licenseId?: string
 }
