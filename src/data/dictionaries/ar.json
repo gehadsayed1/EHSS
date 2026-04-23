@@ -2259,7 +2259,9 @@
           "hazardDetails": "تفاصيل الخطر",
           "classificationReporting": "التصنيف والإبلاغ",
           "controlMeasures": "إجراءات التحكم",
-          "linkedRisk": "مرتبط بسجل المخاطر"
+          "linkedRisk": "مرتبط بسجل المخاطر",
+          "viewRisk": "عرض الخطر",
+          "loadingRisk": "جارٍ تحميل تفاصيل الخطر…"
         },
         "fields": {
           "descriptionEn": "الوصف (EN)",

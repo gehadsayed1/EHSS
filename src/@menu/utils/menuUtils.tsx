@@ -39,6 +39,7 @@ type MenuItemElementProps = {
   href?: string
   exactMatch?: boolean
   activeUrl?: string
+  activeUrls?: string[]
   children?: ReactNode
   [key: string]: unknown
 }
@@ -53,18 +54,24 @@ export const confirmUrlInChildren = (children: ChildrenType['children'], url: st
   }
 
   if (isValidElement<MenuItemElementProps>(children)) {
-    const { component, href, exactMatch, activeUrl, children: subChildren } = children.props
+    const { component, href, exactMatch, activeUrl, activeUrls, children: subChildren } = children.props
+
+    const isActive = (itemHref: string): boolean => {
+      if (exactMatch === true || exactMatch === undefined) {
+        return itemHref === url
+      }
+      if (activeUrls && activeUrls.length > 0) {
+        return activeUrls.some(u => url.includes(u))
+      }
+      return activeUrl !== undefined && url.includes(activeUrl)
+    }
 
     if (component && typeof component !== 'string' && component.props.href) {
-      return exactMatch === true || exactMatch === undefined
-        ? component.props.href === url
-        : activeUrl !== undefined && url.includes(activeUrl)
+      return isActive(component.props.href)
     }
 
     if (href) {
-      return exactMatch === true || exactMatch === undefined
-        ? href === url
-        : activeUrl !== undefined && url.includes(activeUrl)
+      return isActive(href)
     }
 
     if (subChildren) {
