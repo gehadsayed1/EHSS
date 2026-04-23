@@ -147,6 +147,12 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
     }
   }
 
+  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({})
+
+  const handleImageError = (id: string) => {
+    setImageErrors(prev => ({ ...prev, [id]: true }))
+  }
+
   return (
     <Box>
       {/* Header Area */}
@@ -217,6 +223,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
 
               const isImage = att.fileType?.match(/(jpg|jpeg|png|gif|webp)$/i) || att.fileName?.match(/\.(jpg|jpeg|png|gif|webp)$/i)
               const isVideo = att.fileType?.match(/(mp4|webm|ogg)$/i) || att.fileName?.match(/\.(mp4|webm|ogg)$/i)
+              const hasError = imageErrors[att.id]
 
               return (
                 <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={att.id}>
@@ -234,10 +241,11 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
                     }}
                   >
                     <Box sx={{ position: 'relative', pt: '60%', bgcolor: 'action.hover' }}>
-                      {isImage ? (
+                      {isImage && !hasError ? (
                         <Box
                           component='img'
                           src={fullUrl}
+                          onError={() => handleImageError(att.id)}
                           sx={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       ) : (
@@ -251,10 +259,13 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: isVideo ? 'info.main' : 'text.disabled'
+                            color: isImage || isVideo ? 'primary.main' : 'text.disabled',
+                            opacity: isImage ? 0.6 : 1
                           }}
                         >
-                          <i className={isVideo ? 'ri-video-line text-[40px]' : 'ri-file-text-line text-[40px]'} />
+                          <Box sx={{ textAlign: 'center' }}>
+                            <i className={isImage ? 'ri-image-2-line text-[40px]' : isVideo ? 'ri-video-line text-[40px]' : 'ri-file-text-line text-[40px]'} />
+                          </Box>
                         </Box>
                       )}
 
