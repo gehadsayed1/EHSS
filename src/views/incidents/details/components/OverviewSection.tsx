@@ -1,13 +1,19 @@
-import { Typography, Box, Chip, Button } from '@mui/material'
+import { useState } from 'react'
+
+import { Typography, Box, Chip, Button, IconButton, TextField, CircularProgress } from '@mui/material'
+
+import { toast } from 'react-hot-toast'
 
 import type { IncidentDetails } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { updateFinancialLoss } from '@/services/incident'
 
 type Props = {
   incident: IncidentDetails
   locale: string
   dictionary?: any
   onAssignClick?: () => void
+  onSuccess?: () => void
 }
 
 const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: string, label: string, value: React.ReactNode, color?: string }) => (
@@ -16,7 +22,6 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
       sx={{
         width: 38,
         height: 38,
-
         bgcolor: 'action.hover',
         display: 'flex',
         alignItems: 'center',
@@ -27,7 +32,7 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
     >
       <i className={icon} style={{ fontSize: 20 }} />
     </Box>
-    <Box>
+    <Box sx={{ flex: 1 }}>
       <Typography variant='caption' sx={{ color: 'text.disabled', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}>
         {label}
       </Typography>
@@ -44,8 +49,30 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
   </Box>
 )
 
-const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props) => {
+const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSuccess }: Props) => {
   const { hasPermission } = useAppPermission()
+  const [isEditingLoss, setIsEditingLoss] = useState(false)
+  const [tempLoss, setTempLoss] = useState(incident.financialLoss || 0)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const handleUpdateLoss = async () => {
+    setIsSaving(true)
+
+    try {
+      await updateFinancialLoss({
+        incidentId: incident.id,
+        financialLoss: Number(tempLoss)
+      })
+      toast.success(dictionary?.shared?.UpdateSuccess || 'Value updated successfully')
+      setIsEditingLoss(false)
+      onSuccess?.()
+    } catch (error) {
+      console.error(error)
+      toast.error(dictionary?.shared?.UpdateError || 'Failed to update value')
+    } finally {
+      setIsSaving(false)
+    }
+  }
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 6 }}>
@@ -137,6 +164,44 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
         value={locale === 'ar' && incident.locationAr ? incident.locationAr : incident.location}
       />
 
+      <DetailItem
+        icon='ri-money-dollar-circle-line'
+        label={dictionary?.shared?.FinancialLoss || 'Estimated Loss'}
+        value={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            {isEditingLoss ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <TextField
+                  size='small'
+                  type='number'
+                  value={tempLoss}
+                  onChange={e => setTempLoss(Number(e.target.value))}
+                  sx={{ width: 120 }}
+                  autoFocus
+                />
+                <IconButton size='small' color='success' onClick={handleUpdateLoss} disabled={isSaving}>
+                  {isSaving ? <CircularProgress size={16} /> : <i className='ri-check-line' />}
+                </IconButton>
+                <IconButton size='small' color='error' onClick={() => setIsEditingLoss(false)} disabled={isSaving}>
+                  <i className='ri-close-line' />
+                </IconButton>
+              </Box>
+            ) : (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Typography variant='body1' fontWeight={500} color='error.main'>
+                  {Number(incident.financialLoss || 0).toLocaleString()} {locale === 'ar' ? 'ر.س' : 'SAR'}
+                </Typography>
+                {hasPermission('Incidents.Edit') && (
+                  <IconButton size='small' onClick={() => setIsEditingLoss(true)} sx={{ color: 'text.disabled' }}>
+                    <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                  </IconButton>
+                )}
+              </Box>
+            )}
+          </Box>
+        }
+      />
+
       <Box sx={{ gridColumn: { md: 'span 2' } }}>
         <DetailItem
           icon='ri-text-snippet'
@@ -165,15 +230,6 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick }: Props)
         value={incident.hazardsRemoved ? (dictionary?.shared?.Yes || 'Yes') : (dictionary?.shared?.No || 'No')}
         color={incident.hazardsRemoved ? 'success.main' : 'warning.main'}
       />
-
-      {incident.financialLoss !== null && incident.financialLoss !== undefined && (
-        <DetailItem
-          icon='ri-money-dollar-circle-line'
-          label={dictionary?.shared?.FinancialLoss || 'Estimated Loss'}
-          value={`${incident.financialLoss.toLocaleString()} ${locale === 'ar' ? 'ر.س' : 'SAR'}`}
-          color='error.main'
-        />
-      )}
 
       {(incident.typeName?.includes('Property') || incident.typeName?.includes('تلف')) && (
          <DetailItem

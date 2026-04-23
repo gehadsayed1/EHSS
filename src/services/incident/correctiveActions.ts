@@ -25,6 +25,26 @@ export const getCorrectiveActions = async ({
   }
 }
 
+export const getUserCorrectiveActions = async (params: {
+  userId?: string
+  departmentId?: string
+  page?: number
+  pageSize?: number
+  sortOrder?: string
+  searchTerm?: string
+}): Promise<CorrectiveActionPagedResponse> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.listCorrectiveIncidentsActions, {
+      params
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching user corrective actions:', error)
+    throw error
+  }
+}
+
 export type CreateCorrectiveActionPayload = {
   investigationTaskId: string
   description: string
@@ -78,7 +98,7 @@ export const approveCorrectiveAction = async (id: string, payload: { id: string;
 
 export const generateCorrectiveActionNumber = async (): Promise<{ number: string }> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionGenerateNumber)
-  
+
   return response.data
 }
 
@@ -95,7 +115,7 @@ export const uploadActionAttachments = async (actionId: string, files: File[]): 
       formData.append('File', file) // Trying title case 'File' as seen in documentLibraryService
 
       const url = ENDPOINT_PATHS.incidents.correctiveActionAttachments.replace('{actionId}', actionId)
-      
+
       console.log(`Uploading to: ${url}`)
 
       return axiosInstance.post(url, formData, {

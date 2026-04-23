@@ -254,3 +254,12 @@ export const deleteIncidentAttachment = async (attachmentId: string): Promise<vo
     throw error
   }
 }
+
+export const updateFinancialLoss = async (payload: { incidentId: string; financialLoss: number }): Promise<void> => {
+  try {
+    await axiosInstance.patch(ENDPOINT_PATHS.incidents.financialLoss, payload)
+  } catch (error) {
+    console.error('Error updating financial loss:', error)
+    throw error
+  }
+}

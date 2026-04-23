@@ -48,7 +48,9 @@ export const ENDPOINT_PATHS = {
     attachmentsPaged: '/Incident/{incidentId}/attachments/paged',
     attachmentDelete: '/Incident/attachments/{attachmentId}',
     close: '/Incident/{id}/close',
-    exportExcel: '/Incident/export/excel'
+    exportExcel: '/Incident/export/excel',
+    listCorrectiveIncidentsActions: '/Incident/ListCorrectiveIncidentsActions',
+    financialLoss: '/Incident/financial-loss'
   },
   users: {
     users: '/Users',

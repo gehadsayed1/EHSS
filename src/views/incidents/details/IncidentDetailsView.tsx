@@ -156,6 +156,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
             locale={locale as string}
             dictionary={dictionary}
             onAssignClick={() => setAssignModalOpen(true)}
+            onSuccess={() => fetchIncident(false)}
           />
         )
       }
