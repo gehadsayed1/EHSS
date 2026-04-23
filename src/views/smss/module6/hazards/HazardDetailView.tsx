@@ -507,63 +507,49 @@ const HazardDetailView = ({ id }: Props) => {
       {hazard.riskRegisterId && (
         <Card
           elevation={0}
-          sx={{ border: '1px solid', borderColor: 'info.light', borderLeft: '4px solid', borderLeftColor: 'info.main' }}
+          sx={{
+            border: '1.5px solid',
+            borderColor: 'divider',
+            borderRadius: '14px',
+            overflow: 'hidden',
+            transition: 'box-shadow 0.2s, border-color 0.2s',
+            '&:hover': {
+              borderColor: 'info.main',
+              boxShadow: '0 4px 20px rgba(var(--mui-palette-info-mainChannel) / 0.15)'
+            }
+          }}
         >
-          <CardContent
+          {/* Card header */}
+          <Box
             sx={{
-              py: '16px !important',
-              px: '24px !important',
+              px: 2.5,
+              py: 1.5,
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 2
+              gap: 1.5,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              bgcolor: 'action.hover'
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 1.5,
-                  bgcolor: 'info.lighter',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                <i className='ri-links-line' style={{ fontSize: 18, color: 'var(--mui-palette-info-main)' }} />
-              </Box>
-              <Box>
-                <Typography variant='body2' fontWeight={700} color='info.dark'>
-                  {s?.linkedRisk ?? 'Linked to Risk Register'}
-                </Typography>
-                {linkedRisk ? (
-                  <>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.25, flexWrap: 'wrap' }}>
-                      <Chip
-                        label={linkedRisk.riskNumber}
-                        size='small'
-                        color='info'
-                        variant='outlined'
-                        sx={{ fontFamily: 'monospace', fontSize: '0.72rem', height: 20 }}
-                      />
-                      <Typography variant='body2' fontWeight={600}>
-                        {linkedRisk.title}
-                      </Typography>
-                    </Box>
-                    {linkedRisk.titleAr && (
-                      <Typography variant='caption' color='text.secondary' dir='rtl' display='block' sx={{ mt: 0.25 }}>
-                        {linkedRisk.titleAr}
-                      </Typography>
-                    )}
-                  </>
-                ) : (
-                  <Typography variant='caption' color='text.secondary' sx={{ fontFamily: 'monospace' }}>
-                    {hazard.riskRegisterId}
-                  </Typography>
-                )}
-              </Box>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg, var(--mui-palette-info-light), var(--mui-palette-info-dark))',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                boxShadow: '0 2px 8px rgba(var(--mui-palette-info-mainChannel) / 0.3)'
+              }}
+            >
+              <i className='ri-links-line' style={{ fontSize: 16, color: 'white' }} />
             </Box>
+            <Typography variant='subtitle2' fontWeight={700} color='text.primary' sx={{ flex: 1 }}>
+              {s?.linkedRisk ?? 'Linked to Risk Register'}
+            </Typography>
             <Chip
               label={d?.controls?.riskLinked ?? 'Risk Linked'}
               color='info'
@@ -571,6 +557,106 @@ const HazardDetailView = ({ id }: Props) => {
               size='small'
               sx={{ fontWeight: 700 }}
             />
+          </Box>
+
+          {/* Card body */}
+          <CardContent sx={{ p: '20px 24px !important' }}>
+            {linkedRisk ? (
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+                {/* Risk info */}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, minWidth: 0 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                    <Chip
+                      label={linkedRisk.riskNumber}
+                      size='small'
+                      color='info'
+                      variant='tonal'
+                      sx={{ fontFamily: 'monospace', fontSize: '0.72rem', fontWeight: 700 }}
+                    />
+                    {linkedRisk.statusName && (
+                      <Chip
+                        label={linkedRisk.statusName}
+                        size='small'
+                        variant='outlined'
+                        sx={{ fontSize: '0.72rem' }}
+                      />
+                    )}
+                  </Box>
+                  <Typography variant='body1' fontWeight={700} color='text.primary'>
+                    {linkedRisk.title}
+                  </Typography>
+                  {linkedRisk.titleAr && (
+                    <Typography variant='body2' color='text.secondary' dir='rtl'>
+                      {linkedRisk.titleAr}
+                    </Typography>
+                  )}
+                  {linkedRisk.description && (
+                    <Typography
+                      variant='caption'
+                      color='text.secondary'
+                      sx={{
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      {linkedRisk.description}
+                    </Typography>
+                  )}
+                  <Box sx={{ display: 'flex', gap: 2.5, flexWrap: 'wrap', mt: 0.5 }}>
+                    {linkedRisk.departmentName && (
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <i className='ri-building-line' style={{ fontSize: 12, opacity: 0.5 }} />
+                        <Typography variant='caption' color='text.secondary'>
+                          {linkedRisk.departmentName}
+                        </Typography>
+                      </Box>
+                    )}
+                    {linkedRisk.riskOwnerName && (
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <i className='ri-user-line' style={{ fontSize: 12, opacity: 0.5 }} />
+                        <Typography variant='caption' color='text.secondary'>
+                          {linkedRisk.riskOwnerName}
+                        </Typography>
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
+
+                {/* CTA link button */}
+                <Button
+                  component={Link}
+                  href={`/${locale}/apps/risk/${hazard.riskRegisterId}/overview`}
+                  variant='contained'
+                  color='info'
+                  size='small'
+                  endIcon={<i className='ri-external-link-line' />}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    borderRadius: '10px',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    alignSelf: 'flex-start',
+                    boxShadow: '0 4px 12px rgba(var(--mui-palette-info-mainChannel) / 0.35)',
+                    '&:hover': {
+                      boxShadow: '0 6px 16px rgba(var(--mui-palette-info-mainChannel) / 0.45)'
+                    }
+                  }}
+                >
+                  {s?.viewRisk ?? 'View Risk'}
+                </Button>
+              </Box>
+            ) : (
+              /* Still loading linked risk details */
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <CircularProgress size={16} color='info' />
+                <Typography variant='body2' color='text.secondary'>
+                  {s?.loadingRisk ?? 'Loading risk details…'}
+                </Typography>
+              </Box>
+            )}
           </CardContent>
         </Card>
       )}
