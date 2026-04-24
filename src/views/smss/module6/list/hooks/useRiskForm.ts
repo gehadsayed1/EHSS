@@ -233,7 +233,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     //     The Ownership step in the wizard is display-only context for the user.
     const base = {
       title: baseFormData.title,
-      titleAr: toStringOrNull(baseFormData.titleAr),
+      titleAr: baseFormData.titleAr || '',
       description: toStringOrNull(baseFormData.description),
       descriptionAr: toStringOrNull(baseFormData.descriptionAr),
       hazardIcon: toStringOrNull(baseFormData.hazardIcon),
