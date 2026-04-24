@@ -128,7 +128,7 @@ export const downloadDocumentAsBlob = async (
     }
   })
 
-  const contentType: string = (response.headers['content-type'] ?? '').split(';')[0].trim()
+  const contentType: string = String(response.headers['content-type'] ?? '').split(';')[0].trim()
 
   if (contentType === 'application/json') {
     const text = await (response.data as Blob).text()
