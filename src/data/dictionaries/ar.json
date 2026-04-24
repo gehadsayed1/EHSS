@@ -2040,12 +2040,13 @@
         "reviewDate": "تاريخ المراجعة",
         "effectivenessResult": "نتيجة الفعالية",
         "effectivenessNotes": "ملاحظات الفعالية",
-        "newActionsEn": "إجراءات جديدة (EN)",
-        "newActionsAr": "إجراءات جديدة (AR)",
+        "newActionsEn": "الإجراءات التصحيحية (بالإنجليزية)",
+        "newActionsAr": "الإجراءات التصحيحية (بالعربية)",
+        "newActionsSubtitle": "الإجراءات التصحيحية المطلوبة وجدول المراجعة القادمة",
         "nextReviewDate": "تاريخ المراجعة القادمة",
         "requiresUpdate": "يتطلب تحديثاً",
         "notes": "ملاحظات",
-        "newActions": "إجراءات جديدة"
+        "newActions": "الإجراءات التصحيحية"
       },
       "empty": {
         "title": "لا توجد مراجعات بعد",

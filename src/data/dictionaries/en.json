@@ -2040,12 +2040,13 @@
         "reviewDate": "Review Date",
         "effectivenessResult": "Effectiveness Result",
         "effectivenessNotes": "Effectiveness Notes",
-        "newActionsEn": "New Actions (EN)",
-        "newActionsAr": "New Actions (AR)",
+        "newActionsEn": "Corrective Actions (English)",
+        "newActionsAr": "Corrective Actions (Arabic)",
+        "newActionsSubtitle": "Corrective actions required and next review schedule",
         "nextReviewDate": "Next Review Date",
         "requiresUpdate": "Requires Update",
         "notes": "Notes",
-        "newActions": "New Actions"
+        "newActions": "Corrective Actions"
       },
       "empty": {
         "title": "No Reviews Yet",

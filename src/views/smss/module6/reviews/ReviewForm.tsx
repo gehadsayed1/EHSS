@@ -195,76 +195,101 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
           />
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
+              <Typography
+                variant='caption'
+                fontWeight={600}
+                color='text.secondary'
+                sx={{ display: 'block', mb: 0.75, fontSize: '0.8rem' }}
+              >
+                {f?.reviewDate ?? 'Review Date'} *
+              </Typography>
               <TextField
                 fullWidth
                 required
-                label={f?.reviewDate ?? 'Review Date'}
                 type='date'
                 value={reviewDate}
                 onChange={e => setReviewDate(e.target.value)}
-                InputLabelProps={{ shrink: true }}
                 sx={fieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
-              <FormControl fullWidth required>
-                <InputLabel sx={{ fontSize: '0.875rem' }}>{f?.effectivenessResult ?? 'Effectiveness'}</InputLabel>
-                <Select
-                  label={f?.effectivenessResult ?? 'Effectiveness'}
-                  value={effectivenessResult}
-                  onChange={e => setEffectivenessResult(Number(e.target.value))}
-                  sx={fieldSx}
-                  renderValue={val => {
-                    const meta = EFF_META[val as number]
-                    const opt = effectivenessOptions.find(o => o.value === val)
-                    return (
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Typography
+                variant='caption'
+                fontWeight={600}
+                color='text.secondary'
+                sx={{ display: 'block', mb: 0.75, fontSize: '0.8rem' }}
+              >
+                {f?.effectivenessResult ?? 'Effectiveness'} *
+              </Typography>
+              <Select
+                fullWidth
+                value={effectivenessResult}
+                onChange={e => setEffectivenessResult(Number(e.target.value))}
+                renderValue={val => {
+                  const meta = EFF_META[val as number]
+                  const opt = effectivenessOptions.find(o => o.value === val)
+                  return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      {meta && (
+                        <i
+                          className={meta.icon}
+                          style={{ fontSize: 16, color: `var(--mui-palette-${meta.color}-main)` }}
+                        />
+                      )}
+                      <Typography variant='body2' fontWeight={500}>
+                        {opt?.label}
+                      </Typography>
+                    </Box>
+                  )
+                }}
+                sx={{
+                  borderRadius: '14px',
+                  fontSize: '0.875rem',
+                  transition: 'box-shadow 0.2s, border-color 0.2s',
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'var(--mui-palette-divider)',
+                    borderWidth: '1.5px'
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--mui-palette-primary-light)' },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'var(--mui-palette-primary-main)',
+                    borderWidth: '2px'
+                  },
+                  '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+                }}
+              >
+                {effectivenessOptions.map(o => {
+                  const meta = EFF_META[o.value]
+                  return (
+                    <MenuItem key={o.value} value={o.value}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         {meta && (
-                          <i
-                            className={meta.icon}
-                            style={{ fontSize: 16, color: `var(--mui-palette-${meta.color}-main)` }}
-                          />
+                          <Box
+                            sx={{
+                              width: 28,
+                              height: 28,
+                              borderRadius: '8px',
+                              bgcolor: `${meta.color}.lighter`,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0
+                            }}
+                          >
+                            <i
+                              className={meta.icon}
+                              style={{ fontSize: 14, color: `var(--mui-palette-${meta.color}-main)` }}
+                            />
+                          </Box>
                         )}
                         <Typography variant='body2' fontWeight={500}>
-                          {opt?.label}
+                          {o.label}
                         </Typography>
                       </Box>
-                    )
-                  }}
-                >
-                  {effectivenessOptions.map(o => {
-                    const meta = EFF_META[o.value]
-                    return (
-                      <MenuItem key={o.value} value={o.value}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          {meta && (
-                            <Box
-                              sx={{
-                                width: 28,
-                                height: 28,
-                                borderRadius: '8px',
-                                bgcolor: `${meta.color}.lighter`,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0
-                              }}
-                            >
-                              <i
-                                className={meta.icon}
-                                style={{ fontSize: 14, color: `var(--mui-palette-${meta.color}-main)` }}
-                              />
-                            </Box>
-                          )}
-                          <Typography variant='body2' fontWeight={500}>
-                            {o.label}
-                          </Typography>
-                        </Box>
-                      </MenuItem>
-                    )
-                  })}
-                </Select>
-              </FormControl>
+                    </MenuItem>
+                  )
+                })}
+              </Select>
             </Grid>
 
             {/* Effectiveness result preview */}
@@ -318,9 +343,16 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
             )}
 
             <Grid size={{ xs: 12 }}>
+              <Typography
+                variant='caption'
+                fontWeight={600}
+                color='text.secondary'
+                sx={{ display: 'block', mb: 0.75, fontSize: '0.8rem' }}
+              >
+                {f?.effectivenessNotes ?? 'Effectiveness Notes'}
+              </Typography>
               <TextField
                 fullWidth
-                label={f?.effectivenessNotes ?? 'Effectiveness Notes'}
                 multiline
                 rows={3}
                 value={effectivenessNotes}
@@ -337,26 +369,40 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
           <SectionHeader
             icon='ri-task-line'
             color='warning'
-            title={f?.newActionsEn ?? 'Actions & Next Review'}
-            subtitle='New actions required and next review schedule'
+            title={f?.newActions ?? 'Corrective Actions & Next Review'}
+            subtitle={f?.newActionsSubtitle ?? 'Corrective actions required and next review schedule'}
           />
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
+              <Typography
+                variant='caption'
+                fontWeight={600}
+                color='text.secondary'
+                sx={{ display: 'block', mb: 0.75, fontSize: '0.8rem' }}
+              >
+                {f?.newActionsEn ?? 'Corrective Actions (English)'}
+              </Typography>
               <TextField
                 fullWidth
-                label={f?.newActionsEn ?? 'New Actions (EN)'}
                 multiline
                 rows={3}
                 value={newActions}
                 onChange={e => setNewActions(e.target.value)}
-                placeholder='Describe new actions to be taken…'
+                placeholder='Describe corrective actions to be taken…'
                 sx={fieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
+              <Typography
+                variant='caption'
+                fontWeight={600}
+                color='text.secondary'
+                sx={{ display: 'block', mb: 0.75, fontSize: '0.8rem' }}
+              >
+                {f?.newActionsAr ?? 'Corrective Actions (Arabic)'}
+              </Typography>
               <TextField
                 fullWidth
-                label={f?.newActionsAr ?? 'New Actions (AR)'}
                 multiline
                 rows={3}
                 value={newActionsAr}
@@ -366,13 +412,19 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
               />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
+              <Typography
+                variant='caption'
+                fontWeight={600}
+                color='text.secondary'
+                sx={{ display: 'block', mb: 0.75, fontSize: '0.8rem' }}
+              >
+                {f?.nextReviewDate ?? 'Next Review Date'}
+              </Typography>
               <TextField
                 fullWidth
-                label={f?.nextReviewDate ?? 'Next Review Date'}
                 type='date'
                 value={nextReviewDate}
                 onChange={e => setNextReviewDate(e.target.value)}
-                InputLabelProps={{ shrink: true }}
                 sx={fieldSx}
               />
             </Grid>
