@@ -6,10 +6,17 @@ export const useFormValidation = ({ currentStep, isEdit, riskType, baseFormData 
   const s = t?.form?.steps
 
   const isStepValid = () => {
-    // First step always requires a title (both create step 1 and edit step 0)
+    // Step 0 create: must select a risk type
     if (currentStep === 0 && !isEdit) return riskType !== null
+
+    // Step 1 create / Step 0 edit: Basic Info — title required
     if (currentStep === 1 && !isEdit) return baseFormData.title.trim() !== ''
     if (currentStep === 0 && isEdit) return baseFormData.title.trim() !== ''
+
+    // Step 2 create / Step 1 edit: Ownership — departmentId + riskOwnerId required
+    if (currentStep === 2 && !isEdit) return !!baseFormData.departmentId?.trim() && !!baseFormData.riskOwnerId?.trim()
+    if (currentStep === 1 && isEdit) return !!baseFormData.departmentId?.trim() && !!baseFormData.riskOwnerId?.trim()
+
     return true
   }
 

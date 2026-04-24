@@ -2,19 +2,20 @@
 
 import { useState } from 'react'
 
+import Alert from '@mui/material/Alert'
+import Autocomplete from '@mui/material/Autocomplete'
+import Box from '@mui/material/Box'
+import Chip from '@mui/material/Chip'
 import Grid from '@mui/material/Grid'
 import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import Box from '@mui/material/Box'
-import Autocomplete from '@mui/material/Autocomplete'
-import Chip from '@mui/material/Chip'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
+import Typography from '@mui/material/Typography'
 
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
-import type { BaseRiskData } from '../types'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
+import type { BaseRiskData } from '../types'
 
 type Props = {
   formData: BaseRiskData
@@ -25,6 +26,18 @@ type Props = {
   users?: User[]
 }
 
+/**
+ * ResponsiblePartyForm — Ownership & Assignment step.
+ *
+ * Fields sent to POST /Risk and PUT /Risk/{id}:
+ *   - departmentId   → the department this risk belongs to (required)
+ *   - riskOwnerId    → the user who owns this risk (required)
+ *
+ * Fields shown in UI but NOT sent to the risk API:
+ *   - responsiblePartyId / responsibleDepartmentId
+ *   These are set exclusively via POST /Risk/controls (ControlCreatePayload).
+ *   An info banner explains this to the user.
+ */
 const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users = [] }: Props) => {
   const t = useRiskTranslations()
 
@@ -79,14 +92,12 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
             {t?.form?.responsibleParty?.pageTitle ?? 'Ownership & Assignment'}
           </Typography>
           <Typography variant='body1' color='text.secondary' sx={{ maxWidth: 480, mx: 'auto' }}>
-            {t?.form?.responsibleParty?.sectionSubtitle ??
-              'Assign responsibility to a department or a specific user — not both'}
+            {t?.form?.responsibleParty?.pageSubtitle ?? 'Assign the risk owner, department, and responsible party'}
           </Typography>
         </Box>
       </Grid>
 
-      {/* ── Responsible Party ── */}
-
+      {/* ── Section 1: Risk Department & Owner (sent to risk API) ── */}
       <Grid size={{ xs: 12 }}>
         <Box
           sx={{
@@ -102,16 +113,175 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
             '&:focus-within': { borderColor: 'primary.light' }
           }}
         >
-          {/* Header row */}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+          {/* Section header */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'primary.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-building-4-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+            </Box>
             <Box>
               <Typography variant='subtitle1' fontWeight={700} color='text.primary'>
-                {t?.form?.basicInfo?.responsiblePartySection ?? 'Responsible Party'}
+                {t?.form?.basicInfo?.sectionOwnershipTitle ?? 'Risk Ownership'}
               </Typography>
               <Typography variant='body2' color='text.secondary'>
-                {t?.form?.basicInfo?.responsiblePartyHint ??
-                  'Assign responsibility to a department or a specific user — not both'}
+                {t?.form?.basicInfo?.sectionOwnershipSubtitle ?? 'Assign the department and owner of this risk'}
               </Typography>
+            </Box>
+          </Box>
+
+          <Grid container spacing={2}>
+            {/* Department */}
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Autocomplete
+                fullWidth
+                options={departments}
+                getOptionLabel={dept => dept.name || ''}
+                isOptionEqualToValue={(o, v) => o.id === v.id}
+                renderOption={(props, dept) => {
+                  const { key, ...rest } = props
+                  return (
+                    <Box key={key} component='li' {...rest}>
+                      <Box>
+                        <Typography variant='body1'>{dept.name}</Typography>
+                        {dept.nameAr && (
+                          <Typography variant='body2' color='text.secondary' display='block'>
+                            {dept.nameAr}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                  )
+                }}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={t?.form?.basicInfo?.responsibleDepartmentLabel ?? 'Department'}
+                    placeholder={t?.form?.basicInfo?.searchDepartment ?? 'Search for a department...'}
+                    required
+                    sx={fieldSx}
+                  />
+                )}
+                value={departments.find(d => d.id === formData.departmentId) || null}
+                onChange={(_, v) => {
+                  onInputChange('departmentId')({ target: { value: v?.id || '', name: 'departmentId' } })
+                }}
+                filterOptions={(opts, { inputValue }) => {
+                  const q = inputValue.toLowerCase()
+                  return opts.filter(
+                    d =>
+                      d.name?.toLowerCase().includes(q) ||
+                      d.nameAr?.toLowerCase().includes(q) ||
+                      d.description?.toLowerCase().includes(q)
+                  )
+                }}
+              />
+            </Grid>
+
+            {/* Risk Owner */}
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Autocomplete
+                fullWidth
+                options={users}
+                getOptionLabel={u => u.fullName || ''}
+                isOptionEqualToValue={(o, v) => o.id === v.id}
+                renderOption={(props, u) => {
+                  const { key, ...rest } = props
+                  return (
+                    <Box key={key} component='li' {...rest}>
+                      <Box>
+                        <Typography variant='body1'>{u.fullName}</Typography>
+                        <Typography variant='body2' color='text.secondary'>
+                          {u.fullNameAr}
+                        </Typography>
+                        <Typography variant='caption' color='text.disabled' display='block'>
+                          {u.email}
+                          {u.jobTitle && ` — ${u.jobTitle}`}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  )
+                }}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={t?.form?.basicInfo?.riskOwnerLabel ?? 'Risk Owner'}
+                    placeholder={t?.form?.basicInfo?.searchUser ?? 'Search for a user...'}
+                    required
+                    sx={fieldSx}
+                  />
+                )}
+                value={users.find(u => u.id === formData.riskOwnerId) || null}
+                onChange={(_, v) => {
+                  onInputChange('riskOwnerId')({ target: { value: v?.id || '', name: 'riskOwnerId' } })
+                }}
+                filterOptions={(opts, { inputValue }) => {
+                  const q = inputValue.toLowerCase()
+                  return opts.filter(
+                    u =>
+                      u.fullName?.toLowerCase().includes(q) ||
+                      u.fullNameAr?.toLowerCase().includes(q) ||
+                      u.email?.toLowerCase().includes(q) ||
+                      u.jobTitle?.toLowerCase().includes(q)
+                  )
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Box>
+      </Grid>
+
+      {/* ── Section 2: Responsible Party (informational — comes from controls) ── */}
+      <Grid size={{ xs: 12 }}>
+        <Box
+          sx={{
+            p: 2.5,
+            border: '1.5px solid',
+            borderColor: 'divider',
+            borderRadius: '14px',
+            bgcolor: theme =>
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-info-mainChannel) / 0.04)'
+                : 'rgba(var(--mui-palette-info-mainChannel) / 0.02)',
+            transition: 'border-color 0.2s',
+            '&:focus-within': { borderColor: 'info.light' }
+          }}
+        >
+          {/* Section header */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '10px',
+                  bgcolor: 'info.lighter',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}
+              >
+                <i className='ri-user-settings-line' style={{ fontSize: 18, color: 'var(--mui-palette-info-main)' }} />
+              </Box>
+              <Box>
+                <Typography variant='subtitle1' fontWeight={700} color='text.primary'>
+                  {t?.form?.basicInfo?.responsiblePartySection ?? 'Responsible Party'}
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>
+                  {t?.form?.basicInfo?.responsiblePartyHint ??
+                    'Assign responsibility to a department or a specific user — not both'}
+                </Typography>
+              </Box>
             </Box>
             {ownershipType === 'department' && formData.responsibleDepartmentId && (
               <Chip
@@ -132,6 +302,18 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
               />
             )}
           </Box>
+
+          {/* Info banner */}
+          <Alert
+            severity='info'
+            icon={<i className='ri-information-line' style={{ fontSize: 18 }} />}
+            sx={{ borderRadius: '10px', mb: 2, py: 0.75 }}
+          >
+            <Typography variant='body2'>
+              {t?.form?.responsibleParty?.controlsHint ??
+                'This assignment is optional and informational. The authoritative responsible party is set when adding a control measure to this risk.'}
+            </Typography>
+          </Alert>
 
           {/* Toggle */}
           <ToggleButtonGroup
@@ -157,7 +339,7 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 transition: 'all 0.2s',
                 '&.Mui-selected': {
                   bgcolor: 'background.paper',
-                  color: 'primary.main',
+                  color: 'info.main',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                   '&:hover': { bgcolor: 'background.paper' }
                 },
@@ -201,7 +383,7 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 <TextField
                   {...params}
                   label={t?.form?.basicInfo?.responsibleDepartment ?? 'Responsible Department'}
-                  placeholder={t?.form?.basicInfo?.searchDepartment}
+                  placeholder={t?.form?.basicInfo?.searchDepartment ?? 'Search for a department...'}
                   helperText={t?.form?.basicInfo?.responsibleDepartmentHint}
                   sx={fieldSx}
                 />
@@ -238,7 +420,7 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                       </Typography>
                       <Typography variant='caption' color='text.disabled' display='block'>
                         {u.email}
-                        {u.jobTitle && ` - ${u.jobTitle}`}
+                        {u.jobTitle && ` — ${u.jobTitle}`}
                       </Typography>
                     </Box>
                   </Box>
@@ -248,7 +430,7 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 <TextField
                   {...params}
                   label={t?.form?.basicInfo?.responsibleUser ?? 'Responsible User'}
-                  placeholder={t?.form?.basicInfo?.searchUser}
+                  placeholder={t?.form?.basicInfo?.searchUser ?? 'Search for a user...'}
                   helperText={t?.form?.basicInfo?.responsibleUserHint}
                   sx={fieldSx}
                 />
@@ -262,9 +444,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 const q = inputValue.toLowerCase()
                 return opts.filter(
                   u =>
-                    u.fullName.toLowerCase().includes(q) ||
-                    u.fullNameAr.toLowerCase().includes(q) ||
-                    u.email.toLowerCase().includes(q) ||
+                    u.fullName?.toLowerCase().includes(q) ||
+                    u.fullNameAr?.toLowerCase().includes(q) ||
+                    u.email?.toLowerCase().includes(q) ||
                     u.jobTitle?.toLowerCase().includes(q)
                 )
               }}

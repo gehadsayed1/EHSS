@@ -1625,7 +1625,8 @@
         "pageTitle": "Ownership & Assignment",
         "pageSubtitle": "Assign the risk owner, department, and responsible party",
         "sectionTitle": "Responsible Party",
-        "sectionSubtitle": "Assign responsibility to a department or a specific user — not both"
+        "sectionSubtitle": "Assign responsibility to a department or a specific user — not both",
+        "controlsHint": "This assignment is optional and informational. The authoritative responsible party is set when adding a control measure to this risk."
       },
       "locationInfo": {
         "sectionLocationTitle": "Location & Activity",

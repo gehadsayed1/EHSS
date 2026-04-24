@@ -25,27 +25,12 @@ import {
   Alert,
   Snackbar,
   Card,
-  CardContent,
   InputAdornment,
   Chip,
   Divider,
   Autocomplete
 } from '@mui/material'
 
-// Field styling from design system
-const fieldSx = {
-  '& .MuiOutlinedInput-root': {
-    borderRadius: '14px',
-    transition: 'box-shadow 0.2s, border-color 0.2s',
-    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
-    '&:hover fieldset': { borderColor: 'primary.light' },
-    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
-    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
-  },
-  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
-  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
-}
 import { getJSAPaged } from '@/services/jsaService'
 import type { JSAResponse, JSAPagedParams } from '@/services/jsaService'
 import type { JSAPagedResponse } from '@/server/queries/jsaQueries'
@@ -59,6 +44,24 @@ import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
 import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+
+// ─── Shared field height helper ───────────────────────────────────────────────
+const INPUT_HEIGHT = 40
+const makeFieldSx = (active: boolean) => ({
+  '& .MuiOutlinedInput-root': {
+    height: INPUT_HEIGHT,
+    overflow: 'hidden',
+    borderRadius: '10px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    bgcolor: active ? 'primary.lighter' : 'transparent',
+    '& fieldset': { borderColor: active ? 'primary.light' : 'divider', borderWidth: active ? '2px' : '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.10)' }
+  },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 },
+  '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
+})
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 // Status options are built from dictionary inside the component
@@ -119,13 +122,43 @@ type JSAListTableProps = {
   sites?: Site[]
 }
 
-const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTableProps = {}) => {
+const JSAListTable = ({
+  initialData,
+  departments: ssrDepartments = [],
+  sites: ssrSites = []
+}: JSAListTableProps = {}) => {
   const router = useRouter()
   const { lang: locale } = useParams()
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const j = t?.jsa
   const dictionary = useDictionary()
+
+  // CSR fallback — fetch on mount if SSR props are empty
+  const [departments, setDepartments] = useState<Department[]>(ssrDepartments)
+  const [sites, setSites] = useState<Site[]>(ssrSites)
+
+  useEffect(() => {
+    if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
+    if (ssrSites.length > 0) setSites(ssrSites)
+    if (ssrDepartments.length === 0) {
+      import('@/libs/axios')
+        .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
+        .then(r => {
+          const d = r.data?.items ?? r.data ?? []
+          if (d.length > 0) setDepartments(d)
+        })
+        .catch(() => {})
+    }
+    if (ssrSites.length === 0) {
+      import('@/services/sitesService')
+        .then(m => m.getSites())
+        .then(s => {
+          if (s.length > 0) setSites(s)
+        })
+        .catch(() => {})
+    }
+  }, [])
 
   // ── State ──
   const [items, setItems] = useState<JSAResponse[]>(initialData?.items ?? [])
@@ -240,12 +273,30 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* ── Page Header ── */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+      >
         <Box>
-          <Typography variant='h5' fontWeight={700}>
-            {j?.title}
-          </Typography>
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'primary.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-file-list-3-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700}>
+              {j?.title}
+            </Typography>
+          </Box>
+          <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
             {j?.subtitle}
           </Typography>
         </Box>
@@ -253,83 +304,227 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
           variant='contained'
           startIcon={<i className='ri-add-line' />}
           onClick={() => setCreateOpen(true)}
-          sx={{ textTransform: 'none', fontWeight: 600 }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
           {j?.createJsa}
         </Button>
       </Box>
 
-      {/* ── Filter Card ── */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-        <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
-          <TextField
-            size='small'
-            placeholder={j?.searchPlaceholder}
-            value={search}
-            onChange={e => {
-              setSearch(e.target.value)
-              setPage(0)
-            }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <i className='ri-search-line' style={{ fontSize: 16, opacity: 0.5 }} />
-                </InputAdornment>
-              )
-            }}
-            sx={{ flex: 1, minWidth: 220, ...fieldSx }}
-          />
-
-          <Autocomplete
-            size='small'
-            options={STATUS_OPTIONS}
-            getOptionLabel={o => o.label}
-            isOptionEqualToValue={(o, v) => o.value === v.value}
-            value={selectedStatus}
-            onChange={(_, v) => {
-              setStatusFilter(v?.value as number | '')
-              setPage(0)
-            }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
-            renderInput={params => (
-              <TextField
-                {...params}
-                label={t?.table?.columns?.status}
-                placeholder={j?.statusFilter?.all}
-                sx={fieldSx}
+      {/* ── Filter Panel ── */}
+      <Box
+        sx={{
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: '14px',
+          bgcolor: 'background.paper',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Filter header */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            px: 2.5,
+            py: 1.25,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'action.hover'
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <i className='ri-filter-3-line' style={{ fontSize: 15, opacity: 0.6 }} />
+            <Typography
+              variant='caption'
+              fontWeight={700}
+              color='text.secondary'
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}
+            >
+              {t?.table?.filter?.label ?? 'Filters'}
+            </Typography>
+            {(!!search || statusFilter !== '') && (
+              <Chip
+                label={(!!search ? 1 : 0) + (statusFilter !== '' ? 1 : 0)}
+                size='small'
+                color='primary'
+                sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }}
               />
             )}
-            sx={{ minWidth: 160 }}
-          />
-
-          <Tooltip title={t?.common?.refresh}>
-            <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }}>
-              <i className='ri-refresh-line' />
-            </IconButton>
-          </Tooltip>
-
-          {!loading && (
-            <>
-              <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {!loading && (
               <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
-                {totalCount} {totalCount !== 1 ? t?.common?.resultsPlural : t?.common?.results}
+                {totalCount}{' '}
+                {totalCount !== 1 ? (t?.common?.resultsPlural ?? 'results') : (t?.common?.results ?? 'result')}
               </Typography>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            )}
+            {(!!search || statusFilter !== '') && (
+              <Button
+                size='small'
+                variant='text'
+                onClick={() => {
+                  setSearch('')
+                  setStatusFilter('')
+                  setPage(0)
+                }}
+                sx={{
+                  fontSize: '0.75rem',
+                  color: 'error.main',
+                  py: 0.25,
+                  px: 1,
+                  minWidth: 0,
+                  borderRadius: '6px',
+                  '&:hover': { bgcolor: 'error.lighter' }
+                }}
+              >
+                {t?.table?.filter?.clearAll ?? 'Clear all'}
+              </Button>
+            )}
+            <Tooltip title={t?.common?.refresh ?? 'Refresh'}>
+              <IconButton
+                onClick={fetchData}
+                size='small'
+                sx={{
+                  color: 'text.secondary',
+                  borderRadius: '8px',
+                  width: 28,
+                  height: 28,
+                  '&:hover': { bgcolor: 'action.selected', color: 'primary.main' }
+                }}
+              >
+                <i className='ri-refresh-line' style={{ fontSize: 15 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
+
+        {/* Filter fields */}
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap', px: 2.5, py: 2 }}>
+          {/* Search */}
+          <Box sx={{ flex: 1, minWidth: 220 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.filter?.searchLabel ?? 'Search'}
+            </Typography>
+            <TextField
+              size='small'
+              fullWidth
+              placeholder={j?.searchPlaceholder ?? 'Search JSAs…'}
+              value={search}
+              onChange={e => {
+                setSearch(e.target.value)
+                setPage(0)
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position='start'>
+                    <i className='ri-search-line' style={{ fontSize: 15, opacity: 0.45 }} />
+                  </InputAdornment>
+                ),
+                endAdornment: search ? (
+                  <InputAdornment position='end'>
+                    <IconButton
+                      size='small'
+                      onClick={() => {
+                        setSearch('')
+                        setPage(0)
+                      }}
+                      edge='end'
+                      sx={{ p: 0.25 }}
+                    >
+                      <i className='ri-close-line' style={{ fontSize: 14 }} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : undefined
+              }}
+              sx={makeFieldSx(!!search)}
+            />
+          </Box>
+
+          {/* Status */}
+          <Box sx={{ minWidth: 165 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.columns?.status ?? 'Status'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={STATUS_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedStatus}
+              onChange={(_, v) => {
+                setStatusFilter(v?.value as number | '')
+                setPage(0)
+              }}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={j?.statusFilter?.all ?? 'All Statuses'}
+                  sx={makeFieldSx(statusFilter !== '')}
+                />
+              )}
+            />
+          </Box>
+        </Box>
+
+        {/* Active filter chips */}
+        {(!!search || statusFilter !== '') && (
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', px: 2.5, pb: 1.5, pt: 0 }}>
+            {search && (
+              <Chip
+                size='small'
+                label={`${t?.table?.filter?.searchLabel ?? 'Search'}: "${search}"`}
+                onDelete={() => {
+                  setSearch('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+            {statusFilter !== '' && (
+              <Chip
+                size='small'
+                label={`${t?.table?.columns?.status ?? 'Status'}: ${STATUS_OPTIONS.find(o => String(o.value) === String(statusFilter))?.label}`}
+                onDelete={() => {
+                  setStatusFilter('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+          </Box>
+        )}
+      </Box>
 
       {/* ── Table / Empty / Loading ── */}
       {loading ? (
@@ -342,8 +537,8 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
           sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}
         >
           <Box sx={{ overflowX: 'auto' }}>
-            <TableContainer component={Paper} elevation={0} sx={{ minWidth: 900 }}>
-              <Table sx={{ tableLayout: 'fixed' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ minWidth: 1050 }}>
+              <Table sx={{ tableLayout: 'auto' }}>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
                     {[
@@ -358,11 +553,14 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                       <TableCell
                         key={col}
                         sx={{
-                          fontWeight: 600,
-                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                          fontSize: '0.72rem',
                           textTransform: 'uppercase',
-                          letterSpacing: 0.5,
-                          py: 1.75,
+                          letterSpacing: 0.7,
+                          color: 'text.secondary',
+                          py: 1.5,
+                          px: 2,
+                          whiteSpace: 'nowrap',
                           ...(index === 0 && {
                             position: 'sticky',
                             left: 0,
@@ -379,12 +577,15 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                     <TableCell
                       align='center'
                       sx={{
-                        fontWeight: 600,
-                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        fontSize: '0.72rem',
                         textTransform: 'uppercase',
-                        letterSpacing: 0.5,
-                        py: 1.75,
-                        width: 100,
+                        letterSpacing: 0.7,
+                        color: 'text.secondary',
+                        py: 1.5,
+                        px: 2,
+                        whiteSpace: 'nowrap',
+                        width: 120,
                         position: 'sticky',
                         right: 0,
                         zIndex: 1,
@@ -414,8 +615,9 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                       <TableCell
                         sx={{
                           py: 2,
-                          minWidth: 110,
-                          width: 110,
+                          px: 2,
+                          minWidth: 130,
+                          verticalAlign: 'top',
                           position: 'sticky',
                           left: 0,
                           zIndex: 1,
@@ -441,31 +643,49 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                       </TableCell>
 
                       {/* Task */}
-                      <TableCell sx={{ py: 2, minWidth: 250, width: 250 }}>
-                        <Typography variant='body2' fontWeight={600} noWrap>
+                      <TableCell sx={{ py: 2, px: 2, minWidth: 280, verticalAlign: 'top' }}>
+                        <Typography
+                          variant='body2'
+                          fontWeight={600}
+                          sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                        >
                           {jsa.taskName}
                         </Typography>
                         {jsa.taskNameAr && (
-                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
+                          <Typography
+                            variant='caption'
+                            color='text.secondary'
+                            dir='rtl'
+                            display='block'
+                            sx={{ whiteSpace: 'normal', wordBreak: 'break-word', mt: 0.25 }}
+                          >
                             {jsa.taskNameAr}
                           </Typography>
                         )}
                       </TableCell>
 
                       {/* Scope: location + department merged */}
-                      <TableCell sx={{ py: 2, minWidth: 160, width: 160 }}>
+                      <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
                         {jsa.locationName && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
-                            <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                            <Typography variant='body2' color='text.secondary' noWrap>
+                          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, mb: 0.5 }}>
+                            <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
+                            <Typography
+                              variant='body2'
+                              color='text.secondary'
+                              sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                            >
                               {jsa.locationName}
                             </Typography>
                           </Box>
                         )}
                         {jsa.departmentName && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                            <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                            <Typography variant='body2' color='text.secondary' noWrap>
+                          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
+                            <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
+                            <Typography
+                              variant='body2'
+                              color='text.secondary'
+                              sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                            >
                               {jsa.departmentName}
                             </Typography>
                           </Box>
@@ -478,12 +698,12 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                       </TableCell>
 
                       {/* Status */}
-                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                      <TableCell sx={{ py: 2, px: 2, minWidth: 120, verticalAlign: 'top' }}>
                         <JSAStatusChip status={jsa.status as JSATaskStatus} />
                       </TableCell>
 
                       {/* Steps count */}
-                      <TableCell sx={{ py: 2, minWidth: 80, width: 80 }}>
+                      <TableCell sx={{ py: 2, px: 2, minWidth: 100, verticalAlign: 'top' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                           <i className='ri-list-ordered' style={{ fontSize: 14, opacity: 0.5 }} />
                           <Chip
@@ -497,7 +717,7 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                       </TableCell>
 
                       {/* Expiry date */}
-                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                      <TableCell sx={{ py: 2, px: 2, minWidth: 130, verticalAlign: 'top' }}>
                         {jsa.expiryDate ? (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                             <i className='ri-calendar-event-line' style={{ fontSize: 13, opacity: 0.5 }} />
@@ -511,14 +731,18 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                       </TableCell>
 
                       {/* Created */}
-                      <TableCell sx={{ py: 2, minWidth: 120, width: 120 }}>
+                      <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
                           <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
                           <Typography variant='body2'>{new Date(jsa.createdAt).toLocaleDateString()}</Typography>
                         </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                          <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                          <Typography variant='caption' color='text.disabled'>
+                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
+                          <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
+                          <Typography
+                            variant='caption'
+                            color='text.disabled'
+                            sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                          >
                             {jsa.createdByName}
                           </Typography>
                         </Box>
@@ -529,7 +753,9 @@ const JSAListTable = ({ initialData, departments = [], sites = [] }: JSAListTabl
                         align='center'
                         sx={{
                           py: 2,
-                          width: 100,
+                          px: 1,
+                          width: 120,
+                          verticalAlign: 'top',
                           position: 'sticky',
                           right: 0,
                           zIndex: 1,

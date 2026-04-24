@@ -192,7 +192,7 @@ const JSAForm = ({
   // Steps
   const [steps, setSteps] = useState<FormStep[]>(editJSA ? hydrateSteps(editJSA) : [newStep(1)])
 
-  // Lookups — departments/sites come from SSR props; only hazards need client fetch
+  // Lookups — departments/sites seeded from SSR props with CSR fallback
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>(ssrDepartments)
   const [sites, setSites] = useState<Site[]>(ssrSites)
   const [hazardsList, setHazardsList] = useState<HazardListItem[]>([])
@@ -209,13 +209,36 @@ const JSAForm = ({
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  // Fetch only hazards client-side — departments/sites come from SSR props
+  // Fetch hazards always; departments/sites only if SSR props are empty
   useEffect(() => {
     setLoadingLookups(true)
-    getHazardsList()
-      .then(h => setHazardsList(h ?? []))
-      .catch(() => {})
-      .finally(() => setLoadingLookups(false))
+    const fetches: Promise<void>[] = [
+      getHazardsList()
+        .then(h => setHazardsList(h ?? []))
+        .catch(() => {})
+    ]
+    if (ssrDepartments.length === 0) {
+      fetches.push(
+        import('@/libs/axios')
+          .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
+          .then(r => {
+            const d = r.data?.items ?? r.data ?? []
+            if (d.length > 0) setDepartments(d)
+          })
+          .catch(() => {})
+      )
+    }
+    if (ssrSites.length === 0) {
+      fetches.push(
+        import('@/services/sitesService')
+          .then(m => m.getSites())
+          .then(s => {
+            if (s.length > 0) setSites(s)
+          })
+          .catch(() => {})
+      )
+    }
+    Promise.all(fetches).finally(() => setLoadingLookups(false))
   }, [])
 
   useEffect(() => {
@@ -684,7 +707,7 @@ const JSAForm = ({
     onTaskName: setTaskName,
     onTaskNameAr: setTaskNameAr,
     onDept: setSelectedDept,
-    onSite: setSelectedSite,
+    onSite: setSelectedSite
   }
 
   const sharedReviewProps = {

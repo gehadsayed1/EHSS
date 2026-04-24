@@ -7,12 +7,16 @@ import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { BaseRiskData, ChemicalRiskData, OtherRiskData, RiskType } from '../types'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { User } from '@/services/usersService'
 
 type ReviewStepProps = {
   baseFormData: BaseRiskData
   chemicalFormData: Partial<ChemicalRiskData>
   otherFormData: Partial<OtherRiskData>
   riskType: RiskType | null
+  departments?: Department[]
+  users?: User[]
 }
 
 const Field = ({ label, value }: { label: string; value?: string | null }) => {
@@ -29,9 +33,22 @@ const Field = ({ label, value }: { label: string; value?: string | null }) => {
   )
 }
 
-const ReviewStep = ({ baseFormData, chemicalFormData, otherFormData, riskType }: ReviewStepProps) => {
+const ReviewStep = ({
+  baseFormData,
+  chemicalFormData,
+  otherFormData,
+  riskType,
+  departments = [],
+  users = []
+}: ReviewStepProps) => {
   const t = useRiskTranslations()
   const sections = t?.form?.chemical?.sections as Record<string, { title: string }> | undefined
+
+  // Resolve names from IDs using lookup arrays
+  const departmentName = departments.find(d => d.id === baseFormData.departmentId)?.name
+  const riskOwnerName = users.find(u => u.id === baseFormData.riskOwnerId)?.fullName
+  const responsibleDeptName = departments.find(d => d.id === baseFormData.responsibleDepartmentId)?.name
+  const responsibleUserName = users.find(u => u.id === baseFormData.responsiblePartyId)?.fullName
 
   // Map chemicalFormData fields to their GHS section numbers
   const chemicalSections: { sectionKey: string; value?: string | null }[] = [
@@ -109,6 +126,86 @@ const ReviewStep = ({ baseFormData, chemicalFormData, otherFormData, riskType }:
                 label={t?.form?.basicInfo?.currentControlsAr ?? 'Current Controls (AR)'}
                 value={baseFormData.currentControlsAr}
               />
+            </Grid>
+          </CardContent>
+        </Card>
+
+        {/* ── Ownership ── */}
+        <Card sx={{ mb: 2 }}>
+          <CardContent>
+            <Typography variant='subtitle1' sx={{ fontWeight: 600, mb: 2 }}>
+              {t?.form?.basicInfo?.sectionOwnershipTitle ?? 'Ownership & Assignment'}
+            </Typography>
+            <Grid container spacing={2}>
+              {/* Department */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.5 }}>
+                  <i className='ri-building-4-line' style={{ fontSize: 13, marginInlineEnd: 4, opacity: 0.6 }} />
+                  {t?.form?.basicInfo?.responsibleDepartmentLabel ?? 'Department'}
+                </Typography>
+                {departmentName ? (
+                  <Chip
+                    size='small'
+                    color='primary'
+                    variant='tonal'
+                    label={departmentName}
+                    icon={<i className='ri-building-4-line' style={{ fontSize: 13 }} />}
+                  />
+                ) : (
+                  <Typography variant='body2' color='error.main' fontWeight={600}>
+                    {t?.common?.notSpecified ?? '— required'}
+                  </Typography>
+                )}
+              </Grid>
+
+              {/* Risk Owner */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.5 }}>
+                  <i className='ri-user-star-line' style={{ fontSize: 13, marginInlineEnd: 4, opacity: 0.6 }} />
+                  {t?.form?.basicInfo?.riskOwnerLabel ?? 'Risk Owner'}
+                </Typography>
+                {riskOwnerName ? (
+                  <Chip
+                    size='small'
+                    color='primary'
+                    variant='tonal'
+                    label={riskOwnerName}
+                    icon={<i className='ri-user-star-line' style={{ fontSize: 13 }} />}
+                  />
+                ) : (
+                  <Typography variant='body2' color='error.main' fontWeight={600}>
+                    {t?.common?.notSpecified ?? '— required'}
+                  </Typography>
+                )}
+              </Grid>
+
+              {/* Responsible Party — informational, from controls */}
+              {(responsibleDeptName || responsibleUserName) && (
+                <Grid size={{ xs: 12 }}>
+                  <Divider sx={{ my: 1 }} />
+                  <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.75 }}>
+                    <i className='ri-user-settings-line' style={{ fontSize: 13, marginInlineEnd: 4, opacity: 0.6 }} />
+                    {t?.form?.basicInfo?.responsiblePartySection ?? 'Responsible Party'}
+                  </Typography>
+                  {responsibleDeptName ? (
+                    <Chip
+                      size='small'
+                      color='info'
+                      variant='tonal'
+                      label={responsibleDeptName}
+                      icon={<i className='ri-building-line' style={{ fontSize: 13 }} />}
+                    />
+                  ) : (
+                    <Chip
+                      size='small'
+                      color='info'
+                      variant='tonal'
+                      label={responsibleUserName}
+                      icon={<i className='ri-user-line' style={{ fontSize: 13 }} />}
+                    />
+                  )}
+                </Grid>
+              )}
             </Grid>
           </CardContent>
         </Card>

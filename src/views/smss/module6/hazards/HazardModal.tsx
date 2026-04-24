@@ -76,11 +76,28 @@ type Props = {
   sites?: Site[]
 }
 
-const HazardModal = ({ open, editItem, onClose, onSuccess, sites = [] }: Props) => {
+const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] }: Props) => {
   const isEdit = !!editItem
   const t = useRiskTranslations()
   const m = t?.hazard?.modal
   const theme = useTheme()
+
+  // CSR fallback — fetch sites on open if SSR prop is empty
+  const [sites, setSites] = useState<Site[]>(ssrSites)
+
+  useEffect(() => {
+    if (!open) return
+    if (ssrSites.length > 0) {
+      setSites(ssrSites)
+      return
+    }
+    import('@/services/sitesService')
+      .then(m => m.getSites())
+      .then(s => {
+        if (s.length > 0) setSites(s)
+      })
+      .catch(() => {})
+  }, [open])
 
   const [step, setStep] = useState(0)
   const [form, setForm] = useState<HazardFormState>(emptyForm())

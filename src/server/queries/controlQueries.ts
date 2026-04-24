@@ -112,6 +112,14 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
     filtered = filtered.filter(c => (c.verificationStatus ?? 0) === Number(params.verificationStatus))
   }
 
+  if (params.responsibleUserId) {
+    filtered = filtered.filter(c => c.responsibleUserId === params.responsibleUserId)
+  }
+
+  if (params.responsibleDepartmentId) {
+    filtered = filtered.filter(c => c.responsibleDepartmentId === params.responsibleDepartmentId)
+  }
+
   // Step 4: paginate
   const page = params.Page ?? 1
   const totalCount = filtered.length

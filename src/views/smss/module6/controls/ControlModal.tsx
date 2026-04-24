@@ -178,8 +178,39 @@ const ControlModal = ({
   const [risksLoading, setRisksLoading] = useState(false)
   const [ownershipType, setOwnershipType] = useState<'department' | 'user'>('user')
 
-  const users = ssrUsers
-  const departments = ssrDepartments
+  // CSR fallback — fetch users/departments on open if SSR props are empty
+  const [users, setUsers] = useState<User[]>(ssrUsers)
+  const [departments, setDepartments] = useState<Department[]>(ssrDepartments)
+
+  useEffect(() => {
+    if (!open) return
+    if (ssrUsers.length > 0) setUsers(ssrUsers)
+    if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
+    if (ssrUsers.length === 0 || ssrDepartments.length === 0) {
+      const fetches: Promise<void>[] = []
+      if (ssrUsers.length === 0) {
+        fetches.push(
+          import('@/services/usersService')
+            .then(m => m.getUsers())
+            .then(u => {
+              if (u.length > 0) setUsers(u)
+            })
+            .catch(() => {})
+        )
+      }
+      if (ssrDepartments.length === 0) {
+        fetches.push(
+          import('@/libs/axios')
+            .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
+            .then(r => {
+              const d = r.data?.items ?? r.data ?? []
+              if (d.length > 0) setDepartments(d)
+            })
+            .catch(() => {})
+        )
+      }
+    }
+  }, [open])
 
   useEffect(() => {
     if (open) {

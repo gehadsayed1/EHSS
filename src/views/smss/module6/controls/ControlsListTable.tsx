@@ -17,7 +17,6 @@ import {
   TablePagination,
   InputAdornment,
   Card,
-  CardContent,
   Divider,
   Chip,
   Alert,
@@ -62,6 +61,24 @@ import ControlModal from './ControlModal'
 import LinkControlToRiskDialog from './LinkControlToRiskDialog'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+
+// ─── Shared field height helper ───────────────────────────────────────────────
+const INPUT_HEIGHT = 40
+const makeFieldSx = (active: boolean) => ({
+  '& .MuiOutlinedInput-root': {
+    height: INPUT_HEIGHT,
+    overflow: 'hidden',
+    borderRadius: '10px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    bgcolor: active ? 'primary.lighter' : 'transparent',
+    '& fieldset': { borderColor: active ? 'primary.light' : 'divider', borderWidth: active ? '2px' : '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.10)' }
+  },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 },
+  '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
+})
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -151,6 +168,32 @@ const ControlsListTable = ({
   const v = c?.verification ?? {}
   const dictionary = useDictionary()
 
+  // CSR fallback — fetch on mount if SSR props are empty
+  const [users, setUsers] = useState<User[]>(ssrUsers)
+  const [departments, setDepartments] = useState<Department[]>(ssrDepartments)
+
+  useEffect(() => {
+    if (ssrUsers.length > 0) setUsers(ssrUsers)
+    if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
+    if (ssrUsers.length === 0) {
+      import('@/services/usersService')
+        .then(m => m.getUsers())
+        .then(u => {
+          if (u.length > 0) setUsers(u)
+        })
+        .catch(() => {})
+    }
+    if (ssrDepartments.length === 0) {
+      import('@/libs/axios')
+        .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
+        .then(r => {
+          const d = r.data?.items ?? r.data ?? []
+          if (d.length > 0) setDepartments(d)
+        })
+        .catch(() => {})
+    }
+  }, [])
+
   // Create translated control types based on current locale
   const translatedControlTypes = CONTROL_TYPES.map(type => ({
     ...type,
@@ -175,7 +218,7 @@ const ControlsListTable = ({
 
   const USER_OPTIONS = [
     { value: '', label: l?.allUsers ?? 'All Users' },
-    ...ssrUsers.map(u => ({
+    ...users.map(u => ({
       value: u.id,
       label: locale === 'ar' && u.fullNameAr ? u.fullNameAr : ((u as any).fullName ?? (u as any).userName ?? u.id)
     }))
@@ -183,7 +226,7 @@ const ControlsListTable = ({
 
   const DEPARTMENT_OPTIONS = [
     { value: '', label: l?.allDepartments ?? 'All Departments' },
-    ...ssrDepartments.map(d => ({
+    ...departments.map(d => ({
       value: d.id,
       label: locale === 'ar' && d.nameAr ? d.nameAr : d.name
     }))
@@ -337,12 +380,30 @@ const ControlsListTable = ({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Page Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+      >
         <Box>
-          <Typography variant='h5' fontWeight={700}>
-            {l.title ?? c?.title}
-          </Typography>
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'success.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-shield-check-line' style={{ fontSize: 18, color: 'var(--mui-palette-success-main)' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700}>
+              {l.title ?? c?.title}
+            </Typography>
+          </Box>
+          <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
             {l.subtitle}
           </Typography>
         </Box>
@@ -353,130 +414,414 @@ const ControlsListTable = ({
             setEditTarget(null)
             setModalOpen(true)
           }}
-          sx={{ textTransform: 'none', fontWeight: 600 }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
           {c?.createControl}
         </Button>
       </Box>
 
-      {/* Filter Card */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-        <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
-          <TextField
-            size='small'
-            placeholder={l.searchPlaceholder}
-            value={search}
-            onChange={e => {
-              setSearch(e.target.value)
-              setPage(0)
-            }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <i className='ri-search-line' style={{ fontSize: 16, opacity: 0.5 }} />
-                </InputAdornment>
-              )
-            }}
-            sx={{ flex: 1, minWidth: 220, ...fieldSx }}
-          />
-
-          <Autocomplete
-            size='small'
-            options={CONTROL_TYPE_OPTIONS}
-            getOptionLabel={o => o.label}
-            isOptionEqualToValue={(o, v) => o.value === v.value}
-            value={selectedControlType}
-            onChange={(_, v) => {
-              const val = v?.value
-              setControlTypeFilter(val === '' ? '' : Number(val))
-              setPage(0)
-            }}
-            renderInput={params => (
-              <TextField
-                {...params}
-                label={l.controlTypeFilter ?? 'Control Type'}
-                placeholder={l.allTypes}
-                sx={fieldSx}
+      {/* Filter Panel */}
+      <Box
+        sx={{
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: '14px',
+          bgcolor: 'background.paper',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Filter header */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            px: 2.5,
+            py: 1.25,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'action.hover'
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <i className='ri-filter-3-line' style={{ fontSize: 15, opacity: 0.6 }} />
+            <Typography
+              variant='caption'
+              fontWeight={700}
+              color='text.secondary'
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}
+            >
+              {t?.table?.filter?.label ?? 'Filters'}
+            </Typography>
+            {hasFilters && (
+              <Chip
+                label={
+                  (!!search ? 1 : 0) +
+                  (controlTypeFilter !== '' ? 1 : 0) +
+                  (verificationFilter !== '' ? 1 : 0) +
+                  (!!responsibleUserFilter ? 1 : 0) +
+                  (!!responsibleDepartmentFilter ? 1 : 0)
+                }
+                size='small'
+                color='primary'
+                sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }}
               />
             )}
-            sx={{ minWidth: 175 }}
-          />
-
-          <Autocomplete
-            size='small'
-            options={VERIFICATION_OPTIONS}
-            getOptionLabel={o => o.label}
-            isOptionEqualToValue={(o, v) => o.value === v.value}
-            value={selectedVerification}
-            onChange={(_, v) => {
-              const val = v?.value
-              setVerificationFilter(val === '' ? '' : Number(val))
-              setPage(0)
-            }}
-            renderInput={params => (
-              <TextField {...params} label={l.verificationFilter ?? 'Verification'} placeholder={v?.all} sx={fieldSx} />
-            )}
-            sx={{ minWidth: 165 }}
-          />
-
-          <Autocomplete
-            size='small'
-            options={USER_OPTIONS}
-            getOptionLabel={o => o.label}
-            isOptionEqualToValue={(o, v) => o.value === v.value}
-            value={selectedUser}
-            onChange={(_, v) => {
-              setResponsibleUserFilter(v?.value ?? '')
-              setPage(0)
-            }}
-            renderInput={params => (
-              <TextField
-                {...params}
-                label={l.responsibleUserFilter ?? 'Responsible User'}
-                placeholder={l.allUsers}
-                sx={fieldSx}
-              />
-            )}
-            sx={{ minWidth: 175 }}
-          />
-
-          <Autocomplete
-            size='small'
-            options={DEPARTMENT_OPTIONS}
-            getOptionLabel={o => o.label}
-            isOptionEqualToValue={(o, v) => o.value === v.value}
-            value={selectedDepartment}
-            onChange={(_, v) => {
-              setResponsibleDepartmentFilter(v?.value ?? '')
-              setPage(0)
-            }}
-            renderInput={params => (
-              <TextField
-                {...params}
-                label={l.responsibleDepartmentFilter ?? col.responsibleDepartment ?? 'Responsible Department'}
-                placeholder={l.allDepartments ?? 'All Departments'}
-                sx={fieldSx}
-              />
-            )}
-            sx={{ minWidth: 190 }}
-          />
-
-          <Tooltip title={t?.common?.refresh}>
-            <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }}>
-              <i className='ri-refresh-line' />
-            </IconButton>
-          </Tooltip>
-
-          {!loading && (
-            <>
-              <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {!loading && (
               <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
                 {totalCount} {totalCount !== 1 ? (l.resultsPlural ?? 'results') : (l.results ?? 'result')}
               </Typography>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            )}
+            {hasFilters && (
+              <Button
+                size='small'
+                variant='text'
+                onClick={() => {
+                  setSearch('')
+                  setControlTypeFilter('')
+                  setVerificationFilter('')
+                  setResponsibleUserFilter('')
+                  setResponsibleDepartmentFilter('')
+                  setPage(0)
+                }}
+                sx={{
+                  fontSize: '0.75rem',
+                  color: 'error.main',
+                  py: 0.25,
+                  px: 1,
+                  minWidth: 0,
+                  borderRadius: '6px',
+                  '&:hover': { bgcolor: 'error.lighter' }
+                }}
+              >
+                {t?.table?.filter?.clearAll ?? 'Clear all'}
+              </Button>
+            )}
+            <Tooltip title={t?.common?.refresh ?? 'Refresh'}>
+              <IconButton
+                onClick={fetchData}
+                size='small'
+                sx={{
+                  color: 'text.secondary',
+                  borderRadius: '8px',
+                  width: 28,
+                  height: 28,
+                  '&:hover': { bgcolor: 'action.selected', color: 'primary.main' }
+                }}
+              >
+                <i className='ri-refresh-line' style={{ fontSize: 15 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
+
+        {/* Filter fields */}
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap', px: 2.5, py: 2 }}>
+          {/* Search */}
+          <Box sx={{ flex: 1, minWidth: 220 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.filter?.searchLabel ?? 'Search'}
+            </Typography>
+            <TextField
+              size='small'
+              fullWidth
+              placeholder={l.searchPlaceholder ?? 'Search controls…'}
+              value={search}
+              onChange={e => {
+                setSearch(e.target.value)
+                setPage(0)
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position='start'>
+                    <i className='ri-search-line' style={{ fontSize: 15, opacity: 0.45 }} />
+                  </InputAdornment>
+                ),
+                endAdornment: search ? (
+                  <InputAdornment position='end'>
+                    <IconButton
+                      size='small'
+                      onClick={() => {
+                        setSearch('')
+                        setPage(0)
+                      }}
+                      edge='end'
+                      sx={{ p: 0.25 }}
+                    >
+                      <i className='ri-close-line' style={{ fontSize: 14 }} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : undefined
+              }}
+              sx={makeFieldSx(!!search)}
+            />
+          </Box>
+
+          {/* Control Type */}
+          <Box sx={{ minWidth: 175 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {l.controlTypeFilter ?? 'Control Type'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={CONTROL_TYPE_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedControlType}
+              onChange={(_, v) => {
+                const val = v?.value
+                setControlTypeFilter(val === '' ? '' : Number(val))
+                setPage(0)
+              }}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={l.allTypes ?? 'All Types'}
+                  sx={makeFieldSx(controlTypeFilter !== '')}
+                />
+              )}
+            />
+          </Box>
+
+          {/* Verification */}
+          <Box sx={{ minWidth: 170 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {l.verificationFilter ?? 'Verification'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={VERIFICATION_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedVerification}
+              onChange={(_, v) => {
+                const val = v?.value
+                setVerificationFilter(val === '' ? '' : Number(val))
+                setPage(0)
+              }}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={v?.all ?? 'All Verification'}
+                  sx={makeFieldSx(verificationFilter !== '')}
+                />
+              )}
+            />
+          </Box>
+
+          {/* Responsible User */}
+          <Box sx={{ minWidth: 175 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {l.responsibleUserFilter ?? 'Responsible User'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={USER_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedUser}
+              onChange={(_, v) => {
+                setResponsibleUserFilter(v?.value ?? '')
+                setPage(0)
+              }}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={l.allUsers ?? 'All Users'}
+                  sx={makeFieldSx(!!responsibleUserFilter)}
+                />
+              )}
+            />
+          </Box>
+
+          {/* Responsible Department */}
+          <Box sx={{ minWidth: 190 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {l.responsibleDepartmentFilter ?? col.responsibleDepartment ?? 'Department'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={DEPARTMENT_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedDepartment}
+              onChange={(_, v) => {
+                setResponsibleDepartmentFilter(v?.value ?? '')
+                setPage(0)
+              }}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={l.allDepartments ?? 'All Departments'}
+                  sx={makeFieldSx(!!responsibleDepartmentFilter)}
+                />
+              )}
+            />
+          </Box>
+        </Box>
+
+        {/* Active filter chips */}
+        {hasFilters && (
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', px: 2.5, pb: 1.5, pt: 0 }}>
+            {search && (
+              <Chip
+                size='small'
+                label={`${t?.table?.filter?.searchLabel ?? 'Search'}: "${search}"`}
+                onDelete={() => {
+                  setSearch('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+            {controlTypeFilter !== '' && (
+              <Chip
+                size='small'
+                label={`${l.controlTypeFilter ?? 'Type'}: ${CONTROL_TYPE_OPTIONS.find(o => String(o.value) === String(controlTypeFilter))?.label}`}
+                onDelete={() => {
+                  setControlTypeFilter('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+            {verificationFilter !== '' && (
+              <Chip
+                size='small'
+                label={`${l.verificationFilter ?? 'Verification'}: ${VERIFICATION_OPTIONS.find(o => String(o.value) === String(verificationFilter))?.label}`}
+                onDelete={() => {
+                  setVerificationFilter('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+            {responsibleUserFilter && (
+              <Chip
+                size='small'
+                label={`${l.responsibleUserFilter ?? 'User'}: ${USER_OPTIONS.find(o => o.value === responsibleUserFilter)?.label}`}
+                onDelete={() => {
+                  setResponsibleUserFilter('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+            {responsibleDepartmentFilter && (
+              <Chip
+                size='small'
+                label={`${l.responsibleDepartmentFilter ?? 'Dept'}: ${DEPARTMENT_OPTIONS.find(o => o.value === responsibleDepartmentFilter)?.label}`}
+                onDelete={() => {
+                  setResponsibleDepartmentFilter('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+          </Box>
+        )}
+      </Box>
 
       {/* Table / Empty / Loading */}
       {loading ? (
@@ -496,8 +841,8 @@ const ControlsListTable = ({
           sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}
         >
           <Box sx={{ overflowX: 'auto' }}>
-            <TableContainer component={Paper} elevation={0} sx={{ minWidth: 1000 }}>
-              <Table sx={{ tableLayout: 'fixed' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ minWidth: 1200 }}>
+              <Table sx={{ tableLayout: 'auto' }}>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
                     {[
@@ -513,11 +858,14 @@ const ControlsListTable = ({
                       <TableCell
                         key={h}
                         sx={{
-                          fontWeight: 600,
-                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                          fontSize: '0.72rem',
                           textTransform: 'uppercase',
-                          letterSpacing: 0.5,
-                          py: 1.75,
+                          letterSpacing: 0.7,
+                          color: 'text.secondary',
+                          py: 1.5,
+                          px: 2,
+                          whiteSpace: 'nowrap',
                           ...(index === 0 && {
                             position: 'sticky',
                             left: 0,
@@ -534,12 +882,15 @@ const ControlsListTable = ({
                     <TableCell
                       align='center'
                       sx={{
-                        fontWeight: 600,
-                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        fontSize: '0.72rem',
                         textTransform: 'uppercase',
-                        letterSpacing: 0.5,
-                        py: 1.75,
-                        width: 100,
+                        letterSpacing: 0.7,
+                        color: 'text.secondary',
+                        py: 1.5,
+                        px: 2,
+                        whiteSpace: 'nowrap',
+                        width: 120,
                         position: 'sticky',
                         right: 0,
                         zIndex: 1,
@@ -569,8 +920,9 @@ const ControlsListTable = ({
                         <TableCell
                           sx={{
                             py: 2,
-                            minWidth: 110,
-                            width: 110,
+                            px: 2,
+                            minWidth: 140,
+                            verticalAlign: 'top',
                             position: 'sticky',
                             left: 0,
                             zIndex: 2,
@@ -602,17 +954,12 @@ const ControlsListTable = ({
                         </TableCell>
 
                         {/* Control description */}
-                        <TableCell sx={{ py: 2, minWidth: 200, maxWidth: 240, width: 240, overflow: 'hidden' }}>
+                        <TableCell sx={{ py: 2, px: 2, minWidth: 260, verticalAlign: 'top' }}>
                           <Tooltip title={ctrl.description || ''} arrow placement='top-start'>
                             <Typography
                               variant='body2'
                               fontWeight={600}
-                              sx={{
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                                display: 'block'
-                              }}
+                              sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                             >
                               {ctrl.description}
                             </Typography>
@@ -623,12 +970,7 @@ const ControlsListTable = ({
                                 variant='caption'
                                 color='text.secondary'
                                 dir='rtl'
-                                sx={{
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                  display: 'block'
-                                }}
+                                sx={{ whiteSpace: 'normal', wordBreak: 'break-word', display: 'block', mt: 0.25 }}
                               >
                                 {ctrl.descriptionAr}
                               </Typography>
@@ -637,7 +979,7 @@ const ControlsListTable = ({
                         </TableCell>
 
                         {/* Linked Risk */}
-                        <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
+                        <TableCell sx={{ py: 2, px: 2, minWidth: 200, verticalAlign: 'top' }}>
                           {ctrl.riskRegisterId ? (
                             <Tooltip title={l.openRiskDetail ?? 'Open Risk Detail'} arrow>
                               <Box
