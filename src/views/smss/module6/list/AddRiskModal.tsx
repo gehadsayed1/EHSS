@@ -9,6 +9,7 @@ import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 import RiskTypeSelector from './components/RiskTypeSelector'
@@ -27,6 +28,12 @@ import { useRiskForm } from './hooks/useRiskForm'
 import { useFormValidation } from './hooks/useFormValidation'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
+// Service Imports
+import axiosInstance from '@/libs/axios'
+import { getUsers } from '@/services/usersService'
+import { getSites } from '@/services/sitesService'
+import { getActivities } from '@/services/activitiesService'
+
 // Type Imports
 import type { RiskModalProps } from './types'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -39,16 +46,55 @@ const AddRiskModal = ({
   open,
   handleClose,
   riskData,
-  departments = [],
-  users = [],
-  sites = [],
-  activities = [],
+  departments: ssrDepartments = [],
+  users: ssrUsers = [],
+  sites: ssrSites = [],
+  activities: ssrActivities = [],
   statuses = [],
   onSuccess
 }: RiskModalProps) => {
   const [loading, setLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [lookupLoading, setLookupLoading] = useState(false)
+
+  // Client-side lookup state — seeded from SSR props, fetched fresh on open
+  const [departments, setDepartments] = useState<Department[]>(ssrDepartments)
+  const [users, setUsers] = useState<User[]>(ssrUsers)
+  const [sites, setSites] = useState<Site[]>(ssrSites)
+  const [activities, setActivities] = useState<Activity[]>(ssrActivities)
+
   const t = useRiskTranslations()
+
+  // Fetch all lookups client-side when modal opens.
+  // This guarantees data even when SSR lookup fetches fail (auth timing, etc.)
+  useEffect(() => {
+    if (!open) return
+
+    // If SSR already gave us all data, use it directly
+    if (ssrDepartments.length > 0 && ssrUsers.length > 0 && ssrSites.length > 0 && ssrActivities.length > 0) {
+      setDepartments(ssrDepartments)
+      setUsers(ssrUsers)
+      setSites(ssrSites)
+      setActivities(ssrActivities)
+      return
+    }
+
+    setLookupLoading(true)
+    Promise.all([
+      axiosInstance.get('/Departments/paged?Page=1&PageSize=500').then(r => r.data?.items ?? r.data ?? []),
+      getUsers(),
+      getSites(),
+      getActivities()
+    ])
+      .then(([depts, usrs, sts, acts]) => {
+        if (depts.length > 0) setDepartments(depts)
+        if (usrs.length > 0) setUsers(usrs)
+        if (sts.length > 0) setSites(sts)
+        if (acts.length > 0) setActivities(acts.filter((a: Activity) => a.isActive))
+      })
+      .catch(err => console.error('[AddRiskModal] lookup fetch failed:', err))
+      .finally(() => setLookupLoading(false))
+  }, [open])
 
   const {
     currentStep,
@@ -213,6 +259,15 @@ const AddRiskModal = ({
             </Alert>
           )}
 
+          {lookupLoading && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 3, gap: 1.5 }}>
+              <CircularProgress size={20} />
+              <Typography variant='body2' color='text.secondary'>
+                {t?.common?.loading ?? 'Loading...'}
+              </Typography>
+            </Box>
+          )}
+
           <form onSubmit={handleSubmit}>
             {/* ── Step 0 create: Risk Type selector ── */}
             {currentStep === 0 && !isEdit && (
@@ -285,6 +340,8 @@ const AddRiskModal = ({
                 chemicalFormData={chemicalFormData}
                 otherFormData={otherFormData}
                 riskType={riskType}
+                departments={departments}
+                users={users}
               />
             )}
           </form>

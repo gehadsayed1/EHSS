@@ -1625,7 +1625,8 @@
         "pageTitle": "الملكية والتعيين",
         "pageSubtitle": "تعيين مالك الخطر والقسم والطرف المسؤول",
         "sectionTitle": "الطرف المسؤول",
-        "sectionSubtitle": "تعيين المسؤولية لقسم أو مستخدم محدد - وليس كليهما"
+        "sectionSubtitle": "تعيين المسؤولية لقسم أو مستخدم محدد - وليس كليهما",
+        "controlsHint": "هذا التعيين اختياري وللإشارة فقط. يتم تحديد الطرف المسؤول الرسمي عند إضافة إجراء تحكم لهذه المخاطرة."
       },
       "locationInfo": {
         "sectionLocationTitle": "الموقع والنشاط",
@@ -1966,7 +1967,13 @@
       "verification": {
         "notVerified": "غير محقق",
         "inProgress": "قيد التحقق",
-        "verified": "محقق"
+        "verified": "محقق",
+        "startVerification": "بدء التحقق",
+        "markVerified": "تم التحقق",
+        "verifiedBadge": "محقق",
+        "noMethod": "لم يتم تحديد طريقة التحقق",
+        "autoInProgress": "تم تغيير الحالة إلى قيد التحقق — تم اكتشاف طريقة تحقق",
+        "updateFailed": "فشل تحديث حالة التحقق"
       }
     },
     "assessment": {
@@ -2033,12 +2040,13 @@
         "reviewDate": "تاريخ المراجعة",
         "effectivenessResult": "نتيجة الفعالية",
         "effectivenessNotes": "ملاحظات الفعالية",
-        "newActionsEn": "إجراءات جديدة (EN)",
-        "newActionsAr": "إجراءات جديدة (AR)",
+        "newActionsEn": "الإجراءات التصحيحية (بالإنجليزية)",
+        "newActionsAr": "الإجراءات التصحيحية (بالعربية)",
+        "newActionsSubtitle": "الإجراءات التصحيحية المطلوبة وجدول المراجعة القادمة",
         "nextReviewDate": "تاريخ المراجعة القادمة",
         "requiresUpdate": "يتطلب تحديثاً",
         "notes": "ملاحظات",
-        "newActions": "إجراءات جديدة"
+        "newActions": "الإجراءات التصحيحية"
       },
       "empty": {
         "title": "لا توجد مراجعات بعد",

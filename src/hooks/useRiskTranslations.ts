@@ -74,7 +74,7 @@ export interface RiskDict {
     noRisksHint: string
     columns: Record<string, string>
     actions: Record<string, string>
-    filter: { status: string; department: string; allStatuses: string; allDepartments: string }
+    filter: { label: string; searchLabel: string; clearAll: string; status: string; department: string; allStatuses: string; allDepartments: string }
     delete: { title: string; message: string; success: string; failed: string; failedHasRelated: string }
     snackbar: {
       created: string

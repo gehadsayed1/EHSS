@@ -9,7 +9,8 @@
  *   - Cache tag wiring so mutations can bust stale data
  *
  * Revalidation strategy:
- *   - revalidate: 300 (5 min background refresh) — these change infrequently
+ *   - revalidate: 0 (always fresh) for users and departments — critical for form dropdowns
+ *   - revalidate: 300 for sites and activities — change infrequently
  *   - tags: [...] — immediate invalidation when the domain data changes
  */
 
@@ -42,10 +43,11 @@ export async function fetchDepartments(): Promise<Department[]> {
   try {
     const query = buildQuery({ Page: 1, PageSize: 500 })
     const res = await serverFetch<DepartmentListResponse>(`/Departments/paged${query}`, {
-      next: { revalidate: 300, tags: [CACHE_TAGS.departments] }
+      next: { revalidate: 0, tags: [CACHE_TAGS.departments] }
     })
     return res?.items ?? []
-  } catch {
+  } catch (err) {
+    console.error('[fetchDepartments] failed:', err)
     return []
   }
 }
@@ -55,21 +57,28 @@ export async function fetchDepartments(): Promise<Department[]> {
 export interface UserListResponse {
   data?: User[]
   items?: User[]
+  totalCount?: number
 }
 
 /**
  * Fetch all active users for form dropdowns (risk owner, responsible party).
+ * Uses /Users/paged with a large PageSize to get all users in one call.
  * Tagged with CACHE_TAGS.users — 5-min background refresh.
+ *
+ * Response shape mirrors what getUsers() (axios) handles:
+ *   { data: User[] }  OR  { items: User[] }  OR  User[]
  */
 export async function fetchUsers(): Promise<User[]> {
   try {
-    const res = await serverFetch<User[] | UserListResponse>('/Users', {
-      next: { revalidate: 300, tags: [CACHE_TAGS.users] }
+    const query = buildQuery({ Page: 1, PageSize: 500 })
+    const res = await serverFetch<User[] | UserListResponse>(`/Users/paged${query}`, {
+      next: { revalidate: 0, tags: [CACHE_TAGS.users] }
     })
-    // Handle both array and wrapped responses
     if (Array.isArray(res)) return res
+    // Mirror the same fallback chain as getUsers() in usersService.ts
     return (res as UserListResponse)?.data ?? (res as UserListResponse)?.items ?? []
-  } catch {
+  } catch (err) {
+    console.error('[fetchUsers] failed:', err)
     return []
   }
 }
