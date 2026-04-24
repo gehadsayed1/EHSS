@@ -10,14 +10,15 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useInjuries } from '@/hooks/useInjuries'
 import { createInjury, deleteInjury, updateInjury } from '@/services/incident'
 import type { Injury, InjuryPayload } from '@/types/incidents'
-import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
+import IncidentCrudSection, {
+  type CrudColumn,
+  type CrudFieldConfig
+} from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import UserPicker from '@/components/ssmsComponents/UserPicker'
 import { BODY_PARTS_MAP_AR, BODY_PARTS_MAP_EN, BODY_PARTS_REVERSE_MAP_ALL } from '@/data/bodyPartsData'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
-
-
 
 type Props = {
   incidentId: string
@@ -46,11 +47,13 @@ const BodyAreaSummary = ({
   if (parts.length === 0) return null
 
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 4, p: 4, bgcolor: 'background.neutral', borderRadius: 1 }}>
-      <Typography variant="subtitle2" sx={{ width: '100%', mb: 1 }}>
+    <Box
+      sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 4, p: 4, bgcolor: 'background.neutral', borderRadius: 1 }}
+    >
+      <Typography variant='subtitle2' sx={{ width: '100%', mb: 1 }}>
         {dictionary['shared']?.SelectedAreas || 'Selected Areas'}:
       </Typography>
-      {parts.map((part) => (
+      {parts.map(part => (
         <Chip
           key={part}
           label={part}
@@ -59,17 +62,12 @@ const BodyAreaSummary = ({
 
             setValue('bodyArea', newValue)
           }}
-          size="small"
-          color="primary"
-          variant="outlined"
+          size='small'
+          color='primary'
+          variant='outlined'
         />
       ))}
-      <Button
-        size="small"
-        color="error"
-        onClick={() => setValue('bodyArea', '')}
-        sx={{ ml: 'auto' }}
-      >
+      <Button size='small' color='error' onClick={() => setValue('bodyArea', '')} sx={{ ml: 'auto' }}>
         {isArabic ? 'مسح الكل' : 'Clear All'}
       </Button>
     </Box>
@@ -87,16 +85,25 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     personName: v.pipe(
       v.string(),
       v.nonEmpty(isArabic ? 'اسم الشخص مطلوب' : 'Person name is required'),
-      v.regex(
-        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
-        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+      v.check(
+        val => ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
+        isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
       )
     ),
-    jobTitle: v.string(),
-    injuryType: v.pipe(v.number(isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required'), v.minValue(1, isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required')),
+    jobTitle: v.optional(v.string(), ''),
+    injuryType: v.pipe(
+      v.number(isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required'),
+      v.minValue(1, isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required')
+    ),
     bodyArea: v.pipe(v.string(), v.nonEmpty(isArabic ? 'منطقة الجسم مطلوبة' : 'Body area is required')),
-    firstAidType: v.pipe(v.number(isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required'), v.minValue(1, isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required')),
-    healthStatus: v.pipe(v.number(isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required'), v.minValue(1, isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required'))
+    firstAidType: v.pipe(
+      v.number(isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required'),
+      v.minValue(1, isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required')
+    ),
+    healthStatus: v.pipe(
+      v.number(isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required'),
+      v.minValue(1, isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required')
+    )
   })
 
   const defaultFormValues: InjuryPayload = {
@@ -129,7 +136,12 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     { value: 4, label: 'Critical' }
   ]
 
-  const mergeSelectOptions = (defaults: SelectOption[], data: any[] | undefined, valFn: (i: any) => number, labelFn: (i: any) => string) => {
+  const mergeSelectOptions = (
+    defaults: SelectOption[],
+    data: any[] | undefined,
+    valFn: (i: any) => number,
+    labelFn: (i: any) => string
+  ) => {
     const options = [...defaults]
 
     if (data) {
@@ -143,8 +155,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
       })
     }
 
-
-return options
+    return options
   }
 
   const injuryTypeOptions = useMemo(
@@ -192,12 +203,17 @@ return options
     { header: shared.JobTitle || 'Job Title', render: injury => injury.jobTitle },
     {
       header: shared.InjuryType || 'Injury Type',
-      render: injury => <Chip label={injury.injuryTypeName} size='small' variant='outlined' sx={{ borderRadius: '4px' }} />
+      render: injury => (
+        <Chip label={injury.injuryTypeName} size='small' variant='outlined' sx={{ borderRadius: '4px' }} />
+      )
     },
     {
       header: shared.BodyAreas || 'Injury Areas',
       render: injury => {
-        const areas = (injury.bodyArea || '').split(',').map(s => s.trim()).filter(Boolean)
+        const areas = (injury.bodyArea || '')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
 
         if (areas.length <= 3) {
           return areas.join('، ')
@@ -254,10 +270,13 @@ return options
       label: shared.PersonName || 'Person Name / اسم الشخص المصاب',
       type: 'custom',
       gridCols: 12,
-      render: (field, { setValue }) => (
+      render: (field, { setValue }, errors) => (
         <UserPicker
           label={shared.PersonName || 'Person Name'}
           value={field.value || ''}
+          error={Boolean(errors?.personName)}
+          helperText={(errors?.personName as any)?.message}
+          locale={locale}
           onChange={(name, jobTitle) => {
             field.onChange(name)
 
@@ -269,38 +288,72 @@ return options
       )
     },
     { name: 'jobTitle', label: shared.JobTitle || 'Job Title', type: 'text', gridCols: 12 },
-    { name: 'injuryType', label: shared.InjuryType || 'Injury Type', type: 'select', options: injuryTypeOptions, gridCols: 12 },
-    { name: 'firstAidType', label: shared.FirstAid || 'First Aid Type', type: 'select', options: firstAidTypeOptions, gridCols: 12 },
-    { name: 'healthStatus', label: shared.HealthStatus || 'Health Status', type: 'select', options: healthStatusOptions, gridCols: 12 },
+    {
+      name: 'injuryType',
+      label: shared.InjuryType || 'Injury Type',
+      type: 'select',
+      options: injuryTypeOptions,
+      gridCols: 12
+    },
+    {
+      name: 'firstAidType',
+      label: shared.FirstAid || 'First Aid Type',
+      type: 'select',
+      options: firstAidTypeOptions,
+      gridCols: 12
+    },
+    {
+      name: 'healthStatus',
+      label: shared.HealthStatus || 'Health Status',
+      type: 'select',
+      options: healthStatusOptions,
+      gridCols: 12
+    },
     {
       name: 'bodyArea',
       key: 'bodyAreaSummary',
       label: dictionary['shared']?.SelectedAreas || 'Selected Areas',
       type: 'custom',
       gridCols: 12,
-      render: (field, { control, setValue }) => <BodyAreaSummary control={control as any} dictionary={dictionary} setValue={setValue} />
+      render: (field, { control, setValue }) => (
+        <BodyAreaSummary control={control as any} dictionary={dictionary} setValue={setValue} />
+      )
     },
     {
       name: 'bodyArea',
       label: shared.BodyArea || 'Body Area',
       type: 'custom',
       gridCols: 12,
-      render: (field, { setValue }) => {
-        const names = (field.value || '').split(',').map((n: string) => n.trim()).filter(Boolean)
-        const slugs = names.map((name: string) => BODY_PARTS_REVERSE_MAP_ALL[name] || BODY_PARTS_REVERSE_MAP_ALL[name.toLowerCase()] || name)
+      render: (field, { setValue }, errors) => {
+        const names = (field.value || '')
+          .split(',')
+          .map((n: string) => n.trim())
+          .filter(Boolean)
+
+        const slugs = names.map(
+          (name: string) => BODY_PARTS_REVERSE_MAP_ALL[name] || BODY_PARTS_REVERSE_MAP_ALL[name.toLowerCase()] || name
+        )
+
         const slugsValue = slugs.join(',')
 
         return (
-          <BodyMap
-            value={slugsValue}
-            onChange={val => {
-              const selectedSlugs = val.split(',').filter(Boolean)
-              const mapping = isArabic ? BODY_PARTS_MAP_AR : BODY_PARTS_MAP_EN
-              const labels = selectedSlugs.map((slug: string) => mapping[slug] || slug)
+          <Box>
+            <BodyMap
+              value={slugsValue}
+              onChange={val => {
+                const selectedSlugs = val.split(',').filter(Boolean)
+                const mapping = isArabic ? BODY_PARTS_MAP_AR : BODY_PARTS_MAP_EN
+                const labels = selectedSlugs.map((slug: string) => mapping[slug] || slug)
 
-              field.onChange(labels.join(','))
-            }}
-          />
+                field.onChange(labels.join(','))
+              }}
+            />
+            {errors?.bodyArea && (
+              <Typography color='error' variant='caption' sx={{ mt: 1, display: 'block', textAlign: 'center' }}>
+                {(errors.bodyArea as any).message}
+              </Typography>
+            )}
+          </Box>
         )
       }
     }

@@ -180,7 +180,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             icon={<i className='ri-error-warning-line' />}
           >
             <MenuItem href={`/${locale}/incidents/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem>
-            <MenuItem href={`/${locale}/incidents`}>{dictionary['navigation'].incidentList}</MenuItem>
+            <MenuItem href={`/${locale}/incidents`} exactMatch={false} activeUrl='/incidents'>
+              {dictionary['navigation'].incidentList}
+            </MenuItem>
             <MenuItem href={`/${locale}/incidents/actions`}>{dictionary['navigation'].correctiveActions}</MenuItem>
           </SubMenu>
 

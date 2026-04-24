@@ -12,7 +12,6 @@ import CircularProgress from '@mui/material/CircularProgress'
 import * as v from 'valibot'
 import { toast } from 'react-hot-toast'
 
-
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { createIncident } from '@/services/incident'
@@ -44,14 +43,17 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
     departmentId: v.pipe(
       v.string(),
       v.nonEmpty('Location is required'),
-      v.check((val) => {
-        // Only validate regex if it's a manual entry (doesn't exist in sites)
-        const exists = sites.some(s => s.id === val)
+      v.check(
+        val => {
+          // Only validate regex if it's a manual entry (doesn't exist in sites)
+          const exists = sites.some(s => s.id === val)
 
-        if (exists) return true
+          if (exists) return true
 
-        return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
-      }, isArabic ? 'يجب إدخال الموقع بالعربية' : 'Must be in English characters')
+          return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
+        },
+        isArabic ? 'يجب إدخال الموقع بالعربية' : 'Must be in English characters'
+      )
     ),
     description: v.pipe(
       v.string(),
@@ -65,14 +67,16 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
     ),
     recoveryAction: v.pipe(
       v.optional(v.string(), ''),
-      v.check((val) => {
-        if (!val) return true
+      v.check(
+        val => {
+          if (!val) return true
 
-        return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
-      }, isArabic ? 'الإجراء العلاجي يجب أن يكون بالعربية' : 'Recovery action must be in English')
+          return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
+        },
+        isArabic ? 'الإجراء العلاجي يجب أن يكون بالعربية' : 'Recovery action must be in English'
+      )
     ),
     hazardsRemoved: v.optional(v.boolean()),
-    financialLoss: v.optional(v.string()),
     equipmentRepaired: v.optional(v.boolean())
   })
 
@@ -113,7 +117,6 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       descriptionAr: '',
       recoveryAction: '',
       hazardsRemoved: false,
-      financialLoss: '',
       equipmentRepaired: false
     }
   })
@@ -139,7 +142,6 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         descriptionAr: data.descriptionAr,
         recoveryAction: data.recoveryAction,
         hazardsRemoved: data.hazardsRemoved,
-        financialLoss: data.financialLoss ? Number(data.financialLoss) : undefined,
         equipmentRepaired: data.equipmentRepaired
       })
 
@@ -292,7 +294,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               getOptionLabel={option => {
                 if (typeof option === 'string') return option
 
-return locale === 'ar' ? option.nameAr || option.name : option.name
+                return locale === 'ar' ? option.nameAr || option.name : option.name
               }}
               value={sites.find(s => s.id === field.value) || field.value || ''}
               onChange={(_, newValue) => {
@@ -331,7 +333,14 @@ return locale === 'ar' ? option.nameAr || option.name : option.name
         />
 
         {/* Dynamic Fields */}
-        <Box sx={{ gridColumn: { md: 'span 2' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
+        <Box
+          sx={{
+            gridColumn: { md: 'span 2' },
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+            gap: 4
+          }}
+        >
           <Controller
             name='recoveryAction'
             control={control}
@@ -360,21 +369,15 @@ return locale === 'ar' ? option.nameAr || option.name : option.name
 
         {/* Property Damage Specific Fields */}
         {incidentType === 3 && (
-          <Box sx={{ gridColumn: { md: 'span 2' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, animation: 'fadeIn 0.3s ease-in' }}>
-            <Controller
-              name='financialLoss'
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  type='number'
-                  variant='filled'
-                  label={shared.FinancialLoss || 'Estimated Financial Loss'}
-                />
-              )}
-            />
-
+          <Box
+            sx={{
+              gridColumn: { md: 'span 2' },
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '1fr' },
+              gap: 4,
+              animation: 'fadeIn 0.3s ease-in'
+            }}
+          >
             <Controller
               name='equipmentRepaired'
               control={control}
@@ -389,8 +392,14 @@ return locale === 'ar' ? option.nameAr || option.name : option.name
           </Box>
         )}
 
-
-        <Box sx={{ gridColumn: { md: 'span 2' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
+        <Box
+          sx={{
+            gridColumn: { md: 'span 2' },
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+            gap: 4
+          }}
+        >
           <Controller
             name='description'
             control={control}

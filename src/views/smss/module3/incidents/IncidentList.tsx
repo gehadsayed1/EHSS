@@ -102,7 +102,15 @@ const DebouncedInput = ({
     return () => clearTimeout(timeout)
   }, [value, debounce])
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' suppressHydrationWarning />
+  return (
+    <TextField
+      {...props}
+      value={value}
+      onChange={e => setValue(e.target.value)}
+      size='small'
+      suppressHydrationWarning
+    />
+  )
 }
 
 // Stable column helper — defined once at module level to avoid re-render loops
@@ -194,8 +202,22 @@ const IncidentList = () => {
     }
   }
 
-  const columns = useMemo(
-    () => [
+  const columns = useMemo(() => {
+    const typeLabels: Record<number, string> = {
+      1: (dictionary['module_3'] as any)?.incidents?.types?.incident || 'Incident',
+      2: (dictionary['module_3'] as any)?.incidents?.types?.nearMiss || 'Near Miss',
+      3: (dictionary['module_3'] as any)?.incidents?.types?.workInjury || 'Work Injury',
+      4: (dictionary['module_3'] as any)?.incidents?.types?.propertyDamage || 'Property Damage'
+    }
+
+    const statusLabels: Record<number, string> = {
+      1: (dictionary['module_3'] as any)?.incidents?.status?.open || 'Open',
+      2: (dictionary['module_3'] as any)?.incidents?.status?.underInvestigation || 'Under Investigation',
+      3: (dictionary['module_3'] as any)?.incidents?.status?.completed || 'Completed',
+      4: (dictionary['module_3'] as any)?.incidents?.status?.closed || 'Closed'
+    }
+
+    return [
       columnHelper.accessor('incidentNumber', {
         header: dictionary['navigation'].module3_services.incidents_list + ' #',
         cell: ({ row }) => (
@@ -226,7 +248,7 @@ const IncidentList = () => {
             }}
           >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.typeColor}</span>
-            {row.original.typeName}
+            {typeLabels[row.original.type] || row.original.typeName}
           </span>
         )
       }),
@@ -249,7 +271,9 @@ const IncidentList = () => {
             }}
           >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
-            {row.original.statusName || <Box sx={{ width: '100%', textAlign: 'center' }}>-</Box>}
+            {statusLabels[row.original.status] || row.original.statusName || (
+              <Box sx={{ width: '100%', textAlign: 'center' }}>-</Box>
+            )}
           </span>
         )
       }),
@@ -274,7 +298,7 @@ const IncidentList = () => {
       columnHelper.accessor('location', {
         header: dictionary['shared'].Location,
         cell: ({ row }) => {
-          const loc = locale === 'ar' && row.original.locationAr ? row.original.locationAr : row.original.location;
+          const loc = locale === 'ar' && row.original.locationAr ? row.original.locationAr : row.original.location
 
           return loc ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -300,7 +324,8 @@ const IncidentList = () => {
                   width: 28,
                   height: 28,
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
+                  background:
+                    'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -342,23 +367,6 @@ const IncidentList = () => {
         header: '',
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
-            <Tooltip title={dictionary['shared'].ExportPDF || 'Export PDF'}>
-              <IconButton
-                size='small'
-                disabled={Boolean(exportingPdfId)}
-                onClick={e => {
-                  e.stopPropagation()
-                  handleExportPdf(row.original)
-                }}
-                sx={{ color: 'text.secondary', '&:hover': { color: 'success.main', bgcolor: 'success.lighter' } }}
-              >
-                {exportingPdfId === row.original.id ? (
-                  <CircularProgress size={16} color='inherit' />
-                ) : (
-                  <i className='ri-file-pdf-line' style={{ fontSize: 16 }} />
-                )}
-              </IconButton>
-            </Tooltip>
             <Tooltip title='View Details'>
               <IconButton
                 size='small'
@@ -374,9 +382,8 @@ const IncidentList = () => {
           </Box>
         )
       })
-    ],
-    [dictionary, locale, localeValue, router, isMounted]
-  )
+    ]
+  }, [dictionary, locale, localeValue, router, isMounted])
 
   const table = useReactTable({
     data,
@@ -708,10 +715,6 @@ const IncidentList = () => {
                 <tr>
                   <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
                     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-                      <i
-                        className='ri-file-search-line'
-                        style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
-                      />
                       <Typography variant='body1' color='text.secondary' fontWeight={500}>
                         {dictionary['shared'].No_data_available}
                       </Typography>
@@ -767,12 +770,14 @@ const IncidentList = () => {
         </Box>
       </Box>
       {/* Hidden Container for PDF Capture */}
-      {isMounted && reportData && createPortal(
-        <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
-          <IncidentReportTemplate data={reportData} locale={localeValue} />
-        </Box>,
-        document.body
-      )}
+      {isMounted &&
+        reportData &&
+        createPortal(
+          <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
+            <IncidentReportTemplate data={reportData} locale={localeValue} />
+          </Box>,
+          document.body
+        )}
     </Box>
   )
 }

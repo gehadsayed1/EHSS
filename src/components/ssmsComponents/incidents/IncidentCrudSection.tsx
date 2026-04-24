@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { useParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import {
@@ -21,6 +23,7 @@ import {
   MenuItem,
   Tooltip
 } from '@mui/material'
+import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
@@ -40,7 +43,17 @@ export type CrudFieldConfig<TPayload> = {
   gridCols?: number
   disabled?: boolean
   placeholder?: string
-  render?: (field: any, control: any, errors: any) => React.ReactNode
+  hidden?: boolean | ((watch: any, watchedValues: any) => boolean)
+  render?: (
+    field: any,
+    form: {
+      control: any
+      getValues: any
+      setValue: any
+      watch: any
+    },
+    errors: any
+  ) => React.ReactNode
 }
 
 interface Props<TItem extends { id: string }, TPayload extends object> {
@@ -98,6 +111,8 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
   onExport,
   exporting = false
 }: Props<TItem, TPayload>) => {
+  const { lang } = useParams()
+  const isArabic = lang === 'ar'
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const { hasPermission } = useAppPermission()
@@ -128,6 +143,9 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
     defaultValues: defaultFormValues as any
   })
 
+  // Watch values reactively for conditional visibility
+  const watchedValues = watch()
+
   const handleAdd = () => {
     setEditingItem(null)
     reset(defaultFormValues as any)
@@ -152,8 +170,10 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
     try {
       if (editingItem) {
         await updateService(editingItem.id, values)
+        toast.success(shared.UpdatedSuccessfully || (isArabic ? 'تم التحديث بنجاح' : 'Updated successfully'))
       } else {
         await createService(incidentId, values)
+        toast.success(shared.SavedSuccessfully || (isArabic ? 'تم الحفظ بنجاح' : 'Saved successfully'))
       }
 
       setFormOpen(false)
@@ -161,6 +181,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
       await refetch()
     } catch (error) {
       console.error(`Failed to save ${entityLabel}:`, error)
+      toast.error(shared.ErrorSaving || (isArabic ? 'حدث خطأ أثناء الحفظ' : 'Error saving'))
     } finally {
       setSaving(false)
     }
@@ -191,12 +212,13 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
     })
 
     return result
-
   }
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 4, flexWrap: 'wrap' }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 4, flexWrap: 'wrap' }}
+      >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box
             sx={{
@@ -225,16 +247,16 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {onExport && (
             <Tooltip title={shared.Export || 'Export'}>
-              <IconButton 
-                onClick={onExport} 
+              <IconButton
+                onClick={onExport}
                 disabled={exporting}
-                sx={{ 
+                sx={{
                   bgcolor: 'action.selected',
                   color: 'primary.main',
                   '&:hover': { bgcolor: 'action.hover' }
                 }}
               >
-                {exporting ? <CircularProgress size={20} color="inherit" /> : <i className='ri-file-pdf-line' />}
+                {exporting ? <CircularProgress size={20} color='inherit' /> : <i className='ri-file-pdf-line' />}
               </IconButton>
             </Tooltip>
           )}
@@ -266,7 +288,15 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                 </TableCell>
               ))}
               {showActions && (
-                <TableCell sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.5px', width: 130 }}>
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    fontSize: '0.75rem',
+                    letterSpacing: '0.5px',
+                    width: 130
+                  }}
+                >
                   {shared.Actions || 'Actions'}
                 </TableCell>
               )}
@@ -288,9 +318,12 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
               <TableRow>
                 <TableCell colSpan={columns.length + 1}>
                   <Box sx={{ py: 8, textAlign: 'center' }}>
-                    <i className='ri-information-line' style={{ fontSize: 36, color: 'var(--mui-palette-text-disabled)' }} />
+                    <i
+                      className='ri-information-line'
+                      style={{ fontSize: 36, color: 'var(--mui-palette-text-disabled)' }}
+                    />
                     <Typography variant='body1' color='text.secondary' sx={{ mt: 2 }}>
-                      {noDataMessage || (shared.No_data_available || 'No data available')}
+                      {noDataMessage || shared.No_data_available || 'No data available'}
                     </Typography>
                   </Box>
                 </TableCell>
@@ -374,6 +407,15 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3 }}>
                   {fields
                     .filter(f => f.name !== 'bodyArea')
+                    .filter(f => {
+                      if (!f.hidden) return true
+
+                      if (typeof f.hidden === 'function') {
+                        return !f.hidden(watch, watchedValues)
+                      }
+
+                      return !f.hidden
+                    })
                     .map(field => (
                       <Box
                         key={(field.key || field.name) as string}
@@ -384,7 +426,9 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
                           control={control as any}
                           render={({ field: controllerField }) => {
                             if (field.type === 'custom' && field.render) {
-                              return <>{field.render(controllerField, { getValues, setValue, control, watch }, errors)}</>
+                              return (
+                                <>{field.render(controllerField, { getValues, setValue, control, watch }, errors)}</>
+                              )
                             }
 
                             return (
@@ -433,57 +477,70 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
             </Box>
           ) : (
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3, pt: 1 }}>
-              {fields.map(field => (
-                <Box key={(field.key || field.name) as string} sx={{ gridColumn: field.gridCols ? `span ${field.gridCols}` : 'span 1' }}>
-                  <Controller
-                    name={field.name as any}
-                    control={control as any}
-                    render={({ field: controllerField }) => {
-                      if (field.type === 'custom' && field.render) {
-                        return <>{field.render(controllerField, { getValues, setValue, control, watch }, errors)}</>
-                      }
+              {fields
+                .filter(f => {
+                  if (!f.hidden) return true
 
-                      return (
-                        <TextField
-                          {...controllerField}
-                          value={controllerField.value ?? ''}
-                          select={field.type === 'select'}
-                          fullWidth
-                          variant='filled'
-                          label={field.label}
-                          multiline={field.type === 'textarea'}
-                          rows={field.type === 'textarea' ? 3 : 1}
-                          disabled={field.disabled}
-                          placeholder={field.placeholder}
-                          error={Boolean((errors as any)[field.name])}
-                          helperText={((errors as any)[field.name] as any)?.message}
-                          onChange={e => {
-                            const val =
-                              field.type === 'number' || field.type === 'select'
-                                ? isNaN(Number(e.target.value))
-                                  ? e.target.value
-                                  : Number(e.target.value)
-                                : e.target.value
+                  if (typeof f.hidden === 'function') {
+                    return !f.hidden(watch, watchedValues)
+                  }
 
-                            controllerField.onChange(val)
-                          }}
-                        >
-                          {field.type === 'select' && [
-                            <MenuItem key='placeholder' value='' disabled>
-                              <em>{field.placeholder || shared.Select || 'Select...'}</em>
-                            </MenuItem>,
-                            ...(field.options || []).map((opt, i) => (
-                              <MenuItem key={opt.value ?? i} value={opt.value ?? ''}>
-                                {opt.label}
-                              </MenuItem>
-                            ))
-                          ]}
-                        </TextField>
-                      )
-                    }}
-                  />
-                </Box>
-              ))}
+                  return !f.hidden
+                })
+                .map(field => (
+                  <Box
+                    key={(field.key || field.name) as string}
+                    sx={{ gridColumn: field.gridCols ? `span ${field.gridCols}` : 'span 1' }}
+                  >
+                    <Controller
+                      name={field.name as any}
+                      control={control as any}
+                      render={({ field: controllerField }) => {
+                        if (field.type === 'custom' && field.render) {
+                          return <>{field.render(controllerField, { getValues, setValue, control, watch }, errors)}</>
+                        }
+
+                        return (
+                          <TextField
+                            {...controllerField}
+                            value={controllerField.value ?? ''}
+                            select={field.type === 'select'}
+                            fullWidth
+                            variant='filled'
+                            label={field.label}
+                            multiline={field.type === 'textarea'}
+                            rows={field.type === 'textarea' ? 3 : 1}
+                            disabled={field.disabled}
+                            placeholder={field.placeholder}
+                            error={Boolean((errors as any)[field.name])}
+                            helperText={((errors as any)[field.name] as any)?.message}
+                            onChange={e => {
+                              const val =
+                                field.type === 'number' || field.type === 'select'
+                                  ? isNaN(Number(e.target.value))
+                                    ? e.target.value
+                                    : Number(e.target.value)
+                                  : e.target.value
+
+                              controllerField.onChange(val)
+                            }}
+                          >
+                            {field.type === 'select' && [
+                              <MenuItem key='placeholder' value='' disabled>
+                                <em>{field.placeholder || shared.Select || 'Select...'}</em>
+                              </MenuItem>,
+                              ...(field.options || []).map((opt, i) => (
+                                <MenuItem key={opt.value ?? i} value={opt.value ?? ''}>
+                                  {opt.label}
+                                </MenuItem>
+                              ))
+                            ]}
+                          </TextField>
+                        )
+                      }}
+                    />
+                  </Box>
+                ))}
             </Box>
           )}
         </DialogContent>
@@ -525,7 +582,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
             {shared.Cancel || 'Cancel'}
           </Button>
           <Button variant='contained' color='error' onClick={handleDelete} disabled={deleting}>
-            {deleting ? <CircularProgress size={18} color='inherit' /> : (shared.Delete || 'Delete')}
+            {deleting ? <CircularProgress size={18} color='inherit' /> : shared.Delete || 'Delete'}
           </Button>
         </DialogActions>
       </Dialog>

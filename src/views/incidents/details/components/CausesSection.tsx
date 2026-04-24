@@ -38,9 +38,10 @@ type Props = {
   incident: IncidentDetails
   onExport?: () => void
   exporting?: boolean
+  onSuccess?: () => void
 }
 
-const CausesSection = ({ incident, onExport, exporting = false }: Props) => {
+const CausesSection = ({ incident, onExport, exporting = false, onSuccess }: Props) => {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
   const shared = (dictionary['shared'] as any) || {}
@@ -79,6 +80,10 @@ const CausesSection = ({ incident, onExport, exporting = false }: Props) => {
     error
   } = useUpdateIncident(incident.id, () => {
     setShowSnackbar(true)
+
+    if (onSuccess) {
+      onSuccess()
+    }
   })
 
   // We use the first investigation's taskNumber astaskId for RCA
@@ -151,10 +156,10 @@ const CausesSection = ({ incident, onExport, exporting = false }: Props) => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {onExport && (
             <Tooltip title={shared.Export || 'Export'}>
-              <IconButton 
-                onClick={onExport} 
+              <IconButton
+                onClick={onExport}
                 disabled={exporting}
-                sx={{ 
+                sx={{
                   bgcolor: 'action.selected',
                   color: 'warning.main',
                   '&:hover': { bgcolor: 'action.hover' }
