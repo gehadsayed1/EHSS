@@ -42,8 +42,10 @@ import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
 import { getUsers } from '@/services/usersService'
 import { getDepartments } from '@/services/departmentService'
+import { getSites } from '@/services/departmentService'
 import type { Site } from '@/services/sitesService'
 import type { Activity } from '@/services/activitiesService'
+import { getActivities } from '@/services/activitiesService'
 import { deleteRiskAction, updateRiskStatusAction } from '@/server/actions/riskActions'
 import { RiskStatus } from '@/types/risk/enums'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -140,12 +142,63 @@ const RiskListTable = ({
     departmentId: searchParams.get('departmentId') || ''
   }))
 
-  // ── Lookup data — SSR-fetched, passed as props, used directly (no useState).
-  // Wrapping in useState would freeze the initial value and ignore prop updates.
-  const departments = ssrDepartments
-  const users = ssrUsers
-  const sites = ssrSites
-  const activities = ssrActivities
+  // ── Lookup data — SSR-fetched, passed as props, with client-side fallback for auth failures
+  const [departments, setDepartments] = useState(ssrDepartments)
+  const [users, setUsers] = useState(ssrUsers)
+  const [sites, setSites] = useState(ssrSites)
+  const [activities, setActivities] = useState(ssrActivities)
+  
+  // Client-side fallback for departments if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrDepartments.length === 0) {
+      getDepartments()
+        .then(clientDepartments => {
+          setDepartments(clientDepartments)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch departments client-side:', err)
+        })
+    }
+  }, [ssrDepartments])
+  
+  // Client-side fallback for users if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrUsers.length === 0) {
+      getUsers()
+        .then(clientUsers => {
+          setUsers(clientUsers)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch users client-side:', err)
+        })
+    }
+  }, [ssrUsers])
+  
+  // Client-side fallback for sites if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrSites.length === 0) {
+      getSites()
+        .then(clientSites => {
+          setSites(clientSites)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch sites client-side:', err)
+        })
+    }
+  }, [ssrSites])
+  
+  // Client-side fallback for activities if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrActivities.length === 0) {
+      getActivities()
+        .then(clientActivities => {
+          setActivities(clientActivities)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch activities client-side:', err)
+        })
+    }
+  }, [ssrActivities])
   const [statuses] = useState([
     { status: RiskStatus.Open, statusName: t?.enums?.riskStatus?.['0'] ?? 'Open' },
     { status: RiskStatus.InProgress, statusName: t?.enums?.riskStatus?.['1'] ?? 'In Progress' },
