@@ -86,14 +86,15 @@ export default function SearchFilterBar({ params, onChange, fields }: Props) {
   return (
     <Card sx={{ boxShadow: 0, mb: 3 }}>
       <CardContent>
-        <Grid container spacing={2}>
+        <Grid container spacing={2} sx={{ flexWrap: 'nowrap', overflowX: 'auto', pb: 1 }}>
           {fields.map(field => (
             <Grid
               key={field.name}
               size={{
-                xs: field.size?.xs || 12,
-                md: field.size?.md || 3
+                xs: 6,
+                md: field.type == 'text' ? 4 : 2
               }}
+              sx={{ flexShrink: 0 }}
             >
               {renderField(field)}
             </Grid>

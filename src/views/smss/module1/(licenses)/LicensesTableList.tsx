@@ -221,7 +221,7 @@ const LicensesTableList = () => {
 
                 children: <i className='ri-edit-box-line text-[22px]' />
               }}
-              dialogProps={{ mode: 'edit', data: row.original }}
+              dialogProps={{ mode: 'edit', licenseData: row.original }}
               dialog={LicenseRegisterDialog}
             />
             <OpenDialogOnElementClick
@@ -262,7 +262,7 @@ const LicensesTableList = () => {
               dialogProps={{
                 title: dictionary['module_1'].licenses.actions.deleteTitle,
                 description: dictionary['module_1'].licenses.actions.deleteDescription,
-                onConfirm: () => console.log('delete', row.original.id),
+                onConfirm: () => licenseService.deleteLicense(row.original.id!),
                 icon: Trash2,
                 btnColor: 'error'
               }}

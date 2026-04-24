@@ -1127,7 +1127,7 @@
       }
     },
     "contracts": {
-      "title": "Contract Registration",
+      "title": "Contracts",
       "Contracts_List": "Contracts List",
       "Search_Contracts": "Search Contracts",
       "fields": {
@@ -1140,12 +1140,21 @@
         "status": "Contract Status",
         "attachments": "Contract Attachments",
         "action": "Action",
-        "renewalWarning": "Renewal Warning"
+        "renewalWarning": "Renewal Warning",
+        "contractor": "Contractor",
+        "value": "Contract Value",
+        "renewalDate": "Renewal Date",
+        "notes": "Notes",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (Ar)"
       },
       "placeholders": {
         "select": "Select from list",
         "contractNumber": "Enter official contract number",
-        "searchPlaceholder": "Search Contracts..."
+        "searchPlaceholder": "Search Contracts...",
+        "value": "Enter contract value",
+        "renewalDate": "Select date",
+        "notes": "Add any additional details..."
       },
       "types": {
         "contractor": "Contractor Contract",
@@ -1171,14 +1180,45 @@
         "startDate": "Start date is required",
         "endDate": "End date is required",
         "status": "Please select contract status",
-        "attachments": "Please upload at least one file (PDF, Word, Image)"
+        "attachments": "Please upload at least one file (PDF, Word, Image)",
+        "valueRequired": "Value is required",
+        "renewalDateRequired": "Renewal date is required"
       },
       "actions": {
         "register_contract": "Register Contract",
         "deleteTitle": "Delete Contract",
         "deleteDescription": "Are you sure you want to delete this contract?",
         "save": "Save Contract",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "edit": "Edit Cotract",
+        "view_attachments": "View Attachments",
+        "renew_contract": "renew Contract"
+      },
+      "messages": {
+        "success": "Data saved successfully",
+        "error": "An error occurred while saving, please try again"
+      },
+      "attachments": {
+        "title": "Attachments for:",
+        "no_attachments": "No attachments available.",
+        "file_no_name": "Unnamed attachment",
+        "close": "Close",
+        "delete_confirm_title": "Are you sure you want to delete this attachment?",
+        "upload_success": "File uploaded successfully",
+        "delete_success": "Attachment deleted successfully"
+      },
+      "renew": {
+        "title": "Renew Contract:",
+        "renewal_date": "Renewal Date",
+        "expiry_date": "New Expiry Date",
+        "attachments_opt": "Attachments (Optional)",
+        "required": "This field is required",
+        "cancel": "Cancel",
+        "confirm": "Confirm Renewal",
+        "loading": "Renewing...",
+        "success": "Contract renewed successfully",
+        "error": "An error occurred during renewal",
+        "date_error": "يجب أن يكون تاريخ الانتهاء بعد تاريخ التجديد"
       }
     },
     "entities": {

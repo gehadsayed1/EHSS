@@ -24,7 +24,7 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import { useSettings } from '@/@core/hooks/useSettings'
-import type { LicenseSchemaType } from '@/types/smss/companyDataModule/licensesTypes'
+import type { LicenseDataType, LicenseSchemaType } from '@/types/smss/companyDataModule/licensesTypes'
 import { licenseSchema } from '@/types/smss/companyDataModule/licensesTypes'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
@@ -35,9 +35,24 @@ type Props = {
   handleClose: () => void
   setOpen: (open: boolean) => void
   refetch: () => void
+  licenseData?: LicenseDataType
 }
 
-export default function LicenseRegisterDialog({ open, setOpen, refetch }: Props) {
+export const formatDatesForInput = (data: any) => {
+  const formatted = { ...data }
+
+  Object.keys(formatted).forEach(key => {
+    const value = formatted[key]
+
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
+      formatted[key] = value.split('T')[0]
+    }
+  })
+
+  return formatted
+}
+
+export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseData }: Props) {
   const dictionary = useDictionary()
   const { settings } = useSettings()
 
@@ -105,14 +120,25 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch }: Props)
 
     fetchAllOptions()
   }, [open])
-
+  useEffect(() => {
+    if (licenseData) {
+      reset(formatDatesForInput(licenseData))
+      console.log(licenseData)
+    }
+  }, [licenseData, reset])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const onSubmit = async (data: LicenseSchemaType) => {
     setIsSubmitting(true)
 
     try {
-      const response = await licenseService.createLicense(data)
+      let response = null
+
+      if (licenseData && licenseData.id) {
+        response = await licenseService.updateLicense(licenseData.id, data)
+      } else {
+        response = await licenseService.createLicense(data)
+      }
 
       if (response) {
         toast.success(t.messages.success)

@@ -5,8 +5,9 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import classNames from 'classnames'
-import { Award, FileCheck, FileText, Receipt, Trash2 } from 'lucide-react'
+import classnames from 'classnames'
+
+import { Award, Trash2 } from 'lucide-react'
 
 // MUI Imports
 import Typography from '@mui/material/Typography'
@@ -34,7 +35,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, IconButton } from '@mui/material'
+import { Box, Button, IconButton, TablePagination } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -48,28 +49,18 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
+import { useLicenses } from '@/hooks/companyDataModule/useLicenses'
+import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
+import type { FilterField } from '../SearchFilterBar'
+import SearchFilterBar from '../SearchFilterBar'
+import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import ContractRegisterDialog from './ContractRegisterDialog'
+import ViewContractAttachmentsDialog from './ViewContractAttachmentsDialog'
+import RenewContractDialog from './RenewContractDialog'
+import { contractsService } from '@/services/(companyDataModule)/contractService'
+import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
+import type { Contract, ContractDataType, ContractParams } from '@/types/smss/companyDataModule/contractsTypes'
 
-type ContractStatus = 'active' | 'expired' | 'pendingRenewal' | 'cancelled'
-
-type ContractType = 'contractor' | 'supply' | 'maintenance' | 'consulting' | 'service' | 'other'
-
-type ContractDataType = {
-  id: number
-
-  contractType: ContractType
-  contractorName: string
-  contractNumber: string
-
-  startDate: string
-  endDate: string
-
-  contractValue?: number
-
-  status: ContractStatus
-
-  attachments?: string[]
-}
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -121,7 +112,9 @@ const DebouncedInput = ({
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
 
-const ContractsTableList = () => {
+const columnHelper = createColumnHelper<Contract>()
+
+const ContractssTableList = () => {
   const dictionary = useDictionary()
   const { settings } = useSettings()
 
@@ -138,38 +131,6 @@ const ContractsTableList = () => {
     variant
   })
 
-  const contractsTable: ContractDataType[] = [
-    {
-      id: 1,
-      contractType: 'contractor',
-      contractorName: 'ABC Company',
-      contractNumber: 'CNT-001',
-      startDate: '2025-01-01',
-      endDate: '2026-01-01',
-      contractValue: 50000,
-      status: 'active'
-    },
-    {
-      id: 2,
-      contractType: 'supply',
-      contractorName: 'XYZ Supplier',
-      contractNumber: 'CNT-002',
-      startDate: '2024-05-01',
-      endDate: '2025-05-01',
-      contractValue: 20000,
-      status: 'expired'
-    }
-  ]
-
-  const contractTypeMap = {
-    contractor: 'Contractor Contract',
-    supply: 'Supply Contract',
-    maintenance: 'Maintenance Contract',
-    consulting: 'Consulting Contract',
-    service: 'Service Contract',
-    other: 'Other'
-  }
-
   const statusMap = {
     active: {
       label: dictionary['module_1'].contracts.status.valid,
@@ -179,7 +140,7 @@ const ContractsTableList = () => {
       label: dictionary['module_1'].contracts.status.expired,
       class: 'bg-red-100 text-red-700'
     },
-    pendingRenewal: {
+    renewing: {
       label: dictionary['module_1'].contracts.status.renewing,
       class: 'bg-yellow-100 text-yellow-700'
     },
@@ -191,93 +152,119 @@ const ContractsTableList = () => {
 
   // States
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState<ContractDataType[]>(contractsTable)
 
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const columnHelper = createColumnHelper<ContractDataType>()
+  const {
+    data,
+    loading,
+    meta,
+    params: queryParams,
+    updateParams,
+    refetch
+  } = useGlobalSearch<Contract, ContractParams>(contractsService.getPagedContracts, {
+    Page: 1,
+    PageSize: 10,
+    SortBy: 'id',
+    SortOrder: 'desc'
+  })
 
-  const columns = useMemo<ColumnDef<ContractDataType, any>[]>(
+  const columns = useMemo<ColumnDef<Contract, any>[]>(
     () => [
-      columnHelper.accessor('contractType', {
-        header: dictionary['module_1'].contracts.fields.contractType,
-        cell: ({ row }) => <Typography className='font-medium'>{contractTypeMap[row.original.contractType]}</Typography>
-      }),
-
-      columnHelper.accessor('contractorName', {
-        header: dictionary['module_1'].contracts.fields.contractingParty,
-        cell: ({ row }) => <Typography>{row.original.contractorName}</Typography>
-      }),
-
       columnHelper.accessor('contractNumber', {
         header: dictionary['module_1'].contracts.fields.contractNumber,
         cell: ({ row }) => <Typography>{row.original.contractNumber}</Typography>
       }),
-
-      columnHelper.accessor('startDate', {
-        header: dictionary['module_1'].contracts.fields.startDate,
-        cell: ({ row }) => <Typography>{row.original.startDate}</Typography>
+      columnHelper.accessor('contractorName', {
+        header: dictionary['module_1'].contracts.fields.contractor,
+        cell: ({ row }) => (
+          <Typography className='font-medium'>
+            {locale == 'ar' ? row.original.contractorName : row.original.contractorName}
+          </Typography>
+        )
       }),
 
       columnHelper.accessor('endDate', {
         header: dictionary['module_1'].contracts.fields.endDate,
-        cell: ({ row }) => {
-          const endDate = new Date(row.original.endDate)
-          const now = new Date()
-
-          // ⚠️ Renewal Warning (قبل شهر)
-          const diffDays = (endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
-
-          return (
-            <div className='flex flex-col'>
-              <Typography>{row.original.endDate}</Typography>
-
-              {diffDays <= 30 && diffDays > 0 && <span className='text-xs text-orange-600'>Renewal Warning ⚠️</span>}
-            </div>
-          )
-        }
+        cell: ({ row }) => (
+          <Typography>
+            {new Date(row.original.endDate!).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+          </Typography>
+        )
       }),
 
-      columnHelper.accessor('contractValue', {
+      columnHelper.accessor('value', {
         header: dictionary['module_1'].contracts.fields.contractValue,
-        cell: ({ row }) => (row.original.contractValue ? <Typography>{row.original.contractValue} </Typography> : '-')
+        cell: ({ row }) => <Typography>{row.original.value + ' ' + row.original.currency}</Typography>
       }),
 
       columnHelper.accessor('status', {
         header: dictionary['module_1'].contracts.fields.status,
         cell: ({ row }) => {
-          const status = statusMap[row.original.status]
+          const statusKey = row.original.status.toLowerCase() as keyof typeof statusMap
+          const status = statusMap[statusKey]
+
+          if (!status) return row.original.status
 
           return <span className={`px-2 py-1 text-xs rounded-full ${status.class}`}>{status.label}</span>
         }
       }),
 
       columnHelper.accessor('id', {
-        header: dictionary['module_1'].contracts.fields.action,
+        header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
+            {/* Edit */}
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
                 className: 'text-primary',
+                title: dictionary['module_1'].contracts.actions.edit,
+
                 children: <i className='ri-edit-box-line text-[22px]' />
               }}
-              dialogProps={{ mode: 'edit', data: row.original }}
+              dialogProps={{ mode: 'edit', contractData: row.original, refetch: refetch }}
               dialog={ContractRegisterDialog}
             />
-
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-info',
+                title: dictionary['module_1'].contracts.actions.view_attachments,
+                children: <i className='ri-eye-line text-[22px]' />
+              }}
+              dialog={ViewContractAttachmentsDialog}
+              dialogProps={{
+                contractData: row.original,
+                locale: locale
+              }}
+            />
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-success',
+                title: dictionary['module_1'].contracts.actions.renew_contract,
+                children: <i className='ri-refresh-line text-[22px]' />
+              }}
+              dialog={RenewContractDialog}
+              dialogProps={{
+                contractData: row.original,
+                refreshData: () => refetch()
+              }}
+            />
+            {/* Delete */}
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
                 className: 'text-error',
+                title: dictionary['module_1'].contracts.actions.deleteTitle,
                 children: <Trash2 />
               }}
               dialog={ConfirmDialog}
               dialogProps={{
                 title: dictionary['module_1'].contracts.actions.deleteTitle,
                 description: dictionary['module_1'].contracts.actions.deleteDescription,
-                onConfirm: () => console.log('delete', row.original.id),
+                onConfirm: () => contractsService.deleteContract(row.original.id!),
                 icon: Trash2,
                 btnColor: 'error'
               }}
@@ -289,39 +276,107 @@ const ContractsTableList = () => {
     []
   )
 
+  const sorting = useMemo(() => {
+    return queryParams.SortBy ? [{ id: queryParams.SortBy, desc: queryParams.SortOrder === 'desc' }] : []
+  }, [queryParams.SortBy, queryParams.SortOrder])
+
   const table = useReactTable({
     data,
     columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
+    filterFns: { fuzzy: fuzzyFilter },
     state: {
-      rowSelection,
-      globalFilter
+      sorting
     },
-    initialState: {
-      pagination: {
-        pageSize: 7
+
+    onSortingChange: updater => {
+      const newSorting = typeof updater === 'function' ? updater(table.getState().sorting) : updater
+
+      if (newSorting.length > 0) {
+        const newSortBy = newSorting[0].id
+        const newSortOrder = newSorting[0].desc ? 'desc' : 'asc'
+
+        if (newSortBy === queryParams.SortBy && newSortOrder === queryParams.SortOrder) {
+          return
+        }
+
+        updateParams({
+          SortBy: newSortBy,
+          SortOrder: newSortOrder
+        })
       }
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
+
+    manualPagination: true,
+    manualSorting: true,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    getSortedRowModel: getSortedRowModel()
   })
+
+  const [ContractTypesOptions, setContractTypesOptions] = useState<any[]>([])
+
+  useEffect(() => {
+    const fetchAllOptions = async () => {
+      try {
+        let typesRes = await contractsService.getContractTypesPaged({ PageSize: 1000 })
+
+        setContractTypesOptions(typesRes?.items || [])
+      } catch (error) {
+        console.error('Error fetching form options:', error)
+      }
+    }
+
+    fetchAllOptions()
+  }, [])
+
+  const filterFields: FilterField[] = [
+    {
+      name: 'SearchTerm',
+      label: dictionary['module_1'].contracts.Search_Contracts,
+      type: 'text',
+      size: { xs: 12, md: 4 }
+    },
+    {
+      name: 'status',
+      label: dictionary['module_1'].contracts.fields.status,
+      type: 'select',
+      options: [
+        { label: 'All', value: '' },
+        { value: 'active', label: dictionary['module_1'].contracts.status.valid },
+        { value: 'renewing', label: dictionary['module_1'].contracts.status.renewing },
+        { value: 'expired', label: dictionary['module_1'].contracts.status.expired },
+        { value: 'cancelled', label: dictionary['module_1'].contracts.status.cancelled }
+      ],
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'licenseTypeId',
+      label: dictionary['module_1'].contracts.fields.contractType,
+      type: 'select',
+      options: ContractTypesOptions.map(item => ({
+        label: locale === 'ar' ? item.nameAr : item.name,
+        value: item.id
+      })),
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'from',
+      label: dictionary['shared'].FromDate,
+      type: 'date',
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'to',
+      label: dictionary['shared'].ToDate,
+      type: 'date',
+      size: { xs: 12, md: 2 }
+    }
+  ]
 
   return (
     <div className='flex bs-full justify-center'>
       <div
-        className={classNames(
+        className={classnames(
           'flex bs-full items-start justify-center flex-1 relative md:!min-is-[unset] [background:var(--c1-bg-linear)]',
           {
             'border-ie': settings.skin === 'bordered'
@@ -332,7 +387,7 @@ const ContractsTableList = () => {
           <div className='text-center px-8 py-4 mb-8 bg-[var(--mui-palette-primary-lighterOpacity)]'>
             <div className='flex justify-start items-center gap-[8px]'>
               <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
-                <FileText className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+                <Award className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
               </div>
               <div>
                 <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
@@ -349,12 +404,12 @@ const ContractsTableList = () => {
                 className='flex flex-wrap gap-4'
                 action={
                   <div className='flex items-center gap-2'>
-                    <DebouncedInput
+                    {/* <DebouncedInput
                       value={globalFilter ?? ''}
                       onChange={value => setGlobalFilter(String(value))}
-                      placeholder={dictionary['module_1'].contracts.Search_Contracts}
+                      placeholder={dictionary['module_1'].licenses.Search_Licenses}
                       className='min-w-[200px]'
-                    />
+                    /> */}
 
                     <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
                       <OpenDialogOnElementClick
@@ -368,7 +423,7 @@ const ContractsTableList = () => {
                           className: 'h-full min-w-[140px]'
                         }}
                         dialog={ContractRegisterDialog}
-                        dialogProps={{}}
+                        dialogProps={{ refetch: refetch }}
                       />
                       <OpenDialogOnElementClick
                         element={Button}
@@ -384,61 +439,105 @@ const ContractsTableList = () => {
                   </div>
                 }
               />
-              <div className='overflow-x-auto' ref={tableRef}>
-                <table className={tableStyles.table}>
-                  <thead>
-                    {table.getHeaderGroups().map(headerGroup => (
-                      <tr key={headerGroup.id}>
-                        {headerGroup.headers.map(header => (
-                          <th key={header.id}>
-                            {header.isPlaceholder ? null : (
-                              <>
-                                <div
-                                  className={classNames({
-                                    'flex items-center': header.column.getIsSorted(),
-                                    'cursor-pointer select-none': header.column.getCanSort()
-                                  })}
-                                  onClick={header.column.getToggleSortingHandler()}
-                                >
-                                  {flexRender(header.column.columnDef.header, header.getContext())}
-                                  {{
-                                    asc: <i className='ri-arrow-up-s-line text-xl' />,
-                                    desc: <i className='ri-arrow-down-s-line text-xl' />
-                                  }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                                </div>
-                              </>
-                            )}
-                          </th>
-                        ))}
-                      </tr>
-                    ))}
-                  </thead>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
+              <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
+              <Box
+                sx={{
+                  borderRadius: 0.2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+
+                  overflow: 'hidden'
+                }}
+              >
+                <div className='overflow-x-auto' ref={tableRef}>
+                  <table className={tableStyles.table}>
+                    <thead>
+                      {table.getHeaderGroups().map(headerGroup => (
+                        <tr key={headerGroup.id}>
+                          {headerGroup.headers.map(header => (
+                            <th key={header.id}>
+                              {header.isPlaceholder ? null : (
+                                <>
+                                  <div
+                                    className={classnames({
+                                      'flex items-center': header.column.getIsSorted(),
+                                      'cursor-pointer select-none': header.column.getCanSort()
+                                    })}
+                                    onClick={header.column.getToggleSortingHandler()}
+                                  >
+                                    {flexRender(header.column.columnDef.header, header.getContext())}
+                                    {{
+                                      asc: <i className='ri-arrow-up-s-line text-xl' />,
+                                      desc: <i className='ri-arrow-down-s-line text-xl' />
+                                    }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                  </div>
+                                </>
+                              )}
+                            </th>
+                          ))}
+                        </tr>
+                      ))}
+                    </thead>
                     <tbody>
-                      <tr>
-                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                          {dictionary['shared'].No_data_available}
-                        </td>
-                      </tr>
+                      {loading ? (
+                        <tr>
+                          <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                              <Box
+                                sx={{
+                                  width: 40,
+                                  height: 40,
+                                  borderRadius: '50%',
+                                  border: '3px solid',
+                                  borderColor: 'primary.main',
+                                  borderTopColor: 'transparent',
+                                  animation: 'spin 0.8s linear infinite',
+                                  '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                                }}
+                              />
+                              <Typography variant='body2' color='text.secondary'>
+                                {dictionary['shared'].Loading}
+                              </Typography>
+                            </Box>
+                          </td>
+                        </tr>
+                      ) : data.length === 0 ? (
+                        <tr>
+                          <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                              <i
+                                className='ri-file-search-line'
+                                style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
+                              />
+                              <Typography variant='body1' color='text.secondary' fontWeight={500}>
+                                {dictionary['shared'].No_data_available}
+                              </Typography>
+                            </Box>
+                          </td>
+                        </tr>
+                      ) : (
+                        table.getRowModel().rows.map(row => (
+                          <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                            {row.getVisibleCells().map(cell => (
+                              <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                            ))}
+                          </tr>
+                        ))
+                      )}
                     </tbody>
-                  ) : (
-                    <tbody>
-                      {table
-                        .getRowModel()
-                        .rows.slice(0, table.getState().pagination.pageSize)
-                        .map(row => {
-                          return (
-                            <tr key={row.id} className={classNames({ selected: row.getIsSelected() })}>
-                              {row.getVisibleCells().map(cell => (
-                                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                              ))}
-                            </tr>
-                          )
-                        })}
-                    </tbody>
-                  )}
-                </table>
-              </div>
+                  </table>
+                </div>
+                <TablePagination
+                  component='div'
+                  count={meta.totalCount}
+                  page={meta.page - 1}
+                  rowsPerPage={meta.pageSize}
+                  onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+                  onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+                  labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+                  labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                />
+              </Box>
             </Card>
           </div>
         </div>
@@ -447,4 +546,4 @@ const ContractsTableList = () => {
   )
 }
 
-export default ContractsTableList
+export default ContractssTableList
