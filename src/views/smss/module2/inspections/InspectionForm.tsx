@@ -20,7 +20,7 @@ import {
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { CalendarRange, ListCheck } from 'lucide-react'
+import { CalendarRange, InspectionPanel, ListCheck } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import {
@@ -34,11 +34,11 @@ import {
   getSites,
   InspectionDataType,
   InspectionTemplateType,
-  InspectorType,
   SiteType,
   updateInspection,
   updateInspectionChecklist,
-  updateInspectionType
+  updateInspectionType,
+  UserType
 } from '@/services/operationsSafetyServices'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useParams } from 'next/navigation'
@@ -126,7 +126,7 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
     }
   }, [open])
 
-  const [inspectors, setInspectors] = useState<InspectorType[]>([])
+  const [inspectors, setInspectors] = useState<UserType[]>([])
   // Inspectors API
   useEffect(() => {
     const fetchInspectors = async () => {
@@ -259,12 +259,12 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
           className='flex gap-3 justify-center items-center sm:pbe-10 sm:pli-16'
         >
           <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
-            <ListCheck className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+            <InspectionPanel className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
           </div>
           <div className='max-sm:is-[80%] max-sm:text-center'>
             {isAdd
-              ? dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist']
-              : dictionary['module_2'].settings['inspection-checklists']['edit-inspection-checklist']}
+              ? dictionary['module_2'].inspections['add-new-inspection']
+              : dictionary['module_2'].inspections['edit-inspection']}
           </div>
         </DialogTitle>
 
@@ -447,10 +447,12 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
               <Divider />
               <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0 }}>
                 <Button type='submit' variant='contained' disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving...' : 'Save'}
+                  {isSubmitting
+                    ? dictionary['module_2'].settings['inspection-types'].saving
+                    : dictionary['module_2'].settings['inspection-types'].save}
                 </Button>
                 <Button type='button' variant='outlined' color='secondary' onClick={handleClose}>
-                  Cancel
+                  {dictionary['module_2'].settings['inspection-types'].cancel}
                 </Button>
               </CardActions>
             </Box>

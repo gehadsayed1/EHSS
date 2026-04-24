@@ -14,6 +14,11 @@ import TextField from '@mui/material/TextField'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import type { TextFieldProps } from '@mui/material/TextField'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContentText from '@mui/material/DialogContentText'
 
 // THird-party Imports
 import classnames from 'classnames'
@@ -35,7 +40,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, Chip, IconButton, TablePagination } from '@mui/material'
+import { Box, Button, Chip, CircularProgress, IconButton, Skeleton, TablePagination } from '@mui/material'
 
 import type { ThemeColor } from '@core/types'
 
@@ -50,6 +55,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import type { InspectionTypesDataType } from '@/services/operationsSafetyServices'
 import { deleteInspectionType, getInspectionTypes } from '@/services/operationsSafetyServices'
+import { CalendarRange, Clock, Plus, SquarePen, Trash2 } from 'lucide-react'
+import { useErrorToast } from '../../useErrorToast'
 
 // type InspectionResponseDataType {
 //   id: number
@@ -232,6 +239,8 @@ const InspectionTypesListTable = () => {
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
 
+  const { showError, ErrorToast } = useErrorToast()
+
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
     color,
@@ -239,6 +248,13 @@ const InspectionTypesListTable = () => {
   })
 
   // States
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
+  const [idToDelete, setIdToDelete] = useState<number | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false) // حالة تحميل أثناء الحذف
+
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<InspectionTypesDataType[]>([])
@@ -247,12 +263,15 @@ const InspectionTypesListTable = () => {
 
   const [pagination, setPagination] = useState({
     pageIndex: 0,
-    pageSize: 5
+    pageSize: 7
   })
 
   const [totalCount, setTotalCount] = useState(0)
 
   const fetchInspectionTypes = async () => {
+    setLoading(true)
+    setError(null)
+
     try {
       const response = await getInspectionTypes({
         Page: pagination.pageIndex + 1,
@@ -263,6 +282,9 @@ const InspectionTypesListTable = () => {
       setTotalCount(response.totalCount || 0)
     } catch (error) {
       console.error('Failed to fetch inspection types', error)
+      setError('حدث خطأ أثناء جلب البيانات')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -270,18 +292,32 @@ const InspectionTypesListTable = () => {
     fetchInspectionTypes()
   }, [globalFilter, pagination.pageIndex, pagination.pageSize])
 
-  const handleDeleteInspectionType = async (id: number) => {
+  const confirmDelete = (id: number) => {
+    setIdToDelete(id)
+    setOpenDeleteDialog(true)
+  }
+
+  const handleDeleteInspectionType = async () => {
+    if (!idToDelete) return
+
+    setIsDeleting(true)
+
     try {
-      await deleteInspectionType(id)
+      await deleteInspectionType(idToDelete)
       fetchInspectionTypes()
+      setOpenDeleteDialog(false)
     } catch (error) {
       console.error('Failed to fetch inspection types', error)
+      showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
+    } finally {
+      setIsDeleting(false)
+      setIdToDelete(null)
     }
   }
 
   const EditButton = ({ onClick }: { onClick?: () => void }) => (
     <IconButton onClick={onClick}>
-      <i className='ri-edit-box-line text-textSecondary' />
+      <SquarePen size={20} className='text-blue-500 hover:text-blue-700' />
     </IconButton>
   )
 
@@ -289,13 +325,62 @@ const InspectionTypesListTable = () => {
     () => [
       columnHelper.accessor('nameAr', {
         header: dictionary['module_2'].settings['inspection-types']['inspection-type-name'],
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.nameAr}</Typography>
+        cell: ({ row }) => (
+          <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
+            {row.original.nameAr}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('frequencyDays', {
+        header: dictionary['module_2'].settings['inspection-types']['inspection-type-frequency-days'],
+        cell: ({ row }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <div className='flex items-center justify-center w-8 h-8 rounded bg-slate-50 text-slate-500'>
+              <CalendarRange size={18} />
+            </div>
+
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.frequencyDays}
+              </Typography>
+              <Typography variant='caption' className='text-slate-400'>
+                {dictionary['module_2'].settings['inspection-types'].day}
+              </Typography>
+            </div>
+          </Box>
+        )
+      }),
+      columnHelper.accessor('createdAt', {
+        header: dictionary['module_2'].settings['inspection-types']['created-at'],
+        cell: ({ row }) => {
+          const date = new Date(row.original.createdAt)
+
+          return (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              <Typography variant='body2' sx={{ fontWeight: '600', color: 'text.primary' }}>
+                {new Date(date).toLocaleString('en-EG', { day: 'numeric', month: 'short', year: 'numeric' })}
+              </Typography>
+
+              <Typography
+                variant='caption'
+                sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.25 }}
+              >
+                <Clock size={14} strokeWidth={2.5} />
+                {new Date(date).toLocaleString('en-EG', { hour: '2-digit', minute: '2-digit', hour12: true })}
+              </Typography>
+            </Box>
+          )
+        }
       }),
       columnHelper.accessor('isActive', {
         header: dictionary['module_2'].settings['inspection-types']['inspection-type-status'],
         cell: ({ row }) => (
           <Chip
-            label={row.original.isActive ? 'نشط' : 'غير نشط'}
+            label={
+              row.original.isActive
+                ? dictionary['module_2'].settings['inspection-types'].active
+                : dictionary['module_2'].settings['inspection-types']['not-active']
+            }
             size='small'
             variant='outlined'
             color={row.original.isActive ? 'success' : 'error'}
@@ -304,7 +389,7 @@ const InspectionTypesListTable = () => {
       }),
       columnHelper.display({
         id: 'action',
-        header: 'Action',
+        header: `${dictionary['navigation'].actions}`,
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OpenDialogOnElementClick
@@ -314,8 +399,8 @@ const InspectionTypesListTable = () => {
               dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspectionTypes() }}
             />
 
-            <IconButton onClick={() => handleDeleteInspectionType(row.original.id)}>
-              <i className='ri-delete-bin-7-line text-textSecondary' />
+            <IconButton onClick={() => confirmDelete(row.original.id)}>
+              <Trash2 size={22} className='text-red-500' />
             </IconButton>
           </div>
         ),
@@ -436,7 +521,7 @@ const InspectionTypesListTable = () => {
 
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
-      <div className='flex justify-start gap-2 mt-2'>
+      <div className='flex justify-start gap-2 my-2'>
         <OpenDialogOnElementClick
           element={Button}
           elementProps={{
@@ -445,10 +530,11 @@ const InspectionTypesListTable = () => {
               'primary',
               'contained'
             ),
-            className: 'h-full min-w-[140px]'
+            className: 'h-full min-w-[140px]',
+            startIcon: <Plus size={20} />
           }}
           dialog={InspectionTypeForm}
-          dialogProps={{ mode: 'add', onSuccess: () => getInspectionTypes() }}
+          dialogProps={{ mode: 'add', onSuccess: () => fetchInspectionTypes() }}
         />
       </div>
       <CardHeader
@@ -507,7 +593,36 @@ const InspectionTypesListTable = () => {
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
+          {loading ? (
+            [...Array(pagination.pageSize)].map((_, index) => (
+              <tr key={`skeleton-${index}`}>
+                {columns.map((_, colIndex) => (
+                  <td key={`col-${colIndex}`}>
+                    <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : error ? (
+            <tbody>
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-4'>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                    <i className='ri-error-warning-line text-xl text-[var(--mui-palette-error-main)]' />
+                    <Typography
+                      variant='body2'
+                      sx={{
+                        color: 'error.main',
+                        fontWeight: 500
+                      }}
+                    >
+                      {error}
+                    </Typography>
+                  </Box>
+                </td>
+              </tr>
+            </tbody>
+          ) : table.getFilteredRowModel().rows.length === 0 ? (
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
@@ -551,6 +666,36 @@ const InspectionTypesListTable = () => {
         // labelRowsPerPage={dictionary['shared']?.Rows_per_page || 'Rows per page:'}
         // labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`}
       />
+
+      <Dialog
+        open={openDeleteDialog}
+        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
+        aria-labelledby='delete-dialog-title'
+      >
+        <DialogTitle id='delete-dialog-title'>{'تأكيد الحذف'}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {'هل أنت متأكد أنك تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.'}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
+          <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
+            {'إلغاء'}
+          </Button>
+          <Button
+            onClick={handleDeleteInspectionType}
+            disabled={isDeleting}
+            variant='contained'
+            color='error'
+            autoFocus
+            startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
+          >
+            {isDeleting ? 'جاري الحذف...' : 'حذف'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {ErrorToast}
     </Card>
   )
 }
