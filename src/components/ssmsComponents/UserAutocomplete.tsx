@@ -53,7 +53,10 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
   useEffect(() => {
     let active = true
 
-    if (!open) {
+    // Fetch if opened, OR if there's an initial value that needs resolving
+    const hasInitialValue = multiple ? Array.isArray(value) && value.length > 0 : !!value;
+    
+    if (!open && !hasInitialValue) {
       return undefined
     }
 
@@ -140,7 +143,7 @@ return options.find(opt => opt.id === val) || null
           options={options}
           loading={loading}
           value={
-            multiple 
+            multiple
               ? (Array.isArray(value) ? value.map(v => typeof v === 'string' ? getOptionByValue(v) : v).filter(Boolean) : [])
               : (typeof value === 'string' ? getOptionByValue(value) : value || null)
           }
@@ -185,15 +188,17 @@ return options.find(opt => opt.id === val) || null
             color='primary'
             onClick={() => setRegisterOpen(true)}
             sx={{
-              mt: '12px',
               bgcolor: 'primary.lighter',
-              color: 'primary.main',
-              width: 45,
-              height: 45,
-              '&:hover': { bgcolor: 'primary.light', color: 'primary.contrastText' }
+              border: '1px solid',
+              borderColor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.light' },
+              mt: 8,
+              borderRadius: '8px',
+              width: 44,
+              height: 44
             }}
           >
-            <i className='ri-add-line' style={{ fontSize: 24 }} />
+            <i className='ri-user-add-line' />
           </IconButton>
         </Tooltip>
       </Box>

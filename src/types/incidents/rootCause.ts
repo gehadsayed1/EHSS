@@ -10,4 +10,6 @@ export type RootCauseAnalysis = {
   preventionRequirement: string
   preventionRequirementAr?: string
   responsiblePartyId: string
+  likelihood?: number
+  severity?: number
 }

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 
 import * as v from 'valibot'
-import { Chip, Typography, Box, Button, ButtonGroup, Tooltip, IconButton } from '@mui/material'
+import { Chip, Typography, Box, Button, Tooltip } from '@mui/material'
 import { useWatch, type Control } from 'react-hook-form'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -103,6 +103,10 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     healthStatus: v.pipe(
       v.number(isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required'),
       v.minValue(1, isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required')
+    ),
+    classification: v.pipe(
+      v.number(isArabic ? 'تصنيف الإصابة مطلوب' : 'Injury classification is required'),
+      v.minValue(1, isArabic ? 'تصنيف الإصابة مطلوب' : 'Injury classification is required')
     )
   })
 
@@ -112,7 +116,8 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     injuryType: 0,
     bodyArea: '',
     firstAidType: 0,
-    healthStatus: 0
+    healthStatus: 0,
+    classification: 0
   }
 
   const defaultInjuryTypeOptions: SelectOption[] = [
@@ -134,6 +139,13 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     { value: 2, label: 'Under Observation' },
     { value: 3, label: 'Serious' },
     { value: 4, label: 'Critical' }
+  ]
+
+  const defaultClassificationOptions: SelectOption[] = [
+    { value: 1, label: 'LTI - Lost Time Injury' },
+    { value: 2, label: 'MTC - Medical Treatment Case' },
+    { value: 3, label: 'RWC - Restricted Work Case' },
+    { value: 4, label: 'FAC - First Aid Case' }
   ]
 
   const mergeSelectOptions = (
@@ -191,6 +203,17 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     [injuries]
   )
 
+  const classificationOptions = useMemo(
+    () =>
+      mergeSelectOptions(
+        defaultClassificationOptions,
+        injuries,
+        injury => injury.classification,
+        injury => injury.classificationName
+      ),
+    [injuries]
+  )
+
   const columns: CrudColumn<Injury>[] = [
     {
       header: shared.PersonName || 'Person Name',
@@ -200,7 +223,22 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         </Typography>
       )
     },
-    { header: shared.JobTitle || 'Job Title', render: injury => injury.jobTitle },
+    {
+      header: isArabic ? 'تصنيف EHS' : 'EHS Classification',
+      render: injury => (
+        <Chip
+          label={injury.classificationName || (isArabic ? 'غير محدد' : 'N/A')}
+          size='small'
+          variant='tonal'
+          color={
+            injury.classification === 1 ? 'error' : 
+            injury.classification === 2 ? 'warning' : 
+            injury.classification === 3 ? 'info' : 'success'
+          }
+          sx={{ borderRadius: '4px', fontWeight: 700 }}
+        />
+      )
+    },
     {
       header: shared.InjuryType || 'Injury Type',
       render: injury => (
@@ -243,7 +281,6 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         )
       }
     },
-    { header: shared.FirstAid || 'First Aid', render: injury => injury.firstAidTypeName },
     {
       header: shared.HealthStatus || 'Health Status',
       render: injury => (
@@ -276,7 +313,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
           value={field.value || ''}
           error={Boolean(errors?.personName)}
           helperText={(errors?.personName as any)?.message}
-          locale={locale}
+          locale={locale as string}
           onChange={(name, jobTitle) => {
             field.onChange(name)
 
@@ -296,6 +333,13 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
       gridCols: 12
     },
     {
+      name: 'classification',
+      label: isArabic ? 'تصنيف الإصابة (EHS)' : 'Injury Classification (EHS)',
+      type: 'select',
+      options: classificationOptions,
+      gridCols: 12
+    },
+    {
       name: 'firstAidType',
       label: shared.FirstAid || 'First Aid Type',
       type: 'select',
@@ -308,16 +352,6 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
       type: 'select',
       options: healthStatusOptions,
       gridCols: 12
-    },
-    {
-      name: 'bodyArea',
-      key: 'bodyAreaSummary',
-      label: dictionary['shared']?.SelectedAreas || 'Selected Areas',
-      type: 'custom',
-      gridCols: 12,
-      render: (field, { control, setValue }) => (
-        <BodyAreaSummary control={control as any} dictionary={dictionary} setValue={setValue} />
-      )
     },
     {
       name: 'bodyArea',
@@ -356,6 +390,16 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
           </Box>
         )
       }
+    },
+    {
+      name: 'bodyArea',
+      key: 'bodyAreaSummary',
+      label: dictionary['shared']?.SelectedAreas || 'Selected Areas',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, { control, setValue }) => (
+        <BodyAreaSummary control={control as any} dictionary={dictionary} setValue={setValue} />
+      )
     }
   ]
 
@@ -390,7 +434,8 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         injuryType: item.injuryType,
         bodyArea: item.bodyArea,
         firstAidType: item.firstAidType,
-        healthStatus: item.healthStatus
+        healthStatus: item.healthStatus,
+        classification: item.classification
       })}
     />
   )

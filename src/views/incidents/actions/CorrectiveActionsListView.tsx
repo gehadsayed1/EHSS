@@ -17,16 +17,40 @@ import {
   FormControl,
   InputLabel,
   Select,
-  MenuItem
+  MenuItem,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Grid,
+  Autocomplete
 } from '@mui/material'
 
 import { useSession } from 'next-auth/react'
 import { toast } from 'react-hot-toast'
+import { useForm, Controller } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
+import * as v from 'valibot'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { getUserCorrectiveActions } from '@/services/incident/correctiveActions'
+import {
+  getUserCorrectiveActions,
+  updateCorrectiveAction,
+  deleteCorrectiveAction,
+  completeCorrectiveAction,
+  approveCorrectiveAction,
+  createCorrectiveAction
+} from '@/services/incident/correctiveActions'
+import { getInvestigations } from '@/services/incident/investigations'
+import { getDepartments } from '@/services/departmentService'
 import type { CorrectiveAction } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import UserPicker from '@/components/ssmsComponents/UserPicker'
+import ActionAttachmentsModal from '../details/components/ActionAttachmentsModal'
+import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 const PRIORITIES = [
   { id: 0, nameEn: 'High', nameAr: 'عالية', color: '#f44336' },
@@ -84,6 +108,84 @@ const cellStyle: React.CSSProperties = {
   color: 'var(--mui-palette-text-primary)'
 }
 
+const ACTION_TYPES = [
+  { id: 1, nameEn: 'Elimination', nameAr: '1. الإزالة (الحلول التصحيحية للخطر)' },
+  { id: 2, nameEn: 'Substitution', nameAr: '2. الاستبدال' },
+  { id: 3, nameEn: 'Engineering Solution', nameAr: '3. الحل الهندسي' },
+  { id: 4, nameEn: 'Administrative Solution', nameAr: '4. الحل الإداري' },
+  { id: 5, nameEn: 'PPE', nameAr: '5. حلول أدوات الوقاية الشخصية (PPE)' }
+]
+
+const DepartmentPicker = ({
+  label,
+  value,
+  onChange,
+  locale
+}: {
+  label: string
+  value: string
+  onChange: (val: string) => void
+  locale?: string
+}) => {
+  const [open, setOpen] = useState(false)
+  const [options, setOptions] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    let active = true
+
+    ;(async () => {
+      setLoading(true)
+
+      try {
+        const depts = await getDepartments()
+
+        if (active) setOptions(depts)
+      } finally {
+        setLoading(false)
+      }
+    })()
+
+    return () => {
+      active = false
+    }
+  }, [open])
+
+  const selected = options.find(o => o.id === value) || null
+
+  return (
+    <Autocomplete
+      fullWidth
+      open={open}
+      onOpen={() => setOpen(true)}
+      onClose={() => setOpen(false)}
+      options={options}
+      loading={loading}
+      value={selected}
+      getOptionLabel={opt => (locale === 'ar' ? opt.nameAr || opt.name : opt.name) || ''}
+      isOptionEqualToValue={(opt, val) => opt.id === val?.id}
+      onChange={(_, newVal) => onChange(newVal?.id || '')}
+      renderInput={params => (
+        <TextField
+          {...params}
+          label={label}
+          variant='filled'
+          InputProps={{
+            ...params.InputProps,
+            endAdornment: (
+              <>
+                {loading ? <CircularProgress color='inherit' size={20} /> : null}
+                {params.InputProps.endAdornment}
+              </>
+            )
+          }}
+        />
+      )}
+    />
+  )
+}
+
 const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
@@ -98,6 +200,86 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const [searchTerm, setSearchTerm] = useState('')
   const [searchValue, setSearchValue] = useState('') // For the input value
   const [statusFilter, setStatusFilter] = useState<number | 'all'>('all')
+
+  // CRUD State
+  const [openDialog, setOpenDialog] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [actionMenuAction, setActionMenuAction] = useState<CorrectiveAction | null>(null)
+  const [selectedAction, setSelectedAction] = useState<CorrectiveAction | null>(null)
+  const [openDeleteModal, setOpenDeleteModal] = useState(false)
+  const [openCompleteModal, setOpenCompleteModal] = useState(false)
+  const [openApproveModal, setOpenApproveModal] = useState(false)
+  const [openRejectModal, setOpenRejectModal] = useState(false)
+  const [openAttachmentsModal, setOpenAttachmentsModal] = useState(false)
+  const [signature, setSignature] = useState('')
+  const [approveSignature, setApproveSignature] = useState('')
+  const [rejectReason, setRejectReason] = useState('')
+
+  const isArabic = locale === 'ar'
+
+  const correctiveActionSchema = v.object({
+    description: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'وصف الإجراء (EN) مطلوب' : 'Action description (English) is required'),
+      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+    ),
+    descriptionAr: v.pipe(
+      v.string(),
+      v.nonEmpty(isArabic ? 'وصف الإجراء مطلوب' : 'Action description (Arabic) is required'),
+      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+    ),
+    actionType: v.pipe(
+      v.any(),
+      v.check(val => val !== '' && val !== undefined, isArabic ? 'نوع الإجراء مطلوب' : 'Action type is required')
+    ),
+    priority: v.pipe(
+      v.any(),
+      v.check(val => val !== '' && val !== undefined, isArabic ? 'الأولوية مطلوبة' : 'Priority is required')
+    ),
+    assignmentType: v.union([v.literal('User'), v.literal('Department')]),
+    assignedToUserName: v.nullish(v.string(), ''),
+    assignedToUserId: v.nullish(v.string(), ''),
+    assignedToDepartmentId: v.nullish(v.string(), ''),
+    dueDate: v.pipe(
+      v.any(),
+      v.check(val => !!val, isArabic ? 'تاريخ الاستحقاق مطلوب' : 'Due date is required')
+    ),
+    investigationTaskId: v.optional(v.string(), '')
+  })
+
+  type FormValues = v.InferInput<typeof correctiveActionSchema>
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors }
+  } = useForm<FormValues>({
+    resolver: valibotResolver(correctiveActionSchema),
+    defaultValues: {
+      description: '',
+      descriptionAr: '',
+      actionType: '' as any,
+      priority: '' as any,
+      assignmentType: 'User',
+      assignedToUserName: '',
+      assignedToUserId: '',
+      assignedToDepartmentId: '',
+      dueDate: null,
+      investigationTaskId: ''
+    }
+  })
+
+  // Debug errors
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      console.log('Form Errors:', errors)
+    }
+  }, [errors])
+
+  const assignmentType = watch('assignmentType')
 
   const fetchActions = useCallback(async () => {
     if (!session?.user?.id && !session?.user?.departmentId) return
@@ -124,6 +306,196 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
       setLoading(false)
     }
   }, [session?.user?.id, session?.user?.departmentId, page, pageSize, searchTerm, statusFilter, shared.Error])
+
+  const [investigations, setInvestigations] = useState<any[]>([])
+  const [loadingInvestigations, setLoadingInvestigations] = useState(false)
+
+  const handleOpen = (action?: CorrectiveAction) => {
+    if (action) {
+
+      setSelectedAction(action)
+
+      reset({
+
+        description: action.description,
+        descriptionAr: action.descriptionAr,
+        actionType: action.actionType,
+        priority: action.priority,
+        assignmentType: action.assignedToUserId ? 'User' : 'Department',
+        assignedToUserId: action.assignedToUserId || undefined,
+        assignedToUserName: action.assignedToUserName || undefined,
+        assignedToDepartmentId: action.assignedToDepartmentId || undefined,
+        dueDate: action.dueDate ? new Date(action.dueDate) : null,
+        investigationTaskId: action.investigationTaskId || ''
+
+      })
+    } else {
+      setSelectedAction(null)
+      reset({
+        description: '',
+        descriptionAr: '',
+        actionType: '',
+        priority: '',
+        assignmentType: 'User',
+        dueDate: new Date(),
+        investigationTaskId: ''
+      })
+    }
+
+    setOpenDialog(true)
+  }
+
+  const fetchInvestigations = async (search: string = '') => {
+    setLoadingInvestigations(true)
+
+    try {
+      const res = await getInvestigations({ page: 1, pageSize: 20 }) // You might want to pass search if the API supports it
+
+      setInvestigations(res.items || [])
+    } catch (error) {
+      console.error('Error fetching investigations:', error)
+    } finally {
+      setLoadingInvestigations(false)
+    }
+  }
+
+  useEffect(() => {
+    if (openDialog && !selectedAction) {
+      fetchInvestigations()
+    }
+  }, [openDialog, selectedAction])
+
+  const handleClose = () => {
+    if (submitting) return
+    setOpenDialog(false)
+    setSelectedAction(null)
+    reset()
+  }
+
+  const onSubmit = async (data: FormValues) => {
+    console.log('Submitting CAPA Data:', data)
+
+    if (data.assignmentType === 'User' && !data.assignedToUserName) {
+      toast.error(shared.AssignedToRequired || 'Please select an assignee')
+
+      return
+    }
+
+    if (data.assignmentType === 'Department' && !data.assignedToDepartmentId) {
+      toast.error(shared.DepartmentRequired || 'Please select a department')
+
+      return
+    }
+
+    if (!selectedAction && !data.investigationTaskId) {
+      toast.error(locale === 'ar' ? 'الرجاء اختيار التحقيق' : 'Please select an investigation')
+
+      return
+    }
+
+    setSubmitting(true)
+
+    try {
+      const payload: any = {
+        description: data.description,
+        descriptionAr: data.descriptionAr,
+        actionType: Number(data.actionType),
+        priority: Number(data.priority),
+        assignedToUserId: data.assignmentType === 'User' ? data.assignedToUserId || null : null,
+        assignedToDepartmentId: data.assignmentType === 'Department' ? data.assignedToDepartmentId || null : null,
+        dueDate: data.dueDate ? (data.dueDate as Date).toISOString() : new Date().toISOString(),
+        investigationTaskId: data.investigationTaskId
+      }
+
+      if (selectedAction) {
+        payload.id = selectedAction.id
+        payload.actionNumber = selectedAction.actionNumber
+        await updateCorrectiveAction(selectedAction.id, payload)
+        toast.success(shared.UpdatedSuccessfully || 'Action updated successfully')
+      } else {
+        await createCorrectiveAction(payload)
+        toast.success(shared.AddedSuccessfully || 'Action added successfully')
+      }
+
+      fetchActions()
+      handleClose()
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || shared.Error || 'Failed to process corrective action')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!actionMenuAction) return
+    setSubmitting(true)
+
+    try {
+      await deleteCorrectiveAction(actionMenuAction.id)
+      toast.success(shared.DeletedSuccessfully || 'Deleted successfully')
+      setOpenDeleteModal(false)
+      setActionMenuAction(null)
+      fetchActions()
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Failed to delete')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleComplete = async () => {
+    if (!actionMenuAction || !signature) {
+      toast.error(locale === 'ar' ? 'الرجاء إدخال التوقيع' : 'Please provide signature')
+
+      return
+    }
+
+    setSubmitting(true)
+
+    try {
+      await completeCorrectiveAction(actionMenuAction.id, {
+        completionSignature: signature,
+        id: actionMenuAction.id,
+        actionNumber: actionMenuAction.actionNumber
+      })
+      toast.success(shared.UpdatedSuccessfully || 'Action Completed')
+      setOpenCompleteModal(false)
+      setActionMenuAction(null)
+      setSignature('')
+      fetchActions()
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Failed to complete')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleApprove = async () => {
+    if (!actionMenuAction || !approveSignature) {
+      toast.error(locale === 'ar' ? 'الرجاء إدخال التوقيع' : 'Please provide signature')
+
+return
+    }
+
+    setSubmitting(true)
+
+    try {
+      await approveCorrectiveAction(actionMenuAction.id, {
+        id: actionMenuAction.id,
+        actionNumber: actionMenuAction.actionNumber || '',
+        approveSignature: approveSignature // Assuming API might need it later or for documentation
+      } as any)
+      toast.success(shared.UpdatedSuccessfully || 'Action Approved')
+      setOpenApproveModal(false)
+      setActionMenuAction(null)
+      setApproveSignature('')
+      fetchActions()
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Failed to approve')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   useEffect(() => {
     fetchActions()
@@ -226,6 +598,8 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
               }}
             />
           </Box>
+
+
         </Box>
 
         {/* Table */}
@@ -244,6 +618,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
               <thead>
                 <tr style={{ backgroundColor: 'var(--mui-palette-action-hover)' }}>
                   <th style={headerStyle}>{shared.ActionNumber || 'Action Number'}</th>
+                  <th style={headerStyle}>{locale === 'ar' ? 'رقم التحقيق' : 'Inv. No.'}</th>
                   <th style={headerStyle}>{shared.Title || 'Description'}</th>
                   <th style={headerStyle}>{shared.ActionType || 'Type'}</th>
                   <th style={headerStyle}>{shared.AssignedTo || 'Assigned To'}</th>
@@ -256,6 +631,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
                       : shared.Priority || 'Priority'}
                   </th>
                   <th style={headerStyle}>{shared.Status || 'Status'}</th>
+                  <th style={{ ...headerStyle, width: 100, textAlign: 'center' }}>{shared.Actions || 'Actions'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -264,6 +640,11 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
                     <td style={cellStyle}>
                       <Typography variant='body2' fontWeight={700} color='primary.main'>
                         {action.actionNumber}
+                      </Typography>
+                    </td>
+                    <td style={cellStyle}>
+                      <Typography variant='body2' color='text.secondary'>
+                        {action.investigationTaskId ? (action.investigationTaskId.length > 8 ? `...${action.investigationTaskId.slice(-8)}` : action.investigationTaskId) : '-'}
                       </Typography>
                     </td>
                     <td style={cellStyle}>
@@ -312,6 +693,108 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
                         sx={{ fontWeight: 600 }}
                       />
                     </td>
+                    <td style={{ ...cellStyle, textAlign: 'center' }}>
+                      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', alignItems: 'center' }}>
+                        {/* Start Task: For Assignee OR Manager if New/Assigned */}
+                        {[0, 1].includes(action.status) &&
+                          (session?.user?.id === action.assignedToUserId ||
+                            (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
+                            hasPermission('CorrectiveActions.Edit')) && (
+                            <Tooltip title={locale === 'ar' ? 'بدء المهمة' : 'Start Task'}>
+                              <IconButton
+                                size='small'
+                                onClick={async () => {
+                                  try {
+                                    await updateCorrectiveAction(action.id, {
+                                      ...action,
+                                      status: 2
+                                    } as any)
+                                    toast.success(locale === 'ar' ? 'تم بدء التنفيذ' : 'Task started')
+                                    fetchActions()
+                                  } catch (error) {
+                                    toast.error('Failed to start task')
+                                  }
+                                }}
+                              >
+                                <i className='ri-play-line' style={{ color: '#2196f3' }} />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+
+                        {/* Complete: For Assignee OR Manager if not approved yet */}
+                        {[0, 1, 2, 5].includes(action.status) &&
+                          (session?.user?.id === action.assignedToUserId ||
+                            (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
+                            hasPermission('CorrectiveActions.Edit')) && (
+                            <Tooltip title={locale === 'ar' ? 'إكمال المهمة' : 'Complete Task'}>
+                              <IconButton
+                                size='small'
+                                onClick={() => {
+                                  setOpenCompleteModal(true)
+                                  setActionMenuAction(action)
+                                }}
+                              >
+                                <i className='ri-check-double-line' style={{ color: '#4caf50' }} />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+
+                        {/* Approve/Reject: ONLY for Managers */}
+                        {action.status === 3 && hasPermission('CorrectiveActions.Edit') && (
+                          <Box sx={{ display: 'flex', gap: 1 }}>
+                            <Tooltip title={shared.Approve || 'Approve'}>
+                              <IconButton
+                                size='small'
+                                onClick={() => {
+                                  setOpenApproveModal(true)
+                                  setActionMenuAction(action)
+                                }}
+                              >
+                                <i className='ri-thumb-up-line' style={{ color: '#2196f3' }} />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title={locale === 'ar' ? 'رفض' : 'Reject'}>
+                              <IconButton
+                                size='small'
+                                onClick={() => {
+                                  setOpenRejectModal(true)
+                                  setActionMenuAction(action)
+                                }}
+                              >
+                                <i className='ri-thumb-down-line' style={{ color: '#f44336' }} />
+                              </IconButton>
+                            </Tooltip>
+                          </Box>
+                        )}
+
+                        {/* Helper Actions */}
+                        <Tooltip title={shared.Attachments || 'Attachments'}>
+                          <IconButton
+                            size='small'
+                            onClick={() => {
+                              setActionMenuAction(action)
+                              setOpenAttachmentsModal(true)
+                            }}
+                          >
+                            <i className='ri-attachment-line' style={{ color: 'var(--mui-palette-text-secondary)' }} />
+                          </IconButton>
+                        </Tooltip>
+
+                        {[0, 1, 2, 5].includes(action.status) && hasPermission('CorrectiveActions.Delete') && (
+                          <Tooltip title={shared.Delete || 'Delete'}>
+                            <IconButton
+                              size='small'
+                              onClick={() => {
+                                setOpenDeleteModal(true)
+                                setActionMenuAction(action)
+                              }}
+                            >
+                              <i className='ri-delete-bin-line' style={{ color: '#f44336' }} />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                      </Box>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -331,6 +814,393 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
           </Box>
         )}
       </CardContent>
+
+      {/* Edit Action Dialog */}
+      <Dialog open={openDialog} onClose={handleClose} fullWidth maxWidth='md' scroll='paper'>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2, pb: 2 }}>
+          <Box
+            sx={{
+              width: 36,
+              height: 36,
+              borderRadius: '8px',
+              bgcolor: 'primary.lighter',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'primary.main'
+            }}
+          >
+            <i className='ri-pencil-line' style={{ fontSize: 20 }} />
+          </Box>
+          <Box>
+            <Typography variant='h6' fontWeight={700}>
+              {selectedAction
+                ? `${shared.EditAction || (locale === 'ar' ? 'تعديل الإجراء' : 'Edit Action')}: ${selectedAction.actionNumber}`
+                : shared.AddAction || (locale === 'ar' ? 'إضافة إجراء جديد' : 'Add New Action')}
+            </Typography>
+            <Typography variant='caption' color='text.disabled'>
+              {shared.FillActionDetails ||
+                (locale === 'ar' ? 'أدخل تفاصيل الإجراء المطلوب' : 'Fill in the details of the required action')}
+            </Typography>
+          </Box>
+        </DialogTitle>
+
+        <DialogContent dividers sx={{ pt: 4 }}>
+          <form id='capa-form' onSubmit={handleSubmit(onSubmit)} noValidate>
+            <Grid container spacing={5}>
+
+
+              {/* Action Number (Read Only - Only for Edit) */}
+              {selectedAction && (
+                <Grid size={{ xs: 12 }}>
+                  <TextField
+                    fullWidth
+                    variant='filled'
+                    label={shared.ActionNumber || 'Action Number'}
+                    value={selectedAction?.actionNumber || ''}
+                    disabled
+                  />
+                </Grid>
+              )}
+
+              {/* Description EN */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Controller
+                  name='description'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      required
+                      multiline
+                      rows={3}
+                      variant='filled'
+                      label={locale === 'ar' ? 'وصف الإجراء (EN)' : 'Action Description (EN)'}
+                      error={!!errors.description}
+                      helperText={errors.description?.message as any}
+                    />
+                  )}
+                />
+              </Grid>
+
+              {/* Description AR */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Controller
+                  name='descriptionAr'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      multiline
+                      rows={3}
+                      variant='filled'
+                      label={locale === 'ar' ? 'وصف الإجراء (AR)' : 'Action Description (AR)'}
+                      inputProps={{ dir: 'rtl' }}
+                      error={!!errors.descriptionAr}
+                      helperText={errors.descriptionAr?.message as any}
+                    />
+                  )}
+                />
+              </Grid>
+
+              {/* Action Type */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Controller
+                  name='actionType'
+                  control={control}
+                  render={({ field }) => (
+                    <FormControl fullWidth variant='filled' required error={!!errors.actionType}>
+                      <InputLabel>{locale === 'ar' ? 'نوع الإجراء' : 'Action Type'}</InputLabel>
+                      <Select {...field} value={field.value ?? ''}>
+                        {ACTION_TYPES.map(t => (
+                          <MenuItem key={t.id} value={t.id}>
+                            {locale === 'ar' ? t.nameAr : t.nameEn}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                      {errors.actionType && (
+                        <Typography variant='caption' color='error' sx={{ mx: 4, mt: 1 }}>
+                          {errors.actionType.message as any}
+                        </Typography>
+                      )}
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+
+              {/* Priority */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Controller
+                  name='priority'
+                  control={control}
+                  render={({ field }) => (
+                    <FormControl fullWidth variant='filled' required error={!!errors.priority}>
+                      <InputLabel>{locale === 'ar' ? 'الأولوية' : 'Priority'}</InputLabel>
+                      <Select {...field} value={field.value ?? ''}>
+                        {PRIORITIES.map(p => (
+                          <MenuItem key={p.id} value={p.id}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: p.color }} />
+                              {locale === 'ar' ? p.nameAr : p.nameEn}
+                            </Box>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                      {errors.priority && (
+                        <Typography variant='caption' color='error' sx={{ mx: 4, mt: 1 }}>
+                          {errors.priority.message as any}
+                        </Typography>
+                      )}
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+
+              {/* Due Date */}
+              <Grid size={{ xs: 12 }}>
+                <Controller
+                  name='dueDate'
+                  control={control}
+                  render={({ field }) => (
+                    <AppReactDatepicker
+                      selected={field.value}
+                      onChange={date => field.onChange(date)}
+                      placeholderText={locale === 'ar' ? 'اختر التاريخ' : 'Pick a date'}
+                      customInput={
+                        <TextField
+                          fullWidth
+                          variant='filled'
+                          label={shared.DueDate || 'Due Date'}
+                          required
+                          error={!!errors.dueDate}
+                          helperText={errors.dueDate?.message as any}
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment position='start'>
+                                <i className='ri-calendar-line' />
+                              </InputAdornment>
+                            )
+                          }}
+                        />
+                      }
+                    />
+                  )}
+                />
+              </Grid>
+
+              {/* Assignment Section */}
+              <Grid size={{ xs: 12 }}>
+                <Box sx={{ p: 4, bgcolor: 'action.hover', borderRadius: '8px' }}>
+                  <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 3 }}>
+                    {shared.AssignTo || 'Assign To'}
+                  </Typography>
+
+                  <Grid container spacing={4}>
+                    <Grid size={{ xs: 12, md: 4 }}>
+                      <Controller
+                        name='assignmentType'
+                        control={control}
+                        render={({ field }) => (
+                          <FormControl fullWidth variant='filled'>
+                            <InputLabel>{locale === 'ar' ? 'نوع التكليف' : 'Assignment Type'}</InputLabel>
+                            <Select {...field}>
+                              <MenuItem value='User'>{locale === 'ar' ? 'مستخدم محدد' : 'Specific User'}</MenuItem>
+                              <MenuItem value='Department'>{locale === 'ar' ? 'قسم' : 'Department'}</MenuItem>
+                            </Select>
+                          </FormControl>
+                        )}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 8 }}>
+                      {assignmentType === 'User' ? (
+                        <UserPicker
+                          label={shared.AssignedTo || 'Assigned To'}
+                          value={watch('assignedToUserName') || ''}
+                          onChange={(name, _, id) => {
+                            setValue('assignedToUserId', id || '')
+                            setValue('assignedToUserName', name || '')
+                          }}
+                          locale={locale}
+                        />
+                      ) : (
+                        <DepartmentPicker
+                          label={shared.Department || 'Department'}
+                          value={watch('assignedToDepartmentId') || ''}
+                          onChange={id => setValue('assignedToDepartmentId', id)}
+                          locale={locale}
+                        />
+                      )}
+                    </Grid>
+                  </Grid>
+                </Box>
+              </Grid>
+            </Grid>
+          </form>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 4 }}>
+          <Button onClick={handleClose} color='secondary' disabled={submitting}>
+            {shared.Cancel || 'Cancel'}
+          </Button>
+          <Button
+            variant='contained'
+            onClick={handleSubmit(onSubmit)}
+            disabled={submitting}
+            startIcon={submitting ? <CircularProgress size={20} color='inherit' /> : <i className='ri-save-3-line' />}
+          >
+            {shared.Save || 'Save Action'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <Dialog open={openDeleteModal} onClose={() => !submitting && setOpenDeleteModal(false)}>
+        <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
+        <DialogContent>
+          <Typography>
+            {locale === 'ar'
+              ? `هل أنت متأكد من حذف الإجراء رقم ${actionMenuAction?.actionNumber}؟`
+              : `Are you sure you want to delete action ${actionMenuAction?.actionNumber}?`}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenDeleteModal(false)} disabled={submitting}>
+            {shared.Cancel || 'Cancel'}
+          </Button>
+          <Button onClick={handleDelete} color='error' variant='contained' disabled={submitting}>
+            {submitting ? <CircularProgress size={20} color='inherit' /> : shared.Delete || 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Complete Modal */}
+      <Dialog open={openCompleteModal} onClose={() => !submitting && setOpenCompleteModal(false)} maxWidth='sm' fullWidth>
+        <DialogTitle>{locale === 'ar' ? 'إكمال الإجراء ورفع الأدلة' : 'Complete Action & Upload Evidence'}</DialogTitle>
+        <DialogContent>
+          <Box sx={{ mb: 4, p: 3, bgcolor: 'info.lighter', borderRadius: '8px', border: '1px dashed', borderColor: 'info.main' }}>
+            <Typography variant='body2' color='info.main' fontWeight={600}>
+              {locale === 'ar'
+                ? 'تنبيه: يرجى التأكد من رفع كافة الأدلة (صور، مستندات) قبل التوقيع.'
+                : 'Note: Please ensure all evidence (photos, documents) are uploaded before signing.'}
+            </Typography>
+            <Button
+              size='small'
+              startIcon={<i className='ri-attachment-line' />}
+              onClick={() => setOpenAttachmentsModal(true)}
+              sx={{ mt: 2 }}
+            >
+              {locale === 'ar' ? 'رفع المرفقات الآن' : 'Upload Attachments Now'}
+            </Button>
+          </Box>
+          <Typography sx={{ mb: 4 }}>
+            {locale === 'ar'
+              ? 'يرجى التوقيع أدناه لإرسال الإجراء للمراجعة'
+              : 'Please sign below to submit the action for review'}
+          </Typography>
+          <SignaturePadField value={signature} onChange={setSignature} label={locale === 'ar' ? 'التوقيع' : 'Signature'} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenCompleteModal(false)} disabled={submitting}>
+            {shared.Cancel || 'Cancel'}
+          </Button>
+          <Button onClick={handleComplete} color='success' variant='contained' disabled={submitting || !signature}>
+            {submitting ? <CircularProgress size={20} color='inherit' /> : shared.Complete || 'Complete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Approve Modal */}
+      <Dialog open={openApproveModal} onClose={() => !submitting && setOpenApproveModal(false)} maxWidth='sm' fullWidth>
+        <DialogTitle>{shared.Approve || 'Approve Action'}</DialogTitle>
+        <DialogContent dividers>
+          <Typography sx={{ mb: 4 }}>
+            {locale === 'ar'
+              ? 'يرجى التوقيع أدناه للموافقة النهائية على تنفيذ هذا الإجراء.'
+              : 'Please sign below for final approval of this action execution.'}
+          </Typography>
+          <SignaturePadField
+            value={approveSignature}
+            onChange={setApproveSignature}
+            label={locale === 'ar' ? 'توقيع المدير' : 'Manager Signature'}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 6, pb: 6 }}>
+          <Button variant='outlined' color='secondary' onClick={() => setOpenApproveModal(false)}>
+            {shared.Cancel || 'Cancel'}
+          </Button>
+          <Button variant='contained' onClick={handleApprove} disabled={submitting || !approveSignature}>
+            {shared.Approve || 'Approve'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Reject Modal */}
+      <Dialog open={openRejectModal} onClose={() => !submitting && setOpenRejectModal(false)} maxWidth='sm' fullWidth>
+        <DialogTitle>{locale === 'ar' ? 'رفض الإجراء' : 'Reject Action'}</DialogTitle>
+        <DialogContent dividers>
+          <Typography sx={{ mb: 4 }}>
+            {locale === 'ar'
+              ? 'يرجى ذكر سبب الرفض لإعادة الإجراء للمنفذ لتصحيحه.'
+              : 'Please state the reason for rejection to return the action to the assignee for correction.'}
+          </Typography>
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            variant='filled'
+            label={locale === 'ar' ? 'سبب الرفض' : 'Rejection Reason'}
+            value={rejectReason}
+            onChange={e => setRejectReason(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 6, pb: 6 }}>
+          <Button variant='outlined' color='secondary' onClick={() => setOpenRejectModal(false)}>
+            {shared.Cancel || 'Cancel'}
+          </Button>
+          <Button
+            variant='contained'
+            color='error'
+            disabled={submitting || !rejectReason}
+            onClick={async () => {
+              if (!actionMenuAction) return
+              setSubmitting(true)
+
+              try {
+                await updateCorrectiveAction(actionMenuAction.id, {
+                  ...actionMenuAction,
+                  status: 5,
+                  rejectionReason: rejectReason
+                } as any)
+                toast.success(locale === 'ar' ? 'تم رفض الإجراء وإعادته للمنفذ' : 'Action rejected and returned')
+                setOpenRejectModal(false)
+                setRejectReason('')
+                setActionMenuAction(null)
+                fetchActions()
+              } catch (error) {
+                toast.error('Failed to reject action')
+              } finally {
+                setSubmitting(false)
+              }
+            }}
+          >
+            {locale === 'ar' ? 'تأكيد الرفض' : 'Confirm Reject'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Attachments Modal */}
+      {actionMenuAction && (
+        <ActionAttachmentsModal
+          open={openAttachmentsModal}
+          onClose={() => setOpenAttachmentsModal(false)}
+          actionId={actionMenuAction.id}
+          actionNumber={actionMenuAction.actionNumber}
+          locale={locale}
+        />
+      )}
     </Card>
   )
 }

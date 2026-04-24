@@ -6,18 +6,21 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
-import Typography from '@mui/material/Typography'
-import TextField from '@mui/material/TextField'
-import MenuItem from '@mui/material/MenuItem'
-import Button from '@mui/material/Button'
-import TablePagination from '@mui/material/TablePagination'
-import IconButton from '@mui/material/IconButton'
-import CircularProgress from '@mui/material/CircularProgress'
-import InputAdornment from '@mui/material/InputAdornment'
-import Tooltip from '@mui/material/Tooltip'
-import Box from '@mui/material/Box'
-import Dialog from '@mui/material/Dialog'
-import DialogContent from '@mui/material/DialogContent'
+import { 
+  Typography, 
+  TextField, 
+  MenuItem, 
+  Button, 
+  TablePagination, 
+  IconButton, 
+  CircularProgress, 
+  InputAdornment, 
+  Tooltip, 
+  Box, 
+  Dialog, 
+  DialogContent, 
+  Chip 
+} from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
@@ -211,10 +214,24 @@ const IncidentList = () => {
     }
 
     const statusLabels: Record<number, string> = {
-      1: (dictionary['module_3'] as any)?.incidents?.status?.open || 'Open',
-      2: (dictionary['module_3'] as any)?.incidents?.status?.underInvestigation || 'Under Investigation',
-      3: (dictionary['module_3'] as any)?.incidents?.status?.completed || 'Completed',
-      4: (dictionary['module_3'] as any)?.incidents?.status?.closed || 'Closed'
+      1: locale === 'ar' ? 'بانتظار التحقيق' : 'Pending Investigation',
+      2: locale === 'ar' ? 'قيد التحقيق' : 'Under Investigation',
+      3: locale === 'ar' ? 'مكتمل' : 'Completed',
+      4: locale === 'ar' ? 'مغلق' : 'Closed'
+    }
+
+    const priorityLabels: Record<number, string> = {
+      0: locale === 'ar' ? 'منخفض' : 'Low',
+      1: locale === 'ar' ? 'متوسط' : 'Medium',
+      2: locale === 'ar' ? 'مرتفع' : 'High',
+      3: locale === 'ar' ? 'حرج' : 'Critical'
+    }
+
+    const priorityColors: Record<number, string> = {
+      0: 'success',
+      1: 'warning',
+      2: 'orange',
+      3: 'error'
     }
 
     return [
@@ -251,6 +268,36 @@ const IncidentList = () => {
             {typeLabels[row.original.type] || row.original.typeName}
           </span>
         )
+      }),
+      columnHelper.accessor('priority', {
+        header: dictionary['shared'].Priority || 'Severity',
+        cell: ({ row }) => {
+          const priority = row.original.priority ?? 0
+          const color = priorityColors[priority] || 'grey'
+          const label = priorityLabels[priority] || row.original.priorityName
+
+          return (
+            <Chip
+              label={label}
+              color={color as any}
+              size='small'
+              variant='tonal'
+              sx={{
+                borderRadius: '6px',
+                fontWeight: 700,
+                fontSize: '0.7rem',
+                height: 24,
+                textTransform: 'uppercase',
+                ...(color === 'orange' && {
+                  bgcolor: 'warning.lightOpacity',
+                  color: 'warning.main',
+                  border: '1px solid',
+                  borderColor: 'warning.main'
+                })
+              }}
+            />
+          )
+        }
       }),
       columnHelper.accessor('statusName', {
         header: dictionary['shared'].Status,

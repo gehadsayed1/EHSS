@@ -443,47 +443,26 @@ const IncidentDashboardView = () => {
             </IconButton>
           </Tooltip>
 
-          <ButtonBase
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-circle-line' style={{ fontSize: 22 }} />}
             onClick={() => setOpenReportDialog(true)}
             sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 1.5,
-              borderRadius: '16px',
-              p: 2.5,
-              transition: 'all 0.3s ease',
+              fontWeight: 800,
+              borderRadius: '12px',
+              px: 6,
+              py: 3,
+              fontSize: '1rem',
+              boxShadow: '0 8px 25px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
               '&:hover': {
-                transform: 'translateY(-4px)',
-                '& img': {
-                  filter: 'drop-shadow(0 12px 20px rgba(0,0,0,0.15))',
-                  transform: 'scale(1.1)'
-                }
-              }
+                transform: 'translateY(-2px)',
+                boxShadow: '0 12px 30px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.5)'
+              },
+              transition: 'all 0.3s ease'
             }}
           >
-            <Box
-              component='img'
-              src='/images/smss/incidents/report-header.png'
-              sx={{
-                width: 100,
-                height: 100,
-                objectFit: 'contain',
-                transition: 'all 0.3s ease'
-              }}
-            />
-            <Typography
-              variant='subtitle2'
-              sx={{
-                fontWeight: 800,
-                color: 'primary.main',
-                textTransform: 'uppercase',
-                letterSpacing: 0.5
-              }}
-            >
-              {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
-            </Typography>
-          </ButtonBase>
+            {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
+          </Button>
         </Box>
       </Box>
 

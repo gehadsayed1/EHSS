@@ -18,7 +18,8 @@ import {
   Divider,
   Grid,
   Tooltip,
-  IconButton
+  IconButton,
+  TextField
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -118,6 +119,15 @@ const CausesSection = ({ incident, onExport, exporting = false, onSuccess }: Pro
 
   const getLabel = (cause: { nameEn: string; nameAr: string }) => (locale === 'ar' ? cause.nameAr : cause.nameEn)
 
+  const [fiveWhys, setFiveWhys] = useState<string[]>(['', '', '', '', ''])
+
+  const handleFiveWhysChange = (index: number, value: string) => {
+    const newWhys = [...fiveWhys]
+
+    newWhys[index] = value
+    setFiveWhys(newWhys)
+  }
+
   const getLabelById = (id: number) => {
     const found = causes.find(c => c.id === id)
 
@@ -188,6 +198,92 @@ const CausesSection = ({ incident, onExport, exporting = false, onSuccess }: Pro
           {error}
         </Alert>
       )}
+
+      {/* 5 Whys Analysis Section */}
+      <Box
+        sx={{
+          mb: 10,
+          p: 6,
+          borderRadius: '16px',
+          background: 'linear-gradient(135deg, var(--mui-palette-background-paper) 0%, var(--mui-palette-action-hover) 100%)',
+          border: '1px solid',
+          borderColor: 'divider',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.05)'
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 6 }}>
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: '10px',
+              bgcolor: 'info.lighter',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'info.main'
+            }}
+          >
+            <i className='ri-questionnaire-line' style={{ fontSize: 24 }} />
+          </Box>
+          <Box>
+            <Typography variant='h6' fontWeight={700}>
+              {locale === 'ar' ? 'تحليل "لماذا" الخمس (5 Whys)' : '5 Whys Analysis'}
+            </Typography>
+            <Typography variant='caption' color='text.disabled'>
+              {locale === 'ar' ? 'التعمق في الأسباب للوصول للمصدر الجذري' : 'Drill down to the root cause by asking "Why?"'}
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {fiveWhys.map((why, index) => (
+            <Box key={index} sx={{ display: 'flex', gap: 3, alignItems: 'flex-start' }}>
+              <Typography
+                variant='h6'
+                sx={{
+                  color: 'info.main',
+                  fontWeight: 900,
+                  opacity: 0.4,
+                  minWidth: 40,
+                  pt: 1.5,
+                  fontSize: '1.5rem'
+                }}
+              >
+                {index + 1}
+              </Typography>
+              <TextField
+                fullWidth
+                variant='outlined'
+                size='small'
+                value={why}
+                onChange={e => handleFiveWhysChange(index, e.target.value)}
+                placeholder={
+                  locale === 'ar'
+                    ? `لماذا حدث هذا؟ (الخطوة ${index + 1})`
+                    : `Why did this happen? (Step ${index + 1})`
+                }
+                disabled={!canEdit}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    bgcolor: 'background.paper',
+                    borderRadius: '8px',
+                    transition: 'all 0.2s',
+                    '&:hover': { bgcolor: 'action.hover' },
+                    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-info-mainChannel) / 0.1)' }
+                  }
+                }}
+              />
+            </Box>
+          ))}
+        </Box>
+
+        <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end' }}>
+          <Typography variant='caption' sx={{ color: 'text.disabled', fontStyle: 'italic' }}>
+            {locale === 'ar' ? '* هذا التحليل يساعد في اتخاذ القرار النهائي للأسباب الجذرية' : '* This analysis helps in making the final decision for root causes'}
+          </Typography>
+        </Box>
+      </Box>
 
       <Grid container spacing={6} sx={{ mb: 10 }}>
         {/* Initial Causes */}

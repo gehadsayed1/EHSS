@@ -36,6 +36,7 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import UserPicker from '@/components/ssmsComponents/UserPicker'
 import {
   saveFieldInvestigation,
   uploadInvestigationAttachments,
@@ -53,6 +54,7 @@ type Props = {
   incidentId: string
   locale: string
   initialData?: any
+  onSuccess?: () => void
 }
 
 type FormValues = {
@@ -87,19 +89,11 @@ const getFieldInvestigationSchema = (dictionary: any, isArabic: boolean) => {
       v.object({
         name: v.pipe(
           v.string(),
-          v.nonEmpty(isArabic ? 'الاسم مطلوب' : 'Name is required'),
-          v.regex(
-            isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
-            isArabic ? 'يجب إدخال الاسم بالعربية' : 'Name must be in English'
-          )
+          v.nonEmpty(isArabic ? 'الاسم مطلوب' : 'Name is required')
         ),
         statement: v.pipe(
           v.string(),
-          v.nonEmpty(isArabic ? 'الإفادة مطلوبة' : 'Statement is required'),
-          v.regex(
-            isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
-            isArabic ? 'يجب إدخال الإفادة بالعربية' : 'Statement must be in English'
-          )
+          v.nonEmpty(isArabic ? 'الإفادة مطلوبة' : 'Statement is required')
         )
       })
     ),
@@ -134,7 +128,7 @@ const SectionHeader = ({ icon, title, subtitle, color }: { icon: string, title: 
   </Box>
 )
 
-const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: Props) => {
+const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, onSuccess }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const isArabic = locale === 'ar'
@@ -195,8 +189,17 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
             fieldNotes: fieldData.fieldNotes || '',
             fieldNotesAr: fieldData.fieldNotesAr || '',
             siteSketch: fieldData.siteSketch || null,
-            witnessIdsToReinterview: fieldData.witnessesToReinterview?.map((w: any) => w.id) || fieldData.witnessIdsToReinterview || [],
-            newWitnesses: fieldData.newWitnesses || [],
+            witnessIdsToReinterview:
+              fieldData.witnessesToReinterview?.map((w: any) => w.id) || fieldData.witnessIdsToReinterview || [],
+            newWitnesses: (fieldData.newWitnesses || []).map((w: any) => {
+              if (typeof w === 'string' && w.includes(': ')) {
+                const parts = w.split(': ')
+
+                return { name: parts[0], statement: parts.slice(1).join(': ') }
+              }
+
+              return w
+            }),
             attachments: [],
             attachmentDescription: ''
           })
@@ -250,6 +253,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
       toast.success(shared.SavedSuccessfully || 'تم الحفظ بنجاح')
 
       reset({ ...data, attachments: [], attachmentDescription: '' })
+      onSuccess?.()
 
       const investigationData = await getInvestigationById(taskId)
 
@@ -602,14 +606,14 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                                   name={`newWitnesses.${index}.name`}
                                   control={control}
                                   render={({ field }) => (
-                                    <TextField
-                                      {...field}
-                                      fullWidth
-                                      variant='filled'
-                                      label={shared.WitnessName}
-                                      placeholder={shared.FullName}
+                                    <UserPicker
+                                      label={shared.WitnessName as string || 'Witness Name'}
+                                      value={field.value}
+                                      onChange={(val) => field.onChange(val)}
                                       disabled={!canEdit}
                                       error={!!errors.newWitnesses?.[index]?.name}
+                                      helperText={errors.newWitnesses?.[index]?.name?.message as string}
+                                      locale={locale}
                                     />
                                   )}
                                 />
@@ -709,6 +713,11 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                   </Typography>
                   <Grid container spacing={4}>
                     {serverAttachments.map((att, idx) => {
+                      const fileUrlOrPath = att.url || att.filePath || att.fileUrl || ''
+                      const fullUrl = fileUrlOrPath.startsWith('http')
+                        ? fileUrlOrPath
+                        : `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/api$/, '')}${fileUrlOrPath}`
+
                       const isVideo = att.contentType?.includes('video') || att.fileName?.match(/\.(mp4|webm|ogg)$/i)
 
                       return (
@@ -767,7 +776,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                             ) : (
                               <Box
                                 component='img'
-                                src={att.url || att.filePath}
+                                src={fullUrl}
                                 alt={att.fileName}
                                 sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
                               />
@@ -793,7 +802,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData }: 
                               <Tooltip title={shared.ViewAttachment}>
                                 <Avatar
                                   component='a'
-                                  href={att.url || att.filePath}
+                                  href={fullUrl}
                                   target='_blank'
                                   sx={{
                                     bgcolor: 'background.paper',

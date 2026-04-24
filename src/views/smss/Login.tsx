@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -68,6 +68,7 @@ const Login = ({ mode }: { mode: Mode }) => {
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const [errorState, setErrorState] = useState<ErrorType | null>(null)
+  const [isMounted, setIsMounted] = useState(false)
 
   // Hooks
   const router = useRouter()
@@ -75,6 +76,11 @@ const Login = ({ mode }: { mode: Mode }) => {
   const { lang: locale } = useParams()
   const { settings } = useSettings()
   const dispatch = useAppDispatch()
+
+  // Effects
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const {
     control,
@@ -120,6 +126,11 @@ const Login = ({ mode }: { mode: Mode }) => {
         setErrorState(error)
       }
     }
+  }
+
+  // Avoid hydration mismatch by not rendering the form until mounted
+  if (!isMounted) {
+    return null
   }
 
   return (

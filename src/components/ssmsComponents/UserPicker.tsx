@@ -30,9 +30,10 @@ interface UserPickerProps {
   error?: boolean
   helperText?: string
   locale?: string
+  disabled?: boolean
 }
 
-const UserPicker = ({ label, value, onChange, error, helperText, locale }: UserPickerProps) => {
+const UserPicker = ({ label, value, onChange, error, helperText, locale, disabled = false }: UserPickerProps) => {
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
@@ -67,7 +68,9 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale }: UserP
       return undefined
     }
 
-    ;(async () => {
+    ;
+
+(async () => {
       setLoading(true)
 
       try {
@@ -148,6 +151,7 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale }: UserP
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Autocomplete
           fullWidth
+          disabled={disabled}
           open={open}
           onOpen={() => setOpen(true)}
           onClose={() => setOpen(false)}
@@ -190,22 +194,26 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale }: UserP
           )}
         />
         <Tooltip title={locale === 'ar' ? 'إضافة موظف جديد' : 'Add New Employee'}>
-          <IconButton
-            color='primary'
-            onClick={() => setRegisterOpen(true)}
-            sx={{
-              bgcolor: 'primary.lighter',
-              border: '1px solid',
-              borderColor: 'primary.main',
-              '&:hover': { bgcolor: 'primary.light' },
-              mt: 4,
-              borderRadius: '8px',
-              width: 44,
-              height: 44
-            }}
-          >
-            <i className='ri-user-add-line' />
-          </IconButton>
+          <span>
+            <IconButton
+              color='primary'
+              onClick={() => setRegisterOpen(true)}
+              disabled={disabled}
+              sx={{
+                bgcolor: 'primary.lighter',
+                border: '1px solid',
+                borderColor: 'primary.main',
+                '&:hover': { bgcolor: 'primary.light' },
+                mt: 4,
+                borderRadius: '8px',
+                width: 44,
+                height: 44,
+                ...(disabled && { opacity: 0.5 })
+              }}
+            >
+              <i className='ri-user-add-line' />
+            </IconButton>
+          </span>
         </Tooltip>
       </Box>
 

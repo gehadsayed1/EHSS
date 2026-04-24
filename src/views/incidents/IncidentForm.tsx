@@ -77,7 +77,8 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       )
     ),
     hazardsRemoved: v.optional(v.boolean()),
-    equipmentRepaired: v.optional(v.boolean())
+    equipmentRepaired: v.optional(v.boolean()),
+    priority: v.pipe(v.number('Priority is required'), v.minValue(0, 'Priority is required'))
   })
 
   type ReportIncidentSchema = v.InferInput<typeof reportIncidentSchema>
@@ -117,7 +118,8 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       descriptionAr: '',
       recoveryAction: '',
       hazardsRemoved: false,
-      equipmentRepaired: false
+      equipmentRepaired: false,
+      priority: '' as unknown as number
     }
   })
 
@@ -142,7 +144,8 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         descriptionAr: data.descriptionAr,
         recoveryAction: data.recoveryAction,
         hazardsRemoved: data.hazardsRemoved,
-        equipmentRepaired: data.equipmentRepaired
+        equipmentRepaired: data.equipmentRepaired,
+        priority: data.priority
       })
 
       if (onSuccess) {
@@ -239,6 +242,27 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
             </TextField>
           )}
         />
+        
+        <Controller
+          name='priority'
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              select
+              fullWidth
+              variant='filled'
+              label={dictionary['shared'].Priority || 'Severity'}
+              error={Boolean(errors.priority)}
+              helperText={errors.priority?.message}
+            >
+              <MenuItem value={0}>{locale === 'ar' ? 'منخفض' : 'Low'}</MenuItem>
+              <MenuItem value={1}>{locale === 'ar' ? 'متوسط' : 'Medium'}</MenuItem>
+              <MenuItem value={2}>{locale === 'ar' ? 'مرتفع' : 'High'}</MenuItem>
+              <MenuItem value={3}>{locale === 'ar' ? 'حرج' : 'Critical'}</MenuItem>
+            </TextField>
+          )}
+        />
 
         <Controller
           name='incidentDateTime'
@@ -332,28 +356,28 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
           )}
         />
 
-        {/* Dynamic Fields */}
+        <Controller
+          name='recoveryAction'
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              fullWidth
+              variant='filled'
+              label={shared.RecoveryAction || 'Immediate Recovery Action'}
+            />
+          )}
+        />
+
+        {/* Toggles Row */}
         <Box
           sx={{
             gridColumn: { md: 'span 2' },
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+            display: 'flex',
+            flexWrap: 'wrap',
             gap: 4
           }}
         >
-          <Controller
-            name='recoveryAction'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                fullWidth
-                variant='filled'
-                label={shared.RecoveryAction || 'Immediate Recovery Action'}
-              />
-            )}
-          />
-
           <Controller
             name='hazardsRemoved'
             control={control}
@@ -361,23 +385,23 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               <FormControlLabel
                 control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
                 label={shared.HazardsRemoved || 'Hazards Removed from site?'}
-                sx={{ ml: 0, width: '100%', height: '100%', bgcolor: 'action.hover', borderRadius: '4px', px: 2 }}
+                sx={{
+                  ml: 0,
+                  flex: 1,
+                  minWidth: 250,
+                  height: 56,
+                  bgcolor: 'action.hover',
+                  borderRadius: '6px',
+                  px: 4,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  '&:hover': { bgcolor: 'action.selected' }
+                }}
               />
             )}
           />
-        </Box>
 
-        {/* Property Damage Specific Fields */}
-        {incidentType === 3 && (
-          <Box
-            sx={{
-              gridColumn: { md: 'span 2' },
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1fr' },
-              gap: 4,
-              animation: 'fadeIn 0.3s ease-in'
-            }}
-          >
+          {incidentType === 3 && (
             <Controller
               name='equipmentRepaired'
               control={control}
@@ -385,12 +409,23 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
                 <FormControlLabel
                   control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
                   label={shared.EquipmentRepaired || 'Asset/Equipment Repaired?'}
-                  sx={{ ml: 0, width: '100%', height: '100%', bgcolor: 'action.hover', borderRadius: '4px', px: 2 }}
+                  sx={{
+                    ml: 0,
+                    flex: 1,
+                    minWidth: 250,
+                    height: 56,
+                    bgcolor: 'action.hover',
+                    borderRadius: '6px',
+                    px: 4,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    '&:hover': { bgcolor: 'action.selected' }
+                  }}
                 />
               )}
             />
-          </Box>
-        )}
+          )}
+        </Box>
 
         <Box
           sx={{

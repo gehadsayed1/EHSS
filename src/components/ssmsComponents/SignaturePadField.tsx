@@ -11,9 +11,10 @@ type Props = {
   value?: string
   onChange: (value: string) => void
   disabled?: boolean
+  label?: string
 }
 
-const SignaturePadField = ({ value, onChange, disabled }: Props) => {
+const SignaturePadField = ({ value, onChange, disabled, label }: Props) => {
   const dictionary = useDictionary()
   const theme = useTheme()
   const mode = theme.palette.mode
@@ -43,9 +44,15 @@ const SignaturePadField = ({ value, onChange, disabled }: Props) => {
   }, [value])
 
   return (
-    <div className='border rounded-md p-2'>
-      <SignatureCanvas
-        ref={sigRef}
+    <div className='flex flex-col gap-2'>
+      {label && (
+        <label className='text-sm font-semibold text-[var(--mui-palette-text-secondary)]'>
+          {label}
+        </label>
+      )}
+      <div className='border rounded-md p-2'>
+        <SignatureCanvas
+          ref={sigRef}
         penColor={mode !== 'dark' ? 'black' : 'white'}
         canvasProps={{
           className: 'w-full h-[200px] bg-[var(--c1-bg-color)]'
@@ -59,6 +66,7 @@ const SignaturePadField = ({ value, onChange, disabled }: Props) => {
         </Button>
       )}
     </div>
+  </div>
   )
 }
 
