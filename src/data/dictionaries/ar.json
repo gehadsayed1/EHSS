@@ -1967,7 +1967,13 @@
       "verification": {
         "notVerified": "غير محقق",
         "inProgress": "قيد التحقق",
-        "verified": "محقق"
+        "verified": "محقق",
+        "startVerification": "بدء التحقق",
+        "markVerified": "تم التحقق",
+        "verifiedBadge": "محقق",
+        "noMethod": "لم يتم تحديد طريقة التحقق",
+        "autoInProgress": "تم تغيير الحالة إلى قيد التحقق — تم اكتشاف طريقة تحقق",
+        "updateFailed": "فشل تحديث حالة التحقق"
       }
     },
     "assessment": {

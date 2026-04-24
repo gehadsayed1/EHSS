@@ -288,6 +288,16 @@ const ControlModal = ({
     try {
       let result: ControlItem
       if (isEdit && editItem) {
+        // Auto-derive verificationStatus from verificationMethod:
+        // - Has method + currently NotVerified (0) → promote to InProgress (1)
+        // - Method cleared + currently InProgress (1) → revert to NotVerified (0)
+        // - Verified (2) is never auto-changed
+        const currentStatus = editItem.verificationStatus ?? 0
+        let autoStatus: number | undefined
+        const hasMethod = !!(form.verificationMethod?.trim() || form.verificationMethodAr?.trim())
+        if (hasMethod && currentStatus === 0) autoStatus = 1
+        else if (!hasMethod && currentStatus === 1) autoStatus = 0
+
         const payload: ControlUpdatePayload = {
           id: editItem.id,
           description: form.description,
@@ -296,12 +306,15 @@ const ControlModal = ({
           responsibleDepartmentId: form.responsibleDepartmentId || undefined,
           ...(form.dueDate ? { dueDate: new Date(form.dueDate).toISOString() } : {}),
           verificationMethod: form.verificationMethod || undefined,
-          verificationMethodAr: form.verificationMethodAr || undefined
+          verificationMethodAr: form.verificationMethodAr || undefined,
+          ...(autoStatus !== undefined ? { verificationStatus: autoStatus } : {})
         }
         const res = await updateControlAction(editItem.id, payload)
         if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to update control')
         result = res.data
       } else {
+        // For new controls: if verificationMethod is provided, start as InProgress
+        const hasMethod = !!(form.verificationMethod?.trim() || form.verificationMethodAr?.trim())
         const payload: ControlCreatePayload = {
           riskRegisterId: form.riskRegisterId,
           controlType: form.controlType,
@@ -312,7 +325,8 @@ const ControlModal = ({
           ...(form.startDate ? { startDate: new Date(form.startDate).toISOString() } : {}),
           ...(form.dueDate ? { dueDate: new Date(form.dueDate).toISOString() } : {}),
           verificationMethod: form.verificationMethod || undefined,
-          verificationMethodAr: form.verificationMethodAr || undefined
+          verificationMethodAr: form.verificationMethodAr || undefined,
+          ...(hasMethod ? { verificationStatus: 1 } : {})
         }
         const res = await createControlAction(payload)
         if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to create control')

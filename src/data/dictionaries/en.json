@@ -1967,7 +1967,13 @@
       "verification": {
         "notVerified": "Not Verified",
         "inProgress": "In Progress",
-        "verified": "Verified"
+        "verified": "Verified",
+        "startVerification": "Start Verification",
+        "markVerified": "Mark as Verified",
+        "verifiedBadge": "Verified",
+        "noMethod": "No verification method set",
+        "autoInProgress": "Status set to In Progress — verification method detected",
+        "updateFailed": "Failed to update verification status"
       }
     },
     "assessment": {

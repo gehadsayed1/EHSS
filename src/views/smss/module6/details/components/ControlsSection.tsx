@@ -357,6 +357,7 @@ const ControlsSection = ({ risk }: Props) => {
                           <VerifyControlButton
                             controlId={control.id}
                             currentStatus={control.verificationStatus ?? 0}
+                            hasMethod={!!(control.verificationMethod?.trim() || control.verificationMethodAr?.trim())}
                             onSuccess={handleVerifySuccess}
                             onError={handleVerifyError}
                           />
