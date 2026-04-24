@@ -17,6 +17,7 @@ export type Incident = {
   descriptionAr: string
   recoveryAction: string
   recoveryActionAr: string
+  reportedByName: string
   reportedAt: string
   directOfficerName: string
   priority: number
