@@ -375,6 +375,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                   incidentId={investigation.incidentId}
                   locale={locale}
                   initialData={investigation.fieldInvestigation}
+                  onSuccess={onSuccess}
                 />
               ),
               permission: 'Investigations.Field'
@@ -383,7 +384,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
               id: 'interview',
               label: locale === 'ar' ? 'تحليل 5W + H' : '5W + H Analysis',
               component: (
-                <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} />
+                <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} onSuccess={onSuccess} />
               ),
               permission: 'Investigations.Interview'
             },
@@ -407,7 +408,9 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                     rootCauseAr: '',
                     actualCauser: '',
                     actualCauserAr: '',
-                    category: 1,
+                    category: '',
+                    likelihood: '',
+                    severity: '',
                     preventionRequirement: '',
                     preventionRequirementAr: '',
                     responsiblePartyId: ''
@@ -425,7 +428,8 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                     onSuccess?.()
                   }}
                   updateService={async (id, data) => {
-                    await updateInvestigationRootCause(id, data)
+                    console.log('Updating RCA:', { taskId: investigation.id, rootCauseId: id })
+                    await updateInvestigationRootCause(investigation.id, { ...data, id })
                     onSuccess?.()
                   }}
                   deleteService={async id => {
@@ -436,7 +440,12 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                   addPermission='RootCauseAnalysis.Create'
                   editPermission='RootCauseAnalysis.Edit'
                   deletePermission='RootCauseAnalysis.Edit'
-                  mapItemToFormValues={item => item}
+                  mapItemToFormValues={item => ({
+                    ...item,
+                    category: item.category ? Number(item.category) : 1,
+                    likelihood: item.likelihood !== undefined && item.likelihood !== null ? Number(item.likelihood) : 0,
+                    severity: item.severity !== undefined && item.severity !== null ? Number(item.severity) : 0,
+                  } as any)}
                 />
               ),
               permission: 'RootCauseAnalysis.View'

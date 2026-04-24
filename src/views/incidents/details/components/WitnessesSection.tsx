@@ -2,23 +2,18 @@
 
 import { useParams } from 'next/navigation'
 
-import {
-  Typography,
-  Box,
-  TextField,
-  FormControlLabel,
-  Switch,
-  Chip,
-} from '@mui/material'
+import { Typography, Box, TextField, Switch, Chip } from '@mui/material'
 import * as v from 'valibot'
-
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useWitnesses } from '@/hooks/useWitnesses'
 import { createWitness, deleteWitness, updateWitness } from '@/services/incident'
 import type { Witness, WitnessPayload } from '@/types/incidents'
-import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
-import IncidentCrudSection, { type CrudColumn, type CrudFieldConfig } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
+import UserPicker from '@/components/ssmsComponents/UserPicker'
+import IncidentCrudSection, {
+  type CrudColumn,
+  type CrudFieldConfig
+} from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 type Props = {
@@ -29,7 +24,8 @@ type Props = {
 
 const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
   const dictionary = useDictionary()
-  const { lang: locale } = useParams()
+  const { lang } = useParams()
+  const locale = lang as string
   const isArabic = locale === 'ar'
   const shared = (dictionary['shared'] as any) || {}
 
@@ -37,17 +33,17 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
     name: v.pipe(
       v.string(),
       v.nonEmpty(isArabic ? 'الاسم مطلوب' : 'Name is required'),
-      v.regex(
-        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
-        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+      v.check(
+        val => ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
+        isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
       )
     ),
     jobTitle: v.optional(
       v.pipe(
         v.string(),
         v.check(
-          val => val === '' || (isArabic ? ARABIC_REGEX.test(val) : ENGLISH_REGEX.test(val)),
-          isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+          val => val === '' || ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
+          isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
         )
       ),
       ''
@@ -55,9 +51,9 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
     statement: v.pipe(
       v.string(),
       v.nonEmpty(isArabic ? 'الإفادة مطلوبة' : 'Statement is required'),
-      v.regex(
-        isArabic ? ARABIC_REGEX : ENGLISH_REGEX,
-        isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in English characters only'
+      v.check(
+        val => ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
+        isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
       )
     ),
     isEmployee: v.boolean(),
@@ -69,7 +65,7 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
     name: '',
     jobTitle: '',
     statement: '',
-    isEmployee: false,
+    isEmployee: true,
     employeeId: '',
     witnessDate: new Date().toISOString().split('T')[0]
   }
@@ -78,28 +74,30 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
     {
       header: shared.WitnessName || 'Witness Name',
       render: witness => (
-        <Typography variant='body2' fontWeight={600} color='text.primary'>
-          {witness.name}
-        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+          <Typography variant='body2' fontWeight={600} color='text.primary'>
+            {witness.name}
+          </Typography>
+          <Chip
+            label={
+              witness.isEmployee
+                ? shared.InternalEmployee || 'Internal Employee'
+                : shared.ExternalWitness || 'External Witness'
+            }
+            size='small'
+            color={witness.isEmployee ? 'primary' : 'default'}
+            variant='tonal'
+            sx={{ height: 18, fontSize: '0.65rem', width: 'fit-content' }}
+          />
+        </Box>
       )
     },
     {
       header: shared.JobTitle || 'Job Title',
       render: witness => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-          <Typography variant='body2' color='text.secondary'>
-            {witness.jobTitle || (witness.isEmployee ? '' : '-')}
-          </Typography>
-          {witness.isEmployee && (
-            <Chip
-              label={shared.IsEmployee || 'Employee'}
-              size='small'
-              color='primary'
-              variant='tonal'
-              sx={{ height: 18, fontSize: '0.65rem' }}
-            />
-          )}
-        </Box>
+        <Typography variant='body2' color='text.secondary'>
+          {witness.jobTitle || '-'}
+        </Typography>
       )
     },
     {
@@ -182,32 +180,21 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
       label: shared.WitnessName || 'Witness Name',
       type: 'custom',
       gridCols: 12,
-      render: (field, { control, getValues, setValue, watch }) => {
+      render: (field, { setValue, watch }, errors) => {
         const isEmp = watch('isEmployee')
 
         if (isEmp) {
-          const selectedUser = field.value
-            ? {
-                id: getValues('employeeId'),
-                fullName: field.value,
-                jobTitle: getValues('jobTitle')
-              }
-            : null
-
           return (
-            <UserAutocomplete
+            <UserPicker
               label={shared.SelectEmployee || 'Select Employee'}
-              value={selectedUser}
-              onChange={user => {
-                if (user) {
-                  field.onChange(user.fullName || '')
-                  setValue('jobTitle', user.jobTitle || '')
-                  setValue('employeeId', user.id || '')
-                } else {
-                  field.onChange('')
-                  setValue('jobTitle', '')
-                  setValue('employeeId', '')
-                }
+              value={field.value || ''}
+              error={Boolean(errors?.name)}
+              helperText={(errors?.name as any)?.message}
+              locale={locale}
+              onChange={(name, jobTitle, userId) => {
+                field.onChange(name)
+                if (jobTitle) setValue('jobTitle', jobTitle)
+                if (userId) setValue('employeeId', userId)
               }}
             />
           )
@@ -219,8 +206,8 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
             fullWidth
             variant='filled'
             label={shared.WitnessName || 'Witness Name'}
-            error={Boolean(control._formState.errors.name)}
-            helperText={(control._formState.errors.name as any)?.message}
+            error={Boolean(errors?.name)}
+            helperText={(errors?.name as any)?.message}
           />
         )
       }
@@ -228,23 +215,9 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
     {
       name: 'jobTitle',
       label: shared.JobTitle || 'Job Title',
-      type: 'custom',
+      type: 'text',
       gridCols: 12,
-      render: (field, { control, getValues, setValue, watch }) => {
-        const isEmp = watch('isEmployee')
-
-        return (
-          <TextField
-            {...field}
-            fullWidth
-            variant='filled'
-            label={shared.JobTitle || 'Job Title'}
-            disabled={isEmp}
-            error={Boolean(control._formState.errors.jobTitle)}
-            helperText={(control._formState.errors.jobTitle as any)?.message}
-          />
-        )
-      }
+      hidden: (watch: any) => watch('isEmployee')
     },
     {
       name: 'statement',

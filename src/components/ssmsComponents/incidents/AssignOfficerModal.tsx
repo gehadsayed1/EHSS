@@ -47,17 +47,12 @@ const AssignOfficerModal = ({ open, setOpen, incidentId, incidentNumber, onSucce
   }
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      fullWidth
-      maxWidth="sm"
-    >
-      <DialogTitle sx={{ textAlign: 'center', pt: 6 }}>
-        <Typography variant="h4" fontWeight={700}>
+    <Dialog open={open} onClose={handleClose} fullWidth maxWidth='sm'>
+      <DialogTitle component='div' sx={{ textAlign: 'center', pt: 6 }}>
+        <Typography variant='h4' fontWeight={700}>
           {dictionary['shared'].AssignOfficer}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
           {incidentNumber}
         </Typography>
       </DialogTitle>
@@ -72,12 +67,12 @@ const AssignOfficerModal = ({ open, setOpen, incidentId, incidentNumber, onSucce
         </Box>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: 6 }}>
-        <Button onClick={handleClose} variant="outlined" color="secondary" disabled={loading}>
+        <Button onClick={handleClose} variant='outlined' color='secondary' disabled={loading}>
           {dictionary['shared'].Cancel}
         </Button>
         <Button
           onClick={handleSubmit}
-          variant="contained"
+          variant='contained'
           disabled={!selectedOfficerId || loading}
           sx={{ minWidth: 120 }}
         >

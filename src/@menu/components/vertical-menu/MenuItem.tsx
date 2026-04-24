@@ -46,6 +46,11 @@ export type MenuItemProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'prefi
     onActiveChange?: (active: boolean) => void
 
     /**
+     * Override active state
+     */
+    active?: boolean
+
+    /**
      * @ignore
      */
     level?: number
@@ -67,6 +72,7 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
     component,
     onActiveChange,
     rootStyles,
+    active: activeProp,
     ...rest
   } = props
 
@@ -107,6 +113,12 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
 
   // Change active state when the url changes
   useEffect(() => {
+    if (activeProp !== undefined) {
+      setActive(activeProp)
+
+return
+    }
+
     const href = rest.href || (component && typeof component !== 'string' && component.props.href)
 
     if (href) {
@@ -122,7 +134,7 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [pathname, activeProp])
 
   // Call the onActiveChange callback when the active state changes.
   useUpdateEffect(() => {

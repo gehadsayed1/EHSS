@@ -30,11 +30,12 @@ export const addInvestigationRootCause = async (taskId: string, data: RootCauseA
   }
 }
 
-export const updateInvestigationRootCause = async (id: string, data: RootCauseAnalysis): Promise<void> => {
+export const updateInvestigationRootCause = async (taskId: string, data: RootCauseAnalysis): Promise<void> => {
   try {
-    // Note: Update usually happens via PUT to /Incident/root-causes/{id} or similar
-    // Since I don't have the exact endpoint for Update, I'll follow the pattern
-    await axiosInstance.put(`/Incident/root-causes/${id}`, data)
+    await axiosInstance.put(
+      `/Incident/investigations/${taskId}/root-causes`,
+      [data]
+    )
   } catch (error) {
     console.error('Error updating RCA:', error)
     throw error
@@ -56,7 +57,7 @@ export const getInvestigations = async ({
   page = 1,
   pageSize = 10
 }: {
-  incidentId: string
+  incidentId?: string
   status?: string
   page?: number
   pageSize?: number

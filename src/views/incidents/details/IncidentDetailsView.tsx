@@ -189,7 +189,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         id: 'causes',
         icon: 'ri-shield-star-line',
         label: (dictionary['shared'] as any)?.Causes || 'Causes',
-        component: <CausesSection incident={incident} onExport={() => handleSectionExport('causes')} exporting={exportingStates['causes']} />
+        component: <CausesSection incident={incident} onExport={() => handleSectionExport('causes')} exporting={exportingStates['causes']} onSuccess={() => fetchIncident(false)} />
       })
     }
 

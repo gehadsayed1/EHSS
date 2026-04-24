@@ -1,5 +1,5 @@
 // Next Imports
-import { useParams } from 'next/navigation'
+import { useParams, usePathname } from 'next/navigation'
 
 // MUI Imports
 import Chip from '@mui/material/Chip'
@@ -51,10 +51,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
+  const pathname = usePathname()
 
   // Vars
   const { isBreakpointReached, transitionDuration } = verticalNavOptions
   const { lang: locale } = params
+
+  const isIncidentListActive = pathname.startsWith(`/${locale}/incidents`) && !pathname.includes('/actions') && !pathname.includes('/dashboard')
 
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
 
@@ -180,7 +183,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             icon={<i className='ri-error-warning-line' />}
           >
             <MenuItem href={`/${locale}/incidents/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem>
-            <MenuItem href={`/${locale}/incidents`}>{dictionary['navigation'].incidentList}</MenuItem>
+            <MenuItem href={`/${locale}/incidents`} active={isIncidentListActive}>
+              {dictionary['navigation'].incidentList}
+            </MenuItem>
             <MenuItem href={`/${locale}/incidents/actions`}>{dictionary['navigation'].correctiveActions}</MenuItem>
           </SubMenu>
 

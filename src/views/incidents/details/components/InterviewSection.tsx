@@ -34,6 +34,7 @@ type Props = {
   taskId: string
   locale: string
   initialData?: APIInterviewAnswer[]
+  onSuccess?: () => void
 }
 
 
@@ -311,7 +312,7 @@ const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onCh
   )
 }
 
-const InterviewSection = ({ taskId, locale, initialData }: Props) => {
+const InterviewSection = ({ taskId, locale, initialData, onSuccess }: Props) => {
   const dictionary = useDictionary()
   const shared = (dictionary['shared'] as any) || {}
   const [loading, setLoading] = useState(false)
@@ -476,6 +477,7 @@ return
     try {
       await saveInvestigationInterview(taskId, payload)
       toast.success(shared.SavedSuccessfully || 'Saved Successfully')
+      onSuccess?.()
     } catch (error) {
       console.error('Failed to save interview data:', error)
       toast.error(shared.ErrorSaving || 'Error saving interview data')

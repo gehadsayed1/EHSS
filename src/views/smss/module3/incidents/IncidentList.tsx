@@ -6,18 +6,21 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
-import Typography from '@mui/material/Typography'
-import TextField from '@mui/material/TextField'
-import MenuItem from '@mui/material/MenuItem'
-import Button from '@mui/material/Button'
-import TablePagination from '@mui/material/TablePagination'
-import IconButton from '@mui/material/IconButton'
-import CircularProgress from '@mui/material/CircularProgress'
-import InputAdornment from '@mui/material/InputAdornment'
-import Tooltip from '@mui/material/Tooltip'
-import Box from '@mui/material/Box'
-import Dialog from '@mui/material/Dialog'
-import DialogContent from '@mui/material/DialogContent'
+import { 
+  Typography, 
+  TextField, 
+  MenuItem, 
+  Button, 
+  TablePagination, 
+  IconButton, 
+  CircularProgress, 
+  InputAdornment, 
+  Tooltip, 
+  Box, 
+  Dialog, 
+  DialogContent, 
+  Chip 
+} from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
@@ -102,7 +105,15 @@ const DebouncedInput = ({
     return () => clearTimeout(timeout)
   }, [value, debounce])
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' suppressHydrationWarning />
+  return (
+    <TextField
+      {...props}
+      value={value}
+      onChange={e => setValue(e.target.value)}
+      size='small'
+      suppressHydrationWarning
+    />
+  )
 }
 
 // Stable column helper — defined once at module level to avoid re-render loops
@@ -194,8 +205,36 @@ const IncidentList = () => {
     }
   }
 
-  const columns = useMemo(
-    () => [
+  const columns = useMemo(() => {
+    const typeLabels: Record<number, string> = {
+      1: (dictionary['module_3'] as any)?.incidents?.types?.incident || 'Incident',
+      2: (dictionary['module_3'] as any)?.incidents?.types?.nearMiss || 'Near Miss',
+      3: (dictionary['module_3'] as any)?.incidents?.types?.workInjury || 'Work Injury',
+      4: (dictionary['module_3'] as any)?.incidents?.types?.propertyDamage || 'Property Damage'
+    }
+
+    const statusLabels: Record<number, string> = {
+      1: locale === 'ar' ? 'بانتظار التحقيق' : 'Pending Investigation',
+      2: locale === 'ar' ? 'قيد التحقيق' : 'Under Investigation',
+      3: locale === 'ar' ? 'مكتمل' : 'Completed',
+      4: locale === 'ar' ? 'مغلق' : 'Closed'
+    }
+
+    const priorityLabels: Record<number, string> = {
+      0: locale === 'ar' ? 'منخفض' : 'Low',
+      1: locale === 'ar' ? 'متوسط' : 'Medium',
+      2: locale === 'ar' ? 'مرتفع' : 'High',
+      3: locale === 'ar' ? 'حرج' : 'Critical'
+    }
+
+    const priorityColors: Record<number, string> = {
+      0: 'success',
+      1: 'warning',
+      2: 'orange',
+      3: 'error'
+    }
+
+    return [
       columnHelper.accessor('incidentNumber', {
         header: dictionary['navigation'].module3_services.incidents_list + ' #',
         cell: ({ row }) => (
@@ -226,9 +265,39 @@ const IncidentList = () => {
             }}
           >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.typeColor}</span>
-            {row.original.typeName}
+            {typeLabels[row.original.type] || row.original.typeName}
           </span>
         )
+      }),
+      columnHelper.accessor('priority', {
+        header: dictionary['shared'].Priority || 'Severity',
+        cell: ({ row }) => {
+          const priority = row.original.priority ?? 0
+          const color = priorityColors[priority] || 'grey'
+          const label = priorityLabels[priority] || row.original.priorityName
+
+          return (
+            <Chip
+              label={label}
+              color={color as any}
+              size='small'
+              variant='tonal'
+              sx={{
+                borderRadius: '6px',
+                fontWeight: 700,
+                fontSize: '0.7rem',
+                height: 24,
+                textTransform: 'uppercase',
+                ...(color === 'orange' && {
+                  bgcolor: 'warning.lightOpacity',
+                  color: 'warning.main',
+                  border: '1px solid',
+                  borderColor: 'warning.main'
+                })
+              }}
+            />
+          )
+        }
       }),
       columnHelper.accessor('statusName', {
         header: dictionary['shared'].Status,
@@ -249,7 +318,9 @@ const IncidentList = () => {
             }}
           >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{row.original.statusColor}</span>
-            {row.original.statusName || <Box sx={{ width: '100%', textAlign: 'center' }}>-</Box>}
+            {statusLabels[row.original.status] || row.original.statusName || (
+              <Box sx={{ width: '100%', textAlign: 'center' }}>-</Box>
+            )}
           </span>
         )
       }),
@@ -274,7 +345,7 @@ const IncidentList = () => {
       columnHelper.accessor('location', {
         header: dictionary['shared'].Location,
         cell: ({ row }) => {
-          const loc = locale === 'ar' && row.original.locationAr ? row.original.locationAr : row.original.location;
+          const loc = locale === 'ar' && row.original.locationAr ? row.original.locationAr : row.original.location
 
           return loc ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -300,7 +371,8 @@ const IncidentList = () => {
                   width: 28,
                   height: 28,
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
+                  background:
+                    'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -342,23 +414,6 @@ const IncidentList = () => {
         header: '',
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
-            <Tooltip title={dictionary['shared'].ExportPDF || 'Export PDF'}>
-              <IconButton
-                size='small'
-                disabled={Boolean(exportingPdfId)}
-                onClick={e => {
-                  e.stopPropagation()
-                  handleExportPdf(row.original)
-                }}
-                sx={{ color: 'text.secondary', '&:hover': { color: 'success.main', bgcolor: 'success.lighter' } }}
-              >
-                {exportingPdfId === row.original.id ? (
-                  <CircularProgress size={16} color='inherit' />
-                ) : (
-                  <i className='ri-file-pdf-line' style={{ fontSize: 16 }} />
-                )}
-              </IconButton>
-            </Tooltip>
             <Tooltip title='View Details'>
               <IconButton
                 size='small'
@@ -374,9 +429,8 @@ const IncidentList = () => {
           </Box>
         )
       })
-    ],
-    [dictionary, locale, localeValue, router, isMounted]
-  )
+    ]
+  }, [dictionary, locale, localeValue, router, isMounted])
 
   const table = useReactTable({
     data,
@@ -708,10 +762,6 @@ const IncidentList = () => {
                 <tr>
                   <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
                     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-                      <i
-                        className='ri-file-search-line'
-                        style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
-                      />
                       <Typography variant='body1' color='text.secondary' fontWeight={500}>
                         {dictionary['shared'].No_data_available}
                       </Typography>
@@ -767,12 +817,14 @@ const IncidentList = () => {
         </Box>
       </Box>
       {/* Hidden Container for PDF Capture */}
-      {isMounted && reportData && createPortal(
-        <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
-          <IncidentReportTemplate data={reportData} locale={localeValue} />
-        </Box>,
-        document.body
-      )}
+      {isMounted &&
+        reportData &&
+        createPortal(
+          <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
+            <IncidentReportTemplate data={reportData} locale={localeValue} />
+          </Box>,
+          document.body
+        )}
     </Box>
   )
 }

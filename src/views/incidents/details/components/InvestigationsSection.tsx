@@ -273,6 +273,8 @@ const InvestigationsSection = ({
       setSelectedDept(null)
       setSelectedSite(null)
       setShowForm(false)
+      setPage(0)
+      fetchFilteredInvestigations(statusFilter, 0, pageSize)
       onSuccess?.()
     } catch (error) {
       console.error('Failed to create investigation', error)

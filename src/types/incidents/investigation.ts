@@ -42,6 +42,7 @@ export type NewWitness = {
 export type FieldInvestigationDetails = {
   fieldVisitDate: string
   fieldNotes: string
+  fieldNotesAr: string
   siteSketch: string
   witnessesToReinterview: Witness[]
   newWitnesses: NewWitness[]

@@ -17,9 +17,11 @@ export type Incident = {
   descriptionAr: string
   recoveryAction: string
   recoveryActionAr: string
-  reportedByName: string
   reportedAt: string
   directOfficerName: string
+  priority: number
+  priorityName: string
+  priorityColor: string
 }
 
 export type IncidentListItem = {
@@ -41,6 +43,9 @@ export type IncidentListItem = {
   reportedByName: string
   reportedAt: string
   directOfficerName: string
+  priority: number
+  priorityName: string
+  priorityColor: string
 }
 
 export type IncidentDetails = {

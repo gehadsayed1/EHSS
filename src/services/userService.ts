@@ -26,11 +26,14 @@ export const getUsersPaged = async (params: GetUsersParams): Promise<PagedResult
   }
 }
 
-export const createUser = async (data: any): Promise<void> => {
+export const createUser = async (data: any): Promise<any> => {
   try {
-    await axiosInstance.post(ENDPOINT_PATHS.auth.register, data)
+    const response = await axiosInstance.post(ENDPOINT_PATHS.auth.register, data)
+
+    return response.data
   } catch (error) {
     console.error('Error creating user:', error)
     throw error
   }
 }
+ 

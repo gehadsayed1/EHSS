@@ -5,6 +5,7 @@ export type InjuryDetails = {
   bodyArea: string
   firstAidTypeName: string
   healthStatusName: string
+  classificationName: string
 }
 
 export type Injury = InjuryDetails & {
@@ -12,11 +13,12 @@ export type Injury = InjuryDetails & {
   injuryType: number
   firstAidType: number
   healthStatus: number
+  classification: number
   incidentId?: string
   description?: string
 }
 
 export type InjuryPayload = Pick<
   Injury,
-  'personName' | 'jobTitle' | 'injuryType' | 'bodyArea' | 'firstAidType' | 'healthStatus'
+  'personName' | 'jobTitle' | 'injuryType' | 'bodyArea' | 'firstAidType' | 'healthStatus' | 'classification'
 >
