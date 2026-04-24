@@ -63,11 +63,15 @@ const DebouncedInput = ({
 }
 
 const toggleGroupSx = {
+  borderRadius: '100px',
+  overflow: 'hidden',
   '& .MuiToggleButton-root': {
     borderColor: 'var(--mui-palette-divider)',
     textTransform: 'none',
     fontSize: '0.875rem'
-  }
+  },
+  '& .MuiToggleButton-root:first-of-type': { borderRadius: '100px 0 0 100px' },
+  '& .MuiToggleButton-root:last-of-type': { borderRadius: '0 100px 100px 0' }
 }
 
 type ActiveFilter = 'all' | 'active' | 'inactive'
@@ -92,7 +96,7 @@ const BoxesList = () => {
   const loadBoxes = useCallback(() => {
     const isActive = activeFilter === 'active' ? true : activeFilter === 'inactive' ? false : undefined
 
-    getBoxesPaged({ pageNumber: page + 1, pageSize, search: globalFilter || undefined, isActive })
+    getBoxesPaged({ pageNumber: page + 1, pageSize, searchTerm: globalFilter || undefined, isActive })
       .then(res => {
         setData(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)

@@ -35,8 +35,6 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import axiosInstance from '@/libs/axios'
-
 import type { FirstAidBox, FirstAidItem, FirstAidUsage, FirstAidAlert } from '@/services/firstAidService'
 import {
   getBox,
@@ -47,18 +45,24 @@ import {
   restockItem,
   recordUsage,
   resolveAlert,
-  getBoxItems
+  getBoxItems,
+  getAlerts
 } from '@/services/firstAidService'
 
+import { getUsers, type User } from '@/services/usersService'
+
 type Props = { id: string }
-type Employee = { id: string; fullName: string }
 
 const toggleGroupSx = {
+  borderRadius: '100px',
+  overflow: 'hidden',
   '& .MuiToggleButton-root': {
     borderColor: 'var(--mui-palette-divider)',
     textTransform: 'none',
     fontSize: '0.875rem'
-  }
+  },
+  '& .MuiToggleButton-root:first-of-type': { borderRadius: '100px 0 0 100px' },
+  '& .MuiToggleButton-root:last-of-type': { borderRadius: '0 100px 100px 0' }
 }
 
 // ─── Item Dialog ──────────────────────────────────────────────────────────────
@@ -330,7 +334,7 @@ const RecordUsageDialog = ({
   boxId: string
   t: any
 }) => {
-  const [employees, setEmployees] = useState<Employee[]>([])
+  const [employees, setEmployees] = useState<User[]>([])
   const [items, setItems] = useState<FirstAidItem[]>([])
 
   const schema = v.object({
@@ -396,10 +400,7 @@ const RecordUsageDialog = ({
         usedBySignature: ''
       })
 
-      axiosInstance
-        .get('/api/Employees')
-        .then(r => setEmployees(r.data))
-        .catch(() => setEmployees([]))
+      getUsers().then(setEmployees).catch(() => setEmployees([]))
 
       getBoxItems(boxId)
         .then(setItems)
@@ -697,6 +698,7 @@ const BoxDetails = ({ id }: Props) => {
 
   const [box, setBox] = useState<FirstAidBox | null>(null)
   const [usages, setUsages] = useState<FirstAidUsage[]>([])
+  const [alerts, setAlerts] = useState<FirstAidAlert[]>([])
   const [activeTab, setActiveTab] = useState(0)
 
   // Item dialog state
@@ -723,12 +725,19 @@ const BoxDetails = ({ id }: Props) => {
       .catch(() => setUsages([]))
   }, [id])
 
+  const reloadAlerts = useCallback(() => {
+    getAlerts(id)
+      .then(data => setAlerts(data.filter(a => a.status === 'Active')))
+      .catch(() => setAlerts([]))
+  }, [id])
+
   useEffect(() => {
     reloadBox()
     reloadUsages()
-  }, [reloadBox, reloadUsages])
+    reloadAlerts()
+  }, [reloadBox, reloadUsages, reloadAlerts])
 
-  const activeAlerts = box?.alerts?.filter(a => a.status === 'Active') ?? []
+  const activeAlerts = alerts
 
   // Item handlers
   const handleSaveItem = async (data: ItemFormValues) => {
@@ -761,6 +770,7 @@ const BoxDetails = ({ id }: Props) => {
     if (!selectedAlert) return
     await resolveAlert(selectedAlert.id, { alertId: selectedAlert.id, signature: formData.signature })
     reloadBox()
+    reloadAlerts()
     setResolveDialogOpen(false)
     setSelectedAlert(null)
   }

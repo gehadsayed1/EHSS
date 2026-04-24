@@ -21,12 +21,9 @@ import Divider from '@mui/material/Divider'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import axiosInstance from '@/libs/axios'
-
 import { generateBoxNumber, createBox } from '@/services/firstAidService'
-
-type Site = { id: string; name: string }
-type Employee = { id: string; fullName: string }
+import { getSites, type Site } from '@/services/sitesService'
+import { getUsers, type User } from '@/services/usersService'
 
 const createBoxSchema = (t: any) =>
   v.object({
@@ -68,22 +65,15 @@ const CreateBox = () => {
 
   const [boxNumber, setBoxNumber] = useState<string>('')
   const [sites, setSites] = useState<Site[]>([])
-  const [employees, setEmployees] = useState<Employee[]>([])
+  const [users, setUsers] = useState<User[]>([])
 
   useEffect(() => {
     generateBoxNumber()
       .then(num => setBoxNumber(num ?? ''))
       .catch(() => {})
 
-    axiosInstance
-      .get('/api/Sites')
-      .then(r => setSites(r.data))
-      .catch(() => setSites([]))
-
-    axiosInstance
-      .get('/api/Employees')
-      .then(r => setEmployees(r.data))
-      .catch(() => setEmployees([]))
+    getSites().then(setSites).catch(() => setSites([]))
+    getUsers().then(setUsers).catch(() => setUsers([]))
   }, [])
 
   const schema = createBoxSchema(t)
@@ -182,7 +172,7 @@ const CreateBox = () => {
                         helperText={errors.responsibleUserId?.message}
                         {...field}
                       >
-                        {employees.map(e => (
+                        {users.map(e => (
                           <MenuItem key={e.id} value={e.id}>
                             {e.fullName}
                           </MenuItem>

@@ -77,7 +77,7 @@ const UsageHistory = ({ boxId }: Props) => {
   const [totalCount, setTotalCount] = useState(0)
 
   const loadUsages = useCallback(() => {
-    getUsagesPaged({ pageNumber: page + 1, pageSize, boxId, search: globalFilter || undefined })
+    getUsagesPaged({ pageNumber: page + 1, pageSize, boxId, searchTerm: globalFilter || undefined })
       .then(res => {
         setData(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)
