@@ -91,6 +91,15 @@ export interface InspectionTemplateType {
   createdAt: string
 }
 
+export interface AddInspectionTemplatePayloadType {
+  name: string
+  nameAr: string
+  description: string
+  descriptionAr: string
+  inspectionTypeId: number
+  checklistId: string
+}
+
 export interface SiteType {
   id: string
   name: string
@@ -124,10 +133,10 @@ export interface DepartmentType {
 export interface InspectorResponse {
   role: string
   count: number
-  users: InspectorType[]
+  users: UserType[]
 }
 
-export interface InspectorType {
+export interface UserType {
   id: string
   email: string
   userName: string
@@ -206,6 +215,61 @@ export interface InspectionChecklistsDataType {
   createdAt: string
 }
 
+export type InspectionChecklistItem = {
+  id: string
+  text: string
+  textAr: string
+  category: string | null
+  categoryAr: string | null
+  responseType: string
+  weight: string
+  displayOrder: number
+}
+
+export type AddInspectionChecklistItemPayloadType = {
+  checklistId: string
+  text: string
+  textAr: string
+  category: string | null
+  categoryAr: string | null
+  responseType: string
+  weight: string
+  displayOrder: number
+}
+
+export interface InspectionResultType {
+  inspectionItemId: string
+  value: string
+  isCompliant: boolean
+  note: string
+  noteAr: string
+  imageUrl: string
+}
+
+export interface FindingType {
+  id: string
+  inspectionId: string
+  inspectionItemId: string
+  description: string
+  descriptionAr: string
+  severity: string
+  correctiveAction: string
+  correctiveActionAr: string
+  assignedToUserId: string | null
+  assignedToUserName: string | null
+  assignedToDepartmentId: string | null
+  assignedToDepartmentName: string | null
+  assignmentType: string
+  dueDate: string
+  correctiveStatus: number
+  correctiveStatusName: string
+  correctiveStatusNameAr: string
+  correctiveStatusColor: string
+  completedAt: string | null
+  approvedAt: string | null
+  createdAt: string
+}
+
 export const getInspections = async (params: InspectionsParams = {}): Promise<InspectionsResponse> => {
   try {
     const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspections}/paged`, {
@@ -215,6 +279,17 @@ export const getInspections = async (params: InspectionsParams = {}): Promise<In
     return response.data
   } catch (error) {
     console.log('Error fetching inspections:', error)
+    throw error
+  }
+}
+
+export const getInspection = async (inspectionId: string): Promise<InspectionDataType> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspections}/${inspectionId}`)
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspection data:', error)
     throw error
   }
 }
@@ -264,6 +339,30 @@ export const getInspectionTemplates = async (): Promise<InspectionTemplateType[]
   }
 }
 
+export const getInspectionTemplate = async (templateId: string): Promise<InspectionTemplateType> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspectionTemplates}/${templateId}`)
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspection template:', error)
+    throw error
+  }
+}
+
+export const addInspectionTemplate = async (
+  payload: Partial<AddInspectionTemplatePayloadType>
+): Promise<InspectionTemplateType> => {
+  try {
+    const response = await axiosInstance.post(`${ENDPOINT_PATHS.operationsSafety.inspectionTemplates}`, payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error adding inspection template:', error)
+    throw error
+  }
+}
+
 export const getSites = async (): Promise<SiteType[]> => {
   try {
     const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.sites}`)
@@ -296,6 +395,143 @@ export const getInspectors = async (): Promise<InspectorResponse> => {
     throw error
   }
 }
+
+export const inspectionStart = async (inspectionId: string): Promise<InspectionDataType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.inspectionStart(inspectionId))
+
+    return response.data
+  } catch (error) {
+    console.error('Error starting inspection:', error)
+    throw error
+  }
+}
+
+export const inspectionResults = async (
+  inspectionId: string,
+  payload: Partial<InspectionResultType>
+): Promise<InspectionResultType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.inspectionResults(inspectionId), payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error sending item result:', error)
+    throw error
+  }
+}
+
+export const inspectionEnd = async (inspectionId: string, signature: string): Promise<InspectionDataType> => {
+  try {
+    const response = await axiosInstance.post(
+      ENDPOINT_PATHS.operationsSafety.inspectionEnd(inspectionId),
+      JSON.stringify(signature)
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error ending inspection:', error)
+    throw error
+  }
+}
+
+export const getInspectionFindings = async (inspectionId: string): Promise<FindingType[]> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspectionFindings(inspectionId)}`)
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspection findings:', error)
+    throw error
+  }
+}
+
+export const getInspectionCorrectorFindings = async (): Promise<FindingType[]> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspectionCorrectorFindings}`)
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspection corrector findings:', error)
+    throw error
+  }
+}
+
+export const getUsers = async (): Promise<UserType[]> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.users}`)
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching users:', error)
+    throw error
+  }
+}
+
+export const findingUserAssigning = async (findingId: string, userId: string): Promise<FindingType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingUserAssigning(findingId, userId))
+
+    return response.data
+  } catch (error) {
+    console.error('Error assigning user for finding:', error)
+    throw error
+  }
+}
+
+export const findingDepartmentAssigning = async (findingId: string, departmentId: string): Promise<FindingType> => {
+  try {
+    const response = await axiosInstance.post(
+      ENDPOINT_PATHS.operationsSafety.findingDepartmentAssigning(findingId, departmentId)
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error assigning department for finding:', error)
+    throw error
+  }
+}
+
+export const findingCorrectApprove = async (findingId: string, signature: string): Promise<FindingType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingCorrectApprove(findingId), {
+      signature: JSON.stringify(signature)
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error approve correct for finding:', error)
+    throw error
+  }
+}
+
+export const findingCorrectReject = async (findingId: string, reason: string): Promise<FindingType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingCorrectReject(findingId), {
+      reason
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error reject correct for finding:', error)
+    throw error
+  }
+}
+
+export const findingComplete = async (findingId: string, signature: string): Promise<FindingType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingComplete(findingId), {
+      signature: JSON.stringify(signature)
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error complete finding:', error)
+    throw error
+  }
+}
+
+// ---------------------------------------------------------------------------
 
 export const getInspectionTypes = async (params: InspectionTypesParams = {}): Promise<InspectionTypesResponse> => {
   try {
@@ -399,6 +635,57 @@ export const deleteInspectionChecklist = async (id: string): Promise<void> => {
     await axiosInstance.delete(`${ENDPOINT_PATHS.operationsSafety.inspectionChecklistsSettings}/${id}`)
   } catch (error) {
     console.error('Error deleting inspection checklist:', error)
+    throw error
+  }
+}
+
+export const getInspectionChecklistItems = async (checklistId: string): Promise<InspectionChecklistItem[]> => {
+  try {
+    const response = await axiosInstance.get(
+      `${ENDPOINT_PATHS.operationsSafety.inspectionChecklistsSettings}/${checklistId}/items`
+    )
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspection checklist items:', error)
+    throw error
+  }
+}
+
+export const addInspectionChecklistItem = async (
+  payload: Partial<AddInspectionChecklistItemPayloadType>
+): Promise<InspectionChecklistItem> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.inspectionChecklistsItems, payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error adding inspection checklist item:', error)
+    throw error
+  }
+}
+
+export const updateInspectionChecklistItem = async (
+  payload: Partial<InspectionChecklistItem>
+): Promise<InspectionChecklistItem> => {
+  try {
+    const response = await axiosInstance.put(
+      `${ENDPOINT_PATHS.operationsSafety.inspectionChecklistsItems}/${payload.id}`,
+      payload
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error updating inspection checklist item:', error)
+    throw error
+  }
+}
+
+export const deleteInspectionChecklistItem = async (id: string): Promise<void> => {
+  try {
+    await axiosInstance.delete(`${ENDPOINT_PATHS.operationsSafety.inspectionChecklistsItems}/${id}`)
+  } catch (error) {
+    console.error('Error deleting inspection checklist item:', error)
     throw error
   }
 }

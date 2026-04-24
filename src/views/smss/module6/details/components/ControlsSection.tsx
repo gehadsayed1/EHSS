@@ -208,16 +208,6 @@ const ControlsSection = ({ risk }: Props) => {
               </TableHead>
               <TableBody>
                 {controls.map((control: any, index: number) => {
-                  const vStatus = control.verificationStatus ?? 0
-                  const vLabel = t?.enums?.verificationStatus?.[String(vStatus)] ?? ''
-                  const vColor = vStatus === 2 ? 'success' : vStatus === 1 ? 'warning' : 'error'
-                  const vIcon =
-                    vStatus === 2
-                      ? 'ri-checkbox-circle-line'
-                      : vStatus === 1
-                        ? 'ri-loader-4-line'
-                        : 'ri-close-circle-line'
-
                   return (
                     <TableRow
                       key={control.id || index}
@@ -343,23 +333,54 @@ const ControlsSection = ({ risk }: Props) => {
                         )}
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }}>
-                        <Chip
-                          icon={<i className={vIcon} style={{ fontSize: 12, marginLeft: 4 }} />}
-                          label={vLabel}
-                          color={vColor as any}
-                          size='small'
-                          variant='tonal'
-                          sx={{ fontWeight: 600, fontSize: '0.7rem', borderRadius: '6px' }}
-                        />
+                        {/* Step-wise verification — same logic as ControlsListTable */}
+                        {(() => {
+                          const status = control.verificationStatus ?? 0
+                          const hasMethod = !!(
+                            control.verificationMethod?.trim() || control.verificationMethodAr?.trim()
+                          )
+                          const vt = t?.controls?.verification ?? {}
+
+                          if (status === 2) {
+                            return (
+                              <Box>
+                                <Tooltip
+                                  title={control.verifiedAt ? new Date(control.verifiedAt).toLocaleDateString() : ''}
+                                  arrow
+                                >
+                                  <Chip
+                                    icon={
+                                      <i className='ri-checkbox-circle-fill' style={{ fontSize: 13, marginLeft: 4 }} />
+                                    }
+                                    label={vt?.verified ?? 'Verified'}
+                                    color='success'
+                                    variant='tonal'
+                                    size='small'
+                                    sx={{ fontWeight: 700, fontSize: '0.72rem', cursor: 'default' }}
+                                  />
+                                </Tooltip>
+                                {control.verifiedAt && (
+                                  <Typography variant='caption' color='text.disabled' display='block' sx={{ mt: 0.5 }}>
+                                    {new Date(control.verifiedAt).toLocaleDateString()}
+                                  </Typography>
+                                )}
+                              </Box>
+                            )
+                          }
+
+                          return (
+                            <VerifyControlButton
+                              controlId={control.id}
+                              currentStatus={status}
+                              hasMethod={hasMethod}
+                              onSuccess={handleVerifySuccess}
+                              onError={handleVerifyError}
+                            />
+                          )
+                        })()}
                       </TableCell>
-                      <TableCell sx={{ py: 2, width: 420 }} align='center'>
+                      <TableCell sx={{ py: 2, width: 280 }} align='center'>
                         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
-                          <VerifyControlButton
-                            controlId={control.id}
-                            currentStatus={control.verificationStatus ?? 0}
-                            onSuccess={handleVerifySuccess}
-                            onError={handleVerifyError}
-                          />
                           <Tooltip title={t?.common?.view}>
                             <Button
                               variant='outlined'

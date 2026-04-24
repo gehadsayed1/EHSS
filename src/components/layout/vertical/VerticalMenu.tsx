@@ -265,22 +265,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module6_services.controls_management}
             </MenuItem>
 
-            <MenuItem
-              href={`/${locale}/risk-management/risk-assessment`}
-              exactMatch={false}
-              activeUrl='/risk-management/risk-assessment'
-            >
-              {dictionary['navigation'].module6_services.risk_assessment}
-            </MenuItem>
-
-            <MenuItem
-              href={`/${locale}/risk-management/risk-review-monitoring`}
-              exactMatch={false}
-              activeUrl='/risk-management/risk-review-monitoring'
-            >
-              {dictionary['navigation'].module6_services.risk_review_monitoring}
-            </MenuItem>
-
+            
             <MenuItem
               href={`/${locale}/risk-management/statistics`}
               exactMatch={false}

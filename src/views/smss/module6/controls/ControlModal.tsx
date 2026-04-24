@@ -178,8 +178,39 @@ const ControlModal = ({
   const [risksLoading, setRisksLoading] = useState(false)
   const [ownershipType, setOwnershipType] = useState<'department' | 'user'>('user')
 
-  const users = ssrUsers
-  const departments = ssrDepartments
+  // CSR fallback — fetch users/departments on open if SSR props are empty
+  const [users, setUsers] = useState<User[]>(ssrUsers)
+  const [departments, setDepartments] = useState<Department[]>(ssrDepartments)
+
+  useEffect(() => {
+    if (!open) return
+    if (ssrUsers.length > 0) setUsers(ssrUsers)
+    if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
+    if (ssrUsers.length === 0 || ssrDepartments.length === 0) {
+      const fetches: Promise<void>[] = []
+      if (ssrUsers.length === 0) {
+        fetches.push(
+          import('@/services/usersService')
+            .then(m => m.getUsers())
+            .then(u => {
+              if (u.length > 0) setUsers(u)
+            })
+            .catch(() => {})
+        )
+      }
+      if (ssrDepartments.length === 0) {
+        fetches.push(
+          import('@/libs/axios')
+            .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
+            .then(r => {
+              const d = r.data?.items ?? r.data ?? []
+              if (d.length > 0) setDepartments(d)
+            })
+            .catch(() => {})
+        )
+      }
+    }
+  }, [open])
 
   useEffect(() => {
     if (open) {
@@ -257,6 +288,16 @@ const ControlModal = ({
     try {
       let result: ControlItem
       if (isEdit && editItem) {
+        // Auto-derive verificationStatus from verificationMethod:
+        // - Has method + currently NotVerified (0) → promote to InProgress (1)
+        // - Method cleared + currently InProgress (1) → revert to NotVerified (0)
+        // - Verified (2) is never auto-changed
+        const currentStatus = editItem.verificationStatus ?? 0
+        let autoStatus: number | undefined
+        const hasMethod = !!(form.verificationMethod?.trim() || form.verificationMethodAr?.trim())
+        if (hasMethod && currentStatus === 0) autoStatus = 1
+        else if (!hasMethod && currentStatus === 1) autoStatus = 0
+
         const payload: ControlUpdatePayload = {
           id: editItem.id,
           description: form.description,
@@ -265,12 +306,15 @@ const ControlModal = ({
           responsibleDepartmentId: form.responsibleDepartmentId || undefined,
           ...(form.dueDate ? { dueDate: new Date(form.dueDate).toISOString() } : {}),
           verificationMethod: form.verificationMethod || undefined,
-          verificationMethodAr: form.verificationMethodAr || undefined
+          verificationMethodAr: form.verificationMethodAr || undefined,
+          ...(autoStatus !== undefined ? { verificationStatus: autoStatus } : {})
         }
         const res = await updateControlAction(editItem.id, payload)
         if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to update control')
         result = res.data
       } else {
+        // For new controls: if verificationMethod is provided, start as InProgress
+        const hasMethod = !!(form.verificationMethod?.trim() || form.verificationMethodAr?.trim())
         const payload: ControlCreatePayload = {
           riskRegisterId: form.riskRegisterId,
           controlType: form.controlType,
@@ -281,7 +325,8 @@ const ControlModal = ({
           ...(form.startDate ? { startDate: new Date(form.startDate).toISOString() } : {}),
           ...(form.dueDate ? { dueDate: new Date(form.dueDate).toISOString() } : {}),
           verificationMethod: form.verificationMethod || undefined,
-          verificationMethodAr: form.verificationMethodAr || undefined
+          verificationMethodAr: form.verificationMethodAr || undefined,
+          ...(hasMethod ? { verificationStatus: 1 } : {})
         }
         const res = await createControlAction(payload)
         if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to create control')

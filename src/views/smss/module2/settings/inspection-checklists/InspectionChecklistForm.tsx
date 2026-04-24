@@ -155,7 +155,7 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                     render={({ field }) => (
                       <FormControlLabel
                         labelPlacement='start'
-                        label='Active Status'
+                        label={dictionary['module_2'].settings['inspection-checklists']['active-status']}
                         control={
                           <Switch
                             {...field}
@@ -204,7 +204,7 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                     <TextField
                       {...field}
                       fullWidth
-                      label='Name (English)'
+                      label='الاسم (بالانكليزي)'
                       error={!!errors.name}
                       helperText={errors.name?.message}
                     />
@@ -258,7 +258,7 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                       fullWidth
                       multiline
                       rows={2}
-                      label='Description (English)'
+                      label='الوصف (بالانكليزي)'
                       error={!!errors.description}
                       helperText={errors.description?.message}
                     />
@@ -271,10 +271,12 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
               <Divider />
               <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0 }}>
                 <Button type='submit' variant='contained' disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving...' : 'Save'}
+                  {isSubmitting
+                    ? dictionary['module_2'].settings['inspection-checklists'].saving
+                    : dictionary['module_2'].settings['inspection-checklists'].save}
                 </Button>
                 <Button type='button' variant='outlined' color='secondary' onClick={handleClose}>
-                  Cancel
+                  {dictionary['module_2'].settings['inspection-checklists'].cancel}
                 </Button>
               </CardActions>
             </Box>

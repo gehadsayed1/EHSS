@@ -1343,12 +1343,15 @@
       "inspections": "Inspections",
       "inspections-list": "Inspections List",
       "inspection-number": "Number",
-      "inspection-type": "Type",
+      "inspection-type": "Inspection Type",
+      "inspection-checklist": "Inspection Checklist",
       "inspection-location": "Location",
       "inspection-inspector": "Inspector",
       "inspection-date": "Date",
       "inspection-status": "Status",
       "add-new-inspection": "Add new inspection",
+      "edit-inspection": "Edit Inspection",
+      "add-new-inspection-template": "Add new inspection template",
       "search-inspections": "Search for inspections",
       "template-name": "Template Name",
       "scheduled-date": "Scheduled Date",
@@ -1358,9 +1361,24 @@
         "in-progress": "In Progress",
         "pending": "Pending",
         "closed": "Closed"
-      }
+      },
+      "name-ar": "Name Arabic",
+      "name-en": "Name English",
+      "description-ar": "Description Arabic",
+      "description-en": "Description English",
+      "perform": "Perform",
+      "inspection-perform": "Start the inspection process",
+      "items-closed": "Completed",
+      "from": "from",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "ending-inspection": "End and Save",
+      "retry": "Retry",
+      "inspection-perform-error": "Unable to start the inspection process",
+      "inspection-perform-loading": "Initiating a new inspection session..."
     },
     "settings": {
+      "settings-description": "Operations and safety Unit settings",
       "inspection-types": {
         "inspection-types-title": "Inspection Types Management",
         "add-new-inspection-type": "Add new inspection type",
@@ -1368,7 +1386,16 @@
         "inspection-types-list": "Inspection Types List",
         "inspection-types-search": "Search for inspection types",
         "inspection-type-name": "Name",
-        "inspection-type-status": "Status"
+        "inspection-type-status": "Status",
+        "inspection-type-frequency-days": "frequency Days",
+        "created-at": "Created At",
+        "day": "Day",
+        "active": "Active",
+        "not-active": "Not Active",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "active-status": "Active Status"
       },
       "inspection-checklists": {
         "inspection-checklists-title": "Inspection Checklists Management",
@@ -1380,7 +1407,25 @@
         "inspection-checklist-description": "Description",
         "inspection-checklist-source": "Source",
         "inspection-checklist-status": "Status",
-        "inspection-checklist-items-count": "Items Count"
+        "inspection-checklist-items-count": "Items Count",
+        "list": "List",
+        "inspection-checklist-items": "Inspection Checklist Items",
+        "current-items": "Current Questions",
+        "add-new-item": "Add new question",
+        "edit-current-item": "Edit question data",
+        "question-ar": "Question Arabic",
+        "question-en": "Question English",
+        "priority": "Priority",
+        "display-order": "Display Order",
+        "no-questions": "No items added to this list yet.",
+        "created-at": "Created At",
+        "created-by": "Created By",
+        "active": "Active",
+        "not-active": "Not Active",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "active-status": "Active Status"
       }
     }
   },
@@ -1665,7 +1710,8 @@
         "pageTitle": "Ownership & Assignment",
         "pageSubtitle": "Assign the risk owner, department, and responsible party",
         "sectionTitle": "Responsible Party",
-        "sectionSubtitle": "Assign responsibility to a department or a specific user — not both"
+        "sectionSubtitle": "Assign responsibility to a department or a specific user — not both",
+        "controlsHint": "This assignment is optional and informational. The authoritative responsible party is set when adding a control measure to this risk."
       },
       "locationInfo": {
         "sectionLocationTitle": "Location & Activity",
@@ -2006,7 +2052,13 @@
       "verification": {
         "notVerified": "Not Verified",
         "inProgress": "In Progress",
-        "verified": "Verified"
+        "verified": "Verified",
+        "startVerification": "Start Verification",
+        "markVerified": "Mark as Verified",
+        "verifiedBadge": "Verified",
+        "noMethod": "No verification method set",
+        "autoInProgress": "Status set to In Progress — verification method detected",
+        "updateFailed": "Failed to update verification status"
       }
     },
     "assessment": {
@@ -2073,12 +2125,13 @@
         "reviewDate": "Review Date",
         "effectivenessResult": "Effectiveness Result",
         "effectivenessNotes": "Effectiveness Notes",
-        "newActionsEn": "New Actions (EN)",
-        "newActionsAr": "New Actions (AR)",
+        "newActionsEn": "Corrective Actions (English)",
+        "newActionsAr": "Corrective Actions (Arabic)",
+        "newActionsSubtitle": "Corrective actions required and next review schedule",
         "nextReviewDate": "Next Review Date",
         "requiresUpdate": "Requires Update",
         "notes": "Notes",
-        "newActions": "New Actions"
+        "newActions": "Corrective Actions"
       },
       "empty": {
         "title": "No Reviews Yet",

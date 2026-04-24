@@ -5,16 +5,25 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 
 import { useParams } from 'next/navigation'
 
+import Link from 'next/link'
+
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 
 // MUI Imports
 import Typography from '@mui/material/Typography'
-import LinearProgress from '@mui/material/LinearProgress'
 import TextField from '@mui/material/TextField'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import type { TextFieldProps } from '@mui/material/TextField'
+import Skeleton from '@mui/material/Skeleton'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContentText from '@mui/material/DialogContentText'
+
+// ...
 
 // THird-party Imports
 import classnames from 'classnames'
@@ -36,7 +45,9 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, Chip, IconButton, TablePagination } from '@mui/material'
+import { Box, Button, Chip, CircularProgress, Divider, IconButton, TablePagination } from '@mui/material'
+
+import { Building2, Clock, Eye, Form, Hash, MapPin, Plus, SquarePen, Timer, Trash2, User } from 'lucide-react'
 
 import type { ThemeColor } from '@core/types'
 
@@ -52,6 +63,9 @@ import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import type { InspectionDataType } from '@/services/operationsSafetyServices'
 import { deleteInspection, getInspections } from '@/services/operationsSafetyServices'
 import InspectionForm from './InspectionForm'
+import InspectionTemplateForm from './InspectionTemplateForm'
+import InspectionPerform from './InspectionPerform'
+import { useErrorToast } from '../useErrorToast'
 
 // type InspectionResponseDataType {
 //   id: number
@@ -231,8 +245,14 @@ const DebouncedInput = ({
 //const columnHelper = createColumnHelper<ProjectListDataType>()
 
 const InspectionsListTable = () => {
+  const params = useParams()
+  const { lang } = params
+  const langValue = Array.isArray(lang) ? lang[0] : lang
+
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
+
+  const { showError, ErrorToast } = useErrorToast()
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -241,6 +261,13 @@ const InspectionsListTable = () => {
   })
 
   // States
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
+  const [idToDelete, setIdToDelete] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false) // حالة تحميل أثناء الحذف
+
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<InspectionDataType[]>([])
@@ -249,12 +276,15 @@ const InspectionsListTable = () => {
 
   const [pagination, setPagination] = useState({
     pageIndex: 0,
-    pageSize: 5
+    pageSize: 7
   })
 
   const [totalCount, setTotalCount] = useState(0)
 
   const fetchInspections = async () => {
+    setLoading(true)
+    setError(null)
+
     try {
       const response = await getInspections({
         Page: pagination.pageIndex + 1,
@@ -266,6 +296,9 @@ const InspectionsListTable = () => {
       setTotalCount(response.totalCount || 0)
     } catch (error) {
       console.error('Failed to fetch inspections', error)
+      setError('حدث خطأ أثناء جلب البيانات')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -275,18 +308,32 @@ const InspectionsListTable = () => {
     fetchInspections()
   }, [globalFilter, pagination.pageIndex, pagination.pageSize])
 
-  const handleDeleteInspection = async (id: string) => {
+  const confirmDelete = (id: string) => {
+    setIdToDelete(id)
+    setOpenDeleteDialog(true)
+  }
+
+  const handleDeleteInspection = async () => {
+    if (!idToDelete) return
+
+    setIsDeleting(true)
+
     try {
-      await deleteInspection(id)
+      await deleteInspection(idToDelete)
       fetchInspections()
+      setOpenDeleteDialog(false)
     } catch (error) {
       console.error('Failed to delete inspection', error)
+      showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
+    } finally {
+      setIsDeleting(false)
+      setIdToDelete(null)
     }
   }
 
   const EditButton = ({ onClick }: { onClick?: () => void }) => (
     <IconButton onClick={onClick}>
-      <i className='ri-edit-box-line text-textSecondary' />
+      <SquarePen size={20} className='text-blue-500 hover:text-blue-700' />
     </IconButton>
   )
 
@@ -296,23 +343,62 @@ const InspectionsListTable = () => {
         header: dictionary['module_2'].inspections['inspection-number'],
         cell: ({ row }) => {
           return (
-            <Typography className='font-medium' color='text.primary'>
-              {row.original.inspectionNumber}
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Hash size={15} className='text-primary' strokeWidth={3} />
+              <Typography className='font-medium' color='primary.main' sx={{ fontSize: '0.85rem' }}>
+                {row.original.inspectionNumber}
+              </Typography>
+            </Box>
           )
         }
       }),
       columnHelper.accessor('templateName', {
         header: dictionary['module_2'].inspections['template-name'],
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.templateName}</Typography>
+        cell: ({ row }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Form size={18} className='text-slate-400' strokeWidth={2} />
+            <Typography color='text.primary' variant='body2'>
+              {row.original.templateName}
+            </Typography>
+          </Box>
+        )
       }),
       columnHelper.accessor('locationAr', {
         header: dictionary['module_2'].inspections['inspection-location'],
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.locationAr}</Typography>
+        cell: ({ row }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <MapPin
+              size={18}
+              className='text-slate-400' // استخدمنا نفس لون أيقونة المفتش للتناسق
+              strokeWidth={2.5}
+            />
+            <Typography color='text.primary' variant='body2'>
+              {row.original.locationAr}
+            </Typography>
+          </Box>
+        )
+      }),
+      columnHelper.accessor('departmentName', {
+        header: dictionary['module_2'].inspections['inspection-department'],
+        cell: ({ row }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Building2 size={18} className='text-slate-400' strokeWidth={2.5} />
+            <Typography color='text.primary' variant='body2'>
+              {row.original.departmentName}
+            </Typography>
+          </Box>
+        )
       }),
       columnHelper.accessor('inspectorName', {
         header: dictionary['module_2'].inspections['inspection-inspector'],
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.inspectorName}</Typography>
+        cell: ({ row }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <User size={18} className='text-slate-400' strokeWidth={2.5} />
+            <Typography color='text.primary' variant='body2' sx={{ fontWeight: 500 }}>
+              {row.original.inspectorName}
+            </Typography>
+          </Box>
+        )
       }),
       columnHelper.accessor('scheduledDate', {
         header: dictionary['module_2'].inspections['scheduled-date'],
@@ -320,28 +406,49 @@ const InspectionsListTable = () => {
           const date = new Date(row.original.scheduledDate)
 
           return (
-            <Typography color='text.primary'>
-              {date.toLocaleString('en-EG', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true
-              })}
-            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              <Typography variant='body2' sx={{ fontWeight: '600', color: 'text.primary' }}>
+                {new Date(date).toLocaleString('en-EG', { day: 'numeric', month: 'short', year: 'numeric' })}
+              </Typography>
+
+              <Typography
+                variant='caption'
+                sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.25 }}
+              >
+                <Clock size={14} strokeWidth={2.5} />
+                {new Date(date).toLocaleString('en-EG', { hour: '2-digit', minute: '2-digit', hour12: true })}
+              </Typography>
+            </Box>
           )
         }
       }),
       columnHelper.accessor('statusNameAr', {
         header: dictionary['module_2'].inspections['inspection-status'],
-        cell: ({ row }) => <Chip label={row.original.statusNameAr} size='medium' variant='outlined' />
+        cell: ({ row }) => (
+          <Chip
+            label={`${row.original.statusColor} ${row.original.statusNameAr}`}
+            size='medium'
+            variant='tonal'
+            sx={{
+              height: 28,
+              '& .MuiChip-label': {
+                px: 3
+              }
+            }}
+          />
+        )
       }),
       columnHelper.display({
         id: 'action',
-        header: 'Action',
+        header: `${dictionary['navigation'].actions}`,
         cell: ({ row }) => (
           <div className='flex items-center'>
+            <Link href={`/${langValue}/operations-safety/inspections/${row.original.id}`} passHref>
+              <IconButton component='a'>
+                <Eye size={24} />
+              </IconButton>
+            </Link>
+
             <OpenDialogOnElementClick
               element={EditButton}
               elementProps={{}}
@@ -349,8 +456,8 @@ const InspectionsListTable = () => {
               dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspections() }}
             />
 
-            <IconButton onClick={() => handleDeleteInspection(row.original.id)}>
-              <i className='ri-delete-bin-7-line text-textSecondary' />
+            <IconButton onClick={() => confirmDelete(row.original.id)}>
+              <Trash2 size={22} className='text-red-500' />
             </IconButton>
           </div>
         ),
@@ -434,49 +541,69 @@ const InspectionsListTable = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  //EXPORT PDF
-  const handleExportPDF = async () => {
-    if (!tableRef.current) return
+  // //EXPORT PDF
+  // const handleExportPDF = async () => {
+  //   if (!tableRef.current) return
 
-    const canvas = await html2canvas(tableRef.current, {
-      scale: 2
-    })
+  //   const canvas = await html2canvas(tableRef.current, {
+  //     scale: 2
+  //   })
 
-    const imgData = canvas.toDataURL('image/png')
+  //   const imgData = canvas.toDataURL('image/png')
 
-    const pdf = new jsPDF('p', 'mm', 'a4')
+  //   const pdf = new jsPDF('p', 'mm', 'a4')
 
-    const pageWidth = 210
-    const pageHeight = 297
+  //   const pageWidth = 210
+  //   const pageHeight = 297
 
-    const imgWidth = pageWidth
-    const imgHeight = (canvas.height * imgWidth) / canvas.width
+  //   const imgWidth = pageWidth
+  //   const imgHeight = (canvas.height * imgWidth) / canvas.width
 
-    let heightLeft = imgHeight
-    let position = 0
+  //   let heightLeft = imgHeight
+  //   let position = 0
 
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-    heightLeft -= pageHeight
+  //   pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+  //   heightLeft -= pageHeight
 
-    //TOO LONNG TABLE
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight
-      pdf.addPage()
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-      heightLeft -= pageHeight
-    }
+  //   //TOO LONNG TABLE
+  //   while (heightLeft > 0) {
+  //     position = heightLeft - imgHeight
+  //     pdf.addPage()
+  //     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+  //     heightLeft -= pageHeight
+  //   }
 
-    pdf.save('table.pdf')
-  }
+  //   pdf.save('table.pdf')
+  // }
 
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
-      <div className='flex justify-start gap-2 mt-2'>
+      <div className='flex justify-start gap-2 my-2'>
+        <OpenDialogOnElementClick
+          element={Button}
+          elementProps={{
+            ...buttonProps(dictionary['module_2'].inspections['add-new-inspection-template'], 'primary', 'contained'),
+            className: 'h-full min-w-[140px]',
+            startIcon: <Form size={16} />
+          }}
+          dialog={InspectionTemplateForm}
+          dialogProps={{}}
+        />
+        <Divider
+          orientation='vertical'
+          flexItem
+          className='border-slate-600'
+          sx={{
+            height: 28,
+            my: 'auto'
+          }}
+        />
         <OpenDialogOnElementClick
           element={Button}
           elementProps={{
             ...buttonProps(dictionary['module_2'].inspections['add-new-inspection'], 'primary', 'contained'),
-            className: 'h-full min-w-[140px]'
+            className: 'h-full min-w-[140px]',
+            startIcon: <Plus size={20} />
           }}
           dialog={InspectionForm}
           dialogProps={{ mode: 'add', onSuccess: () => fetchInspections() }}
@@ -538,10 +665,39 @@ const InspectionsListTable = () => {
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
+          {loading ? (
+            [...Array(pagination.pageSize)].map((_, index) => (
+              <tr key={`skeleton-${index}`}>
+                {columns.map((_, colIndex) => (
+                  <td key={`col-${colIndex}`}>
+                    <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : error ? (
             <tbody>
               <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-4'>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                    <i className='ri-error-warning-line text-xl text-[var(--mui-palette-error-main)]' />
+                    <Typography
+                      variant='body2'
+                      sx={{
+                        color: 'error.main',
+                        fontWeight: 500
+                      }}
+                    >
+                      {error}
+                    </Typography>
+                  </Box>
+                </td>
+              </tr>
+            </tbody>
+          ) : table.getFilteredRowModel().rows.length === 0 ? (
+            <tbody>
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-4'>
                   {dictionary['shared'].No_data_available}
                 </td>
               </tr>
@@ -582,6 +738,36 @@ const InspectionsListTable = () => {
         // labelRowsPerPage={dictionary['shared']?.Rows_per_page || 'Rows per page:'}
         // labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`}
       />
+
+      <Dialog
+        open={openDeleteDialog}
+        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
+        aria-labelledby='delete-dialog-title'
+      >
+        <DialogTitle id='delete-dialog-title'>{'تأكيد الحذف'}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {'هل أنت متأكد أنك تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.'}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
+          <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
+            {'إلغاء'}
+          </Button>
+          <Button
+            onClick={handleDeleteInspection}
+            disabled={isDeleting}
+            variant='contained'
+            color='error'
+            autoFocus
+            startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
+          >
+            {isDeleting ? 'جاري الحذف...' : 'حذف'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {ErrorToast}
     </Card>
   )
 }

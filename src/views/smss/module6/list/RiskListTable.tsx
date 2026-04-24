@@ -11,6 +11,10 @@
  *
  * Receives optional initialData from the Server Component page
  * to skip the first client-side fetch.
+ *
+ * Lookup data (departments, users, sites, activities) is fetched
+ * client-side on mount using the same axios services used everywhere
+ * else in the app — this avoids SSR auth issues with serverFetch.
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -36,8 +40,12 @@ import { getRisks, getRiskById } from '@/services/riskService'
 import type { RiskDataType, RiskListItemDTO, RiskParams, RiskResponse } from '@/services/riskService'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
+import { getUsers } from '@/services/usersService'
+import { getDepartments } from '@/services/departmentService'
+import { getSites } from '@/services/departmentService'
 import type { Site } from '@/services/sitesService'
 import type { Activity } from '@/services/activitiesService'
+import { getActivities } from '@/services/activitiesService'
 import { deleteRiskAction, updateRiskStatusAction } from '@/server/actions/riskActions'
 import { RiskStatus } from '@/types/risk/enums'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -134,11 +142,63 @@ const RiskListTable = ({
     departmentId: searchParams.get('departmentId') || ''
   }))
 
-  // ── Lookup state — seeded from SSR props, no client-side fetch needed ──
-  const [departments] = useState<Department[]>(ssrDepartments)
-  const [users] = useState<User[]>(ssrUsers)
-  const [sites] = useState<Site[]>(ssrSites)
-  const [activities] = useState<Activity[]>(ssrActivities)
+  // ── Lookup data — SSR-fetched, passed as props, with client-side fallback for auth failures
+  const [departments, setDepartments] = useState(ssrDepartments)
+  const [users, setUsers] = useState(ssrUsers)
+  const [sites, setSites] = useState(ssrSites)
+  const [activities, setActivities] = useState(ssrActivities)
+  
+  // Client-side fallback for departments if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrDepartments.length === 0) {
+      getDepartments()
+        .then(clientDepartments => {
+          setDepartments(clientDepartments)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch departments client-side:', err)
+        })
+    }
+  }, [ssrDepartments])
+  
+  // Client-side fallback for users if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrUsers.length === 0) {
+      getUsers()
+        .then(clientUsers => {
+          setUsers(clientUsers)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch users client-side:', err)
+        })
+    }
+  }, [ssrUsers])
+  
+  // Client-side fallback for sites if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrSites.length === 0) {
+      getSites()
+        .then(clientSites => {
+          setSites(clientSites)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch sites client-side:', err)
+        })
+    }
+  }, [ssrSites])
+  
+  // Client-side fallback for activities if SSR fails due to auth issues
+  useEffect(() => {
+    if (ssrActivities.length === 0) {
+      getActivities()
+        .then(clientActivities => {
+          setActivities(clientActivities)
+        })
+        .catch(err => {
+          console.error('RiskListTable - Failed to fetch activities client-side:', err)
+        })
+    }
+  }, [ssrActivities])
   const [statuses] = useState([
     { status: RiskStatus.Open, statusName: t?.enums?.riskStatus?.['0'] ?? 'Open' },
     { status: RiskStatus.InProgress, statusName: t?.enums?.riskStatus?.['1'] ?? 'In Progress' },
@@ -167,7 +227,8 @@ const RiskListTable = ({
 
   // ── Handlers ──
   // handleStatusChange receives a lean RiskListItemDTO row from the table.
-  // The update action only needs id + status fields — no SDS payload required.
+  // The PUT endpoint requires the full RiskDataType payload — fetch full record first,
+  // then send it back with only the status field changed.
   const handleStatusChange = async (risk: RiskListItemDTO, newStatus: number) => {
     setStatusUpdatingId(risk.id)
     const statusMeta: Record<number, { statusName: string; statusColor: string }> = {
@@ -177,7 +238,9 @@ const RiskListTable = ({
       3: { statusName: t?.enums?.riskStatus?.['3'] ?? 'Closed', statusColor: '⚫' }
     }
     try {
-      const result = await updateRiskStatusAction(risk.id, { status: newStatus } as any)
+      // Fetch the full record so the PUT body satisfies backend validation
+      const full = await getRiskById(risk.id)
+      const result = await updateRiskStatusAction(risk.id, { ...full, status: newStatus })
       if (!result.success) throw new Error(result.error ?? 'Failed to update status')
       setData(prev => prev.map(r => (r.id === risk.id ? { ...r, status: newStatus, ...statusMeta[newStatus] } : r)))
       showSnackbar(t?.table?.snackbar?.statusUpdated ?? 'Status updated', 'success')
@@ -284,12 +347,30 @@ const RiskListTable = ({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Page Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+      >
         <Box>
-          <Typography variant='h5' fontWeight={700}>
-            {t?.table?.title}
-          </Typography>
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'primary.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-error-warning-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700}>
+              {t?.table?.title}
+            </Typography>
+          </Box>
+          <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
             {t?.table?.filters}
           </Typography>
         </Box>
@@ -300,7 +381,7 @@ const RiskListTable = ({
             setSelectedRisk(null)
             setAddRiskOpen(true)
           }}
-          sx={{ textTransform: 'none', fontWeight: 600 }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
           {t?.table?.addNew}
         </Button>

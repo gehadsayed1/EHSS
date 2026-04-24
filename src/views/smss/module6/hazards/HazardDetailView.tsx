@@ -129,11 +129,22 @@ const HazardDetailView = ({ id }: Props) => {
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [sites, setSites] = useState<import('@/services/sitesService').Site[]>([])
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
     severity: 'success'
   })
+
+  // Fetch sites for the edit modal
+  useEffect(() => {
+    import('@/services/sitesService')
+      .then(m => m.getSites())
+      .then(s => {
+        if (s.length > 0) setSites(s)
+      })
+      .catch(() => {})
+  }, [])
 
   const fetchHazard = useCallback(() => {
     setLoading(true)
@@ -665,7 +676,7 @@ const HazardDetailView = ({ id }: Props) => {
       <HazardModal
         open={editOpen}
         editItem={hazard}
-        sites={[]}
+        sites={sites}
         onClose={() => setEditOpen(false)}
         onSuccess={updated => {
           setHazard(updated)

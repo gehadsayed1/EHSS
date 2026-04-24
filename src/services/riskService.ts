@@ -27,6 +27,8 @@ export interface RiskListItemDTO {
   statusColor: string
   riskOwnerId: string
   riskOwnerName: string
+  responsiblePartyId: string | null
+  responsiblePartyName: string | null
   responsibleDepartmentId: string | null
   responsibleDepartmentName: string | null
   hazardIcon: string

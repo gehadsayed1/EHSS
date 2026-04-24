@@ -74,6 +74,8 @@ export interface ControlCreatePayload {
   dueDate?: string | null
   verificationMethod?: string
   verificationMethodAr?: string
+  /** Auto-set to 1 (InProgress) when verificationMethod is provided */
+  verificationStatus?: number
 }
 
 export interface ControlUpdatePayload {
@@ -85,6 +87,8 @@ export interface ControlUpdatePayload {
   dueDate?: string | null
   verificationMethod?: string
   verificationMethodAr?: string
+  /** Auto-derived from verificationMethod presence — 0=NotVerified, 1=InProgress */
+  verificationStatus?: number
   /** Used when linking an unlinked control to a risk */
   riskRegisterId?: string
 }

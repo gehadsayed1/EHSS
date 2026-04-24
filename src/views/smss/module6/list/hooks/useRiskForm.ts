@@ -82,6 +82,9 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         exposureMechanismAr: riskData.exposureMechanismAr || '',
         requiredControls: riskData.requiredControls || '',
         requiredControlsAr: riskData.requiredControlsAr || '',
+        // Pre-populate from riskData so the form shows current values on edit.
+        // These fields are informational in the wizard — not sent to the risk API.
+        // The authoritative assignment comes from POST /Risk/controls.
         responsiblePartyId: riskData.responsibleDepartmentId ? '' : riskData.responsiblePartyId || '',
         responsibleDepartmentId: riskData.responsibleDepartmentId || '',
         implementationDueDate: riskData.implementationDueDate
@@ -222,10 +225,15 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
   }
 
   const getFinalData = () => {
-    // Base fields accepted by the backend create/update endpoint (from Swagger)
+    // Base fields accepted by the backend create/update endpoint (from Swagger).
+    //
+    // ⚠️  responsiblePartyId and responsibleDepartmentId are intentionally
+    //     excluded here. Those fields are owned by the POST /Risk/controls
+    //     endpoint and must never be sent to POST /Risk or PUT /Risk/{id}.
+    //     The Ownership step in the wizard is display-only context for the user.
     const base = {
       title: baseFormData.title,
-      titleAr: toStringOrNull(baseFormData.titleAr),
+      titleAr: baseFormData.titleAr || '',
       description: toStringOrNull(baseFormData.description),
       descriptionAr: toStringOrNull(baseFormData.descriptionAr),
       hazardIcon: toStringOrNull(baseFormData.hazardIcon),

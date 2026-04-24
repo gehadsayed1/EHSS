@@ -75,10 +75,25 @@ export const ENDPOINT_PATHS = {
     inspectionTemplates: '/Inspections/templates',
     sites: '/Sites',
     departments: '/Departments',
+    users: '/Users',
     inspectors: '/Users/get-inspector-users',
+    inspectionStart: (inspectionId: string) => `/Inspections/${inspectionId}/start`,
+    inspectionResults: (inspectionId: string) => `/Inspections/${inspectionId}/results`,
+    inspectionEnd: (inspectionId: string) => `/Inspections/${inspectionId}/end`,
+    inspectionFindings: (inspectionId: string) => `/Inspections/findings/inspection/${inspectionId}`,
+    inspectionCorrectorFindings: `/Inspections/my-findings`,
+    findingUserAssigning: (findingId: string, userId: string) =>
+      `/Inspections/findings/${findingId}/assign-user/${userId}`,
+    findingDepartmentAssigning: (findingId: string, departmentId: string) =>
+      `/Inspections/findings/${findingId}/assign-department/${departmentId}`,
+    findingCorrectApprove: (findingId: string) => `/Inspections/findings/${findingId}/approve`,
+    findingCorrectReject: (findingId: string) => `/Inspections/findings/${findingId}/reject`,
+    findingComplete: (findingId: string) => `/Inspections/findings/${findingId}/complete`,
     inspectionTypesSettings: '/Inspections/types',
-    inspectionChecklistsSettings: '/Inspections/Checklists'
+    inspectionChecklistsSettings: '/Inspections/checklists',
+    inspectionChecklistsItems: '/Inspections/items'
   },
+
   documentLibrary: {
     categories: {
       tree: '/DocumentLibrary/categories/tree',

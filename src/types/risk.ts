@@ -33,6 +33,9 @@ export interface RiskTableTranslations {
     export: string;
   };
   filter: {
+    label: string;
+    searchLabel: string;
+    clearAll: string;
     status: string;
     department: string;
     allStatuses: string;
@@ -40,8 +43,61 @@ export interface RiskTableTranslations {
   };
 }
 
+export interface ControlsTranslations {
+  list?: {
+    allTypes?: string;
+    allUsers?: string;
+    allDepartments?: string;
+    controlTypeFilter?: string;
+    verificationFilter?: string;
+    responsibleUserFilter?: string;
+    responsibleDepartmentFilter?: string;
+    [key: string]: string | undefined;
+  };
+  columns?: {
+    [key: string]: string | undefined;
+  };
+  verification?: {
+    all?: string;
+    verified?: string;
+    notVerified?: string;
+    inProgress?: string;
+    noMethod?: string;
+    startVerification?: string;
+    markVerified?: string;
+    updateFailed?: string;
+    [key: string]: string | undefined;
+  };
+  snackbar?: {
+    deleted?: string;
+    [key: string]: string | undefined;
+  };
+  [key: string]: any;
+}
+
+export interface CommonTranslations {
+  refresh?: string;
+  edit?: string;
+  delete?: string;
+  [key: string]: string | undefined;
+}
+
+export interface EnumTranslations {
+  verificationStatus?: {
+    '0'?: string;
+    '1'?: string;
+    '2'?: string;
+    [key: string]: string | undefined;
+  };
+  [key: string]: any;
+}
+
 export interface Dictionary {
   risk?: {
     table?: RiskTableTranslations;
   };
+  controls?: ControlsTranslations;
+  common?: CommonTranslations;
+  enums?: EnumTranslations;
+  [key: string]: any;
 }

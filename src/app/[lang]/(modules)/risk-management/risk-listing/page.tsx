@@ -55,7 +55,8 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
     fetchSites(),
     fetchActivities()
   ])
-
+  
+  
   return (
     <RiskList initialData={initialData} departments={departments} users={users} sites={sites} activities={activities} />
   )

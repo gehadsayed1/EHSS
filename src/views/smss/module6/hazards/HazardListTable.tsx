@@ -27,7 +27,6 @@ import {
   Alert,
   Snackbar,
   Card,
-  CardContent,
   InputAdornment,
   Dialog,
   DialogTitle,
@@ -51,6 +50,24 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+
+// ─── Shared field height helper ───────────────────────────────────────────────
+const INPUT_HEIGHT = 40
+const makeFieldSx = (active: boolean) => ({
+  '& .MuiOutlinedInput-root': {
+    height: INPUT_HEIGHT,
+    overflow: 'hidden',
+    borderRadius: '10px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    bgcolor: active ? 'primary.lighter' : 'transparent',
+    '& fieldset': { borderColor: active ? 'primary.light' : 'divider', borderWidth: active ? '2px' : '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.10)' }
+  },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 },
+  '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
+})
 
 // Field styling from design system
 const fieldSx = {
@@ -77,7 +94,7 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
   if (status === 2) return 'warning'
   if (status === 3) return 'error'
 
-return 'default'
+  return 'default'
 }
 
 // ─── LinkedRiskCell ───────────────────────────────────────────────────────────
@@ -230,8 +247,7 @@ const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) =>
               renderOption={(props, r) => {
                 const { key, ...rest } = props
 
-
-return (
+                return (
                   <Box key={key} component='li' {...rest}>
                     <Box>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -352,9 +368,25 @@ type HazardListTableProps = {
   sites?: Site[]
 }
 
-const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
+const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableProps) => {
   const router = useRouter()
   const { lang: locale } = useParams()
+
+  // CSR fallback — fetch sites on mount if SSR prop is empty
+  const [sites, setSites] = useState<Site[]>(ssrSites)
+
+  useEffect(() => {
+    if (ssrSites.length > 0) {
+      setSites(ssrSites)
+      return
+    }
+    import('@/services/sitesService')
+      .then(m => m.getSites())
+      .then(s => {
+        if (s.length > 0) setSites(s)
+      })
+      .catch(() => {})
+  }, [])
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const h = t?.hazard
@@ -384,8 +416,7 @@ const HazardListTable = ({ initialData, sites = [] }: HazardListTableProps) => {
   const [statusFilter, setStatusFilter] = useState<number | ''>(() => {
     const s = searchParams.get('status')
 
-
-return s !== null && s !== '' ? Number(s) : ''
+    return s !== null && s !== '' ? Number(s) : ''
   })
 
   const [sourceFilter, setSourceFilter] = useState(() => searchParams.get('source') || '')
@@ -486,7 +517,7 @@ return s !== null && s !== '' ? Number(s) : ''
 
             console.log('Hazard', h.hazardNumber, 'linked to risk', h.riskRegisterId, 'found risk:', risk)
 
-return risk ? { ...h, riskTitle: risk.title, riskTitleAr: risk.titleAr, riskNumber: risk.riskNumber } : h
+            return risk ? { ...h, riskTitle: risk.title, riskTitleAr: risk.titleAr, riskNumber: risk.riskNumber } : h
           })
         } catch (error) {
           console.error('Error fetching risk lookup map:', error)
@@ -511,7 +542,7 @@ return risk ? { ...h, riskTitle: risk.title, riskTitleAr: risk.titleAr, riskNumb
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
 
-return
+      return
     }
 
     fetchData()
@@ -572,12 +603,30 @@ return
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* ── Page Header ── */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+      >
         <Box>
-          <Typography variant='h5' fontWeight={700}>
-            {h?.title}
-          </Typography>
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'warning.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-alert-line' style={{ fontSize: 18, color: 'var(--mui-palette-warning-main)' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700}>
+              {h?.title}
+            </Typography>
+          </Box>
+          <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
             {h?.subtitle}
           </Typography>
         </Box>
@@ -588,116 +637,287 @@ return
             setEditTarget(null)
             setModalOpen(true)
           }}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
           {h?.identifyHazard}
         </Button>
       </Box>
 
-      {/* ── Filter Card ── */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-        <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
-          <TextField
-            size='small'
-            placeholder={h?.searchPlaceholder}
-            value={search}
-            onChange={e => {
-              setSearch(e.target.value)
-              setPage(0)
-            }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <i className='ri-search-line' style={{ fontSize: 16, opacity: 0.5 }} />
-                </InputAdornment>
-              )
-            }}
-            sx={{ flex: 1, minWidth: 220, ...fieldSx }}
-          />
-
-          <Autocomplete
-            size='small'
-            options={STATUS_OPTIONS}
-            getOptionLabel={o => o.label}
-            isOptionEqualToValue={(o, v) => o.value === v.value}
-            value={selectedStatus}
-            onChange={(_, v) => {
-              setStatusFilter(v?.value === '' ? '' : Number(v?.value))
-              setPage(0)
-            }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-
-
-return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
-            renderInput={params => (
-              <TextField
-                {...params}
-                label={t?.table?.columns?.status}
-                placeholder={h?.statusFilter?.all}
-                sx={fieldSx}
+      {/* ── Filter Panel ── */}
+      <Box
+        sx={{
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: '14px',
+          bgcolor: 'background.paper',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Filter header */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            px: 2.5,
+            py: 1.25,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'action.hover'
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <i className='ri-filter-3-line' style={{ fontSize: 15, opacity: 0.6 }} />
+            <Typography
+              variant='caption'
+              fontWeight={700}
+              color='text.secondary'
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}
+            >
+              {t?.table?.filter?.label ?? 'Filters'}
+            </Typography>
+            {(!!search || statusFilter !== '' || !!sourceFilter) && (
+              <Chip
+                label={(!!search ? 1 : 0) + (statusFilter !== '' ? 1 : 0) + (!!sourceFilter ? 1 : 0)}
+                size='small'
+                color='primary'
+                sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }}
               />
             )}
-            sx={{ minWidth: 155 }}
-          />
-
-          <Autocomplete
-            size='small'
-            options={SOURCE_OPTIONS}
-            getOptionLabel={o => o.label}
-            isOptionEqualToValue={(o, v) => o.value === v.value}
-            value={selectedSource}
-            onChange={(_, v) => {
-              setSourceFilter(v?.value ?? '')
-              setPage(0)
-            }}
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-
-
-return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body1'>{o.label}</Typography>
-                  {o.description && (
-                    <Typography variant='caption' color='text.disabled' display='block'>
-                      {o.description}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            }}
-            renderInput={params => (
-              <TextField {...params} label={h?.columns?.source} placeholder={h?.sourceFilter?.all} sx={fieldSx} />
-            )}
-            sx={{ minWidth: 145 }}
-          />
-
-          <Tooltip title={t?.common?.refresh}>
-            <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }}>
-              <i className='ri-refresh-line' />
-            </IconButton>
-          </Tooltip>
-
-          {!loading && (
-            <>
-              <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {!loading && (
               <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
-                {totalCount} {totalCount !== 1 ? t?.common?.resultsPlural : t?.common?.results}
+                {totalCount}{' '}
+                {totalCount !== 1 ? (t?.common?.resultsPlural ?? 'results') : (t?.common?.results ?? 'result')}
               </Typography>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            )}
+            {(!!search || statusFilter !== '' || !!sourceFilter) && (
+              <Button
+                size='small'
+                variant='text'
+                onClick={() => {
+                  setSearch('')
+                  setStatusFilter('')
+                  setSourceFilter('')
+                  setPage(0)
+                }}
+                sx={{
+                  fontSize: '0.75rem',
+                  color: 'error.main',
+                  py: 0.25,
+                  px: 1,
+                  minWidth: 0,
+                  borderRadius: '6px',
+                  '&:hover': { bgcolor: 'error.lighter' }
+                }}
+              >
+                {t?.table?.filter?.clearAll ?? 'Clear all'}
+              </Button>
+            )}
+            <Tooltip title={t?.common?.refresh ?? 'Refresh'}>
+              <IconButton
+                onClick={fetchData}
+                size='small'
+                sx={{
+                  color: 'text.secondary',
+                  borderRadius: '8px',
+                  width: 28,
+                  height: 28,
+                  '&:hover': { bgcolor: 'action.selected', color: 'primary.main' }
+                }}
+              >
+                <i className='ri-refresh-line' style={{ fontSize: 15 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
+
+        {/* Filter fields */}
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap', px: 2.5, py: 2 }}>
+          {/* Search */}
+          <Box sx={{ flex: 1, minWidth: 220 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.filter?.searchLabel ?? 'Search'}
+            </Typography>
+            <TextField
+              size='small'
+              fullWidth
+              placeholder={h?.searchPlaceholder ?? 'Search hazards…'}
+              value={search}
+              onChange={e => {
+                setSearch(e.target.value)
+                setPage(0)
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position='start'>
+                    <i className='ri-search-line' style={{ fontSize: 15, opacity: 0.45 }} />
+                  </InputAdornment>
+                ),
+                endAdornment: search ? (
+                  <InputAdornment position='end'>
+                    <IconButton
+                      size='small'
+                      onClick={() => {
+                        setSearch('')
+                        setPage(0)
+                      }}
+                      edge='end'
+                      sx={{ p: 0.25 }}
+                    >
+                      <i className='ri-close-line' style={{ fontSize: 14 }} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : undefined
+              }}
+              sx={makeFieldSx(!!search)}
+            />
+          </Box>
+
+          {/* Status */}
+          <Box sx={{ minWidth: 160 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.columns?.status ?? 'Status'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={STATUS_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedStatus}
+              onChange={(_, v) => {
+                setStatusFilter(v?.value === '' ? '' : Number(v?.value))
+                setPage(0)
+              }}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={h?.statusFilter?.all ?? 'All Statuses'}
+                  sx={makeFieldSx(statusFilter !== '')}
+                />
+              )}
+            />
+          </Box>
+
+          {/* Source */}
+          <Box sx={{ minWidth: 155 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {h?.columns?.source ?? 'Source'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={SOURCE_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedSource}
+              onChange={(_, v) => {
+                setSourceFilter(v?.value ?? '')
+                setPage(0)
+              }}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={h?.sourceFilter?.all ?? 'All Sources'}
+                  sx={makeFieldSx(!!sourceFilter)}
+                />
+              )}
+            />
+          </Box>
+        </Box>
+
+        {/* Active filter chips */}
+        {(!!search || statusFilter !== '' || !!sourceFilter) && (
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', px: 2.5, pb: 1.5, pt: 0 }}>
+            {search && (
+              <Chip
+                size='small'
+                label={`${t?.table?.filter?.searchLabel ?? 'Search'}: "${search}"`}
+                onDelete={() => {
+                  setSearch('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+            {statusFilter !== '' && (
+              <Chip
+                size='small'
+                label={`${t?.table?.columns?.status ?? 'Status'}: ${STATUS_OPTIONS.find(o => String(o.value) === String(statusFilter))?.label}`}
+                onDelete={() => {
+                  setStatusFilter('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+            {sourceFilter && (
+              <Chip
+                size='small'
+                label={`${h?.columns?.source ?? 'Source'}: ${SOURCE_OPTIONS.find(o => o.value === sourceFilter)?.label}`}
+                onDelete={() => {
+                  setSourceFilter('')
+                  setPage(0)
+                }}
+                color='primary'
+                variant='outlined'
+                sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+              />
+            )}
+          </Box>
+        )}
+      </Box>
 
       {/* ── Table / Empty / Loading ── */}
       {loading ? (
@@ -709,254 +929,309 @@ return (
           elevation={0}
           sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}
         >
-          <Box sx={{ overflowX: 'auto' }}>
-            <TableContainer component={Paper} elevation={0} sx={{ minWidth: 800 }}>
-              <Table sx={{ tableLayout: 'fixed' }}>
-                <TableHead>
-                  <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                    {[
-                      h?.columns?.hazardNumber,
-                      h?.columns?.hazard,
-                      h?.columns?.taskScope,
-                      h?.columns?.source,
-                      h?.columns?.linkedRisk,
-                      h?.columns?.status
-                    ].map((col, index) => (
-                      <TableCell
-                        key={col}
-                        sx={{
-                          fontWeight: 600,
-                          fontSize: '0.8rem',
-                          textTransform: 'uppercase',
-                          letterSpacing: 0.5,
-                          py: 1.75,
-                          ...(index === 0 && {
-                            position: 'sticky',
-                            left: 0,
-                            zIndex: 1,
-                            bgcolor: 'customColors.tableHeaderBg',
-                            borderRight: '1px solid',
-                            borderColor: 'divider'
-                          })
-                        }}
-                      >
-                        {col}
-                      </TableCell>
-                    ))}
+          <TableContainer
+            component={Paper}
+            elevation={0}
+            sx={{
+              overflowX: 'auto',
+              '&::-webkit-scrollbar': { height: 6 },
+              '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+              '&::-webkit-scrollbar-thumb': {
+                bgcolor: 'divider',
+                borderRadius: 3,
+                transition: 'background-color 0.2s'
+              },
+              '&:hover::-webkit-scrollbar-thumb': { bgcolor: 'text.disabled' },
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'var(--mui-palette-divider) transparent'
+            }}
+          >
+            <Table sx={{ tableLayout: 'auto', minWidth: 1050 }}>
+              <TableHead>
+                <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                  {[
+                    h?.columns?.hazardNumber,
+                    h?.columns?.hazard,
+                    h?.columns?.taskScope,
+                    h?.columns?.source,
+                    h?.columns?.linkedRisk,
+                    h?.columns?.status
+                  ].map((col, index) => (
                     <TableCell
-                      align='center'
+                      key={col}
                       sx={{
-                        fontWeight: 600,
-                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        fontSize: '0.72rem',
                         textTransform: 'uppercase',
-                        letterSpacing: 0.5,
-                        py: 1.75,
-                        width: 80,
-                        position: 'sticky',
-                        right: 0,
-                        zIndex: 1,
-                        bgcolor: 'customColors.tableHeaderBg',
-                        borderLeft: '1px solid',
-                        borderColor: 'divider'
-                      }}
-                    >
-                      {h?.columns?.actions}
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-
-                <TableBody>
-                  {items.map(item => (
-                    <TableRow
-                      key={item.id}
-                      hover
-                      onClick={() => navigateTo(item.id)}
-                      sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
-                    >
-                      {/* Hazard number */}
-                      <TableCell
-                        sx={{
-                          py: 2,
-                          minWidth: 100,
-                          width: 100,
+                        letterSpacing: 0.7,
+                        color: 'text.secondary',
+                        py: 1.5,
+                        px: 2,
+                        whiteSpace: 'nowrap',
+                        ...(index === 0 && {
                           position: 'sticky',
                           left: 0,
                           zIndex: 1,
-                          bgcolor: 'background.paper',
+                          bgcolor: 'customColors.tableHeaderBg',
                           borderRight: '1px solid',
                           borderColor: 'divider'
-                        }}
+                        })
+                      }}
+                    >
+                      {col}
+                    </TableCell>
+                  ))}
+                  <TableCell
+                    align='center'
+                    sx={{
+                      fontWeight: 700,
+                      fontSize: '0.72rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.7,
+                      color: 'text.secondary',
+                      py: 1.5,
+                      px: 2,
+                      whiteSpace: 'nowrap',
+                      width: 120,
+                      position: 'sticky',
+                      right: 0,
+                      zIndex: 1,
+                      bgcolor: 'customColors.tableHeaderBg',
+                      borderLeft: '1px solid',
+                      borderColor: 'divider'
+                    }}
+                  >
+                    {h?.columns?.actions}
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {items.map(item => (
+                  <TableRow
+                    key={item.id}
+                    hover
+                    onClick={() => navigateTo(item.id)}
+                    sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
+                  >
+                    {/* Hazard number */}
+                    <TableCell
+                      sx={{
+                        py: 2,
+                        px: 2,
+                        minWidth: 130,
+                        verticalAlign: 'top',
+                        position: 'sticky',
+                        left: 0,
+                        zIndex: 1,
+                        bgcolor: 'background.paper',
+                        borderRight: '1px solid',
+                        borderColor: 'divider'
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <i
+                          className='ri-alert-line'
+                          style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)', opacity: 0.8 }}
+                        />
+                        <Typography
+                          variant='caption'
+                          color='warning.dark'
+                          fontWeight={700}
+                          sx={{ fontFamily: 'monospace' }}
+                        >
+                          {item.hazardNumber ?? '—'}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Hazard type + description */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 260, verticalAlign: 'top' }}>
+                      <Typography
+                        variant='body2'
+                        fontWeight={600}
+                        sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                       >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                          <i
-                            className='ri-alert-line'
-                            style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)', opacity: 0.8 }}
-                          />
+                        {item.hazardType}
+                      </Typography>
+                      {item.hazardTypeAr && (
+                        <Typography
+                          variant='caption'
+                          color='text.secondary'
+                          dir='rtl'
+                          display='block'
+                          sx={{ whiteSpace: 'normal', wordBreak: 'break-word', mt: 0.25 }}
+                        >
+                          {item.hazardTypeAr}
+                        </Typography>
+                      )}
+                      {item.description && (
+                        <Typography
+                          variant='caption'
+                          color='text.disabled'
+                          display='block'
+                          sx={{ whiteSpace: 'normal', wordBreak: 'break-word', mt: 0.25 }}
+                        >
+                          {item.description}
+                        </Typography>
+                      )}
+                    </TableCell>
+
+                    {/* Task / Scope */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 200, verticalAlign: 'top' }}>
+                      {item.taskOrProcess ? (
+                        <>
+                          <Typography
+                            variant='body2'
+                            color='text.secondary'
+                            sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                          >
+                            {item.taskOrProcess}
+                          </Typography>
+                          {item.taskOrProcessAr && (
+                            <Typography
+                              variant='caption'
+                              color='text.secondary'
+                              dir='rtl'
+                              display='block'
+                              sx={{ whiteSpace: 'normal', wordBreak: 'break-word', mt: 0.25 }}
+                            >
+                              {item.taskOrProcessAr}
+                            </Typography>
+                          )}
+                        </>
+                      ) : (
+                        <Typography variant='body2' color='text.disabled'>
+                          —
+                        </Typography>
+                      )}
+                      {item.locationName && (
+                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, mt: 0.5 }}>
+                          <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                           <Typography
                             variant='caption'
-                            color='warning.dark'
-                            fontWeight={700}
-                            sx={{ fontFamily: 'monospace' }}
+                            color='text.disabled'
+                            sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                           >
-                            {item.hazardNumber ?? '—'}
+                            {item.locationName}
                           </Typography>
                         </Box>
-                      </TableCell>
+                      )}
+                    </TableCell>
 
-                      {/* Hazard type + description */}
-                      <TableCell sx={{ py: 2, minWidth: 220, width: 220 }}>
-                        <Typography variant='body2' fontWeight={600} noWrap>
-                          {item.hazardType}
-                        </Typography>
-                        {item.hazardTypeAr && (
-                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
-                            {item.hazardTypeAr}
-                          </Typography>
-                        )}
-                        {item.description && (
-                          <Typography variant='caption' color='text.disabled' noWrap display='block' sx={{ mt: 0.25 }}>
-                            {item.description}
-                          </Typography>
-                        )}
-                      </TableCell>
-
-                      {/* Task / Scope */}
-                      <TableCell sx={{ py: 2, minWidth: 180, width: 180 }}>
-                        {item.taskOrProcess ? (
-                          <>
-                            <Typography variant='body2' color='text.secondary' noWrap>
-                              {item.taskOrProcess}
-                            </Typography>
-                            {item.taskOrProcessAr && (
-                              <Typography variant='caption' color='text.secondary' dir='rtl' display='block' noWrap>
-                                {item.taskOrProcessAr}
-                              </Typography>
-                            )}
-                          </>
-                        ) : (
-                          <Typography variant='body2' color='text.disabled'>
-                            —
-                          </Typography>
-                        )}
-                        {item.locationName && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
-                            <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                            <Typography variant='caption' color='text.disabled' noWrap>
-                              {item.locationName}
-                            </Typography>
-                          </Box>
-                        )}
-                      </TableCell>
-
-                      {/* Source */}
-                      <TableCell sx={{ py: 2, minWidth: 80, width: 80 }}>
-                        {item.source ? (
-                          <Chip
-                            label={item.source}
-                            size='small'
-                            variant='outlined'
-                            sx={{ fontWeight: 600, fontSize: '0.68rem', borderRadius: '6px' }}
-                          />
-                        ) : (
-                          <Typography variant='body2' color='text.disabled'>
-                            —
-                          </Typography>
-                        )}
-                      </TableCell>
-
-                      {/* Linked Risk */}
-                      <TableCell sx={{ py: 2, minWidth: 180, width: 180 }} onClick={e => e.stopPropagation()}>
-                        <LinkedRiskCell
-                          item={item}
-                          lr={lr}
-                          onLinked={handleRiskLinked}
-                          onError={msg => setSnackbar({ open: true, message: msg, severity: 'error' })}
-                        />
-                      </TableCell>
-
-                      {/* Status */}
-                      <TableCell sx={{ py: 2, minWidth: 100, width: 100 }}>
+                    {/* Source */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 120, verticalAlign: 'top' }}>
+                      {item.source ? (
                         <Chip
-                          label={item.statusName ?? t?.enums?.hazardStatus?.[String(item.status)] ?? ''}
-                          color={getStatusColor(item.status)}
-                          variant='tonal'
+                          label={item.source}
                           size='small'
-                          sx={{ fontWeight: 600, borderRadius: '6px' }}
+                          variant='outlined'
+                          sx={{ fontWeight: 600, fontSize: '0.68rem', borderRadius: '6px' }}
                         />
-                      </TableCell>
+                      ) : (
+                        <Typography variant='body2' color='text.disabled'>
+                          —
+                        </Typography>
+                      )}
+                    </TableCell>
 
-                      {/* Actions */}
-                      <TableCell
-                        align='center'
-                        sx={{
-                          py: 2,
-                          width: 80,
-                          position: 'sticky',
-                          right: 0,
-                          zIndex: 1,
-                          bgcolor: 'background.paper',
-                          borderLeft: '1px solid',
-                          borderColor: 'divider'
-                        }}
-                        onClick={e => e.stopPropagation()}
-                      >
-                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                          <Tooltip title={h?.tooltips?.viewDetails} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => navigateTo(item.id)}
-                              sx={{ color: 'primary.main', borderRadius: '6px' }}
-                            >
-                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title={h?.tooltips?.edit} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => {
-                                setEditTarget(item)
-                                setModalOpen(true)
-                              }}
-                              sx={{ color: 'warning.main', borderRadius: '6px' }}
-                            >
-                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title={h?.tooltips?.delete} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => setDeleteTarget(item)}
-                              sx={{ color: 'error.main', borderRadius: '6px' }}
-                            >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                        </Box>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                    {/* Linked Risk */}
+                    <TableCell
+                      sx={{ py: 2, px: 2, minWidth: 200, verticalAlign: 'top' }}
+                      onClick={e => e.stopPropagation()}
+                    >
+                      <LinkedRiskCell
+                        item={item}
+                        lr={lr}
+                        onLinked={handleRiskLinked}
+                        onError={msg => setSnackbar({ open: true, message: msg, severity: 'error' })}
+                      />
+                    </TableCell>
 
-            <Divider />
+                    {/* Status */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 130, verticalAlign: 'top' }}>
+                      <Chip
+                        label={item.statusName ?? t?.enums?.hazardStatus?.[String(item.status)] ?? ''}
+                        color={getStatusColor(item.status)}
+                        variant='tonal'
+                        size='small'
+                        sx={{ fontWeight: 600, borderRadius: '6px' }}
+                      />
+                    </TableCell>
 
-            <TablePagination
-              component='div'
-              count={totalCount}
-              page={page}
-              onPageChange={(_, p) => setPage(p)}
-              rowsPerPage={pageSize}
-              onRowsPerPageChange={e => {
-                setPageSize(parseInt(e.target.value))
-                setPage(0)
-              }}
-              rowsPerPageOptions={[5, 10, 25, 50]}
-              labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
-              labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
-              sx={{ borderTop: 0 }}
-            />
-          </Box>
+                    {/* Actions */}
+                    <TableCell
+                      align='center'
+                      sx={{
+                        py: 2,
+                        px: 1,
+                        width: 120,
+                        verticalAlign: 'top',
+                        position: 'sticky',
+                        right: 0,
+                        zIndex: 1,
+                        bgcolor: 'background.paper',
+                        borderLeft: '1px solid',
+                        borderColor: 'divider'
+                      }}
+                      onClick={e => e.stopPropagation()}
+                    >
+                      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                        <Tooltip title={h?.tooltips?.viewDetails} arrow>
+                          <IconButton
+                            size='small'
+                            onClick={() => navigateTo(item.id)}
+                            sx={{ color: 'primary.main', borderRadius: '6px' }}
+                          >
+                            <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={h?.tooltips?.edit} arrow>
+                          <IconButton
+                            size='small'
+                            onClick={() => {
+                              setEditTarget(item)
+                              setModalOpen(true)
+                            }}
+                            sx={{ color: 'warning.main', borderRadius: '6px' }}
+                          >
+                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={h?.tooltips?.delete} arrow>
+                          <IconButton
+                            size='small'
+                            onClick={() => setDeleteTarget(item)}
+                            sx={{ color: 'error.main', borderRadius: '6px' }}
+                          >
+                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <Divider />
+
+          <TablePagination
+            component='div'
+            count={totalCount}
+            page={page}
+            onPageChange={(_, p) => setPage(p)}
+            rowsPerPage={pageSize}
+            onRowsPerPageChange={e => {
+              setPageSize(parseInt(e.target.value))
+              setPage(0)
+            }}
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
+            sx={{ borderTop: 0 }}
+          />
         </Card>
       )}
 
@@ -980,8 +1255,7 @@ return (
           setItems(prev => {
             const exists = prev.find(i => i.id === saved.id)
 
-
-return exists ? prev.map(i => (i.id === saved.id ? saved : i)) : [saved, ...prev]
+            return exists ? prev.map(i => (i.id === saved.id ? saved : i)) : [saved, ...prev]
           })
           setTotalCount(c => (editTarget ? c : c + 1))
         }}

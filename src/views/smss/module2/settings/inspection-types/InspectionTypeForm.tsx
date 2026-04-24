@@ -153,7 +153,7 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                     render={({ field }) => (
                       <FormControlLabel
                         labelPlacement='start'
-                        label='Active Status'
+                        label={dictionary['module_2'].settings['inspection-types']['active-status']}
                         control={
                           <Switch
                             {...field}
@@ -202,7 +202,7 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                     <TextField
                       {...field}
                       fullWidth
-                      label='Name (English)'
+                      label='الاسم (بالانكليزي)'
                       error={!!errors.name}
                       helperText={errors.name?.message}
                     />
@@ -239,7 +239,7 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                       fullWidth
                       multiline
                       rows={2}
-                      label='Description (English)'
+                      label='الوصف (بالانكليزي)'
                       error={!!errors.description}
                       helperText={errors.description?.message}
                     />
@@ -256,7 +256,7 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                       {...field}
                       fullWidth
                       type='number'
-                      label='Frequency Days'
+                      label='أيام التكرار'
                       slotProps={{ htmlInput: { min: 0 } }}
                       error={!!errors.frequencyDays}
                       helperText={errors.frequencyDays?.message}
@@ -278,7 +278,7 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                       {...field}
                       fullWidth
                       type='number'
-                      label='Display Order'
+                      label='ترتيب العرض'
                       slotProps={{ htmlInput: { min: 1 } }}
                       error={!!errors.displayOrder}
                       helperText={errors.displayOrder?.message}
@@ -296,10 +296,12 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
               <Divider />
               <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0 }}>
                 <Button type='submit' variant='contained' disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving...' : 'Save'}
+                  {isSubmitting
+                    ? dictionary['module_2'].settings['inspection-types'].saving
+                    : dictionary['module_2'].settings['inspection-types'].save}
                 </Button>
                 <Button type='button' variant='outlined' color='secondary' onClick={handleClose}>
-                  Cancel
+                  {dictionary['module_2'].settings['inspection-types'].cancel}
                 </Button>
               </CardActions>
             </Box>
