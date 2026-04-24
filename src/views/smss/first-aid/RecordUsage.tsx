@@ -24,14 +24,11 @@ import Divider from '@mui/material/Divider'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import axiosInstance from '@/libs/axios'
-
 import type { FirstAidItem } from '@/services/firstAidService'
 import { getBoxItems, recordUsage } from '@/services/firstAidService'
+import { getUsers, type User } from '@/services/usersService'
 
 type Props = { boxId: string }
-
-type Employee = { id: string; fullName: string }
 
 type FormValues = {
   usageDate: string
@@ -56,7 +53,7 @@ const RecordUsage = ({ boxId }: Props) => {
   const t = dictionary['first_aid']
 
   const [items, setItems] = useState<FirstAidItem[]>([])
-  const [employees, setEmployees] = useState<Employee[]>([])
+  const [employees, setEmployees] = useState<User[]>([])
 
   const schema = v.object({
     usageDate: v.pipe(v.string(), v.nonEmpty(t.usage.validation.usage_date)),
@@ -110,10 +107,7 @@ const RecordUsage = ({ boxId }: Props) => {
       .then(setItems)
       .catch(() => setItems([]))
 
-    axiosInstance
-      .get('/api/Employees')
-      .then(r => setEmployees(r.data))
-      .catch(() => setEmployees([]))
+    getUsers().then(setEmployees).catch(() => setEmployees([]))
   }, [boxId])
 
   const onSubmit = async (data: FormValues) => {
@@ -178,11 +172,15 @@ const RecordUsage = ({ boxId }: Props) => {
                     onChange={(_, v) => v !== null && setValue('isEmployee', v)}
                     size='small'
                     sx={{
+                      borderRadius: '100px',
+                      overflow: 'hidden',
                       '& .MuiToggleButton-root': {
                         borderColor: 'var(--mui-palette-divider)',
                         textTransform: 'none',
                         fontSize: '0.875rem'
-                      }
+                      },
+                      '& .MuiToggleButton-root:first-of-type': { borderRadius: '100px 0 0 100px' },
+                      '& .MuiToggleButton-root:last-of-type': { borderRadius: '0 100px 100px 0' }
                     }}
                   >
                     <ToggleButton value={true}>{t.usage.employee}</ToggleButton>

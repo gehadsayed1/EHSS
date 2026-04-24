@@ -61,7 +61,14 @@ const ConfirmDialog = ({
 
       <DialogActions>
         <Button onClick={handleClose}>{dictionary['shared'].Cancel}</Button>
-        <Button color={btnColor ? btnColor : 'primary'} variant='contained' onClick={onConfirm}>
+        <Button
+          color={btnColor ? btnColor : 'primary'}
+          variant='contained'
+          onClick={() => {
+            onConfirm()
+            handleClose()
+          }}
+        >
           {dictionary['shared'].Confirm}
         </Button>
       </DialogActions>

@@ -142,7 +142,7 @@ export interface ResolveAlertPayload {
 // ─── Boxes ────────────────────────────────────────────────────────────────────
 
 export const getBoxes = (isActive?: boolean): Promise<FirstAidBox[]> =>
-  axiosInstance.get('/FirstAid/boxes', { params: isActive !== undefined ? { isActive } : {} }).then(r => r.data ?? [])
+  axiosInstance.get('/FirstAid/boxes', { params: isActive !== undefined ? { isActive } : {} }).then(r => r.data?.items ?? r.data ?? [])
 
 export const getBox = (id: string): Promise<FirstAidBox> => axiosInstance.get(`/FirstAid/boxes/${id}`).then(r => r.data)
 
@@ -161,7 +161,7 @@ export const deleteBox = (id: string): Promise<void> =>
 // ─── Items ────────────────────────────────────────────────────────────────────
 
 export const getBoxItems = (boxId: string): Promise<FirstAidItem[]> =>
-  axiosInstance.get(`/FirstAid/boxes/${boxId}/items`).then(r => r.data ?? [])
+  axiosInstance.get(`/FirstAid/boxes/${boxId}/items`).then(r => r.data?.items ?? r.data ?? [])
 
 export const addItem = (boxId: string, data: AddItemPayload): Promise<FirstAidItem> =>
   axiosInstance.post(`/FirstAid/boxes/${boxId}/items`, data).then(r => r.data)
@@ -178,7 +178,7 @@ export const restockItem = (id: string, data: RestockPayload): Promise<FirstAidI
 // ─── Usages ───────────────────────────────────────────────────────────────────
 
 export const getBoxUsages = (boxId: string): Promise<FirstAidUsage[]> =>
-  axiosInstance.get(`/FirstAid/boxes/${boxId}/usages`).then(r => r.data ?? [])
+  axiosInstance.get(`/FirstAid/boxes/${boxId}/usages`).then(r => r.data?.items ?? r.data ?? [])
 
 export const recordUsage = (data: RecordUsagePayload): Promise<FirstAidUsage> =>
   axiosInstance.post('/FirstAid/usages', data).then(r => r.data)
@@ -186,7 +186,7 @@ export const recordUsage = (data: RecordUsagePayload): Promise<FirstAidUsage> =>
 // ─── Alerts ───────────────────────────────────────────────────────────────────
 
 export const getAlerts = (boxId?: string): Promise<FirstAidAlert[]> =>
-  axiosInstance.get('/FirstAid/alerts', { params: boxId ? { boxId } : {} }).then(r => r.data ?? [])
+  axiosInstance.get('/FirstAid/alerts', { params: boxId ? { boxId } : {} }).then(r => r.data?.items ?? r.data ?? [])
 
 export const resolveAlert = (id: string, data: ResolveAlertPayload): Promise<void> =>
   axiosInstance.post(`/FirstAid/alerts/${id}/resolve`, data).then(() => undefined)
@@ -209,14 +209,14 @@ export interface PagedResponse<T> {
 export const getBoxesPaged = (params: {
   pageNumber?: number
   pageSize?: number
-  search?: string
+  searchTerm?: string
   isActive?: boolean
 }): Promise<PagedResponse<FirstAidBox>> =>
   axiosInstance.get('/FirstAid/boxes/paged', { params }).then(r => r.data)
 
 export const getBoxItemsPaged = (
   boxId: string,
-  params: { pageNumber?: number; pageSize?: number; search?: string }
+  params: { pageNumber?: number; pageSize?: number; searchTerm?: string }
 ): Promise<PagedResponse<FirstAidItem>> =>
   axiosInstance.get(`/FirstAid/boxes/${boxId}/items/paged`, { params }).then(r => r.data)
 
@@ -224,7 +224,7 @@ export const getUsagesPaged = (params: {
   pageNumber?: number
   pageSize?: number
   boxId?: string
-  search?: string
+  searchTerm?: string
 }): Promise<PagedResponse<FirstAidUsage>> =>
   axiosInstance.get('/FirstAid/usages/paged', { params }).then(r => r.data)
 
@@ -232,6 +232,6 @@ export const getAlertsPaged = (params: {
   pageNumber?: number
   pageSize?: number
   boxId?: string
-  search?: string
+  searchTerm?: string
 }): Promise<PagedResponse<FirstAidAlert>> =>
   axiosInstance.get('/FirstAid/alerts/paged', { params }).then(r => r.data)

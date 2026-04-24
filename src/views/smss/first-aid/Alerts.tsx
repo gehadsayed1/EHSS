@@ -40,7 +40,7 @@ import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
 import type { FirstAidAlert } from '@/services/firstAidService'
-import { getAlertsPaged, resolveAlert } from '@/services/firstAidService'
+import { getAlertsPaged, resolveAlert, getBoxesPaged } from '@/services/firstAidService'
 
 const DebouncedInput = ({
   value: initialValue,
@@ -151,6 +151,7 @@ const Alerts = () => {
   const tableRef = useRef<HTMLDivElement>(null)
 
   const [data, setData] = useState<FirstAidAlert[]>([])
+  const [boxNumberMap, setBoxNumberMap] = useState<Record<string, string>>({})
   const [globalFilter, setGlobalFilter] = useState('')
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
@@ -158,8 +159,16 @@ const Alerts = () => {
   const [resolveOpen, setResolveOpen] = useState(false)
   const [selectedAlert, setSelectedAlert] = useState<FirstAidAlert | null>(null)
 
+  useEffect(() => {
+    getBoxesPaged({ pageSize: 1000 }).then(res => {
+      const map: Record<string, string> = {}
+      res.items.forEach(b => { map[b.id] = b.boxNumber })
+      setBoxNumberMap(map)
+    }).catch(() => {})
+  }, [])
+
   const loadAlerts = useCallback(() => {
-    getAlertsPaged({ pageNumber: page + 1, pageSize, search: globalFilter || undefined })
+    getAlertsPaged({ pageNumber: page + 1, pageSize, searchTerm: globalFilter || undefined })
       .then(res => {
         setData(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)
@@ -191,8 +200,11 @@ const Alerts = () => {
       columnHelper.accessor('firstAidBoxNumber', {
         header: t.alerts.fields.box,
         cell: ({ row }) => (
-          <Typography className='font-medium'>
-            {row.original.firstAidBoxNumber ?? row.original.firstAidBoxId}
+          <Typography
+            className='font-medium text-primary cursor-pointer'
+            onClick={() => router.push(`/${locale}/first-aid/boxes/${row.original.firstAidBoxId}`)}
+          >
+            {boxNumberMap[row.original.firstAidBoxId] ?? row.original.firstAidBoxNumber ?? row.original.firstAidBoxId}
           </Typography>
         )
       }),
