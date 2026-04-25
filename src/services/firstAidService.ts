@@ -167,7 +167,7 @@ export const addItem = (boxId: string, data: AddItemPayload): Promise<FirstAidIt
   axiosInstance.post(`/FirstAid/boxes/${boxId}/items`, data).then(r => r.data)
 
 export const updateItem = (id: string, data: AddItemPayload): Promise<FirstAidItem> =>
-  axiosInstance.put(`/FirstAid/items/${id}`, data).then(r => r.data)
+  axiosInstance.put(`/FirstAid/items/${id}`, { id, ...data }).then(r => r.data)
 
 export const deleteItem = (id: string): Promise<void> =>
   axiosInstance.delete(`/FirstAid/items/${id}`).then(() => undefined)
