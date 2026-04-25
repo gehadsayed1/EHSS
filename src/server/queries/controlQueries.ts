@@ -43,12 +43,24 @@ interface RawControl {
  * Tagged with CACHE_TAGS.controls — invalidated by createControlAction, deleteControlAction, verifyControlAction.
  */
 export async function fetchControls(params: ControlPagedParams = {}): Promise<ControlPagedResponse> {
-  const pageSize = params.PageSize ?? 10
+
+  const {
+    Page = 1,
+    PageSize = 10,
+    SearchTerm,
+    controlType,
+    verificationStatus,
+    responsibleUserId,
+    responsibleDepartmentId,
+    locale = 'en'
+  } = params
+
+  const pageSize = PageSize
 
   // Step 1: fetch risks — tagged so list-level invalidation busts this fetch
-  const riskQuery = buildQuery({ Page: 1, PageSize: 100 })
+  const riskQuery = buildQuery({ Page: 1, PageSize: 100, locale })
   const risksRes = await serverFetch<RiskListResponse>(`/Risk/paged${riskQuery}`, {
-    next: { tags: [CACHE_TAGS.controls] }
+    next: { tags: [CACHE_TAGS.controls, CACHE_TAGS.controlsByLocale(locale)] }
   })
   const risks = risksRes.items ?? []
 
@@ -65,11 +77,14 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
     const batch = risks.slice(i, i + BATCH)
     const results = await Promise.allSettled(
       batch.map(risk =>
-        serverFetch<RawControl[]>(`/Risk/risks/${risk.id}/controls`, {
-          next: { tags: [CACHE_TAGS.controls, CACHE_TAGS.controlsByRisk(risk.id)] }
+        serverFetch<RawControl[]>(`/Risk/risks/${risk.id}/controls?locale=${locale}`, {
+          next: { tags: [CACHE_TAGS.controls, CACHE_TAGS.controlsByLocale(locale), CACHE_TAGS.controlsByRisk(risk.id), CACHE_TAGS.controlsByRiskAndLocale(risk.id, locale)] }
         })
           .then(controls => ({ risk, controls: controls ?? [] }))
-          .catch(() => ({ risk, controls: [] as RawControl[] }))
+          .catch((err) => {
+            console.error(`[SSR] Failed to fetch controls for risk ${risk.id}:`, err)
+            return { risk, controls: [] as RawControl[] }
+          })
       )
     )
 
@@ -77,12 +92,22 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
       if (result.status === 'fulfilled') {
         const { risk, controls } = result.value
         for (const ctrl of controls) {
-          allControls.push({
+          const controlItem: ControlPagedResponse['items'][number] = {
             ...ctrl,
             riskRegisterId: (ctrl.riskRegisterId as string) ?? risk.id,
-            riskNumber: (ctrl.riskNumber as string) ?? risk.riskNumber,
-            riskTitle: (ctrl.riskTitle as string) ?? risk.title
-          } as ControlPagedResponse['items'][number])
+            riskNumber: ctrl.riskNumber ?? risk.riskNumber,
+            riskTitle: ctrl.riskTitle ?? risk.title,
+            controlType: Number(ctrl.controlType ?? 0),
+            description: String(ctrl.description ?? ''),
+            descriptionAr: String(ctrl.descriptionAr ?? ''),
+            responsibleUserId: String(ctrl.responsibleUserId ?? ''),
+            responsibleUserName: String(ctrl.responsibleUserName ?? ''),
+            responsibleDepartmentId: String(ctrl.responsibleDepartmentId ?? ''),
+            responsibleDepartmentName: String(ctrl.responsibleDepartmentName ?? ''),
+            createdAt: String(ctrl.createdAt ?? new Date().toISOString())
+          }
+          
+          allControls.push(controlItem)
         }
       }
     }
@@ -126,7 +151,7 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
   const start = (page - 1) * pageSize
 
-  return {
+  const result: ControlPagedResponse = {
     items: filtered.slice(start, start + pageSize),
     totalCount,
     page,
@@ -135,4 +160,6 @@ export async function fetchControls(params: ControlPagedParams = {}): Promise<Co
     hasPreviousPage: page > 1,
     hasNextPage: page < totalPages
   }
+
+  return result
 }

@@ -31,6 +31,7 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 // Service Imports
 import axiosInstance from '@/libs/axios'
 import { getUsers } from '@/services/usersService'
+import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import { getSites } from '@/services/sitesService'
 import { getActivities } from '@/services/activitiesService'
 
@@ -81,7 +82,7 @@ const AddRiskModal = ({
 
     setLookupLoading(true)
     Promise.all([
-      axiosInstance.get('/Departments/paged?Page=1&PageSize=500').then(r => r.data?.items ?? r.data ?? []),
+      getDepartmentsCached(),
       getUsers(),
       getSites(),
       getActivities()

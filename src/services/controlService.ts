@@ -48,6 +48,7 @@ export interface ControlPagedParams {
   verificationStatus?: number | ''
   responsibleUserId?: string
   responsibleDepartmentId?: string
+  locale?: string
   riskRegisterId?: string
   dueDateFrom?: string
   dueDateTo?: string
@@ -110,13 +111,17 @@ export { invalidateCache as invalidateControlsCache }
 
 // ─── Fan-out fetch ────────────────────────────────────────────────────────────
 
-const fetchAllControls = async (): Promise<ControlItem[]> => {
+const fetchAllControls = async (locale?: string): Promise<ControlItem[]> => {
+  
   // Return cache if fresh
   if (_cache && Date.now() - _cacheTs < CACHE_TTL_MS) return _cache
 
   // 1. Fetch all risks (up to 500 — adjust if needed)
+  const risksParams: any = { Page: 1, PageSize: 500 }
+  if (locale) risksParams.locale = locale
+  
   const risksRes = await axiosInstance.get(ENDPOINT_PATHS.Risk.listing, {
-    params: { Page: 1, PageSize: 500 }
+    params: risksParams
   })
   const risks: any[] = risksRes.data?.items ?? risksRes.data ?? []
 
@@ -133,24 +138,35 @@ const fetchAllControls = async (): Promise<ControlItem[]> => {
   for (let i = 0; i < risks.length; i += BATCH) {
     const batch = risks.slice(i, i + BATCH)
     const results = await Promise.allSettled(
-      batch.map(risk =>
-        axiosInstance
-          .get(`${ENDPOINT_PATHS.Risk.risks}/${risk.id}/controls`)
+      batch.map(risk => {
+        const controlsParams: any = {}
+        if (locale) controlsParams.locale = locale
+        
+        return axiosInstance
+          .get(`${ENDPOINT_PATHS.Risk.risks}/${risk.id}/controls`, { params: controlsParams })
           .then(r => ({ risk, controls: r.data ?? [] }))
-          .catch(() => ({ risk, controls: [] }))
-      )
+          .catch((err) => {
+            console.error(`[CSR] Failed to fetch controls for risk ${risk.id}:`, err)
+            return { risk, controls: [] }
+          })
+      })
     )
 
     for (const result of results) {
       if (result.status === 'fulfilled') {
         const { risk, controls } = result.value
         for (const ctrl of controls) {
-          allControls.push({
+          const controlItem: ControlItem = {
             ...ctrl,
             riskRegisterId: ctrl.riskRegisterId ?? risk.id,
             riskNumber: ctrl.riskNumber ?? risk.riskNumber,
             riskTitle: ctrl.riskTitle ?? risk.title
-          } as ControlItem)
+          }
+          
+          // Log for debugging risk-control link consistency
+          console.log(`[CSR] Control ${ctrl.id} - riskRegisterId: ${controlItem.riskRegisterId}, riskTitle: ${controlItem.riskTitle}`)
+          
+          allControls.push(controlItem)
         }
       }
     }
@@ -168,7 +184,7 @@ const fetchAllControls = async (): Promise<ControlItem[]> => {
  * Fan-out strategy: fetches per-risk and aggregates.
  */
 export const getControls = async (params: ControlPagedParams = {}): Promise<ControlPagedResponse> => {
-  let items = await fetchAllControls()
+  let items = await fetchAllControls(params.locale)
 
   // ── Filters ──
   if (params.riskRegisterId) {

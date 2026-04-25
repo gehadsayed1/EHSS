@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation'
 
 type Props = {
-  params: Promise<{ lang: string; id: string }>
+  params: Promise<{ id: string }>
 }
 
 const HazardDetailRedirect = async ({ params }: Props) => {
-  const { lang, id } = await params
-  redirect(`/${lang}/risk-management/hazard-identification/${id}/overview`)
+  const { id } = await params
+  redirect(`./${id}/overview`)
 }
 
 export default HazardDetailRedirect

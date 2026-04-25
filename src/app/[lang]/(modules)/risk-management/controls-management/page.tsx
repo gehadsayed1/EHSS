@@ -1,32 +1,36 @@
-/**
- * Controls Management page — Server Component.
- *
- * Fetches the first page of controls + form lookup data (users, departments)
- * server-side so the table renders with data and the modal opens instantly.
- */
-
 import ControlsListTable from '@/views/smss/module6/controls/ControlsListTable'
 import { fetchControls } from '@/server/queries/controlQueries'
 import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
+import { normalizeLocale } from '@/lib/locale'
 
 type Props = {
+  params: Promise<{ lang: string }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-const ControlsManagementPage = async ({ searchParams }: Props) => {
-  const params = await searchParams
+export default async function ControlsManagementPage({
+  params,
+  searchParams
+}: Props) {
+  // SSR pages independently compute same normalized value for server logic consistency
+  const { lang } = await params
+  const locale = normalizeLocale(lang)
+  console.log('[SSR] locale:', locale)
+
+  const resolvedSearchParams = await searchParams
 
   const [initialData, users, departments] = await Promise.all([
     fetchControls({
-      Page: parsePage(params),
-      PageSize: parsePageSize(params),
-      SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
-      controlType: typeof params.controlType === 'string' ? Number(params.controlType) : undefined,
-      verificationStatus: typeof params.verificationStatus === 'string' ? Number(params.verificationStatus) : undefined,
-      responsibleUserId: typeof params.responsibleUserId === 'string' ? params.responsibleUserId : undefined,
+      Page: parsePage(resolvedSearchParams),
+      PageSize: parsePageSize(resolvedSearchParams),
+      SearchTerm: typeof resolvedSearchParams.SearchTerm === 'string' ? resolvedSearchParams.SearchTerm : undefined,
+      controlType: typeof resolvedSearchParams.controlType === 'string' ? Number(resolvedSearchParams.controlType) : undefined,
+      verificationStatus: typeof resolvedSearchParams.verificationStatus === 'string' ? Number(resolvedSearchParams.verificationStatus) : undefined,
+      responsibleUserId: typeof resolvedSearchParams.responsibleUserId === 'string' ? resolvedSearchParams.responsibleUserId : undefined,
       responsibleDepartmentId:
-        typeof params.responsibleDepartmentId === 'string' ? params.responsibleDepartmentId : undefined
+        typeof resolvedSearchParams.responsibleDepartmentId === 'string' ? resolvedSearchParams.responsibleDepartmentId : undefined,
+      locale: locale
     }).catch(() => undefined),
     fetchUsers(),
     fetchDepartments()
@@ -34,5 +38,3 @@ const ControlsManagementPage = async ({ searchParams }: Props) => {
 
   return <ControlsListTable initialData={initialData} users={users} departments={departments} />
 }
-
-export default ControlsManagementPage

@@ -39,6 +39,7 @@ import {
   ClickAwayListener
 } from '@mui/material'
 
+import { getSitesCached } from '@/services/sharedCacheUtils'
 import { getHazardsPaged } from '@/services/hazardService'
 import type { HazardListItem, HazardPagedResponse } from '@/services/hazardService'
 import type { RiskListItemDTO } from '@/services/riskService'
@@ -380,20 +381,17 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
       setSites(ssrSites)
       return
     }
-    import('@/services/sitesService')
-      .then(m => m.getSites())
-      .then(s => {
-        if (s.length > 0) setSites(s)
-      })
-      .catch(() => {})
-  }, [])
+    getSitesCached().then(s => {
+      if (s.length > 0) setSites(s)
+    })
+  }, [ssrSites])
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const h = t?.hazard
   const lr = h?.linkRisk ?? {}
   const dictionary = useDictionary()
 
-  const hasHydratedRef = useRef(!!initialData)
+  const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
 
   // When the server re-renders with new initialData (e.g. after a locale switch),

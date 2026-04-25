@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
+import { debounce } from 'lodash'
 import {
   Box,
   Typography,
@@ -47,6 +48,7 @@ const fieldSx = {
   '& .MuiInputLabel-root': { fontSize: '0.875rem' },
   '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
 }
+import { getUsersCached, getDepartmentsCached } from '@/services/sharedCacheUtils'
 import { getControls } from '@/services/controlService'
 import { invalidateControlsCache } from '@/services/controlService'
 import type { ControlItem, ControlPagedResponse } from '@/services/controlService'
@@ -58,6 +60,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@configs/i18n'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import ControlModal from './ControlModal'
 import LinkControlToRiskDialog from './LinkControlToRiskDialog'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
@@ -153,7 +156,9 @@ const ControlsListTable = ({
   users: ssrUsers = [],
   departments: ssrDepartments = []
 }: ControlsListTableProps = {}) => {
-  const { lang: locale } = useParams()
+  const locale = useLocale()
+  console.log('[CSR] locale:', locale)
+  
   const router = useRouter()
   const searchParams = useSearchParams()
   const { data: session } = useSession()
@@ -173,23 +178,16 @@ const ControlsListTable = ({
     if (ssrUsers.length > 0) setUsers(ssrUsers)
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
     if (ssrUsers.length === 0) {
-      import('@/services/usersService')
-        .then(m => m.getUsers())
-        .then(u => {
-          if (u.length > 0) setUsers(u)
-        })
-        .catch(() => {})
+      getUsersCached().then(u => {
+        if (u.length > 0) setUsers(u)
+      })
     }
     if (ssrDepartments.length === 0) {
-      import('@/libs/axios')
-        .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
-        .then(r => {
-          const d = r.data?.items ?? r.data ?? []
-          if (d.length > 0) setDepartments(d)
-        })
-        .catch(() => {})
+      getDepartmentsCached().then(d => {
+        if (d.length > 0) setDepartments(d)
+      })
     }
-  }, [])
+  }, [ssrUsers, ssrDepartments])
 
   // Create translated control types based on current locale
   const translatedControlTypes = CONTROL_TYPES.map(type => ({
@@ -231,6 +229,10 @@ const ControlsListTable = ({
 
   const [items, setItems] = useState<ControlItem[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
+  
+  const requestIdRef = useRef(0)
+  const currentRequestIdRef = useRef<number | null>(null)
+  const hasValidSSRData = initialData !== undefined && initialData.items !== undefined
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
@@ -267,24 +269,58 @@ const ControlsListTable = ({
     severity: 'success'
   })
 
-  // hasHydratedRef: useRef so the guard never triggers a re-render.
-  // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
-  const hasHydratedRef = useRef(!!initialData)
-
-  // When the server re-renders with new initialData (e.g. after a locale switch),
-  // sync it directly into state so the table updates without a client fetch.
+  const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
+  
   useEffect(() => {
     if (initialData && initialData !== prevInitialDataRef.current) {
       prevInitialDataRef.current = initialData
       setItems(initialData.items ?? [])
       setTotalCount(initialData.totalCount ?? 0)
-      // Reset the hydration guard so subsequent filter/page changes fetch normally
       hasHydratedRef.current = false
     }
   }, [initialData])
 
+  // Debounced filter handlers to prevent excessive API calls
+  const debouncedSetSearch = useRef(
+    debounce((value: string) => {
+      setSearch(value)
+      setPage(0)
+    }, 300)
+  ).current
+
+  const debouncedSetControlTypeFilter = useRef(
+    debounce((value: number | '') => {
+      setControlTypeFilter(value)
+      setPage(0)
+    }, 200)
+  ).current
+
+  const debouncedSetVerificationFilter = useRef(
+    debounce((value: number | '') => {
+      setVerificationFilter(value)
+      setPage(0)
+    }, 200)
+  ).current
+
+  const debouncedSetResponsibleUserFilter = useRef(
+    debounce((value: string) => {
+      setResponsibleUserFilter(value)
+      setPage(0)
+    }, 200)
+  ).current
+
+  const debouncedSetResponsibleDepartmentFilter = useRef(
+    debounce((value: string) => {
+      setResponsibleDepartmentFilter(value)
+      setPage(0)
+    }, 200)
+  ).current
+
   const fetchData = useCallback(async () => {
+    const requestId = ++requestIdRef.current
+    currentRequestIdRef.current = requestId
+    
     setLoading(true)
     try {
       const res = await getControls({
@@ -294,14 +330,27 @@ const ControlsListTable = ({
         controlType: controlTypeFilter !== '' ? controlTypeFilter : undefined,
         verificationStatus: verificationFilter !== '' ? verificationFilter : undefined,
         responsibleUserId: responsibleUserFilter || undefined,
-        responsibleDepartmentId: responsibleDepartmentFilter || undefined
+        responsibleDepartmentId: responsibleDepartmentFilter || undefined,
+        locale: locale
       })
-      setItems(res.items ?? [])
-      setTotalCount(res.totalCount ?? 0)
-    } catch {
-      setSnackbar({ open: true, message: c?.snackbar?.loadFailed ?? 'Failed to load controls.', severity: 'error' })
+      
+      if (currentRequestIdRef.current === requestId) {
+        const hasData = res.items && res.items.length > 0
+        const hasFilters = search || controlTypeFilter !== '' || verificationFilter !== '' || responsibleUserFilter || responsibleDepartmentFilter
+        
+        if (hasData || !hasFilters) {
+          setItems(res.items ?? [])
+          setTotalCount(res.totalCount ?? 0)
+        }
+      }
+    } catch (error) {
+      if (currentRequestIdRef.current === requestId) {
+        setSnackbar({ open: true, message: c?.snackbar?.loadFailed ?? 'Failed to load controls.', severity: 'error' })
+      }
     } finally {
-      setLoading(false)
+      if (currentRequestIdRef.current === requestId) {
+        setLoading(false)
+      }
     }
   }, [
     page,
@@ -310,14 +359,24 @@ const ControlsListTable = ({
     controlTypeFilter,
     verificationFilter,
     responsibleUserFilter,
-    responsibleDepartmentFilter
+    responsibleDepartmentFilter,
+    locale,
+    c?.snackbar?.loadFailed
   ])
 
   useEffect(() => {
+    // Skip fetch if we have valid SSR data and this is the initial render
+    if (hasValidSSRData && hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
+    
+    // Skip fetch during hydration guard
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
       return
     }
+    
     fetchData()
   }, [
     page,
@@ -326,7 +385,8 @@ const ControlsListTable = ({
     controlTypeFilter,
     verificationFilter,
     responsibleUserFilter,
-    responsibleDepartmentFilter
+    responsibleDepartmentFilter,
+    hasValidSSRData
   ])
 
   // ── URL sync (state → URL only) ──
@@ -395,7 +455,7 @@ const ControlsListTable = ({
 
     setVerifyingId(ctrl.id)
     try {
-      const result = await verifyControlAction(ctrl.id, nextStatus, session.user.id)
+      const result = await verifyControlAction(ctrl.id, nextStatus, session.user.id, ctrl.riskRegisterId)
       if (!result.success) throw new Error(result.error)
       // Optimistically update the row in state
       setItems(prev =>
@@ -534,6 +594,7 @@ const ControlsListTable = ({
                 size='small'
                 variant='text'
                 onClick={() => {
+                  // Use immediate updates for clear all since it's a deliberate action
                   setSearch('')
                   setControlTypeFilter('')
                   setVerificationFilter('')
@@ -590,8 +651,7 @@ const ControlsListTable = ({
               placeholder={l.searchPlaceholder ?? 'Search controls…'}
               value={search}
               onChange={e => {
-                setSearch(e.target.value)
-                setPage(0)
+                debouncedSetSearch(e.target.value)
               }}
               InputProps={{
                 startAdornment: (
@@ -604,8 +664,7 @@ const ControlsListTable = ({
                     <IconButton
                       size='small'
                       onClick={() => {
-                        setSearch('')
-                        setPage(0)
+                        debouncedSetSearch('')
                       }}
                       edge='end'
                       sx={{ p: 0.25 }}
@@ -637,8 +696,7 @@ const ControlsListTable = ({
               value={selectedControlType}
               onChange={(_, v) => {
                 const val = v?.value
-                setControlTypeFilter(val === '' ? '' : Number(val))
-                setPage(0)
+                debouncedSetControlTypeFilter(val === '' ? '' : Number(val))
               }}
               disableClearable
               renderOption={(props, o) => {
@@ -684,8 +742,7 @@ const ControlsListTable = ({
               value={selectedVerification}
               onChange={(_, v) => {
                 const val = v?.value
-                setVerificationFilter(val === '' ? '' : Number(val))
-                setPage(0)
+                debouncedSetVerificationFilter(val === '' ? '' : Number(val))
               }}
               disableClearable
               renderOption={(props, o) => {
@@ -730,8 +787,7 @@ const ControlsListTable = ({
               isOptionEqualToValue={(o, v) => o.value === v.value}
               value={selectedUser}
               onChange={(_, v) => {
-                setResponsibleUserFilter(v?.value ?? '')
-                setPage(0)
+                debouncedSetResponsibleUserFilter(v?.value ?? '')
               }}
               disableClearable
               renderOption={(props, o) => {
@@ -776,8 +832,7 @@ const ControlsListTable = ({
               isOptionEqualToValue={(o, v) => o.value === v.value}
               value={selectedDepartment}
               onChange={(_, v) => {
-                setResponsibleDepartmentFilter(v?.value ?? '')
-                setPage(0)
+                debouncedSetResponsibleDepartmentFilter(v?.value ?? '')
               }}
               disableClearable
               renderOption={(props, o) => {
@@ -1048,7 +1103,7 @@ const ControlsListTable = ({
                       </TableCell>
 
                       {/* Linked Risk */}
-                      <TableCell sx={{ py: 2, px: 2, minWidth: 200, verticalAlign: 'top' }}>
+                      <TableCell sx={{ py: 2, px: 2, minWidth: 120, verticalAlign: 'top' }}>
                         {ctrl.riskRegisterId ? (
                           <Tooltip title={l.openRiskDetail ?? 'Open Risk Detail'} arrow>
                             <Box
@@ -1059,78 +1114,46 @@ const ControlsListTable = ({
                                 )
                               }}
                               sx={{
-                                display: 'inline-flex',
-                                flexDirection: 'column',
-                                gap: 0.25,
                                 cursor: 'pointer',
-                                '&:hover .risk-title': { color: 'primary.main', textDecoration: 'underline' }
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: 32,
+                                height: 32,
+                                borderRadius: '6px',
+                                bgcolor: 'success.lighter',
+                                '&:hover': { bgcolor: 'success.light' }
                               }}
                             >
-                              {ctrl.riskNumber && (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                  <i
-                                    className='ri-links-line'
-                                    style={{ fontSize: 12, color: 'var(--mui-palette-primary-main)' }}
-                                  />
-                                  <Typography
-                                    variant='caption'
-                                    color='primary.main'
-                                    fontWeight={700}
-                                    sx={{ fontFamily: 'monospace' }}
-                                  >
-                                    {ctrl.riskNumber}
-                                  </Typography>
-                                </Box>
-                              )}
-                              <Typography
-                                className='risk-title'
-                                variant='body2'
-                                fontWeight={500}
-                                noWrap
-                                sx={{ maxWidth: 200, transition: 'color 0.15s' }}
-                              >
-                                {ctrl.riskTitle || '—'}
-                              </Typography>
-                              {(ctrl as any).riskTitleAr && (
-                                <Typography
-                                  variant='caption'
-                                  color='text.secondary'
-                                  dir='rtl'
-                                  display='block'
-                                  noWrap
-                                  sx={{ maxWidth: 200 }}
-                                >
-                                  {(ctrl as any).riskTitleAr}
-                                </Typography>
-                              )}
+                              <i
+                                className='ri-link'
+                                style={{ 
+                                  fontSize: 16, 
+                                  color: 'var(--mui-palette-success-main)' 
+                                }}
+                              />
                             </Box>
                           </Tooltip>
                         ) : (
-                          <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
-                            <Box
-                              onClick={() => setLinkTarget(ctrl)}
-                              sx={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 0.75,
-                                px: 1.25,
-                                py: 0.5,
-                                borderRadius: 1.5,
-                                border: '1px dashed',
-                                borderColor: 'warning.main',
-                                color: 'warning.dark',
-                                cursor: 'pointer',
-                                bgcolor: 'warning.lighter',
-                                transition: 'all 0.15s',
-                                '&:hover': { bgcolor: 'warning.light', borderStyle: 'solid' }
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 32,
+                              height: 32,
+                              borderRadius: '6px',
+                              bgcolor: 'action.hover'
+                            }}
+                          >
+                            <i
+                              className='ri-link-unlink'
+                              style={{ 
+                                fontSize: 16, 
+                                color: 'var(--mui-palette-text-disabled)' 
                               }}
-                            >
-                              <i className='ri-link-m' style={{ fontSize: 14 }} />
-                              <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
-                                {l.linkRisk ?? 'Link to Risk'}
-                              </Typography>
-                            </Box>
-                          </Tooltip>
+                            />
+                          </Box>
                         )}
                       </TableCell>
 

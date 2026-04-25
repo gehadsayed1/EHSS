@@ -40,9 +40,13 @@ export async function createControlAction(payload: ControlCreatePayload): Promis
     })
 
     updateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.controlsByLocale('en')) // Invalidate both locales
+    updateTag(CACHE_TAGS.controlsByLocale('ar')) // Invalidate both locales
     updateTag(CACHE_TAGS.statistics)
     if (payload.riskRegisterId) {
       updateTag(CACHE_TAGS.controlsByRisk(payload.riskRegisterId))
+      updateTag(CACHE_TAGS.controlsByRiskAndLocale(payload.riskRegisterId, 'en'))
+      updateTag(CACHE_TAGS.controlsByRiskAndLocale(payload.riskRegisterId, 'ar'))
     }
 
     return { success: true, data }
@@ -125,9 +129,13 @@ export async function deleteControlAction(id: string, riskId?: string): Promise<
 
     updateTag(CACHE_TAGS.controlById(id))
     updateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.controlsByLocale('en')) // Invalidate both locales
+    updateTag(CACHE_TAGS.controlsByLocale('ar')) // Invalidate both locales
     updateTag(CACHE_TAGS.statistics)
     if (riskId) {
       updateTag(CACHE_TAGS.controlsByRisk(riskId))
+      updateTag(CACHE_TAGS.controlsByRiskAndLocale(riskId, 'en'))
+      updateTag(CACHE_TAGS.controlsByRiskAndLocale(riskId, 'ar'))
     }
 
     return { success: true }
@@ -148,7 +156,8 @@ export async function deleteControlAction(id: string, riskId?: string): Promise<
 export async function verifyControlAction(
   controlId: string,
   status: number,
-  signature: string
+  signature: string,
+  riskId?: string
 ): Promise<ActionResult<VerifyControlResponse>> {
   try {
     const data = await serverFetch<VerifyControlResponse>(`/Risk/controls/${controlId}/verify`, {
@@ -158,6 +167,14 @@ export async function verifyControlAction(
 
     updateTag(CACHE_TAGS.controlById(controlId))
     updateTag(CACHE_TAGS.controls)
+    updateTag(CACHE_TAGS.controlsByLocale('en')) // Invalidate both locales
+    updateTag(CACHE_TAGS.controlsByLocale('ar')) // Invalidate both locales
+    updateTag(CACHE_TAGS.statistics)
+    if (riskId) {
+      updateTag(CACHE_TAGS.controlsByRisk(riskId))
+      updateTag(CACHE_TAGS.controlsByRiskAndLocale(riskId, 'en'))
+      updateTag(CACHE_TAGS.controlsByRiskAndLocale(riskId, 'ar'))
+    }
 
     return { success: true, data }
   } catch (err) {

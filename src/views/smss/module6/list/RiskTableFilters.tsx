@@ -19,7 +19,7 @@ import {
   Button
 } from '@mui/material'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
-import { useParams } from 'next/navigation'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 
 // ─── Shared input height token ────────────────────────────────────────────────
 // Single value used by every field so they are pixel-perfect identical.
@@ -78,7 +78,7 @@ const RiskTableFilters = ({
   onRefresh
 }: Props) => {
   const t = useRiskTranslations()
-  const { lang: locale } = useParams()
+  const locale = useLocale()
 
   const STATUS_OPTIONS = [
     { value: '', label: t?.table?.filter?.allStatuses ?? 'All Statuses' },
