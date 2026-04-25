@@ -505,7 +505,11 @@
     "archive": "Archive",
     "all": "All",
     "activate": "Activate",
-    "noOptions": "No Options"
+    "noOptions": "No Options",
+    "messages": {
+      "success": "Data saved successfully",
+      "error": "An error occurred while saving, please try again"
+    }
   },
   "profile": {
     "tasks": {
@@ -1227,6 +1231,11 @@
       "list_title": "Entities List",
       "search_placeholder": "Search entities...",
       "fields": {
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "address": "Address (EN)",
+        "addressAr": "Address (AR)",
+        "status": "Status",
         "entityName": "Entity Name",
         "entityType": "Entity Type",
         "contactPerson": "Contact Person",
@@ -1236,9 +1245,16 @@
         "permissions": "Permission Level",
         "action": "Actions"
       },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
       "types": {
         "government": "Government Entity",
         "regulatory": "Regulatory Body",
+        "supplier": "Supplier",
+        "contractor": "Contractor",
+        "consultant": "Consultant",
         "other": "Other"
       },
       "validation": {

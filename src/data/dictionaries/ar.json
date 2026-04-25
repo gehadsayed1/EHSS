@@ -505,7 +505,11 @@
     "archive": "أرشفة",
     "all": "الكل",
     "activate": "تفعيل",
-    "noOptions": "لا يوجد خيارات"
+    "noOptions": "لا يوجد خيارات",
+    "messages": {
+      "success": "تم حفظ البيانات بنجاح",
+      "error": "حدث خطأ أثناء الحفظ، يرجى المحاولة مرة أخرى"
+    }
   },
   "profile": {
     "tasks": {
@@ -1223,50 +1227,58 @@
       }
     },
     "entities": {
-      "title": "إدارة الجهات الخارجية الحكومية",
+      "title": "إدارة الجهات الخارجية",
       "list_title": "قائمة الجهات",
-      "search_placeholder": "بحث عن جهة...",
+      "search_placeholder": "بحث عن جهات...",
       "fields": {
+        "name": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "address": "العنوان (EN)",
+        "addressAr": "العنوان (AR)",
+        "status": "الحالة",
         "entityName": "اسم الجهة",
         "entityType": "نوع الجهة",
-        "contactPerson": "مسؤول الاتصال",
+        "contactPerson": "الشخص المسؤول",
         "phoneNumber": "رقم الهاتف",
         "email": "البريد الإلكتروني",
-        "username": "مستخدم الجهة",
-        "permissions": "مستوى الصلاحيات",
+        "username": "اسم المستخدم",
+        "permissions": "مستوى الصلاحية",
         "action": "الإجراءات"
+      },
+      "status": {
+        "active": "نشط",
+        "inactive": "غير نشط"
+      },
+      "types": {
+        "government": "جهة حكومية",
+        "regulatory": "جهة رقابية",
+        "supplier": "مورد",
+        "contractor": "مقاول",
+        "consultant": "استشاري",
+        "other": "أخرى"
       },
       "validation": {
         "entityName": "اسم الجهة مطلوب",
         "entityType": "يرجى اختيار نوع الجهة",
-        "contactPerson": "اسم مسؤول الاتصال مطلوب",
+        "contactPerson": "اسم الشخص المسؤول مطلوب",
         "phoneNumber": "رقم الهاتف مطلوب",
         "email": "البريد الإلكتروني مطلوب",
         "emailInvalid": "يرجى إدخال بريد إلكتروني صحيح",
         "permissions": "يجب اختيار صلاحية واحدة على الأقل"
       },
-      "types": {
-        "government": "جهة حكومية",
-        "regulatory": "جهة رقابية",
-        "other": "أخرى"
-      },
       "permission_labels": {
-        "view": "مشاهدة فقط",
-        "comment": "تعليق",
+        "view": "عرض فقط",
+        "comment": "إضافة تعليق",
         "reply": "رد",
         "sign": "توقيع",
-        "sending": "ارساليات من الجهة"
+        "sending": "إرسال"
       },
       "actions": {
-        "register": "تسجيل جهة جديدة",
-        "edit_entity": "تعديل الجهة",
+        "register": "تسجيل جهة",
         "save": "حفظ الجهة",
+        "edit_entity": "تعديل الجهة",
         "deleteTitle": "حذف الجهة",
         "deleteDescription": "هل أنت متأكد من حذف هذه الجهة؟ لا يمكن التراجع عن هذا الإجراء."
-      },
-      "messages": {
-        "success": "تم حفظ البيانات بنجاح",
-        "error": "حدث خطأ أثناء الحفظ، يرجى المحاولة مرة أخرى"
       }
     },
     "employees": {

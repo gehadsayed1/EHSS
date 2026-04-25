@@ -3,10 +3,11 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 import classNames from 'classnames'
 import { FileText, Trash2 } from 'lucide-react'
+import classnames from 'classnames'
 
 // MUI Imports
 import Typography from '@mui/material/Typography'
@@ -34,7 +35,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Button, IconButton } from '@mui/material'
+import { Box, Button, IconButton, TablePagination } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -49,6 +50,11 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import ExternalEntitiesRegisterDialog from './ExternalEntitiesRegisterDialog'
+import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
+import type { ExternalEntity, ExternalEntityParams } from '@/types/smss/companyDataModule/externalEntitiesTypes'
+import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
+import type { FilterField } from '../SearchFilterBar'
+import SearchFilterBar from '../SearchFilterBar'
 
 // Types
 type EntityType = 'government' | 'regulatory' | 'other'
@@ -115,15 +121,22 @@ const DebouncedInput = ({
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
 
+const columnHelper = createColumnHelper<ExternalEntity>()
+
 const ExternalEntitiesTableList = () => {
   const dictionary = useDictionary()
   const { settings } = useSettings()
   const tableRef = useRef<HTMLDivElement>(null)
 
+  const router = useRouter()
+
   // Maps for Display Labels & Styling
-  const entityTypeMap = {
+  const entityTypeMap: Record<string, string> = {
     government: dictionary['module_1'].entities.types.government,
     regulatory: dictionary['module_1'].entities.types.regulatory,
+    supplier: dictionary['module_1'].entities.types.supplier,
+    contractor: dictionary['module_1'].entities.types.contractor,
+    consultant: dictionary['module_1'].entities.types.consultant,
     other: dictionary['module_1'].entities.types.other
   }
 
@@ -135,37 +148,24 @@ const ExternalEntitiesTableList = () => {
     sending: 'bg-orange-100 text-orange-700'
   }
 
-  // Sample Data based on Requirement 8.4
-  const initialData: EntityDataType[] = [
-    {
-      id: 1,
-      entityName: 'وزارة الصحة',
-      entityType: 'government',
-      contactPerson: 'أحمد محمد',
-      phoneNumber: '0501234567',
-      email: 'health@gov.sa',
-      username: 'health_admin',
-      permissions: ['view', 'reply', 'sign']
-    },
-    {
-      id: 2,
-      entityName: 'هيئة الرقابة ومكافحة الفساد',
-      entityType: 'regulatory',
-      contactPerson: 'سارة علي',
-      phoneNumber: '0507654321',
-      email: 'nazaha@gov.sa',
-      username: 'nazaha_user',
-      permissions: ['view', 'sending', 'comment']
-    }
-  ]
+  const {
+    data,
+    loading,
+    meta,
+    params: queryParams,
+    updateParams,
+    refetch
+  } = useGlobalSearch<ExternalEntity, ExternalEntityParams>(externalEntitiesService.getPagedExternalEntities, {
+    Page: 1,
+    PageSize: 10,
+    SortBy: 'id',
+    SortOrder: 'desc'
+  })
 
-  const [data] = useState<EntityDataType[]>(initialData)
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowSelection, setRowSelection] = useState({})
 
-  const columnHelper = createColumnHelper<EntityDataType>()
-
-  const columns = useMemo<ColumnDef<EntityDataType, any>[]>(
+  /* const columns = useMemo<ColumnDef<ExternalEntity, any>[]>(
     () => [
       columnHelper.accessor('entityName', {
         header: dictionary['module_1'].entities.fields.entityName,
@@ -252,6 +252,89 @@ const ExternalEntitiesTableList = () => {
       })
     ],
     [dictionary]
+  ) */
+
+  const columns = useMemo<ColumnDef<ExternalEntity, any>[]>(
+    () => [
+      // Name
+      columnHelper.accessor('name', {
+        header: dictionary['module_1'].entities.fields.name,
+        cell: ({ row }) => <Typography className='font-medium text-primary'>{row.original.name}</Typography>
+      }),
+
+      // Entity Type
+      columnHelper.accessor('entityType', {
+        header: dictionary['module_1'].entities.fields.entityType,
+        cell: ({ row }) => {
+          const typeKey = row.original.entityType?.toLowerCase()
+          const translatedType = entityTypeMap[typeKey] || row.original.entityType
+
+          return <Typography>{translatedType}</Typography>
+        }
+      }),
+
+      // Contact Person
+      columnHelper.accessor('contactPerson', {
+        header: dictionary['module_1'].entities.fields.contactPerson,
+        cell: ({ row }) => (
+          <div className='flex flex-col'>
+            <Typography className='text-sm font-medium'>{row.original.contactPerson}</Typography>
+            <Typography className='text-xs text-gray-500'>{row.original.phoneNumber}</Typography>
+          </div>
+        )
+      }),
+
+      // Status (isActive)
+      columnHelper.accessor('isActive', {
+        header: dictionary['module_1'].entities.fields.status,
+        cell: ({ row }) => (
+          <span
+            className={`px-2 py-1 text-xs rounded-full ${
+              row.original.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+            }`}
+          >
+            {row.original.isActive
+              ? dictionary['module_1'].entities.status.active
+              : dictionary['module_1'].entities.status.inactive}
+          </span>
+        )
+      }),
+
+      // Actions
+      columnHelper.accessor('id', {
+        header: dictionary['module_1'].entities.fields.action,
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-primary',
+                children: <i className='ri-edit-box-line text-[22px]' />
+              }}
+              dialogProps={{ mode: 'edit', externalEntitydata: row.original, refetch: refetch }}
+              dialog={ExternalEntitiesRegisterDialog}
+            />
+
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-error',
+                children: <Trash2 />
+              }}
+              dialog={ConfirmDialog}
+              dialogProps={{
+                title: dictionary['module_1'].entities.actions.deleteTitle,
+                description: dictionary['module_1'].entities.actions.deleteDescription,
+                onConfirm: () => console.log('delete entity', row.original.id),
+                icon: Trash2,
+                btnColor: 'error'
+              }}
+            />
+          </div>
+        )
+      })
+    ],
+    [dictionary, entityTypeMap]
   )
 
   const table = useReactTable({
@@ -272,6 +355,35 @@ const ExternalEntitiesTableList = () => {
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
+
+  const filterFields: FilterField[] = [
+    {
+      name: 'SearchTerm',
+      label: dictionary['module_1'].entities.search_placeholder,
+      type: 'text',
+      size: { xs: 12, md: 4 }
+    },
+    {
+      name: 'status',
+      label: dictionary['module_1'].entities.fields.status,
+      type: 'select',
+      options: [
+        { value: true, label: dictionary['module_1'].entities.status.active },
+        { value: false, label: dictionary['module_1'].entities.status.inactive }
+      ],
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'entityType',
+      label: dictionary['module_1'].entities.fields.entityType,
+      type: 'select',
+      options: Object.entries(dictionary['module_1'].entities.types).map(([key, label]) => ({
+        value: key,
+        label: label as string
+      })),
+      size: { xs: 12, md: 2 }
+    }
+  ]
 
   return (
     <div className='flex bs-full justify-center'>
@@ -322,7 +434,7 @@ const ExternalEntitiesTableList = () => {
                           className: 'h-full min-w-[140px]'
                         }}
                         dialog={ExternalEntitiesRegisterDialog}
-                        dialogProps={{}}
+                        dialogProps={{ refetch: refetch }}
                       />
                       <OpenDialogOnElementClick
                         element={Button}
@@ -340,6 +452,8 @@ const ExternalEntitiesTableList = () => {
                   </div>
                 }
               />
+              <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
+
               <div className='overflow-x-auto' ref={tableRef}>
                 <table className={tableStyles.table}>
                   <thead>
@@ -367,27 +481,78 @@ const ExternalEntitiesTableList = () => {
                       </tr>
                     ))}
                   </thead>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
-                    <tbody>
+                  <tbody>
+                    {loading ? (
                       <tr>
-                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                          {dictionary['shared'].No_data_available}
+                        <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
+                          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                            <Box
+                              sx={{
+                                width: 40,
+                                height: 40,
+                                borderRadius: '50%',
+                                border: '3px solid',
+                                borderColor: 'primary.main',
+                                borderTopColor: 'transparent',
+                                animation: 'spin 0.8s linear infinite',
+                                '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                              }}
+                            />
+                            <Typography variant='body2' color='text.secondary'>
+                              {dictionary['shared'].Loading}
+                            </Typography>
+                          </Box>
                         </td>
                       </tr>
-                    </tbody>
-                  ) : (
-                    <tbody>
-                      {table.getRowModel().rows.map(row => (
-                        <tr key={row.id} className={classNames({ selected: row.getIsSelected() })}>
+                    ) : data.length === 0 ? (
+                      <tr>
+                        <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
+                          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                            <i
+                              className='ri-file-search-line'
+                              style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
+                            />
+                            <Typography variant='body1' color='text.secondary' fontWeight={500}>
+                              {dictionary['shared'].No_data_available}
+                            </Typography>
+                          </Box>
+                        </td>
+                      </tr>
+                    ) : (
+                      table.getRowModel().rows.map(row => (
+                        <tr
+                          key={row.id}
+                          style={{
+                            borderBottom: '1px solid var(--mui-palette-divider)',
+                            transition: 'background 0.15s',
+                            cursor: 'pointer'
+                          }}
+                          className={classnames({ selected: row.getIsSelected() })}
+                          onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
+                          onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                          onClick={() => {
+                            router.push(`${window.location.pathname}/${row.original.id}`)
+                          }}
+                        >
                           {row.getVisibleCells().map(cell => (
                             <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  )}
+                      ))
+                    )}
+                  </tbody>
                 </table>
               </div>
+              <TablePagination
+                component='div'
+                count={meta.totalCount}
+                page={meta.page - 1}
+                rowsPerPage={meta.pageSize}
+                onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+                onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+                labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+                labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+              />
             </Card>
           </div>
         </div>
