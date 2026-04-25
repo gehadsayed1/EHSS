@@ -142,7 +142,9 @@ export interface ResolveAlertPayload {
 // ─── Boxes ────────────────────────────────────────────────────────────────────
 
 export const getBoxes = (isActive?: boolean): Promise<FirstAidBox[]> =>
-  axiosInstance.get('/FirstAid/boxes', { params: isActive !== undefined ? { isActive } : {} }).then(r => r.data?.items ?? r.data ?? [])
+  axiosInstance
+    .get('/FirstAid/boxes', { params: isActive !== undefined ? { isActive } : {} })
+    .then(r => r.data?.items ?? r.data ?? [])
 
 export const getBox = (id: string): Promise<FirstAidBox> => axiosInstance.get(`/FirstAid/boxes/${id}`).then(r => r.data)
 
@@ -167,7 +169,7 @@ export const addItem = (boxId: string, data: AddItemPayload): Promise<FirstAidIt
   axiosInstance.post(`/FirstAid/boxes/${boxId}/items`, data).then(r => r.data)
 
 export const updateItem = (id: string, data: AddItemPayload): Promise<FirstAidItem> =>
-  axiosInstance.put(`/FirstAid/items/${id}`, data).then(r => r.data)
+  axiosInstance.put(`/FirstAid/items/${id}`, { id, ...data }).then(r => r.data)
 
 export const deleteItem = (id: string): Promise<void> =>
   axiosInstance.delete(`/FirstAid/items/${id}`).then(() => undefined)
@@ -211,8 +213,7 @@ export const getBoxesPaged = (params: {
   pageSize?: number
   searchTerm?: string
   isActive?: boolean
-}): Promise<PagedResponse<FirstAidBox>> =>
-  axiosInstance.get('/FirstAid/boxes/paged', { params }).then(r => r.data)
+}): Promise<PagedResponse<FirstAidBox>> => axiosInstance.get('/FirstAid/boxes/paged', { params }).then(r => r.data)
 
 export const getBoxItemsPaged = (
   boxId: string,
@@ -225,13 +226,11 @@ export const getUsagesPaged = (params: {
   pageSize?: number
   boxId?: string
   searchTerm?: string
-}): Promise<PagedResponse<FirstAidUsage>> =>
-  axiosInstance.get('/FirstAid/usages/paged', { params }).then(r => r.data)
+}): Promise<PagedResponse<FirstAidUsage>> => axiosInstance.get('/FirstAid/usages/paged', { params }).then(r => r.data)
 
 export const getAlertsPaged = (params: {
   pageNumber?: number
   pageSize?: number
   boxId?: string
   searchTerm?: string
-}): Promise<PagedResponse<FirstAidAlert>> =>
-  axiosInstance.get('/FirstAid/alerts/paged', { params }).then(r => r.data)
+}): Promise<PagedResponse<FirstAidAlert>> => axiosInstance.get('/FirstAid/alerts/paged', { params }).then(r => r.data)
