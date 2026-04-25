@@ -1,47 +1,44 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Dialog, DialogTitle, TextField, Button, Autocomplete, Chip } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import classNames from 'classnames'
 import { Building2 } from 'lucide-react'
-import * as v from 'valibot'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 
+import { toast } from 'react-toastify'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useSettings } from '@/@core/hooks/useSettings'
+import type { ExternalEntitiesSchemaType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
+import { externalEntitiesSchema } from '@/types/smss/companyDataModule/externalEntitiesTypes'
+import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
+import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
 
-export const entitySchema = (dictionary: any) =>
-  v.object({
-    entityName: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].entities.validation.entityName)),
-    entityType: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].entities.validation.entityType)),
-    contactPerson: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].entities.validation.contactPerson)),
-    phoneNumber: v.pipe(v.string(), v.nonEmpty(dictionary['module_1'].entities.validation.phoneNumber)),
-    email: v.pipe(
-      v.string(),
-      v.nonEmpty(dictionary['module_1'].entities.validation.email),
-      v.email(dictionary['module_1'].entities.validation.emailInvalid)
-    ),
-    username: v.optional(v.string()),
-    permissions: v.pipe(v.array(v.string()), v.minLength(1, dictionary['module_1'].entities.validation.permissions))
-  })
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
-  data?: any
+  refetch: () => void
+  externalEntitydata?: any
   mode?: 'add' | 'edit'
 }
 
-export default function ExternalEntitiesRegisterDialog({ open, setOpen, data, mode = 'add' }: Props) {
+export default function ExternalEntitiesRegisterDialog({
+  open,
+  setOpen,
+  externalEntitydata,
+  refetch,
+  mode = 'add'
+}: Props) {
   const dictionary = useDictionary()
   const { settings } = useSettings()
 
+  const shared = dictionary['shared']
   const t = dictionary['module_1'].entities
-  const schema = entitySchema(dictionary)
-
-  type FormValues = v.InferOutput<typeof schema>
+  const schema = externalEntitiesSchema(dictionary)
 
   const handleClose = () => {
     setOpen(false)
@@ -49,25 +46,67 @@ export default function ExternalEntitiesRegisterDialog({ open, setOpen, data, mo
 
   const {
     control,
+
     handleSubmit,
+    reset,
+    watch,
+    setValue,
     formState: { errors }
-  } = useForm<FormValues>({
+  } = useForm<ExternalEntitiesSchemaType>({
     resolver: valibotResolver(schema),
     defaultValues: {
-      entityName: data?.entityName || '',
-      entityType: data?.entityType || '',
-      contactPerson: data?.contactPerson || '',
-      phoneNumber: data?.phoneNumber || '',
-      email: data?.email || '',
-      username: data?.username || '',
-      permissions: data?.permissions || []
+      name: '',
+      nameAr: '',
+      entityType: '',
+      contactPerson: '',
+      phoneNumber: '',
+      email: '',
+      address: '',
+      addressAr: '',
+      isActive: true
     }
   })
 
-  const onSubmit = (formData: FormValues) => {
-    console.log('Submitted Data:', formData)
+  useEffect(() => {
+    if (externalEntitydata && open) {
+      reset(formatDatesForInput({ ...externalEntitydata, entityType: externalEntitydata?.entityType?.toLowerCase() }))
+      console.log(externalEntitydata)
+    }
+  }, [externalEntitydata, reset, open])
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-    handleClose()
+  const onSubmit = async (formData: ExternalEntitiesSchemaType) => {
+    setIsSubmitting(true)
+
+    try {
+      let response = null
+
+      const payload = {
+        ...formData
+      }
+
+      console.log(payload)
+
+      if (externalEntitydata && externalEntitydata.id) {
+        response = await externalEntitiesService.updateExternalEntity(externalEntitydata.id, {
+          ...payload,
+          id: externalEntitydata.id
+        })
+      } else {
+        response = await externalEntitiesService.createExternalEntity(payload)
+      }
+
+      if (response) {
+        toast.success(shared.messages.success)
+        handleClose()
+        if (refetch) refetch()
+      }
+    } catch (error: any) {
+      console.error('Submission error:', error)
+      toast.error(error.response?.data?.message || shared.messages.error)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -98,25 +137,45 @@ export default function ExternalEntitiesRegisterDialog({ open, setOpen, data, mo
               onSubmit={handleSubmit(onSubmit)}
               className='grid grid-cols-1 md:grid-cols-2 gap-6 p-6 w-full max-w-[1200px] m-auto'
             >
+              {/* Name EN */}
               <Controller
-                name='entityName'
+                name='name'
                 control={control}
                 render={({ field }) => (
                   <TextField
                     {...field}
                     fullWidth
-                    label={t.fields.entityName}
-                    error={!!errors.entityName}
-                    helperText={errors.entityName?.message}
+                    label={t.fields.name}
+                    error={!!errors.name}
+                    helperText={errors.name?.message}
                   />
                 )}
               />
 
+              {/* Name AR */}
+              <Controller
+                name='nameAr'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label={t.fields.nameAr}
+                    error={!!errors.nameAr}
+                    helperText={errors.nameAr?.message}
+                  />
+                )}
+              />
+
+              {/* Entity Type (Autocomplete ✔) */}
               <Controller
                 name='entityType'
                 control={control}
                 render={({ field: { onChange, value } }) => {
-                  const options = Object.entries(t.types).map(([key, label]) => ({ id: key, label: label as string }))
+                  const options = Object.entries(t.types).map(([key, label]) => ({
+                    id: key,
+                    label: label as string
+                  }))
 
                   return (
                     <Autocomplete
@@ -137,6 +196,7 @@ export default function ExternalEntitiesRegisterDialog({ open, setOpen, data, mo
                 }}
               />
 
+              {/* Contact Person */}
               <Controller
                 name='contactPerson'
                 control={control}
@@ -151,6 +211,7 @@ export default function ExternalEntitiesRegisterDialog({ open, setOpen, data, mo
                 )}
               />
 
+              {/* Phone */}
               <Controller
                 name='phoneNumber'
                 control={control}
@@ -165,6 +226,7 @@ export default function ExternalEntitiesRegisterDialog({ open, setOpen, data, mo
                 )}
               />
 
+              {/* Email */}
               <Controller
                 name='email'
                 control={control}
@@ -179,77 +241,77 @@ export default function ExternalEntitiesRegisterDialog({ open, setOpen, data, mo
                 )}
               />
 
+              {/* Address EN */}
               <Controller
-                name='username'
+                name='address'
                 control={control}
                 render={({ field }) => (
                   <TextField
                     {...field}
+                    value={field.value ?? ''}
                     fullWidth
-                    label={t.fields.username}
-                    placeholder='e.g. gov_admin_01'
-                    error={!!errors.username}
-                    helperText={errors.username?.message}
+                    multiline
+                    minRows={2}
+                    label={t.fields.address}
+                    error={!!errors.address}
+                    helperText={errors.address?.message}
                   />
                 )}
               />
 
+              {/* Address AR */}
               <Controller
-                name='permissions'
+                name='addressAr'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={field.value ?? ''}
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    label={t.fields.addressAr}
+                    error={!!errors.addressAr}
+                    helperText={errors.addressAr?.message}
+                  />
+                )}
+              />
+
+              {/* isActive (Autocomplete بدل Select ✔) */}
+              <Controller
+                name='isActive'
                 control={control}
                 render={({ field: { onChange, value } }) => {
-                  const permissionOptions = Object.entries(t.permission_labels).map(([key, label]) => ({
-                    id: key,
-                    label: label as string
-                  }))
-
-                  const selectedValues = permissionOptions.filter(opt => (value as string[])?.includes(opt.id))
+                  const options = [
+                    { id: true, label: t.status.active },
+                    { id: false, label: t.status.inactive }
+                  ]
 
                   return (
                     <Autocomplete
-                      multiple
-                      className='md:col-span-2'
-                      options={permissionOptions}
+                      options={options}
                       getOptionLabel={option => option.label}
-                      isOptionEqualToValue={(option, val) => option.id === val.id}
-                      value={selectedValues}
-                      onChange={(_, newValue) => {
-                        onChange(newValue.map(item => item.id))
-                      }}
+                      value={options.find(opt => opt.id === value) || null}
+                      onChange={(_, newValue) => onChange(newValue?.id ?? true)}
                       renderInput={params => (
                         <TextField
                           {...params}
-                          fullWidth
-                          label={t.fields.permissions}
-                          error={!!errors.permissions}
-                          helperText={errors.permissions?.message}
+                          label={t.fields.status}
+                          error={!!errors.isActive}
+                          helperText={errors.isActive?.message}
                         />
                       )}
-                      renderTags={(tagValue, getTagProps) =>
-                        tagValue.map((option, index) => {
-                          const { key, ...tagProps } = getTagProps({ index })
-
-                          return (
-                            <Chip
-                              key={key}
-                              label={option.label}
-                              {...tagProps}
-                              size='small'
-                              color='primary'
-                              variant='outlined'
-                            />
-                          )
-                        })
-                      }
                     />
                   )
                 }}
               />
 
+              {/* Actions */}
               <div className='flex gap-4 md:col-span-2 justify-end mt-4'>
                 <Button variant='outlined' color='secondary' onClick={handleClose}>
                   {dictionary['shared'].Cancel}
                 </Button>
+
                 <Button variant='contained' type='submit'>
                   {mode === 'edit' ? dictionary['module_1'].entities.actions.save : t.actions.register}
                 </Button>

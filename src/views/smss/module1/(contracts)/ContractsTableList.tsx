@@ -121,8 +121,6 @@ const ContractssTableList = () => {
   const params = useParams()
   const { lang: locale } = params
 
-  console.log(locale)
-
   const tableRef = useRef<HTMLDivElement>(null)
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({

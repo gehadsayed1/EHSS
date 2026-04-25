@@ -138,7 +138,6 @@ export default function ContractRegisterDialog({ open, setOpen, refetch, contrac
   useEffect(() => {
     if (contractData) {
       reset(formatDatesForInput(contractData))
-      console.log(contractData)
     }
   }, [contractData, reset])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -169,7 +168,6 @@ export default function ContractRegisterDialog({ open, setOpen, refetch, contrac
           const formDataFile = new FormData()
 
           formDataFile.append('File', formData.attachment)
-          console.log(formDataFile)
           await contractsService.uploadContractAttachments(contractId, formDataFile)
         }
 
