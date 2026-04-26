@@ -16,6 +16,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { useTheme } from '@mui/material/styles'
 import { getRiskLookup } from '@/services/riskLookupCache'
+import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import type { RiskListItemDTO } from '@/services/riskService'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -200,13 +201,9 @@ const ControlModal = ({
       }
       if (ssrDepartments.length === 0) {
         fetches.push(
-          import('@/libs/axios')
-            .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
-            .then(r => {
-              const d = r.data?.items ?? r.data ?? []
-              if (d.length > 0) setDepartments(d)
-            })
-            .catch(() => {})
+          getDepartmentsCached().then(d => {
+            if (d.length > 0) setDepartments(d)
+          })
         )
       }
     }

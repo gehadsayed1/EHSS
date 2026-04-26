@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 
 // Next Imports
-import { useParams } from 'next/navigation'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 
 // MUI Imports
 import Drawer from '@mui/material/Drawer'
@@ -79,7 +79,7 @@ const AddRiskDrawer = ({
   const [loading, setLoading] = useState(false)
 
   // Hooks
-  const { lang: locale } = useParams()
+  const locale = useLocale()
 
   const isEdit = riskData !== null
 

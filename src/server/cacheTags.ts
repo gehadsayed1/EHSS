@@ -23,10 +23,14 @@ export const CACHE_TAGS = {
   // ── Controls domain ────────────────────────────────────────────────────────
   /** Invalidate: create, delete (standalone controls list) */
   controls: 'controls',
+  /** Invalidate: create, delete (standalone controls list) - locale specific */
+  controlsByLocale: (locale: string) => `controls-${locale}`,
   /** Invalidate: update/verify of a specific control */
   controlById: (id: string) => `control-${id}`,
   /** Invalidate: create/delete of controls scoped to a risk (detail tab) */
   controlsByRisk: (riskId: string) => `controls-risk-${riskId}`,
+  /** Invalidate: create/delete of controls scoped to a risk and locale */
+  controlsByRiskAndLocale: (riskId: string, locale: string) => `controls-risk-${riskId}-${locale}`,
 
   // ── Assessments domain ─────────────────────────────────────────────────────
   /** Invalidate: any assessment change */

@@ -19,6 +19,7 @@ import type { JSAResponse, HazardListItem } from '@/services/jsaService'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 import { getRiskLookup } from '@/services/riskLookupCache'
+import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import { createJSAAction, updateJSAAction } from '@/server/actions/jsaActions'
 import { linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import type { Site } from '@/services/sitesService'
@@ -219,13 +220,9 @@ const JSAForm = ({
     ]
     if (ssrDepartments.length === 0) {
       fetches.push(
-        import('@/libs/axios')
-          .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
-          .then(r => {
-            const d = r.data?.items ?? r.data ?? []
-            if (d.length > 0) setDepartments(d)
-          })
-          .catch(() => {})
+        getDepartmentsCached().then(d => {
+          if (d.length > 0) setDepartments(d)
+        })
       )
     }
     if (ssrSites.length === 0) {

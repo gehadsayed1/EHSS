@@ -18,7 +18,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { useParams, useSearchParams, useRouter } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import {
   Box,
   Typography,
@@ -40,12 +41,9 @@ import { getRisks, getRiskById } from '@/services/riskService'
 import type { RiskDataType, RiskListItemDTO, RiskParams, RiskResponse } from '@/services/riskService'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
-import { getUsers } from '@/services/usersService'
-import { getDepartments } from '@/services/departmentService'
-import { getSites } from '@/services/departmentService'
 import type { Site } from '@/services/sitesService'
 import type { Activity } from '@/services/activitiesService'
-import { getActivities } from '@/services/activitiesService'
+import { getUsersCached, getDepartmentsCached, getSitesCached, getActivitiesCached } from '@/services/sharedCacheUtils'
 import { deleteRiskAction, updateRiskStatusAction } from '@/server/actions/riskActions'
 import { RiskStatus } from '@/types/risk/enums'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -119,7 +117,7 @@ const RiskListTable = ({
   sites: ssrSites = [],
   activities: ssrActivities = []
 }: RiskListTableProps = {}) => {
-  const { lang: locale } = useParams()
+  const locale = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
@@ -150,53 +148,41 @@ const RiskListTable = ({
   
   // Client-side fallback for departments if SSR fails due to auth issues
   useEffect(() => {
+    if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
     if (ssrDepartments.length === 0) {
-      getDepartments()
-        .then(clientDepartments => {
-          setDepartments(clientDepartments)
-        })
-        .catch(err => {
-          console.error('RiskListTable - Failed to fetch departments client-side:', err)
-        })
+      getDepartmentsCached().then(clientDepartments => {
+        setDepartments(clientDepartments)
+      })
     }
   }, [ssrDepartments])
   
   // Client-side fallback for users if SSR fails due to auth issues
   useEffect(() => {
+    if (ssrUsers.length > 0) setUsers(ssrUsers)
     if (ssrUsers.length === 0) {
-      getUsers()
-        .then(clientUsers => {
-          setUsers(clientUsers)
-        })
-        .catch(err => {
-          console.error('RiskListTable - Failed to fetch users client-side:', err)
-        })
+      getUsersCached().then(clientUsers => {
+        setUsers(clientUsers)
+      })
     }
   }, [ssrUsers])
   
   // Client-side fallback for sites if SSR fails due to auth issues
   useEffect(() => {
+    if (ssrSites.length > 0) setSites(ssrSites)
     if (ssrSites.length === 0) {
-      getSites()
-        .then(clientSites => {
-          setSites(clientSites)
-        })
-        .catch(err => {
-          console.error('RiskListTable - Failed to fetch sites client-side:', err)
-        })
+      getSitesCached().then(clientSites => {
+        setSites(clientSites)
+      })
     }
   }, [ssrSites])
   
   // Client-side fallback for activities if SSR fails due to auth issues
   useEffect(() => {
+    if (ssrActivities.length > 0) setActivities(ssrActivities)
     if (ssrActivities.length === 0) {
-      getActivities()
-        .then(clientActivities => {
-          setActivities(clientActivities)
-        })
-        .catch(err => {
-          console.error('RiskListTable - Failed to fetch activities client-side:', err)
-        })
+      getActivitiesCached().then(clientActivities => {
+        setActivities(clientActivities)
+      })
     }
   }, [ssrActivities])
   const [statuses] = useState([
@@ -282,7 +268,7 @@ const RiskListTable = ({
   // hasHydratedRef: useRef so the guard never triggers a re-render.
   // It is set to true on the FIRST render only, then cleared so all
   // subsequent dependency changes (filters, page, pageSize) trigger fetchRisks.
-  const hasHydratedRef = useRef(!!initialData)
+  const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
 
   // When the server re-renders with new initialData (e.g. after a locale switch),

@@ -31,6 +31,7 @@ import {
   Autocomplete
 } from '@mui/material'
 
+import { getDepartmentsCached, getSitesCached } from '@/services/sharedCacheUtils'
 import { getJSAPaged } from '@/services/jsaService'
 import type { JSAResponse, JSAPagedParams } from '@/services/jsaService'
 import type { JSAPagedResponse } from '@/server/queries/jsaQueries'
@@ -142,23 +143,16 @@ const JSAListTable = ({
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
     if (ssrSites.length > 0) setSites(ssrSites)
     if (ssrDepartments.length === 0) {
-      import('@/libs/axios')
-        .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
-        .then(r => {
-          const d = r.data?.items ?? r.data ?? []
-          if (d.length > 0) setDepartments(d)
-        })
-        .catch(() => {})
+      getDepartmentsCached().then(d => {
+        if (d.length > 0) setDepartments(d)
+      })
     }
     if (ssrSites.length === 0) {
-      import('@/services/sitesService')
-        .then(m => m.getSites())
-        .then(s => {
-          if (s.length > 0) setSites(s)
-        })
-        .catch(() => {})
+      getSitesCached().then(s => {
+        if (s.length > 0) setSites(s)
+      })
     }
-  }, [])
+  }, [ssrDepartments, ssrSites])
 
   // ── State ──
   const [items, setItems] = useState<JSAResponse[]>(initialData?.items ?? [])
@@ -198,7 +192,7 @@ const JSAListTable = ({
   // ── Data fetching ──
   // hasHydratedRef: useRef so the guard never triggers a re-render.
   // Cleared after the first skip so all subsequent dependency changes trigger fetchData.
-  const hasHydratedRef = useRef(!!initialData)
+  const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
 
   // When the server re-renders with new initialData (e.g. after a locale switch),
