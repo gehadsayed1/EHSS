@@ -26,7 +26,9 @@ import {
   Chip,
   Avatar,
   TextField,
-  type TextFieldProps
+  type TextFieldProps,
+  TablePagination,
+  Box
 } from '@mui/material'
 
 // Icons & Utilities
@@ -43,6 +45,11 @@ import EmployeeMedicalHistoryDialog from './EmployeeMedicalHistoryDialog'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import { useSettings } from '@/@core/hooks/useSettings'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
+import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
+import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
+import type { FilterField } from '../SearchFilterBar'
+import SearchFilterBar from '../SearchFilterBar'
 
 // --- Types Definition ---
 
@@ -146,48 +153,43 @@ const DebouncedInput = ({
 
 const EmployeeTableList = () => {
   const dictionary = useDictionary()
+  const t = dictionary.module_1.employees
   const tableRef = useRef<HTMLDivElement>(null)
   const { settings } = useSettings()
 
-  const initialData: EmployeeDataType[] = [
-    {
-      id: 1,
-      employeeName: 'محمد أحمد العتيبي',
-      employeeId: 'EMP-1001',
-      department: 'hse',
-      jobTitle: 'Engineer',
-      hiringDate: '2023-01-15',
-      nationalId: '1023456789',
-      gender: 'male',
-      bloodType: 'O+',
-      healthStatus: 'healthy',
-      drugTest: 'negative',
-      performanceRating: 4.5,
-      records: {
-        violationsCount: 0,
-        trainingRecordsCount: 5
-      },
+  const {
+    data,
+    loading,
+    meta,
+    params: queryParams,
+    updateParams,
+    refetch
+  } = useGlobalSearch<Employee, any>(employeesService.getPagedEmployees, {
+    Page: 1,
+    PageSize: 10,
+    SortBy: 'id',
+    SortOrder: 'desc'
+  })
 
-      accidentsCount: 0
-    }
-  ]
-
-  const [data] = useState<EmployeeDataType[]>(initialData)
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const columnHelper = createColumnHelper<EmployeeDataType>()
+  const columnHelper = createColumnHelper<Employee>()
 
-  const columns = useMemo<ColumnDef<EmployeeDataType, any>[]>(
+  const columns = useMemo<ColumnDef<Employee, any>[]>(
     () => [
-      columnHelper.accessor('employeeName', {
-        header: dictionary['module_1'].employees.fields.employeeName,
+      /* ================= EMPLOYEE ================= */
+
+      columnHelper.accessor('fullName', {
+        header: t.table.fullName,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <Avatar src={row.original.avatar} alt={row.original.employeeName} sx={{ width: 35, height: 35 }} />
+            <Avatar src={row.original.profileImage} alt={row.original.fullName} sx={{ width: 35, height: 35 }} />
+
             <div className='flex flex-col'>
               <Typography className='font-medium text-primary leading-none' variant='body2'>
-                {row.original.employeeName}
+                {row.original.fullName}
               </Typography>
+
               <Typography variant='caption' className='text-gray-500 mt-1'>
                 {row.original.employeeId}
               </Typography>
@@ -196,70 +198,87 @@ const EmployeeTableList = () => {
         )
       }),
 
-      columnHelper.accessor('department', {
-        header: dictionary['module_1'].employees.fields.department,
+      /* ================= DEPARTMENT ================= */
+
+      columnHelper.accessor('departmentId', {
+        header: t.table.department,
+        cell: ({ row }) => (
+          <Typography variant='body2'>
+            {/* {t.departments[row.original.departmentId] || row.original.departmentId} */}
+          </Typography>
+        )
+      }),
+
+      /* ================= JOB ================= */
+
+      columnHelper.accessor('jobTitle', {
+        header: t.table.jobTitle,
         cell: ({ row }) => (
           <div className='flex flex-col'>
-            <Typography variant='body2'>
-              {dictionary['module_1'].employees.departments[row.original.department] || row.original.department}
-            </Typography>
+            <Typography variant='body2'>{row.original.jobTitle}</Typography>
+
             <Typography variant='caption' className='text-gray-400'>
-              {row.original.jobTitle}
+              {row.original.jobTitleAr}
             </Typography>
           </div>
         )
       }),
 
-      columnHelper.accessor('healthStatus', {
-        header: dictionary['module_1'].employees.fields.healthStatus,
+      /* ================= HEALTH STATUS ================= */
+
+      columnHelper.accessor('healthRecord', {
+        header: t.table.healthStatus,
         cell: ({ row }) => {
-          const statusColors: Record<string, any> = {
-            healthy: 'success',
-            ill: 'warning',
-            chronic: 'error'
-          }
+          const hr = row.original.healthRecord
+
+          const status = hr?.hasChronicDiseases || hr?.hasDisabilities ? 'warning' : 'success'
 
           return (
             <div className='flex flex-col gap-1 items-start'>
-              <Chip
-                label={dictionary['module_1'].employees.health[row.original.healthStatus]}
-                size='small'
-                color={statusColors[row.original.healthStatus]}
-                variant={'light' as any}
-                sx={{ height: 20, fontSize: '0.7rem' }}
-              />
+              <Chip label={t.health[status]} size='small' color={status} variant='filled' />
+
               <Typography variant='caption' className='text-[10px]'>
-                {dictionary['module_1'].employees.fields.bloodType}: {row.original.bloodType}
+                {t.fields.bloodType}: {row.original.bloodType}
               </Typography>
             </div>
           )
         }
       }),
 
-      columnHelper.accessor('performanceRating', {
-        header: dictionary['module_1'].employees.fields.performance,
+      /* ================= PERFORMANCE ================= */
+
+      columnHelper.accessor('isSafetyEmployee', {
+        header: t.table.performance,
         cell: ({ row }) => (
           <div className='flex flex-col items-start'>
-            <Rating value={row.original.performanceRating} readOnly precision={0.5} size='small' />
+            <Chip
+              label={row.original.isSafetyEmployee ? t.safetyEmployee : t.nonSafetyEmployee}
+              color={row.original.isSafetyEmployee ? 'success' : 'default'}
+              size='small'
+            />
+
             <Typography variant='caption' className='text-[10px] text-gray-400 mt-1'>
-              {row.original.drugTest === 'negative' ? ' فحص سليم' : ' فحص إيجابي'}
+              {row.original.healthRecord?.drugTestResult === 'positive' ? t.drugTest.positive : t.drugTest.negative}
             </Typography>
           </div>
         )
       }),
 
-      columnHelper.accessor('records', {
-        header: dictionary['module_1'].employees.fields.records_and_behavior,
+      /* ================= RECORDS (MOCKED) ================= */
+
+      columnHelper.accessor('nationalId', {
+        header: t.table.records,
         cell: ({ row }) => (
           <div className='flex flex-wrap gap-1'>
             <Chip
-              label={`${row.original.records.violationsCount} مخالفات`}
+              label={`${row.original.nationalId ? 1 : 0} ${t.violations}`}
               size='small'
               variant='outlined'
-              color={row.original.records.violationsCount > 0 ? 'error' : 'default'}
+              color={row.original.nationalId ? 'error' : 'default'}
             />
+
             <Chip
-              label={`${row.original.records.trainingRecordsCount} دورة`}
+              label={`${row.original.passportNumber ? 1 : 0} ${t.documents}`}
               size='small'
               variant='outlined'
               color='info'
@@ -268,10 +287,13 @@ const EmployeeTableList = () => {
         )
       }),
 
-      columnHelper.accessor('id', {
-        header: dictionary['module_1'].employees.fields.action,
+      /* ================= ACTIONS ================= */
+
+      columnHelper.accessor('employeeId', {
+        header: t.table.actions,
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
+            {/* EDIT */}
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
@@ -283,36 +305,38 @@ const EmployeeTableList = () => {
               dialog={EmployeeRegisterDialog}
             />
 
+            {/* MEDICAL */}
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
                 size: 'small',
                 className: 'text-info',
-                children: <FileText size={18} />
+                children: <i className='ri-health-book-line' />
               }}
               dialogProps={{ data: row.original }}
               dialog={EmployeeMedicalHistoryDialog}
             />
 
+            {/* DELETE */}
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
                 size: 'small',
                 className: 'text-error',
-                children: <Trash2 size={18} />
+                children: <i className='ri-delete-bin-line' />
               }}
               dialog={ConfirmDialog}
               dialogProps={{
-                title: dictionary['module_1'].employees.actions.deleteTitle,
-                description: dictionary['module_1'].employees.actions.deleteDescription,
-                onConfirm: () => console.log('Delete Record:', row.original.id)
+                title: t.delete.title,
+                description: t.delete.description,
+                onConfirm: () => console.log('Delete:', row.original.employeeId)
               }}
             />
           </div>
         )
       })
     ],
-    [dictionary]
+    [t]
   )
 
   const table = useReactTable({
@@ -321,7 +345,7 @@ const EmployeeTableList = () => {
     filterFns: { fuzzy: fuzzyFilter },
     state: { globalFilter },
 
-    getRowId: row => row.employeeId,
+    getRowId: row => row.id ?? '',
 
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
@@ -329,6 +353,40 @@ const EmployeeTableList = () => {
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel()
   })
+
+  const filterFields: FilterField[] = [
+    {
+      name: 'SearchTerm',
+      label: t.searchparams.searchUsers,
+      type: 'text',
+      size: { xs: 12, md: 4 }
+    }
+
+    /* {
+      name: 'permissionLevel',
+      label: tUsers.searchparams.permissionLevel,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        ...Object.entries(tUsers.permissionLevels).map(([key, label]) => ({
+          value: key,
+          label
+        }))
+      ],
+      size: { xs: 12, md: 4 }
+    },
+    {
+      name: 'isActive',
+      label: tUsers.searchparams.status,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        { value: true, label: dictionary['module_1'].entities.status.active },
+        { value: false, label: dictionary['module_1'].entities.status.inactive }
+      ],
+      size: { xs: 12, md: 4 }
+    } */
+  ]
 
   return (
     <div className='flex bs-full justify-center'>
@@ -362,14 +420,6 @@ const EmployeeTableList = () => {
                 className='flex flex-wrap gap-4'
                 action={
                   <div className='flex items-center gap-2'>
-                    {/* حقل البحث المتطور */}
-                    <DebouncedInput
-                      value={globalFilter ?? ''}
-                      onChange={value => setGlobalFilter(String(value))}
-                      placeholder={dictionary['module_1'].employees.search_placeholder}
-                      className='min-w-[200px]'
-                    />
-
                     <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
                       {/* زر إضافة موظف جديد */}
                       <OpenDialogOnElementClick
@@ -402,55 +452,121 @@ const EmployeeTableList = () => {
                   </div>
                 }
               />
+              <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
 
-              <div className='overflow-x-auto' ref={tableRef}>
-                <table className={tableStyles.table}>
-                  <thead>
-                    {table.getHeaderGroups().map(headerGroup => (
-                      <tr key={headerGroup.id}>
-                        {headerGroup.headers.map(header => (
-                          <th key={header.id}>
-                            {header.isPlaceholder ? null : (
-                              <div
-                                className={classNames({
-                                  'flex items-center': header.column.getIsSorted(),
-                                  'cursor-pointer select-none': header.column.getCanSort()
-                                })}
-                                onClick={header.column.getToggleSortingHandler()}
-                              >
-                                {flexRender(header.column.columnDef.header, header.getContext())}
-                                {{
-                                  asc: <i className='ri-arrow-up-s-line text-xl' />,
-                                  desc: <i className='ri-arrow-down-s-line text-xl' />
-                                }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                              </div>
-                            )}
-                          </th>
-                        ))}
-                      </tr>
-                    ))}
-                  </thead>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
-                    <tbody>
-                      <tr>
-                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                          {dictionary['shared'].No_data_available}
-                        </td>
-                      </tr>
-                    </tbody>
-                  ) : (
-                    <tbody>
-                      {table.getRowModel().rows.map(row => (
-                        <tr key={row.id} className={classNames({ selected: row.getIsSelected() })}>
-                          {row.getVisibleCells().map(cell => (
-                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+              <Box
+                sx={{
+                  borderRadius: 0.2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+
+                  overflow: 'hidden'
+                }}
+              >
+                <div className='overflow-x-auto' ref={tableRef}>
+                  <table className={tableStyles.table}>
+                    <thead>
+                      {table.getHeaderGroups().map(headerGroup => (
+                        <tr key={headerGroup.id}>
+                          {headerGroup.headers.map(header => (
+                            <th key={header.id}>
+                              {header.isPlaceholder ? null : (
+                                <div
+                                  className={classNames({
+                                    'flex items-center': header.column.getIsSorted(),
+                                    'cursor-pointer select-none': header.column.getCanSort()
+                                  })}
+                                  onClick={header.column.getToggleSortingHandler()}
+                                >
+                                  {flexRender(header.column.columnDef.header, header.getContext())}
+                                  {{
+                                    asc: <i className='ri-arrow-up-s-line text-xl' />,
+                                    desc: <i className='ri-arrow-down-s-line text-xl' />
+                                  }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                </div>
+                              )}
+                            </th>
                           ))}
                         </tr>
                       ))}
+                    </thead>
+                    <tbody>
+                      {loading ? (
+                        <tr>
+                          <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                              <Box
+                                sx={{
+                                  width: 40,
+                                  height: 40,
+                                  borderRadius: '50%',
+                                  border: '3px solid',
+                                  borderColor: 'primary.main',
+                                  borderTopColor: 'transparent',
+                                  animation: 'spin 0.8s linear infinite',
+                                  '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                                }}
+                              />
+                              <Typography variant='body2' color='text.secondary'>
+                                {dictionary['shared'].Loading}
+                              </Typography>
+                            </Box>
+                          </td>
+                        </tr>
+                      ) : data.length === 0 ? (
+                        <tr>
+                          <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                              <i
+                                className='ri-file-search-line'
+                                style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
+                              />
+                              <Typography variant='body1' color='text.secondary' fontWeight={500}>
+                                {dictionary['shared'].No_data_available}
+                              </Typography>
+                            </Box>
+                          </td>
+                        </tr>
+                      ) : (
+                        table.getRowModel().rows.map(row => (
+                          <tr
+                            key={row.id}
+                            style={{
+                              borderBottom: '1px solid var(--mui-palette-divider)',
+                              transition: 'background 0.15s'
+                            }}
+                            onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
+                            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                          >
+                            {row.getVisibleCells().map(cell => (
+                              <td
+                                key={cell.id}
+                                onClick={e => {
+                                  if (cell.column.id === 'actions') {
+                                    e.stopPropagation()
+                                  }
+                                }}
+                              >
+                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                              </td>
+                            ))}
+                          </tr>
+                        ))
+                      )}
                     </tbody>
-                  )}
-                </table>
-              </div>
+                  </table>
+                </div>
+                <TablePagination
+                  component='div'
+                  count={meta.totalCount}
+                  page={meta.page - 1}
+                  rowsPerPage={meta.pageSize}
+                  onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+                  onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+                  labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+                  labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                />
+              </Box>
             </Card>
           </div>
         </div>

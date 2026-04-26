@@ -71,3 +71,48 @@ export type ExternalEntitiesSchemaType = v.InferOutput<ReturnType<typeof externa
 export interface ExternalEntity extends ExternalEntitiesSchemaType {
   id?: string
 }
+
+/////////////// USERS
+export enum PermissionLevel {
+  VIEW = 'view',
+  COMMENT = 'comment',
+  REPLY = 'reply',
+  SIGN = 'sign',
+  SEND = 'send'
+}
+
+export enum Position {
+  ADMIN = 'admin',
+  REPRESENTATIVE = 'representative'
+}
+export const entityUserSchema = (dictionary: any) =>
+  v.object({
+    externalEntityId: v.optional(v.string()),
+
+    fullName: v.pipe(v.string(), v.nonEmpty('Name is required')),
+
+    fullNameAr: v.optional(v.string()),
+
+    email: v.pipe(v.string(), v.nonEmpty('Email is required'), v.email('Invalid email format')),
+
+    password: v.pipe(
+      v.string(),
+      v.nonEmpty('Password is required'),
+      v.minLength(8, 'Password must be at least 8 characters')
+    ),
+
+    phoneNumber: v.optional(v.string()),
+
+    permissionLevel: v.picklist(Object.values(PermissionLevel), 'Invalid permission level'),
+
+    position: v.picklist(Object.values(Position), 'Invalid position'),
+
+    isPrimary: v.boolean()
+  })
+
+export type entityUserSchemaType = v.InferOutput<ReturnType<typeof entityUserSchema>>
+
+// Interface
+export interface EntityUser extends entityUserSchemaType {
+  id?: string
+}

@@ -52,5 +52,28 @@ export const externalEntitiesService = {
     const { data } = await axiosInstance.put(`${API_BASE_URL}/users/${id}`, ExternalEntityUser)
 
     return data
+  },
+
+  // Delete User
+  deleteExternalEntityUser: async (id: any) => {
+    const { data } = await axiosInstance.delete(`${API_BASE_URL}/users/${id}`)
+
+    return data
+  },
+
+  // Reset Password
+  resetExternalEntityUserPassword: async (payload: { userId: string; newPassword: string }) => {
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/users/reset-password`, payload)
+
+    return data
+  },
+
+  // Toggle User Status (Active/Inactive)
+  toggleExternalEntityUserStatus: async (userId: string, isActive: boolean) => {
+    const { data } = await axiosInstance.patch(`${API_BASE_URL}/users/${userId}/toggle`, {
+      params: { userId, isActive }
+    })
+
+    return data
   }
 }
