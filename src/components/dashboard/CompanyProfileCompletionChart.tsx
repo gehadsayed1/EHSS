@@ -4,9 +4,7 @@ import { useParams } from 'next/navigation'
 
 import Link from 'next/link'
 
-import { Card, CardHeader, CardContent, Button } from '@mui/material'
-
-import AppReactApexCharts from '@/libs/styles/AppReactApexCharts'
+import { Card, CardContent, Box, Typography, Button, LinearProgress, Avatar } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 
@@ -17,122 +15,145 @@ type Props = {
 
 const CompanyProfileCompletionChart = ({ completedFields, totalFields }: Props) => {
   const percentage = totalFields ? Math.round((completedFields / totalFields) * 100) : 0
-  let dictionary = useDictionary()
-  const params = useParams()
+  const dictionary = useDictionary()
+  const { lang: locale } = useParams()
 
-  const { lang: locale } = params
-
-  let options: ApexCharts.ApexOptions = {
-    series: [72],
-    chart: {
-      height: 350,
-      type: 'radialBar',
-      toolbar: {
-        show: false
-      },
-      animations: { enabled: true }
-    },
-    plotOptions: {
-      radialBar: {
-        startAngle: 0,
-        endAngle: 360,
-        hollow: {
-          margin: 0,
-          size: '70%',
-          background: 'transparent',
-          image: undefined,
-          imageOffsetX: 0,
-          imageOffsetY: 0,
-          position: 'front',
-          dropShadow: {
-            enabled: true,
-            top: 3,
-            left: 0,
-            blur: 4,
-            opacity: 0.5
-          }
-        },
-        track: {
-          background: '#fff',
-          strokeWidth: '67%',
-          margin: 0, // margin is in pixels
-          dropShadow: {
-            enabled: true,
-            top: -3,
-            left: 0,
-            blur: 4,
-            opacity: 0.2
-          }
-        },
-
-        dataLabels: {
-          show: true,
-          name: {
-            offsetY: -10,
-            show: true,
-            color: 'var(--mui-palette-text-secondary)',
-            fontSize: '15px'
-          },
-          value: {
-            offsetY: 5,
-            show: true,
-            color: 'var(--mui-palette-text-primary)',
-            fontSize: '22px',
-            fontWeight: 600,
-            formatter: () => `${percentage}%`
-          }
-        }
-      }
-    },
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shade: 'dark',
-        type: 'horizontal',
-        shadeIntensity: 0.5,
-        gradientToColors: ['#ABE5A1'],
-        inverseColors: true,
-        opacityFrom: 1,
-        opacityTo: 1,
-        stops: [0, 100]
-      }
-    },
-    stroke: {
-      lineCap: 'round'
-    },
-    labels: [dictionary['navigation'].dashboardComps.profile_completion]
-  }
+  const color = percentage >= 80 ? '#00E396' : percentage >= 50 ? '#FEB019' : '#FF4560'
+  const gradient =
+    percentage >= 80
+      ? 'linear-gradient(135deg,#00E396,#34D399)'
+      : percentage >= 50
+        ? 'linear-gradient(135deg,#FEB019,#FFD166)'
+        : 'linear-gradient(135deg,#FF4560,#FF7B8A)'
 
   return (
-    <Card>
-      <CardHeader
-        title={dictionary['navigation'].dashboardComps.company_profile_completion}
-        subheader={``}
-        className='pbe-0'
-        action={
-          <Button
-            component={Link}
-            href={`/${locale}/master-data-compliance-management/company-info`}
-            variant='contained'
-            size='large'
+    <Card
+      elevation={0}
+      sx={{
+        border: '1px solid',
+        borderColor: 'divider',
+        position: 'relative',
+        overflow: 'hidden',
+        transition: 'transform 0.15s',
+        '&:hover': { transform: 'translateY(-2px)', boxShadow: `0 8px 24px ${color}20` }
+      }}
+    >
+      {/* gradient top bar */}
+      <Box sx={{ height: 4, background: gradient }} />
+
+      {/* watermark icon */}
+      <Box sx={{ position: 'absolute', bottom: -10, right: -10, opacity: 0.05, pointerEvents: 'none' }}>
+        <i className='ri-profile-line' style={{ fontSize: 96, color }} />
+      </Box>
+
+      <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
+        {/* header row */}
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2.5 }}>
+          <Avatar
             sx={{
-              px: 4,
-              borderRadius: 6,
-              fontWeight: 600,
-              fontSize: '14px',
-              gap: 2
+              width: 50,
+              height: 50,
+              borderRadius: '14px',
+              background: gradient,
+              boxShadow: `0 8px 20px ${color}35`,
+              flexShrink: 0
             }}
           >
-            <span className='flex items-center gap-2'>
-              <i style={{ fontSize: '20px', color: 'white' }} className='ri-profile-line'></i>{' '}
-              {dictionary['navigation'].dashboardComps.Complete}
-            </span>
-          </Button>
-        }
-      />
+            <i className='ri-profile-line' style={{ fontSize: 24, color: '#fff' }} />
+          </Avatar>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant='subtitle1' fontWeight={700} lineHeight={1.2}>
+              {dictionary['navigation'].dashboardComps.company_profile_completion}
+            </Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {dictionary['navigation'].dashboardComps.complete_company_profile}
+            </Typography>
+          </Box>
+        </Box>
 
-      <CardContent>
-        <AppReactApexCharts type='radialBar' height={320} options={options} series={[percentage]} />
+        {/* big percentage */}
+        <Box
+          sx={{
+            mb: 2.5,
+            p: 2,
+            borderRadius: 2,
+            background: `linear-gradient(135deg, ${color}0D, ${color}05)`,
+            border: '1px solid',
+            borderColor: `${color}20`,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2
+          }}
+        >
+          <Typography variant='h3' fontWeight={900} color={color} lineHeight={1}>
+            {percentage}%
+          </Typography>
+          <Typography variant='body2' color='text.secondary' fontWeight={500}>
+            {dictionary['navigation'].dashboardComps.profile_completion}
+          </Typography>
+        </Box>
+
+        {/* fields stat row */}
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            py: 0.5,
+            mb: 1.5,
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          <Typography variant='caption' color='text.secondary'>
+            {dictionary['navigation'].dashboardComps.company_profile_completion}
+          </Typography>
+          <Typography variant='caption' fontWeight={700} color='text.primary'>
+            {completedFields} / {totalFields}
+          </Typography>
+        </Box>
+
+        {/* progress bar */}
+        <Box sx={{ mb: 2.5 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
+            <Typography variant='caption' color='text.secondary'>
+              {dictionary['navigation'].dashboardComps.profile_completion}
+            </Typography>
+            <Typography variant='caption' fontWeight={700} color={color}>
+              {percentage}%
+            </Typography>
+          </Box>
+          <LinearProgress
+            variant='determinate'
+            value={percentage}
+            sx={{
+              height: 6,
+              borderRadius: 3,
+              bgcolor: 'action.hover',
+              '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 3 }
+            }}
+          />
+        </Box>
+
+        {/* CTA button */}
+        <Button
+          fullWidth
+          variant='outlined'
+          size='small'
+          component={Link}
+          href={`/${locale}/master-data-compliance-management/company-info`}
+          endIcon={<i className='ri-arrow-right-line' style={{ fontSize: 13 }} />}
+          sx={{
+            borderColor: `${color}35`,
+            color,
+            fontWeight: 700,
+            borderRadius: 2,
+            fontSize: '0.78rem',
+            '&:hover': { borderColor: color, bgcolor: `${color}08` }
+          }}
+        >
+          {dictionary['navigation'].dashboardComps.Complete}
+        </Button>
       </CardContent>
     </Card>
   )

@@ -1,63 +1,146 @@
 'use client'
 
-// MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import Avatar from '@mui/material/Avatar'
+import LinearProgress from '@mui/material/LinearProgress'
 
-// Third-party Imports
-import ReactApexChart from 'react-apexcharts'
-
-// Type Imports
 import type { TrainingStatisticsUI } from '@/services/trainingService'
 
-interface AttendanceChartProps {
+interface Props {
   statistics: TrainingStatisticsUI
   dictionary: any
 }
 
-const AttendanceChart = ({ statistics, dictionary }: AttendanceChartProps) => {
-  const options: any = {
-    chart: {
-      type: 'pie' as const
-    },
-    labels: [
-      dictionary.training?.attendance?.present || 'Present',
-      dictionary.training?.attendance?.absent || 'Absent'
-    ],
-    colors: ['#10B981', '#EF4444'],
-    dataLabels: {
-      enabled: true,
-      formatter: (val: number, opts: any) => {
-        const total = statistics.attendance.present + statistics.attendance.absent
-        const percentage = ((val / total) * 100).toFixed(1)
-        return `${percentage}%`
-      }
-    },
-    legend: {
-      position: 'bottom'
-    },
-    tooltip: {
-      y: {
-        formatter: (val: number) => {
-          const total = statistics.attendance.present + statistics.attendance.absent
-          const percentage = ((val / total) * 100).toFixed(1)
-          return `${val} (${percentage}%)`
-        }
-      }
-    }
-  }
+const color = '#00E396'
+const gradient = 'linear-gradient(135deg,#00E396,#34D399)'
 
-  const series = [statistics.attendance.present, statistics.attendance.absent]
+const AttendanceChart = ({ statistics, dictionary }: Props) => {
+  const t = dictionary.training?.attendance ?? {}
+  const d = dictionary.training?.charts ?? {}
+  const total = statistics.attendance.present + statistics.attendance.absent || 1
+
+  const rows = [
+    { label: t.present ?? 'Present', value: statistics.attendance.present, c: '#00E396' },
+    { label: t.absent ?? 'Absent', value: statistics.attendance.absent, c: '#FF4560' }
+  ]
 
   return (
-    <Card>
-      <CardHeader
-        title={dictionary.training?.charts?.attendanceOverview || 'Attendance Overview'}
-        subheader={dictionary.training?.charts?.attendanceDistribution || 'Present vs Absent distribution'}
-      />
-      <CardContent>
-        <ReactApexChart options={options} series={series} type='pie' height={300} />
+    <Card
+      elevation={0}
+      sx={{
+        border: '1px solid',
+        borderColor: 'divider',
+        position: 'relative',
+        overflow: 'hidden',
+        transition: 'transform 0.2s',
+        '&:hover': { transform: 'translateY(-4px)', boxShadow: `0 16px 40px ${color}1A` }
+      }}
+    >
+      <Box sx={{ height: 4, background: gradient }} />
+      <Box sx={{ position: 'absolute', top: -8, right: -8, opacity: 0.05, pointerEvents: 'none' }}>
+        <i className='ri-user-follow-line' style={{ fontSize: 110, color }} />
+      </Box>
+      <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2.5 }}>
+          <Avatar
+            sx={{
+              width: 50,
+              height: 50,
+              borderRadius: '14px',
+              background: gradient,
+              boxShadow: `0 8px 20px ${color}35`,
+              flexShrink: 0
+            }}
+          >
+            <i className='ri-user-follow-line' style={{ fontSize: 24, color: '#fff' }} />
+          </Avatar>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant='subtitle1' fontWeight={700} lineHeight={1.2}>
+              {d.attendanceOverview ?? 'Attendance Overview'}
+            </Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {d.attendanceDistribution ?? 'Present vs Absent distribution'}
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box
+          sx={{
+            mb: 2.5,
+            p: 2,
+            borderRadius: 2,
+            background: `linear-gradient(135deg,${color}0D,${color}05)`,
+            border: '1px solid',
+            borderColor: `${color}20`,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2
+          }}
+        >
+          <Typography variant='h3' fontWeight={900} color={color} lineHeight={1}>
+            {statistics.attendanceRate}%
+          </Typography>
+          <Typography variant='body2' color='text.secondary' fontWeight={500}>
+            {t.attendanceRate ?? 'Attendance Rate'}
+          </Typography>
+        </Box>
+
+        <Box sx={{ mb: 2 }}>
+          {rows.map(r => (
+            <Box
+              key={r.label}
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                py: 0.5,
+                borderBottom: '1px solid',
+                borderColor: 'divider'
+              }}
+            >
+              <Typography variant='caption' color='text.secondary'>
+                {r.label}
+              </Typography>
+              <Typography variant='caption' fontWeight={700} color={r.c}>
+                {r.value}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+
+        <Box>
+          {rows.map(b => {
+            const p = Math.round((b.value / total) * 100)
+            return (
+              <Box key={b.label} sx={{ mb: 1.5 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
+                  <Typography variant='caption' color='text.secondary'>
+                    {b.label}
+                  </Typography>
+                  <Typography variant='caption' fontWeight={700} color={b.c}>
+                    {b.value}{' '}
+                    <Typography component='span' variant='caption' color='text.disabled'>
+                      ({p}%)
+                    </Typography>
+                  </Typography>
+                </Box>
+                <LinearProgress
+                  variant='determinate'
+                  value={p}
+                  sx={{
+                    height: 6,
+                    borderRadius: 3,
+                    bgcolor: 'action.hover',
+                    '& .MuiLinearProgress-bar': { bgcolor: b.c, borderRadius: 3 }
+                  }}
+                />
+              </Box>
+            )
+          })}
+        </Box>
       </CardContent>
     </Card>
   )
