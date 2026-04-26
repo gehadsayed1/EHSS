@@ -5,6 +5,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import Autocomplete from '@mui/material/Autocomplete'
 import Grid from '@mui/material/Grid'
+import { useParams } from 'next/navigation'
 import type { Site } from '@/services/sitesService'
 import type { HazardFormState } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -89,11 +90,10 @@ const HazardStepBasicInfo = ({
   const t = useRiskTranslations()
   const f = t?.hazard?.form?.fields
   const s = t?.hazard?.form?.sections
-  const src = t?.hazard?.form?.sourceOptions
-  const st = t?.hazard?.form?.statusOptions
+  const { lang: locale } = useParams()
 
   // Use translated hazard type options from dictionary, fall back to English defaults
-  const HAZARD_TYPES_TRANSLATED: string[] = t?.hazard?.form?.hazardTypeOptions ?? [
+  const HAZARD_TYPES_EN: string[] = t?.hazard?.form?.hazardTypeOptions ?? [
     'Physical',
     'Chemical',
     'Biological',
@@ -102,38 +102,45 @@ const HazardStepBasicInfo = ({
     'Electrical',
     'Mechanical',
     'Fire',
-    'Slip/Trip',
+    'Slip / Trip',
     'Environmental',
     'Radiation',
     'Other'
   ]
 
-  const selectedSite = sites.find(site => site.id === form.locationId) ?? null
-
-  const SOURCE_OPTIONS = [
-    { value: 'Incident', label: src?.incident ?? 'Incident' },
-    { value: 'Observation', label: src?.observation ?? 'Observation' },
-    { value: 'Inspection', label: src?.inspection ?? 'Inspection' },
-    { value: 'Audit', label: src?.audit ?? 'Audit' },
-    { value: 'Near Miss', label: src?.nearMiss ?? 'Near Miss' }
+  const HAZARD_TYPES_AR: string[] = (t?.hazard?.form as any)?.hazardTypeOptionsAr ?? [
+    'جسدي',
+    'كيميائي',
+    'بيولوجي',
+    'إرغونومي',
+    'نفسي اجتماعي',
+    'كهربائي',
+    'ميكانيكي',
+    'حريق',
+    'انزلاق / تعثر',
+    'بيئي',
+    'إشعاعي',
+    'أخرى'
   ]
 
-  const STATUS_META: Record<number, { icon: string; color: string }> = {
-    0: { icon: 'ri-checkbox-blank-circle-line', color: 'success' },
-    1: { icon: 'ri-loader-4-line', color: 'info' },
-    2: { icon: 'ri-eye-line', color: 'warning' },
-    3: { icon: 'ri-lock-line', color: 'error' }
+  const handleHazardTypeEnChange = (value: string) => {
+    const idx = HAZARD_TYPES_EN.indexOf(value)
+    patch({ hazardType: value, hazardTypeAr: idx !== -1 ? (HAZARD_TYPES_AR[idx] ?? '') : form.hazardTypeAr })
   }
 
-  const STATUS_OPTIONS = [
-    { value: 0, label: st?.open ?? 'Open' },
-    { value: 1, label: st?.inProgress ?? 'In Progress' },
-    { value: 2, label: st?.monitored ?? 'Monitored' },
-    { value: 3, label: st?.closed ?? 'Closed' }
-  ]
+  const handleHazardTypeArChange = (value: string) => {
+    const idx = HAZARD_TYPES_AR.indexOf(value)
+    patch({ hazardTypeAr: value, hazardType: idx !== -1 ? (HAZARD_TYPES_EN[idx] ?? '') : form.hazardType })
+  }
 
-  const selectedSource = SOURCE_OPTIONS.find(o => o.value === form.source) ?? null
-  const selectedStatus = STATUS_OPTIONS.find(o => o.value === form.status) ?? STATUS_OPTIONS[0]
+  const selectedSite = sites.find(site => site.id === form.locationId) ?? null
+
+  const SOURCE_OPTIONS = sites.map(s => ({
+    value: s.id,
+    label: locale === 'ar' ? s.nameAr || s.name : s.name
+  }))
+
+  const selectedSource = SOURCE_OPTIONS.find(o => o.value === form.sourceId) ?? null
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -188,10 +195,12 @@ const HazardStepBasicInfo = ({
             <Grid size={{ xs: 12, sm: 6 }}>
               <Autocomplete
                 freeSolo
-                options={HAZARD_TYPES_TRANSLATED}
+                options={HAZARD_TYPES_EN}
                 value={form.hazardType}
                 onInputChange={(_, v) => patch({ hazardType: v })}
-                onChange={(_, v) => patch({ hazardType: v ?? '' })}
+                onChange={(_, v) => {
+                  if (v) handleHazardTypeEnChange(v)
+                }}
                 renderOption={(props, o) => {
                   const { key, ...r } = props
                   return (
@@ -212,13 +221,31 @@ const HazardStepBasicInfo = ({
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField
-                fullWidth
-                label={f?.hazardTypeAr ?? 'Hazard Type (AR)'}
+              <Autocomplete
+                freeSolo
+                options={HAZARD_TYPES_AR}
                 value={form.hazardTypeAr}
-                onChange={e => patch({ hazardTypeAr: e.target.value })}
-                inputProps={{ dir: 'rtl' }}
-                sx={fieldSx}
+                onInputChange={(_, v) => patch({ hazardTypeAr: v })}
+                onChange={(_, v) => {
+                  if (v) handleHazardTypeArChange(v)
+                }}
+                renderOption={(props, o) => {
+                  const { key, ...r } = props
+                  return (
+                    <Box key={key} component='li' {...r} sx={{ direction: 'rtl' }}>
+                      <Typography variant='body1'>{o}</Typography>
+                    </Box>
+                  )
+                }}
+                renderInput={p => (
+                  <TextField
+                    {...p}
+                    label={f?.hazardTypeAr ?? 'Hazard Type (AR)'}
+                    placeholder='مثال: كيميائي، حريق، جسدي…'
+                    slotProps={{ htmlInput: { ...p.inputProps, dir: 'rtl' } }}
+                    sx={fieldSx}
+                  />
+                )}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -283,7 +310,7 @@ const HazardStepBasicInfo = ({
                       label={f?.taskProcessAr ?? 'Task or Process (AR)'}
                       value={form.taskOrProcessAr}
                       onChange={e => patch({ taskOrProcessAr: e.target.value })}
-                      inputProps={{ dir: 'rtl' }}
+                      slotProps={{ htmlInput: { dir: 'rtl' } }}
                       sx={fieldSx}
                     />
                   </Box>
@@ -311,7 +338,7 @@ const HazardStepBasicInfo = ({
                       label={f?.potentialConsequenceAr ?? 'Potential Consequence (AR)'}
                       value={form.potentialConsequenceAr}
                       onChange={e => patch({ potentialConsequenceAr: e.target.value })}
-                      inputProps={{ dir: 'rtl' }}
+                      slotProps={{ htmlInput: { dir: 'rtl' } }}
                       sx={fieldSx}
                     />
                   </Box>
@@ -361,14 +388,14 @@ const HazardStepBasicInfo = ({
                 />
               </Grid>
 
-              {/* Source — Autocomplete */}
-              <Grid size={{ xs: 12, sm: 3 }}>
+              {/* Source — Location */}
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Autocomplete
                   options={SOURCE_OPTIONS}
                   getOptionLabel={o => o.label}
                   isOptionEqualToValue={(o, v) => o.value === v.value}
                   value={selectedSource}
-                  onChange={(_, v) => patch({ source: v?.value ?? '' })}
+                  onChange={(_, v) => patch({ source: v?.label ?? '', sourceId: v?.value ?? '' })}
                   renderOption={(props, o) => {
                     const { key, ...r } = props
                     return (
@@ -377,48 +404,7 @@ const HazardStepBasicInfo = ({
                       </Box>
                     )
                   }}
-                  renderInput={p => <TextField {...p} label={f?.source ?? 'Source'} sx={fieldSx} />}
-                />
-              </Grid>
-
-              {/* Status — Autocomplete with icons */}
-              <Grid size={{ xs: 12, sm: 3 }}>
-                <Autocomplete
-                  options={STATUS_OPTIONS}
-                  getOptionLabel={o => o.label}
-                  isOptionEqualToValue={(o, v) => o.value === v.value}
-                  value={selectedStatus}
-                  onChange={(_, v) => v && patch({ status: v.value })}
-                  disableClearable
-                  renderOption={(props, o) => {
-                    const { key, ...r } = props
-                    const meta = STATUS_META[o.value] ?? { icon: 'ri-circle-line', color: 'default' }
-                    return (
-                      <Box key={key} component='li' {...r}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <Box
-                            sx={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: '8px',
-                              flexShrink: 0,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              bgcolor: `${meta.color}.lighter`
-                            }}
-                          >
-                            <i
-                              className={meta.icon}
-                              style={{ fontSize: 14, color: `var(--mui-palette-${meta.color}-main)` }}
-                            />
-                          </Box>
-                          <Typography variant='body1'>{o.label}</Typography>
-                        </Box>
-                      </Box>
-                    )
-                  }}
-                  renderInput={p => <TextField {...p} label={f?.status ?? 'Status'} sx={fieldSx} />}
+                  renderInput={p => <TextField {...p} label={f?.source ?? 'Source Location'} sx={fieldSx} />}
                 />
               </Grid>
             </Grid>

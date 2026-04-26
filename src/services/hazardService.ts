@@ -88,11 +88,8 @@ export interface HazardCreatePayload {
   potentialConsequence?: string
   potentialConsequenceAr?: string
   locationId?: string | null
-  reportedById?: string
   source?: string
   sourceId?: string
-  riskRegisterId?: string | null
-  status?: number
 }
 
 export interface HazardUpdatePayload extends HazardCreatePayload {
