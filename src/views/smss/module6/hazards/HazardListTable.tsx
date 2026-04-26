@@ -18,25 +18,15 @@ import {
   Tooltip,
   Button,
   TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
   TablePagination,
   CircularProgress,
   Alert,
   Snackbar,
   Card,
   InputAdornment,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
   Chip,
   Divider,
-  Autocomplete,
-  ClickAwayListener
+  Autocomplete
 } from '@mui/material'
 
 import { getSitesCached } from '@/services/sharedCacheUtils'
@@ -44,13 +34,15 @@ import { getHazardsPaged } from '@/services/hazardService'
 import type { HazardListItem, HazardPagedResponse } from '@/services/hazardService'
 import type { RiskListItemDTO } from '@/services/riskService'
 import type { Site } from '@/services/sitesService'
-import { getRiskLookup, getRiskLookupMap } from '@/services/riskLookupCache'
+import { getRiskLookup } from '@/services/riskLookupCache'
 import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import HazardModal from './HazardModal'
 import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import { getLocalizedUrl } from '@/utils/i18n'
+import type { Locale } from '@configs/i18n'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -70,23 +62,6 @@ const makeFieldSx = (active: boolean) => ({
   '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
 })
 
-// Field styling from design system
-const fieldSx = {
-  '& .MuiOutlinedInput-root': {
-    borderRadius: '14px',
-    transition: 'box-shadow 0.2s, border-color 0.2s',
-    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
-    '&:hover fieldset': { borderColor: 'primary.light' },
-    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
-    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
-  },
-  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
-  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
-}
-
-// ─── Constants ──────────────────────────────────────────────────────────────────
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'error' => {
@@ -96,218 +71,6 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
   if (status === 3) return 'error'
 
   return 'default'
-}
-
-// ─── LinkedRiskCell ───────────────────────────────────────────────────────────
-
-type LinkedRiskCellProps = {
-  item: HazardListItem
-  lr: Record<string, string>
-  onLinked: (hazardId: string, risk: RiskListItemDTO) => void
-  onError: (msg: string) => void
-}
-
-const LinkedRiskCell = ({ item, lr, onLinked, onError }: LinkedRiskCellProps) => {
-  console.log('LinkedRiskCell item:', item)
-  const [open, setOpen] = useState(false)
-  const [risks, setRisks] = useState<RiskListItemDTO[]>([])
-  const [risksLoading, setRisksLoading] = useState(false)
-  const [linking, setLinking] = useState(false)
-  const loaded = useRef(false)
-
-  const loadRisks = async () => {
-    if (loaded.current) return
-    setRisksLoading(true)
-
-    try {
-      const items = await getRiskLookup()
-
-      setRisks(items)
-      loaded.current = true
-    } catch {
-      /* silent */
-    } finally {
-      setRisksLoading(false)
-    }
-  }
-
-  const handleOpen = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setOpen(true)
-    loadRisks()
-  }
-
-  const handleSelect = async (risk: RiskListItemDTO | null) => {
-    if (!risk) return
-    setLinking(true)
-
-    try {
-      const result = await linkHazardToRiskAction(item.id, risk.id)
-
-      if (!result.success) throw new Error(result.error)
-      onLinked(item.id, risk)
-      setOpen(false)
-    } catch {
-      onError(lr.linkFailed ?? 'Failed to link risk.')
-    } finally {
-      setLinking(false)
-    }
-  }
-
-  // Already linked — show risk info
-  if (item.riskRegisterId) {
-    return (
-      <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
-          {item.riskNumber && (
-            <Chip
-              label={item.riskNumber}
-              size='small'
-              color='info'
-              variant='outlined'
-              sx={{ fontFamily: 'monospace', fontSize: '0.68rem', height: 20, borderRadius: '6px' }}
-            />
-          )}
-          {item.riskTitle ? (
-            <Typography variant='caption' fontWeight={600} noWrap sx={{ fontSize: '0.72rem' }}>
-              {item.riskTitle}
-            </Typography>
-          ) : item.riskNumber ? (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <i className='ri-links-line' style={{ fontSize: 12, color: 'var(--mui-palette-info-main)' }} />
-              <Typography variant='caption' color='info.main' fontWeight={600}>
-                {lr.notLinked ? '' : 'Risk Linked'}
-              </Typography>
-            </Box>
-          ) : (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <i className='ri-links-line' style={{ fontSize: 12, color: 'var(--mui-palette-info-main)' }} />
-              <Typography variant='caption' color='info.main' fontWeight={600}>
-                {lr.notLinked ? '' : 'Risk Linked'}
-              </Typography>
-            </Box>
-          )}
-        </Box>
-        {(item.riskTitleAr || (item.riskNumber && !item.riskTitle)) && (
-          <Typography
-            variant='caption'
-            color='text.secondary'
-            dir='rtl'
-            display='block'
-            noWrap
-            sx={{ mt: 0.25, fontSize: '0.68rem' }}
-          >
-            {item.riskTitleAr || ''}
-          </Typography>
-        )}
-      </Box>
-    )
-  }
-
-  // Not linked — show inline link UI
-  return (
-    <ClickAwayListener onClickAway={() => setOpen(false)}>
-      <Box onClick={e => e.stopPropagation()}>
-        {!open ? (
-          <Tooltip title={lr.linkButton ?? 'Link to Risk'} arrow>
-            <Box
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.75,
-                px: 1.25,
-                py: 0.5,
-                borderRadius: '6px',
-                border: '1px dashed',
-                borderColor: 'warning.main',
-                color: 'warning.dark',
-                cursor: 'pointer',
-                bgcolor: 'warning.lighter',
-                transition: 'all 0.15s',
-                '&:hover': { bgcolor: 'warning.light', borderStyle: 'solid' }
-              }}
-              onClick={handleOpen}
-            >
-              <i className='ri-link-m' style={{ fontSize: 14 }} />
-              <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
-                {lr.linkButton ?? 'Link to Risk'}
-              </Typography>
-            </Box>
-          </Tooltip>
-        ) : (
-          <Box sx={{ minWidth: 180, maxWidth: 200 }}>
-            <Autocomplete
-              size='small'
-              options={risks}
-              loading={risksLoading || linking}
-              getOptionLabel={r => `${r.riskNumber} — ${r.title}`}
-              isOptionEqualToValue={(o, v) => o.id === v.id}
-              onChange={(_, v) => handleSelect(v)}
-              autoFocus
-              openOnFocus
-              renderOption={(props, r) => {
-                const { key, ...rest } = props
-
-                return (
-                  <Box key={key} component='li' {...rest}>
-                    <Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Chip
-                          label={r.riskNumber}
-                          size='small'
-                          variant='outlined'
-                          sx={{ fontFamily: 'monospace', fontSize: '0.65rem', height: 18, borderRadius: '6px' }}
-                        />
-                        <Typography variant='caption' fontWeight={500} noWrap sx={{ fontSize: '0.72rem' }}>
-                          {r.title}
-                        </Typography>
-                      </Box>
-                      {r.titleAr && (
-                        <Typography
-                          variant='caption'
-                          color='text.secondary'
-                          dir='rtl'
-                          display='block'
-                          noWrap
-                          sx={{ fontSize: '0.68rem' }}
-                        >
-                          {r.titleAr}
-                        </Typography>
-                      )}
-                    </Box>
-                  </Box>
-                )
-              }}
-              renderInput={p => (
-                <TextField
-                  {...p}
-                  autoFocus
-                  placeholder={lr.searchPlaceholder ?? 'Search risk…'}
-                  InputProps={{
-                    ...p.InputProps,
-                    endAdornment: (
-                      <>
-                        {(risksLoading || linking) && <CircularProgress size={14} />}
-                        {p.InputProps.endAdornment}
-                      </>
-                    )
-                  }}
-                />
-              )}
-            />
-            <Button
-              size='small'
-              variant='text'
-              onClick={() => setOpen(false)}
-              sx={{ mt: 0.5, fontSize: '0.72rem', py: 0.25, borderRadius: '6px' }}
-            >
-              {lr.cancel ?? 'Cancel'}
-            </Button>
-          </Box>
-        )}
-      </Box>
-    </ClickAwayListener>
-  )
 }
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
@@ -388,8 +151,12 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const h = t?.hazard
-  const lr = h?.linkRisk ?? {}
   const dictionary = useDictionary()
+
+  const [isMounted, setIsMounted] = useState(false)
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
@@ -450,26 +217,8 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
   ]
 
   const SOURCE_OPTIONS = [
-    {
-      value: '',
-      label: h?.sourceFilter?.all ?? 'All Sources',
-      description: h?.sourceFilter?.allDesc ?? 'Show all hazard sources'
-    },
-    {
-      value: 'Incident',
-      label: h?.sourceFilter?.incident ?? 'Incident',
-      description: h?.sourceFilter?.incidentDesc ?? 'Hazards from incidents'
-    },
-    {
-      value: 'Observation',
-      label: h?.sourceFilter?.observation ?? 'Observation',
-      description: h?.sourceFilter?.observationDesc ?? 'Hazards from observations'
-    },
-    {
-      value: 'Inspection',
-      label: h?.sourceFilter?.inspection ?? 'Inspection',
-      description: h?.sourceFilter?.inspectionDesc ?? 'Hazards from inspections'
-    }
+    { value: '', label: h?.sourceFilter?.all ?? 'All Locations' },
+    ...sites.map(s => ({ value: s.id, label: locale === 'ar' ? s.nameAr || s.name : s.name }))
   ]
 
   const selectedStatus = STATUS_OPTIONS.find(o => String(o.value) === String(statusFilter)) ?? STATUS_OPTIONS[0]
@@ -477,6 +226,11 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
   const [editTarget, setEditTarget] = useState<HazardListItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<HazardListItem | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [linkTarget, setLinkTarget] = useState<HazardListItem | null>(null)
+  const [linkRisks, setLinkRisks] = useState<RiskListItemDTO[]>([])
+  const [linkRisksLoading, setLinkRisksLoading] = useState(false)
+  const [linking, setLinking] = useState(false)
+  const linkRisksLoaded = useRef(false)
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -496,35 +250,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
         source: sourceFilter || undefined
       })
 
-      let hazards = res.items ?? []
-
-      // Enrich with linked risk names using the shared lookup cache.
-      // One cache fetch shared across all concurrent callers — no duplicate getRisks() calls.
-      // TODO (Backend DTO gap): remove once riskTitle/riskNumber are in the hazard list response.
-      const riskIds = [...new Set(hazards.map(h => h.riskRegisterId).filter(Boolean))] as string[]
-
-      if (riskIds.length > 0) {
-        try {
-          const riskMap = await getRiskLookupMap()
-
-          console.log('Risk lookup map size:', riskMap.size)
-          console.log('Risk IDs to lookup:', riskIds)
-          hazards = hazards.map(h => {
-            if (!h.riskRegisterId) return h
-            const risk = riskMap.get(h.riskRegisterId)
-
-            console.log('Hazard', h.hazardNumber, 'linked to risk', h.riskRegisterId, 'found risk:', risk)
-
-            return risk ? { ...h, riskTitle: risk.title, riskTitleAr: risk.titleAr, riskNumber: risk.riskNumber } : h
-          })
-        } catch (error) {
-          console.error('Error fetching risk lookup map:', error)
-
-          /* silent — risk names are supplementary */
-        }
-      }
-
-      setItems(hazards)
+      setItems(res.items ?? [])
       setTotalCount(res.totalCount ?? 0)
     } catch {
       setSnackbar({ open: true, message: h?.snackbar?.loadFailed ?? '...', severity: 'error' })
@@ -533,13 +259,10 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
     }
   }
 
-  // Standard hydration guard — matches the pattern used in all other list tables.
-  // hasHydratedRef skips the first effect run when server data was provided,
-  // then clears so all subsequent dependency changes trigger a real fetch.
+  // Standard hydration guard — skips first fetch when SSR data is provided.
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-
       return
     }
 
@@ -580,22 +303,35 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
   const hasFilters = statusFilter !== '' || !!sourceFilter || !!search
   const navigateTo = (id: string) => router.push(`/${locale}/risk-management/hazard-identification/${id}/overview`)
 
-  // Optimistically update a row after inline risk linking
-  const handleRiskLinked = (hazardId: string, risk: RiskListItemDTO) => {
-    setItems(prev =>
-      prev.map(item =>
-        item.id === hazardId
-          ? {
-              ...item,
-              riskRegisterId: risk.id,
-              riskTitle: risk.title,
-              riskTitleAr: risk.titleAr,
-              riskNumber: risk.riskNumber
-            }
-          : item
-      )
-    )
-    setSnackbar({ open: true, message: lr.linkSuccess ?? 'Risk linked successfully.', severity: 'success' })
+  const openLinkDialog = async (item: HazardListItem) => {
+    setLinkTarget(item)
+    if (linkRisksLoaded.current) return
+    setLinkRisksLoading(true)
+    try {
+      const risks = await getRiskLookup()
+      setLinkRisks(risks)
+      linkRisksLoaded.current = true
+    } catch {
+      /* silent */
+    } finally {
+      setLinkRisksLoading(false)
+    }
+  }
+
+  const handleLinkRisk = async (risk: RiskListItemDTO) => {
+    if (!linkTarget) return
+    setLinking(true)
+    try {
+      const result = await linkHazardToRiskAction(linkTarget.id, risk.id)
+      if (!result.success) throw new Error(result.error)
+      setItems(prev => prev.map(i => (i.id === linkTarget.id ? { ...i, riskRegisterId: risk.id } : i)))
+      setSnackbar({ open: true, message: h?.linkRisk?.linkSuccess ?? 'Risk linked successfully.', severity: 'success' })
+      setLinkTarget(null)
+    } catch {
+      setSnackbar({ open: true, message: h?.linkRisk?.linkFailed ?? 'Failed to link risk.', severity: 'error' })
+    } finally {
+      setLinking(false)
+    }
   }
 
   return (
@@ -674,7 +410,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
             >
               {t?.table?.filter?.label ?? 'Filters'}
             </Typography>
-            {(!!search || statusFilter !== '' || !!sourceFilter) && (
+            {isMounted && (!!search || statusFilter !== '' || !!sourceFilter) && (
               <Chip
                 label={(!!search ? 1 : 0) + (statusFilter !== '' ? 1 : 0) + (!!sourceFilter ? 1 : 0)}
                 size='small'
@@ -690,7 +426,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                 {totalCount !== 1 ? (t?.common?.resultsPlural ?? 'results') : (t?.common?.results ?? 'result')}
               </Typography>
             )}
-            {(!!search || statusFilter !== '' || !!sourceFilter) && (
+            {isMounted && (!!search || statusFilter !== '' || !!sourceFilter) && (
               <Button
                 size='small'
                 variant='text'
@@ -824,7 +560,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
             />
           </Box>
 
-          {/* Source */}
+          {/* Source / Location */}
           <Box sx={{ minWidth: 155 }}>
             <Typography
               variant='caption'
@@ -832,7 +568,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
               color='text.secondary'
               sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
             >
-              {h?.columns?.source ?? 'Source'}
+              {h?.columns?.location ?? 'Location'}
             </Typography>
             <Autocomplete
               size='small'
@@ -872,7 +608,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
         </Box>
 
         {/* Active filter chips */}
-        {(!!search || statusFilter !== '' || !!sourceFilter) && (
+        {isMounted && (!!search || statusFilter !== '' || !!sourceFilter) && (
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', px: 2.5, pb: 1.5, pt: 0 }}>
             {search && (
               <Chip
@@ -1135,15 +871,51 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
 
                     {/* Linked Risk */}
                     <TableCell
-                      sx={{ py: 2, px: 2, minWidth: 200, verticalAlign: 'top' }}
+                      sx={{ py: 2, px: 2, minWidth: 120, verticalAlign: 'top' }}
                       onClick={e => e.stopPropagation()}
                     >
-                      <LinkedRiskCell
-                        item={item}
-                        lr={lr}
-                        onLinked={handleRiskLinked}
-                        onError={msg => setSnackbar({ open: true, message: msg, severity: 'error' })}
-                      />
+                      {item.riskRegisterId ? (
+                        <Tooltip title={h?.linkRisk?.openRiskDetail ?? 'Open Risk Detail'} arrow>
+                          <Box
+                            onClick={e => {
+                              e.stopPropagation()
+                              router.push(
+                                getLocalizedUrl(`/apps/risk/${item.riskRegisterId}/overview`, locale as Locale)
+                              )
+                            }}
+                            sx={{
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 32,
+                              height: 32,
+                              borderRadius: '6px',
+                              bgcolor: 'success.lighter',
+                              '&:hover': { bgcolor: 'success.light' }
+                            }}
+                          >
+                            <i className='ri-link' style={{ fontSize: 16, color: 'var(--mui-palette-success-main)' }} />
+                          </Box>
+                        </Tooltip>
+                      ) : (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 32,
+                            height: 32,
+                            borderRadius: '6px',
+                            bgcolor: 'action.hover'
+                          }}
+                        >
+                          <i
+                            className='ri-link-unlink'
+                            style={{ fontSize: 16, color: 'var(--mui-palette-text-disabled)' }}
+                          />
+                        </Box>
+                      )}
                     </TableCell>
 
                     {/* Status */}
@@ -1182,6 +954,15 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                             sx={{ color: 'primary.main', borderRadius: '6px' }}
                           >
                             <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={h?.linkRisk?.linkButton ?? 'Link to Risk'} arrow>
+                          <IconButton
+                            size='small'
+                            onClick={() => openLinkDialog(item)}
+                            sx={{ color: 'info.main', borderRadius: '6px' }}
+                          >
+                            <i className='ri-links-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title={h?.tooltips?.edit} arrow>
@@ -1267,6 +1048,101 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
       />
+
+      {/* ── Link to Risk Dialog ── */}
+      {linkTarget && (
+        <Box
+          onClick={() => setLinkTarget(null)}
+          sx={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1300,
+            bgcolor: 'rgba(0,0,0,0.4)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            p: 2
+          }}
+        >
+          <Box
+            onClick={e => e.stopPropagation()}
+            sx={{
+              bgcolor: 'background.paper',
+              borderRadius: '14px',
+              p: 3,
+              width: '100%',
+              maxWidth: 480,
+              boxShadow: 24
+            }}
+          >
+            <Typography variant='h6' fontWeight={700} sx={{ mb: 0.5 }}>
+              {h?.linkRisk?.linkButton ?? 'Link to Risk'}
+            </Typography>
+            <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
+              {linkTarget.hazardNumber} —{' '}
+              {locale === 'ar' ? linkTarget.hazardTypeAr || linkTarget.hazardType : linkTarget.hazardType}
+            </Typography>
+            <Autocomplete
+              options={linkRisks}
+              loading={linkRisksLoading || linking}
+              getOptionLabel={r => `${r.riskNumber} — ${locale === 'ar' ? r.titleAr || r.title : r.title}`}
+              isOptionEqualToValue={(o, v) => o.id === v.id}
+              onChange={(_, v) => {
+                if (v) handleLinkRisk(v)
+              }}
+              renderOption={(props, r) => {
+                const { key, ...rest } = props
+                return (
+                  <Box key={key} component='li' {...rest}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Chip
+                        label={r.riskNumber}
+                        size='small'
+                        variant='outlined'
+                        sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
+                      />
+                      <Box>
+                        <Typography variant='body2'>{locale === 'ar' ? r.titleAr || r.title : r.title}</Typography>
+                        {locale !== 'ar' && r.titleAr && (
+                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                            {r.titleAr}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                  </Box>
+                )
+              }}
+              renderInput={p => (
+                <TextField
+                  {...p}
+                  autoFocus
+                  placeholder={h?.linkRisk?.searchPlaceholder ?? 'Search risk…'}
+                  slotProps={{
+                    input: {
+                      ...p.InputProps,
+                      endAdornment: (
+                        <>
+                          {(linkRisksLoading || linking) && <CircularProgress size={14} />}
+                          {p.InputProps.endAdornment}
+                        </>
+                      )
+                    }
+                  }}
+                />
+              )}
+            />
+            <Button
+              size='small'
+              variant='text'
+              onClick={() => setLinkTarget(null)}
+              sx={{ mt: 1.5, borderRadius: '6px' }}
+            >
+              {h?.linkRisk?.cancel ?? 'Cancel'}
+            </Button>
+          </Box>
+        </Box>
+      )}
 
       {/* ── Snackbar ── */}
       <Snackbar

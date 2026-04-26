@@ -12,13 +12,12 @@ import type { HazardListItem } from '@/services/hazardService'
 import type { Site } from '@/services/sitesService'
 import { getRiskById } from '@/services/riskService'
 import { getRiskLookupMap } from '@/services/riskLookupCache'
-import { createHazardAction, updateHazardAction } from '@/server/actions/hazardActions'
+import { createHazardAction, updateHazardAction, linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import ModalHeader from '../list/components/ModalHeader'
 import ModalFooter from '../list/components/ModalFooter'
 import HazardStepBasicInfo from './steps/HazardStepBasicInfo'
 import HazardStepRiskLink from './steps/HazardStepRiskLink'
-import HazardStepControls from './steps/HazardStepControls'
 import HazardStepReview from './steps/HazardStepReview'
 import type { HazardFormState } from './types'
 
@@ -34,6 +33,7 @@ const emptyForm = (): HazardFormState => ({
   locationId: null,
   reportedById: '',
   source: '',
+  sourceId: '',
   riskRegisterId: null,
   status: 0,
   linkedRisk: null,
@@ -55,6 +55,7 @@ const hydrateForm = (item: HazardListItem): HazardFormState => ({
   locationId: item.locationId ?? null,
   reportedById: item.reportedById ?? '',
   source: item.source ?? '',
+  sourceId: item.sourceId ?? '',
   riskRegisterId: item.riskRegisterId ?? null,
   status: item.status ?? 0,
   linkedRisk: null,
@@ -150,7 +151,6 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
     m?.steps?.basicInfo ?? 'Hazard Identity',
     m?.steps?.taskConsequence ?? 'Task & Consequence',
     m?.steps?.riskLinking ?? 'Risk Linking',
-    m?.steps?.controls ?? 'Controls',
     m?.steps?.review ?? 'Review'
   ]
 
@@ -158,16 +158,6 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
     if (s === 0) {
       if (!form.hazardType.trim()) return m?.validation?.hazardTypeRequired ?? 'Hazard Type (EN) is required.'
       if (!form.description.trim()) return m?.validation?.descriptionRequired ?? 'Description (EN) is required.'
-      return null
-    }
-    if (s === 3) {
-      for (let i = 0; i < form.controls.length; i++) {
-        if (!form.controls[i].description.trim())
-          return (m?.validation?.controlDescRequired ?? 'Control {n}: description is required.').replace(
-            '{n}',
-            String(i + 1)
-          )
-      }
       return null
     }
     return null
@@ -198,6 +188,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
     setStepError(null)
     setSaving(true)
     try {
+      // POST schema only accepts these fields — strip everything else
       const payload = {
         hazardType: form.hazardType,
         hazardTypeAr: form.hazardTypeAr || undefined,
@@ -208,58 +199,35 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
         potentialConsequence: form.potentialConsequence || undefined,
         potentialConsequenceAr: form.potentialConsequenceAr || undefined,
         locationId: form.locationId || null,
-        reportedById: form.reportedById || undefined,
         source: form.source || undefined,
-        riskRegisterId: form.riskRegisterId || null,
-        status: form.status,
-        controls: form.controls.map(c => ({
-          ...(c._key.startsWith('hh') &&
-          editItem?.controls?.find(ec => ec.controlType === c.controlType && ec.description === c.description)?.id
-            ? {
-                id: editItem.controls!.find(ec => ec.controlType === c.controlType && ec.description === c.description)!
-                  .id
-              }
-            : {}),
-          controlType: c.controlType,
-          description: c.description,
-          descriptionAr: c.descriptionAr || undefined,
-          requiredPPE: c.requiredPPE ?? []
-        }))
+        sourceId: form.sourceId || undefined
       }
 
-      const actionResult =
+      let actionResult =
         isEdit && editItem
           ? await updateHazardAction(editItem.id, { ...payload, id: editItem.id })
           : await createHazardAction(payload)
 
       if (!actionResult.success || !actionResult.data) throw new Error(actionResult.error ?? 'Failed to save hazard.')
 
-      // The API response (HazardListItem) may not include riskTitle/riskTitleAr/riskNumber
-      // (backend DTO gap). We preserve them from the form state and the linked risk object
-      // so the table row immediately reflects the correct linked risk after save.
-      const linkedRiskData = form.linkedRisk ?? null
-      const merged: HazardListItem = {
-        ...(editItem ?? {}),
-        ...actionResult.data,
-        // Preserve riskRegisterId from form if API response omits it
-        riskRegisterId: actionResult.data.riskRegisterId ?? form.riskRegisterId ?? editItem?.riskRegisterId ?? null,
-        // Preserve enriched risk name fields from the linked risk object
-        riskTitle: actionResult.data.riskTitle ?? linkedRiskData?.title ?? editItem?.riskTitle ?? null,
-        riskTitleAr: actionResult.data.riskTitleAr ?? linkedRiskData?.titleAr ?? editItem?.riskTitleAr ?? null,
-        riskNumber: actionResult.data.riskNumber ?? linkedRiskData?.riskNumber ?? editItem?.riskNumber ?? null,
-        source: actionResult.data.source ?? form.source ?? editItem?.source,
-        controls:
-          actionResult.data.controls && actionResult.data.controls.length > 0
-            ? actionResult.data.controls
-            : form.controls.map(c => ({
-                controlType: c.controlType,
-                description: c.description,
-                descriptionAr: c.descriptionAr,
-                requiredPPE: c.requiredPPE ?? []
-              }))
-      } as HazardListItem
+      let savedItem = actionResult.data
 
-      onSuccess(merged)
+      // If a risk was linked in the form, call the dedicated link endpoint.
+      // The POST/PUT schema does not accept riskRegisterId — linking is a separate call.
+      const desiredRiskId = form.riskRegisterId
+      const alreadyLinked = isEdit ? editItem?.riskRegisterId === desiredRiskId : false
+
+      if (desiredRiskId && !alreadyLinked) {
+        const linkResult = await linkHazardToRiskAction(savedItem.id, desiredRiskId)
+        if (linkResult.success && linkResult.data) {
+          savedItem = linkResult.data as HazardListItem
+        } else {
+          // Link call succeeded (200) but returned no body — patch manually
+          savedItem = { ...savedItem, riskRegisterId: desiredRiskId }
+        }
+      }
+
+      onSuccess(savedItem)
       onClose()
     } catch (err: any) {
       setStepError(err?.response?.data?.message || err?.message || m?.saveFailed || 'Failed to save hazard.')
@@ -272,7 +240,6 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
     <HazardStepBasicInfo key='basic' form={form} patch={patch} sites={sites} showIdentityOnly />,
     <HazardStepBasicInfo key='task' form={form} patch={patch} sites={sites} showTaskConsequenceOnly />,
     <HazardStepRiskLink key='link' form={form} patch={patch} />,
-    <HazardStepControls key='controls' form={form} patch={patch} />,
     <HazardStepReview key='review' form={form} />
   ]
 

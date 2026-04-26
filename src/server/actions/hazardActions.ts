@@ -84,15 +84,15 @@ export async function deleteHazardAction(id: string): Promise<ActionResult> {
 
 // ─── Link to risk ─────────────────────────────────────────────────────────────
 
-export async function linkHazardToRiskAction(hazardId: string, riskId: string): Promise<ActionResult> {
+export async function linkHazardToRiskAction(hazardId: string, riskId: string): Promise<ActionResult<HazardListItem>> {
   try {
-    await serverFetch(`/Risk/hazards/${hazardId}/link/${riskId}`, { method: 'POST' })
+    const data = await serverFetch<HazardListItem>(`/Risk/hazards/${hazardId}/link/${riskId}`, { method: 'POST' })
 
     updateTag(CACHE_TAGS.hazardById(hazardId))
     updateTag(CACHE_TAGS.hazards)
     updateTag(CACHE_TAGS.riskById(riskId))
 
-    return { success: true }
+    return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to link hazard to risk'
     console.error('[linkHazardToRiskAction]', message)
