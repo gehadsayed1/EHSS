@@ -1279,12 +1279,86 @@
         "edit_entity": "تعديل الجهة",
         "deleteTitle": "حذف الجهة",
         "deleteDescription": "هل أنت متأكد من حذف هذه الجهة؟ لا يمكن التراجع عن هذا الإجراء."
+      },
+      "entityUsers": {
+        "title": "قائمة المستخدمين",
+        "searchparams": {
+          "searchUsers": "البحث عن المستخدمين",
+          "permissionLevel": "مستوى الصلاحية",
+          "status": "الحالة"
+        },
+        "addUser": {
+          "title": "إضافة مستخدم جديد",
+          "editTitle": "تعديل مستخدم"
+        },
+        "fields": {
+          "fullName": "الاسم بالكامل (إنجليزي)",
+          "fullNameAr": "الاسم بالكامل (عربي)",
+          "email": "البريد الإلكتروني",
+          "password": "كلمة المرور",
+          "phoneNumber": "رقم الهاتف",
+          "permissionLevel": "مستوى الصلاحية",
+          "position": "الدور",
+          "isPrimary": "المستخدم الأساسي"
+        },
+        "permissionLevels": {
+          "view": "مشاهدة فقط",
+          "comment": "تعليق",
+          "reply": "رد",
+          "sign": "توقيع",
+          "send": "إرسال"
+        },
+        "positions": {
+          "admin": "مسؤول",
+          "representative": "مندوب"
+        },
+        "statusRole": {
+          "primary": "أساسي",
+          "secondary": "ثانوي"
+        },
+        "status": {
+          "active": "نشط",
+          "inactive": "غير نشط"
+        },
+        "actions": {
+          "register": "تسجيل",
+          "save": "حفظ",
+          "cancel": "إلغاء",
+          "addUser": "إضافة مستخدم"
+        },
+        "table": {
+          "fullName": "الاسم بالكامل",
+          "email": "البريد الإلكتروني",
+          "position": "الدور",
+          "permissionLevel": "مستوى الصلاحية",
+          "status": "الحالة",
+          "statusRole": "حالة الدور",
+          "actions": "الإجراءات"
+        },
+        "tooltips": {
+          "view": "عرض التفاصيل",
+          "delete": "حذف المستخدم",
+          "edit": "تعديل المستخدم",
+          "toggleStatus": "تغيير الحالة"
+        },
+        "resetPassword": {
+          "title": "إعادة تعيين كلمة المرور",
+          "fieldLabel": "كلمة المرور الجديدة",
+          "cancel": "إلغاء",
+          "confirm": "تأكيد التغيير",
+          "processing": "جاري الحفظ...",
+          "validation": {
+            "required": "كلمة المرور مطلوبة",
+            "minLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل"
+          }
+        }
       }
     },
     "employees": {
       "title": "إدارة بيانات الموظفين",
       "list_title": "قائمة الموظفين",
       "search_placeholder": "ابحث بالاسم، الرقم الوظيفي، أو القسم...",
+      "basicInfo": "المعلومات الأساسية",
       "fields": {
         "employeeName": "اسم الموظف",
         "employeeId": "الرقم الوظيفي",
@@ -1294,12 +1368,12 @@
         "nationalId": "السجل المدني / الإقامة",
         "birthDate": "تاريخ الميلاد / السن",
         "gender": "الجنس",
-        "bloodType": "فصيلة الدم",
         "healthStatus": "الحالة الصحية",
         "drugTest": "تحليل المخدرات",
         "performance": "تقييم الأداء",
         "action": "الإجراءات",
-        "records_and_behavior": "السجلات والسلوك"
+        "records_and_behavior": "السجلات والسلوك",
+        "bloodType": "فصيلة الدم"
       },
       "departments": {
         "production": "الإنتاج",
@@ -1323,7 +1397,9 @@
         "ill": "مريض",
         "chronic": "مريض بأمراض مزمنة",
         "positive": "إيجابي",
-        "negative": "سلبي"
+        "negative": "سلبي",
+        "success": "سليم",
+        "warning": "عالي الخطورة"
       },
       "medical_form": {
         "title": "نموذج التاريخ المرضي",
@@ -1352,6 +1428,35 @@
         "deleteDescription": "هل أنت متأكد من حذف هذا الموظف؟ سيؤدي ذلك لحذف كافة السجلات المرتبطة به.",
         "assign_task": "تكليف بمهمة",
         "view_medical": "عرض التاريخ المرضي"
+      },
+      "table": {
+        "fullName": "الاسم بالكامل",
+        "department": "الإدارة",
+        "jobTitle": "المسمى الوظيفي",
+        "healthStatus": "الحالة الصحية",
+        "performance": "حالة الموظف",
+        "records": "السجلات",
+        "actions": "الإجراءات"
+      },
+      "validation": {
+        "required": "هذا الحقل مطلوب",
+        "invalid_email": "البريد الإلكتروني غير صحيح"
+      },
+      "safetyEmployee": "موظف سلامة",
+      "nonSafetyEmployee": "موظف عادي",
+      "drugTest": {
+        "positive": "تحليل مخدرات إيجابي",
+        "negative": "تحليل مخدرات سلبي"
+      },
+      "violations": "مخالفات",
+      "documents": "مستندات",
+      "delete": {
+        "title": "حذف الموظف",
+        "description": "هل أنت متأكد من حذف هذا الموظف؟"
+      },
+      "searchparams": {
+        "searchUsers": "البحث عن الموظفين",
+        "status": "الحالة"
       }
     }
   },

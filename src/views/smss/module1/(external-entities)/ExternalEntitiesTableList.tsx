@@ -3,10 +3,10 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 
 import classNames from 'classnames'
-import { FileText, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import classnames from 'classnames'
 
 // MUI Imports
@@ -34,13 +34,10 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import type { ButtonProps } from '@mui/material'
 import { Box, Button, IconButton, TablePagination } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
-
-import type { ThemeColor } from '@core/types'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -56,20 +53,6 @@ import { externalEntitiesService } from '@/services/(companyDataModule)/external
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 
-// Types
-type EntityType = 'government' | 'regulatory' | 'other'
-type PermissionLevel = 'view' | 'comment' | 'reply' | 'sign' | 'sending'
-
-type EntityDataType = {
-  id: number
-  entityName: string
-  entityType: EntityType
-  contactPerson: string
-  phoneNumber: string
-  email: string
-  username?: string
-  permissions?: PermissionLevel[]
-}
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -140,14 +123,6 @@ const ExternalEntitiesTableList = () => {
     other: dictionary['module_1'].entities.types.other
   }
 
-  const permissionStyles: Record<PermissionLevel, string> = {
-    view: 'bg-blue-100 text-blue-700',
-    comment: 'bg-purple-100 text-purple-700',
-    reply: 'bg-indigo-100 text-indigo-700',
-    sign: 'bg-green-100 text-green-700',
-    sending: 'bg-orange-100 text-orange-700'
-  }
-
   const {
     data,
     loading,
@@ -164,95 +139,6 @@ const ExternalEntitiesTableList = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowSelection, setRowSelection] = useState({})
-
-  /* const columns = useMemo<ColumnDef<ExternalEntity, any>[]>(
-    () => [
-      columnHelper.accessor('entityName', {
-        header: dictionary['module_1'].entities.fields.entityName,
-        cell: ({ row }) => <Typography className='font-medium text-primary'>{row.original.entityName}</Typography>
-      }),
-
-      columnHelper.accessor('entityType', {
-        header: dictionary['module_1'].entities.fields.entityType,
-        cell: ({ row }) => <Typography>{entityTypeMap[row.original.entityType]}</Typography>
-      }),
-
-      columnHelper.accessor('contactPerson', {
-        header: dictionary['module_1'].entities.fields.contactPerson,
-        cell: ({ row }) => (
-          <div className='flex flex-col'>
-            <Typography className='text-sm font-medium'>{row.original.contactPerson}</Typography>
-            <Typography className='text-xs text-gray-500'>{row.original.phoneNumber}</Typography>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('email', {
-        header: dictionary['module_1'].entities.fields.email,
-        cell: ({ row }) => <Typography className='text-sm'>{row.original.email}</Typography>
-      }),
-
-      columnHelper.accessor('permissions', {
-        header: dictionary['module_1'].entities.fields.permissions,
-        cell: ({ row }) => (
-          <div className='flex flex-wrap gap-1 max-w-[200px]'>
-            {row.original.permissions?.map(perm => (
-              <span key={perm} className={`px-2 py-0.5 text-[10px] rounded-full ${permissionStyles[perm]}`}>
-                {dictionary['module_1'].entities.permission_labels[perm]}
-              </span>
-            )) || '-'}
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('username', {
-        header: dictionary['module_1'].entities.fields.username,
-        cell: ({ row }) =>
-          row.original.username ? (
-            <div className='flex items-center gap-1'>
-              <i className='ri-user-settings-line text-xs' />
-              <Typography className='text-sm'>{row.original.username}</Typography>
-            </div>
-          ) : (
-            '-'
-          )
-      }),
-
-      columnHelper.accessor('id', {
-        header: dictionary['module_1'].entities.fields.action,
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-primary',
-                children: <i className='ri-edit-box-line text-[22px]' />
-              }}
-              dialogProps={{ mode: 'edit', data: row.original }}
-              dialog={ExternalEntitiesRegisterDialog}
-            />
-
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-error',
-                children: <Trash2 />
-              }}
-              dialog={ConfirmDialog}
-              dialogProps={{
-                title: dictionary['module_1'].entities.actions.deleteTitle,
-                description: dictionary['module_1'].entities.actions.deleteDescription,
-                onConfirm: () => console.log('delete entity', row.original.id),
-                icon: Trash2,
-                btnColor: 'error'
-              }}
-            />
-          </div>
-        )
-      })
-    ],
-    [dictionary]
-  ) */
 
   const columns = useMemo<ColumnDef<ExternalEntity, any>[]>(
     () => [
@@ -364,10 +250,11 @@ const ExternalEntitiesTableList = () => {
       size: { xs: 12, md: 4 }
     },
     {
-      name: 'status',
+      name: 'isActive',
       label: dictionary['module_1'].entities.fields.status,
       type: 'select',
       options: [
+        { value: '', label: dictionary['shared'].all },
         { value: true, label: dictionary['module_1'].entities.status.active },
         { value: false, label: dictionary['module_1'].entities.status.inactive }
       ],
@@ -377,10 +264,13 @@ const ExternalEntitiesTableList = () => {
       name: 'entityType',
       label: dictionary['module_1'].entities.fields.entityType,
       type: 'select',
-      options: Object.entries(dictionary['module_1'].entities.types).map(([key, label]) => ({
-        value: key,
-        label: label as string
-      })),
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        ...Object.entries(dictionary['module_1'].entities.types).map(([key, label]) => ({
+          value: key,
+          label: label as string
+        }))
+      ],
       size: { xs: 12, md: 2 }
     }
   ]
@@ -417,12 +307,12 @@ const ExternalEntitiesTableList = () => {
                 className='flex flex-wrap gap-4'
                 action={
                   <div className='flex items-center gap-2'>
-                    <DebouncedInput
+                    {/* <DebouncedInput
                       value={globalFilter ?? ''}
                       onChange={value => setGlobalFilter(String(value))}
                       placeholder={dictionary['module_1'].entities.search_placeholder}
                       className='min-w-[200px]'
-                    />
+                    /> */}
 
                     <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
                       <OpenDialogOnElementClick

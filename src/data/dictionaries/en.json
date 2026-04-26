@@ -1279,12 +1279,86 @@
         "edit_entity": "Edit Entity",
         "deleteTitle": "Delete Entity",
         "deleteDescription": "Are you sure you want to delete this entity? This action cannot be undone."
+      },
+      "entityUsers": {
+        "title": "Users List",
+        "searchparams": {
+          "searchUsers": "Search Users",
+          "permissionLevel": "Permission Level",
+          "status": "Status"
+        },
+        "addUser": {
+          "title": "Add New User",
+          "editTitle": "Edit User"
+        },
+        "fields": {
+          "fullName": "Full Name (English)",
+          "fullNameAr": "Full Name (Arabic)",
+          "email": "Email",
+          "password": "Password",
+          "phoneNumber": "Phone Number",
+          "permissionLevel": "Permission Level",
+          "position": "Position",
+          "isPrimary": "Primary User"
+        },
+        "permissionLevels": {
+          "view": "View Only",
+          "comment": "Comment",
+          "reply": "Reply",
+          "sign": "Sign",
+          "send": "Send"
+        },
+        "positions": {
+          "admin": "Admin",
+          "representative": "Representative"
+        },
+        "statusRole": {
+          "primary": "Primary",
+          "secondary": "Secondary"
+        },
+        "status": {
+          "active": "Active",
+          "inactive": "Inactive"
+        },
+        "actions": {
+          "register": "Register",
+          "save": "Save",
+          "cancel": "Cancel",
+          "addUser": "Add User"
+        },
+        "table": {
+          "fullName": "Full Name",
+          "email": "Email",
+          "position": "Position",
+          "permissionLevel": "Permission Level",
+          "status": "Status",
+          "actions": "Actions",
+          "statusRole": "Role Status"
+        },
+        "tooltips": {
+          "view": "View Details",
+          "delete": "Delete User",
+          "edit": "Edit User",
+          "toggleStatus": "Toggle Status"
+        },
+        "resetPassword": {
+          "title": "Reset Password",
+          "fieldLabel": "New Password",
+          "cancel": "Cancel",
+          "confirm": "Confirm Change",
+          "processing": "Processing...",
+          "validation": {
+            "required": "Password is required",
+            "minLength": "Password must be at least 8 characters"
+          }
+        }
       }
     },
     "employees": {
       "title": "Employee Management",
       "list_title": "Employee List",
       "search_placeholder": "Search by name, ID, or department...",
+      "basicInfo": "Basic Information",
       "fields": {
         "employeeName": "Employee Name",
         "employeeId": "Employee ID",
@@ -1323,7 +1397,9 @@
         "ill": "Ill",
         "chronic": "Chronic Disease",
         "positive": "Positive",
-        "negative": "Negative"
+        "negative": "Negative",
+        "success": "Healthy",
+        "warning": "At Risk"
       },
       "medical_form": {
         "title": "Health Status Form",
@@ -1344,6 +1420,10 @@
         "execution_steps": "Execution Steps",
         "signature": "E-Signature"
       },
+      "validation": {
+        "required": "This field is required",
+        "invalid_email": "Invalid email address"
+      },
       "actions": {
         "register": "Register New Employee",
         "save": "Save Data",
@@ -1352,6 +1432,31 @@
         "deleteDescription": "Are you sure you want to delete this employee? This will remove all related records.",
         "assign_task": "Assign Task",
         "view_medical": "View Health History"
+      },
+      "table": {
+        "fullName": "Full Name",
+        "department": "Department",
+        "jobTitle": "Job Title",
+        "healthStatus": "Health Status",
+        "performance": "Employee Status",
+        "records": "Records",
+        "actions": "Actions"
+      },
+      "safetyEmployee": "Safety Employee",
+      "nonSafetyEmployee": "Regular Employee",
+      "drugTest": {
+        "positive": "Drug Test Positive",
+        "negative": "Drug Test Negative"
+      },
+      "violations": "Violations",
+      "documents": "Documents",
+      "delete": {
+        "title": "Delete Employee",
+        "description": "Are you sure you want to delete this employee?"
+      },
+      "searchparams": {
+        "searchUsers": "Search Employees",
+        "status": "Status"
       }
     }
   },
