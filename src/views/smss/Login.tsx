@@ -113,10 +113,9 @@ const Login = ({ mode }: { mode: Mode }) => {
         dispatch(setUser(session))
       }
 
-      // Vars
-      const redirectURL = searchParams.get('redirectTo') ?? '/'
+      const redirectURL = searchParams.get('redirectTo') ?? `/${locale as string}/dashboards/landing`
 
-      router.replace(getLocalizedUrl(redirectURL, locale as Locale))
+      router.replace(redirectURL)
     } else {
       if (res?.error) {
         const error = JSON.parse(res.error)

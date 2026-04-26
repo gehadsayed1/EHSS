@@ -1,0 +1,167 @@
+/**
+ * Aggregated dashboard statistics query.
+ * Fetches all 13 domain statistics in parallel using Promise.allSettled.
+ * Partial failures are tolerated — each domain resolves independently.
+ * Used exclusively by the executive landing page (SSR only).
+ */
+
+import { serverFetch } from '@/server/fetchWithAuth'
+import { CACHE_TAGS } from '@/server/cacheTags'
+import type { RiskStatisticsResponse } from '@/services/riskService'
+import type { IncidentStatistics } from '@/types/incidents/statistics'
+import type { FirstAidStatistics } from '@/services/firstAidService'
+import type { TrainingStatistics } from '@/services/trainingService'
+import type { LibraryStatistics } from '@/types/smss/documentLibraryTypes'
+
+// ─── Domain Statistics Types ──────────────────────────────────────────────────
+
+export interface ConfinedSpaceStatistics {
+  totalPermits: number
+  activePermits: number
+  expiredPermits: number
+  completedPermits: number
+  pendingPermits: number
+  totalEntries: number
+  [key: string]: unknown
+}
+
+export interface EvacuationStatistics {
+  totalDrills: number
+  completedDrills: number
+  pendingDrills: number
+  totalParticipants: number
+  averageEvacuationTime: number
+  [key: string]: unknown
+}
+
+export interface EquipmentStatistics {
+  totalEquipment: number
+  activeEquipment: number
+  underMaintenance: number
+  outOfService: number
+  maintenanceDue: number
+  [key: string]: unknown
+}
+
+export interface EnvironmentalStatistics {
+  totalReadings: number
+  compliantReadings: number
+  nonCompliantReadings: number
+  activeMonitoringPoints: number
+  [key: string]: unknown
+}
+
+export interface ObservationStatistics {
+  totalObservations: number
+  openObservations: number
+  closedObservations: number
+  safeObservations: number
+  unsafeObservations: number
+  [key: string]: unknown
+}
+
+export interface AuditLogStatistics {
+  totalLogs: number
+  todayLogs: number
+  uniqueUsers: number
+  [key: string]: unknown
+}
+
+export interface ReportsStatistics {
+  totalReports: number
+  generatedThisMonth: number
+  scheduledReports: number
+  [key: string]: unknown
+}
+
+export interface TaskStatistics {
+  totalTasks: number
+  openTasks: number
+  inProgressTasks: number
+  completedTasks: number
+  overdueTasks: number
+  [key: string]: unknown
+}
+
+// ─── Aggregated Result ────────────────────────────────────────────────────────
+
+export interface AllDashboardStatistics {
+  risk: RiskStatisticsResponse | null
+  incident: IncidentStatistics | null
+  confinedSpace: ConfinedSpaceStatistics | null
+  evacuation: EvacuationStatistics | null
+  equipment: EquipmentStatistics | null
+  firstAid: FirstAidStatistics | null
+  environmental: EnvironmentalStatistics | null
+  observation: ObservationStatistics | null
+  auditLogs: AuditLogStatistics | null
+  reports: ReportsStatistics | null
+  task: TaskStatistics | null
+  training: TrainingStatistics | null
+  documentLibrary: LibraryStatistics | null
+}
+
+const REVALIDATE = 120
+const TAGS = [CACHE_TAGS.statistics]
+
+async function safeFetch<T>(path: string): Promise<T | null> {
+  try {
+    return await serverFetch<T>(path, {
+      next: { revalidate: REVALIDATE, tags: TAGS }
+    })
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Fetches all 13 domain statistics in parallel.
+ * Each domain failure returns null — dashboard always renders.
+ */
+export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatistics> {
+  const [
+    risk,
+    incident,
+    confinedSpace,
+    evacuation,
+    equipment,
+    firstAid,
+    environmental,
+    observation,
+    auditLogs,
+    reports,
+    task,
+    training,
+    documentLibrary
+  ] = await Promise.all([
+    safeFetch<RiskStatisticsResponse>('/Risk/statistics'),
+    safeFetch<IncidentStatistics>('/Incident/statistics'),
+    safeFetch<ConfinedSpaceStatistics>('/ConfinedSpace/statistics'),
+    safeFetch<EvacuationStatistics>('/Evacuation/statistics'),
+    safeFetch<EquipmentStatistics>('/Equipment/statistics'),
+    safeFetch<FirstAidStatistics>('/FirstAid/statistics'),
+    safeFetch<EnvironmentalStatistics>('/Environmental/statistics'),
+    safeFetch<ObservationStatistics>('/Observation/statistics'),
+    safeFetch<AuditLogStatistics>('/AuditLogs/statistics'),
+    safeFetch<ReportsStatistics>('/Reports/statistics'),
+    safeFetch<TaskStatistics>('/Task/statistics'),
+    safeFetch<TrainingStatistics>('/Training/statistics'),
+    safeFetch<LibraryStatistics>('/DocumentLibrary/statistics')
+  ])
+
+  return {
+    risk,
+    incident,
+    confinedSpace,
+    evacuation,
+    equipment,
+    firstAid,
+    environmental,
+    observation,
+    auditLogs,
+    reports,
+    task,
+    training,
+    documentLibrary
+  }
+}

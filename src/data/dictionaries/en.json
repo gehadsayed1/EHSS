@@ -2640,5 +2640,295 @@
     "login": "Sign In",
     "home": "Home",
     "help": "If you believe this is an error, please contact your administrator."
+  },
+  "landing": {
+    "hero": {
+      "overline": "Enterprise Safety Platform",
+      "title": "Enterprise Intelligence Center",
+      "subtitle": "Unified executive overview across all safety, risk, compliance, and operations domains"
+    },
+    "alert": {
+      "actionRequired": "Action Required",
+      "overdueTasks": "{count} Overdue Tasks",
+      "expiredFirstAidItems": "{count} Expired First Aid Items",
+      "highVeryHighRisks": "{count} High/Very High Risks",
+      "openIncidents": "{count} Open Incidents",
+      "firstAidAlerts": "{count} First Aid Alerts"
+    },
+    "kpi": {
+      "totalRisks": "Total Risks",
+      "totalIncidents": "Total Incidents",
+      "totalTasks": "Total Tasks",
+      "observations": "Observations",
+      "trainingPrograms": "Training Programs",
+      "documents": "Documents",
+      "open": "{count} open",
+      "overdue": "{count} overdue",
+      "active": "{count} active"
+    },
+    "sections": {
+      "safetyIntelligence": {
+        "title": "Safety Intelligence Center",
+        "subtitle": "Core risk and incident management"
+      },
+      "operationalSafety": {
+        "title": "Operational Safety",
+        "subtitle": "Confined space, evacuation & inspections"
+      },
+      "assetCompliance": {
+        "title": "Asset & Compliance Systems",
+        "subtitle": "Equipment, environmental & first aid"
+      },
+      "executiveGovernance": {
+        "title": "Executive Governance",
+        "subtitle": "Tasks, reports & audit trail"
+      },
+      "humanCapability": {
+        "title": "Human Capability & Culture",
+        "subtitle": "Training programs, sessions & certifications"
+      },
+      "knowledgeSystem": {
+        "title": "Knowledge System",
+        "subtitle": "Document library & organizational resources"
+      }
+    },
+    "status": {
+      "healthy": "Healthy",
+      "warning": "Attention",
+      "critical": "Critical"
+    },
+    "openDashboard": "Open Dashboard",
+    "modules": {
+      "riskManagement": {
+        "title": "Risk Management",
+        "subtitle": "Risks, hazards, controls & JSAs",
+        "mainLabel": "Total Risks",
+        "kpis": {
+          "openRisks": "Open Risks",
+          "inProgress": "In Progress",
+          "closedRisks": "Closed Risks",
+          "highRisks": "High Risks",
+          "veryHighRisks": "Very High Risks",
+          "lowMedium": "Low / Medium",
+          "totalHazards": "Total Hazards",
+          "openClosedHazards": "Open / Closed Hazards",
+          "totalControls": "Total Controls",
+          "verifiedControls": "Verified Controls",
+          "notVerified": "Not Verified",
+          "totalJSAs": "Total JSAs",
+          "approvedJSAs": "Approved JSAs",
+          "draftJSAs": "Draft JSAs"
+        },
+        "bars": {
+          "riskClosureRate": "Risk Closure Rate",
+          "controlVerification": "Control Verification",
+          "jsaApprovalRate": "JSA Approval Rate"
+        }
+      },
+      "incidentManagement": {
+        "title": "Incident Management",
+        "subtitle": "Accidents, near misses & investigations",
+        "mainLabel": "Total Incidents",
+        "kpis": {
+          "openIncidents": "Open Incidents",
+          "underInvestigation": "Under Investigation",
+          "closedIncidents": "Closed Incidents",
+          "accidents": "Accidents",
+          "nearMisses": "Near Misses",
+          "investigationsOpen": "Investigations Open",
+          "correctiveActionsOpen": "Corrective Actions Open",
+          "overdueTasks": "Overdue Tasks",
+          "avgClosureDays": "Avg Closure Days",
+          "investigationRate": "Investigation Rate"
+        },
+        "bars": {
+          "closureRate": "Closure Rate",
+          "investigationRate": "Investigation Rate"
+        }
+      },
+      "safetyObservations": {
+        "title": "Safety Observations",
+        "subtitle": "Safe & unsafe observations",
+        "mainLabel": "Total Observations",
+        "kpis": {
+          "openObservations": "Open Observations",
+          "closedObservations": "Closed Observations",
+          "safeObservations": "Safe Observations",
+          "unsafeObservations": "Unsafe Observations"
+        },
+        "bars": {
+          "closureRate": "Closure Rate",
+          "safeRate": "Safe Rate"
+        }
+      },
+      "confinedSpace": {
+        "title": "Confined Space",
+        "subtitle": "Permit tracking & entry management",
+        "mainLabel": "Total Permits",
+        "kpis": {
+          "activePermits": "Active Permits",
+          "pendingPermits": "Pending Permits",
+          "completedPermits": "Completed Permits",
+          "expiredPermits": "Expired Permits",
+          "totalEntries": "Total Entries"
+        },
+        "bars": {
+          "completionRate": "Completion Rate"
+        }
+      },
+      "evacuationDrills": {
+        "title": "Evacuation Drills",
+        "subtitle": "Drill scheduling & participant tracking",
+        "mainLabel": "Total Drills",
+        "kpis": {
+          "completedDrills": "Completed Drills",
+          "pendingDrills": "Pending Drills",
+          "totalParticipants": "Total Participants",
+          "avgEvacuationTime": "Avg Evacuation Time",
+          "minutes": "{value} min"
+        },
+        "bars": {
+          "drillCompletionRate": "Drill Completion Rate"
+        }
+      },
+      "operationsSafety": {
+        "title": "Operations Safety",
+        "subtitle": "Inspections, checklists & findings",
+        "mainLabel": "Total Tasks",
+        "kpis": {
+          "openTasks": "Open Tasks",
+          "inProgress": "In Progress",
+          "completedTasks": "Completed Tasks",
+          "overdueTasks": "Overdue Tasks"
+        },
+        "bars": {
+          "taskCompletionRate": "Task Completion Rate"
+        }
+      },
+      "equipmentManagement": {
+        "title": "Equipment Management",
+        "subtitle": "Asset status & maintenance tracking",
+        "mainLabel": "Total Equipment",
+        "kpis": {
+          "activeEquipment": "Active Equipment",
+          "underMaintenance": "Under Maintenance",
+          "outOfService": "Out of Service",
+          "maintenanceDue": "Maintenance Due"
+        },
+        "bars": {
+          "activeRate": "Active Rate",
+          "maintenanceCompliance": "Maintenance Compliance"
+        }
+      },
+      "environmentalMonitoring": {
+        "title": "Environmental Monitoring",
+        "subtitle": "Compliance readings & monitoring points",
+        "mainLabel": "Total Readings",
+        "kpis": {
+          "compliantReadings": "Compliant Readings",
+          "nonCompliant": "Non-Compliant",
+          "activeMonitoringPoints": "Active Monitoring Points"
+        },
+        "bars": {
+          "complianceRate": "Compliance Rate"
+        }
+      },
+      "firstAidManagement": {
+        "title": "First Aid Management",
+        "subtitle": "Boxes, inventory & alert tracking",
+        "mainLabel": "Total Boxes",
+        "kpis": {
+          "activeBoxes": "Active Boxes",
+          "totalItems": "Total Items",
+          "lowStockItems": "Low Stock Items",
+          "expiredItems": "Expired Items",
+          "expiringSoon": "Expiring Soon",
+          "totalUsages": "Total Usages",
+          "activeAlerts": "Active Alerts",
+          "lowStockAlerts": "Low Stock Alerts",
+          "expiringAlerts": "Expiring Alerts",
+          "expiredAlerts": "Expired Alerts"
+        },
+        "bars": {
+          "boxActiveRate": "Box Active Rate"
+        }
+      },
+      "taskManagement": {
+        "title": "Task Management",
+        "subtitle": "Task backlog, completion & overdue tracking",
+        "mainLabel": "Total Tasks",
+        "kpis": {
+          "openTasks": "Open Tasks",
+          "inProgress": "In Progress",
+          "completedTasks": "Completed Tasks",
+          "overdueTasks": "Overdue Tasks"
+        },
+        "bars": {
+          "completionRate": "Completion Rate",
+          "onTimeRate": "On-Time Rate"
+        }
+      },
+      "reportsManagement": {
+        "title": "Reports Management",
+        "subtitle": "Generated reports & scheduled reporting",
+        "mainLabel": "Total Reports",
+        "kpis": {
+          "generatedThisMonth": "Generated This Month",
+          "scheduledReports": "Scheduled Reports"
+        }
+      },
+      "auditLogs": {
+        "title": "Audit Logs",
+        "subtitle": "System activity & user action tracking",
+        "mainLabel": "Total Log Entries",
+        "kpis": {
+          "todayLogs": "Today's Logs",
+          "uniqueUsers": "Unique Users"
+        }
+      },
+      "trainingManagement": {
+        "title": "Training Management",
+        "subtitle": "Programs, sessions, attendance & certificates",
+        "mainLabel": "Total Programs",
+        "kpis": {
+          "activePrograms": "Active Programs",
+          "totalSessions": "Total Sessions",
+          "completedSessions": "Completed Sessions",
+          "plannedSessions": "Planned Sessions",
+          "totalAttendees": "Total Attendees",
+          "presentAbsent": "Present / Absent",
+          "attendanceRate": "Attendance Rate",
+          "totalCertificates": "Total Certificates",
+          "expiringCertificates": "Expiring Certificates",
+          "avgTrainerRating": "Avg Trainer Rating",
+          "avgSatisfaction": "Avg Satisfaction",
+          "ratingFormat": "{value} / 5"
+        },
+        "bars": {
+          "sessionCompletionRate": "Session Completion Rate",
+          "attendanceRate": "Attendance Rate"
+        }
+      },
+      "documentLibrary": {
+        "title": "Document Library",
+        "subtitle": "Documents, categories & file management",
+        "mainLabel": "Total Documents",
+        "kpis": {
+          "totalCategories": "Total Categories",
+          "activeCategories": "Active Categories",
+          "totalUsages": "Total Usages",
+          "storageUsed": "Storage Used",
+          "pdfFiles": "PDF Files",
+          "wordFiles": "Word Files",
+          "excelFiles": "Excel Files",
+          "images": "Images",
+          "videos": "Videos",
+          "otherFiles": "Other Files"
+        },
+        "bars": {
+          "categoryUtilization": "Category Utilization"
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,204 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import CardHeader from '@mui/material/CardHeader'
+import Grid from '@mui/material/Grid'
+import LinearProgress from '@mui/material/LinearProgress'
+import Skeleton from '@mui/material/Skeleton'
+import Typography from '@mui/material/Typography'
+import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
+import type { TaskStatistics } from '@/server/queries/dashboardStatisticsQueries'
+
+const ProgressRow = ({
+  label,
+  value,
+  total,
+  color
+}: {
+  label: string
+  value: number
+  total: number
+  color: string
+}) => {
+  const pct = total > 0 ? Math.round((value / total) * 100) : 0
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+        <Typography variant='body2'>{label}</Typography>
+        <Typography variant='body2' fontWeight={600}>
+          {value}{' '}
+          <Typography component='span' variant='caption' color='text.secondary'>
+            ({pct}%)
+          </Typography>
+        </Typography>
+      </Box>
+      <LinearProgress
+        variant='determinate'
+        value={pct}
+        sx={{
+          height: 8,
+          borderRadius: 4,
+          bgcolor: 'action.hover',
+          '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 }
+        }}
+      />
+    </Box>
+  )
+}
+
+const TaskDashboard = () => {
+  const [data, setData] = useState<TaskStatistics | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    import('@/libs/axios').then(({ default: axiosInstance }) =>
+      axiosInstance
+        .get('/Task/statistics')
+        .then(r => setData(r.data))
+        .catch(() => setData(null))
+        .finally(() => setLoading(false))
+    )
+  }, [])
+
+  const total = data?.totalTasks || 1
+  const completionRate = Math.round(((data?.completedTasks ?? 0) / total) * 100)
+  const overdueRate = Math.round(((data?.overdueTasks ?? 0) / total) * 100)
+
+  return (
+    <Box sx={{ pb: 6 }}>
+      <Box sx={{ mb: 6 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: 2,
+              bgcolor: '#008FFB15',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <i className='ri-task-line' style={{ fontSize: 26, color: '#008FFB' }} />
+          </Box>
+          <Box>
+            <Typography variant='h4' fontWeight={800}>
+              Task Management
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              Task backlog, completion rates, and overdue tracking
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+
+      <Grid container spacing={4} sx={{ mb: 6 }}>
+        {[
+          { label: 'Total Tasks', value: data?.totalTasks ?? 0, icon: 'ri-task-line', color: '#008FFB' },
+          { label: 'Open Tasks', value: data?.openTasks ?? 0, icon: 'ri-inbox-line', color: '#FEB019' },
+          { label: 'In Progress', value: data?.inProgressTasks ?? 0, icon: 'ri-loader-4-line', color: '#775DD0' },
+          {
+            label: 'Completed Tasks',
+            value: data?.completedTasks ?? 0,
+            icon: 'ri-checkbox-circle-line',
+            color: '#00E396'
+          },
+          { label: 'Overdue Tasks', value: data?.overdueTasks ?? 0, icon: 'ri-time-line', color: '#FF4560' }
+        ].map(card => (
+          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 4 }}>
+            <ModuleStatCard {...card} loading={loading} />
+          </Grid>
+        ))}
+      </Grid>
+
+      <Grid container spacing={4}>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <CardHeader title='Task Backlog Health' />
+            <CardContent>
+              {loading ? (
+                [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
+              ) : (
+                <>
+                  <ProgressRow label='Completed' value={data?.completedTasks ?? 0} total={total} color='#00E396' />
+                  <ProgressRow label='In Progress' value={data?.inProgressTasks ?? 0} total={total} color='#775DD0' />
+                  <ProgressRow label='Open' value={data?.openTasks ?? 0} total={total} color='#FEB019' />
+                  <ProgressRow label='Overdue' value={data?.overdueTasks ?? 0} total={total} color='#FF4560' />
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+            <CardHeader title='Performance Indicators' />
+            <CardContent>
+              <Grid container spacing={3}>
+                {[
+                  {
+                    label: 'Completion Rate',
+                    value: `${completionRate}%`,
+                    color: completionRate >= 70 ? '#00E396' : completionRate >= 40 ? '#FEB019' : '#FF4560',
+                    icon: 'ri-checkbox-circle-line'
+                  },
+                  {
+                    label: 'Overdue Rate',
+                    value: `${overdueRate}%`,
+                    color: overdueRate <= 10 ? '#00E396' : overdueRate <= 25 ? '#FEB019' : '#FF4560',
+                    icon: 'ri-time-line'
+                  }
+                ].map(m => (
+                  <Grid key={m.label} size={{ xs: 6 }}>
+                    <Box sx={{ p: 3, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
+                      <Box
+                        sx={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 2,
+                          bgcolor: `${m.color}15`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          mx: 'auto',
+                          mb: 1
+                        }}
+                      >
+                        <i className={m.icon} style={{ fontSize: 22, color: m.color }} />
+                      </Box>
+                      {loading ? (
+                        <Skeleton width={60} height={36} sx={{ mx: 'auto' }} />
+                      ) : (
+                        <Typography variant='h4' fontWeight={800} color={m.color}>
+                          {m.value}
+                        </Typography>
+                      )}
+                      <Typography variant='caption' color='text.secondary'>
+                        {m.label}
+                      </Typography>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
+              <Box sx={{ mt: 3, p: 2, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
+                {loading ? (
+                  <Skeleton height={28} />
+                ) : (
+                  <Typography variant='body2' color='text.secondary'>
+                    <strong color='#FF4560'>{data?.overdueTasks ?? 0}</strong> overdue out of{' '}
+                    <strong>{data?.totalTasks ?? 0}</strong> total tasks
+                  </Typography>
+                )}
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+    </Box>
+  )
+}
+
+export default TaskDashboard

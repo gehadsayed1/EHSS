@@ -2640,5 +2640,295 @@
     "login": "تسجيل الدخول",
     "home": "الرئيسية",
     "help": "إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع مدير النظام."
+  },
+  "landing": {
+    "hero": {
+      "overline": "منصة السلامة المؤسسية",
+      "title": "مركز الذكاء المؤسسي",
+      "subtitle": "نظرة تنفيذية موحدة على جميع مجالات السلامة والمخاطر والامتثال والعمليات"
+    },
+    "alert": {
+      "actionRequired": "إجراء مطلوب",
+      "overdueTasks": "{count} مهام متأخرة",
+      "expiredFirstAidItems": "{count} مواد إسعافات أولية منتهية الصلاحية",
+      "highVeryHighRisks": "{count} مخاطر عالية/عالية جداً",
+      "openIncidents": "{count} حوادث مفتوحة",
+      "firstAidAlerts": "{count} تنبيهات إسعافات أولية"
+    },
+    "kpi": {
+      "totalRisks": "إجمالي المخاطر",
+      "totalIncidents": "إجمالي الحوادث",
+      "totalTasks": "إجمالي المهام",
+      "observations": "الملاحظات",
+      "trainingPrograms": "برامج التدريب",
+      "documents": "الوثائق",
+      "open": "{count} مفتوح",
+      "overdue": "{count} متأخر",
+      "active": "{count} نشط"
+    },
+    "sections": {
+      "safetyIntelligence": {
+        "title": "مركز ذكاء السلامة",
+        "subtitle": "إدارة المخاطر والحوادث الأساسية"
+      },
+      "operationalSafety": {
+        "title": "السلامة التشغيلية",
+        "subtitle": "الأماكن المحصورة والإخلاء والتفتيش"
+      },
+      "assetCompliance": {
+        "title": "أنظمة الأصول والامتثال",
+        "subtitle": "المعدات والبيئة والإسعافات الأولية"
+      },
+      "executiveGovernance": {
+        "title": "الحوكمة التنفيذية",
+        "subtitle": "المهام والتقارير ومسار التدقيق"
+      },
+      "humanCapability": {
+        "title": "القدرات البشرية والثقافة",
+        "subtitle": "برامج التدريب والجلسات والشهادات"
+      },
+      "knowledgeSystem": {
+        "title": "نظام المعرفة",
+        "subtitle": "مكتبة الوثائق والموارد التنظيمية"
+      }
+    },
+    "status": {
+      "healthy": "سليم",
+      "warning": "تنبيه",
+      "critical": "حرج"
+    },
+    "openDashboard": "فتح لوحة التحكم",
+    "modules": {
+      "riskManagement": {
+        "title": "إدارة المخاطر",
+        "subtitle": "المخاطر والأخطار وإجراءات التحكم وتحليلات السلامة",
+        "mainLabel": "إجمالي المخاطر",
+        "kpis": {
+          "openRisks": "المخاطر المفتوحة",
+          "inProgress": "قيد المعالجة",
+          "closedRisks": "المخاطر المغلقة",
+          "highRisks": "المخاطر العالية",
+          "veryHighRisks": "المخاطر العالية جداً",
+          "lowMedium": "منخفض / متوسط",
+          "totalHazards": "إجمالي الأخطار",
+          "openClosedHazards": "الأخطار المفتوحة / المغلقة",
+          "totalControls": "إجمالي إجراءات التحكم",
+          "verifiedControls": "إجراءات التحكم المحققة",
+          "notVerified": "غير محقق",
+          "totalJSAs": "إجمالي تحليلات السلامة",
+          "approvedJSAs": "تحليلات السلامة المعتمدة",
+          "draftJSAs": "تحليلات السلامة المسودة"
+        },
+        "bars": {
+          "riskClosureRate": "معدل إغلاق المخاطر",
+          "controlVerification": "التحقق من إجراءات التحكم",
+          "jsaApprovalRate": "معدل اعتماد تحليلات السلامة"
+        }
+      },
+      "incidentManagement": {
+        "title": "إدارة الحوادث",
+        "subtitle": "الحوادث والأحداث الوشيكة والتحقيقات",
+        "mainLabel": "إجمالي الحوادث",
+        "kpis": {
+          "openIncidents": "الحوادث المفتوحة",
+          "underInvestigation": "قيد التحقيق",
+          "closedIncidents": "الحوادث المغلقة",
+          "accidents": "الحوادث",
+          "nearMisses": "الأحداث الوشيكة",
+          "investigationsOpen": "التحقيقات المفتوحة",
+          "correctiveActionsOpen": "الإجراءات التصحيحية المفتوحة",
+          "overdueTasks": "المهام المتأخرة",
+          "avgClosureDays": "متوسط أيام الإغلاق",
+          "investigationRate": "معدل التحقيق"
+        },
+        "bars": {
+          "closureRate": "معدل الإغلاق",
+          "investigationRate": "معدل التحقيق"
+        }
+      },
+      "safetyObservations": {
+        "title": "ملاحظات السلامة",
+        "subtitle": "الملاحظات الآمنة وغير الآمنة",
+        "mainLabel": "إجمالي الملاحظات",
+        "kpis": {
+          "openObservations": "الملاحظات المفتوحة",
+          "closedObservations": "الملاحظات المغلقة",
+          "safeObservations": "الملاحظات الآمنة",
+          "unsafeObservations": "الملاحظات غير الآمنة"
+        },
+        "bars": {
+          "closureRate": "معدل الإغلاق",
+          "safeRate": "معدل الأمان"
+        }
+      },
+      "confinedSpace": {
+        "title": "الأماكن المحصورة",
+        "subtitle": "تتبع التصاريح وإدارة الدخول",
+        "mainLabel": "إجمالي التصاريح",
+        "kpis": {
+          "activePermits": "التصاريح النشطة",
+          "pendingPermits": "التصاريح المعلقة",
+          "completedPermits": "التصاريح المكتملة",
+          "expiredPermits": "التصاريح المنتهية",
+          "totalEntries": "إجمالي الدخولات"
+        },
+        "bars": {
+          "completionRate": "معدل الإكمال"
+        }
+      },
+      "evacuationDrills": {
+        "title": "تدريبات الإخلاء",
+        "subtitle": "جدولة التدريبات وتتبع المشاركين",
+        "mainLabel": "إجمالي التدريبات",
+        "kpis": {
+          "completedDrills": "التدريبات المكتملة",
+          "pendingDrills": "التدريبات المعلقة",
+          "totalParticipants": "إجمالي المشاركين",
+          "avgEvacuationTime": "متوسط وقت الإخلاء",
+          "minutes": "{value} دقيقة"
+        },
+        "bars": {
+          "drillCompletionRate": "معدل إكمال التدريبات"
+        }
+      },
+      "operationsSafety": {
+        "title": "سلامة العمليات",
+        "subtitle": "التفتيش وقوائم التحقق والنتائج",
+        "mainLabel": "إجمالي المهام",
+        "kpis": {
+          "openTasks": "المهام المفتوحة",
+          "inProgress": "قيد التنفيذ",
+          "completedTasks": "المهام المكتملة",
+          "overdueTasks": "المهام المتأخرة"
+        },
+        "bars": {
+          "taskCompletionRate": "معدل إكمال المهام"
+        }
+      },
+      "equipmentManagement": {
+        "title": "إدارة المعدات",
+        "subtitle": "حالة الأصول وتتبع الصيانة",
+        "mainLabel": "إجمالي المعدات",
+        "kpis": {
+          "activeEquipment": "المعدات النشطة",
+          "underMaintenance": "قيد الصيانة",
+          "outOfService": "خارج الخدمة",
+          "maintenanceDue": "الصيانة المستحقة"
+        },
+        "bars": {
+          "activeRate": "معدل النشاط",
+          "maintenanceCompliance": "الامتثال للصيانة"
+        }
+      },
+      "environmentalMonitoring": {
+        "title": "الرصد البيئي",
+        "subtitle": "قراءات الامتثال ونقاط المراقبة",
+        "mainLabel": "إجمالي القراءات",
+        "kpis": {
+          "compliantReadings": "القراءات المتوافقة",
+          "nonCompliant": "غير متوافق",
+          "activeMonitoringPoints": "نقاط المراقبة النشطة"
+        },
+        "bars": {
+          "complianceRate": "معدل الامتثال"
+        }
+      },
+      "firstAidManagement": {
+        "title": "إدارة الإسعافات الأولية",
+        "subtitle": "الصناديق والمخزون وتتبع التنبيهات",
+        "mainLabel": "إجمالي الصناديق",
+        "kpis": {
+          "activeBoxes": "الصناديق النشطة",
+          "totalItems": "إجمالي المواد",
+          "lowStockItems": "مواد منخفضة المخزون",
+          "expiredItems": "المواد منتهية الصلاحية",
+          "expiringSoon": "تنتهي قريباً",
+          "totalUsages": "إجمالي الاستخدامات",
+          "activeAlerts": "التنبيهات النشطة",
+          "lowStockAlerts": "تنبيهات المخزون المنخفض",
+          "expiringAlerts": "تنبيهات انتهاء الصلاحية",
+          "expiredAlerts": "تنبيهات المنتهية الصلاحية"
+        },
+        "bars": {
+          "boxActiveRate": "معدل نشاط الصناديق"
+        }
+      },
+      "taskManagement": {
+        "title": "إدارة المهام",
+        "subtitle": "متأخرات المهام والإكمال وتتبع التأخير",
+        "mainLabel": "إجمالي المهام",
+        "kpis": {
+          "openTasks": "المهام المفتوحة",
+          "inProgress": "قيد التنفيذ",
+          "completedTasks": "المهام المكتملة",
+          "overdueTasks": "المهام المتأخرة"
+        },
+        "bars": {
+          "completionRate": "معدل الإكمال",
+          "onTimeRate": "معدل الإنجاز في الوقت المحدد"
+        }
+      },
+      "reportsManagement": {
+        "title": "إدارة التقارير",
+        "subtitle": "التقارير المُنشأة والتقارير المجدولة",
+        "mainLabel": "إجمالي التقارير",
+        "kpis": {
+          "generatedThisMonth": "المُنشأة هذا الشهر",
+          "scheduledReports": "التقارير المجدولة"
+        }
+      },
+      "auditLogs": {
+        "title": "سجلات التدقيق",
+        "subtitle": "نشاط النظام وتتبع إجراءات المستخدم",
+        "mainLabel": "إجمالي إدخالات السجل",
+        "kpis": {
+          "todayLogs": "سجلات اليوم",
+          "uniqueUsers": "المستخدمون الفريدون"
+        }
+      },
+      "trainingManagement": {
+        "title": "إدارة التدريب",
+        "subtitle": "البرامج والجلسات والحضور والشهادات",
+        "mainLabel": "إجمالي البرامج",
+        "kpis": {
+          "activePrograms": "البرامج النشطة",
+          "totalSessions": "إجمالي الجلسات",
+          "completedSessions": "الجلسات المكتملة",
+          "plannedSessions": "الجلسات المخططة",
+          "totalAttendees": "إجمالي الحضور",
+          "presentAbsent": "حاضر / غائب",
+          "attendanceRate": "معدل الحضور",
+          "totalCertificates": "إجمالي الشهادات",
+          "expiringCertificates": "الشهادات المنتهية قريباً",
+          "avgTrainerRating": "متوسط تقييم المدرب",
+          "avgSatisfaction": "متوسط الرضا",
+          "ratingFormat": "{value} / 5"
+        },
+        "bars": {
+          "sessionCompletionRate": "معدل إكمال الجلسات",
+          "attendanceRate": "معدل الحضور"
+        }
+      },
+      "documentLibrary": {
+        "title": "مكتبة الوثائق",
+        "subtitle": "الوثائق والفئات وإدارة الملفات",
+        "mainLabel": "إجمالي الوثائق",
+        "kpis": {
+          "totalCategories": "إجمالي الفئات",
+          "activeCategories": "الفئات النشطة",
+          "totalUsages": "إجمالي الاستخدامات",
+          "storageUsed": "التخزين المستخدم",
+          "pdfFiles": "ملفات PDF",
+          "wordFiles": "ملفات Word",
+          "excelFiles": "ملفات Excel",
+          "images": "الصور",
+          "videos": "الفيديوهات",
+          "otherFiles": "ملفات أخرى"
+        },
+        "bars": {
+          "categoryUtilization": "استخدام الفئات"
+        }
+      }
+    }
   }
 }
