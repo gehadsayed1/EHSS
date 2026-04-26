@@ -122,5 +122,12 @@ export const ENDPOINT_PATHS = {
     activities: '/Lookup/activities',
     regions: '/Lookup/regions',
     cities: '/Lookup/cities'
+  },
+  notifications: {
+    base: '/Notifications',
+    my: '/Notifications/my-notifications/paged',
+    unreadCount: '/Notifications/unread-count',
+    read: (id: string) => `/Notifications/${id}/read`,
+    readAll: '/Notifications/read-all'
   }
 }

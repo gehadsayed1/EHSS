@@ -1,8 +1,11 @@
 'use client'
 
 // React Imports
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
+
+// Next Imports
+import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
 import IconButton from '@mui/material/IconButton'
@@ -18,15 +21,20 @@ import Divider from '@mui/material/Divider'
 import Avatar from '@mui/material/Avatar'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import Button from '@mui/material/Button'
+import CircularProgress from '@mui/material/CircularProgress'
 import type { Theme } from '@mui/material/styles'
 
 // Third Party Components
 import classnames from 'classnames'
 import PerfectScrollbar from 'react-perfect-scrollbar'
+import { formatDistanceToNow } from 'date-fns'
+import { ar, enUS } from 'date-fns/locale'
 
 // Type Imports
 import type { ThemeColor } from '@core/types'
 import type { CustomAvatarProps } from '@core/components/mui/Avatar'
+import type { NotificationItem, NotificationData } from '@/types/notifications'
+import type { Locale } from '@configs/i18n'
 
 // Component Imports
 import CustomAvatar from '@core/components/mui/Avatar'
@@ -37,37 +45,17 @@ import themeConfig from '@configs/themeConfig'
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
 
+// Service Imports
+import {
+  getMyNotifications,
+  getUnreadCount,
+  markAsRead,
+  markAllAsRead
+} from '@/services/notificationService'
+
 // Util Imports
 import { getInitials } from '@/utils/getInitials'
-
-export type NotificationsType = {
-  title: string
-  subtitle: string
-  time: string
-  read: boolean
-} & (
-  | {
-      avatarImage?: string
-      avatarIcon?: never
-      avatarText?: never
-      avatarColor?: never
-      avatarSkin?: never
-    }
-  | {
-      avatarIcon?: string
-      avatarColor?: ThemeColor
-      avatarSkin?: CustomAvatarProps['skin']
-      avatarImage?: never
-      avatarText?: never
-    }
-  | {
-      avatarText?: string
-      avatarColor?: ThemeColor
-      avatarSkin?: CustomAvatarProps['skin']
-      avatarImage?: never
-      avatarIcon?: never
-    }
-)
+import { getLocalizedUrl } from '@/utils/i18n'
 
 const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
   if (hidden) {
@@ -81,45 +69,81 @@ const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: bool
   }
 }
 
-const getAvatar = (
-  params: Pick<NotificationsType, 'avatarImage' | 'avatarIcon' | 'title' | 'avatarText' | 'avatarColor' | 'avatarSkin'>
-) => {
-  const { avatarImage, avatarIcon, avatarText, title, avatarColor, avatarSkin } = params
+const getAvatar = (params: {
+  notificationType: string
+  title: string
+  avatarColor?: ThemeColor
+  avatarSkin?: CustomAvatarProps['skin']
+}) => {
+  const { notificationType, title, avatarColor, avatarSkin } = params
 
-  if (avatarImage) {
-    return <Avatar src={avatarImage} />
-  } else if (avatarIcon) {
-    return (
-      <CustomAvatar color={avatarColor} skin={avatarSkin || 'light-static'}>
-        <i className={avatarIcon} />
-      </CustomAvatar>
-    )
-  } else {
-    return (
-      <CustomAvatar color={avatarColor} skin={avatarSkin || 'light-static'}>
-        {avatarText || getInitials(title)}
-      </CustomAvatar>
-    )
+  let icon = 'ri-notification-3-line'
+  let color: ThemeColor = avatarColor || 'primary'
+
+  if (notificationType.includes('CorrectiveAction')) {
+    icon = 'ri-checkbox-circle-line'
+    color = 'success'
+  } else if (notificationType.includes('Inspection')) {
+    icon = 'ri-search-eye-line'
+    color = 'info'
+  } else if (notificationType.includes('SafetyPolicy')) {
+    icon = 'ri-file-shield-2-line'
+    color = 'warning'
   }
+
+  return (
+    <CustomAvatar color={color} skin={avatarSkin || 'light-static'}>
+      <i className={icon} />
+    </CustomAvatar>
+  )
 }
 
-const NotificationDropdown = ({ notifications }: { notifications: NotificationsType[] }) => {
+const NotificationDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
-  const [notificationsState, setNotificationsState] = useState(notifications)
+  const [notifications, setNotifications] = useState<NotificationItem[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  // Vars
-  const notificationCount = notificationsState.filter(notification => !notification.read).length
-  const readAll = notificationsState.every(notification => notification.read)
+  // Hooks
+  const { lang: locale } = useParams()
+  const router = useRouter()
+  const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))
+  const isSmallScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
+  const { settings } = useSettings()
 
   // Refs
   const anchorRef = useRef<HTMLButtonElement>(null)
   const ref = useRef<HTMLDivElement | null>(null)
 
-  // Hooks
-  const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))
-  const isSmallScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
-  const { settings } = useSettings()
+  const fetchNotifications = useCallback(async (showLoading = false) => {
+    if (showLoading) setLoading(true)
+
+    try {
+      const [notificationsRes, countRes] = await Promise.all([getMyNotifications(1, 10), getUnreadCount()])
+
+      setNotifications(notificationsRes.items)
+      setUnreadCount(typeof countRes === 'number' ? countRes : (countRes as any).count || 0)
+      setError(null)
+    } catch (err) {
+      console.error('Failed to fetch notifications:', err)
+      setError('Failed to load')
+    } finally {
+      if (showLoading) setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchNotifications(true)
+
+    // Polling every 60 seconds
+    const interval = setInterval(() => {
+      fetchNotifications(false)
+    }, 60000)
+
+    return () => clearInterval(interval)
+  }, [fetchNotifications])
 
   const handleClose = () => {
     setOpen(false)
@@ -129,46 +153,50 @@ const NotificationDropdown = ({ notifications }: { notifications: NotificationsT
     setOpen(prevOpen => !prevOpen)
   }
 
-  // Read notification when notification is clicked
-  const handleReadNotification = (event: MouseEvent<HTMLElement>, value: boolean, index: number) => {
+  const handleReadNotification = async (event: MouseEvent<HTMLElement>, id: string, clickUrl?: string) => {
     event.stopPropagation()
-    const newNotifications = [...notificationsState]
 
-    newNotifications[index].read = value
-    setNotificationsState(newNotifications)
-  }
+    // Optimistic update
+    setNotifications(prev => prev.map(n => (n.id === id ? { ...n, isRead: true } : n)))
+    setUnreadCount(prev => Math.max(0, prev - 1))
 
-  // Remove notification when close icon is clicked
-  const handleRemoveNotification = (event: MouseEvent<HTMLElement>, index: number) => {
-    event.stopPropagation()
-    const newNotifications = [...notificationsState]
-
-    newNotifications.splice(index, 1)
-    setNotificationsState(newNotifications)
-  }
-
-  // Read or unread all notifications when read all icon is clicked
-  const readAllNotifications = () => {
-    const newNotifications = [...notificationsState]
-
-    newNotifications.forEach(notification => {
-      notification.read = !readAll
-    })
-    setNotificationsState(newNotifications)
-  }
-
-  useEffect(() => {
-    const adjustPopoverHeight = () => {
-      if (ref.current) {
-        // Calculate available height, subtracting any fixed UI elements' height as necessary
-        const availableHeight = window.innerHeight - 100
-
-        ref.current.style.height = `${Math.min(availableHeight, 550)}px`
-      }
+    try {
+      await markAsRead(id)
+    } catch (err) {
+      console.error('Failed to mark as read:', err)
     }
 
-    window.addEventListener('resize', adjustPopoverHeight)
-  }, [])
+    if (clickUrl) {
+      // Validate ClickUrl - ensure it starts with /
+      const safeUrl = clickUrl.startsWith('/') ? clickUrl : `/${clickUrl}`
+
+      router.push(getLocalizedUrl(safeUrl, locale as Locale))
+      handleClose()
+    }
+  }
+
+  const handleReadAllNotifications = async () => {
+    // Optimistic update
+    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
+    setUnreadCount(0)
+
+    try {
+      await markAllAsRead()
+      fetchNotifications(false)
+    } catch (err) {
+      console.error('Failed to mark all as read:', err)
+    }
+  }
+
+  const parseNotificationData = (dataStr: string): NotificationData => {
+    try {
+      return JSON.parse(dataStr)
+    } catch (e) {
+      console.error('Failed to parse notification data:', dataStr)
+
+return {}
+    }
+  }
 
   return (
     <>
@@ -176,9 +204,8 @@ const NotificationDropdown = ({ notifications }: { notifications: NotificationsT
         <Badge
           color='error'
           className='cursor-pointer'
-          variant='dot'
-          overlap='circular'
-          invisible={notificationCount === 0}
+          badgeContent={unreadCount > 99 ? '99+' : unreadCount}
+          invisible={unreadCount === 0}
           anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
         >
           <i className='ri-notification-2-line' />
@@ -212,28 +239,23 @@ const NotificationDropdown = ({ notifications }: { notifications: NotificationsT
                 <div className='bs-full flex flex-col'>
                   <div className='flex items-center justify-between plb-2 pli-4 is-full gap-4'>
                     <Typography variant='h5' className='flex-auto'>
-                      Notifications
+                      {locale === 'ar' ? 'التنبيهات' : 'Notifications'}
                     </Typography>
-                    {notificationCount > 0 && (
-                      <Chip size='small' variant='tonal' color='primary' label={`${notificationCount} New`} />
+                    {unreadCount > 0 && (
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color='primary'
+                        label={locale === 'ar' ? `${unreadCount} جديد` : `${unreadCount} New`}
+                      />
                     )}
                     <Tooltip
-                      title={readAll ? 'Mark all as unread' : 'Mark all as read'}
+                      title={locale === 'ar' ? 'تعيين الكل كمقروء' : 'Mark all as read'}
                       placement={placement === 'bottom-end' ? 'left' : 'right'}
-                      slotProps={{
-                        popper: {
-                          sx: {
-                            '& .MuiTooltip-tooltip': {
-                              transformOrigin:
-                                placement === 'bottom-end' ? 'right center !important' : 'right center !important'
-                            }
-                          }
-                        }
-                      }}
                     >
-                      {notificationsState.length > 0 ? (
-                        <IconButton size='small' onClick={() => readAllNotifications()} className='text-textPrimary'>
-                          <i className={readAll ? 'ri-mail-line' : 'ri-mail-open-line'} />
+                      {notifications.length > 0 ? (
+                        <IconButton size='small' onClick={handleReadAllNotifications} className='text-textPrimary'>
+                          <i className='ri-mail-open-line' />
                         </IconButton>
                       ) : (
                         <></>
@@ -242,59 +264,79 @@ const NotificationDropdown = ({ notifications }: { notifications: NotificationsT
                   </div>
                   <Divider />
                   <ScrollWrapper hidden={hidden}>
-                    {notificationsState.map((notification, index) => {
-                      const {
-                        title,
-                        subtitle,
-                        time,
-                        read,
-                        avatarImage,
-                        avatarIcon,
-                        avatarText,
-                        avatarColor,
-                        avatarSkin
-                      } = notification
+                    {loading && notifications.length === 0 ? (
+                      <div className='flex items-center justify-center bs-full p-6'>
+                        <CircularProgress size={24} />
+                      </div>
+                    ) : error ? (
+                      <div className='flex items-center justify-center bs-full p-6'>
+                        <Typography color='error'>{error}</Typography>
+                      </div>
+                    ) : notifications.length === 0 ? (
+                      <div className='flex items-center justify-center bs-full p-6'>
+                        <Typography color='text.secondary'>
+                          {locale === 'ar' ? 'لا توجد تنبيهات' : 'No notifications'}
+                        </Typography>
+                      </div>
+                    ) : (
+                      notifications.map((notification, index) => {
+                        const { id, title, titleAr, message, messageAr, createdAt, isRead, notificationType, data } =
+                          notification
 
-                      return (
-                        <div
-                          key={index}
-                          className={classnames('flex plb-3 pli-4 gap-3 cursor-pointer hover:bg-actionHover group', {
-                            'border-be': index !== notificationsState.length - 1
-                          })}
-                          onClick={e => handleReadNotification(e, true, index)}
-                        >
-                          {getAvatar({ avatarImage, avatarIcon, title, avatarText, avatarColor, avatarSkin })}
-                          <div className='flex flex-col flex-auto'>
-                            <Typography className='font-medium mbe-1' color='text.primary'>
-                              {title}
-                            </Typography>
-                            <Typography variant='caption' color='text.secondary' className='mbe-2'>
-                              {subtitle}
-                            </Typography>
-                            <Typography variant='caption'>{time}</Typography>
+                        const displayTitle = locale === 'ar' ? titleAr : title
+                        const displayMessage = locale === 'ar' ? messageAr : message
+                        const parsedData = parseNotificationData(data)
+
+                        return (
+                          <div
+                            key={id}
+                            className={classnames('flex plb-3 pli-4 gap-3 cursor-pointer hover:bg-actionHover group', {
+                              'border-be': index !== notifications.length - 1,
+                              'bg-actionSelected': !isRead
+                            })}
+                            onClick={e => handleReadNotification(e, id, parsedData.ClickUrl)}
+                          >
+                            {getAvatar({ notificationType, title: displayTitle })}
+                            <div className='flex flex-col flex-auto'>
+                              <Typography className='font-medium mbe-1' color='text.primary'>
+                                {displayTitle}
+                              </Typography>
+                              <Typography variant='caption' color='text.secondary' className='mbe-2 line-clamp-2'>
+                                {displayMessage}
+                              </Typography>
+                              <Typography variant='caption' className='text-[10px]'>
+                                {formatDistanceToNow(new Date(createdAt), {
+                                  addSuffix: true,
+                                  locale: locale === 'ar' ? ar : enUS
+                                })}
+                              </Typography>
+                            </div>
+                            <div className='flex flex-col items-end gap-2.5'>
+                              <Badge
+                                variant='dot'
+                                color={isRead ? 'secondary' : 'primary'}
+                                className={classnames('mbs-1 mie-1', {
+                                  'invisible group-hover:visible': isRead
+                                })}
+                              />
+                            </div>
                           </div>
-                          <div className='flex flex-col items-end gap-2.5'>
-                            <Badge
-                              variant='dot'
-                              color={read ? 'secondary' : 'primary'}
-                              onClick={e => handleReadNotification(e, !read, index)}
-                              className={classnames('mbs-1 mie-1', {
-                                'invisible group-hover:visible': read
-                              })}
-                            />
-                            <i
-                              className='ri-close-line text-xl invisible group-hover:visible text-textSecondary'
-                              onClick={e => handleRemoveNotification(e, index)}
-                            />
-                          </div>
-                        </div>
-                      )
-                    })}
+                        )
+                      })
+                    )}
                   </ScrollWrapper>
                   <Divider />
                   <div className='p-4'>
-                    <Button fullWidth variant='contained' size='small'>
-                      View All Notifications
+                    <Button
+                      fullWidth
+                      variant='contained'
+                      size='small'
+                      onClick={() => {
+                        router.push(getLocalizedUrl('/notifications', locale as Locale))
+                        handleClose()
+                      }}
+                    >
+                      {locale === 'ar' ? 'عرض كل التنبيهات' : 'View All Notifications'}
                     </Button>
                   </div>
                 </div>
