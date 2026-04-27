@@ -145,7 +145,7 @@ const RiskListTable = ({
   const [users, setUsers] = useState(ssrUsers)
   const [sites, setSites] = useState(ssrSites)
   const [activities, setActivities] = useState(ssrActivities)
-  
+
   // Client-side fallback for departments if SSR fails due to auth issues
   useEffect(() => {
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
@@ -155,7 +155,7 @@ const RiskListTable = ({
       })
     }
   }, [ssrDepartments])
-  
+
   // Client-side fallback for users if SSR fails due to auth issues
   useEffect(() => {
     if (ssrUsers.length > 0) setUsers(ssrUsers)
@@ -165,7 +165,7 @@ const RiskListTable = ({
       })
     }
   }, [ssrUsers])
-  
+
   // Client-side fallback for sites if SSR fails due to auth issues
   useEffect(() => {
     if (ssrSites.length > 0) setSites(ssrSites)
@@ -175,7 +175,7 @@ const RiskListTable = ({
       })
     }
   }, [ssrSites])
-  
+
   // Client-side fallback for activities if SSR fails due to auth issues
   useEffect(() => {
     if (ssrActivities.length > 0) setActivities(ssrActivities)
@@ -413,6 +413,10 @@ const RiskListTable = ({
           editLoadingId={editLoadingId}
           statusUpdatingId={statusUpdatingId}
           statuses={statuses}
+          departments={departments}
+          users={users}
+          sites={sites}
+          activities={activities}
           onRowClick={navigateTo}
           onEdit={handleEditClick}
           onDelete={risk => setDeleteDialog({ open: true, risk, deleting: false })}

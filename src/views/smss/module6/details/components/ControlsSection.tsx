@@ -24,6 +24,8 @@ import { getDepartments } from '@/services/departmentService'
 import { getRiskControls, type RiskControlResponse } from '@/services/riskControlsService'
 import { getControlTypeName } from '@/constants/controlTypes'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
+import { useRiskDetail } from '../RiskDetailContext'
 import ControlModal from '../../controls/ControlModal'
 import ControlDetailsDialog from './ControlDetailsDialog'
 import VerifyControlButton from './VerifyControlButton'
@@ -35,7 +37,11 @@ type Props = { risk: RiskDataType }
 const ControlsSection = ({ risk }: Props) => {
   const t = useRiskTranslations()
   const c = t?.controls
+  const locale = useLocale()
+  const isAr = locale === 'ar'
+  const localeName = (s: string | null | undefined) => s ?? null
 
+  const { departments: ctxDepartments, users: ctxUsers } = useRiskDetail()
   const [showForm, setShowForm] = useState(false)
   const [showDetailsDialog, setShowDetailsDialog] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
@@ -43,8 +49,8 @@ const ControlsSection = ({ risk }: Props) => {
   const [editControl, setEditControl] = useState<any>(null)
   const [deleteTarget, setDeleteTarget] = useState<any>(null)
   const [deleting, setDeleting] = useState(false)
-  const [users, setUsers] = useState<User[]>([])
-  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
+  const [users, setUsers] = useState<User[]>(ctxUsers)
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>(ctxDepartments)
   const [controls, setControls] = useState<RiskControlResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -52,6 +58,14 @@ const ControlsSection = ({ risk }: Props) => {
     message: '',
     severity: 'success'
   })
+
+  // Keep local state in sync if context lookups load after mount
+  useEffect(() => {
+    if (ctxUsers.length > 0) setUsers(ctxUsers)
+  }, [ctxUsers])
+  useEffect(() => {
+    if (ctxDepartments.length > 0) setDepartments(ctxDepartments)
+  }, [ctxDepartments])
 
   useEffect(() => {
     if (!risk.id) return
@@ -61,17 +75,16 @@ const ControlsSection = ({ risk }: Props) => {
       .finally(() => setLoading(false))
   }, [risk.id])
 
-  useEffect(() => {
-    Promise.all([getUsers(), getDepartments()])
-      .then(([u, d]) => {
-        setUsers(u)
-        setDepartments(d)
-      })
-      .catch(() => {})
-  }, [])
-
-  const getUserName = (id: string) => users.find(u => u.id === id)?.fullName || ''
-  const getDepartmentName = (id: string) => departments.find(d => d.id === id)?.name || ''
+  const getUserName = (id: string) => {
+    const u = users.find(u => u.id === id)
+    if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
+    return ''
+  }
+  const getDepartmentName = (id: string) => {
+    const d = departments.find(d => d.id === id)
+    if (d) return isAr ? (d as any).nameAr || d.name : d.name
+    return ''
+  }
 
   const refreshControls = () =>
     getRiskControls(risk.id)
@@ -149,7 +162,8 @@ const ControlsSection = ({ risk }: Props) => {
             {c?.title}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
-            {controls.length} {controls.length === 1 ? 'control measure' : 'control measures'}
+            {controls.length}{' '}
+            {controls.length === 1 ? (c?.title ?? 'control measure') : (c?.title ?? 'control measures')}
           </Typography>
         </Box>
         <Chip
@@ -220,7 +234,7 @@ const ControlsSection = ({ risk }: Props) => {
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }}>
                         <Chip
-                          label={control.controlTypeName || getControlTypeName(control.controlType, 'en')}
+                          label={getControlTypeName(control.controlType, isAr ? 'ar' : 'en')}
                           size='small'
                           sx={{
                             bgcolor: 'var(--mui-palette-primary-lighter)',
@@ -285,13 +299,13 @@ const ControlsSection = ({ risk }: Props) => {
                             }}
                           >
                             <Typography sx={{ color: '#fff', fontSize: '0.6rem', fontWeight: 700, lineHeight: 1 }}>
-                              {(control.responsibleUserName || getUserName(control.responsibleUserId))
+                              {(localeName(control.responsibleUserName) || getUserName(control.responsibleUserId))
                                 ?.charAt(0)
                                 ?.toUpperCase() || '?'}
                             </Typography>
                           </Box>
                           <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                            {control.responsibleUserName || getUserName(control.responsibleUserId)}
+                            {localeName(control.responsibleUserName) || getUserName(control.responsibleUserId)}
                           </Typography>
                         </Box>
                       </TableCell>
@@ -302,7 +316,8 @@ const ControlsSection = ({ risk }: Props) => {
                             style={{ color: 'var(--mui-palette-text-disabled)', fontSize: '14px' }}
                           />
                           <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                            {control.responsibleDepartmentName || getDepartmentName(control.responsibleDepartmentId)}
+                            {localeName(control.responsibleDepartmentName) ||
+                              getDepartmentName(control.responsibleDepartmentId)}
                           </Typography>
                         </Box>
                       </TableCell>

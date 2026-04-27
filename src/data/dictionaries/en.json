@@ -1,7 +1,7 @@
 {
   "navigation": {
     "companyGlobalDashboard": "Company Global Dashboard",
-    "companyProfile":"Company Profile",
+    "companyProfile": "Company Profile",
     "main": "Main",
     "dashboards": "Dashboards",
     "crm": "CRM",
@@ -1782,6 +1782,9 @@
         "export": "Export"
       },
       "filter": {
+        "label": "Filters",
+        "searchLabel": "Search",
+        "clearAll": "Clear all",
         "status": "Filter by Status",
         "department": "Filter by Department",
         "allStatuses": "All Statuses",
@@ -1797,7 +1800,9 @@
       "snackbar": {
         "created": "Risk created successfully.",
         "updated": "Risk updated successfully.",
-        "loadFailed": "Failed to load risk details for editing."
+        "loadFailed": "Failed to load risk details for editing.",
+        "statusUpdated": "Status updated successfully.",
+        "statusUpdateFailed": "Failed to update status."
       }
     },
     "detail": {
@@ -2294,13 +2299,17 @@
       "dialogSubtitle": "Record the effectiveness review for this risk",
       "fields": {
         "reviewDate": "Review Date",
+        "reviewDetailsSubtitle": "Date and effectiveness assessment",
         "effectivenessResult": "Effectiveness Result",
         "effectivenessNotes": "Effectiveness Notes",
+        "effectivenessNotesPlaceholder": "Describe the effectiveness of current controls…",
         "newActionsEn": "Corrective Actions (English)",
         "newActionsAr": "Corrective Actions (Arabic)",
+        "newActionsPlaceholder": "Describe corrective actions to be taken…",
         "newActionsSubtitle": "Corrective actions required and next review schedule",
         "nextReviewDate": "Next Review Date",
         "requiresUpdate": "Requires Update",
+        "requiresUpdateHint": "Mark if this risk requires a risk register update",
         "notes": "Notes",
         "newActions": "Corrective Actions"
       },
@@ -2519,7 +2528,8 @@
         "consequence": "Consequence",
         "reported": "Reported",
         "linkedRisk": "Linked Risk",
-        "actions": "Actions"
+        "actions": "Actions",
+        "ppe": "PPE"
       },
       "linkRisk": {
         "linkButton": "Link to Risk",
@@ -2645,6 +2655,7 @@
           "hazardTypeEn": "Hazard Type (EN)",
           "hazardTypeAr": "Hazard Type (AR)",
           "hazardTypePlaceholder": "e.g. Chemical, Fire, Physical…",
+          "hazardTypeArPlaceholder": "e.g. Chemical, Fire, Physical…",
           "descriptionEn": "Description (EN)",
           "descriptionAr": "Description (AR)",
           "descriptionEnPlaceholder": "Describe the hazard in detail…",
@@ -2673,6 +2684,34 @@
           "Environmental",
           "Radiation",
           "Other"
+        ],
+        "hazardTypeOptionsEn": [
+          "Physical",
+          "Chemical",
+          "Biological",
+          "Ergonomic",
+          "Psychosocial",
+          "Electrical",
+          "Mechanical",
+          "Fire",
+          "Slip / Trip",
+          "Environmental",
+          "Radiation",
+          "Other"
+        ],
+        "hazardTypeOptionsAr": [
+          "جسدي",
+          "كيميائي",
+          "بيولوجي",
+          "إرغونومي",
+          "نفسي اجتماعي",
+          "كهربائي",
+          "ميكانيكي",
+          "حريق",
+          "انزلاق / تعثر",
+          "بيئي",
+          "إشعاعي",
+          "أخرى"
         ],
         "sourceOptions": {
           "incident": "Incident",

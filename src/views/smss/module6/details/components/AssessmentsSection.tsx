@@ -35,11 +35,13 @@ type Props = {
 }
 
 const RiskChip = ({ likelihood, severity }: { likelihood: number; severity: number }) => {
+  const t = useRiskTranslations()
   const score = calcRiskScore(likelihood, severity)
   const level = calcRiskLevel(score)
+  const label = getRiskLevelLabel(level, t?.enums?.riskLevel)
   return (
     <Chip
-      label={`${getRiskLevelLabel(level)} (${score})`}
+      label={`${label} (${score})`}
       size='small'
       color={getRiskLevelMuiColor(level)}
       sx={{ fontWeight: 600, fontSize: '0.75rem', borderRadius: '6px' }}
@@ -155,7 +157,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
             {a?.title}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
-            {assessments.length} {assessments.length === 1 ? 'assessment' : 'assessments'}
+            {assessments.length} {assessments.length === 1 ? (a?.title ?? 'assessment') : (a?.title ?? 'assessments')}
           </Typography>
         </Box>
         <Chip

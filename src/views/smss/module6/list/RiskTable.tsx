@@ -8,6 +8,7 @@
  * All interactions are surfaced via callbacks to the container.
  */
 
+import { useMemo } from 'react'
 import {
   Box,
   Typography,
@@ -30,9 +31,14 @@ import {
   MenuItem
 } from '@mui/material'
 import type { RiskListItemDTO } from '@/services/riskService'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
+import type { Activity } from '@/services/activitiesService'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 
 type Props = {
   rows: RiskListItemDTO[]
@@ -42,6 +48,10 @@ type Props = {
   editLoadingId: string | null
   statusUpdatingId: string | null
   statuses: { status: number; statusName: string }[]
+  departments: Department[]
+  users: User[]
+  sites: Site[]
+  activities: Activity[]
   onRowClick: (id: string) => void
   onEdit: (risk: RiskListItemDTO) => void
   onDelete: (risk: RiskListItemDTO) => void
@@ -58,6 +68,10 @@ const RiskTable = ({
   editLoadingId,
   statusUpdatingId,
   statuses,
+  departments,
+  users,
+  sites,
+  activities,
   onRowClick,
   onEdit,
   onDelete,
@@ -67,6 +81,48 @@ const RiskTable = ({
 }: Props) => {
   const t = useRiskTranslations()
   const dictionary = useDictionary()
+  const locale = useLocale()
+
+  // Build lookup maps for fast O(1) resolution
+  const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
+  const siteMap = useMemo(() => new Map(sites.map(s => [s.id, s])), [sites])
+  const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), [users])
+  const actMap = useMemo(() => new Map(activities.map(a => [String(a.id), a])), [activities])
+
+  const isAr = locale === 'ar'
+
+  // Resolve a localized name: prefer the lookup nameAr/name, fall back to the API string.
+  // If the lookup misses and the fallback is Arabic-only, hide it on EN locale.
+  const isArabicOnly = (s: string | null | undefined) => !!s && /[\u0600-\u06FF]/.test(s) && !/[A-Za-z]/.test(s)
+
+  const deptName = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (!id) return fallback ?? null
+    const d = deptMap.get(id)
+    if (d) return (isAr ? d?.nameAr || d?.name : d?.name) ?? fallback ?? null
+    if (!isAr && isArabicOnly(fallback)) return null
+    return fallback ?? null
+  }
+  const siteName = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (!id) return fallback ?? null
+    const s = siteMap.get(id)
+    if (s) return (isAr ? s?.nameAr || s?.name : s?.name) ?? fallback ?? null
+    if (!isAr && isArabicOnly(fallback)) return null
+    return fallback ?? null
+  }
+  const userName = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (!id) return fallback ?? null
+    const u = userMap.get(id)
+    if (u) return (isAr ? u?.fullNameAr || u?.fullName : u?.fullName) ?? fallback ?? null
+    if (!isAr && isArabicOnly(fallback)) return null
+    return fallback ?? null
+  }
+  const actName = (id: number | null | undefined, fallback: string | null | undefined) => {
+    if (id == null) return fallback ?? null
+    const a = actMap.get(String(id))
+    if (a) return (isAr ? a?.nameAr || a?.name : a?.name) ?? fallback ?? null
+    if (!isAr && isArabicOnly(fallback)) return null
+    return fallback ?? null
+  }
 
   return (
     <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
@@ -150,7 +206,13 @@ const RiskTable = ({
 
           <TableBody>
             {rows.map(risk => {
-              const lifecycle = getRiskLifecycleStatus(risk)
+              const statusLabels: Partial<Record<import('@/types/risk/enums').RiskStatus, string>> = {
+                0: t?.enums?.riskStatus?.['0'],
+                1: t?.enums?.riskStatus?.['1'],
+                2: t?.enums?.riskStatus?.['2'],
+                3: t?.enums?.riskStatus?.['3']
+              }
+              const lifecycle = getRiskLifecycleStatus(risk, statusLabels)
               return (
                 <TableRow
                   key={risk.id}
@@ -188,9 +250,9 @@ const RiskTable = ({
                       </Typography>
                     </Box>
                     <Typography variant='body2' fontWeight={600} sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                      {risk.title}
+                      {locale === 'ar' && risk.titleAr ? risk.titleAr : risk.title}
                     </Typography>
-                    {risk.titleAr && (
+                    {locale !== 'ar' && risk.titleAr && (
                       <Typography
                         variant='caption'
                         color='text.secondary'
@@ -205,7 +267,7 @@ const RiskTable = ({
 
                   {/* Scope */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
-                    {risk.locationName && (
+                    {risk.locationId || risk.locationName ? (
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, mb: 0.5 }}>
                         <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                         <Typography
@@ -213,11 +275,11 @@ const RiskTable = ({
                           color='text.secondary'
                           sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                         >
-                          {risk.locationName}
+                          {siteName(risk.locationId, risk.locationName)}
                         </Typography>
                       </Box>
-                    )}
-                    {risk.departmentName && (
+                    ) : null}
+                    {risk.departmentId || risk.departmentName ? (
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                         <Typography
@@ -225,11 +287,11 @@ const RiskTable = ({
                           color='text.secondary'
                           sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                         >
-                          {risk.departmentName}
+                          {deptName(risk.departmentId, risk.departmentName)}
                         </Typography>
                       </Box>
-                    )}
-                    {!risk.locationName && !risk.departmentName && (
+                    ) : null}
+                    {!risk.locationId && !risk.locationName && !risk.departmentId && !risk.departmentName && (
                       <Typography variant='body2' color='text.disabled'>
                         —
                       </Typography>
@@ -304,10 +366,10 @@ const RiskTable = ({
                         fontWeight={600}
                         sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                       >
-                        {risk.riskOwnerName || '—'}
+                        {userName(risk.riskOwnerId, risk.riskOwnerName) || '—'}
                       </Typography>
                     </Box>
-                    {risk.responsibleDepartmentName ? (
+                    {risk.responsibleDepartmentId || risk.responsibleDepartmentName ? (
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i className='ri-building-line' style={{ fontSize: 12, opacity: 0.45, marginTop: 2 }} />
                         <Typography
@@ -315,10 +377,10 @@ const RiskTable = ({
                           color='text.secondary'
                           sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                         >
-                          {risk.responsibleDepartmentName}
+                          {deptName(risk.responsibleDepartmentId, risk.responsibleDepartmentName)}
                         </Typography>
                       </Box>
-                    ) : risk.responsiblePartyName ? (
+                    ) : risk.responsiblePartyId || risk.responsiblePartyName ? (
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i className='ri-user-line' style={{ fontSize: 12, opacity: 0.45, marginTop: 2 }} />
                         <Typography
@@ -326,7 +388,7 @@ const RiskTable = ({
                           color='text.secondary'
                           sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                         >
-                          {risk.responsiblePartyName}
+                          {userName(risk.responsiblePartyId, risk.responsiblePartyName)}
                         </Typography>
                       </Box>
                     ) : null}
@@ -388,7 +450,7 @@ const RiskTable = ({
                         color='text.disabled'
                         sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                       >
-                        {risk.createdByName}
+                        {userName(risk.createdById, risk.createdByName)}
                       </Typography>
                     </Box>
                   </TableCell>

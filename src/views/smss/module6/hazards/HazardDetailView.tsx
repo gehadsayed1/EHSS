@@ -277,7 +277,7 @@ const HazardDetailView = ({ id }: Props) => {
                   {hazard.hazardType}
                 </Typography>
                 <Chip
-                  label={hazard.statusName ?? t?.enums?.hazardStatus?.[String(hazard.status)]}
+                  label={t?.enums?.hazardStatus?.[String(hazard.status)] ?? hazard.statusName}
                   size='small'
                   variant='tonal'
                   color={getStatusColor(hazard.status)}
@@ -586,7 +586,7 @@ const HazardDetailView = ({ id }: Props) => {
                     />
                     {linkedRisk.statusName && (
                       <Chip
-                        label={linkedRisk.statusName}
+                        label={t?.enums?.riskStatus?.[String(linkedRisk.status)] ?? linkedRisk.statusName}
                         size='small'
                         variant='outlined'
                         sx={{ fontSize: '0.72rem' }}
@@ -594,9 +594,9 @@ const HazardDetailView = ({ id }: Props) => {
                     )}
                   </Box>
                   <Typography variant='body1' fontWeight={700} color='text.primary'>
-                    {linkedRisk.title}
+                    {locale === 'ar' && linkedRisk.titleAr ? linkedRisk.titleAr : linkedRisk.title}
                   </Typography>
-                  {linkedRisk.titleAr && (
+                  {locale !== 'ar' && linkedRisk.titleAr && (
                     <Typography variant='body2' color='text.secondary' dir='rtl'>
                       {linkedRisk.titleAr}
                     </Typography>

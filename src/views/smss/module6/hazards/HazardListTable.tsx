@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 
@@ -135,6 +135,7 @@ type HazardListTableProps = {
 const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableProps) => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const isAr = locale === 'ar'
 
   // CSR fallback — fetch sites on mount if SSR prop is empty
   const [sites, setSites] = useState<Site[]>(ssrSites)
@@ -148,6 +149,16 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
       if (s.length > 0) setSites(s)
     })
   }, [ssrSites])
+
+  // Lookup map for locale-aware site name resolution
+  const siteMap = useMemo(() => new Map(sites.map(s => [s.id, s])), [sites])
+  const resolveSite = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const s = siteMap.get(id)
+      if (s) return isAr ? s.nameAr || s.name : s.name
+    }
+    return fallback ?? null
+  }
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const h = t?.hazard
@@ -786,9 +797,9 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                         fontWeight={600}
                         sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                       >
-                        {item.hazardType}
+                        {isAr && item.hazardTypeAr ? item.hazardTypeAr : item.hazardType}
                       </Typography>
-                      {item.hazardTypeAr && (
+                      {!isAr && item.hazardTypeAr && (
                         <Typography
                           variant='caption'
                           color='text.secondary'
@@ -806,7 +817,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                           display='block'
                           sx={{ whiteSpace: 'normal', wordBreak: 'break-word', mt: 0.25 }}
                         >
-                          {item.description}
+                          {isAr && item.descriptionAr ? item.descriptionAr : item.description}
                         </Typography>
                       )}
                     </TableCell>
@@ -847,7 +858,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                             color='text.disabled'
                             sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                           >
-                            {item.locationName}
+                            {resolveSite(item.locationId, item.locationName)}
                           </Typography>
                         </Box>
                       )}

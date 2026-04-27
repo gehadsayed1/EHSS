@@ -39,6 +39,7 @@ import {
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { getControlTypeName } from '@/constants/controlTypes'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 
 // ── Design system ─────────────────────────────────────────────────────────────
 const fieldSx = {
@@ -150,7 +151,7 @@ const RiskScorePreview = ({
         {score}
       </Typography>
       <Chip
-        label={getRiskLevelLabel(level)}
+        label={getRiskLevelLabel(level, t?.enums?.riskLevel)}
         color={chipColor}
         size='small'
         variant='tonal'
@@ -196,6 +197,8 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
   const { data: session } = useSession()
   const t = useRiskTranslations()
   const f = t?.assessment?.fields
+  const locale = useLocale()
+  const isAr = locale === 'ar'
 
   const assessorLabel = useMemo(() => {
     const en = session?.user?.fullName
@@ -491,7 +494,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
               getOptionLabel={option =>
                 `${option.controlNumber ? option.controlNumber + ' - ' : ''}${option.description} / ${option.descriptionAr}`
               }
-              groupBy={option => getControlTypeName(option.controlType)}
+              groupBy={option => getControlTypeName(option.controlType, isAr ? 'ar' : 'en')}
               renderTags={(value, getTagProps) =>
                 value.map((option, index) => {
                   const { key, ...tagProps } = getTagProps({ index })

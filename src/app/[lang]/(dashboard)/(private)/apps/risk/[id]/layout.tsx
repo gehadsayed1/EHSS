@@ -16,8 +16,6 @@ type Props = {
 const RiskLayout = async ({ children, params }: Props) => {
   const { id } = await params
 
-  // SSR prefetch intentionally skipped — server cannot reach the backend API.
-  // RiskDetailLayout will fetch client-side on mount using axiosInstance.
   return <RiskDetailLayout id={id}>{children}</RiskDetailLayout>
 }
 
