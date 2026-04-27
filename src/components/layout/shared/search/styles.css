@@ -143,7 +143,7 @@ kbd {
   margin-inline-start: auto;
   margin-inline-end: 8px;
   flex-wrap: nowrap;
-  max-width: 200px;
+  max-inline-size: 200px;
   overflow: hidden;
 }
 
@@ -163,11 +163,11 @@ kbd {
 
 /* RTL-specific text direction for search results */
 [dir='rtl'] [cmdk-item] {
-  text-align: right;
+  text-align: end;
 }
 
 [dir='rtl'] [cmdk-group-heading] {
-  text-align: right;
+  text-align: end;
 }
 
 /* Ensure proper spacing for parent display in RTL */
@@ -178,11 +178,11 @@ kbd {
 
 /* Menu section styling */
 .menu-section {
-  border-bottom: 1px solid var(--border-color);
+  border-block-end: 1px solid var(--border-color);
 }
 
 .menu-section:last-child {
-  border-bottom: none;
+  border-block-end: none;
 }
 
 /* Enhanced keyboard navigation feedback */
@@ -193,7 +193,9 @@ kbd {
 
 /* Smooth transitions for better UX */
 [cmdk-item] {
-  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+  transition:
+    background-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
 }
 
 /* Arabic text optimization */
@@ -203,11 +205,123 @@ kbd {
 
 /* Search input RTL improvements */
 [dir='rtl'] [cmdk-input] {
-  text-align: right;
+  text-align: end;
 }
 
 /* Parent path separator styling */
 .menu-path-separator {
   opacity: 0.6;
-  margin: 0 2px;
+  margin-block: 0;
+  margin-inline: 2px;
+}
+
+/* ============================================================
+   DEFAULT SUGGESTIONS — UI enhancements only (no logic change)
+   ============================================================ */
+
+/* Outer grid: two equal columns with breathing room */
+.ds-suggestions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding-block: 16px;
+  padding-inline: 20px;
+  column-gap: 32px;
+  row-gap: 24px;
+  align-content: start;
+}
+
+/* Each section column */
+.ds-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Section heading */
+.ds-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--mui-palette-text-disabled);
+  padding-inline: 8px;
+  margin-block-end: 2px;
+}
+
+/* Module row — slightly elevated look */
+.ds-module-row {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.ds-module-row:hover,
+.ds-module-row:focus-visible {
+  border-color: var(--border-color);
+  background: var(--mui-palette-action-hover);
+}
+.ds-module-row--expanded {
+  border-color: var(--border-color);
+  background: var(--mui-palette-action-hover);
+}
+
+/* Icon wrapper for module items — subtle tinted circle */
+.ds-module-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 6px;
+  background: var(--mui-palette-primary-lightOpacity);
+  color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+/* Chevron on module rows */
+.ds-chevron {
+  font-size: 16px;
+  color: var(--mui-palette-text-disabled);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+/* Submenu indented list */
+.ds-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-block-start: 2px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--border-color);
+  margin-inline-start: 20px;
+}
+
+/* Sub-page link icon */
+.ds-subpage-icon {
+  color: var(--mui-palette-text-disabled);
+}
+
+/* Regular (non-module) item icon wrapper */
+.ds-item-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 6px;
+  background: var(--mui-palette-action-hover);
+  color: var(--mui-palette-text-secondary);
+  flex-shrink: 0;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.ds-regular-item:hover .ds-item-icon-wrap,
+.ds-regular-item:focus-visible .ds-item-icon-wrap {
+  background: var(--mui-palette-primary-lightOpacity);
+  color: var(--primary-color);
 }

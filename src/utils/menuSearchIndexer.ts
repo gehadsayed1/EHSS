@@ -24,24 +24,26 @@ export type SearchItem = {
 
 // Arabic text normalization helper
 const normalizeArabic = (text: string): string => {
-  return text
-    // Normalize Alef variations
-    .replace(/[أإآ]/g, 'ا')
-    // Remove diacritics (fatha, damma, kasra, shadda, etc.)
-    .replace(/[\u064B-\u0652]/g, '')
-    // Normalize Teh Marbuta to Heh
-    .replace(/ة/g, 'ه')
-    // Normalize Alef Maqsura to Ya
-    .replace(/[ى]/g, 'ي')
-    // Normalize Waw with Hamza to Waw
-    .replace(/[ؤ]/g, 'و')
-    // Normalize Ya with Hamza to Ya
-    .replace(/[ئ]/g, 'ي')
-    // Remove Tatweel (Kashida)
-    .replace(/ـ/g, '')
-    // Trim and lowercase
-    .trim()
-    .toLowerCase()
+  return (
+    text
+      // Normalize Alef variations
+      .replace(/[أإآ]/g, 'ا')
+      // Remove diacritics (fatha, damma, kasra, shadda, etc.)
+      .replace(/[\u064B-\u0652]/g, '')
+      // Normalize Teh Marbuta to Heh
+      .replace(/ة/g, 'ه')
+      // Normalize Alef Maqsura to Ya
+      .replace(/[ى]/g, 'ي')
+      // Normalize Waw with Hamza to Waw
+      .replace(/[ؤ]/g, 'و')
+      // Normalize Ya with Hamza to Ya
+      .replace(/[ئ]/g, 'ي')
+      // Remove Tatweel (Kashida)
+      .replace(/ـ/g, '')
+      // Trim and lowercase
+      .trim()
+      .toLowerCase()
+  )
 }
 
 // English text normalization helper
@@ -57,7 +59,10 @@ export const normalizeText = (text: string, isArabic: boolean = false): string =
 
 // Tokenize query into individual words
 export const tokenizeQuery = (query: string): string[] => {
-  return query.split(/\s+/).map(token => token.trim()).filter(Boolean)
+  return query
+    .split(/\s+/)
+    .map(token => token.trim())
+    .filter(Boolean)
 }
 
 // Detect if text contains Arabic characters
@@ -95,7 +100,10 @@ const extractLabelText = (label: any, fallback: string = ''): string => {
 // Generate unique ID for menu items
 const generateId = (label: string, parent?: string, index?: number): string => {
   const parts = [parent, label, index].filter(Boolean)
-  return parts.join('-').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '-').toLowerCase()
+  return parts
+    .join('-')
+    .replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '-')
+    .toLowerCase()
 }
 
 // Flatten menu tree into searchable array
@@ -130,9 +138,11 @@ export const createMenuSearchIndex = (
       } catch {
         // Fallback to dictionary if available
         if (dictionary && dictionary.navigation) {
-          const navKey = (Object.keys(dictionary.navigation) as Array<keyof typeof dictionary.navigation>).find(key => 
-            dictionary.navigation[key] === item.label || 
-            (typeof item.label === 'function' && dictionary.navigation[key] === (item.label as () => string | ReactNode)())
+          const navKey = (Object.keys(dictionary.navigation) as Array<keyof typeof dictionary.navigation>).find(
+            key =>
+              dictionary.navigation[key] === item.label ||
+              (typeof item.label === 'function' &&
+                dictionary.navigation[key] === (item.label as () => string | ReactNode)())
           )
           if (navKey) {
             labelEn = dictionary.navigation[navKey] || navKey
@@ -142,8 +152,8 @@ export const createMenuSearchIndex = (
       }
     } else if (dictionary && dictionary.navigation) {
       // Try to find matching key in dictionary
-      const navKey = (Object.keys(dictionary.navigation) as Array<keyof typeof dictionary.navigation>).find(key => 
-        dictionary.navigation[key] === item.label
+      const navKey = (Object.keys(dictionary.navigation) as Array<keyof typeof dictionary.navigation>).find(
+        key => dictionary.navigation[key] === item.label
       )
       if (navKey) {
         labelEn = dictionary.navigation[navKey] || navKey
@@ -173,17 +183,17 @@ export const createMenuSearchIndex = (
 
       // Generate unique ID using route to ensure uniqueness
       const uniqueItemId = generateId(labelEn + item.href, parentPath.join('-'), parentPath.length)
-      
+
       // Generate keywords
       const keywordsEn = generateKeywords(labelEn, 'en')
       const keywordsAr = generateKeywords(labelAr, 'ar')
-      
+
       // Precompute normalized fields for performance
       const normalizedEn = normalizeText(labelEn, false)
       const normalizedAr = normalizeText(labelAr, true)
       const normalizedKeywordsEn = keywordsEn.map(k => normalizeText(k, false))
       const normalizedKeywordsAr = keywordsAr.map(k => normalizeText(k, true))
-      
+
       // Build parent hierarchy
       const parentsEn = parentLabels.map(pl => pl.en)
       const parentsAr = parentLabels.map(pl => pl.ar)
@@ -212,8 +222,8 @@ export const createMenuSearchIndex = (
       console.debug('📁 Menu section (no route):', labelEn)
     } else {
       // Debug: Log menu items without href
-      console.warn('⚠️ Menu item missing href:', { 
-        label: labelEn, 
+      console.warn('⚠️ Menu item missing href:', {
+        label: labelEn,
         labelAr: labelAr,
         hasChildren: 'children' in item,
         itemKeys: Object.keys(item)
@@ -239,17 +249,17 @@ export const createMenuSearchIndex = (
 // Generate keywords for better search matching
 const generateKeywords = (label: string, language: 'en' | 'ar'): string[] => {
   const keywords: string[] = []
-  
+
   // Add the original label
   keywords.push(label)
-  
+
   // Add normalized version
   keywords.push(normalizeText(label, language === 'ar'))
-  
+
   // Split by common words and add parts
   const parts = label.split(/[\s\-_\/]+/)
   keywords.push(...parts.filter(part => part.length > 2))
-  
+
   // Language-specific keyword generation
   if (language === 'en') {
     // Add singular form (remove trailing 's')
@@ -274,7 +284,7 @@ const generateKeywords = (label: string, language: 'en' | 'ar'): string[] => {
       }
     })
   }
-  
+
   // Remove duplicates and return
   return [...new Set(keywords)]
 }
@@ -288,14 +298,14 @@ const calculateTokenScore = (
   isArabicUI: boolean
 ): number => {
   let tokenScore = 0
-  
+
   // Language-aware scoring bias
   const currentLanguageBonus = isArabicUI ? 30 : 40
   const otherLanguageBonus = isArabicUI ? 40 : 30
-  
+
   // Use precomputed normalized fields for performance
   const { normalized_en, normalized_ar, normalized_keywords_en, normalized_keywords_ar } = item
-  
+
   // Exact match (highest score)
   if (isArabicToken) {
     if (item.label_ar.toLowerCase() === token.toLowerCase()) tokenScore += 100
@@ -304,11 +314,11 @@ const calculateTokenScore = (
     if (item.label_en.toLowerCase() === token.toLowerCase()) tokenScore += 100
     if (normalized_en === normalizedToken) tokenScore += 95
   }
-  
+
   // Cross-language exact match
   if (!isArabicToken && item.label_ar.toLowerCase() === token.toLowerCase()) tokenScore += 85
   if (isArabicToken && item.label_en.toLowerCase() === token.toLowerCase()) tokenScore += 85
-  
+
   // Starts with (high score) - language-aware
   if (isArabicToken) {
     if (normalized_ar.startsWith(normalizedToken)) tokenScore += currentLanguageBonus
@@ -317,7 +327,7 @@ const calculateTokenScore = (
     if (normalized_en.startsWith(normalizedToken)) tokenScore += currentLanguageBonus
     if (normalized_ar.startsWith(normalizedToken)) tokenScore += otherLanguageBonus
   }
-  
+
   // Includes (medium score) - language-aware
   if (isArabicToken) {
     if (normalized_ar.includes(normalizedToken)) tokenScore += 20
@@ -326,7 +336,7 @@ const calculateTokenScore = (
     if (normalized_en.includes(normalizedToken)) tokenScore += 20
     if (normalized_ar.includes(normalizedToken)) tokenScore += 15
   }
-  
+
   // Keywords matching (lower score) - use precomputed normalized keywords
   if (isArabicToken) {
     normalized_keywords_ar.forEach(keyword => {
@@ -343,68 +353,65 @@ const calculateTokenScore = (
       if (keyword.includes(normalizedToken)) tokenScore += 8
     })
   }
-  
+
   // Parent hierarchy matching (bonus score)
   if (item.parents_en || item.parents_ar) {
     const parents = isArabicToken ? item.parents_ar : item.parents_en
-    const normalizedParents = isArabicToken ? 
-      item.parents_ar?.map(p => normalizeText(p, true)) : 
-      item.parents_en?.map(p => normalizeText(p, false))
-    
+    const normalizedParents = isArabicToken
+      ? item.parents_ar?.map(p => normalizeText(p, true))
+      : item.parents_en?.map(p => normalizeText(p, false))
+
     normalizedParents?.forEach(parent => {
       if (parent.includes(normalizedToken)) tokenScore += 3
     })
   }
-  
+
   return tokenScore
 }
 
 // Enhanced search function with tokenized matching and language-aware ranking
-export const searchMenuItems = (
-  searchItems: SearchItem[],
-  query: string,
-  locale: Locale = 'en'
-): SearchItem[] => {
+export const searchMenuItems = (searchItems: SearchItem[], query: string, locale: Locale = 'en'): SearchItem[] => {
   if (!query.trim()) return []
 
   // Tokenize query for multi-word and mixed-language support
   const tokens = tokenizeQuery(query)
-  const isArabicUI = locale === 'ar'
+
+  // Detect query language from the query itself, NOT from the UI locale.
+  // This ensures Arabic queries work in English locale and vice versa.
+  const isArabicUI = isArabicText(query) ? true : locale === 'ar'
 
   const scoredItems = searchItems.map(item => {
     let totalScore = 0
-    
+
     // Calculate score for each token and aggregate
     tokens.forEach(token => {
       const normalizedToken = normalizeText(token, isArabicToken(token))
       const tokenIsArabic = isArabicToken(token)
-      
-      const tokenScore = calculateTokenScore(
-        token,
-        normalizedToken,
-        tokenIsArabic,
-        item,
-        isArabicUI
-      )
-      
+
+      const tokenScore = calculateTokenScore(token, normalizedToken, tokenIsArabic, item, isArabicUI)
+
       totalScore += tokenScore
     })
-    
+
     // Bonus for matching all tokens (perfect match)
     if (tokens.length > 1) {
       const allTokensMatched = tokens.every(token => {
         const normalizedToken = normalizeText(token, isArabicToken(token))
         const tokenIsArabic = isArabicToken(token)
-        
+
         if (tokenIsArabic) {
-          return item.normalized_ar.includes(normalizedToken) || 
-                 item.normalized_keywords_ar.some(k => k.includes(normalizedToken))
+          return (
+            item.normalized_ar.includes(normalizedToken) ||
+            item.normalized_keywords_ar.some(k => k.includes(normalizedToken))
+          )
         } else {
-          return item.normalized_en.includes(normalizedToken) || 
-                 item.normalized_keywords_en.some(k => k.includes(normalizedToken))
+          return (
+            item.normalized_en.includes(normalizedToken) ||
+            item.normalized_keywords_en.some(k => k.includes(normalizedToken))
+          )
         }
       })
-      
+
       if (allTokensMatched) {
         totalScore += tokens.length * 10 // Bonus for matching all tokens
       }
@@ -421,11 +428,11 @@ export const searchMenuItems = (
       if (b.score !== a.score) {
         return b.score - a.score
       }
-      
+
       // Secondary sort: by label (alphabetical) for consistent ordering
       const labelA = isArabicUI ? a.item.label_ar : a.item.label_en
       const labelB = isArabicUI ? b.item.label_ar : b.item.label_en
-      
+
       return labelA.localeCompare(labelB)
     })
     .map(({ item }) => item)

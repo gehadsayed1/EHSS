@@ -38,15 +38,14 @@ const getNavLabel = (value: unknown, fallback: string): string => {
   return typeof value === 'string' ? value : fallback
 }
 
-const DefaultSuggestions = ({
-  setOpen
-}: {
-  setOpen: (value: boolean) => void
-}): React.JSX.Element => {
+const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }): React.JSX.Element => {
   const { lang } = useParams()
   const locale = lang as Locale
 
   const [expandedModules, setExpandedModules] = React.useState<Set<string>>(new Set())
+
+  // Get dictionary for translations - reactive to locale changes
+  const dictionary = React.useMemo(() => getClientDictionary(locale), [locale]) as any
 
   // ✅ Unified Materio-style item class
   const itemClass =
@@ -57,13 +56,9 @@ const DefaultSuggestions = ({
   // ==============================
   const modulesData = React.useMemo<ModuleItem[]>(() => {
     try {
-      const dictionary = getClientDictionary(locale)
       const menu = verticalMenuData(dictionary)
 
-      const modulesLabel = getNavLabel(
-        dictionary.navigation?.modules,
-        'EHSS Modules'
-      )
+      const modulesLabel = getNavLabel(dictionary.navigation?.modules, 'EHSS Modules')
 
       const section = menu.find(s => s.label === modulesLabel)
 
@@ -81,37 +76,30 @@ const DefaultSuggestions = ({
 
         return {
           id: module.id ?? `module-${module.label}`,
-          name:
-            locale === 'ar'
-              ? module.label_ar ?? module.label
-              : module.label_en ?? module.label,
+          name: locale === 'ar' ? (module.label_ar ?? module.label) : (module.label_en ?? module.label),
           icon: module.icon,
-          pages:
-            (module.children ?? []).map(child => {
-              const c = child as {
-                label: string
-                label_en?: string
-                label_ar?: string
-                href: string
-                icon?: string
-              }
+          pages: (module.children ?? []).map(child => {
+            const c = child as {
+              label: string
+              label_en?: string
+              label_ar?: string
+              href: string
+              icon?: string
+            }
 
-              return {
-                label:
-                  locale === 'ar'
-                    ? c.label_ar ?? c.label
-                    : c.label_en ?? c.label,
-                href: c.href,
-                icon: c.icon
-              }
-            })
+            return {
+              label: locale === 'ar' ? (c.label_ar ?? c.label) : (c.label_en ?? c.label),
+              href: c.href,
+              icon: c.icon
+            }
+          })
         }
       })
     } catch (error) {
       console.error('Modules parsing error:', error)
       return []
     }
-  }, [locale])
+  }, [locale, dictionary])
 
   const toggleModule = (id: string): void => {
     setExpandedModules(prev => {
@@ -122,78 +110,123 @@ const DefaultSuggestions = ({
   }
 
   // ==============================
-  // Default Sections
+  // Default Sections - Localized (reactive to locale changes)
   // ==============================
- const defaultSections: SuggestionSection[] = [
-  {
-    sectionLabel: 'Popular Searches',
-    items: [
-      { label: 'Analytics', href: '/dashboards/analytics', icon: 'ri-bar-chart-line' },
-      { label: 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
-      { label: 'eCommerce', href: '/dashboards/ecommerce', icon: 'ri-shopping-bag-3-line' },
-      { label: 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
+  const defaultSections: SuggestionSection[] = React.useMemo(() => {
+    const sections = [
+      {
+        sectionLabel: dictionary.search?.popularSearches || 'Popular Searches',
+        items: [
+          {
+            label: dictionary.search?.analytics || 'Analytics',
+            href: '/dashboards/analytics',
+            icon: 'ri-bar-chart-line'
+          },
+          { label: dictionary.search?.crm || 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
+          {
+            label: dictionary.search?.ecommerce || 'eCommerce',
+            href: '/dashboards/ecommerce',
+            icon: 'ri-shopping-bag-3-line'
+          },
+          { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
+        ]
+      },
+      {
+        sectionLabel: dictionary.search?.apps || 'Apps',
+        items: [
+          { label: dictionary.search?.calendar || 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
+          {
+            label: dictionary.search?.invoiceList || 'Invoice List',
+            href: '/apps/invoice/list',
+            icon: 'ri-file-list-3-line'
+          },
+          { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
+          {
+            label: dictionary.search?.rolesPermissions || 'Roles & Permissions',
+            href: '/apps/roles',
+            icon: 'ri-lock-unlock-line'
+          }
+        ]
+      },
+      {
+        sectionLabel: dictionary.search?.pages || 'Pages',
+        items: [
+          {
+            label: dictionary.search?.userProfile || 'User Profile',
+            href: '/pages/user-profile',
+            icon: 'ri-user-3-line'
+          },
+          {
+            label: dictionary.search?.accountSettings || 'Account Settings',
+            href: '/pages/account-settings',
+            icon: 'ri-settings-4-line'
+          },
+          {
+            label: dictionary.search?.pricing || 'Pricing',
+            href: '/pages/pricing',
+            icon: 'ri-money-dollar-circle-line'
+          },
+          { label: dictionary.search?.faq || 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
+        ]
+      },
+      {
+        sectionLabel: dictionary.search?.formsAndCharts || 'Forms & Charts',
+        items: [
+          {
+            label: dictionary.search?.formLayouts || 'Form Layouts',
+            href: '/forms/form-layouts',
+            icon: 'ri-file-text-line'
+          },
+          {
+            label: dictionary.search?.formValidation || 'Form Validation',
+            href: '/forms/form-validation',
+            icon: 'ri-checkbox-multiple-line'
+          },
+          {
+            label: dictionary.search?.formWizard || 'Form Wizard',
+            href: '/forms/form-wizard',
+            icon: 'ri-equalizer-line'
+          },
+          {
+            label: dictionary.search?.apexCharts || 'Apex Charts',
+            href: '/charts/apex-charts',
+            icon: 'ri-line-chart-line'
+          }
+        ]
+      }
     ]
-  },
-  {
-    sectionLabel: 'Apps',
-    items: [
-      { label: 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
-      { label: 'Invoice List', href: '/apps/invoice/list', icon: 'ri-file-list-3-line' },
-      { label: 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
-      { label: 'Roles & Permissions', href: '/apps/roles', icon: 'ri-lock-unlock-line' }
-    ]
-  },
-  {
-    sectionLabel: 'Pages',
-    items: [
-      { label: 'User Profile', href: '/pages/user-profile', icon: 'ri-user-3-line' },
-      { label: 'Account Settings', href: '/pages/account-settings', icon: 'ri-settings-4-line' },
-      { label: 'Pricing', href: '/pages/pricing', icon: 'ri-money-dollar-circle-line' },
-      { label: 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
-    ]
-  },
-  {
-    sectionLabel: 'Forms & Charts',
-    items: [
-      { label: 'Form Layouts', href: '/forms/form-layouts', icon: 'ri-file-text-line' },
-      { label: 'Form Validation', href: '/forms/form-validation', icon: 'ri-checkbox-multiple-line' },
-      { label: 'Form Wizard', href: '/forms/form-wizard', icon: 'ri-equalizer-line' },
-      { label: 'Apex Charts', href: '/charts/apex-charts', icon: 'ri-line-chart-line' }
-    ]
-  }
-]
+
+    return sections
+  }, [dictionary, locale])
 
   // ==============================
-  // Modules Section (styled same)
+  // Modules Section (styled same) - Localized (reactive to locale changes)
   // ==============================
-  const moduleSection: SuggestionSection = {
-    sectionLabel: 'Modules',
-    items: modulesData.map(m => ({
-      label: m.name,
-      href: '#',
-      icon: m.icon
-    }))
-  }
+  const moduleSection: SuggestionSection = React.useMemo(
+    () => ({
+      sectionLabel: dictionary.search?.modules || 'Modules',
+      items: modulesData.map(m => ({
+        label: m.name,
+        href: '#',
+        icon: m.icon
+      }))
+    }),
+    [dictionary, modulesData, locale]
+  )
 
-  const sections: SuggestionSection[] = [
-    defaultSections[0],
-    moduleSection,
-    ...defaultSections.slice(1)
-  ]
+  const sections: SuggestionSection[] = React.useMemo(
+    () => [defaultSections[0], moduleSection, ...defaultSections.slice(1)],
+    [defaultSections, moduleSection]
+  )
 
   // ==============================
   // Render
   // ==============================
   return (
-    <div className='flex grow flex-wrap gap-x-[48px] gap-y-8 plb-14 pli-16 overflow-y-auto bs-full'>
+    <div key={`search-suggestions-${locale}`} className='ds-suggestions-grid overflow-y-auto bs-full'>
       {sections.map((section, idx) => (
-        <div
-          key={idx}
-          className='flex flex-col gap-3 basis-full sm:basis-[calc((100%-3rem)/2)]'
-        >
-          <p className='text-xs uppercase text-textDisabled tracking-[0.8px] px-2'>
-            {section.sectionLabel}
-          </p>
+        <div key={idx} className='ds-section'>
+          <p className='ds-section-label'>{section.sectionLabel}</p>
 
           <ul className='flex flex-col gap-1'>
             {section.items.map((item, i) => {
@@ -212,33 +245,38 @@ const DefaultSuggestions = ({
                         onKeyDown={e => {
                           if (e.key === 'Enter') toggleModule(module.id)
                         }}
-                        className={classnames(itemClass, 'justify-between')}
+                        className={classnames(itemClass, 'ds-module-row justify-between', {
+                          'ds-module-row--expanded': isExpanded
+                        })}
                       >
                         <div className='flex items-center gap-2 overflow-hidden'>
                           {item.icon && (
-                            <i className={classnames(item.icon, 'text-xl')} />
+                            <span className='ds-module-icon-wrap'>
+                              <i className={classnames(item.icon, 'text-xl')} />
+                            </span>
                           )}
-                          <span className='truncate'>{item.label}</span>
+                          <span className='truncate font-medium'>{item.label}</span>
                         </div>
 
                         <i
-                          className={`ri-arrow-${
-                            isExpanded ? 'up' : 'down'
-                          }-s-line text-sm`}
+                          className={classnames(
+                            'ds-chevron',
+                            isExpanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'
+                          )}
                         />
                       </div>
 
                       {/* Submenu */}
                       {isExpanded && (
-                        <ul className='flex flex-col gap-1 mt-1 ml-6'>
+                        <ul className='ds-submenu'>
                           {module.pages.map((page, pIdx) => (
                             <li key={pIdx}>
                               <Link
                                 href={getLocalizedUrl(page.href, locale)}
-                                className={classnames(itemClass, 'text-sm')}
+                                className={classnames(itemClass, 'ds-subpage text-sm')}
                                 onClick={() => setOpen(false)}
                               >
-                                {page.icon && <i className='text-base' />}
+                                {page.icon && <i className={classnames(page.icon, 'text-base ds-subpage-icon')} />}
                                 <span className='truncate'>{page.label}</span>
                               </Link>
                             </li>
@@ -249,11 +287,13 @@ const DefaultSuggestions = ({
                   ) : (
                     <Link
                       href={getLocalizedUrl(item.href, locale)}
-                      className={itemClass}
+                      className={classnames(itemClass, 'ds-regular-item')}
                       onClick={() => setOpen(false)}
                     >
                       {item.icon && (
-                        <i className={classnames(item.icon, 'text-xl')} />
+                        <span className='ds-item-icon-wrap'>
+                          <i className={classnames(item.icon, 'text-xl')} />
+                        </span>
                       )}
                       <span className='truncate'>{item.label}</span>
                     </Link>
