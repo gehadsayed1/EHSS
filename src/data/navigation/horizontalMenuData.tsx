@@ -1,89 +1,272 @@
+// Type Imports
 import type { HorizontalMenuDataType } from '@/types/menuTypes'
 import type { getDictionary } from '@/utils/getDictionary'
 
-const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>): HorizontalMenuDataType[] => [
-  {
-    label: (dictionary['navigation'] as any)?.dashboards || 'Dashboards',
-    icon: 'ri-home-smile-line',
-    children: [
-      {
-        label: (dictionary['navigation'] as any)?.analytics || 'Analytics',
-        icon: 'ri-bar-chart-line',
-        href: '/dashboards/analytics'
-      }
-    ]
-  },
-
-  {
-    label: (dictionary['navigation'] as any)?.modules || 'EHSS Modules',
-    icon: 'ri-apps-line',
-    children: [
-      {
-        label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
-        icon: 'ri-alarm-warning-line',
-        children: [
-          {
-            label: (dictionary['navigation'] as any)?.reportIncident || 'Report Incident',
-            href: '/incidents/report'
-          },
-          {
-            label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
-            href: '/incidents'
-          },
-          {
-            label: (dictionary['navigation'] as any)?.investigations || 'Investigations',
-            href: '/incidents/investigations'
-          },
-          {
-            label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
-            href: '/incidents/actions'
-          }
-        ]
-      },
-      {
-        label: dictionary['navigation'].riskManagement || 'Risk Management',
-        icon: 'ri-shield-check-line',
-        children: [
-          {
-            label: (dictionary['navigation'] as any)?.risk || 'Risk Register',
-            href: '/risk-management/register'
-          }
-        ]
-      },
-      {
-        label: (dictionary['navigation'] as any)?.operationsSafety || 'Operations & Safety',
-        icon: 'ri-tools-line',
-        children: [
-          {
-            label: 'Permits',
-            href: '/operations-safety/permits'
-          }
-        ]
-      },
-      {
-        label: (dictionary['navigation'] as any)?.documentLibrary_title || 'Document Library',
-        icon: 'ri-folder-open-line',
-        href: '/document-library'
-      }
-    ]
-  },
-
-  {
-    label: dictionary['navigation'].settings || 'Settings',
-    icon: 'ri-settings-3-line',
-    children: [
-      {
-        label: dictionary['navigation'].userProfile || 'User Profile',
-        icon: 'ri-user-settings-line',
-        href: '/pages/user-profile'
-      },
-      {
-        label: dictionary['navigation'].rolesPermissions || 'Roles & Permissions',
-        icon: 'ri-lock-2-line',
-        href: '/apps/roles'
-      }
-    ]
-  }
-]
+const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>): HorizontalMenuDataType[] => {
+  return [
+    {
+      label: (dictionary['navigation'] as any)?.dashboards || 'Dashboards',
+      icon: 'ri-home-smile-line',
+      children: [
+        {
+          label: (dictionary['navigation'] as any)?.analytics || 'Analytics',
+          href: '/dashboards/analytics'
+        }
+      ]
+    },
+    {
+      label: (dictionary['navigation'] as any)?.modules || 'EHSS Modules',
+      children: [
+        // Module 1: Master Data & Compliance Management
+        {
+          label: (dictionary['navigation'] as any)?.module1_title || 'Master Data & Compliance Management',
+          icon: 'ri-database-2-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.company_info || 'Company Info',
+              href: '/master-data-compliance-management/company-info'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.safety_policy || 'Safety Policy',
+              href: '/master-data-compliance-management/safety-policy'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.safety_structure || 'Safety Structure',
+              href: '/master-data-compliance-management/safety-structure'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.licenses_management || 'Licenses Management',
+              href: '/master-data-compliance-management/licenses'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.contracts_management || 'Contracts Management',
+              href: '/master-data-compliance-management/contracts'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.external_entities_management || 'External Entities Management',
+              href: '/master-data-compliance-management/external-entities'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.employees_management || 'Employees Management',
+              href: '/master-data-compliance-management/employees'
+            },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module1_services.roles_permissions || 'Roles & Permissions',
+            //   href: '/master-data-compliance-management/roles-permissions'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module1_services.alerts_reminders_system || 'Alerts & Reminders System',
+            //   href: '/master-data-compliance-management/alerts-reminders'
+            // }
+          ]
+        },
+        // Module 2: Operations & Safety
+        {
+          label: (dictionary['navigation'] as any)?.operationsSafety || 'Operations & Safety',
+          icon: 'ri-safe-2-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.work_permits || 'Work Permits',
+              href: '/operations-safety/work-permits'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',
+              href: '/operations-safety/inspections'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.audit_review || 'Audit & Review',
+              href: '/operations-safety/audit-review'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',
+              href: '/operations-safety/ehs-management'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
+              href: '/operations-safety/confined-spaces'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
+              href: '/operations-safety/emergency-evacuation'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
+              href: '/operations-safety/equipment-safety'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.employee_observations || 'Employee Observations',
+              href: '/operations-safety/employee-observations'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.safety_tasks_evaluation || 'Safety Tasks Evaluation',
+              href: '/operations-safety/safety-tasks-evaluation'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
+              href: '/operations-safety/settings'
+            }
+          ]
+        },
+        // Module 3: Incidents & Investigation
+        {
+          label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
+          icon: 'ri-error-warning-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
+              href: '/incidents/dashboard'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
+              href: '/incidents'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
+              href: '/incidents/actions'
+            }
+          ]
+        },
+        // Module 4: Training & Capacity Building
+        {
+          label: (dictionary['navigation'] as any)?.module4_title || 'Training & Capacity Building',
+          icon: 'ri-building-2-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.trainingStatistics || 'Training Statistics',
+              href: '/apps/training/dashboard'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
+              href: '/training-capacity-building/training-programs'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_planning || 'Training Planning',
+              href: '/training-capacity-building/training-planning'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
+              href: '/training-capacity-building/training-attendance'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
+              href: '/training-capacity-building/training-certificates'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
+              href: '/training-capacity-building/training-evaluation'
+            }
+          ]
+        },
+        // Module 5: Reports & Analytics
+        {
+          label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
+          icon: 'ri-file-ai-2-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
+              href: '/reports-analytics/operational-reports'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
+              href: '/reports-analytics/incident-reports'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
+              href: '/reports-analytics/training-reports'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
+              href: '/reports-analytics/executive-summaries'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
+              href: '/reports-analytics/dashboards-kpi'
+            }
+          ]
+        },
+        // Module 6: Risk Management
+        {
+          label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
+          icon: 'ri-asterisk',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.risk || (dictionary['navigation'] as any)?.module6_services.risk_register || 'Risk Register',
+              href: '/risk-management/risk-listing'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
+              href: '/risk-management/job-risk-analysis'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
+              href: '/risk-management/hazard-identification'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
+              href: '/risk-management/controls-management'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
+              href: '/risk-management/statistics'
+            }
+          ]
+        },
+        // First Aid
+        {
+          label: (dictionary['navigation'] as any)?.first_aid || 'First Aid',
+          icon: 'ri-first-aid-kit-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.firstAidDashboard || 'First Aid Dashboard',
+              href: '/first-aid/dashboard'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.firstAidBoxes || 'First Aid Boxes',
+              href: '/first-aid/boxes'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.firstAidAlerts || 'First Aid Alerts',
+              href: '/first-aid/alerts'
+            }
+          ]
+        },
+        // Document Library
+        {
+          label: (dictionary['navigation'] as any)?.documentLibrary_title || 'Document Library',
+          icon: 'ri-book-open-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.documentLibrary_services.documents || 'Documents',
+              href: '/document-library'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.documentLibrary_services.categories || 'Categories',
+              href: '/document-library/categories'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.documentLibrary_services.dashboard || 'Dashboard',
+              href: '/document-library/dashboard'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      label: (dictionary['navigation'] as any)?.settings || 'Settings',
+      children: [
+        {
+          label: (dictionary['navigation'] as any)?.userProfile || 'User Profile',
+          icon: 'ri-user-settings-line',
+          href: '/pages/user-profile'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.rolesPermissions || 'Roles & Permissions',
+          icon: 'ri-lock-2-line',
+          href: '/apps/roles'
+        }
+      ]
+    }
+  ]
+}
 
 export default horizontalMenuData

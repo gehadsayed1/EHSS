@@ -1,5 +1,8 @@
 {
   "navigation": {
+    "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
+    "companyProfile":"ملف الشركة",
+    "main": "الرئيسية",
     "dashboards": "لوحات القيادة",
     "crm": "إدارة علاقات العملاء",
     "analytics": "تحليلات",
