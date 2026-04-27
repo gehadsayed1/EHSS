@@ -177,7 +177,7 @@ const getFilteredResults = (sections: Section[]) => {
 }
 
 // Footer component for the search menu
-const CommandFooter = () => {
+const CommandFooter = ({ dictionary }: { dictionary: any }) => {
   return (
     <div cmdk-footer=''>
       <div className='flex items-center gap-1'>
@@ -187,17 +187,17 @@ const CommandFooter = () => {
         <kbd>
           <i className='ri-arrow-down-line text-base' />
         </kbd>
-        <span>to navigate</span>
+        <span>{(dictionary as any).search?.toNavigate || 'to navigate'}</span>
       </div>
       <div className='flex items-center gap-1'>
         <kbd>
           <i className='ri-corner-down-left-line text-base' />
         </kbd>
-        <span>to open</span>
+        <span>{(dictionary as any).search?.toOpen || 'to open'}</span>
       </div>
       <div className='flex items-center gap-1'>
         <kbd>esc</kbd>
-        <span>to close</span>
+        <span>{(dictionary as any).search?.toClose || 'to close'}</span>
       </div>
     </div>
   )
@@ -217,11 +217,13 @@ const NavSearch = () => {
   const { isBreakpointReached } = useVerticalNav()
   const isAboveMdScreen = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'))
 
+  // Get dictionary for translations
+  const dictionary = getClientDictionary(locale as Locale)
+
   // Initialize menu search index
   useEffect(() => {
     const initializeMenuSearch = () => {
       try {
-        const dictionary = getClientDictionary(locale as Locale)
         const menuData = verticalMenuData(dictionary)
         const searchIndex = createMenuSearchIndex(menuData, dictionary, locale as Locale)
         setMenuSearchItems(searchIndex)
@@ -231,7 +233,7 @@ const NavSearch = () => {
     }
 
     initializeMenuSearch()
-  }, [locale])
+  }, [locale, dictionary])
 
   // When an item is selected from the search results
   const onSearchItemSelect = (item: Item | MenuItem) => {
@@ -382,7 +384,7 @@ const NavSearch = () => {
           <IconButton className='text-textPrimary' onClick={() => setOpen(true)} suppressHydrationWarning>
             <i className='ri-search-line text-textPrimary' />
           </IconButton>
-          <div className='whitespace-nowrap select-none text-textDisabled'>Search ⌘K</div>
+          <div className='whitespace-nowrap select-none text-textDisabled'>{(dictionary as any).search?.searchWithShortcut || 'Search ⌘K'}</div>
         </div>
       )}
       <CommandDialog open={open} onOpenChange={setOpen}>
@@ -442,7 +444,7 @@ const NavSearch = () => {
             <DefaultSuggestions setOpen={setOpen} />
           )}
         </CommandList>
-        {isAboveMdScreen && <CommandFooter />}
+        {isAboveMdScreen && <CommandFooter dictionary={dictionary} />}
       </CommandDialog>
     </>
   )

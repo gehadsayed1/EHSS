@@ -36,7 +36,7 @@ const ModuleDropdown: React.FC<ModuleDropdownProps> = ({ module, locale, current
         section.label === (dictionary['navigation'] as any)?.modules
       )
 
-      if (!ehssSection || !ehssSection.children) {
+      if (!ehssSection || !('children' in ehssSection) || !ehssSection.children) {
         return []
       }
 
@@ -48,7 +48,7 @@ const ModuleDropdown: React.FC<ModuleDropdownProps> = ({ module, locale, current
         return moduleName === module.name
       })
 
-      if (!moduleSection || !moduleSection.children) {
+      if (!moduleSection || !('children' in moduleSection) || !moduleSection.children) {
         return []
       }
 

@@ -48,6 +48,9 @@ const DefaultSuggestions = ({
 
   const [expandedModules, setExpandedModules] = React.useState<Set<string>>(new Set())
 
+  // Get dictionary for translations
+  const dictionary = getClientDictionary(locale) as any & { search?: Record<string, string> }
+
   // ✅ Unified Materio-style item class
   const itemClass =
     'flex items-center gap-2 px-2 py-1.5 rounded-md text-[15px] leading-[1.4667] cursor-pointer text-textPrimary hover:bg-actionHover focus-visible:bg-actionHover focus-visible:outline-none transition-colors'
@@ -57,7 +60,6 @@ const DefaultSuggestions = ({
   // ==============================
   const modulesData = React.useMemo<ModuleItem[]>(() => {
     try {
-      const dictionary = getClientDictionary(locale)
       const menu = verticalMenuData(dictionary)
 
       const modulesLabel = getNavLabel(
@@ -111,7 +113,7 @@ const DefaultSuggestions = ({
       console.error('Modules parsing error:', error)
       return []
     }
-  }, [locale])
+  }, [locale, dictionary])
 
   const toggleModule = (id: string): void => {
     setExpandedModules(prev => {
@@ -122,52 +124,52 @@ const DefaultSuggestions = ({
   }
 
   // ==============================
-  // Default Sections
+  // Default Sections - Localized
   // ==============================
  const defaultSections: SuggestionSection[] = [
   {
-    sectionLabel: 'Popular Searches',
+    sectionLabel: dictionary.search?.popularSearches || 'Popular Searches',
     items: [
-      { label: 'Analytics', href: '/dashboards/analytics', icon: 'ri-bar-chart-line' },
-      { label: 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
-      { label: 'eCommerce', href: '/dashboards/ecommerce', icon: 'ri-shopping-bag-3-line' },
-      { label: 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
+      { label: dictionary.search?.analytics || 'Analytics', href: '/dashboards/analytics', icon: 'ri-bar-chart-line' },
+      { label: dictionary.search?.crm || 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
+      { label: dictionary.search?.ecommerce || 'eCommerce', href: '/dashboards/ecommerce', icon: 'ri-shopping-bag-3-line' },
+      { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
     ]
   },
   {
-    sectionLabel: 'Apps',
+    sectionLabel: dictionary.search?.apps || 'Apps',
     items: [
-      { label: 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
-      { label: 'Invoice List', href: '/apps/invoice/list', icon: 'ri-file-list-3-line' },
-      { label: 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
-      { label: 'Roles & Permissions', href: '/apps/roles', icon: 'ri-lock-unlock-line' }
+      { label: dictionary.search?.calendar || 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
+      { label: dictionary.search?.invoiceList || 'Invoice List', href: '/apps/invoice/list', icon: 'ri-file-list-3-line' },
+      { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
+      { label: dictionary.search?.rolesPermissions || 'Roles & Permissions', href: '/apps/roles', icon: 'ri-lock-unlock-line' }
     ]
   },
   {
-    sectionLabel: 'Pages',
+    sectionLabel: dictionary.search?.pages || 'Pages',
     items: [
-      { label: 'User Profile', href: '/pages/user-profile', icon: 'ri-user-3-line' },
-      { label: 'Account Settings', href: '/pages/account-settings', icon: 'ri-settings-4-line' },
-      { label: 'Pricing', href: '/pages/pricing', icon: 'ri-money-dollar-circle-line' },
-      { label: 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
+      { label: dictionary.search?.userProfile || 'User Profile', href: '/pages/user-profile', icon: 'ri-user-3-line' },
+      { label: dictionary.search?.accountSettings || 'Account Settings', href: '/pages/account-settings', icon: 'ri-settings-4-line' },
+      { label: dictionary.search?.pricing || 'Pricing', href: '/pages/pricing', icon: 'ri-money-dollar-circle-line' },
+      { label: dictionary.search?.faq || 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
     ]
   },
   {
-    sectionLabel: 'Forms & Charts',
+    sectionLabel: dictionary.search?.formsAndCharts || 'Forms & Charts',
     items: [
-      { label: 'Form Layouts', href: '/forms/form-layouts', icon: 'ri-file-text-line' },
-      { label: 'Form Validation', href: '/forms/form-validation', icon: 'ri-checkbox-multiple-line' },
-      { label: 'Form Wizard', href: '/forms/form-wizard', icon: 'ri-equalizer-line' },
-      { label: 'Apex Charts', href: '/charts/apex-charts', icon: 'ri-line-chart-line' }
+      { label: dictionary.search?.formLayouts || 'Form Layouts', href: '/forms/form-layouts', icon: 'ri-file-text-line' },
+      { label: dictionary.search?.formValidation || 'Form Validation', href: '/forms/form-validation', icon: 'ri-checkbox-multiple-line' },
+      { label: dictionary.search?.formWizard || 'Form Wizard', href: '/forms/form-wizard', icon: 'ri-equalizer-line' },
+      { label: dictionary.search?.apexCharts || 'Apex Charts', href: '/charts/apex-charts', icon: 'ri-line-chart-line' }
     ]
   }
 ]
 
   // ==============================
-  // Modules Section (styled same)
+  // Modules Section (styled same) - Localized
   // ==============================
   const moduleSection: SuggestionSection = {
-    sectionLabel: 'Modules',
+    sectionLabel: dictionary.search?.modules || 'Modules',
     items: modulesData.map(m => ({
       label: m.name,
       href: '#',
