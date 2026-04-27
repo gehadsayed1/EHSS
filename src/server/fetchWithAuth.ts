@@ -51,6 +51,11 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
 
   const url = `${API_BASE}${path}`
 
+  // Debug: Log the URL being fetched (only in development)
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`[serverFetch] Fetching: ${url}`)
+  }
+
   const response = await fetch(url, {
     ...options,
     // next: { revalidate: 0 } is the Next.js 15/16 equivalent of cache: 'no-store'
@@ -63,11 +68,23 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
     try {
       errorBody = await response.text()
     } catch {
-      errorBody = '(no body)'
+      errorBody = 'Unable to read error response body'
     }
-    throw new Error(
-      `[serverFetch] ${options.method ?? 'GET'} ${path} → ${response.status} ${response.statusText}: ${errorBody}`
-    )
+
+    const errorMessage = `Fetch failed: ${response.status} ${response.statusText} - ${errorBody}`
+    
+    // Enhanced error logging in development
+    if (process.env.NODE_ENV === 'development') {
+      console.error(`[serverFetch] Error:`, {
+        url,
+        status: response.status,
+        statusText: response.statusText,
+        errorBody,
+        headers: Object.fromEntries(response.headers.entries())
+      })
+    }
+
+    throw new Error(errorMessage)
   }
 
   // 204 No Content — return undefined cast to T

@@ -132,3 +132,82 @@ kbd {
   align-items: center;
   justify-content: center;
 }
+
+/* Menu Search Specific Styles */
+.menu-parent-display {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--mui-palette-text-disabled);
+  font-size: 12px;
+  margin-inline-start: auto;
+  margin-inline-end: 8px;
+  flex-wrap: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+}
+
+.menu-parent-display span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[dir='rtl'] .menu-parent-display {
+  direction: rtl;
+}
+
+[dir='rtl'] .menu-parent-display .menu-path-separator {
+  transform: rotate(180deg);
+}
+
+/* RTL-specific text direction for search results */
+[dir='rtl'] [cmdk-item] {
+  text-align: right;
+}
+
+[dir='rtl'] [cmdk-group-heading] {
+  text-align: right;
+}
+
+/* Ensure proper spacing for parent display in RTL */
+[dir='rtl'] [cmdk-vercel-shortcuts] {
+  margin-inline-end: auto;
+  margin-inline-start: 0;
+}
+
+/* Menu section styling */
+.menu-section {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.menu-section:last-child {
+  border-bottom: none;
+}
+
+/* Enhanced keyboard navigation feedback */
+[cmdk-item]:focus-visible {
+  outline: 2px solid var(--mui-palette-primary-main);
+  outline-offset: -2px;
+}
+
+/* Smooth transitions for better UX */
+[cmdk-item] {
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+/* Arabic text optimization */
+[dir='rtl'] [cmdk-item] {
+  font-family: var(--mui-palette-fontFamilyArabic, inherit);
+}
+
+/* Search input RTL improvements */
+[dir='rtl'] [cmdk-input] {
+  text-align: right;
+}
+
+/* Parent path separator styling */
+.menu-path-separator {
+  opacity: 0.6;
+  margin: 0 2px;
+}

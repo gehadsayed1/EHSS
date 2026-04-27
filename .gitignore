@@ -43,3 +43,9 @@ src/assets/iconify-icons/generated-icons.css
 # readme docs
 README-RISK.md
 README-CODEREFACTOR.md
+
+# documentation folder
+/docs/
+
+# IDE and editor files
+.kiro/

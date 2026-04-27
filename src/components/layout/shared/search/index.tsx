@@ -37,6 +37,12 @@ import './styles.css'
 // Data Imports
 import data from '@/data/searchData'
 
+// Menu Search Imports
+import { createMenuSearchIndex, searchMenuItems, type SearchItem } from '@/utils/menuSearchIndexer'
+import { menuNavigationHelper } from '@/utils/menuNavigationHelper'
+import verticalMenuData from '@/data/navigation/verticalMenuData'
+import { getClientDictionary } from '@/utils/getClientDictionary'
+
 type Item = {
   id: string
   name: string
@@ -46,9 +52,19 @@ type Item = {
   shortcut?: string
 }
 
+type MenuItem = {
+  id: string
+  name: string
+  url: string
+  icon?: string
+  parent?: string
+  isMenuItem: true
+}
+
 type Section = {
   title: string
-  items: Item[]
+  items: (Item | MenuItem)[]
+  isMenuSection?: boolean
 }
 
 type SearchItemProps = {
@@ -58,13 +74,16 @@ type SearchItemProps = {
   url: string
   currentPath: string
   onSelect?: () => void
+  parent?: string
+  parents?: string[]
+  isMenuItem?: boolean
 }
 
 // Transform the data to group items by their sections
 const transformedData = data.reduce((acc: Section[], item) => {
   const existingSection = acc.find(section => section.title === item.section)
 
-  const newItem = {
+  const newItem: Item = {
     id: item.id,
     name: item.name,
     url: item.url,
@@ -83,7 +102,23 @@ const transformedData = data.reduce((acc: Section[], item) => {
 }, [])
 
 // SearchItem Component for introduce the shortcut keys
-const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = () => {} }: SearchItemProps) => {
+const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = () => {}, parent, parents, isMenuItem = false }: SearchItemProps) => {
+  // Build breadcrumb display from full parent hierarchy
+  const renderBreadcrumb = () => {
+    if (!parents || parents.length === 0) return null
+    
+    return (
+      <div className='menu-parent-display'>
+        {parents.map((parentItem, index) => (
+          <span key={index} className='flex items-center gap-1'>
+            {index > 0 && <i className='ri-arrow-right-s-line menu-path-separator' />}
+            <span>{parentItem}</span>
+          </span>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <CommandItem
       onSelect={onSelect}
@@ -93,7 +128,8 @@ const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = ()
       })}
     >
       {children}
-      {shortcut && (
+      {renderBreadcrumb()}
+      {shortcut && !isMenuItem && (
         <div cmdk-vercel-shortcuts=''>
           {shortcut.split(' ').map(key => {
             return <kbd key={key}>{key}</kbd>
@@ -145,6 +181,7 @@ const NavSearch = () => {
   // States
   const [open, setOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
+  const [menuSearchItems, setMenuSearchItems] = useState<SearchItem[]>([])
 
   // Hooks
   const router = useRouter()
@@ -154,11 +191,55 @@ const NavSearch = () => {
   const { isBreakpointReached } = useVerticalNav()
   const isAboveMdScreen = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'))
 
+  // Initialize menu search index
+  useEffect(() => {
+    const initializeMenuSearch = () => {
+      try {
+        const dictionary = getClientDictionary(locale as Locale)
+        const menuData = verticalMenuData(dictionary)
+        const searchIndex = createMenuSearchIndex(menuData, dictionary, locale as Locale)
+        setMenuSearchItems(searchIndex)
+      } catch (error) {
+        console.error('Failed to initialize menu search:', error)
+      }
+    }
+
+    initializeMenuSearch()
+  }, [locale])
+
   // When an item is selected from the search results
-  const onSearchItemSelect = (item: Item) => {
-    item.url.startsWith('http')
-      ? window.open(item.url, '_blank')
-      : router.push(item.excludeLang ? item.url : getLocalizedUrl(item.url, locale as Locale))
+  const onSearchItemSelect = (item: Item | MenuItem) => {
+    const url = 'isMenuItem' in item ? item.url : item.url
+    const excludeLang = 'excludeLang' in item ? item.excludeLang : false
+    const isMenuItem = 'isMenuItem' in item && item.isMenuItem
+    
+    // Validate URL exists
+    if (!url || typeof url !== 'string') {
+      console.error('❌ Invalid URL for navigation:', { item, url })
+      setOpen(false)
+      return
+    }
+    
+    // Navigate to the URL
+    if (url.startsWith('http')) {
+      window.open(url, '_blank')
+    } else {
+      // Use exact route without reconstruction
+      const finalUrl = excludeLang ? url : getLocalizedUrl(url, locale as Locale)
+      
+      // If it's a menu item, trigger menu navigation helper with exact route
+      if (isMenuItem) {
+        menuNavigationHelper.navigateToMenuItem(url, locale as Locale, {
+          expandParent: true,
+          highlightItem: true,
+          scrollIntoView: true
+        })
+      }
+      
+      console.log('🧭 Navigating to:', finalUrl, '(original route:', url, ')')
+      router.push(finalUrl)
+    }
+    
     setOpen(false)
   }
 
@@ -166,14 +247,38 @@ const NavSearch = () => {
   const filteredData = (sections: Section[], query: string) => {
     const searchQuery = query.trim().toLowerCase()
 
-    return sections
+    // If we have menu search items and query is not empty, include menu results
+    const menuResults = searchQuery && menuSearchItems.length > 0 
+      ? searchMenuItems(menuSearchItems, query, locale as Locale)
+      : []
+
+    // Transform menu results to section format
+    const menuSection: Section | null = menuResults.length > 0 ? {
+      title: locale === 'ar' ? 'القائمة' : 'Menu',
+      items: menuResults.map(item => ({
+        id: item.id,
+        name: locale === 'ar' ? item.label_ar : item.label_en,
+        url: item.route || '',
+        icon: item.icon,
+        parent: item.parent,
+        parents: locale === 'ar' ? item.parents_ar : item.parents_en,
+        isMenuItem: true as const
+      })),
+      isMenuSection: true
+    } : null
+
+    // Filter original data
+    const originalSections = sections
       .filter(section => {
         const sectionMatches = section.title.toLowerCase().includes(searchQuery)
 
         const itemsMatch = section.items.some(
-          item =>
-            item.name.toLowerCase().includes(searchQuery) ||
-            (item.shortcut && item.shortcut.toLowerCase().includes(searchQuery))
+          item => {
+            const itemName = 'name' in item ? item.name : ''
+            const itemShortcut = 'shortcut' in item ? item.shortcut : ''
+            return itemName.toLowerCase().includes(searchQuery) || 
+                   (itemShortcut && itemShortcut.toLowerCase().includes(searchQuery))
+          }
         )
 
         return sectionMatches || itemsMatch
@@ -181,12 +286,20 @@ const NavSearch = () => {
       .map(section => ({
         ...section,
         items: section.items.filter(
-          item =>
-            section.title.toLowerCase().includes(searchQuery) ||
-            item.name.toLowerCase().includes(searchQuery) ||
-            (item.shortcut && item.shortcut.toLowerCase().includes(searchQuery))
+          item => {
+            const itemName = 'name' in item ? item.name : ''
+            const itemShortcut = 'shortcut' in item ? item.shortcut : ''
+            return section.title.toLowerCase().includes(searchQuery) ||
+                   itemName.toLowerCase().includes(searchQuery) ||
+                   (itemShortcut && itemShortcut.toLowerCase().includes(searchQuery))
+          }
         )
       }))
+
+    // Combine menu section with original sections
+    const allSections = menuSection ? [menuSection, ...originalSections] : originalSections
+
+    return allSections
   }
 
   const limitedData = getFilteredResults(filteredData(transformedData, searchValue))
@@ -242,13 +355,20 @@ const NavSearch = () => {
               limitedData.map((section, index) => (
                 <CommandGroup key={index} heading={section.title.toUpperCase()} className='text-xs'>
                   {section.items.map((item, index) => {
+                    const isMenuItem = 'isMenuItem' in item && item.isMenuItem
+                    const itemParent = isMenuItem ? (item as any).parent : undefined
+                    const itemParents = isMenuItem ? (item as any).parents : undefined
+                    
                     return (
                       <SearchItem
-                        shortcut={item.shortcut}
+                        shortcut={isMenuItem ? undefined : (item as any).shortcut}
                         key={index}
                         currentPath={pathName}
                         url={getLocalizedUrl(item.url, locale as Locale)}
-                        value={`${item.name} ${section.title} ${item.shortcut}`}
+                        value={`${item.name} ${section.title} ${isMenuItem ? '' : (item as any).shortcut || ''}`}
+                        parent={itemParent}
+                        parents={itemParents}
+                        isMenuItem={isMenuItem}
                         onSelect={() => onSearchItemSelect(item)}
                       >
                         {item.icon && (
