@@ -914,39 +914,108 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               icon='ri-search-eye-line'
               color='#00B8A9'
               gradient='linear-gradient(135deg,#00B8A9,#2DD4BF)'
-              href={`/${lang}/operations-safety/inspections`}
-              status='healthy'
-              statusLabel={getStatusLabel('healthy')}
+              href={`/${lang}/operations-safety/inspections-statistics`}
+              status={
+                n(s.inspection?.openInspections) > 5
+                  ? 'warning'
+                  : n(s.inspection?.complianceRate) < 70
+                    ? 'critical'
+                    : 'healthy'
+              }
+              statusLabel={getStatusLabel(
+                n(s.inspection?.openInspections) > 5
+                  ? 'warning'
+                  : n(s.inspection?.complianceRate) < 70
+                    ? 'critical'
+                    : 'healthy'
+              )}
               openDashboardLabel={openDashboardLabel}
-              mainValue={n(s.task?.totalTasks)}
-              mainLabel={tm.operationsSafety?.mainLabel ?? 'Total Tasks'}
+              mainValue={n(s.inspection?.totalInspections)}
+              mainLabel={tm.operationsSafety?.mainLabel ?? 'Total Inspections'}
               kpis={[
                 {
-                  label: tm.operationsSafety?.kpis?.openTasks ?? 'Open Tasks',
-                  value: n(s.task?.openTasks),
+                  label: tm.operationsSafety?.kpis?.openInspections ?? 'Open Inspections',
+                  value: n(s.inspection?.openInspections),
                   color: '#FEB019'
                 },
                 {
                   label: tm.operationsSafety?.kpis?.inProgress ?? 'In Progress',
-                  value: n(s.task?.inProgressTasks),
+                  value: n(s.inspection?.inProgressInspections),
                   color: '#008FFB'
                 },
                 {
-                  label: tm.operationsSafety?.kpis?.completedTasks ?? 'Completed Tasks',
-                  value: n(s.task?.completedTasks),
+                  label: tm.operationsSafety?.kpis?.closedInspections ?? 'Closed Inspections',
+                  value: n(s.inspection?.closedInspections),
                   color: '#00E396'
                 },
                 {
-                  label: tm.operationsSafety?.kpis?.overdueTasks ?? 'Overdue Tasks',
-                  value: n(s.task?.overdueTasks),
+                  label: tm.operationsSafety?.kpis?.completionRate ?? 'Completion Rate',
+                  value: `${n(s.inspection?.completionRate).toFixed(1)}%`,
+                  color: '#00E396'
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.totalFindings ?? 'Total Findings',
+                  value: n(s.inspection?.totalFindings)
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.openFindings ?? 'Open Findings',
+                  value: n(s.inspection?.openFindings),
+                  color: '#FEB019'
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.approvedFindings ?? 'Approved Findings',
+                  value: n(s.inspection?.approvedFindings),
+                  color: '#00E396'
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.totalResults ?? 'Total Results',
+                  value: n(s.inspection?.totalResults)
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.compliantResults ?? 'Compliant Results',
+                  value: n(s.inspection?.compliantResults),
+                  color: '#00E396'
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.nonCompliantResults ?? 'Non-Compliant Results',
+                  value: n(s.inspection?.nonCompliantResults),
                   color: '#FF4560'
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.complianceRate ?? 'Compliance Rate',
+                  value: `${n(s.inspection?.complianceRate).toFixed(1)}%`,
+                  color: n(s.inspection?.complianceRate) >= 70 ? '#00E396' : '#FF4560'
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.todayInspections ?? 'Today',
+                  value: n(s.inspection?.todayInspections)
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.thisWeekInspections ?? 'This Week',
+                  value: n(s.inspection?.thisWeekInspections)
+                },
+                {
+                  label: tm.operationsSafety?.kpis?.thisMonthInspections ?? 'This Month',
+                  value: n(s.inspection?.thisMonthInspections)
                 }
               ]}
               bars={[
                 {
-                  label: tm.operationsSafety?.bars?.taskCompletionRate ?? 'Task Completion Rate',
-                  value: n(s.task?.completedTasks),
-                  total: n(s.task?.totalTasks) || 1,
+                  label: tm.operationsSafety?.bars?.inspectionCompletionRate ?? 'Inspection Completion Rate',
+                  value: n(s.inspection?.closedInspections),
+                  total: n(s.inspection?.totalInspections) || 1,
+                  color: '#00E396'
+                },
+                {
+                  label: tm.operationsSafety?.bars?.findingsApprovalRate ?? 'Findings Approval Rate',
+                  value: Math.min(n(s.inspection?.findingsApprovalRate), 100),
+                  total: 100,
+                  color: '#008FFB'
+                },
+                {
+                  label: tm.operationsSafety?.bars?.complianceRate ?? 'Compliance Rate',
+                  value: Math.min(n(s.inspection?.complianceRate), 100),
+                  total: 100,
                   color: '#00B8A9'
                 }
               ]}

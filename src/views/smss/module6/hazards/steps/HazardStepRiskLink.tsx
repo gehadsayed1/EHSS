@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
+import { useParams } from 'next/navigation'
 import { Box, Typography, Autocomplete, TextField, Button, Chip, CircularProgress, Divider, Alert } from '@mui/material'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
@@ -17,7 +18,17 @@ type Props = {
   patch: (partial: Partial<HazardFormState>) => void
 }
 
-const RiskPreview = ({ risk, rl }: { risk: RiskDataType; rl: Record<string, string> }) => (
+const RiskPreview = ({
+  risk,
+  rl,
+  t,
+  isAr
+}: {
+  risk: RiskDataType
+  rl: Record<string, string>
+  t: ReturnType<typeof useRiskTranslations>
+  isAr: boolean
+}) => (
   <Box
     sx={{
       borderRadius: '14px',
@@ -58,15 +69,15 @@ const RiskPreview = ({ risk, rl }: { risk: RiskDataType; rl: Record<string, stri
         {rl.linkedRisk ?? 'Linked Risk'}
       </Typography>
       <Chip label={risk.riskNumber} size='small' color='info' variant='tonal' sx={{ fontFamily: 'monospace' }} />
-      <Chip label={risk.statusName} size='small' variant='outlined' />
+      <Chip label={t?.enums?.riskStatus?.[String(risk.status)] ?? risk.statusName} size='small' variant='outlined' />
     </Box>
 
     {/* Body */}
     <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Typography variant='body2' fontWeight={600} color='text.primary'>
-        {risk.title}
+        {isAr && risk.titleAr ? risk.titleAr : risk.title}
       </Typography>
-      {risk.titleAr && (
+      {!isAr && risk.titleAr && (
         <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
           {risk.titleAr}
         </Typography>
@@ -116,6 +127,8 @@ const RiskPreview = ({ risk, rl }: { risk: RiskDataType; rl: Record<string, stri
 const HazardStepRiskLink = ({ form, patch }: Props) => {
   const t = useRiskTranslations()
   const rl = t?.hazard?.riskLink ?? {}
+  const { lang: locale } = useParams()
+  const isAr = locale === 'ar'
 
   const [riskOptions, setRiskOptions] = useState<RiskDataType[]>([])
   const [risksLoading, setRisksLoading] = useState(false)
@@ -331,7 +344,7 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
         )}
       />
 
-      {form.linkedRisk && <RiskPreview risk={form.linkedRisk} rl={rl} />}
+      {form.linkedRisk && <RiskPreview risk={form.linkedRisk} rl={rl} t={t} isAr={isAr} />}
 
       {form.linkedRisk && measureCount > 0 && (
         <Box

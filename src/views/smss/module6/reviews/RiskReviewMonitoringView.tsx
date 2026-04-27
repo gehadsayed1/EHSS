@@ -261,7 +261,7 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
                     </TableCell>
                     <TableCell sx={{ py: 2 }}>
                       <Chip
-                        label={r.effectivenessResultName ?? t?.enums?.effectiveness?.[String(r.effectivenessResult)]}
+                        label={t?.enums?.effectiveness?.[String(r.effectivenessResult)] ?? r.effectivenessResultName}
                         size='small'
                         color={
                           r.effectivenessResult === 0 ? 'success' : r.effectivenessResult === 1 ? 'warning' : 'error'
@@ -312,7 +312,7 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
                         }
                         return (
                           <Chip
-                            label={`${r.riskStatusColor ?? ''} ${r.riskStatusName ?? ''}`.trim()}
+                            label={`${r.riskStatusColor ?? ''} ${t?.enums?.riskStatus?.[String(r.riskStatus)] ?? r.riskStatusName ?? ''}`.trim()}
                             size='small'
                             color={colorMap[r.riskStatus] ?? 'default'}
                             sx={{ fontWeight: 600, fontSize: '0.75rem' }}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import {
   Box,
@@ -130,6 +130,7 @@ const JSAListTable = ({
 }: JSAListTableProps = {}) => {
   const router = useRouter()
   const { lang: locale } = useParams()
+  const isAr = locale === 'ar'
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const j = t?.jsa
@@ -153,6 +154,25 @@ const JSAListTable = ({
       })
     }
   }, [ssrDepartments, ssrSites])
+
+  // Lookup maps for locale-aware name resolution
+  const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
+  const siteMap = useMemo(() => new Map(sites.map(s => [s.id, s])), [sites])
+
+  const resolveSite = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const s = siteMap.get(id)
+      if (s) return isAr ? s.nameAr || s.name : s.name
+    }
+    return fallback ?? null
+  }
+  const resolveDept = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const d = deptMap.get(id)
+      if (d) return isAr ? (d as any).nameAr || d.name : d.name
+    }
+    return fallback ?? null
+  }
 
   // ── State ──
   const [items, setItems] = useState<JSAResponse[]>(initialData?.items ?? [])
@@ -658,9 +678,9 @@ const JSAListTable = ({
                         fontWeight={600}
                         sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                       >
-                        {jsa.taskName}
+                        {isAr && jsa.taskNameAr ? jsa.taskNameAr : jsa.taskName}
                       </Typography>
-                      {jsa.taskNameAr && (
+                      {!isAr && jsa.taskNameAr && (
                         <Typography
                           variant='caption'
                           color='text.secondary'
@@ -675,7 +695,7 @@ const JSAListTable = ({
 
                     {/* Scope: location + department merged */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
-                      {jsa.locationName && (
+                      {(jsa.locationId || jsa.locationName) && (
                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, mb: 0.5 }}>
                           <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                           <Typography
@@ -683,11 +703,11 @@ const JSAListTable = ({
                             color='text.secondary'
                             sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                           >
-                            {jsa.locationName}
+                            {resolveSite(jsa.locationId, jsa.locationName)}
                           </Typography>
                         </Box>
                       )}
-                      {jsa.departmentName && (
+                      {(jsa.departmentId || jsa.departmentName) && (
                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                           <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                           <Typography
@@ -695,11 +715,11 @@ const JSAListTable = ({
                             color='text.secondary'
                             sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
                           >
-                            {jsa.departmentName}
+                            {resolveDept(jsa.departmentId, jsa.departmentName)}
                           </Typography>
                         </Box>
                       )}
-                      {!jsa.locationName && !jsa.departmentName && (
+                      {!jsa.locationId && !jsa.locationName && !jsa.departmentId && !jsa.departmentName && (
                         <Typography variant='body2' color='text.disabled'>
                           —
                         </Typography>

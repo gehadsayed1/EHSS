@@ -92,36 +92,26 @@ const HazardStepBasicInfo = ({
   const s = t?.hazard?.form?.sections
   const { lang: locale } = useParams()
 
-  // Use translated hazard type options from dictionary, fall back to English defaults
-  const HAZARD_TYPES_EN: string[] = t?.hazard?.form?.hazardTypeOptions ?? [
-    'Physical',
-    'Chemical',
-    'Biological',
-    'Ergonomic',
-    'Psychosocial',
-    'Electrical',
-    'Mechanical',
-    'Fire',
-    'Slip / Trip',
-    'Environmental',
-    'Radiation',
-    'Other'
-  ]
+  // HAZARD_TYPES_EN is always English options (for the EN input field)
+  // HAZARD_TYPES_AR is always Arabic options (for the AR input field)
+  // Both are needed regardless of current locale since the form has bilingual inputs
+  const HAZARD_TYPES_EN: string[] = (t?.hazard?.form as any)?.hazardTypeOptionsEn ??
+    (locale !== 'ar' ? t?.hazard?.form?.hazardTypeOptions : undefined) ?? [
+      'Physical',
+      'Chemical',
+      'Biological',
+      'Ergonomic',
+      'Psychosocial',
+      'Electrical',
+      'Mechanical',
+      'Fire',
+      'Slip / Trip',
+      'Environmental',
+      'Radiation',
+      'Other'
+    ]
 
-  const HAZARD_TYPES_AR: string[] = (t?.hazard?.form as any)?.hazardTypeOptionsAr ?? [
-    'جسدي',
-    'كيميائي',
-    'بيولوجي',
-    'إرغونومي',
-    'نفسي اجتماعي',
-    'كهربائي',
-    'ميكانيكي',
-    'حريق',
-    'انزلاق / تعثر',
-    'بيئي',
-    'إشعاعي',
-    'أخرى'
-  ]
+  const HAZARD_TYPES_AR: string[] = (t?.hazard?.form as any)?.hazardTypeOptionsAr ?? []
 
   const handleHazardTypeEnChange = (value: string) => {
     const idx = HAZARD_TYPES_EN.indexOf(value)
@@ -241,7 +231,9 @@ const HazardStepBasicInfo = ({
                   <TextField
                     {...p}
                     label={f?.hazardTypeAr ?? 'Hazard Type (AR)'}
-                    placeholder='مثال: كيميائي، حريق، جسدي…'
+                    placeholder={
+                      f?.hazardTypeArPlaceholder ?? f?.hazardTypePlaceholder ?? 'e.g. Chemical, Fire, Physical…'
+                    }
                     slotProps={{ htmlInput: { ...p.inputProps, dir: 'rtl' } }}
                     sx={fieldSx}
                   />

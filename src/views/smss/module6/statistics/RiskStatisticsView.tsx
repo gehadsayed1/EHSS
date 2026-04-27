@@ -137,16 +137,26 @@ const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
   }
 
   // ── Bar: Risks by Level ─────────────────────────────────────────────────────
-  const levelColors: Record<string, string> = {
-    Low: '#00E396',
-    منخفض: '#00E396',
-    Medium: '#FEB019',
-    متوسط: '#FEB019',
-    High: '#FF4560',
-    عالي: '#FF4560',
-    'Very High': '#7B0000',
-    'عالي جداً': '#7B0000'
+  // Build color map from both EN and AR enum labels so chart colors work in both locales
+  const LEVEL_COLORS_BY_INDEX: Record<string, string> = {
+    '0': '#00E396', // Low
+    '1': '#FEB019', // Medium
+    '2': '#FF4560', // High
+    '3': '#7B0000' // Very High
   }
+
+  // Build a label→color map using the current locale's enum translations
+  const levelColors: Record<string, string> = {}
+  if (t?.enums?.riskLevel) {
+    Object.entries(t.enums.riskLevel).forEach(([idx, label]) => {
+      levelColors[label] = LEVEL_COLORS_BY_INDEX[idx] ?? '#008FFB'
+    })
+  }
+  // Always include English fallbacks so the chart works even if API returns EN labels on AR locale
+  levelColors['Low'] = '#00E396'
+  levelColors['Medium'] = '#FEB019'
+  levelColors['High'] = '#FF4560'
+  levelColors['Very High'] = '#7B0000'
 
   const levelEntries =
     data?.risksByLevel && typeof data.risksByLevel === 'object' ? Object.entries(data.risksByLevel) : []

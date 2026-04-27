@@ -83,6 +83,29 @@ export interface TaskStatistics {
   [key: string]: unknown
 }
 
+export interface InspectionStatistics {
+  totalInspections: number
+  openInspections: number
+  inProgressInspections: number
+  closedInspections: number
+  completionRate: number
+  totalFindings: number
+  openFindings: number
+  inProgressFindings: number
+  completedFindings: number
+  approvedFindings: number
+  findingsCompletionRate: number
+  findingsApprovalRate: number
+  totalResults: number
+  compliantResults: number
+  nonCompliantResults: number
+  complianceRate: number
+  todayInspections: number
+  thisWeekInspections: number
+  thisMonthInspections: number
+  [key: string]: unknown
+}
+
 // ─── Aggregated Result ────────────────────────────────────────────────────────
 
 export interface AllDashboardStatistics {
@@ -99,6 +122,7 @@ export interface AllDashboardStatistics {
   task: TaskStatistics | null
   training: TrainingStatistics | null
   documentLibrary: LibraryStatistics | null
+  inspection: InspectionStatistics | null
 }
 
 const REVALIDATE = 120
@@ -132,7 +156,8 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     reports,
     task,
     training,
-    documentLibrary
+    documentLibrary,
+    inspection
   ] = await Promise.all([
     safeFetch<RiskStatisticsResponse>('/Risk/statistics'),
     safeFetch<IncidentStatistics>('/Incident/statistics'),
@@ -146,7 +171,8 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     safeFetch<ReportsStatistics>('/Reports/statistics'),
     safeFetch<TaskStatistics>('/Task/statistics'),
     safeFetch<TrainingStatistics>('/Training/statistics'),
-    safeFetch<LibraryStatistics>('/DocumentLibrary/statistics')
+    safeFetch<LibraryStatistics>('/DocumentLibrary/statistics'),
+    safeFetch<InspectionStatistics>('/Inspections/statistics')
   ])
 
   return {
@@ -162,6 +188,7 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     reports,
     task,
     training,
-    documentLibrary
+    documentLibrary,
+    inspection
   }
 }

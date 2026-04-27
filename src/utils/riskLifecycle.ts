@@ -33,17 +33,21 @@ const STATUS_META: Record<RiskStatus, { statusName: string; statusColor: string 
  *
  * Strategy:
  * 1. Backend `status` field is authoritative — always use it when present.
- * 2. `statusName` / `statusColor` from the backend are used as display labels
- *    so Arabic names returned by the API are preserved.
+ * 2. `statusName` from the backend is intentionally NOT used for display —
+ *    the backend may return Arabic names regardless of the current locale.
+ *    The frontend translation enum (passed via statusLabels) is the source of truth.
  * 3. `closedAt` / nested arrays are only used as a tiebreaker when backend
  *    status is missing — only possible in detail context (RiskDataType).
  */
-export function getRiskLifecycleStatus(risk: RiskStatusFields): LifecycleStatus {
+export function getRiskLifecycleStatus(
+  risk: RiskStatusFields,
+  statusLabels?: Partial<Record<RiskStatus, string>>
+): LifecycleStatus {
   const backendStatus = risk.status as RiskStatus
   if (backendStatus in STATUS_META) {
     return {
       status: backendStatus,
-      statusName: risk.statusName || STATUS_META[backendStatus].statusName,
+      statusName: statusLabels?.[backendStatus] ?? STATUS_META[backendStatus].statusName,
       statusColor: risk.statusColor || STATUS_META[backendStatus].statusColor
     }
   }

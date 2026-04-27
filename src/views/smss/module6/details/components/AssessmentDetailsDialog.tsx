@@ -20,7 +20,6 @@ import { deleteAssessmentAction } from '@/server/actions/assessmentActions'
 import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
-
 type Props = {
   open: boolean
   onClose: () => void
@@ -38,7 +37,8 @@ const RiskScoreCard = ({
   severity,
   accentColor,
   likelihoodLabel,
-  severityLabel
+  severityLabel,
+  riskLevelLabels
 }: {
   title: string
   icon: string
@@ -47,6 +47,7 @@ const RiskScoreCard = ({
   accentColor: string
   likelihoodLabel: string
   severityLabel: string
+  riskLevelLabels?: Record<string, string>
 }) => {
   const score = calcRiskScore(likelihood, severity)
   const level = calcRiskLevel(score)
@@ -95,7 +96,13 @@ const RiskScoreCard = ({
       <Typography variant='h3' fontWeight={800} color={`${accentColor}.main`} sx={{ lineHeight: 1, mb: 1.25 }}>
         {score}
       </Typography>
-      <Chip label={getRiskLevelLabel(level)} color={chipColor} size='small' variant='tonal' sx={{ fontWeight: 700 }} />
+      <Chip
+        label={getRiskLevelLabel(level, riskLevelLabels)}
+        color={chipColor}
+        size='small'
+        variant='tonal'
+        sx={{ fontWeight: 700 }}
+      />
       <Box
         sx={{
           display: 'flex',
@@ -391,6 +398,7 @@ const AssessmentDetailsDialog = ({ open, onClose, assessment, onEdit, onDeleted 
                     accentColor='error'
                     likelihoodLabel={f?.inherentLikelihood ?? 'Likelihood'}
                     severityLabel={f?.inherentSeverity ?? 'Severity'}
+                    riskLevelLabels={t?.enums?.riskLevel}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -402,6 +410,7 @@ const AssessmentDetailsDialog = ({ open, onClose, assessment, onEdit, onDeleted 
                     accentColor='success'
                     likelihoodLabel={f?.residualLikelihood ?? 'Likelihood'}
                     severityLabel={f?.residualSeverity ?? 'Severity'}
+                    riskLevelLabels={t?.enums?.riskLevel}
                   />
                 </Grid>
               </Grid>

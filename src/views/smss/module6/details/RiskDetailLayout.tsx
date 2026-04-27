@@ -17,6 +17,11 @@ import {
 import Link from '@/components/Link'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
+import { getUsersCached, getDepartmentsCached, getSitesCached, getActivitiesCached } from '@/services/sharedCacheUtils'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
+import type { Activity } from '@/services/activitiesService'
 import RiskDetailContext from './RiskDetailContext'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -39,10 +44,36 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const pathname = usePathname()
   const router = useRouter()
   const t = useRiskTranslations()
+  const statusLabels: Partial<Record<import('@/types/risk/enums').RiskStatus, string>> = {
+    0: t?.enums?.riskStatus?.['0'],
+    1: t?.enums?.riskStatus?.['1'],
+    2: t?.enums?.riskStatus?.['2'],
+    3: t?.enums?.riskStatus?.['3']
+  }
 
   const [risk, setRisk] = useState<RiskDataType | null>(initialRisk ?? null)
-  const [loading, setLoading] = useState(!initialRisk) // skip loading state when pre-fetched
+  const [loading, setLoading] = useState(!initialRisk)
   const [error, setError] = useState<string | null>(null)
+  const [departments, setDepartments] = useState<Department[]>([])
+  const [users, setUsers] = useState<User[]>([])
+  const [sites, setSites] = useState<Site[]>([])
+  const [activities, setActivities] = useState<Activity[]>([])
+
+  // Fetch lookups once on mount for name resolution in OverviewSection
+  useEffect(() => {
+    getDepartmentsCached()
+      .then(setDepartments)
+      .catch(() => {})
+    getUsersCached()
+      .then(setUsers)
+      .catch(() => {})
+    getSitesCached()
+      .then(setSites)
+      .catch(() => {})
+    getActivitiesCached()
+      .then(setActivities)
+      .catch(() => {})
+  }, [])
 
   const fetchRisk = useCallback(() => {
     if (!id) return
@@ -96,7 +127,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
     )
   }
 
-  const lifecycle = getRiskLifecycleStatus(risk)
+  const lifecycle = getRiskLifecycleStatus(risk, statusLabels)
 
   const TABS = [
     { label: t?.detail?.tabs?.overview, slug: 'overview', icon: 'ri-file-info-line' },
@@ -106,7 +137,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   ]
 
   return (
-    <RiskDetailContext.Provider value={{ risk, refreshRisk: fetchRisk }}>
+    <RiskDetailContext.Provider value={{ risk, refreshRisk: fetchRisk, departments, users, sites, activities }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {/* Header */}
         <Box>
@@ -163,7 +194,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
                   sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
                 >
                   <i className='ri-map-pin-2-line' style={{ fontSize: 14 }} />
-                  {risk.locationName}
+                  {risk.locationName ?? '—'}
                 </Typography>
               </Box>
             </Box>

@@ -191,7 +191,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
             icon='ri-calendar-check-line'
             color='primary'
             title={f?.reviewDate ?? 'Review Details'}
-            subtitle='Date and effectiveness assessment'
+            subtitle={f?.reviewDetailsSubtitle ?? 'Date and effectiveness assessment'}
           />
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
@@ -357,7 +357,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
                 rows={3}
                 value={effectivenessNotes}
                 onChange={e => setEffectivenessNotes(e.target.value)}
-                placeholder='Describe the effectiveness of current controls…'
+                placeholder={f?.effectivenessNotesPlaceholder ?? 'Describe the effectiveness of current controls…'}
                 sx={fieldSx}
               />
             </Grid>
@@ -388,7 +388,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
                 rows={3}
                 value={newActions}
                 onChange={e => setNewActions(e.target.value)}
-                placeholder='Describe corrective actions to be taken…'
+                placeholder={f?.newActionsPlaceholder ?? 'Describe corrective actions to be taken…'}
                 sx={fieldSx}
               />
             </Grid>
@@ -464,7 +464,7 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
                         {f?.requiresUpdate ?? 'Requires Update'}
                       </Typography>
                       <Typography variant='caption' color='text.secondary'>
-                        Mark if this risk requires a risk register update
+                        {f?.requiresUpdateHint ?? 'Mark if this risk requires a risk register update'}
                       </Typography>
                     </Box>
                   }

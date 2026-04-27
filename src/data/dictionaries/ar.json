@@ -1,7 +1,7 @@
 {
   "navigation": {
     "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
-    "companyProfile":"ملف الشركة",
+    "companyProfile": "ملف الشركة",
     "main": "الرئيسية",
     "dashboards": "لوحات القيادة",
     "crm": "إدارة علاقات العملاء",
@@ -1782,6 +1782,9 @@
         "export": "تصدير"
       },
       "filter": {
+        "label": "الفلاتر",
+        "searchLabel": "بحث",
+        "clearAll": "مسح الكل",
         "status": "تصفية حسب الحالة",
         "department": "تصفية حسب القسم",
         "allStatuses": "جميع الحالات",
@@ -1797,7 +1800,9 @@
       "snackbar": {
         "created": "تم إنشاء الخطر بنجاح.",
         "updated": "تم تحديث الخطر بنجاح.",
-        "loadFailed": "فشل تحميل تفاصيل الخطر للتعديل."
+        "loadFailed": "فشل تحميل تفاصيل الخطر للتعديل.",
+        "statusUpdated": "تم تحديث الحالة بنجاح.",
+        "statusUpdateFailed": "فشل تحديث الحالة."
       }
     },
     "detail": {
@@ -2294,13 +2299,17 @@
       "dialogSubtitle": "تسجيل مراجعة فعالية هذا الخطر",
       "fields": {
         "reviewDate": "تاريخ المراجعة",
+        "reviewDetailsSubtitle": "التاريخ وتقييم الفعالية",
         "effectivenessResult": "نتيجة الفعالية",
         "effectivenessNotes": "ملاحظات الفعالية",
+        "effectivenessNotesPlaceholder": "صف فعالية الضوابط الحالية…",
         "newActionsEn": "الإجراءات التصحيحية (بالإنجليزية)",
         "newActionsAr": "الإجراءات التصحيحية (بالعربية)",
+        "newActionsPlaceholder": "صف الإجراءات التصحيحية المطلوبة…",
         "newActionsSubtitle": "الإجراءات التصحيحية المطلوبة وجدول المراجعة القادمة",
         "nextReviewDate": "تاريخ المراجعة القادمة",
         "requiresUpdate": "يتطلب تحديثاً",
+        "requiresUpdateHint": "ضع علامة إذا كان هذا الخطر يتطلب تحديث سجل المخاطر",
         "notes": "ملاحظات",
         "newActions": "الإجراءات التصحيحية"
       },
@@ -2519,7 +2528,8 @@
         "consequence": "العواقب المحتملة",
         "reported": "تاريخ الإبلاغ",
         "linkedRisk": "الخطر المرتبط",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "ppe": "معدات الوقاية الشخصية"
       },
       "linkRisk": {
         "linkButton": "ربط بخطر",
@@ -2645,6 +2655,7 @@
           "hazardTypeEn": "نوع الخطر (EN)",
           "hazardTypeAr": "نوع الخطر (AR)",
           "hazardTypePlaceholder": "مثال: كيميائي، حريق، جسدي…",
+          "hazardTypeArPlaceholder": "مثال: كيميائي، حريق، جسدي…",
           "descriptionEn": "الوصف (EN)",
           "descriptionAr": "الوصف (AR)",
           "descriptionEnPlaceholder": "صف الخطر بالتفصيل…",
@@ -2661,6 +2672,34 @@
           "status": "الحالة"
         },
         "hazardTypeOptions": [
+          "Physical",
+          "Chemical",
+          "Biological",
+          "Ergonomic",
+          "Psychosocial",
+          "Electrical",
+          "Mechanical",
+          "Fire",
+          "Slip / Trip",
+          "Environmental",
+          "Radiation",
+          "Other"
+        ],
+        "hazardTypeOptionsEn": [
+          "Physical",
+          "Chemical",
+          "Biological",
+          "Ergonomic",
+          "Psychosocial",
+          "Electrical",
+          "Mechanical",
+          "Fire",
+          "Slip / Trip",
+          "Environmental",
+          "Radiation",
+          "Other"
+        ],
+        "hazardTypeOptionsAr": [
           "جسدي",
           "كيميائي",
           "بيولوجي",
@@ -2948,15 +2987,27 @@
       "operationsSafety": {
         "title": "سلامة العمليات",
         "subtitle": "التفتيش وقوائم التحقق والنتائج",
-        "mainLabel": "إجمالي المهام",
+        "mainLabel": "إجمالي عمليات التفتيش",
         "kpis": {
-          "openTasks": "المهام المفتوحة",
+          "openInspections": "عمليات التفتيش المفتوحة",
           "inProgress": "قيد التنفيذ",
-          "completedTasks": "المهام المكتملة",
-          "overdueTasks": "المهام المتأخرة"
+          "closedInspections": "عمليات التفتيش المغلقة",
+          "completionRate": "معدل الإكمال",
+          "totalFindings": "إجمالي الملاحظات",
+          "openFindings": "الملاحظات المفتوحة",
+          "approvedFindings": "الملاحظات المعتمدة",
+          "totalResults": "إجمالي نتائج الفحص",
+          "compliantResults": "النتائج المتوافقة",
+          "nonCompliantResults": "النتائج غير المتوافقة",
+          "complianceRate": "معدل الامتثال",
+          "todayInspections": "اليوم",
+          "thisWeekInspections": "هذا الأسبوع",
+          "thisMonthInspections": "هذا الشهر"
         },
         "bars": {
-          "taskCompletionRate": "معدل إكمال المهام"
+          "inspectionCompletionRate": "معدل إكمال التفتيش",
+          "findingsApprovalRate": "معدل اعتماد الملاحظات",
+          "complianceRate": "معدل الامتثال"
         }
       },
       "equipmentManagement": {

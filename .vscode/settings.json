@@ -50,5 +50,6 @@
     "iconify",
     "tanstack"
   ],
-  "typescript.autoClosingTags": false
+  "typescript.autoClosingTags": false,
+  "editor.fontSize": 16
 }

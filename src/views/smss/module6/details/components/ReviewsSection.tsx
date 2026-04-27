@@ -27,6 +27,7 @@ import ReviewForm from '@/views/smss/module6/reviews/ReviewForm'
 import CloseReviewDialog from '@/views/smss/module6/reviews/CloseReviewDialog'
 import { useSession } from 'next-auth/react'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import { deleteReviewAction, reopenRiskAction } from '@/server/actions/reviewActions'
 
 // ─── Effectiveness config ─────────────────────────────────────────────────────
@@ -99,6 +100,7 @@ const ReviewEntry = ({
   index,
   total,
   isClosed,
+  isAr,
   onDelete,
   t
 }: {
@@ -106,6 +108,7 @@ const ReviewEntry = ({
   index: number
   total: number
   isClosed: boolean
+  isAr: boolean
   onDelete: (r: RiskReviewResponse) => void
   t: ReturnType<typeof useRiskTranslations>
 }) => {
@@ -243,7 +246,7 @@ const ReviewEntry = ({
             </Typography>
           </Box>
           <Typography variant='body2' fontWeight={600} sx={{ fontSize: '0.82rem' }}>
-            {review.reviewedByName}
+            {review.reviewedByName ?? '—'}
           </Typography>
           <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.7rem' }}>
             · {reviewDate.toLocaleDateString(undefined, { weekday: 'long' })}
@@ -342,6 +345,8 @@ const ReviewsSection = () => {
   const closedByName = session?.user?.fullName || session?.user?.name || risk.riskOwnerName
   const t = useRiskTranslations()
   const r = t?.review
+  const locale = useLocale()
+  const isAr = locale === 'ar'
 
   const [reviews, setReviews] = useState<RiskReviewResponse[]>([])
   const [loading, setLoading] = useState(true)
@@ -676,6 +681,7 @@ const ReviewsSection = () => {
               index={i}
               total={reviews.length}
               isClosed={isClosed}
+              isAr={isAr}
               onDelete={handleDelete}
               t={t}
             />
