@@ -242,21 +242,21 @@ const NavSearch = () => {
   const getTranslatedSectionTitle = (title: string): string => {
     const sectionTranslations: Record<string, string> = {
       // English keys → current locale
-      Pages: dictionary.search?.pages || 'Pages',
-      Apps: dictionary.search?.apps || 'Apps',
-      'Forms & Tables': dictionary.search?.formsAndCharts || 'Forms & Charts',
-      Charts: dictionary.search?.formsAndCharts || 'Forms & Charts',
-      Dashboards: dictionary.search?.popularSearches || 'Popular Searches',
-      'Front Pages': dictionary.search?.pages || 'Pages',
-      Others: dictionary.search?.apps || 'Apps',
-      Foundation: dictionary.search?.apps || 'Apps',
-      Components: dictionary.search?.apps || 'Apps',
+      Pages: dictionary.shared?.search?.pages || 'Pages',
+      Apps: dictionary.shared?.search?.apps || 'Apps',
+      'Forms & Tables': dictionary.shared?.search?.formsAndCharts || 'Forms & Charts',
+      Charts: dictionary.shared?.search?.formsAndCharts || 'Forms & Charts',
+      Dashboards: dictionary.shared?.search?.popularSearches || 'Popular Searches',
+      'Front Pages': dictionary.shared?.search?.pages || 'Pages',
+      Others: dictionary.shared?.search?.apps || 'Apps',
+      Foundation: dictionary.shared?.search?.apps || 'Apps',
+      Components: dictionary.shared?.search?.apps || 'Apps',
       // Arabic keys → current locale (so Arabic input matches when in EN locale)
-      الصفحات: dictionary.search?.pages || 'Pages',
-      التطبيقات: dictionary.search?.apps || 'Apps',
-      'النماذج والجداول': dictionary.search?.formsAndCharts || 'Forms & Charts',
-      'الرسوم البيانية': dictionary.search?.formsAndCharts || 'Forms & Charts',
-      'لوحات القيادة': dictionary.search?.popularSearches || 'Popular Searches'
+      الصفحات: dictionary.shared?.search?.pages || 'Pages',
+      التطبيقات: dictionary.shared?.search?.apps || 'Apps',
+      'النماذج والجداول': dictionary.shared?.search?.formsAndCharts || 'Forms & Charts',
+      'الرسوم البيانية': dictionary.shared?.search?.formsAndCharts || 'Forms & Charts',
+      'لوحات القيادة': dictionary.shared?.search?.popularSearches || 'Popular Searches'
     }
     return sectionTranslations[title] || title
   }
@@ -264,39 +264,39 @@ const NavSearch = () => {
   const getTranslatedItemName = (name: string): string => {
     const itemTranslations: Record<string, string> = {
       // English → current locale
-      'User Profile': dictionary.search?.userProfile || 'User Profile',
-      'Account Settings': dictionary.search?.accountSettings || 'Account Settings',
-      FAQ: dictionary.search?.faq || 'FAQ',
-      Pricing: dictionary.search?.pricing || 'Pricing',
-      Calendar: dictionary.search?.calendar || 'Calendar',
-      'Invoice List': dictionary.search?.invoiceList || 'Invoice List',
-      'User List': dictionary.search?.userList || 'User List',
-      Roles: dictionary.search?.rolesPermissions || 'Roles & Permissions',
-      Permissions: dictionary.search?.rolesPermissions || 'Roles & Permissions',
-      'Form Layouts': dictionary.search?.formLayouts || 'Form Layouts',
-      'Form Validation': dictionary.search?.formValidation || 'Form Validation',
-      'Form Wizard': dictionary.search?.formWizard || 'Form Wizard',
-      'Apex Charts': dictionary.search?.apexCharts || 'Apex Charts',
-      CRM: dictionary.search?.crm || 'CRM',
-      'Analytics Dashboard': dictionary.search?.analytics || 'Analytics',
-      'eCommerce Dashboard': dictionary.search?.ecommerce || 'eCommerce',
+      'User Profile': dictionary.shared?.search?.userProfile || 'User Profile',
+      'Account Settings': dictionary.shared?.search?.accountSettings || 'Account Settings',
+      FAQ: dictionary.shared?.search?.faq || 'FAQ',
+      Pricing: dictionary.shared?.search?.pricing || 'Pricing',
+      Calendar: dictionary.shared?.search?.calendar || 'Calendar',
+      'Invoice List': dictionary.shared?.search?.invoiceList || 'Invoice List',
+      'User List': dictionary.shared?.search?.userList || 'User List',
+      Roles: dictionary.shared?.search?.rolesPermissions || 'Roles & Permissions',
+      Permissions: dictionary.shared?.search?.rolesPermissions || 'Roles & Permissions',
+      'Form Layouts': dictionary.shared?.search?.formLayouts || 'Form Layouts',
+      'Form Validation': dictionary.shared?.search?.formValidation || 'Form Validation',
+      'Form Wizard': dictionary.shared?.search?.formWizard || 'Form Wizard',
+      'Apex Charts': dictionary.shared?.search?.apexCharts || 'Apex Charts',
+      CRM: dictionary.shared?.search?.crm || 'CRM',
+      'Analytics Dashboard': dictionary.shared?.search?.analytics || 'Analytics',
+      'eCommerce Dashboard': dictionary.shared?.search?.ecommerce || 'eCommerce',
       // Arabic → current locale (so Arabic input matches when in EN locale)
-      'ملف تعريفي للمستخدم': dictionary.search?.userProfile || 'User Profile',
-      'إعدادات الحساب': dictionary.search?.accountSettings || 'Account Settings',
-      'إعدادت الحساب': dictionary.search?.accountSettings || 'Account Settings',
-      التعليمات: dictionary.search?.faq || 'FAQ',
-      التسعير: dictionary.search?.pricing || 'Pricing',
-      تقويم: dictionary.search?.calendar || 'Calendar',
-      'قائمة الفواتير': dictionary.search?.invoiceList || 'Invoice List',
-      'قائمة المستخدمين': dictionary.search?.userList || 'User List',
-      'الأدوار والأذونات': dictionary.search?.rolesPermissions || 'Roles & Permissions',
-      'تخطيطات النموذج': dictionary.search?.formLayouts || 'Form Layouts',
-      'التحقق من صحة النموذج': dictionary.search?.formValidation || 'Form Validation',
-      'معالج النماذج': dictionary.search?.formWizard || 'Form Wizard',
-      'مخططات Apex': dictionary.search?.apexCharts || 'Apex Charts',
-      'إدارة علاقات العملاء': dictionary.search?.crm || 'CRM',
-      تحليلات: dictionary.search?.analytics || 'Analytics',
-      'التجارة الإلكترونية': dictionary.search?.ecommerce || 'eCommerce'
+      'ملف تعريفي للمستخدم': dictionary.shared?.search?.userProfile || 'User Profile',
+      'إعدادات الحساب': dictionary.shared?.search?.accountSettings || 'Account Settings',
+      'إعدادت الحساب': dictionary.shared?.search?.accountSettings || 'Account Settings',
+      التعليمات: dictionary.shared?.search?.faq || 'FAQ',
+      التسعير: dictionary.shared?.search?.pricing || 'Pricing',
+      تقويم: dictionary.shared?.search?.calendar || 'Calendar',
+      'قائمة الفواتير': dictionary.shared?.search?.invoiceList || 'Invoice List',
+      'قائمة المستخدمين': dictionary.shared?.search?.userList || 'User List',
+      'الأدوار والأذونات': dictionary.shared?.search?.rolesPermissions || 'Roles & Permissions',
+      'تخطيطات النموذج': dictionary.shared?.search?.formLayouts || 'Form Layouts',
+      'التحقق من صحة النموذج': dictionary.shared?.search?.formValidation || 'Form Validation',
+      'معالج النماذج': dictionary.shared?.search?.formWizard || 'Form Wizard',
+      'مخططات Apex': dictionary.shared?.search?.apexCharts || 'Apex Charts',
+      'إدارة علاقات العملاء': dictionary.shared?.search?.crm || 'CRM',
+      تحليلات: dictionary.shared?.search?.analytics || 'Analytics',
+      'التجارة الإلكترونية': dictionary.shared?.search?.ecommerce || 'eCommerce'
     }
     return itemTranslations[name] || name
   }
@@ -498,7 +498,7 @@ const NavSearch = () => {
           })
           .map(item => ({
             ...item,
-            name: 'name' in item ? getTranslatedItemName(item.name) : item.name
+            name: getTranslatedItemName(item.name)
           }))
       }))
 
@@ -561,7 +561,7 @@ const NavSearch = () => {
           <span className='text-textDisabled'>[esc]</span>
           <i className='ri-close-line cursor-pointer' onClick={() => setOpen(false)} />
         </div>
-        <CommandList shouldFilter={false}>
+        <CommandList>
           {searchValue ? (
             limitedData.length > 0 ? (
               limitedData.map((section, index) => (
