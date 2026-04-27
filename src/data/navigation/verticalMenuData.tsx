@@ -11,6 +11,10 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
         {
           label: (dictionary['navigation'] as any)?.analytics || 'Analytics',
           href: '/dashboards/analytics'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
+          href: '/operations-safety/settings'
         }
       ]
     },
@@ -51,63 +55,61 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module1_services.employees_management || 'Employees Management',
               href: '/master-data-compliance-management/employees'
             },
-            {
-              label: (dictionary['navigation'] as any)?.module1_services.roles_permissions || 'Roles & Permissions',
-              href: '/master-data-compliance-management/roles-permissions'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module1_services.alerts_reminders_system || 'Alerts & Reminders System',
-              href: '/master-data-compliance-management/alerts-reminders'
-            }
+
+            // {
+            //   label: (dictionary['navigation'] as any)?.module1_services.roles_permissions || 'Roles & Permissions',
+            //   href: '/master-data-compliance-management/roles-permissions'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module1_services.alerts_reminders_system || 'Alerts & Reminders System',
+            //   href: '/master-data-compliance-management/alerts-reminders'
+            // }
           ]
         },
         // Module 2: Operations & Safety
-        {
-          label: (dictionary['navigation'] as any)?.operationsSafety || 'Operations & Safety',
-          icon: 'ri-safe-2-line',
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.work_permits || 'Work Permits',
-              href: '/operations-safety/work-permits'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',
-              href: '/operations-safety/inspections'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.audit_review || 'Audit & Review',
-              href: '/operations-safety/audit-review'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',
-              href: '/operations-safety/ehs-management'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
-              href: '/operations-safety/confined-spaces'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
-              href: '/operations-safety/emergency-evacuation'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
-              href: '/operations-safety/equipment-safety'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.employee_observations || 'Employee Observations',
-              href: '/operations-safety/employee-observations'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.safety_tasks_evaluation || 'Safety Tasks Evaluation',
-              href: '/operations-safety/safety-tasks-evaluation'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
-              href: '/operations-safety/settings'
-            }
-          ]
-        },
+        // {
+        //   label: (dictionary['navigation'] as any)?.operationsSafety || 'Operations & Safety',
+        //   icon: 'ri-safe-2-line',
+        //   children: [
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.work_permits || 'Work Permits',
+        //       href: '/operations-safety/work-permits'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',
+        //       href: '/operations-safety/inspections'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.audit_review || 'Audit & Review',
+        //       href: '/operations-safety/audit-review'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',
+        //       href: '/operations-safety/ehs-management'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
+        //       href: '/operations-safety/confined-spaces'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
+        //       href: '/operations-safety/emergency-evacuation'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
+        //       href: '/operations-safety/equipment-safety'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.employee_observations || 'Employee Observations',
+        //       href: '/operations-safety/employee-observations'
+        //     },
+        //     {
+        //       label: (dictionary['navigation'] as any)?.module2_services.safety_tasks_evaluation || 'Safety Tasks Evaluation',
+        //       href: '/operations-safety/safety-tasks-evaluation'
+        //     },
+
+        //   ]
+        // },
         // Module 3: Incidents & Investigation
         {
           label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
@@ -136,55 +138,55 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.trainingStatistics || 'Training Statistics',
               href: '/apps/training/dashboard'
             },
-            {
-              label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
-              href: '/training-capacity-building/training-programs'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module4_services.training_planning || 'Training Planning',
-              href: '/training-capacity-building/training-planning'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
-              href: '/training-capacity-building/training-attendance'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
-              href: '/training-capacity-building/training-certificates'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
-              href: '/training-capacity-building/training-evaluation'
-            }
+            // {
+            //   label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
+            //   href: '/training-capacity-building/training-programs'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module4_services.training_planning || 'Training Planning',
+            //   href: '/training-capacity-building/training-planning'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
+            //   href: '/training-capacity-building/training-attendance'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
+            //   href: '/training-capacity-building/training-certificates'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
+            //   href: '/training-capacity-building/training-evaluation'
+            // }
           ]
         },
         // Module 5: Reports & Analytics
-        {
-          label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
-          icon: 'ri-file-ai-2-line',
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
-              href: '/reports-analytics/operational-reports'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
-              href: '/reports-analytics/incident-reports'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
-              href: '/reports-analytics/training-reports'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
-              href: '/reports-analytics/executive-summaries'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
-              href: '/reports-analytics/dashboards-kpi'
-            }
-          ]
-        },
+        // {
+        //   label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
+        //   icon: 'ri-file-ai-2-line',
+        //   children: [
+            // {
+            //   label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
+            //   href: '/reports-analytics/operational-reports'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
+            //   href: '/reports-analytics/incident-reports'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
+            //   href: '/reports-analytics/training-reports'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
+            //   href: '/reports-analytics/executive-summaries'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
+            //   href: '/reports-analytics/dashboards-kpi'
+            // }
+          // ]
+        // },
         // Module 6: Risk Management
         {
           label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
@@ -212,7 +214,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
-        // First Aid
+        // First Aid MODULE 7
         {
           label: (dictionary['navigation'] as any)?.first_aid || 'First Aid',
           icon: 'ri-first-aid-kit-line',

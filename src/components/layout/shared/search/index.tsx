@@ -43,6 +43,9 @@ import { menuNavigationHelper } from '@/utils/menuNavigationHelper'
 import verticalMenuData from '@/data/navigation/verticalMenuData'
 import { getClientDictionary } from '@/utils/getClientDictionary'
 
+// Search Sections Imports
+import { getLocalizedPopularSearches, getLocalizedModules, type PopularSearchItem, type ModuleItem } from '@/utils/searchSectionsData'
+
 type Item = {
   id: string
   name: string
@@ -63,8 +66,10 @@ type MenuItem = {
 
 type Section = {
   title: string
-  items: (Item | MenuItem)[]
+  items: (Item | MenuItem | PopularSearchItem | ModuleItem)[]
   isMenuSection?: boolean
+  isPopularSection?: boolean
+  isModulesSection?: boolean
 }
 
 type SearchItemProps = {
@@ -77,6 +82,9 @@ type SearchItemProps = {
   parent?: string
   parents?: string[]
   isMenuItem?: boolean
+  isPopularItem?: boolean
+  isModuleItem?: boolean
+  description?: string
 }
 
 // Transform the data to group items by their sections
@@ -102,7 +110,7 @@ const transformedData = data.reduce((acc: Section[], item) => {
 }, [])
 
 // SearchItem Component for introduce the shortcut keys
-const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = () => {}, parent, parents, isMenuItem = false }: SearchItemProps) => {
+const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = () => {}, parent, parents, isMenuItem = false, isPopularItem = false, isModuleItem = false, description }: SearchItemProps) => {
   // Build breadcrumb display from full parent hierarchy
   const renderBreadcrumb = () => {
     if (!parents || parents.length === 0) return null
@@ -119,16 +127,34 @@ const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = ()
     )
   }
 
+  // Render description for module items
+  const renderDescription = () => {
+    if (!isModuleItem || !description) return null
+    
+    return (
+      <div className='text-xs text-textDisabled mt-1'>
+        {description}
+      </div>
+    )
+  }
+
   return (
     <CommandItem
       onSelect={onSelect}
       value={value}
       className={classnames({
-        'active-searchItem': currentPath === url
+        'active-searchItem': currentPath === url,
+        'popular-search-item': isPopularItem,
+        'module-item': isModuleItem
       })}
     >
-      {children}
-      {renderBreadcrumb()}
+      <div className='flex flex-col flex-1'>
+        <div className='flex items-center gap-2'>
+          {children}
+          {renderBreadcrumb()}
+        </div>
+        {renderDescription()}
+      </div>
       {shortcut && !isMenuItem && (
         <div cmdk-vercel-shortcuts=''>
           {shortcut.split(' ').map(key => {
@@ -267,6 +293,19 @@ const NavSearch = () => {
       isMenuSection: true
     } : null
 
+    // Get localized modules
+    const modulesData = getLocalizedModules(locale as string)
+
+    // Create Modules section
+    const modulesSection: Section = {
+      title: locale === 'ar' ? 'الوحدات النمطية' : 'Modules',
+      items: modulesData.map(item => ({
+        ...item,
+        isModuleItem: true as const
+      })),
+      isModulesSection: true
+    }
+
     // Filter original data
     const originalSections = sections
       .filter(section => {
@@ -296,8 +335,14 @@ const NavSearch = () => {
         )
       }))
 
-    // Combine menu section with original sections
-    const allSections = menuSection ? [menuSection, ...originalSections] : originalSections
+    // Combine all sections - always include Modules, add menu section if there are results
+    const allSections = [modulesSection]
+    
+    if (menuSection) {
+      allSections.push(menuSection)
+    }
+    
+    allSections.push(...originalSections)
 
     return allSections
   }
@@ -356,8 +401,11 @@ const NavSearch = () => {
                 <CommandGroup key={index} heading={section.title.toUpperCase()} className='text-xs'>
                   {section.items.map((item, index) => {
                     const isMenuItem = 'isMenuItem' in item && item.isMenuItem
+                    const isPopularItem = 'isPopularItem' in item && item.isPopularItem
+                    const isModuleItem = 'isModuleItem' in item && item.isModuleItem
                     const itemParent = isMenuItem ? (item as any).parent : undefined
                     const itemParents = isMenuItem ? (item as any).parents : undefined
+                    const itemDescription = isModuleItem ? (item as any).description : undefined
                     
                     return (
                       <SearchItem
@@ -369,6 +417,9 @@ const NavSearch = () => {
                         parent={itemParent}
                         parents={itemParents}
                         isMenuItem={isMenuItem}
+                        isPopularItem={isPopularItem as boolean}
+                        isModuleItem={isModuleItem as boolean}
+                        description={itemDescription}
                         onSelect={() => onSearchItemSelect(item)}
                       >
                         {item.icon && (

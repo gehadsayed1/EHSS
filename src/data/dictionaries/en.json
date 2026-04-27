@@ -1,5 +1,8 @@
 {
   "navigation": {
+    "companyGlobalDashboard": "Company Global Dashboard",
+    "companyProfile":"Company Profile",
+    "main": "Main",
     "dashboards": "Dashboards",
     "crm": "CRM",
     "analytics": "Analytics",

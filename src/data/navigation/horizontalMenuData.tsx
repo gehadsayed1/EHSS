@@ -50,14 +50,14 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               label: (dictionary['navigation'] as any)?.module1_services.employees_management || 'Employees Management',
               href: '/master-data-compliance-management/employees'
             },
-            {
-              label: (dictionary['navigation'] as any)?.module1_services.roles_permissions || 'Roles & Permissions',
-              href: '/master-data-compliance-management/roles-permissions'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module1_services.alerts_reminders_system || 'Alerts & Reminders System',
-              href: '/master-data-compliance-management/alerts-reminders'
-            }
+            // {
+            //   label: (dictionary['navigation'] as any)?.module1_services.roles_permissions || 'Roles & Permissions',
+            //   href: '/master-data-compliance-management/roles-permissions'
+            // },
+            // {
+            //   label: (dictionary['navigation'] as any)?.module1_services.alerts_reminders_system || 'Alerts & Reminders System',
+            //   href: '/master-data-compliance-management/alerts-reminders'
+            // }
           ]
         },
         // Module 2: Operations & Safety

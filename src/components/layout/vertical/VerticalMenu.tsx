@@ -67,13 +67,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
     <ScrollWrapper
       {...(isBreakpointReached
         ? {
-            className: 'bs-full overflow-y-auto overflow-x-hidden',
-            onScroll: container => scrollMenu(container, false)
-          }
+          className: 'bs-full overflow-y-auto overflow-x-hidden',
+          onScroll: container => scrollMenu(container, false)
+        }
         : {
-            options: { wheelPropagation: false, suppressScrollX: true },
-            onScrollY: container => scrollMenu(container, true)
-          })}
+          options: { wheelPropagation: false, suppressScrollX: true },
+          onScrollY: container => scrollMenu(container, true)
+        })}
     >
       {/* Incase you also want to scroll NavHeader to scroll with Vertical Menu, remove NavHeader from above and paste it below this comment */}
       {/* Vertical Menu */}
@@ -84,19 +84,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
         renderExpandedMenuItemIcon={{ icon: <i className='ri-circle-line' /> }}
         menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
       >
-        <SubMenu
-          label={dictionary['navigation'].dashboards}
-          icon={<i className='ri-home-smile-line' />}
-          suffix={<Chip label='5' size='small' color='error' />}
-        >
-          <MenuItem href={`/${locale}/dashboards/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem>
-          <MenuItem href={`/${locale}/dashboards/crm`}>{dictionary['navigation'].crm}</MenuItem>
-          {/* <MenuItem href={`/${locale}/dashboards/analytics`}>{dictionary['navigation'].analytics}</MenuItem>
+        <MenuSection label={dictionary['navigation'].companyGlobalDashboard}>
+
+          <SubMenu label={dictionary['navigation'].main} icon={<i className='ri-home-smile-line' />}
+          >
+            <MenuItem href={`/${locale}/dashboards/dashboard`}>{dictionary['navigation'].companyProfile}</MenuItem>
+            <MenuItem href={`/${locale}/dashboards/crm`}>{dictionary['navigation'].crm}</MenuItem>
+
+            {/* <MenuItem href={`/${locale}/dashboards/analytics`}>{dictionary['navigation'].analytics}</MenuItem>
           <MenuItem href={`/${locale}/dashboards/ecommerce`}>{dictionary['navigation'].eCommerce}</MenuItem>
           <MenuItem href={`/${locale}/dashboards/academy`}>{dictionary['navigation'].academy}</MenuItem>
           <MenuItem href={`/${locale}/dashboards/logistics`}>{dictionary['navigation'].logistics}</MenuItem> */}
-        </SubMenu>
-
+          </SubMenu>
+        </MenuSection>
+        {/* MODULES VERTICAL MENU */}
         <MenuSection label={dictionary['navigation'].modules}>
           <SubMenu label={dictionary['navigation'].module1_title} icon={<i className='ri-database-2-line' />}>
             <MenuItem href={`/${locale}/master-data-compliance-management/company-info`}>
@@ -127,19 +128,25 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module1_services.employees_management}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/master-data-compliance-management/roles-permissions`}>
+
+            {/* <MenuItem href={`/${locale}/master-data-compliance-management/roles-permissions`}>
               {dictionary['navigation'].module1_services.roles_permissions}
-            </MenuItem>
+            </MenuItem> */}
 
-            <MenuItem href={`/${locale}/master-data-compliance-management/alerts-reminders`}>
+            {/* <MenuItem href={`/${locale}/master-data-compliance-management/alerts-reminders`}>
               {dictionary['navigation'].module1_services.alerts_reminders_system}
-            </MenuItem>
+            </MenuItem> */}
           </SubMenu>
-
+          {/* MODULE 2 */}
           <SubMenu label={dictionary['navigation'].operationsSafety} icon={<i className='ri-safe-2-line' />}>
-            <MenuItem href={`/${locale}/operations-safety/work-permits`}>
+
+            <MenuItem href={`/${locale}/operations-safety/settings`}>
+              {dictionary['navigation'].module2_services.settings}
+            </MenuItem>
+            {/* <MenuItem href={`/${locale}/operations-safety/work-permits`}>
               {dictionary['navigation'].module2_services.work_permits}
             </MenuItem>
+            
 
             <MenuItem href={`/${locale}/operations-safety/inspections`}>
               {dictionary['navigation'].module2_services.inspection}
@@ -147,54 +154,48 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
             <MenuItem href={`/${locale}/operations-safety/audit-review`}>
               {dictionary['navigation'].module2_services.audit_review}
-            </MenuItem>
+            </MenuItem> */}
 
-            <MenuItem href={`/${locale}/operations-safety/ehs-management`}>
+            {/* <MenuItem href={`/${locale}/operations-safety/ehs-management`}>
               {dictionary['navigation'].module2_services.ehs_management}
-            </MenuItem>
+            </MenuItem> */}
 
-            <MenuItem href={`/${locale}/operations-safety/confined-spaces`}>
+            {/* <MenuItem href={`/${locale}/operations-safety/confined-spaces`}>
               {dictionary['navigation'].module2_services.confined_spaces}
-            </MenuItem>
+            </MenuItem> */}
 
-            <MenuItem href={`/${locale}/operations-safety/emergency-evacuation`}>
+            {/* <MenuItem href={`/${locale}/operations-safety/emergency-evacuation`}>
               {dictionary['navigation'].module2_services.emergency_evacuation}
             </MenuItem>
 
             <MenuItem href={`/${locale}/operations-safety/equipment-safety`}>
               {dictionary['navigation'].module2_services.equipment_safety}
-            </MenuItem>
+            </MenuItem> */}
 
-            <MenuItem href={`/${locale}/operations-safety/employee-observations`}>
+            {/* <MenuItem href={`/${locale}/operations-safety/employee-observations`}>
               {dictionary['navigation'].module2_services.employee_observations}
             </MenuItem>
 
             <MenuItem href={`/${locale}/operations-safety/safety-tasks-evaluation`}>
               {dictionary['navigation'].module2_services.safety_tasks_evaluation}
-            </MenuItem>
+            </MenuItem> */}
 
-            <MenuItem href={`/${locale}/operations-safety/settings`}>
-              {dictionary['navigation'].module2_services.settings}
-            </MenuItem>
+
           </SubMenu>
-
+          {/* MODULE 3  */}
           <SubMenu
-            label={dictionary['navigation'].incidentsAndInvestigation}
-            icon={<i className='ri-error-warning-line' />}
-          >
+            label={dictionary['navigation'].incidentsAndInvestigation} icon={<i className='ri-error-warning-line' />}>
             <MenuItem href={`/${locale}/incidents/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem>
-            <MenuItem href={`/${locale}/incidents`} active={isIncidentListActive}>
-              {dictionary['navigation'].incidentList}
-            </MenuItem>
+            <MenuItem href={`/${locale}/incidents`} active={isIncidentListActive}> {dictionary['navigation'].incidentList}</MenuItem>
             <MenuItem href={`/${locale}/incidents/actions`}>{dictionary['navigation'].correctiveActions}</MenuItem>
           </SubMenu>
-
+          {/* MODULE 4 */}
           <SubMenu label={dictionary['navigation'].module4_title} icon={<i className='ri-building-2-line' />}>
             <MenuItem href={`/${locale}/apps/training/dashboard`}>
               {dictionary['navigation'].trainingStatistics}
             </MenuItem>
 
-            <MenuItem href={`/${locale}/training-capacity-building/training-programs`}>
+            {/* <MenuItem href={`/${locale}/training-capacity-building/training-programs`}>
               {dictionary['navigation'].module4_services.training_programs}
             </MenuItem>
 
@@ -212,10 +213,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
             <MenuItem href={`/${locale}/training-capacity-building/training-evaluation`}>
               {dictionary['navigation'].module4_services.training_evaluation}
-            </MenuItem>
+            </MenuItem> */}
           </SubMenu>
-
-          <SubMenu label={dictionary['navigation'].module5_title} icon={<i className='ri-file-ai-2-line' />}>
+          {/* MODULE 5 */}
+          {/* <SubMenu label={dictionary['navigation'].module5_title} icon={<i className='ri-file-ai-2-line' />}>
             <MenuItem href={`/${locale}/reports-analytics/operational-reports`}>
               {dictionary['navigation'].module5_services.operational_reports}
             </MenuItem>
@@ -235,8 +236,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             <MenuItem href={`/${locale}/reports-analytics/dashboards-kpi`}>
               {dictionary['navigation'].module5_services.dashboards_kpi}
             </MenuItem>
-          </SubMenu>
-
+          </SubMenu> */}
+          {/* MODULE 6 */}
           <SubMenu label={dictionary['navigation'].module6_title} icon={<i className='ri-asterisk' />}>
             <MenuItem
               href={`/${locale}/risk-management/risk-listing`}
@@ -270,7 +271,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module6_services.controls_management}
             </MenuItem>
 
-            
+
             <MenuItem
               href={`/${locale}/risk-management/statistics`}
               exactMatch={false}
@@ -279,6 +280,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               {dictionary['navigation'].module6_services.risk_statistics}
             </MenuItem>
           </SubMenu>
+          {/* MODULE 7 */}
 
           <SubMenu label={dictionary['navigation'].first_aid} icon={<i className='ri-first-aid-kit-line' />}>
             <MenuItem href={`/${locale}/first-aid/dashboard`}>{dictionary['navigation'].firstAidDashboard}</MenuItem>
@@ -287,6 +289,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
             <MenuItem href={`/${locale}/first-aid/alerts`}>{dictionary['navigation'].firstAidAlerts}</MenuItem>
           </SubMenu>
+          {/* MODULE 8 */}
 
           <SubMenu label={dictionary['navigation'].documentLibrary_title} icon={<i className='ri-book-open-line' />}>
             <MenuItem href={`/${locale}/document-library`}>
@@ -298,6 +301,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             <MenuItem href={`/${locale}/document-library/dashboard`}>
               {dictionary['navigation'].documentLibrary_services.dashboard}
             </MenuItem>
+          </SubMenu>
+        </MenuSection>
+        <MenuSection label={dictionary['navigation'].rolesPermissions}>
+          <SubMenu label={dictionary['navigation'].rolesPermissions} icon={<i className='ri-lock-2-line' />}>
+            <MenuItem href={`/${locale}/apps/roles`}>{dictionary['navigation'].roles}</MenuItem>
+            <MenuItem href={`/${locale}/apps/permissions`}>{dictionary['navigation'].permissions}</MenuItem>
           </SubMenu>
         </MenuSection>
 
@@ -400,10 +409,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             <MenuItem href={`/${locale}/apps/user/list`}>{dictionary['navigation'].list}</MenuItem>
             <MenuItem href={`/${locale}/apps/user/view`}>{dictionary['navigation'].view}</MenuItem>
           </SubMenu>
-          <SubMenu label={dictionary['navigation'].rolesPermissions} icon={<i className='ri-lock-2-line' />}>
-            <MenuItem href={`/${locale}/apps/roles`}>{dictionary['navigation'].roles}</MenuItem>
-            <MenuItem href={`/${locale}/apps/permissions`}>{dictionary['navigation'].permissions}</MenuItem>
-          </SubMenu>
+          
           <SubMenu label={dictionary['navigation'].pages} icon={<i className='ri-layout-left-line' />}>
             <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
             <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
