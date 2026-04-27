@@ -1,5 +1,8 @@
 {
   "navigation": {
+    "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
+    "companyProfile":"ملف الشركة",
+    "main": "الرئيسية",
     "dashboards": "لوحات القيادة",
     "crm": "إدارة علاقات العملاء",
     "analytics": "تحليلات",
@@ -327,6 +330,32 @@
     "Cancel": "إلغاء",
     "mainPage": "الصفحة الرئيسية",
     "Search": "بحث",
+    "search": {
+      "popularSearches": "عمليات البحث الشائعة",
+      "apps": "التطبيقات",
+      "pages": "الصفحات",
+      "formsAndCharts": "النماذج والرسوم البيانية",
+      "modules": "الوحدات النمطية",
+      "analytics": "تحليلات",
+      "crm": "إدارة علاقات العملاء",
+      "ecommerce": "التجارة الإلكترونية",
+      "userList": "قائمة المستخدمين",
+      "calendar": "تقويم",
+      "invoiceList": "قائمة الفواتير",
+      "rolesPermissions": "الأدوار والأذونات",
+      "userProfile": "ملف تعريفي للمستخدم",
+      "accountSettings": "إعدادات الحساب",
+      "pricing": "التسعير",
+      "faq": "التعليمات",
+      "formLayouts": "تخطيطات النموذج",
+      "formValidation": "التحقق من صحة النموذج",
+      "formWizard": "معالج النماذج",
+      "apexCharts": "مخططات Apex",
+      "searchWithShortcut": "بحث ⌘K",
+      "toNavigate": "للتنقل",
+      "toOpen": "للفتح",
+      "toClose": "للإغلاق"
+    },
     "Status": "الحالة",
     "Priority": "الأولوية",
     "Type": "النوع",
@@ -3053,5 +3082,31 @@
         }
       }
     }
+  },
+  "search": {
+    "popularSearches": "عمليات البحث الشائعة",
+    "apps": "التطبيقات",
+    "pages": "الصفحات",
+    "formsAndCharts": "النماذج والرسوم البيانية",
+    "modules": "الوحدات النمطية",
+    "analytics": "تحليلات",
+    "crm": "إدارة علاقات العملاء",
+    "ecommerce": "التجارة الإلكترونية",
+    "userList": "قائمة المستخدمين",
+    "calendar": "تقويم",
+    "invoiceList": "قائمة الفواتير",
+    "rolesPermissions": "الأدوار والأذونات",
+    "userProfile": "ملف تعريفي للمستخدم",
+    "accountSettings": "إعدادات الحساب",
+    "pricing": "التسعير",
+    "faq": "التعليمات",
+    "formLayouts": "تخطيطات النموذج",
+    "formValidation": "التحقق من صحة النموذج",
+    "formWizard": "معالج النماذج",
+    "apexCharts": "مخططات Apex",
+    "searchWithShortcut": "بحث ⌘K",
+    "toNavigate": "للتنقل",
+    "toOpen": "للفتح",
+    "toClose": "للإغلاق"
   }
 }

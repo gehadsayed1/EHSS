@@ -47,14 +47,40 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
     departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined
   }
 
-  // Fetch risks + all form lookups in parallel — none block each other
-  const [initialData, departments, users, sites, activities] = await Promise.all([
-    fetchRisks(serverParams).catch(() => undefined),
+  // Fetch risks + all form lookups in parallel with better error handling
+  const [initialDataResult, departmentsResult, usersResult, sitesResult, activitiesResult] = await Promise.allSettled([
+    fetchRisks(serverParams),
     fetchDepartments(),
     fetchUsers(),
     fetchSites(),
     fetchActivities()
   ])
+
+  // Extract values from Promise.allSettled results with proper typing
+  const initialData = initialDataResult.status === 'fulfilled' ? initialDataResult.value : undefined
+  const departments = departmentsResult.status === 'fulfilled' ? departmentsResult.value : []
+  const users = usersResult.status === 'fulfilled' ? usersResult.value : []
+  const sites = sitesResult.status === 'fulfilled' ? sitesResult.value : []
+  const activities = activitiesResult.status === 'fulfilled' ? activitiesResult.value : []
+
+  // Log any failed fetches in development
+  if (process.env.NODE_ENV === 'development') {
+    if (initialDataResult.status === 'rejected') {
+      console.warn('Failed to fetch initialData:', initialDataResult.reason)
+    }
+    if (departmentsResult.status === 'rejected') {
+      console.warn('Failed to fetch departments:', departmentsResult.reason)
+    }
+    if (usersResult.status === 'rejected') {
+      console.warn('Failed to fetch users:', usersResult.reason)
+    }
+    if (sitesResult.status === 'rejected') {
+      console.warn('Failed to fetch sites:', sitesResult.reason)
+    }
+    if (activitiesResult.status === 'rejected') {
+      console.warn('Failed to fetch activities:', activitiesResult.reason)
+    }
+  }
   
   
   return (
