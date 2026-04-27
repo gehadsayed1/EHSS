@@ -111,12 +111,14 @@ const RiskScorePreview = ({
   likelihood,
   severity,
   accentColor,
-  label
+  label,
+  translations
 }: {
   likelihood: number
   severity: number
   accentColor: string
   label: string
+  translations?: any
 }) => {
   const score = calcRiskScore(likelihood, severity)
   const level = calcRiskLevel(score)
@@ -151,7 +153,7 @@ const RiskScorePreview = ({
         {score}
       </Typography>
       <Chip
-        label={getRiskLevelLabel(level, t?.enums?.riskLevel)}
+        label={getRiskLevelLabel(level, translations?.enums?.riskLevel)}
         color={chipColor}
         size='small'
         variant='tonal'
@@ -434,6 +436,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
                 severity={form.inherentSeverity}
                 accentColor='error'
                 label={f?.inherentRisk ?? 'Inherent'}
+                translations={t}
               />
             </Grid>
           </Grid>
@@ -577,6 +580,7 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
                 severity={form.residualSeverity}
                 accentColor='success'
                 label={f?.residualRisk ?? 'Residual'}
+                translations={t}
               />
             </Grid>
           </Grid>
