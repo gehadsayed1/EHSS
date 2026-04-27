@@ -220,6 +220,45 @@ const NavSearch = () => {
   // Get dictionary for translations
   const dictionary = getClientDictionary(locale as Locale)
 
+  // Helper functions for translations
+  const getTranslatedSectionTitle = (title: string): string => {
+    const sectionTranslations: Record<string, string> = {
+      'Pages': dictionary.search?.pages || 'Pages',
+      'Apps': dictionary.search?.apps || 'Apps',
+      'Forms & Tables': dictionary.search?.formsAndCharts || 'Forms & Charts',
+      'Charts': dictionary.search?.formsAndCharts || 'Forms & Charts',
+      'Dashboards': dictionary.search?.popularSearches || 'Popular Searches',
+      'Front Pages': dictionary.search?.pages || 'Pages',
+      'Others': dictionary.search?.apps || 'Apps',
+      'Foundation': dictionary.search?.apps || 'Apps',
+      'Components': dictionary.search?.apps || 'Apps',
+      'Forms & Tables': dictionary.search?.formsAndCharts || 'Forms & Charts'
+    }
+    return sectionTranslations[title] || title
+  }
+
+  const getTranslatedItemName = (name: string): string => {
+    const itemTranslations: Record<string, string> = {
+      'User Profile': dictionary.search?.userProfile || 'User Profile',
+      'Account Settings': dictionary.search?.accountSettings || 'Account Settings',
+      'FAQ': dictionary.search?.faq || 'FAQ',
+      'Pricing': dictionary.search?.pricing || 'Pricing',
+      'Calendar': dictionary.search?.calendar || 'Calendar',
+      'Invoice List': dictionary.search?.invoiceList || 'Invoice List',
+      'User List': dictionary.search?.userList || 'User List',
+      'Roles': dictionary.search?.rolesPermissions || 'Roles & Permissions',
+      'Permissions': dictionary.search?.rolesPermissions || 'Roles & Permissions',
+      'Form Layouts': dictionary.search?.formLayouts || 'Form Layouts',
+      'Form Validation': dictionary.search?.formValidation || 'Form Validation',
+      'Form Wizard': dictionary.search?.formWizard || 'Form Wizard',
+      'Apex Charts': dictionary.search?.apexCharts || 'Apex Charts',
+      'CRM': dictionary.search?.crm || 'CRM',
+      'Analytics Dashboard': dictionary.search?.analytics || 'Analytics',
+      'eCommerce Dashboard': dictionary.search?.ecommerce || 'eCommerce'
+    }
+    return itemTranslations[name] || name
+  }
+
   // Initialize menu search index
   useEffect(() => {
     const initializeMenuSearch = () => {
@@ -308,16 +347,20 @@ const NavSearch = () => {
       isModulesSection: true
     }
 
-    // Filter original data
+    // Filter original data with translations
     const originalSections = sections
       .filter(section => {
-        const sectionMatches = section.title.toLowerCase().includes(searchQuery)
+        const translatedSectionTitle = getTranslatedSectionTitle(section.title)
+        const sectionMatches = translatedSectionTitle.toLowerCase().includes(searchQuery) ||
+                              section.title.toLowerCase().includes(searchQuery)
 
         const itemsMatch = section.items.some(
           item => {
             const itemName = 'name' in item ? item.name : ''
+            const translatedItemName = getTranslatedItemName(itemName)
             const itemShortcut = 'shortcut' in item ? item.shortcut : ''
-            return itemName.toLowerCase().includes(searchQuery) || 
+            return translatedItemName.toLowerCase().includes(searchQuery) || 
+                   itemName.toLowerCase().includes(searchQuery) ||
                    (itemShortcut && itemShortcut.toLowerCase().includes(searchQuery))
           }
         )
@@ -326,15 +369,23 @@ const NavSearch = () => {
       })
       .map(section => ({
         ...section,
+        title: getTranslatedSectionTitle(section.title),
         items: section.items.filter(
           item => {
             const itemName = 'name' in item ? item.name : ''
+            const translatedItemName = getTranslatedItemName(itemName)
             const itemShortcut = 'shortcut' in item ? item.shortcut : ''
-            return section.title.toLowerCase().includes(searchQuery) ||
+            const translatedSectionTitle = getTranslatedSectionTitle(section.title)
+            return translatedSectionTitle.toLowerCase().includes(searchQuery) ||
+                   section.title.toLowerCase().includes(searchQuery) ||
+                   translatedItemName.toLowerCase().includes(searchQuery) ||
                    itemName.toLowerCase().includes(searchQuery) ||
                    (itemShortcut && itemShortcut.toLowerCase().includes(searchQuery))
           }
-        )
+        ).map(item => ({
+          ...item,
+          name: 'name' in item ? getTranslatedItemName(item.name) : item.name
+        }))
       }))
 
     // Combine all sections - always include Modules, add menu section if there are results

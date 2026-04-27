@@ -48,8 +48,8 @@ const DefaultSuggestions = ({
 
   const [expandedModules, setExpandedModules] = React.useState<Set<string>>(new Set())
 
-  // Get dictionary for translations
-  const dictionary = getClientDictionary(locale) as any & { search?: Record<string, string> }
+  // Get dictionary for translations - reactive to locale changes
+  const dictionary = React.useMemo(() => getClientDictionary(locale), [locale]) as any
 
   // ✅ Unified Materio-style item class
   const itemClass =
@@ -124,70 +124,74 @@ const DefaultSuggestions = ({
   }
 
   // ==============================
-  // Default Sections - Localized
+  // Default Sections - Localized (reactive to locale changes)
   // ==============================
- const defaultSections: SuggestionSection[] = [
-  {
-    sectionLabel: dictionary.search?.popularSearches || 'Popular Searches',
-    items: [
-      { label: dictionary.search?.analytics || 'Analytics', href: '/dashboards/analytics', icon: 'ri-bar-chart-line' },
-      { label: dictionary.search?.crm || 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
-      { label: dictionary.search?.ecommerce || 'eCommerce', href: '/dashboards/ecommerce', icon: 'ri-shopping-bag-3-line' },
-      { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
+  const defaultSections: SuggestionSection[] = React.useMemo(() => {
+    const sections = [
+      {
+        sectionLabel: dictionary.search?.popularSearches || 'Popular Searches',
+        items: [
+          { label: dictionary.search?.analytics || 'Analytics', href: '/dashboards/analytics', icon: 'ri-bar-chart-line' },
+          { label: dictionary.search?.crm || 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
+          { label: dictionary.search?.ecommerce || 'eCommerce', href: '/dashboards/ecommerce', icon: 'ri-shopping-bag-3-line' },
+          { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
+        ]
+      },
+      {
+        sectionLabel: dictionary.search?.apps || 'Apps',
+        items: [
+          { label: dictionary.search?.calendar || 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
+          { label: dictionary.search?.invoiceList || 'Invoice List', href: '/apps/invoice/list', icon: 'ri-file-list-3-line' },
+          { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
+          { label: dictionary.search?.rolesPermissions || 'Roles & Permissions', href: '/apps/roles', icon: 'ri-lock-unlock-line' }
+        ]
+      },
+      {
+        sectionLabel: dictionary.search?.pages || 'Pages',
+        items: [
+          { label: dictionary.search?.userProfile || 'User Profile', href: '/pages/user-profile', icon: 'ri-user-3-line' },
+          { label: dictionary.search?.accountSettings || 'Account Settings', href: '/pages/account-settings', icon: 'ri-settings-4-line' },
+          { label: dictionary.search?.pricing || 'Pricing', href: '/pages/pricing', icon: 'ri-money-dollar-circle-line' },
+          { label: dictionary.search?.faq || 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
+        ]
+      },
+      {
+        sectionLabel: dictionary.search?.formsAndCharts || 'Forms & Charts',
+        items: [
+          { label: dictionary.search?.formLayouts || 'Form Layouts', href: '/forms/form-layouts', icon: 'ri-file-text-line' },
+          { label: dictionary.search?.formValidation || 'Form Validation', href: '/forms/form-validation', icon: 'ri-checkbox-multiple-line' },
+          { label: dictionary.search?.formWizard || 'Form Wizard', href: '/forms/form-wizard', icon: 'ri-equalizer-line' },
+          { label: dictionary.search?.apexCharts || 'Apex Charts', href: '/charts/apex-charts', icon: 'ri-line-chart-line' }
+        ]
+      }
     ]
-  },
-  {
-    sectionLabel: dictionary.search?.apps || 'Apps',
-    items: [
-      { label: dictionary.search?.calendar || 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
-      { label: dictionary.search?.invoiceList || 'Invoice List', href: '/apps/invoice/list', icon: 'ri-file-list-3-line' },
-      { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
-      { label: dictionary.search?.rolesPermissions || 'Roles & Permissions', href: '/apps/roles', icon: 'ri-lock-unlock-line' }
-    ]
-  },
-  {
-    sectionLabel: dictionary.search?.pages || 'Pages',
-    items: [
-      { label: dictionary.search?.userProfile || 'User Profile', href: '/pages/user-profile', icon: 'ri-user-3-line' },
-      { label: dictionary.search?.accountSettings || 'Account Settings', href: '/pages/account-settings', icon: 'ri-settings-4-line' },
-      { label: dictionary.search?.pricing || 'Pricing', href: '/pages/pricing', icon: 'ri-money-dollar-circle-line' },
-      { label: dictionary.search?.faq || 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
-    ]
-  },
-  {
-    sectionLabel: dictionary.search?.formsAndCharts || 'Forms & Charts',
-    items: [
-      { label: dictionary.search?.formLayouts || 'Form Layouts', href: '/forms/form-layouts', icon: 'ri-file-text-line' },
-      { label: dictionary.search?.formValidation || 'Form Validation', href: '/forms/form-validation', icon: 'ri-checkbox-multiple-line' },
-      { label: dictionary.search?.formWizard || 'Form Wizard', href: '/forms/form-wizard', icon: 'ri-equalizer-line' },
-      { label: dictionary.search?.apexCharts || 'Apex Charts', href: '/charts/apex-charts', icon: 'ri-line-chart-line' }
-    ]
-  }
-]
+    
+    return sections
+  }, [dictionary, locale])
 
   // ==============================
-  // Modules Section (styled same) - Localized
+  // Modules Section (styled same) - Localized (reactive to locale changes)
   // ==============================
-  const moduleSection: SuggestionSection = {
+  const moduleSection: SuggestionSection = React.useMemo(() => ({
     sectionLabel: dictionary.search?.modules || 'Modules',
     items: modulesData.map(m => ({
       label: m.name,
       href: '#',
       icon: m.icon
     }))
-  }
+  }), [dictionary, modulesData, locale])
 
-  const sections: SuggestionSection[] = [
+  const sections: SuggestionSection[] = React.useMemo(() => [
     defaultSections[0],
     moduleSection,
     ...defaultSections.slice(1)
-  ]
+  ], [defaultSections, moduleSection])
 
   // ==============================
   // Render
   // ==============================
   return (
-    <div className='flex grow flex-wrap gap-x-[48px] gap-y-8 plb-14 pli-16 overflow-y-auto bs-full'>
+    <div key={`search-suggestions-${locale}`} className='flex grow flex-wrap gap-x-[48px] gap-y-8 plb-14 pli-16 overflow-y-auto bs-full'>
       {sections.map((section, idx) => (
         <div
           key={idx}
