@@ -432,6 +432,8 @@ const InspectionStatistics = () => {
                               <Chip
                                 label={`${stat.complianceRate}%`}
                                 size='small'
+                                // eslint-disable-next-line lines-around-comment
+                                // @ts-expect-error
                                 variant='soft' // أو استخدم bgcolor بلون شفاف
                                 color={
                                   stat.complianceRate > 50
@@ -710,6 +712,8 @@ const StatsCard = ({ title, value, subValue, icon, color }: any) => {
             mr: 4,
             width: 48,
             height: 48,
+
+            // @ts-expect-error
             bgcolor: alpha(theme.palette[color].main, 0.1),
             color: `${color}.main`
           }}
