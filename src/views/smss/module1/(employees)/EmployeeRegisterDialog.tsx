@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+import { useParams } from 'next/navigation'
 
 import {
   Dialog,
@@ -16,7 +18,9 @@ import {
   FormControlLabel,
   MenuItem,
   Divider,
-  DialogActions
+  DialogActions,
+  Autocomplete,
+  CircularProgress
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
 
@@ -28,21 +32,53 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import {
+  BloodType,
   employeeFormSchema,
   type Employee,
   type employeeFormSchemaType
 } from '@/types/smss/companyDataModule/employeeTypes'
+import { getDepartments } from '@/services/departmentService'
+import type { DepartmentType } from '@/types/smss/module1Types'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import { getSites } from '@/services/sitesService'
 
 type EmployeesProps = {
   open: boolean
   setOpen: (open: boolean) => void
+  employeeData: Employee
+  refetch: () => void
 }
 
-export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps) {
+export default function EmployeeRegisterDialog({ open, setOpen, employeeData, refetch }: EmployeesProps) {
+  const params = useParams()
+
+  const { lang: locale } = params
+
   const [tab, setTab] = useState<'basic' | 'health'>('basic')
   const t = useDictionary().module_1.employees
   const shared = useDictionary().shared
   const schema = employeeFormSchema(t)
+  const [options, setOptions] = useState<{ departments: any; sites: any }>({ departments: [], sites: [] })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    const fetchAllOptions = async () => {
+      try {
+        const [depsRes, sitesRes] = await Promise.all([getDepartments(), getSites()])
+
+        console.log(sitesRes)
+        setOptions({
+          departments: depsRes || [],
+          sites: sitesRes || []
+        })
+      } catch (error) {
+        console.error('Error fetching form options:', error)
+      }
+    }
+
+    fetchAllOptions()
+  }, [])
 
   const {
     control,
@@ -160,7 +196,6 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
     const currentIndex = tabOrder.indexOf(tabValue)
     const nextIndex = tabOrder.indexOf(newValue)
 
-    // 👈 رجوع لورا بدون validation
     if (nextIndex <= currentIndex) {
       setTabValue(newValue)
     } else {
@@ -173,7 +208,6 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }
 
-      // 👇 اطبع الأخطاء
       currentFields.forEach(field => {
         const fieldError = field.split('.').reduce((obj: any, key: string) => obj?.[key], errors)
 
@@ -186,7 +220,50 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
 
   const onFinalSubmit = async (data: Employee) => {
     console.log(data)
+    setIsSubmitting(true)
+
+    try {
+      let finalPayload = {
+        ...data
+      }
+
+      console.log('Final finalPayload:', finalPayload)
+      let response = null
+
+      if (employeeData?.id) {
+        finalPayload.id = employeeData.id
+        response = await employeesService.updateEmployee(employeeData.id, finalPayload as any)
+      } else {
+        console.log('s')
+        response = await employeesService.createEmployee(finalPayload as any)
+      }
+
+      console.log(response)
+
+      if (response.status === 200 || response.status === 201 || response) {
+        console.log('تم حفظ بالكامل بنجاح!')
+        console.log(response.data)
+
+        refetch?.()
+        setOpen(false)
+      }
+    } catch (error: any) {
+      console.error('Error saving employee:', error)
+      console.log('حدث خطأ أثناء الحفظ: ' + (error.response?.data?.message || error.message))
+    } finally {
+      setIsSubmitting(false)
+    }
   }
+
+  const nationalities = [
+    { value: 'egyptian', labelAr: 'مصري', labelEn: 'Egyptian' },
+    { value: 'saudi', labelAr: 'سعودي', labelEn: 'Saudi' },
+    { value: 'emirati', labelAr: 'إماراتي', labelEn: 'Emirati' },
+    { value: 'jordanian', labelAr: 'أردني', labelEn: 'Jordanian' },
+    { value: 'syrian', labelAr: 'سوري', labelEn: 'Syrian' },
+    { value: 'lebanese', labelAr: 'لبناني', labelEn: 'Lebanese' },
+    { value: 'moroccan', labelAr: 'مغربي', labelEn: 'Moroccan' }
+  ]
 
   return (
     <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth='md'>
@@ -267,6 +344,7 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                         fullWidth
                         label={t.fields.employeeName + ' (EN)'}
                         error={!!errors.fullName}
+                        helperText={errors.fullName?.message}
                       />
                     )}
                   />
@@ -281,6 +359,7 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                         fullWidth
                         label={t.fields.employeeName + ' (AR)'}
                         error={!!errors.fullNameAr}
+                        helperText={errors.fullNameAr?.message}
                       />
                     )}
                   />
@@ -290,14 +369,16 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                   <Controller
                     name='email'
                     control={control}
-                    render={({ field }) => <TextField {...field} fullWidth label='Email' error={!!errors.email} />}
+                    render={({ field }) => (
+                      <TextField {...field} fullWidth label={t.fields.email} error={!!errors.email} />
+                    )}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Controller
                     name='phoneNumber'
                     control={control}
-                    render={({ field }) => <TextField {...field} fullWidth label='Phone Number' />}
+                    render={({ field }) => <TextField {...field} fullWidth label={t.fields.phoneNumber} />}
                   />
                 </Grid>
 
@@ -305,22 +386,59 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                   <Controller
                     name='departmentId'
                     control={control}
-                    render={({ field }) => (
-                      <TextField {...field} select fullWidth label={t.fields.department} error={!!errors.departmentId}>
-                        {Object.entries(t.departments).map(([key, val]) => (
-                          <MenuItem key={key} value={key}>
-                            {val as string}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    )}
+                    render={({ field: { onChange, value } }) => {
+                      const selectedDepartment =
+                        options.departments.find((dep: DepartmentType) => dep.id === value) || null
+
+                      return (
+                        <Autocomplete
+                          options={options.departments}
+                          getOptionLabel={option => (locale === 'ar' ? option.nameAr || '' : option.name || '')}
+                          isOptionEqualToValue={(option, val) => option.id === val.id}
+                          value={selectedDepartment}
+                          onChange={(_, newValue) => {
+                            onChange(newValue ? newValue.id : '')
+                          }}
+                          renderInput={params => (
+                            <TextField
+                              {...params}
+                              label={t.fields.department}
+                              error={!!errors.departmentId}
+                              helperText={errors.departmentId?.message}
+                            />
+                          )}
+                        />
+                      )
+                    }}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Controller
                     name='siteId'
                     control={control}
-                    render={({ field }) => <TextField {...field} fullWidth label='Site ID' error={!!errors.siteId} />}
+                    render={({ field: { onChange, value } }) => {
+                      const selectedSites = options.sites.find((dep: any) => dep.id === value) || null
+
+                      return (
+                        <Autocomplete
+                          options={options.sites}
+                          getOptionLabel={option => (locale === 'ar' ? option.nameAr || '' : option.name || '')}
+                          isOptionEqualToValue={(option, val) => option.id === val.id}
+                          value={selectedSites}
+                          onChange={(_, newValue) => {
+                            onChange(newValue ? newValue.id : '')
+                          }}
+                          renderInput={params => (
+                            <TextField
+                              {...params}
+                              label={t.fields.SiteID}
+                              error={!!errors.siteId}
+                              helperText={errors.siteId?.message}
+                            />
+                          )}
+                        />
+                      )
+                    }}
                   />
                 </Grid>
 
@@ -352,13 +470,18 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                   <Controller
                     name='birthDate'
                     control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        fullWidth
-                        type='date'
-                        InputLabelProps={{ shrink: true }}
-                        label={t.fields.birthDate}
+                    render={({ field, fieldState }) => (
+                      <AppReactDatepicker
+                        selected={field.value ? new Date(field.value) : null}
+                        onChange={date => field.onChange(date?.toISOString())}
+                        customInput={
+                          <TextField
+                            fullWidth
+                            label={t.fields.birthDate}
+                            error={!!fieldState.error}
+                            helperText={fieldState.error?.message}
+                          />
+                        }
                       />
                     )}
                   />
@@ -369,8 +492,8 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                     control={control}
                     render={({ field }) => (
                       <TextField {...field} select fullWidth label={t.fields.gender}>
-                        <MenuItem value='male'>Male</MenuItem>
-                        <MenuItem value='female'>Female</MenuItem>
+                        <MenuItem value='male'>{t.fields.male}</MenuItem>
+                        <MenuItem value='female'>{t.fields.female}</MenuItem>
                       </TextField>
                     )}
                   />
@@ -380,25 +503,120 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                   <Controller
                     name='bloodType'
                     control={control}
-                    render={({ field }) => <TextField {...field} fullWidth label={t.fields.bloodType} />}
+                    render={({ field: { onChange, value } }) => {
+                      const bloodTypeOptions = Object.values(BloodType).map(type => ({
+                        id: type,
+                        label: type
+                      }))
+
+                      const selectedBloodType = bloodTypeOptions.find(option => option.id === value) || null
+
+                      return (
+                        <Autocomplete
+                          options={bloodTypeOptions}
+                          getOptionLabel={option => option.label}
+                          isOptionEqualToValue={(option, val) => option.id === val.id}
+                          value={selectedBloodType}
+                          onChange={(_, newValue) => {
+                            onChange(newValue ? newValue.id : '')
+                          }}
+                          renderInput={params => (
+                            <TextField
+                              {...params}
+                              label={t.fields.bloodType}
+                              error={!!errors.bloodType}
+                              helperText={errors.bloodType?.message}
+                            />
+                          )}
+                        />
+                      )
+                    }}
+                  />
+                </Grid>
+                {/* الحالة الاجتماعية - Marital Status (Select) */}
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <Controller
+                    name='maritalStatus'
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <TextField
+                        {...field}
+                        select
+                        fullWidth
+                        label={t.fields.maritalStatus}
+                        error={!!fieldState.error}
+                        helperText={fieldState.error?.message}
+                      >
+                        <MenuItem value='single'>{t.fields.single}</MenuItem>
+                        <MenuItem value='married'>{t.fields.married}</MenuItem>
+                        <MenuItem value='divorced'>{t.fields.divorced}</MenuItem>
+                        <MenuItem value='widowed'>{t.fields.widowed}</MenuItem>
+                      </TextField>
+                    )}
+                  />
+                </Grid>
+
+                {/* الجنسية - Nationality (Select or Autocomplete) */}
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <Controller
+                    name='nationality'
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <TextField
+                        {...field}
+                        select
+                        fullWidth
+                        label={t.fields.nationality}
+                        error={!!fieldState.error}
+                        helperText={fieldState.error?.message}
+                      >
+                        {nationalities.map(nation => (
+                          <MenuItem key={nation.value} value={nation.value}>
+                            {locale === 'ar' ? nation.labelAr : nation.labelEn}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+                  />
+                </Grid>
+
+                {/* رقم الجواز - Passport Number (Text Input) */}
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <Controller
+                    name='passportNumber'
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <TextField
+                        {...field}
+                        fullWidth
+                        label={t.fields.passportNumber}
+                        error={!!fieldState.error}
+                        helperText={fieldState.error?.message}
+                      />
+                    )}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <Controller
                     name='hireDate'
                     control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        fullWidth
-                        type='date'
-                        InputLabelProps={{ shrink: true }}
-                        label={t.fields.hiringDate}
+                    render={({ field, fieldState }) => (
+                      <AppReactDatepicker
+                        selected={field.value ? new Date(field.value) : null}
+                        onChange={date => field.onChange(date?.toISOString())}
+                        customInput={
+                          <TextField
+                            fullWidth
+                            label={t.fields.hiringDate}
+                            error={!!fieldState.error}
+                            helperText={fieldState.error?.message}
+                          />
+                        }
                       />
                     )}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid size={{ lg: 12, sm: 4 }}>
                   <Controller
                     name='isSafetyEmployee'
                     control={control}
@@ -433,7 +651,7 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                       name='healthRecord.chronicDiseases'
                       control={control}
                       render={({ field }) => (
-                        <TextField {...field} sx={{ mt: 2 }} fullWidth multiline rows={2} label='Details' />
+                        <TextField {...field} sx={{ mt: 2 }} fullWidth multiline rows={2} label={t.fields.details} />
                       )}
                     />
                   )}
@@ -455,7 +673,7 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                       name='healthRecord.medications'
                       control={control}
                       render={({ field }) => (
-                        <TextField {...field} sx={{ mt: 2 }} fullWidth multiline rows={2} label='Medication Details' />
+                        <TextField {...field} sx={{ mt: 2 }} fullWidth multiline rows={2} label={t.fields.medDetails} />
                       )}
                     />
                   )}
@@ -480,7 +698,9 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                     <Controller
                       name='healthRecord.allergies'
                       control={control}
-                      render={({ field }) => <TextField {...field} sx={{ mt: 2 }} fullWidth label='Allergy Details' />}
+                      render={({ field }) => (
+                        <TextField {...field} sx={{ mt: 2 }} fullWidth label={t.fields.allergyDetails} />
+                      )}
                     />
                   )}
                 </Grid>
@@ -501,7 +721,7 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                       name='healthRecord.disabilities'
                       control={control}
                       render={({ field }) => (
-                        <TextField {...field} sx={{ mt: 2 }} fullWidth label='Disability Details' />
+                        <TextField {...field} sx={{ mt: 2 }} fullWidth label={t.fields.DisabilityDetails} />
                       )}
                     />
                   )}
@@ -529,7 +749,7 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                         fullWidth
                         type='date'
                         InputLabelProps={{ shrink: true }}
-                        label='Drug Test Date'
+                        label={t.fields.drugTestDate}
                       />
                     )}
                   />
@@ -540,7 +760,7 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                     name='healthRecord.additionalNotes'
                     control={control}
                     render={({ field }) => (
-                      <TextField {...field} fullWidth multiline rows={3} label='Additional Notes' />
+                      <TextField {...field} fullWidth multiline rows={3} label={t.fields.additionalNotes} />
                     )}
                   />
                 </Grid>
@@ -559,7 +779,14 @@ export default function EmployeeRegisterDialog({ open, setOpen }: EmployeesProps
                 {shared?.next || 'Next'}
               </Button>
             ) : (
-              <Button variant='contained' color='primary' type='submit' onClick={handleSaveAndNext}>
+              <Button
+                variant='contained'
+                color='primary'
+                type='submit'
+                onClick={handleSaveAndNext}
+                disabled={isSubmitting}
+                startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
+              >
                 {t.actions.save}
               </Button>
             )}
