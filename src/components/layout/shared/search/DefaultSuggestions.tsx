@@ -115,80 +115,80 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
   const defaultSections: SuggestionSection[] = React.useMemo(() => {
     const sections = [
       {
-        sectionLabel: dictionary.search?.popularSearches || 'Popular Searches',
+        sectionLabel: dictionary.shared?.search?.popularSearches || 'Popular Searches',
         items: [
           {
-            label: dictionary.search?.analytics || 'Analytics',
+            label: dictionary.shared?.search?.analytics || 'Analytics',
             href: '/dashboards/analytics',
             icon: 'ri-bar-chart-line'
           },
-          { label: dictionary.search?.crm || 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
+          { label: dictionary.shared?.search?.crm || 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
           {
-            label: dictionary.search?.ecommerce || 'eCommerce',
+            label: dictionary.shared?.search?.ecommerce || 'eCommerce',
             href: '/dashboards/ecommerce',
             icon: 'ri-shopping-bag-3-line'
           },
-          { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
+          { label: dictionary.shared?.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
         ]
       },
       {
-        sectionLabel: dictionary.search?.apps || 'Apps',
+        sectionLabel: dictionary.shared?.search?.apps || 'Apps',
         items: [
-          { label: dictionary.search?.calendar || 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
+          { label: dictionary.shared?.search?.calendar || 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
           {
-            label: dictionary.search?.invoiceList || 'Invoice List',
+            label: dictionary.shared?.search?.invoiceList || 'Invoice List',
             href: '/apps/invoice/list',
             icon: 'ri-file-list-3-line'
           },
-          { label: dictionary.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
+          { label: dictionary.shared?.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
           {
-            label: dictionary.search?.rolesPermissions || 'Roles & Permissions',
+            label: dictionary.shared?.search?.rolesPermissions || 'Roles & Permissions',
             href: '/apps/roles',
             icon: 'ri-lock-unlock-line'
           }
         ]
       },
       {
-        sectionLabel: dictionary.search?.pages || 'Pages',
+        sectionLabel: dictionary.shared?.search?.pages || 'Pages',
         items: [
           {
-            label: dictionary.search?.userProfile || 'User Profile',
+            label: dictionary.shared?.search?.userProfile || 'User Profile',
             href: '/pages/user-profile',
             icon: 'ri-user-3-line'
           },
           {
-            label: dictionary.search?.accountSettings || 'Account Settings',
+            label: dictionary.shared?.search?.accountSettings || 'Account Settings',
             href: '/pages/account-settings',
             icon: 'ri-settings-4-line'
           },
           {
-            label: dictionary.search?.pricing || 'Pricing',
+            label: dictionary.shared?.search?.pricing || 'Pricing',
             href: '/pages/pricing',
             icon: 'ri-money-dollar-circle-line'
           },
-          { label: dictionary.search?.faq || 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
+          { label: dictionary.shared?.search?.faq || 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
         ]
       },
       {
-        sectionLabel: dictionary.search?.formsAndCharts || 'Forms & Charts',
+        sectionLabel: dictionary.shared?.search?.formsAndCharts || 'Forms & Charts',
         items: [
           {
-            label: dictionary.search?.formLayouts || 'Form Layouts',
+            label: dictionary.shared?.search?.formLayouts || 'Form Layouts',
             href: '/forms/form-layouts',
             icon: 'ri-file-text-line'
           },
           {
-            label: dictionary.search?.formValidation || 'Form Validation',
+            label: dictionary.shared?.search?.formValidation || 'Form Validation',
             href: '/forms/form-validation',
             icon: 'ri-checkbox-multiple-line'
           },
           {
-            label: dictionary.search?.formWizard || 'Form Wizard',
+            label: dictionary.shared?.search?.formWizard || 'Form Wizard',
             href: '/forms/form-wizard',
             icon: 'ri-equalizer-line'
           },
           {
-            label: dictionary.search?.apexCharts || 'Apex Charts',
+            label: dictionary.shared?.search?.apexCharts || 'Apex Charts',
             href: '/charts/apex-charts',
             icon: 'ri-line-chart-line'
           }
@@ -204,7 +204,7 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
   // ==============================
   const moduleSection: SuggestionSection = React.useMemo(
     () => ({
-      sectionLabel: dictionary.search?.modules || 'Modules',
+      sectionLabel: dictionary.shared?.search?.modules || 'Modules',
       items: modulesData.map(m => ({
         label: m.name,
         href: '#',
