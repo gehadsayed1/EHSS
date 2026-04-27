@@ -324,7 +324,7 @@ const InspectionTypesListTable = () => {
   const columns = useMemo<ColumnDef<InspectionTypesDataType, any>[]>(
     () => [
       columnHelper.accessor('nameAr', {
-        header: dictionary['module_2'].settings['inspection-types']['inspection-type-name'],
+        header: dictionary['module_2'].settings['inspection-types']['inspection-types-list'],
         cell: ({ row }) => (
           <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
             {row.original.nameAr}
@@ -538,7 +538,6 @@ const InspectionTypesListTable = () => {
         />
       </div>
       <CardHeader
-        title={dictionary['module_2'].settings['inspection-types']['inspection-types-list']}
         className='flex flex-wrap gap-4'
         action={
           <div className='flex items-center gap-2'>

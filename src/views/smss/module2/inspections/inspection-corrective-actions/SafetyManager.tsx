@@ -21,41 +21,55 @@ import {
   FormHelperText
 } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
-import { CheckCircle, XCircle, User, Users, Calendar, ClipboardCheck } from 'lucide-react'
+import { CheckCircle, XCircle, User, Users, Calendar, ShieldCheck, Lock, ClipboardCheck } from 'lucide-react'
 
 // Components & Services
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import type { FindingType } from '@/services/operationsSafetyServices'
-import { getInspectionFindings, findingCorrectApprove, findingCorrectReject } from '@/services/operationsSafetyServices'
+import type { FindingType, InspectionDataType } from '@/services/operationsSafetyServices'
+import {
+  getInspectionFindings,
+  findingCorrectApprove,
+  findingCorrectReject,
+  findingClose // افترضت وجود هذا الـ API
+} from '@/services/operationsSafetyServices'
+import { useErrorToast } from '../../useErrorToast'
 
-const SafetyManager = ({ inspectionId }: { inspectionId: string }) => {
+// أضفت inspectionData و onSuccess للـ Props
+const SafetyManager = ({
+  inspectionId,
+  inspectionData,
+  onSuccess
+}: {
+  inspectionId: string
+  inspectionData: InspectionDataType
+  onSuccess: (id: string) => Promise<void>
+}) => {
+  const { showError, ErrorToast } = useErrorToast()
   const theme = useTheme()
-  const [findings, setFindings] = useState<FindingType[]>([])
+  const [allFindings, setAllFindings] = useState<FindingType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
 
-  // حالات التحكم في النافذة المنبثقة (Dialog)
+  // حالات التحكم في النافذة المنبثقة
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedFinding, setSelectedFinding] = useState<FindingType | null>(null)
-  const [actionType, setActionType] = useState<'approve' | 'reject' | null>(null)
+  const [actionType, setActionType] = useState<'approve' | 'reject' | 'final_close' | null>(null)
 
-  // حالات الإدخال والتحقق
   const [reason, setReason] = useState('')
   const [signature, setSignature] = useState<any>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [fetchError, setFetchError] = useState<string | null>(null) // حالة خطأ الجلب
 
   const loadData = useCallback(async () => {
     setLoading(true)
+    setFetchError(null) // تصفير الخطأ عند المحاولة الجديدة
 
     try {
       const findingsRes = await getInspectionFindings(inspectionId)
 
-      // جلب الملاحظات التي حالتها "منجز" بانتظار المراجعة (Status 3)
-      const filtered = findingsRes.filter((f: FindingType) => f.correctiveStatus === 3)
-
-      setFindings(filtered)
+      setAllFindings(findingsRes) // نخزن الكل هنا
     } catch (error) {
-      console.error('Fetch Error:', error)
+      setFetchError('تعذر جلب بيانات المخالفات المحدثة. يرجى إعادة المحاولة.')
     } finally {
       setLoading(false)
     }
@@ -65,7 +79,16 @@ const SafetyManager = ({ inspectionId }: { inspectionId: string }) => {
     loadData()
   }, [loadData])
 
-  const handleOpenDialog = (finding: FindingType, type: 'approve' | 'reject') => {
+  // استخراج المخالفات التي تنتظر المراجعة (Status 3)
+  const pendingFindings = allFindings.filter(f => f.correctiveStatus === 3)
+
+  // هل جميع المخالفات تم اعتمادها (Status 4)؟
+  const isAllApproved = allFindings.length > 0 && allFindings.every(f => f.correctiveStatus === 4)
+
+  // هل التفتيش مغلق نهائياً؟
+  const isInspectionClosed = inspectionData?.status === 4
+
+  const handleOpenDialog = (finding: FindingType | null, type: 'approve' | 'reject' | 'final_close') => {
     setSelectedFinding(finding)
     setActionType(type)
     setReason('')
@@ -74,44 +97,35 @@ const SafetyManager = ({ inspectionId }: { inspectionId: string }) => {
     setDialogOpen(true)
   }
 
-  const handleCloseDialog = () => {
-    if (submitting) return
-    setDialogOpen(false)
-    setSelectedFinding(null)
-    setActionType(null)
-  }
-
   const handleConfirmAction = async () => {
-    if (!selectedFinding) return
-
-    // التحقق من المدخلات قبل الإرسال
-    if (actionType === 'reject' && !reason.trim()) {
-      setError('يرجى توضيح سبب الرفض')
-
-      return
-    }
-
-    if (actionType === 'approve' && !signature) {
-      setError('التوقيع مطلوب لإتمام عملية الاعتماد')
-
-      return
-    }
+    if (actionType === 'reject' && !reason.trim()) return setError('يرجى توضيح سبب الرفض')
+    if ((actionType === 'approve' || actionType === 'final_close') && !signature) return setError('التوقيع مطلوب')
 
     setSubmitting(true)
 
     try {
-      if (actionType === 'approve') {
+      if (actionType === 'approve' && selectedFinding) {
         await findingCorrectApprove(selectedFinding.id, signature)
-      } else {
+      } else if (actionType === 'reject' && selectedFinding) {
         await findingCorrectReject(selectedFinding.id, reason)
+      } else if (actionType === 'final_close') {
+        await findingClose(inspectionId, signature)
       }
 
-      // إعادة تحميل البيانات بعد النجاح وإغلاق النافذة
-      await loadData()
-      handleCloseDialog()
-    } catch (err) {
+      // ✅ إذا نجحت العملية فقط نقوم بالإغلاق والتحديث
+      setDialogOpen(false)
+
+      try {
+        await onSuccess(inspectionId)
+        await loadData()
+      } catch (updateErr) {
+        // إذا فشل التحديث بعد نجاح العملية، نظهر خطأ في التبويب
+        setFetchError('تمت العملية بنجاح، ولكن فشل تحديث القائمة. يرجى تحديث الصفحة.')
+      }
+    } catch (err: any) {
+      // ✅ هنا يبقى الـ Dialog مفتوحاً ويظهر تنبيه فقط
       console.error('Action Error:', err)
-      alert('فشلت العملية، يرجى المحاولة مرة أخرى')
+      showError(err?.response?.data?.message || 'فشلت العملية، يرجى المحاولة مرة أخرى')
     } finally {
       setSubmitting(false)
     }
@@ -121,75 +135,142 @@ const SafetyManager = ({ inspectionId }: { inspectionId: string }) => {
     return (
       <Box sx={{ p: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <CircularProgress size={50} />
-        <Typography sx={{ mt: 2 }}>جاري جلب الملاحظات بانتظار المراجعة...</Typography>
+        <Typography sx={{ mt: 2 }}>جاري التحقق من حالة المخالفات...</Typography>
       </Box>
+    )
+  }
+
+  if (fetchError) {
+    return (
+      <Box sx={{ p: 10, textAlign: 'center' }}>
+        <XCircle size={48} color={theme.palette.error.main} />
+        <Typography variant='h6' sx={{ mt: 2, mb: 3 }}>
+          {fetchError}
+        </Typography>
+        <Button
+          variant='outlined'
+          onClick={async () => {
+            try {
+              await onSuccess(inspectionId)
+              await loadData()
+            } catch (updateErr) {
+              setFetchError('تعذر جلب بيانات المخالفات المحدثة. يرجى إعادة المحاولة.')
+            }
+          }}
+        >
+          إعادة محاولة الجلب
+        </Button>
+      </Box>
+    )
+  }
+
+  // --- سيناريو 1: التفتيش مغلق مسبقاً ---
+  if (isInspectionClosed) {
+    return (
+      <Card
+        sx={{
+          p: 8,
+          textAlign: 'center',
+          bgcolor: alpha(theme.palette.success.main, 0.02),
+          border: '1px solid',
+          borderColor: 'success.light'
+        }}
+      >
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+          <ShieldCheck size={64} color={theme.palette.success.main} />
+          <Box>
+            <Typography variant='h5' sx={{ color: 'success.main', mb: 1 }}>
+              تم إغلاق هذا التفتيش بنجاح
+            </Typography>
+            <Typography variant='body1' color='text.secondary'>
+              تمت مراجعة جميع الإصلاحات واعتمادها نهائياً من قبل مدير السلامة.
+            </Typography>
+          </Box>
+        </Box>
+      </Card>
     )
   }
 
   return (
     <Box sx={{ p: 2 }}>
-      <Box sx={{ mb: 8 }}>
+      <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
           <Typography variant='h5' color='primary' sx={{ fontWeight: 700 }}>
             مراجعة واعتماد الإصلاحات
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            يمكنك اعتماد الإغلاق النهائي للمخالفات أو رفضها لإعادة المعالجة.
+            إدارة المخالفات المنجزة وإغلاق ملف التفتيش.
           </Typography>
         </Box>
       </Box>
 
-      {findings.length === 0 ? (
+      {/* --- سيناريو 2: جميع المخالفات معتمدة لكن التفتيش لم يغلق بعد --- */}
+      {isAllApproved ? (
+        <Card
+          sx={{
+            p: 8,
+            textAlign: 'center',
+            border: '2px dashed',
+            borderColor: 'primary.main',
+            bgcolor: alpha(theme.palette.primary.main, 0.02)
+          }}
+        >
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+            <ClipboardCheck size={50} color={theme.palette.primary.main} />
+            <Box>
+              <Typography variant='h6' sx={{ fontWeight: 700, mb: 1 }}>
+                جاهز للإغلاق النهائي
+              </Typography>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
+                تم اعتماد جميع المخالفات الفردية. يرجى الضغط على الزر أدناه لإغلاق ملف التفتيش بالكامل.
+              </Typography>
+              <Button
+                variant='contained'
+                size='large'
+                startIcon={<Lock size={20} />}
+                onClick={() => handleOpenDialog(null, 'final_close')}
+                sx={{ px: 10 }}
+              >
+                إغلاق التفتيش نهائياً
+              </Button>
+            </Box>
+          </Box>
+        </Card>
+      ) : pendingFindings.length === 0 ? (
+        // حالة انتظار قيام الفني بالإصلاح أصلاً (Status 1 or 2)
         <Card sx={{ p: 10, textAlign: 'center', border: '1px dashed', borderColor: 'divider' }}>
-          <Typography color='text.secondary'>لا توجد ملاحظات منجزة تنتظر المراجعة حالياً.</Typography>
+          <Typography color='text.secondary'>لا توجد مخالفات منجزة بانتظار مراجعتك حالياً.</Typography>
         </Card>
       ) : (
+        // --- سيناريو 3: توجد مخالفات بانتظار الاعتماد أو الرفض ---
         <Grid container spacing={4}>
-          {findings.map(finding => (
+          {pendingFindings.map(finding => (
             <Grid size={{ xs: 12 }} key={finding.id}>
-              <Card
-                sx={{
-                  borderRight: `6px solid ${theme.palette.info.main}`,
-                  boxShadow: theme.shadows[6],
-                  '&:hover': { boxShadow: theme.shadows[8] }
-                }}
-              >
+              <Card sx={{ borderRight: `6px solid ${theme.palette.info.main}`, boxShadow: theme.shadows[3] }}>
                 <CardContent>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 3 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3 }}>
                     <Box sx={{ flex: 1 }}>
-                      <Typography variant='h6' sx={{ fontWeight: 'bold', mb: 1, color: 'text.primary' }}>
+                      <Typography variant='h6' sx={{ fontWeight: 'bold', mb: 1 }}>
                         {finding.descriptionAr}
                       </Typography>
-                      <Typography variant='body2' sx={{ mb: 3, color: 'text.secondary' }}>
-                        <strong>الإصلاح المنفذ:</strong> {finding.correctiveActionAr}
+                      <Typography variant='body2' sx={{ mb: 2 }}>
+                        <strong>الإصلاح:</strong> {finding.correctiveActionAr}
                       </Typography>
-
-                      <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          {finding.assignedToUserName ? <User size={16} /> : <Users size={16} />}
-                          <Typography variant='caption'>
-                            <strong>بواسطة:</strong>{' '}
-                            {finding.assignedToUserName || finding.assignedToDepartmentName || 'غير محدد'}
-                          </Typography>
-                        </Box>
+                      <Box sx={{ display: 'flex', gap: 3 }}>
+                        <Typography variant='caption' sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                          <User size={14} /> {finding.assignedToUserName || 'غير محدد'}
+                        </Typography>
                         {finding.completedAt && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Calendar size={16} />
-                            <Typography variant='caption'>
-                              <strong>تاريخ الإنجاز:</strong>{' '}
-                              {new Date(finding.completedAt).toLocaleDateString('ar-EG')}
-                            </Typography>
-                          </Box>
+                          <Typography variant='caption' sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Calendar size={14} /> {new Date(finding.completedAt).toLocaleDateString('ar-EG')}
+                          </Typography>
                         )}
                       </Box>
                     </Box>
-
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: '160px' }}>
-                      {/* <Chip label='بانتظار قرارك' color='info' size='small' sx={{ fontWeight: 600 }} /> */}
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: '140px' }}>
                       <Button
                         variant='contained'
                         color='success'
-                        fullWidth
                         startIcon={<CheckCircle size={18} />}
                         onClick={() => handleOpenDialog(finding, 'approve')}
                       >
@@ -198,7 +279,6 @@ const SafetyManager = ({ inspectionId }: { inspectionId: string }) => {
                       <Button
                         variant='outlined'
                         color='error'
-                        fullWidth
                         startIcon={<XCircle size={18} />}
                         onClick={() => handleOpenDialog(finding, 'reject')}
                       >
@@ -213,58 +293,42 @@ const SafetyManager = ({ inspectionId }: { inspectionId: string }) => {
         </Grid>
       )}
 
-      {/* النافذة المنبثقة للإجراءات */}
-      <Dialog
-        open={dialogOpen}
-        onClose={handleCloseDialog}
-        fullWidth
-        maxWidth='sm'
-        sx={{ '& .MuiDialog-paper': { borderRadius: 0.15 } }}
-      >
+      {/* Dialog الموحد للإجراءات */}
+      <Dialog open={dialogOpen} onClose={() => !submitting && setDialogOpen(false)} fullWidth maxWidth='sm'>
         <DialogTitle
           sx={{
             fontWeight: 'bold',
             bgcolor:
-              actionType === 'approve' ? alpha(theme.palette.success.main, 0.05) : alpha(theme.palette.error.main, 0.05)
+              actionType === 'reject' ? alpha(theme.palette.error.main, 0.05) : alpha(theme.palette.success.main, 0.05)
           }}
         >
-          {actionType === 'approve' ? 'اعتماد إصلاح المخالفة' : 'رفض الإصلاح'}
+          {actionType === 'approve'
+            ? 'اعتماد إصلاح المخالفة'
+            : actionType === 'reject'
+              ? 'رفض الإصلاح'
+              : 'الإغلاق النهائي للتفتيش'}
         </DialogTitle>
-
         <DialogContent dividers sx={{ py: 4 }}>
           {actionType === 'reject' ? (
-            <Box>
-              <Typography variant='body2' sx={{ mb: 2, fontWeight: 500 }}>
-                يرجى كتابة سبب الرفض لتوضيح ما يجب تعديله:
-              </Typography>
-              <TextField
-                fullWidth
-                multiline
-                rows={4}
-                label='سبب الرفض'
-                placeholder='مثال: الإصلاح غير مكتمل، يرجى إعادة التأكد من...'
-                value={reason}
-                onChange={e => {
-                  setReason(e.target.value)
-                  setError('')
-                }}
-                error={!!error}
-                helperText={error}
-                sx={{
-                  '& .MuiFilledInput-root': {
-                    borderRadius: '7px !important',
-                    backgroundColor: 'var(--c1-bg-color)',
-                    '&:before, &:after': {
-                      borderRadius: 0
-                    }
-                  }
-                }}
-              />
-            </Box>
+            <TextField
+              fullWidth
+              multiline
+              rows={4}
+              label='سبب الرفض'
+              value={reason}
+              onChange={e => {
+                setReason(e.target.value)
+                setError('')
+              }}
+              error={!!error}
+              helperText={error}
+            />
           ) : (
             <Box textAlign='center'>
-              <Typography variant='body2' sx={{ mb: 3, fontWeight: 500 }}>
-                بوضع توقيعك هنا، أنت تقر بأن الإصلاح تم تنفيذه بشكل صحيح ومطابق للمواصفات:
+              <Typography variant='body2' sx={{ mb: 3 }}>
+                {actionType === 'final_close'
+                  ? 'يرجى التوقيع أدناه لتأكيد إغلاق ملف التفتيش بالكامل وأنه مطابق للمواصفات.'
+                  : 'بوضع توقيعك، أنت تقر بأن الإصلاح تم تنفيذه بشكل صحيح و تم اعتماده.'}
               </Typography>
               <SignaturePadField
                 value={signature}
@@ -274,29 +338,29 @@ const SafetyManager = ({ inspectionId }: { inspectionId: string }) => {
                 }}
               />
               {error && (
-                <FormHelperText error sx={{ textAlign: 'center', mt: 1, fontSize: '0.9rem' }}>
+                <FormHelperText error sx={{ textAlign: 'center', mt: 2.5 }}>
                   {error}
                 </FormHelperText>
               )}
             </Box>
           )}
         </DialogContent>
-
-        <DialogActions sx={{ p: 3, gap: 1, marginTop: 3 }}>
-          <Button onClick={handleCloseDialog} color='inherit' disabled={submitting}>
+        <DialogActions sx={{ p: 3, mt: 2.7 }}>
+          <Button onClick={() => setDialogOpen(false)} disabled={submitting}>
             إلغاء
           </Button>
           <Button
             onClick={handleConfirmAction}
             variant='contained'
-            color={actionType === 'approve' ? 'success' : 'error'}
+            color={actionType === 'reject' ? 'error' : 'success'}
             disabled={submitting}
-            sx={{ minWidth: 120 }}
           >
             {submitting ? <CircularProgress size={24} color='inherit' /> : 'تأكيد وإرسال'}
           </Button>
         </DialogActions>
       </Dialog>
+
+      {ErrorToast}
     </Box>
   )
 }

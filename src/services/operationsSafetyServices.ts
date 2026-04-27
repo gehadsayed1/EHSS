@@ -5,6 +5,7 @@ export interface InspectionsParams {
   Page?: number
   PageSize?: number
   SearchTerm?: string
+  status?: string
   inspectorId?: string
   from?: string
   to?: string
@@ -20,7 +21,7 @@ export interface InspectionsResponse {
   hasNextPage: boolean
 }
 
-interface InspectionResult {
+export interface InspectionResult {
   id: string
   inspectionItemId: string
   value: string
@@ -270,6 +271,84 @@ export interface FindingType {
   createdAt: string
 }
 
+export interface MakeFindingPayload {
+  inspectionItemId: string
+  description: string
+  descriptionAr: string
+  imageUrls: string[]
+  severity: string
+  correctiveAction: string
+  correctiveActionAr: string
+  dueDate: string
+}
+
+export interface InspectionsStatisticsParams {
+  from?: string
+  to?: string
+}
+
+// الواجهة الرئيسية لبيانات الإحصائيات
+export interface InspectionStatsData {
+  totalInspections: number
+  openInspections: number
+  inProgressInspections: number
+  closedInspections: number
+  completionRate: number
+  totalFindings: number
+  openFindings: number
+  inProgressFindings: number
+  completedFindings: number
+  approvedFindings: number
+  findingsCompletionRate: number
+  findingsApprovalRate: number
+  totalResults: number
+  compliantResults: number
+  nonCompliantResults: number
+  complianceRate: number
+  todayInspections: number
+  thisWeekInspections: number
+  thisMonthInspections: number
+  monthlyStats: MonthlyStat[]
+  topInspectors: TopInspector[]
+  departmentStats: DepartmentStat[]
+  findingsBySeverity: FindingsBySeverity
+}
+
+// إحصائيات الشهور
+export interface MonthlyStat {
+  month: string // مثال: "2025-05"
+  monthName: string // مثال: "May 2025"
+  total: number
+  closed: number
+  complianceRate: number
+}
+
+// أفضل المفتشين
+export interface TopInspector {
+  inspectorId: string
+  inspectorName: string
+  inspectionsCount: number
+  closedCount: number
+  averageComplianceRate: number
+}
+
+// إحصائيات الأقسام
+export interface DepartmentStat {
+  departmentId: string
+  departmentName: string
+  inspectionsCount: number
+  findingsCount: number
+  openFindingsCount: number
+  complianceRate: number
+}
+
+// توزيع الخطورة (Severity)
+export interface FindingsBySeverity {
+  منخفض: number
+  متوسط: number
+  عالي: number
+}
+
 export const getInspections = async (params: InspectionsParams = {}): Promise<InspectionsResponse> => {
   try {
     const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspections}/paged`, {
@@ -410,7 +489,7 @@ export const inspectionStart = async (inspectionId: string): Promise<InspectionD
 export const inspectionResults = async (
   inspectionId: string,
   payload: Partial<InspectionResultType>
-): Promise<InspectionResultType> => {
+): Promise<InspectionResult> => {
   try {
     const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.inspectionResults(inspectionId), payload)
 
@@ -431,6 +510,23 @@ export const inspectionEnd = async (inspectionId: string, signature: string): Pr
     return response.data
   } catch (error) {
     console.error('Error ending inspection:', error)
+    throw error
+  }
+}
+
+export const inspectionCreateFinding = async (
+  inspectionId: string,
+  payload: MakeFindingPayload
+): Promise<FindingType> => {
+  try {
+    const response = await axiosInstance.post(
+      ENDPOINT_PATHS.operationsSafety.inspectionCreateFinding(inspectionId),
+      payload
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error creating inspection finding:', error)
     throw error
   }
 }
@@ -518,15 +614,85 @@ export const findingCorrectReject = async (findingId: string, reason: string): P
   }
 }
 
-export const findingComplete = async (findingId: string, signature: string): Promise<FindingType> => {
+export const findingComplete = async (
+  findingId: string,
+  signature: string,
+  completionNote: string,
+  completionNoteAr: string,
+  attachment: {
+    fileName: string
+    fileUrl: string
+    fileType: string
+    fileSize: number
+  }
+): Promise<FindingType> => {
   try {
     const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingComplete(findingId), {
-      signature: JSON.stringify(signature)
+      signature: JSON.stringify(signature),
+      completionNote,
+      completionNoteAr,
+      attachment
     })
 
     return response.data
   } catch (error) {
     console.error('Error complete finding:', error)
+    throw error
+  }
+}
+
+export const findingClose = async (findingId: string, signature: string): Promise<FindingType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingClose(findingId), {
+      signature: JSON.stringify(signature)
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error close finding:', error)
+    throw error
+  }
+}
+
+export const getInspectionsStatistics = async (
+  params: InspectionsStatisticsParams = {}
+): Promise<InspectionStatsData> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspectionsStatistics}`, {
+      params
+    })
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspections statistics:', error)
+    throw error
+  }
+}
+
+export const InspectionsUpload = async (
+  file: File
+): Promise<{
+  success: boolean
+  fileUrl: string
+  fileName: string
+  fileSize: number
+  fileType: string
+  message: string
+}> => {
+  try {
+    const formData = new FormData()
+
+    formData.append('file', file)
+
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.inspectionsUpload, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error inspection upload:', error)
     throw error
   }
 }

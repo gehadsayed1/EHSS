@@ -24,13 +24,14 @@ export default function Inspections() {
         )}
       >
         <div className='flex flex-1 flex-col'>
-          <div className='text-center px-8 py-4 mb-8 bg-[var(--mui-palette-primary-lighterOpacity)]'>
+          <div className='text-center px-6 py-3 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)] rounded-lg'>
             <div className='flex justify-start items-center gap-[8px]'>
-              <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
-                <InspectionPanel className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+              {/* ✅ التعديل هنا: تم تغيير items-start إلى items-center لجعل الأيقونة في الوسط */}
+              <div className='flex items-center justify-center aspect-square w-12 p-2 bg-[var(--mui-palette-primary-main)] rounded-full'>
+                <InspectionPanel className='w-6 h-6 text-[var(--mui-palette-primary-contrastText)]' />
               </div>
               <div>
-                <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
+                <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
                   {dictionary['module_2'].inspections.inspections}
                 </h1>
               </div>

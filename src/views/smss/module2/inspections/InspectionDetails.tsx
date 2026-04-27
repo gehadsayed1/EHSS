@@ -6,8 +6,6 @@ import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
-import Link from 'next/link'
-
 import type { ButtonProps } from '@mui/material'
 import {
   Grid,
@@ -18,50 +16,50 @@ import {
   Tab,
   Box,
   Stack,
-  Divider,
   CircularProgress,
   Button,
   IconButton
 } from '@mui/material'
-
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 
 // Icons Imports (Lucide)
 import {
-  ClipboardCheck,
-  MapPin,
-  User,
-  Calendar,
-  Clock,
-  Building2,
   FileText,
   PlayCircle,
   Settings2,
   InspectionPanel,
   Form,
+  MapPin,
+  Building2,
+  User,
+  Calendar,
   Info,
-  ChevronRight,
-  ChevronLeft,
-  ArrowBigRight,
   ArrowLeft,
-  ArrowRight,
-  CircleArrowLeft,
-  CircleArrowRight
+  ArrowRight
 } from 'lucide-react'
 
 // Context & Services
+import { useSelector } from 'react-redux'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { InspectionDataType } from '@/services/operationsSafetyServices'
-import { getInspection, getInspections } from '@/services/operationsSafetyServices'
-import InspectionForm from './InspectionForm'
+import { getInspection } from '@/services/operationsSafetyServices'
 import InspectionPerform from './InspectionPerform'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import SafetyManager from './inspection-corrective-actions/SafetyManager'
 import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
 import Corrector from './inspection-corrective-actions/Corrector'
-import SafetyManager from './inspection-corrective-actions/SafetyManager'
+import { useAppPermission } from '@/hooks/usePermissions'
+import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
+import type { RootState } from '@/redux-store'
 
 const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
+  // const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
+  const user = useSelector(selectCurrentUser)
+  const isSafetyManager = user?.user?.roles?.includes('SafetyManager') ?? false
+  const isAdmin = user?.user?.roles?.includes('Admin') ?? false
+
   const router = useRouter()
   const { lang } = useParams()
   const langValue = Array.isArray(lang) ? lang[0] : lang
@@ -78,33 +76,55 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
   const [data, setData] = useState<InspectionDataType | null>(null)
   const [loading, setLoading] = useState(true)
 
-  // --- Fetch Data ---
-  useEffect(() => {
-    const fetchData = async (inspectionId: string) => {
-      try {
-        setLoading(true)
+  // داخل InspectionDetails
+  const [localAnswers, setLocalAnswers] = useState<any[]>(() => {
+    // محاولة جلب البيانات من localStorage عند البداية (اختياري)
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(`inspection_draft_${inspectionId}`)
 
-        const res = await getInspection(inspectionId)
-
-        setData(res)
-      } catch (error) {
-        console.error(error)
-      } finally {
-        setLoading(false)
-      }
+      return saved ? JSON.parse(saved) : []
     }
 
+    return []
+  })
+
+  // داخل InspectionDetails
+  useEffect(() => {
+    // نحفظ دائماً طالما أن هناك ID تفتيش، حتى لو كانت المصفوفة فارغة (لمسح المسودة بعد الإرسال)
+    if (inspectionId) {
+      localStorage.setItem(`inspection_draft_${inspectionId}`, JSON.stringify(localAnswers))
+    }
+  }, [localAnswers, inspectionId])
+
+  // --- Fetch Data ---
+  const fetchData = async (id: string, isSilent = false) => {
+    try {
+      // ✅ لا تظهر اللودينج الكبير إذا كان التحديث صامتاً (خلفياً)
+      if (!isSilent) setLoading(true)
+
+      const res = await getInspection(id)
+
+      setData(res)
+    } catch (error) {
+      console.error(error)
+
+      // ✅ إظهار رسالة خطأ للمستخدم في حال فشل الجلب
+      // alert('حدث خطأ أثناء تحديث بيانات التفتيش')
+    } finally {
+      if (!isSilent) setLoading(false)
+    }
+  }
+
+  useEffect(() => {
     if (typeof inspectionId === 'string') fetchData(inspectionId)
   }, [inspectionId])
 
-  if (loading) {
+  if (loading)
     return (
       <Box className='flex justify-center items-center min-h-[400px]'>
         <CircularProgress />
       </Box>
     )
-  }
-
   if (!data) return <Typography>No Data Found</Typography>
 
   return (
@@ -226,15 +246,25 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
           <TabPanel value='execution' sx={{ p: 0 }}>
             <Card>
               <CardContent>
-                <OpenDialogOnElementClick
-                  element={Button}
-                  elementProps={{
-                    ...buttonProps(dictionary['module_2'].inspections['inspection-perform'], 'primary', 'contained'),
-                    className: 'h-full min-w-[60px] mx-2'
-                  }}
-                  dialog={InspectionPerform}
-                  dialogProps={{ inspectionData: data }}
-                />
+                {!data.isInspectorSigned && (
+                  <OpenDialogOnElementClick
+                    element={Button}
+                    elementProps={{
+                      ...buttonProps(dictionary['module_2'].inspections['inspection-perform'], 'primary', 'contained'),
+                      className: 'h-full min-w-[60px] mx-2'
+                    }}
+                    dialog={InspectionPerform}
+                    dialogProps={{
+                      inspectionData: data,
+                      localAnswers,
+                      setLocalAnswers,
+                      onSuccess: () => fetchData(inspectionId) // إعادة جلب البيانات بعد الإغلاق بنجاح
+                    }}
+                  />
+                )}
+                {data.isInspectorSigned && (
+                  <Inspector inspectionId={data.id} templateId={data.templateId} results={data.results} />
+                )}
               </CardContent>
             </Card>
           </TabPanel>
@@ -243,7 +273,11 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
           <TabPanel value='corrective' sx={{ p: 0 }}>
             <Card>
               <CardContent>
-                <SafetyManager inspectionId={inspectionId} />
+                <SafetyManager
+                  inspectionId={inspectionId}
+                  inspectionData={data}
+                  onSuccess={id => fetchData(id, true)}
+                />
               </CardContent>
             </Card>
           </TabPanel>

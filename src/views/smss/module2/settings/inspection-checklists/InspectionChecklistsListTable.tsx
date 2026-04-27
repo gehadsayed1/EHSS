@@ -332,7 +332,7 @@ const InspectionChecklistsListTable = () => {
   const columns = useMemo<ColumnDef<InspectionChecklistsDataType, any>[]>(
     () => [
       columnHelper.accessor('nameAr', {
-        header: dictionary['module_2'].settings['inspection-checklists']['inspection-checklist-name'],
+        header: dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-list'],
         cell: ({ row }) => (
           <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
             {row.original.nameAr}
@@ -571,7 +571,6 @@ const InspectionChecklistsListTable = () => {
         />
       </div>
       <CardHeader
-        title={dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-list']}
         className='flex flex-wrap gap-4'
         action={
           <div className='flex items-center gap-2'>

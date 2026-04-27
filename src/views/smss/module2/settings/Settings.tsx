@@ -46,16 +46,18 @@ export default function InspectionSettingsIndex() {
       >
         <div className='flex flex-1 flex-col'>
           {/* Header */}
-          <div className='text-center px-8 py-6 mb-8 bg-[var(--mui-palette-primary-lighterOpacity)] border-b border-[var(--mui-palette-primary-main)]/10'>
-            <div className='flex justify-start items-center gap-4 max-w-6xl mx-auto'>
-              <div className='flex items-center justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full shadow-md'>
-                <Settings2 className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+          <div className='text-center px-6 py-3 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)] rounded-lg'>
+            <div className='flex justify-start items-center gap-[12px]'>
+              {/* ✅ التعديل هنا: تم تغيير items-start إلى items-center لجعل الأيقونة في الوسط */}
+              <div className='flex items-center justify-center aspect-square w-12 p-2 bg-[var(--mui-palette-primary-main)] rounded-full'>
+                <Settings2 className='w-6 h-6 text-[var(--mui-palette-primary-contrastText)]' />
               </div>
               <div className='flex flex-col items-start'>
-                <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)] leading-tight'>
+                {' '}
+                <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
                   {dictionary['navigation'].module2_services.settings}
                 </h1>
-                <Typography className='text-slate-500 font-medium mt-1' sx={{ fontSize: '0.9rem' }}>
+                <Typography className='text-slate-500 font-medium mt-1' sx={{ fontSize: '0.8rem' }}>
                   {dictionary['module_2'].settings['settings-description']}
                 </Typography>
               </div>

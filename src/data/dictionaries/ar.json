@@ -127,6 +127,7 @@
     "module2_services": {
       "work_permits": "إدارة تصاريح العمل",
       "inspection": "التفتيش",
+      "corrective-lists": "قوائم التصحيح",
       "audit_review": "المراجعة والتدقيق",
       "ehs_management": "السلامة البيئية والصحة المهنية",
       "confined_spaces": "إدارة الأماكن المغلقة",
@@ -134,7 +135,8 @@
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
       "employee_observations": "مرئيات ومشاركات العاملين",
       "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "inspections-statistics": "إحصائيات التفتيش"
     },
     "module4_title": "التدريب وبناء القدرات",
     "module4_services": {
@@ -1510,7 +1512,7 @@
   "module_2": {
     "inspections": {
       "inspections": "التفتيش",
-      "inspections-list": "قائمة التفتيش",
+      "inspections-list": "قائمة التفتيش #",
       "inspection-number": "رقم التفتيش",
       "inspection-type": "نوع التفتيش",
       "inspection-checklist": "قائمة التفتيش",
@@ -1552,7 +1554,7 @@
         "inspection-types-title": "إدارة أنواع التفتيش",
         "add-new-inspection-type": "إضافة نوع تفتيش جديد",
         "edit-inspection-type": "تعديل نوع تفتيش حالي",
-        "inspection-types-list": "قائمة أنواع التفتيش",
+        "inspection-types-list": "قائمة أنواع التفتيش #",
         "inspection-types-search": "ابحث عن أنواع التفتيش",
         "inspection-type-name": "الاسم",
         "inspection-type-status": "الحالة",
@@ -1571,7 +1573,7 @@
         "add-new-inspection-checklist": "إضافة قائمة تفتيش جديدة",
         "edit-inspection-checklist": "تعديل قائمة تفتيش حالية",
         "inspection-checklists-search": "ابحث عن قوائم التفتيش",
-        "inspection-checklists-list": "قائمة قوائم التفتيش",
+        "inspection-checklists-list": "قائمة قوائم التفتيش #",
         "inspection-checklist-name": "الاسم",
         "inspection-checklist-description": "الوصف",
         "inspection-checklist-source": "المصدر",

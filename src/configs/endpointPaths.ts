@@ -80,6 +80,7 @@ export const ENDPOINT_PATHS = {
     inspectionStart: (inspectionId: string) => `/Inspections/${inspectionId}/start`,
     inspectionResults: (inspectionId: string) => `/Inspections/${inspectionId}/results`,
     inspectionEnd: (inspectionId: string) => `/Inspections/${inspectionId}/end`,
+    inspectionCreateFinding: (inspectionId: string) => `/Inspections/${inspectionId}/findings`,
     inspectionFindings: (inspectionId: string) => `/Inspections/findings/inspection/${inspectionId}`,
     inspectionCorrectorFindings: `/Inspections/my-findings`,
     findingUserAssigning: (findingId: string, userId: string) =>
@@ -89,6 +90,9 @@ export const ENDPOINT_PATHS = {
     findingCorrectApprove: (findingId: string) => `/Inspections/findings/${findingId}/approve`,
     findingCorrectReject: (findingId: string) => `/Inspections/findings/${findingId}/reject`,
     findingComplete: (findingId: string) => `/Inspections/findings/${findingId}/complete`,
+    findingClose: (findingId: string) => `/Inspections/${findingId}/close`,
+    inspectionsUpload: '/Inspections/upload',
+    inspectionsStatistics: `/Inspections/statistics`,
     inspectionTypesSettings: '/Inspections/types',
     inspectionChecklistsSettings: '/Inspections/checklists',
     inspectionChecklistsItems: '/Inspections/items'

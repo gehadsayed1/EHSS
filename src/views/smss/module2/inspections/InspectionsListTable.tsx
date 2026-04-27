@@ -3,7 +3,7 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 import Link from 'next/link'
 
@@ -45,9 +45,37 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import { Box, Button, Chip, CircularProgress, Divider, IconButton, TablePagination } from '@mui/material'
+import {
+  Box,
+  Button,
+  CardContent,
+  Chip,
+  CircularProgress,
+  Collapse,
+  Divider,
+  Grid,
+  IconButton,
+  MenuItem,
+  TablePagination,
+  Tooltip
+} from '@mui/material'
 
-import { Building2, Clock, Eye, Form, Hash, MapPin, Plus, SquarePen, Timer, Trash2, User } from 'lucide-react'
+import {
+  Building2,
+  Clock,
+  Download,
+  Eye,
+  Filter,
+  FilterX,
+  Form,
+  Hash,
+  MapPin,
+  Plus,
+  SquarePen,
+  Timer,
+  Trash2,
+  User
+} from 'lucide-react'
 
 import type { ThemeColor } from '@core/types'
 
@@ -60,8 +88,8 @@ import SafetyPolicyFormTabs from './InspectionForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import type { InspectionDataType } from '@/services/operationsSafetyServices'
-import { deleteInspection, getInspections } from '@/services/operationsSafetyServices'
+import type { InspectionDataType, UserType } from '@/services/operationsSafetyServices'
+import { deleteInspection, getInspections, getInspectors } from '@/services/operationsSafetyServices'
 import InspectionForm from './InspectionForm'
 import InspectionTemplateForm from './InspectionTemplateForm'
 import InspectionPerform from './InspectionPerform'
@@ -245,6 +273,8 @@ const DebouncedInput = ({
 //const columnHelper = createColumnHelper<ProjectListDataType>()
 
 const InspectionsListTable = () => {
+  const router = useRouter()
+
   const params = useParams()
   const { lang } = params
   const langValue = Array.isArray(lang) ? lang[0] : lang
@@ -272,6 +302,13 @@ const InspectionsListTable = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<InspectionDataType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string>('')
+  const [inspectorIdFilter, setInspectorIdFilter] = useState<string>('')
+  const [fromDate, setFromDate] = useState<string>('')
+  const [toDate, setToDate] = useState<string>('')
+  const [inspectors, setInspectors] = useState<UserType[]>([])
+  const [showFilters, setShowFilters] = useState(false)
+
   const columnHelper = createColumnHelper<InspectionDataType>()
 
   const [pagination, setPagination] = useState({
@@ -281,6 +318,36 @@ const InspectionsListTable = () => {
 
   const [totalCount, setTotalCount] = useState(0)
 
+  // جلب قائمة المفتشين (افترضت وجود خدمة اسمها getInspectors)
+  useEffect(() => {
+    const fetchInspectors = async () => {
+      try {
+        const response = await getInspectors() // استبدله بالـ API الفعلي لديك
+
+        setInspectors(response.users)
+      } catch (err) {
+        console.error('Failed to load inspectors', err)
+      }
+    }
+
+    fetchInspectors()
+  }, [])
+
+  const formatToDateTime = (dateStr: string, isEndOfDay: boolean = false) => {
+    if (!dateStr) return undefined
+
+    // نقوم بتقسيم النص القادم من الـ input (YYYY-MM-DD)
+    const [year, month, day] = dateStr.split('-').map(Number)
+
+    if (isEndOfDay) {
+      // إنشاء التاريخ بصيغة UTC مباشرة لنهاية اليوم
+      return new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999)).toISOString()
+    } else {
+      // إنشاء التاريخ بصيغة UTC مباشرة لبداية اليوم
+      return new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0)).toISOString()
+    }
+  }
+
   const fetchInspections = async () => {
     setLoading(true)
     setError(null)
@@ -289,7 +356,11 @@ const InspectionsListTable = () => {
       const response = await getInspections({
         Page: pagination.pageIndex + 1,
         PageSize: pagination.pageSize,
-        SearchTerm: globalFilter
+        SearchTerm: globalFilter,
+        status: statusFilter,
+        inspectorId: inspectorIdFilter,
+        from: formatToDateTime(fromDate),
+        to: formatToDateTime(toDate, true)
       })
 
       setData(response.items)
@@ -304,9 +375,10 @@ const InspectionsListTable = () => {
 
   console.log(pagination)
 
+  // أضف الفلاتر الجديدة لمصفوفة التبعيات
   useEffect(() => {
     fetchInspections()
-  }, [globalFilter, pagination.pageIndex, pagination.pageSize])
+  }, [globalFilter, pagination.pageIndex, pagination.pageSize, statusFilter, inspectorIdFilter, fromDate, toDate])
 
   const confirmDelete = (id: string) => {
     setIdToDelete(id)
@@ -340,11 +412,11 @@ const InspectionsListTable = () => {
   const columns = useMemo<ColumnDef<InspectionDataType, any>[]>(
     () => [
       columnHelper.accessor('inspectionNumber', {
-        header: dictionary['module_2'].inspections['inspection-number'],
+        header: dictionary['module_2'].inspections['inspections-list'],
         cell: ({ row }) => {
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Hash size={15} className='text-primary' strokeWidth={3} />
+              {/* <Hash size={15} className='text-primary' strokeWidth={3} /> */}
               <Typography className='font-medium' color='primary.main' sx={{ fontSize: '0.85rem' }}>
                 {row.original.inspectionNumber}
               </Typography>
@@ -610,32 +682,151 @@ const InspectionsListTable = () => {
         />
       </div>
       <CardHeader
-        title={dictionary['module_2'].inspections['inspections-list']}
-        className='flex flex-wrap gap-4'
+        title={
+          <div className='flex items-center gap-2'>
+            <Tooltip title='خيارات الفلترة'>
+              <Button
+                variant={showFilters ? 'contained' : 'outlined'}
+                color={statusFilter || inspectorIdFilter || fromDate || toDate ? 'primary' : 'secondary'}
+                onClick={() => setShowFilters(!showFilters)}
+                startIcon={<Filter size={18} />}
+                size='medium'
+              >
+                {dictionary['risk'].table.filters}
+              </Button>
+            </Tooltip>
+
+            <Grid size={{ xs: 12, md: 2 }} className='flex gap-2 justify-end'>
+              {(statusFilter || inspectorIdFilter || fromDate || toDate) && (
+                <Button
+                  variant='text'
+                  color='error'
+                  onClick={() => {
+                    setStatusFilter('')
+                    setInspectorIdFilter('')
+                    setFromDate('')
+                    setToDate('')
+                  }}
+                  startIcon={<FilterX size={18} />}
+                >
+                  مسح
+                </Button>
+              )}
+            </Grid>
+          </div>
+        }
+        sx={{ pb: showFilters ? 2 : 4, px: 1 }} // تقليل المسافة السفلية إذا كانت الفلاتر مفتوحة
         action={
           <div className='flex items-center gap-2'>
+            {/* البحث السريع */}
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder={dictionary['module_2'].inspections['search-inspections']}
-              className='min-w-[200px]'
+              sx={{ width: { xs: 150, sm: 250 } }}
             />
 
-            <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                  startIcon: <i className='ri-upload-2-line' />,
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={PrintTableModal}
-                dialogProps={{ tableRef: tableRef }}
-              />
-            </div>
+            {/* زر التصدير */}
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                startIcon: <i className='ri-upload-2-line text-xl' />,
+
+                className: 'h-full min-w-[100px]'
+
+                // className: 'max-sm:hidden' // إخفاء النص في الشاشات الصغيرة جداً
+              }}
+              dialog={PrintTableModal}
+              dialogProps={{ tableRef: tableRef }}
+            />
           </div>
         }
       />
+
+      {/* 2. شريط الفلاتر القابل للطي (Collapsible Filter Bar) */}
+      <Collapse in={showFilters}>
+        <CardContent
+          sx={{
+            // borderTop: '1px solid var(--mui-palette-divider)',
+            bgcolor: 'var(--mui-palette-background-default)', // خلفية مميزة قليلاً
+            mb: 4
+          }}
+        >
+          <Grid container spacing={4} alignItems='flex-end' pt={4}>
+            {/* فلتر الحالة */}
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                select
+                fullWidth
+                label={dictionary['module_2'].inspections['inspection-status']}
+                value={statusFilter}
+                onChange={e => setStatusFilter(e.target.value)}
+                size='small'
+              >
+                <MenuItem value=''>{dictionary['shared'].All || 'الكل'}</MenuItem>
+                <MenuItem value='Open'>مفتوح</MenuItem>
+                <MenuItem value='Closed'>مغلق</MenuItem>
+                <MenuItem value='Pending'>بانتظار التصحيحات</MenuItem>
+                <MenuItem value='InProgress'>قيد التنفيذ</MenuItem>
+              </TextField>
+            </Grid>
+
+            {/* فلتر المفتش */}
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                select
+                fullWidth
+                label={dictionary['module_2'].inspections['inspection-inspector']}
+                value={inspectorIdFilter}
+                onChange={e => setInspectorIdFilter(e.target.value)}
+                size='small'
+              >
+                <MenuItem value=''>كل المفتشين</MenuItem>
+                {inspectors.map(ins => (
+                  <MenuItem key={ins.id} value={ins.id}>
+                    {ins.fullNameAr}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+
+            {/* من تاريخ */}
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                fullWidth
+                label='من تاريخ'
+                type='date'
+                size='small'
+                value={fromDate}
+                onChange={e => setFromDate(e.target.value)}
+                slotProps={{
+                  inputLabel: {
+                    shrink: true
+                  }
+                }}
+              />
+            </Grid>
+
+            {/* إلى تاريخ */}
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                fullWidth
+                label='إلى تاريخ'
+                type='date'
+                size='small'
+                value={toDate}
+                onChange={e => setToDate(e.target.value)}
+                slotProps={{
+                  inputLabel: {
+                    shrink: true
+                  }
+                }}
+              />
+            </Grid>
+          </Grid>
+        </CardContent>
+      </Collapse>
       <div className='overflow-x-auto' ref={tableRef}>
         <table className={tableStyles.table}>
           <thead>
@@ -709,9 +900,26 @@ const InspectionsListTable = () => {
                 .rows.slice(0, table.getState().pagination.pageSize)
                 .map(row => {
                   return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                    <tr
+                      key={row.id}
+                      className={classnames('cursor-pointer transition-colors duration-200', 'hover:bg-white/[0.08]', {
+                        'bg-[var(--mui-palette-action-selected)]': row.getIsSelected()
+                      })}
+                      onClick={() => {
+                        router.push(`/${langValue}/operations-safety/inspections/${row.original.id}`)
+                      }}
+                    >
                       {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        <td
+                          key={cell.id}
+                          onClick={e => {
+                            if (cell.column.id === 'action') {
+                              e.stopPropagation()
+                            }
+                          }}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
                       ))}
                     </tr>
                   )

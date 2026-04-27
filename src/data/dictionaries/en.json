@@ -127,6 +127,7 @@
     "module2_services": {
       "work_permits": "Work Permits Management",
       "inspection": "Inspections",
+      "corrective-lists": "corrective Lists",
       "audit_review": "Audit & Review",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
       "confined_spaces": "Confined Spaces Management",
@@ -134,7 +135,8 @@
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
       "employee_observations": "Employee Observations & Feedback",
       "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
-      "settings": "Settings"
+      "settings": "Settings",
+      "inspections-statistics": "Inspections Statistics"
     },
     "module4_title": "Training & Capacity Building",
     "module4_services": {
@@ -1510,7 +1512,7 @@
   "module_2": {
     "inspections": {
       "inspections": "Inspections",
-      "inspections-list": "Inspections List",
+      "inspections-list": "Inspections List #",
       "inspection-number": "Number",
       "inspection-type": "Inspection Type",
       "inspection-checklist": "Inspection Checklist",
@@ -1552,7 +1554,7 @@
         "inspection-types-title": "Inspection Types Management",
         "add-new-inspection-type": "Add new inspection type",
         "edit-inspection-type": "Edit inspection type",
-        "inspection-types-list": "Inspection Types List",
+        "inspection-types-list": "Inspection Types List #",
         "inspection-types-search": "Search for inspection types",
         "inspection-type-name": "Name",
         "inspection-type-status": "Status",
@@ -1571,7 +1573,7 @@
         "add-new-inspection-checklist": "Add new inspection checklist",
         "edit-inspection-checklist": "Edit inspection checklist",
         "inspection-checklists-search": "Search for inspection checklists",
-        "inspection-checklists-list": "Inspection checklists List",
+        "inspection-checklists-list": "Inspection checklists List #",
         "inspection-checklist-name": "Name",
         "inspection-checklist-description": "Description",
         "inspection-checklist-source": "Source",
