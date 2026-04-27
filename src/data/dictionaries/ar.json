@@ -2987,15 +2987,27 @@
       "operationsSafety": {
         "title": "سلامة العمليات",
         "subtitle": "التفتيش وقوائم التحقق والنتائج",
-        "mainLabel": "إجمالي المهام",
+        "mainLabel": "إجمالي عمليات التفتيش",
         "kpis": {
-          "openTasks": "المهام المفتوحة",
+          "openInspections": "عمليات التفتيش المفتوحة",
           "inProgress": "قيد التنفيذ",
-          "completedTasks": "المهام المكتملة",
-          "overdueTasks": "المهام المتأخرة"
+          "closedInspections": "عمليات التفتيش المغلقة",
+          "completionRate": "معدل الإكمال",
+          "totalFindings": "إجمالي الملاحظات",
+          "openFindings": "الملاحظات المفتوحة",
+          "approvedFindings": "الملاحظات المعتمدة",
+          "totalResults": "إجمالي نتائج الفحص",
+          "compliantResults": "النتائج المتوافقة",
+          "nonCompliantResults": "النتائج غير المتوافقة",
+          "complianceRate": "معدل الامتثال",
+          "todayInspections": "اليوم",
+          "thisWeekInspections": "هذا الأسبوع",
+          "thisMonthInspections": "هذا الشهر"
         },
         "bars": {
-          "taskCompletionRate": "معدل إكمال المهام"
+          "inspectionCompletionRate": "معدل إكمال التفتيش",
+          "findingsApprovalRate": "معدل اعتماد الملاحظات",
+          "complianceRate": "معدل الامتثال"
         }
       },
       "equipmentManagement": {

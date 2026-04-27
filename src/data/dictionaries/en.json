@@ -2987,15 +2987,27 @@
       "operationsSafety": {
         "title": "Operations Safety",
         "subtitle": "Inspections, checklists & findings",
-        "mainLabel": "Total Tasks",
+        "mainLabel": "Total Inspections",
         "kpis": {
-          "openTasks": "Open Tasks",
+          "openInspections": "Open Inspections",
           "inProgress": "In Progress",
-          "completedTasks": "Completed Tasks",
-          "overdueTasks": "Overdue Tasks"
+          "closedInspections": "Closed Inspections",
+          "completionRate": "Completion Rate",
+          "totalFindings": "Total Findings",
+          "openFindings": "Open Findings",
+          "approvedFindings": "Approved Findings",
+          "totalResults": "Total Results",
+          "compliantResults": "Compliant Results",
+          "nonCompliantResults": "Non-Compliant Results",
+          "complianceRate": "Compliance Rate",
+          "todayInspections": "Today",
+          "thisWeekInspections": "This Week",
+          "thisMonthInspections": "This Month"
         },
         "bars": {
-          "taskCompletionRate": "Task Completion Rate"
+          "inspectionCompletionRate": "Inspection Completion Rate",
+          "findingsApprovalRate": "Findings Approval Rate",
+          "complianceRate": "Compliance Rate"
         }
       },
       "equipmentManagement": {
