@@ -44,6 +44,7 @@ import themeConfig from '@configs/themeConfig'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
+import { useNotifications } from '@/hooks/useNotifications'
 
 // Service Imports
 import {
@@ -134,15 +135,20 @@ const NotificationDropdown = () => {
     }
   }, [])
 
+  useNotifications(
+    useCallback((newNotification: NotificationItem) => {
+      setNotifications(prev => {
+        // Prevent duplicate notifications
+        if (prev.some(n => n.id === newNotification.id)) return prev;
+
+        return [newNotification, ...prev];
+      });
+      setUnreadCount(prev => prev + 1);
+    }, [])
+  );
+
   useEffect(() => {
     fetchNotifications(true)
-
-    // Polling every 60 seconds
-    const interval = setInterval(() => {
-      fetchNotifications(false)
-    }, 60000)
-
-    return () => clearInterval(interval)
   }, [fetchNotifications])
 
   const handleClose = () => {
