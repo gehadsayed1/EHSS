@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import type { ButtonProps } from '@mui/material'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
 
@@ -7,6 +9,7 @@ type ConfirmDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
   onConfirm: () => void
+  refetch?: () => void
   title?: string
   description?: string
   icon?: React.ElementType
@@ -20,10 +23,11 @@ const ConfirmDialog = ({
   title = 'تأكيد',
   description = 'هل أنت متأكد؟',
   icon,
-  btnColor
+  btnColor,
+  refetch
 }: ConfirmDialogProps) => {
   const dictionary = useDictionary()
-
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const Icon = icon
 
   const handleClose = () => {
@@ -67,6 +71,7 @@ const ConfirmDialog = ({
           onClick={() => {
             onConfirm()
             handleClose()
+            refetch?.()
           }}
         >
           {dictionary['shared'].Confirm}

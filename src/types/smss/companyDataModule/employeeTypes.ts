@@ -47,30 +47,24 @@ const yesNoText = v.object({
 export const employeeFormSchema = (t: any) =>
   v.object({
     /* ========= BASIC INFO ========= */
-    fullName: v.pipe(
-      v.string(),
-      v.trim(), // تنظيف الفراغات
-      v.nonEmpty(t.validation.required)
-    ),
+    fullName: v.pipe(v.string(), v.trim(), v.nonEmpty(t.validation.required)),
     fullNameAr: v.pipe(v.string(), v.trim(), v.nonEmpty(t.validation.required)),
 
-    email: v.optional(
-      v.union([
-        v.literal(''), // السماح بـ string فاضي لو الحقل اختياري
-        v.pipe(v.string(), v.email(t.validation.invalid_email))
-      ])
-    ),
-
-    phoneNumber: v.optional(v.string()),
-    jobTitle: v.optional(v.string()),
-    jobTitleAr: v.optional(v.string()),
-
-    // الحقول دي أساسية للنقل بين التابات
     departmentId: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
     siteId: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
 
-    hireDate: v.optional(v.string()),
-    birthDate: v.optional(v.string()),
+    email: v.pipe(v.string(), v.nonEmpty(t.validation.required), v.email(t.validation.invalid_email)),
+
+    // 2. رقم الهاتف
+    phoneNumber: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
+
+    // 3. المسمى الوظيفي (إنجليزي وعربي)
+    jobTitle: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
+    jobTitleAr: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
+
+    // 4. التواريخ
+    hireDate: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
+    birthDate: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
 
     gender: v.optional(v.string()),
     nationality: v.optional(v.string()),
@@ -116,4 +110,142 @@ export interface Employee extends employeeFormSchemaType {
   id?: string
   employeeId?: string
   profileImage?: File | any
+  profilePictureUrl?: string
+  departmentName?: string
+  departmentNameAr?: string
+  employeeNumber?: string
+  employmentStatus?: string
+  certificationsCount?: number
+  trainingsCount?: number
+  violationsCount?: number
+}
+
+export const certificationSchema = v.object({
+  certificationType: v.string(),
+  certificationTypeAr: v.string(),
+  issuingAuthority: v.string(),
+  issuingAuthorityAr: v.string(),
+  certificateNumber: v.string(),
+  issueDate: v.string(),
+  expiryDate: v.string(),
+  notes: v.optional(v.string())
+})
+
+export const trainingSchema = v.object({
+  trainingName: v.string(),
+  trainingNameAr: v.string(),
+  trainingProvider: v.string(),
+  trainingDate: v.string(),
+  expiryDate: v.string(),
+  durationHours: v.number(),
+  notes: v.optional(v.string())
+})
+
+export const violationSchema = v.object({
+  violationType: v.string(),
+  violationTypeAr: v.string(),
+  violationDate: v.string(),
+  description: v.string(),
+  descriptionAr: v.string(),
+  actionTaken: v.string()
+})
+type FieldConfig<Name extends string = string> = {
+  name: Name
+  label: string
+  type?: 'text' | 'number' | 'date'
+}
+
+export const formConfig = (t: any) => {
+  return {
+    certification: {
+      title: t?.certification,
+      schema: v.object({
+        certificationType: v.pipe(v.string(), v.minLength(1, t?.required)),
+        certificationTypeAr: v.pipe(v.string(), v.minLength(1, t?.required)),
+        issuingAuthority: v.string(),
+        issuingAuthorityAr: v.string(),
+        certificateNumber: v.string(),
+        issueDate: v.string(),
+        expiryDate: v.string(),
+        notes: v.optional(v.string())
+      }),
+      key: 'certification',
+      fields: [
+        { name: 'certificationType', label: t?.type },
+        { name: 'certificationTypeAr', label: `${t?.type} (AR)` },
+        { name: 'issuingAuthority', label: t?.authority },
+        { name: 'issuingAuthorityAr', label: `${t?.authority} (AR)` },
+        { name: 'certificateNumber', label: t?.number },
+        { name: 'issueDate', label: t?.issueDate, type: 'date' },
+        { name: 'expiryDate', label: t?.expiryDate, type: 'date' },
+        { name: 'notes', label: t?.notes }
+      ] satisfies readonly FieldConfig[]
+    },
+
+    training: {
+      title: t?.training,
+      schema: v.object({
+        trainingName: v.pipe(v.string(), v.minLength(1, t?.required)),
+        trainingNameAr: v.pipe(v.string(), v.minLength(1, t?.required)),
+        trainingProvider: v.string(),
+        trainingDate: v.string(),
+        expiryDate: v.string(),
+
+        // ✅ FIX number
+        durationHours: v.pipe(
+          v.union([v.string(), v.number()]),
+          v.transform(val => Number(val)),
+          v.number(t?.invalidNumber)
+        ),
+
+        notes: v.optional(v.string())
+      }),
+      key: 'training',
+      fields: [
+        { name: 'trainingName', label: t?.name },
+        { name: 'trainingNameAr', label: `${t?.name} (AR)` },
+        { name: 'trainingProvider', label: t?.provider },
+        { name: 'trainingDate', label: t?.date, type: 'date' },
+        { name: 'expiryDate', label: t?.expiry, type: 'date' },
+        { name: 'durationHours', label: t?.hours, type: 'number' },
+        { name: 'notes', label: t?.notes }
+      ] satisfies readonly FieldConfig[]
+    },
+
+    violation: {
+      title: t?.violation,
+      schema: v.object({
+        violationType: v.pipe(v.string(), v.minLength(1, t?.required)),
+        violationTypeAr: v.pipe(v.string(), v.minLength(1, t?.required)),
+        violationDate: v.string(),
+        description: v.string(),
+        descriptionAr: v.string(),
+        actionTaken: v.string()
+      }),
+      key: 'violation',
+      fields: [
+        { name: 'violationType', label: t?.type },
+        { name: 'violationTypeAr', label: `${t?.type} (AR)` },
+        { name: 'violationDate', label: t?.date, type: 'date' },
+        { name: 'description', label: t?.description },
+        { name: 'descriptionAr', label: `${t?.description} (AR)` },
+        { name: 'actionTaken', label: t?.actionTaken }
+      ] satisfies readonly FieldConfig[]
+    }
+  }
+}
+
+const dummyT = {} as any
+const tempConfig = formConfig(dummyT)
+
+export type EmployeeExtraFormType = keyof ReturnType<typeof formConfig>
+
+export type CertificationType = v.InferOutput<typeof tempConfig.certification.schema>
+export type TrainingType = v.InferOutput<typeof tempConfig.training.schema>
+export type ViolationType = v.InferOutput<typeof tempConfig.violation.schema>
+
+export type EmployeeExtraFormValuesMap = {
+  certification: CertificationType
+  training: TrainingType
+  violation: ViolationType
 }

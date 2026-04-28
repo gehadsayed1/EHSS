@@ -19,11 +19,12 @@ export const useNotifications = () => {
     if (!session?.accessToken) return
 
     const newConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`${process.env.NEXT_PUBLIC_DATABASE_URL}/notificationHub`, {
-        accessTokenFactory: () => session?.accessToken ?? '',
+      .withUrl(`${process.env.NEXT_PUBLIC_DATABASE_URL}/SSMS/notificationHub?access_token=${session?.accessToken}`, {
         withCredentials: true,
-
-        transport: signalR.HttpTransportType.WebSockets
+        transport:
+          signalR.HttpTransportType.WebSockets |
+          signalR.HttpTransportType.ServerSentEvents |
+          signalR.HttpTransportType.LongPolling
       })
       .withAutomaticReconnect()
       .build()

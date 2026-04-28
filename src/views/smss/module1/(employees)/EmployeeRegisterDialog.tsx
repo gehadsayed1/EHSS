@@ -42,6 +42,7 @@ import type { DepartmentType } from '@/types/smss/module1Types'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { getSites } from '@/services/sitesService'
+import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
 
 type EmployeesProps = {
   open: boolean
@@ -77,13 +78,14 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
       }
     }
 
-    fetchAllOptions()
-  }, [])
+    if (open) fetchAllOptions()
+  }, [open])
 
   const {
     control,
     handleSubmit,
     trigger,
+    reset,
     setFocus,
     formState: { errors }
   } = useForm<employeeFormSchemaType>({
@@ -126,6 +128,32 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
     }
   })
 
+  useEffect(() => {
+    const fetchAndResetData = async () => {
+      if (employeeData && open && employeeData.id) {
+        try {
+          const healthRecord = await employeesService.getEmployeeHealth(employeeData.id)
+
+          const fullEmployeeData = {
+            ...employeeData,
+            healthRecord: healthRecord || {}
+          }
+
+          const formattedData = formatDatesForInput(fullEmployeeData)
+
+          reset(formattedData)
+
+          console.log('Full Data for Reset:', formattedData, healthRecord)
+        } catch (error) {
+          console.error('Error fetching health record:', error)
+
+          reset(formatDatesForInput(employeeData))
+        }
+      }
+    }
+
+    fetchAndResetData()
+  }, [employeeData, reset, open])
   const healthWatch = useWatch({ control, name: 'healthRecord' })
 
   type TabType = 'basic' | 'health'
@@ -229,20 +257,28 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
 
       console.log('Final finalPayload:', finalPayload)
       let response = null
+      let responseHealth = null
 
       if (employeeData?.id) {
         finalPayload.id = employeeData.id
         response = await employeesService.updateEmployee(employeeData.id, finalPayload as any)
+        responseHealth = await employeesService.addEmployeeHealthRecord(
+          employeeData.id,
+          finalPayload.healthRecord as any
+        )
       } else {
-        console.log('s')
         response = await employeesService.createEmployee(finalPayload as any)
       }
-
-      console.log(response)
 
       if (response.status === 200 || response.status === 201 || response) {
         console.log('تم حفظ بالكامل بنجاح!')
         console.log(response.data)
+        let employeeId = response?.id || response?.data?.id
+
+        if (employeeId) {
+          responseHealth = await employeesService.addEmployeeHealthRecord(employeeId, finalPayload.healthRecord as any)
+          console.log(responseHealth)
+        }
 
         refetch?.()
         setOpen(false)
@@ -395,7 +431,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                           options={options.departments}
                           getOptionLabel={option => (locale === 'ar' ? option.nameAr || '' : option.name || '')}
                           isOptionEqualToValue={(option, val) => option.id === val.id}
-                          value={selectedDepartment}
+                          value={options.departments.find((opt: DepartmentType) => opt.id === value) || null}
                           onChange={(_, newValue) => {
                             onChange(newValue ? newValue.id : '')
                           }}
@@ -453,9 +489,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                   <Controller
                     name='jobTitleAr'
                     control={control}
-                    render={({ field }) => (
-                      <TextField {...field} fullWidth label={t.fields.jobTitle + ' (AR)'} dir='rtl' />
-                    )}
+                    render={({ field }) => <TextField {...field} fullWidth label={t.fields.jobTitle + ' (AR)'} />}
                   />
                 </Grid>
 
@@ -538,9 +572,10 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                   <Controller
                     name='maritalStatus'
                     control={control}
-                    render={({ field, fieldState }) => (
+                    render={({ field: { value, ...fieldProps }, fieldState }) => (
                       <TextField
-                        {...field}
+                        {...fieldProps}
+                        value={value ?? ''}
                         select
                         fullWidth
                         label={t.fields.maritalStatus}
@@ -588,6 +623,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                     render={({ field, fieldState }) => (
                       <TextField
                         {...field}
+                        value={field.value ?? ''}
                         fullWidth
                         label={t.fields.passportNumber}
                         error={!!fieldState.error}
@@ -623,7 +659,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                     render={({ field }) => (
                       <FormControlLabel
                         sx={{ mt: 1 }}
-                        control={<Checkbox checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                        control={<Checkbox checked={!!field.value} onChange={e => field.onChange(e.target.checked)} />}
                         label={t.safetyEmployee}
                       />
                     )}
@@ -641,12 +677,18 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                     control={control}
                     render={({ field }) => (
                       <FormControlLabel
-                        control={<Checkbox checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                          />
+                        }
                         label={t.medical_form.chronic_question}
                       />
                     )}
                   />
-                  {healthWatch.hasChronicDiseases && (
+                  {healthWatch?.hasChronicDiseases && (
                     <Controller
                       name='healthRecord.chronicDiseases'
                       control={control}
@@ -663,17 +705,57 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                     control={control}
                     render={({ field }) => (
                       <FormControlLabel
-                        control={<Checkbox checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                          />
+                        }
                         label={t.medical_form.medication_question}
                       />
                     )}
                   />
-                  {healthWatch.takesRegularMedication && (
+                  {healthWatch?.takesRegularMedication && (
                     <Controller
                       name='healthRecord.medications'
                       control={control}
                       render={({ field }) => (
                         <TextField {...field} sx={{ mt: 2 }} fullWidth multiline rows={2} label={t.fields.medDetails} />
+                      )}
+                    />
+                  )}
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Controller
+                    name='healthRecord.hasPreviousSurgeries'
+                    control={control}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                          />
+                        }
+                        label={t.medical_form.previousSurguries}
+                      />
+                    )}
+                  />
+                  {healthWatch?.hasPreviousSurgeries && (
+                    <Controller
+                      name='healthRecord.surgeries'
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          sx={{ mt: 2 }}
+                          fullWidth
+                          multiline
+                          rows={2}
+                          label={t.fields.previousSurguriesDetails}
+                        />
                       )}
                     />
                   )}
@@ -689,17 +771,30 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                     control={control}
                     render={({ field }) => (
                       <FormControlLabel
-                        control={<Checkbox checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                          />
+                        }
                         label={t.medical_form.allergies_question}
                       />
                     )}
                   />
-                  {healthWatch.hasAllergies && (
+                  {healthWatch?.hasAllergies && (
                     <Controller
                       name='healthRecord.allergies'
                       control={control}
                       render={({ field }) => (
-                        <TextField {...field} sx={{ mt: 2 }} fullWidth label={t.fields.allergyDetails} />
+                        <TextField
+                          {...field}
+                          sx={{ mt: 2 }}
+                          multiline
+                          rows={2}
+                          fullWidth
+                          label={t.fields.allergyDetails}
+                        />
                       )}
                     />
                   )}
@@ -711,28 +806,78 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                     control={control}
                     render={({ field }) => (
                       <FormControlLabel
-                        control={<Checkbox checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                          />
+                        }
                         label={t.medical_form.disabilities_question}
                       />
                     )}
                   />
-                  {healthWatch.hasDisabilities && (
+                  {healthWatch?.hasDisabilities && (
                     <Controller
                       name='healthRecord.disabilities'
                       control={control}
                       render={({ field }) => (
-                        <TextField {...field} sx={{ mt: 2 }} fullWidth label={t.fields.DisabilityDetails} />
+                        <TextField
+                          {...field}
+                          sx={{ mt: 2 }}
+                          multiline
+                          rows={2}
+                          fullWidth
+                          label={t.fields.DisabilityDetails}
+                        />
                       )}
                     />
                   )}
                 </Grid>
 
+                <Grid size={{ xs: 12, sm: 12 }}>
+                  <Controller
+                    name='healthRecord.hasPreviousWorkInjuries'
+                    control={control}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                          />
+                        }
+                        label={t.medical_form.previousWorkInjuries}
+                      />
+                    )}
+                  />
+                  {healthWatch?.hasPreviousWorkInjuries && (
+                    <Controller
+                      name='healthRecord.workInjuries'
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          sx={{ mt: 2 }}
+                          fullWidth
+                          multiline
+                          rows={2}
+                          label={t.fields.previousWorkInjuriesDetails}
+                        />
+                      )}
+                    />
+                  )}
+                </Grid>
+                <Grid size={{ xs: 12 }}>
+                  <Divider />
+                </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Controller
                     name='healthRecord.drugTestResult'
                     control={control}
                     render={({ field }) => (
-                      <TextField {...field} select fullWidth label={t.fields.drugTest}>
+                      <TextField {...field} select value={field.value ?? ''} fullWidth label={t.fields.drugTest}>
                         <MenuItem value='negative'>{t.health.negative}</MenuItem>
                         <MenuItem value='positive'>{t.health.positive}</MenuItem>
                       </TextField>
@@ -743,13 +888,18 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                   <Controller
                     name='healthRecord.drugTestDate'
                     control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        fullWidth
-                        type='date'
-                        InputLabelProps={{ shrink: true }}
-                        label={t.fields.drugTestDate}
+                    render={({ field, fieldState }) => (
+                      <AppReactDatepicker
+                        selected={field.value ? new Date(field.value) : null}
+                        onChange={date => field.onChange(date?.toISOString())}
+                        customInput={
+                          <TextField
+                            fullWidth
+                            label={t.fields.drugTestDate}
+                            error={!!fieldState.error}
+                            helperText={fieldState.error?.message}
+                          />
+                        }
                       />
                     )}
                   />
@@ -774,7 +924,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
               {shared?.Cancel || 'Cancel'}
             </Button>
 
-            {tab === 'basic' ? (
+            {tabValue === 'basic' ? (
               <Button variant='contained' type='button' onClick={() => handleSaveAndNext()}>
                 {shared?.next || 'Next'}
               </Button>

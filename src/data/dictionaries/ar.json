@@ -1,7 +1,7 @@
 {
   "navigation": {
     "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
-    "companyProfile":"ملف الشركة",
+    "companyProfile": "ملف الشركة",
     "main": "الرئيسية",
     "dashboards": "لوحات القيادة",
     "crm": "إدارة علاقات العملاء",
@@ -1422,7 +1422,9 @@
         "divorced": "مطلق / مطلقة",
         "widowed": "أرمل / أرملة",
         "passportNumber": "رقم جواز السفر",
-        "nationality": "الجنسية"
+        "nationality": "الجنسية",
+        "previousSurguriesDetails": "تفاصيل العمليات الجراحية",
+        "previousWorkInjuriesDetails": "تفاصيل إصابات العمل"
       },
       "departments": {
         "production": "الإنتاج",
@@ -1458,7 +1460,9 @@
         "allergies_question": "هل لديك أي حساسية؟",
         "disabilities_question": "هل لديك أي إعاقات حركية أو حسية؟",
         "work_injury_question": "هل سبق أن تعرضت لإصابة عمل؟",
-        "insurance_question": "هل لديك تأمين صحي ساري؟"
+        "insurance_question": "هل لديك تأمين صحي ساري؟",
+        "previousSurguries": "هل أجريت عمليات جراحية سابقة؟",
+        "previousWorkInjuries": "هل تعرضت لإصابات عمل سابقة؟"
       },
       "assignments": {
         "title": "توزيع المهام",
@@ -1471,7 +1475,7 @@
       },
       "actions": {
         "register": "تسجيل موظف جديد",
-        "save": "حفظ البيانات",
+        "save": "حفظ بيانات الموظف",
         "edit": "تعديل بيانات موظف",
         "deleteTitle": "حذف ملف الموظف",
         "deleteDescription": "هل أنت متأكد من حذف هذا الموظف؟ سيؤدي ذلك لحذف كافة السجلات المرتبطة به.",
@@ -1481,11 +1485,41 @@
       "table": {
         "fullName": "الاسم بالكامل",
         "department": "الإدارة",
+        "employeeNumber": "رقم الموظف",
+        "employeeStatus": "حالة الموظف",
         "jobTitle": "المسمى الوظيفي",
         "healthStatus": "الحالة الصحية",
         "performance": "حالة الموظف",
         "records": "السجلات",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "active": " نشط",
+        "Inactive": " غير نشط"
+      },
+      "performance": {
+        "certification": "إضافة شهادة",
+        "training": "إضافة دورة تدريبية",
+        "violation": "إضافة مخالفة",
+        "type": "النوع",
+        "typeAr": "النوع (بالعربي)",
+        "authority": "جهة الإصدار",
+        "authorityAr": "جهة الإصدار (بالعربي)",
+        "number": "رقم الشهادة",
+        "issueDate": "تاريخ الإصدار",
+        "expiryDate": "تاريخ الانتهاء",
+        "notes": "ملاحظات",
+        "name": "الاسم",
+        "nameAr": "الاسم (بالعربي)",
+        "provider": "مقدم التدريب",
+        "date": "التاريخ",
+        "expiry": "تاريخ الانتهاء",
+        "hours": "عدد الساعات",
+        "description": "الوصف",
+        "descriptionAr": "الوصف (بالعربي)",
+        "actionTaken": "الإجراء المتخذ",
+        "required": "هذا الحقل مطلوب",
+        "invalidNumber": "يرجى إدخال رقم صحيح",
+        "save": "حفظ",
+        "saving": "جاري الحفظ..."
       },
       "validation": {
         "required": "هذا الحقل مطلوب",
@@ -1498,6 +1532,7 @@
         "negative": "تحليل مخدرات سلبي"
       },
       "violations": "مخالفات",
+      "certifications": "شهادات",
       "documents": "مستندات",
       "delete": {
         "title": "حذف الموظف",
