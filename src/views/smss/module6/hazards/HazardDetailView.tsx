@@ -130,11 +130,38 @@ const HazardDetailView = ({ id }: Props) => {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [sites, setSites] = useState<import('@/services/sitesService').Site[]>([])
+  const [departments, setDepartments] = useState<Array<{ id: string; name: string; nameAr?: string }>>([])
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
     severity: 'success'
   })
+
+  const isAr = locale === 'ar'
+
+  // Helper to check if a string is Arabic-only
+  const isArabicOnly = (s: string | null | undefined) => !!s && /[\u0600-\u06FF]/.test(s) && !/[A-Za-z]/.test(s)
+
+  // Resolve site name with locale awareness
+  const resolveSiteName = (locationId: string | null, fallbackName: string | null) => {
+    if (locationId && sites.length > 0) {
+      const site = sites.find(s => s.id === locationId)
+      if (site) return isAr ? site.nameAr || site.name : site.name
+    }
+    // Hide Arabic-only fallback in English mode
+    if (!isAr && isArabicOnly(fallbackName)) return null
+    return fallbackName
+  }
+
+  // Resolve department name with locale awareness
+  const resolveDeptName = (deptId: string | null | undefined, fallbackName: string | null | undefined) => {
+    if (!deptId) return fallbackName ?? null
+    const dept = departments.find(d => d.id === deptId)
+    if (dept) return isAr ? dept.nameAr || dept.name : dept.name
+    // Hide Arabic-only fallback in English mode
+    if (!isAr && isArabicOnly(fallbackName)) return null
+    return fallbackName ?? null
+  }
 
   // Fetch sites for the edit modal
   useEffect(() => {
@@ -142,6 +169,16 @@ const HazardDetailView = ({ id }: Props) => {
       .then(m => m.getSites())
       .then(s => {
         if (s.length > 0) setSites(s)
+      })
+      .catch(() => {})
+  }, [])
+
+  // Fetch departments for locale-aware display
+  useEffect(() => {
+    import('@/services/sharedCacheUtils')
+      .then(m => m.getDepartmentsCached())
+      .then(d => {
+        if (d.length > 0) setDepartments(d)
       })
       .catch(() => {})
   }, [])
@@ -274,10 +311,10 @@ const HazardDetailView = ({ id }: Props) => {
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.5 }}>
                 <Typography variant='h5' fontWeight={700}>
-                  {hazard.hazardType}
+                  {isAr && hazard.hazardTypeAr ? hazard.hazardTypeAr : hazard.hazardType}
                 </Typography>
                 <Chip
-                  label={t?.enums?.hazardStatus?.[String(hazard.status)] ?? hazard.statusName}
+                  label={t?.enums?.hazardStatus?.[String(hazard.status)] ?? hazard.statusName ?? ''}
                   size='small'
                   variant='tonal'
                   color={getStatusColor(hazard.status)}
@@ -293,11 +330,6 @@ const HazardDetailView = ({ id }: Props) => {
                   />
                 )}
               </Box>
-              {hazard.hazardTypeAr && (
-                <Typography variant='body2' color='text.secondary' dir='rtl' sx={{ mb: 0.5 }}>
-                  {hazard.hazardTypeAr}
-                </Typography>
-              )}
               <Stack direction='row' spacing={2} flexWrap='wrap' useFlexGap>
                 {hazard.hazardNumber && (
                   <Typography variant='caption' color='text.disabled' sx={{ fontFamily: 'monospace' }}>
@@ -308,7 +340,7 @@ const HazardDetailView = ({ id }: Props) => {
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <i className='ri-map-pin-line' style={{ fontSize: 12, opacity: 0.5 }} />
                     <Typography variant='caption' color='text.disabled'>
-                      {hazard.locationName}
+                      {resolveSiteName(hazard.locationId, hazard.locationName)}
                     </Typography>
                   </Box>
                 )}
@@ -405,7 +437,11 @@ const HazardDetailView = ({ id }: Props) => {
             color='primary'
           />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 3 }}>
-            <DetailField icon='ri-map-pin-line' label={f?.location ?? 'Location'} value={hazard.locationName} />
+            <DetailField
+              icon='ri-map-pin-line'
+              label={f?.location ?? 'Location'}
+              value={resolveSiteName(hazard.locationId, hazard.locationName)}
+            />
             <DetailField icon='ri-information-line' label={f?.source ?? 'Source'} value={hazard.source} />
             <DetailField icon='ri-hashtag' label={f?.sourceId ?? 'Source ID'} value={hazard.sourceId} />
             <DetailField icon='ri-user-line' label={f?.reportedBy ?? 'Reported By'} value={hazard.reportedByName} />
@@ -481,7 +517,11 @@ const HazardDetailView = ({ id }: Props) => {
                       {ci + 1}
                     </Box>
                     <Chip
-                      label={controlTypeLabel(ctrl.controlType, ctrl.controlTypeName)}
+                      label={
+                        d?.controlTypes?.[String(ctrl.controlType)] ??
+                        ctrl.controlTypeName ??
+                        `Type ${ctrl.controlType}`
+                      }
                       size='small'
                       color='success'
                       variant='tonal'
@@ -584,9 +624,9 @@ const HazardDetailView = ({ id }: Props) => {
                       variant='tonal'
                       sx={{ fontFamily: 'monospace', fontSize: '0.72rem', fontWeight: 700 }}
                     />
-                    {linkedRisk.statusName && (
+                    {(linkedRisk.status !== undefined || linkedRisk.statusName) && (
                       <Chip
-                        label={t?.enums?.riskStatus?.[String(linkedRisk.status)] ?? linkedRisk.statusName}
+                        label={t?.enums?.riskStatus?.[String(linkedRisk.status)] ?? linkedRisk.statusName ?? ''}
                         size='small'
                         variant='outlined'
                         sx={{ fontSize: '0.72rem' }}
@@ -594,13 +634,9 @@ const HazardDetailView = ({ id }: Props) => {
                     )}
                   </Box>
                   <Typography variant='body1' fontWeight={700} color='text.primary'>
-                    {locale === 'ar' && linkedRisk.titleAr ? linkedRisk.titleAr : linkedRisk.title}
+                    {isAr && linkedRisk.titleAr ? linkedRisk.titleAr : linkedRisk.title}
                   </Typography>
-                  {locale !== 'ar' && linkedRisk.titleAr && (
-                    <Typography variant='body2' color='text.secondary' dir='rtl'>
-                      {linkedRisk.titleAr}
-                    </Typography>
-                  )}
+
                   {linkedRisk.description && (
                     <Typography
                       variant='caption'
@@ -616,11 +652,11 @@ const HazardDetailView = ({ id }: Props) => {
                     </Typography>
                   )}
                   <Box sx={{ display: 'flex', gap: 2.5, flexWrap: 'wrap', mt: 0.5 }}>
-                    {linkedRisk.departmentName && (
+                    {linkedRisk.departmentId && resolveDeptName(linkedRisk.departmentId, linkedRisk.departmentName) && (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         <i className='ri-building-line' style={{ fontSize: 12, opacity: 0.5 }} />
                         <Typography variant='caption' color='text.secondary'>
-                          {linkedRisk.departmentName}
+                          {resolveDeptName(linkedRisk.departmentId, linkedRisk.departmentName)}
                         </Typography>
                       </Box>
                     )}

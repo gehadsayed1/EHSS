@@ -133,5 +133,8 @@ export const ENDPOINT_PATHS = {
     unreadCount: '/Notifications/unread-count',
     read: (id: string) => `/Notifications/${id}/read`,
     readAll: '/Notifications/read-all'
+  },
+  accidentRate: {
+    calculate: 'https://project.demo.uvix10.com/SSMS/api/AccidentRate/calculate'
   }
 }

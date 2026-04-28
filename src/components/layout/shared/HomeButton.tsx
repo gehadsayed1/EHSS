@@ -12,7 +12,7 @@ const HomeButton = () => {
   const isActive = pathname === homeUrl
 
   return (
-    <Tooltip title='Home — Enterprise Intelligence Center' placement='bottom'>
+    <Tooltip title='Home — System Global Statistics' placement='bottom'>
       <IconButton
         component='a'
         href={homeUrl}
