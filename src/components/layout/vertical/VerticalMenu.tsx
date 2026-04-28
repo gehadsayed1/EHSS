@@ -88,12 +88,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
         <MenuSection label={dictionary['navigation'].companyGlobalDashboard}>
           <SubMenu label={dictionary['navigation'].main} icon={<i className='ri-home-smile-line' />}>
             <MenuItem href={`/${locale}/dashboards/dashboard`}>{dictionary['navigation'].companyProfile}</MenuItem>
-            <MenuItem href={`/${locale}/dashboards/crm`}>{dictionary['navigation'].crm}</MenuItem>
-
-            {/* <MenuItem href={`/${locale}/dashboards/analytics`}>{dictionary['navigation'].analytics}</MenuItem>
-          <MenuItem href={`/${locale}/dashboards/ecommerce`}>{dictionary['navigation'].eCommerce}</MenuItem>
-          <MenuItem href={`/${locale}/dashboards/academy`}>{dictionary['navigation'].academy}</MenuItem>
-          <MenuItem href={`/${locale}/dashboards/logistics`}>{dictionary['navigation'].logistics}</MenuItem> */}
+            <MenuItem href={`/${locale}/dashboards/landing`}>{dictionary['navigation'].systemStatsDashboard}</MenuItem>
           </SubMenu>
         </MenuSection>
         {/* MODULES VERTICAL MENU */}

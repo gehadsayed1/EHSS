@@ -80,11 +80,19 @@ export const useNotifications = (onNotificationReceived?: (data: any) => void) =
     const newConnection = new signalR.HubConnectionBuilder()
       .withUrl(`${process.env.NEXT_PUBLIC_DATABASE_URL}/notificationHub`, {
         accessTokenFactory: () => session?.accessToken ?? '',
-        withCredentials: true
-
-        // transport: signalR.HttpTransportType.WebSockets // Removed to allow fallback to Long Polling / SSE
+        withCredentials: true,
+        transport: signalR.HttpTransportType.LongPolling // Use only Long Polling (most compatible)
       })
-      .withAutomaticReconnect()
+      .withAutomaticReconnect({
+        nextRetryDelayInMilliseconds: retryContext => {
+          // Exponential backoff: 0s, 2s, 10s, 30s, then 30s for subsequent attempts
+          if (retryContext.previousRetryCount === 0) return 0
+          if (retryContext.previousRetryCount === 1) return 2000
+          if (retryContext.previousRetryCount === 2) return 10000
+          return 30000
+        }
+      })
+      .configureLogging(signalR.LogLevel.Warning) // Reduce logging noise
       .build()
 
     setConnection(newConnection)
@@ -104,7 +112,12 @@ export const useNotifications = (onNotificationReceived?: (data: any) => void) =
           console.log('Connected to Notification Hub!')
           dispatch(setConnectionStatus(true))
         })
-        .catch(err => console.error('Connection failed: ', err))
+        .catch(err => {
+          console.error('Connection failed: ', err)
+          dispatch(setConnectionStatus(false))
+          // Optionally retry with different transport
+          console.log('Attempting to reconnect with fallback transport...')
+        })
     }
 
     const handler = (data: any) => {

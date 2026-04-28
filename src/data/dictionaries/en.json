@@ -2,6 +2,7 @@
   "navigation": {
     "companyGlobalDashboard": "Company Global Dashboard",
     "companyProfile": "Company Profile",
+    "systemStatsDashboard": "System Statistics Dashboard",
     "main": "Main",
     "dashboards": "Dashboards",
     "crm": "CRM",
@@ -2872,7 +2873,7 @@
   "landing": {
     "hero": {
       "overline": "Enterprise Safety Platform",
-      "title": "Enterprise Intelligence Center",
+      "title": "System Global Statistics",
       "subtitle": "Unified executive overview across all safety, risk, compliance, and operations domains"
     },
     "alert": {

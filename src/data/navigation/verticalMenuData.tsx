@@ -9,8 +9,12 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       icon: 'ri-home-smile-line',
       children: [
         {
-          label: (dictionary['navigation'] as any)?.analytics || 'Analytics',
-          href: '/dashboards/analytics'
+          label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',
+          href: '/dashboards/landing'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',
+          href: '/dashboards/dashboard'
         },
         {
           label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
@@ -48,13 +52,15 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               href: '/master-data-compliance-management/contracts'
             },
             {
-              label: (dictionary['navigation'] as any)?.module1_services.external_entities_management || 'External Entities Management',
+              label:
+                (dictionary['navigation'] as any)?.module1_services.external_entities_management ||
+                'External Entities Management',
               href: '/master-data-compliance-management/external-entities'
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.employees_management || 'Employees Management',
               href: '/master-data-compliance-management/employees'
-            },
+            }
 
             // {
             //   label: (dictionary['navigation'] as any)?.module1_services.roles_permissions || 'Roles & Permissions',
@@ -137,7 +143,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.trainingStatistics || 'Training Statistics',
               href: '/apps/training/dashboard'
-            },
+            }
             // {
             //   label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
             //   href: '/training-capacity-building/training-programs'
@@ -165,27 +171,27 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
         //   label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
         //   icon: 'ri-file-ai-2-line',
         //   children: [
-            // {
-            //   label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
-            //   href: '/reports-analytics/operational-reports'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
-            //   href: '/reports-analytics/incident-reports'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
-            //   href: '/reports-analytics/training-reports'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
-            //   href: '/reports-analytics/executive-summaries'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
-            //   href: '/reports-analytics/dashboards-kpi'
-            // }
-          // ]
+        // {
+        //   label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
+        //   href: '/reports-analytics/operational-reports'
+        // },
+        // {
+        //   label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
+        //   href: '/reports-analytics/incident-reports'
+        // },
+        // {
+        //   label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
+        //   href: '/reports-analytics/training-reports'
+        // },
+        // {
+        //   label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
+        //   href: '/reports-analytics/executive-summaries'
+        // },
+        // {
+        //   label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
+        //   href: '/reports-analytics/dashboards-kpi'
+        // }
+        // ]
         // },
         // Module 6: Risk Management
         {
@@ -193,7 +199,10 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-asterisk',
           children: [
             {
-              label: (dictionary['navigation'] as any)?.risk || (dictionary['navigation'] as any)?.module6_services.risk_register || 'Risk Register',
+              label:
+                (dictionary['navigation'] as any)?.risk ||
+                (dictionary['navigation'] as any)?.module6_services.risk_register ||
+                'Risk Register',
               href: '/risk-management/risk-listing'
             },
             {
@@ -201,7 +210,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               href: '/risk-management/job-risk-analysis'
             },
             {
-              label: (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
+              label:
+                (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
               href: '/risk-management/hazard-identification'
             },
             {

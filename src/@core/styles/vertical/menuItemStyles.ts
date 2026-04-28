@@ -86,10 +86,18 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
         }
       })
     }),
-    icon: ({ level }) => ({
-      transition: `margin-inline-end ${transitionDuration}ms ease-in-out`,
+    icon: ({ level, active }) => ({
+      transition: `margin-inline-end ${transitionDuration}ms ease-in-out, transform 0.2s ease-in-out, filter 0.2s ease-in-out`,
       ...(level === 0 && {
-        fontSize: '1.375rem'
+        fontSize: '1.375rem',
+        background: active
+          ? 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-light))'
+          : 'linear-gradient(135deg, var(--mui-palette-primary-main) 0%, var(--mui-palette-secondary-main) 50%, var(--mui-palette-success-main) 100%)',
+        WebkitBackgroundClip: 'text',
+        WebkitTextFillColor: 'transparent',
+        backgroundClip: 'text',
+        filter: active ? 'drop-shadow(0 0 8px var(--mui-palette-primary-main))' : 'none',
+        transform: active ? 'scale(1.1)' : 'scale(1)'
       }),
       ...(level > 0 && {
         fontSize: '0.75rem',
@@ -117,7 +125,14 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
         }),
       '& > i, & > svg': {
         fontSize: 'inherit'
-      }
+      },
+      '&:hover':
+        level === 0
+          ? {
+              transform: 'scale(1.15) rotate(5deg)',
+              filter: 'drop-shadow(0 0 12px var(--mui-palette-primary-main))'
+            }
+          : {}
     }),
     prefix: {
       marginInlineEnd: theme.spacing(2)

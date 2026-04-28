@@ -799,17 +799,6 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                       >
                         {isAr && item.hazardTypeAr ? item.hazardTypeAr : item.hazardType}
                       </Typography>
-                      {!isAr && item.hazardTypeAr && (
-                        <Typography
-                          variant='caption'
-                          color='text.secondary'
-                          dir='rtl'
-                          display='block'
-                          sx={{ whiteSpace: 'normal', wordBreak: 'break-word', mt: 0.25 }}
-                        >
-                          {item.hazardTypeAr}
-                        </Typography>
-                      )}
                       {item.description && (
                         <Typography
                           variant='caption'
@@ -825,26 +814,13 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                     {/* Task / Scope */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 200, verticalAlign: 'top' }}>
                       {item.taskOrProcess ? (
-                        <>
-                          <Typography
-                            variant='body2'
-                            color='text.secondary'
-                            sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
-                          >
-                            {item.taskOrProcess}
-                          </Typography>
-                          {item.taskOrProcessAr && (
-                            <Typography
-                              variant='caption'
-                              color='text.secondary'
-                              dir='rtl'
-                              display='block'
-                              sx={{ whiteSpace: 'normal', wordBreak: 'break-word', mt: 0.25 }}
-                            >
-                              {item.taskOrProcessAr}
-                            </Typography>
-                          )}
-                        </>
+                        <Typography
+                          variant='body2'
+                          color='text.secondary'
+                          sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                        >
+                          {isAr && item.taskOrProcessAr ? item.taskOrProcessAr : item.taskOrProcess}
+                        </Typography>
                       ) : (
                         <Typography variant='body2' color='text.disabled'>
                           —
@@ -932,7 +908,7 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
                     {/* Status */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 130, verticalAlign: 'top' }}>
                       <Chip
-                        label={item.statusName ?? t?.enums?.hazardStatus?.[String(item.status)] ?? ''}
+                        label={t?.enums?.hazardStatus?.[String(item.status)] ?? item.statusName ?? ''}
                         color={getStatusColor(item.status)}
                         variant='tonal'
                         size='small'
