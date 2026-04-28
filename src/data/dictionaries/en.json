@@ -359,6 +359,10 @@
       "toOpen": "to open",
       "toClose": "to close"
     },
+    "messages": {
+      "success": "Operation completed successfully",
+      "error": "An error occurred"
+    },
     "Status": "Status",
     "Priority": "Priority",
     "Type": "Type",
