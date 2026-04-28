@@ -3,6 +3,8 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
 
 // TanStack Table Imports
+import { useParams } from 'next/navigation'
+
 import {
   createColumnHelper,
   flexRender,
@@ -28,7 +30,8 @@ import {
   TextField,
   type TextFieldProps,
   TablePagination,
-  Box
+  Box,
+  Tooltip
 } from '@mui/material'
 
 // Icons & Utilities
@@ -50,6 +53,7 @@ import { employeesService } from '@/services/(companyDataModule)/EmployeeService
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
+import EmployeeExtraDialog from './EmployeeExtraDialog'
 
 // --- Types Definition ---
 
@@ -156,6 +160,8 @@ const EmployeeTableList = () => {
   const t = dictionary.module_1.employees
   const tableRef = useRef<HTMLDivElement>(null)
   const { settings } = useSettings()
+  const params = useParams()
+  const { lang: locale } = params
 
   const {
     data,
@@ -178,6 +184,11 @@ const EmployeeTableList = () => {
   const columns = useMemo<ColumnDef<Employee, any>[]>(
     () => [
       /* ================= EMPLOYEE ================= */
+
+      columnHelper.accessor('employeeNumber', {
+        header: t.table.employeeNumber,
+        cell: ({ row }) => <Typography variant='body2'>{row.original?.employeeNumber ?? '--'}</Typography>
+      }),
 
       columnHelper.accessor('fullName', {
         header: t.table.fullName,
@@ -204,14 +215,14 @@ const EmployeeTableList = () => {
         header: t.table.department,
         cell: ({ row }) => (
           <Typography variant='body2'>
-            {/* {t.departments[row.original.departmentId] || row.original.departmentId} */}
+            {locale == 'ar' ? row.original?.departmentNameAr : row.original?.departmentName}
           </Typography>
         )
       }),
 
       /* ================= JOB ================= */
 
-      columnHelper.accessor('jobTitle', {
+      /* columnHelper.accessor('jobTitle', {
         header: t.table.jobTitle,
         cell: ({ row }) => (
           <div className='flex flex-col'>
@@ -222,11 +233,11 @@ const EmployeeTableList = () => {
             </Typography>
           </div>
         )
-      }),
+      }), */
 
       /* ================= HEALTH STATUS ================= */
 
-      columnHelper.accessor('healthRecord', {
+      /* columnHelper.accessor('healthRecord', {
         header: t.table.healthStatus,
         cell: ({ row }) => {
           const hr = row.original.healthRecord
@@ -243,45 +254,47 @@ const EmployeeTableList = () => {
             </div>
           )
         }
-      }),
+      }), */
 
       /* ================= PERFORMANCE ================= */
 
-      columnHelper.accessor('isSafetyEmployee', {
+      columnHelper.accessor('employmentStatus', {
         header: t.table.performance,
         cell: ({ row }) => (
           <div className='flex flex-col items-start'>
             <Chip
-              label={row.original.isSafetyEmployee ? t.safetyEmployee : t.nonSafetyEmployee}
-              color={row.original.isSafetyEmployee ? 'success' : 'default'}
+              label={row.original.employmentStatus ? t.table.active : t.table.Inactive}
+              color={row.original.employmentStatus ? 'success' : 'secondary'}
               size='small'
             />
-
-            <Typography variant='caption' className='text-[10px] text-gray-400 mt-1'>
-              {row.original.healthRecord?.drugTestResult === 'positive' ? t.drugTest.positive : t.drugTest.negative}
-            </Typography>
           </div>
         )
       }),
 
       /* ================= RECORDS (MOCKED) ================= */
 
-      columnHelper.accessor('nationalId', {
+      columnHelper.accessor('certificationsCount', {
         header: t.table.records,
         cell: ({ row }) => (
           <div className='flex flex-wrap gap-1'>
             <Chip
-              label={`${row.original.nationalId ? 1 : 0} ${t.violations}`}
+              label={`${row.original.violationsCount ? row.original.violationsCount : 0} ${t.violations}`}
               size='small'
               variant='outlined'
-              color={row.original.nationalId ? 'error' : 'default'}
+              color={row.original.violationsCount ? 'error' : 'default'}
             />
 
             <Chip
-              label={`${row.original.passportNumber ? 1 : 0} ${t.documents}`}
+              label={`${row.original.certificationsCount ? row.original.certificationsCount : 0} ${t.certifications}`}
               size='small'
               variant='outlined'
               color='info'
+            />
+            <Chip
+              label={`${row.original.trainingsCount ? row.original.trainingsCount : 0} ${t.documents}`}
+              size='small'
+              variant='outlined'
+              color='success'
             />
           </div>
         )
@@ -294,19 +307,77 @@ const EmployeeTableList = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
             {/* EDIT */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                size: 'small',
-                className: 'text-primary',
-                children: <i className='ri-edit-box-line' />
-              }}
-              dialogProps={{ mode: 'edit', data: row.original }}
-              dialog={EmployeeRegisterDialog}
-            />
+            <Tooltip title={t.actions.edit}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-primary',
+                    children: <i className='ri-edit-box-line' />
+                  }}
+                  dialogProps={{ mode: 'edit', employeeData: row.original, refetch: refetch }}
+                  dialog={EmployeeRegisterDialog}
+                />
+              </span>
+            </Tooltip>
 
+            <Tooltip title={t.performance.certification}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-info',
+                    children: <i className='ri-award-line' />
+                  }}
+                  dialogProps={{
+                    type: 'certification',
+                    employeeData: row.original,
+                    refetch
+                  }}
+                  dialog={EmployeeExtraDialog}
+                />
+              </span>
+            </Tooltip>
+            <Tooltip title={t.performance.training}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-success',
+                    children: <i className='ri-graduation-cap-line' />
+                  }}
+                  dialogProps={{
+                    type: 'training',
+                    employeeData: row.original,
+                    refetch
+                  }}
+                  dialog={EmployeeExtraDialog}
+                />
+              </span>
+            </Tooltip>
+            <Tooltip title={t.performance.violation}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-error',
+                    children: <i className='ri-error-warning-line' />
+                  }}
+                  dialogProps={{
+                    type: 'violation',
+                    employeeData: row.original,
+                    refetch
+                  }}
+                  dialog={EmployeeExtraDialog}
+                />
+              </span>
+            </Tooltip>
             {/* MEDICAL */}
-            <OpenDialogOnElementClick
+            {/* <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
                 size: 'small',
@@ -315,7 +386,7 @@ const EmployeeTableList = () => {
               }}
               dialogProps={{ data: row.original }}
               dialog={EmployeeMedicalHistoryDialog}
-            />
+            /> */}
 
             {/* DELETE */}
             <OpenDialogOnElementClick
@@ -329,7 +400,8 @@ const EmployeeTableList = () => {
               dialogProps={{
                 title: t.delete.title,
                 description: t.delete.description,
-                onConfirm: () => console.log('Delete:', row.original.employeeId)
+                refetch: refetch,
+                onConfirm: () => employeesService.deleteEmployee(row.original?.id) //console.log('Delete:', row.original.employeeId)
               }}
             />
           </div>
@@ -432,7 +504,7 @@ const EmployeeTableList = () => {
                           className: 'h-full min-w-[140px]'
                         }}
                         dialog={EmployeeRegisterDialog}
-                        dialogProps={{}}
+                        dialogProps={{ refetch: refetch }}
                       />
 
                       {/* زر التصدير / الطباعة */}

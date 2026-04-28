@@ -40,6 +40,11 @@ export const employeesService = {
   },
 
   // --- الشهادات والتدريبات والمخالفات (Paged) ---
+  getEmployeeHealth: async (employeeId: any, params?: any) => {
+    const { data } = await axiosInstance.get(`${API_BASE_URL}/${employeeId}/health`, { params })
+
+    return data
+  },
 
   getEmployeeCertifications: async (employeeId: any, params?: any) => {
     const { data } = await axiosInstance.get(`${API_BASE_URL}/${employeeId}/certifications/paged`, { params })
@@ -104,19 +109,28 @@ export const employeesService = {
 
     return data
   },
-
   deleteCertification: async (certificationId: any) => {
     const { data } = await axiosInstance.delete(`${API_BASE_URL}/certifications/${certificationId}`)
 
     return data
   },
 
+  addEmployeeTrainings: async (employeeId: any, trainingtData: any) => {
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/trainings`, trainingtData)
+
+    return data
+  },
   deleteTraining: async (trainingId: any) => {
     const { data } = await axiosInstance.delete(`${API_BASE_URL}/trainings/${trainingId}`)
 
     return data
   },
 
+  addEmployeeViolations: async (employeeId: any, violData: any) => {
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/violations`, violData)
+
+    return data
+  },
   deleteViolation: async (violationId: any) => {
     const { data } = await axiosInstance.delete(`${API_BASE_URL}/violations/${violationId}`)
 
