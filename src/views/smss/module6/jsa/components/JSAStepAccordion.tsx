@@ -103,11 +103,13 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
             <Table size='small'>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'error.lighter' }}>
-                  {[h?.columns?.hazard, h?.columns?.taskScope, t?.controls?.title, 'PPE'].map(col => (
-                    <TableCell key={col} sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark', py: 1.25 }}>
-                      {col}
-                    </TableCell>
-                  ))}
+                  {[h?.columns?.hazard, h?.columns?.taskScope, t?.controls?.title, h?.columns?.ppe ?? 'PPE'].map(
+                    col => (
+                      <TableCell key={col} sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark', py: 1.25 }}>
+                        {col}
+                      </TableCell>
+                    )
+                  )}
                 </TableRow>
               </TableHead>
               <TableBody>

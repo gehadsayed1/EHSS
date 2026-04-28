@@ -1,8 +1,12 @@
 import { Typography, Box, Chip, Avatar, Divider, Grid } from '@mui/material'
 import { alpha, useTheme } from '@mui/material/styles'
+import { useMemo } from 'react'
 import type { RiskDataType } from '@/services/riskService'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { getControlTypeName } from '@/constants/controlTypes'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
+import { useRiskDetail } from '../RiskDetailContext'
 
 type Props = { risk: RiskDataType; locale: string }
 
@@ -55,8 +59,43 @@ const DetailItem = ({
 
 const OverviewSection = ({ risk, locale }: Props) => {
   const t = useRiskTranslations()
-  const lifecycle = getRiskLifecycleStatus(risk)
+  const isAr = locale === 'ar'
+  const { departments, users, sites, activities } = useRiskDetail()
+
+  const statusLabels: Partial<Record<import('@/types/risk/enums').RiskStatus, string>> = {
+    0: t?.enums?.riskStatus?.['0'],
+    1: t?.enums?.riskStatus?.['1'],
+    2: t?.enums?.riskStatus?.['2'],
+    3: t?.enums?.riskStatus?.['3']
+  }
+  const lifecycle = getRiskLifecycleStatus(risk, statusLabels)
   const o = t?.overview
+
+  // Build lookup maps for locale-aware name resolution
+  const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
+  const siteMap = useMemo(() => new Map(sites.map(s => [s.id, s])), [sites])
+  const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), [users])
+  const actMap = useMemo(() => new Map(activities.map(a => [String(a.id), a])), [activities])
+
+  const resolveName = (
+    id: string | null | undefined,
+    fallback: string | null | undefined,
+    map: Map<string, { name: string; nameAr?: string }>
+  ) => {
+    if (id) {
+      const entry = map.get(id)
+      if (entry) return isAr ? entry.nameAr || entry.name : entry.name
+    }
+    return fallback ?? t?.common?.notSpecified ?? '—'
+  }
+
+  const resolveUser = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const u = userMap.get(id)
+      if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
+    }
+    return fallback ?? t?.common?.notSpecified ?? '—'
+  }
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 6 }}>
@@ -100,18 +139,30 @@ const OverviewSection = ({ risk, locale }: Props) => {
         }
       />
 
-      <DetailItem icon='ri-user-follow-line' label={o?.createdBy ?? ''} value={risk.createdByName} />
-      <DetailItem icon='ri-shield-user-line' label={o?.riskOwner ?? ''} value={risk.riskOwnerName} />
+      <DetailItem
+        icon='ri-user-follow-line'
+        label={o?.createdBy ?? ''}
+        value={resolveUser(risk.createdById, risk.createdByName)}
+      />
+      <DetailItem
+        icon='ri-shield-user-line'
+        label={o?.riskOwner ?? ''}
+        value={resolveUser(risk.riskOwnerId, risk.riskOwnerName)}
+      />
       <DetailItem
         icon='ri-map-pin-line'
         label={o?.location ?? ''}
-        value={risk.locationName || t?.common?.notSpecified}
+        value={resolveName(risk.locationId, risk.locationName, siteMap as any)}
       />
-      <DetailItem icon='ri-building-line' label={o?.department ?? ''} value={risk.departmentName} />
+      <DetailItem
+        icon='ri-building-line'
+        label={o?.department ?? ''}
+        value={resolveName(risk.departmentId, risk.departmentName, deptMap as any)}
+      />
       <DetailItem
         icon='ri-settings-3-line'
         label={o?.activity ?? ''}
-        value={risk.activityName || t?.common?.notSpecified}
+        value={resolveName(risk.activityId != null ? String(risk.activityId) : null, risk.activityName, actMap as any)}
       />
 
       {risk.implementationDueDate && (
@@ -208,7 +259,7 @@ const OverviewSection = ({ risk, locale }: Props) => {
                         {o?.controlNumber?.replace('{number}', String(index + 1))}
                       </Typography>
                       <Typography variant='body2' fontWeight={500}>
-                        {control.controlTypeName || t?.common?.unknown}
+                        {control.controlTypeName || getControlTypeName(control.controlType, isAr ? 'ar' : 'en')}
                       </Typography>
                     </Box>
                     <Box sx={{ flex: 1, display: 'flex', gap: 3 }}>
@@ -236,7 +287,7 @@ const OverviewSection = ({ risk, locale }: Props) => {
                               {o?.user}
                             </Typography>
                             <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                              {control.responsibleUserName}
+                              {resolveUser(control.responsibleUserId, control.responsibleUserName)}
                             </Typography>
                           </Box>
                         </Box>
@@ -252,7 +303,11 @@ const OverviewSection = ({ risk, locale }: Props) => {
                               {o?.department2}
                             </Typography>
                             <Typography variant='body2' sx={{ fontSize: '0.82rem' }}>
-                              {control.responsibleDepartmentName}
+                              {resolveName(
+                                control.responsibleDepartmentId,
+                                control.responsibleDepartmentName,
+                                deptMap as any
+                              )}
                             </Typography>
                           </Box>
                         </Box>

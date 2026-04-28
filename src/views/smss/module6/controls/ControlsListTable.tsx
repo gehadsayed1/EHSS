@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { debounce } from 'lodash'
@@ -157,8 +157,7 @@ const ControlsListTable = ({
   departments: ssrDepartments = []
 }: ControlsListTableProps = {}) => {
   const locale = useLocale()
-  console.log('[CSR] locale:', locale)
-  
+
   const router = useRouter()
   const searchParams = useSearchParams()
   const { data: session } = useSession()
@@ -189,6 +188,26 @@ const ControlsListTable = ({
     }
   }, [ssrUsers, ssrDepartments])
 
+  // Lookup maps for locale-aware name resolution
+  const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), [users])
+  const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
+  const isAr = locale === 'ar'
+
+  const resolveUser = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const u = userMap.get(id)
+      if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
+    }
+    return fallback ?? null
+  }
+  const resolveDept = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const d = deptMap.get(id)
+      if (d) return isAr ? (d as any).nameAr || d.name : d.name
+    }
+    return fallback ?? null
+  }
+
   // Create translated control types based on current locale
   const translatedControlTypes = CONTROL_TYPES.map(type => ({
     ...type,
@@ -205,10 +224,10 @@ const ControlsListTable = ({
   ]
 
   const VERIFICATION_OPTIONS = [
-    { value: '', label: v?.all ?? (locale === 'ar' ? 'جميع الحالات' : 'All Verification') },
-    { value: 0, label: t?.enums?.verificationStatus?.['0'] ?? (locale === 'ar' ? 'غير محقق' : 'Not Verified') },
-    { value: 1, label: t?.enums?.verificationStatus?.['1'] ?? (locale === 'ar' ? 'قيد التحقق' : 'In Progress') },
-    { value: 2, label: t?.enums?.verificationStatus?.['2'] ?? (locale === 'ar' ? 'محقق' : 'Verified') }
+    { value: '', label: v?.all ?? t?.controls?.list?.allStatuses ?? 'All Verification' },
+    { value: 0, label: t?.enums?.verificationStatus?.['0'] ?? 'Not Verified' },
+    { value: 1, label: t?.enums?.verificationStatus?.['1'] ?? 'In Progress' },
+    { value: 2, label: t?.enums?.verificationStatus?.['2'] ?? 'Verified' }
   ]
 
   const USER_OPTIONS = [
@@ -229,7 +248,7 @@ const ControlsListTable = ({
 
   const [items, setItems] = useState<ControlItem[]>(initialData?.items ?? [])
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0)
-  
+
   const requestIdRef = useRef(0)
   const currentRequestIdRef = useRef<number | null>(null)
   const hasValidSSRData = initialData !== undefined && initialData.items !== undefined
@@ -271,7 +290,7 @@ const ControlsListTable = ({
 
   const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
-  
+
   useEffect(() => {
     if (initialData && initialData !== prevInitialDataRef.current) {
       prevInitialDataRef.current = initialData
@@ -320,7 +339,7 @@ const ControlsListTable = ({
   const fetchData = useCallback(async () => {
     const requestId = ++requestIdRef.current
     currentRequestIdRef.current = requestId
-    
+
     setLoading(true)
     try {
       const res = await getControls({
@@ -333,11 +352,16 @@ const ControlsListTable = ({
         responsibleDepartmentId: responsibleDepartmentFilter || undefined,
         locale: locale
       })
-      
+
       if (currentRequestIdRef.current === requestId) {
         const hasData = res.items && res.items.length > 0
-        const hasFilters = search || controlTypeFilter !== '' || verificationFilter !== '' || responsibleUserFilter || responsibleDepartmentFilter
-        
+        const hasFilters =
+          search ||
+          controlTypeFilter !== '' ||
+          verificationFilter !== '' ||
+          responsibleUserFilter ||
+          responsibleDepartmentFilter
+
         if (hasData || !hasFilters) {
           setItems(res.items ?? [])
           setTotalCount(res.totalCount ?? 0)
@@ -370,13 +394,13 @@ const ControlsListTable = ({
       hasHydratedRef.current = false
       return
     }
-    
+
     // Skip fetch during hydration guard
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
       return
     }
-    
+
     fetchData()
   }, [
     page,
@@ -1127,9 +1151,9 @@ const ControlsListTable = ({
                             >
                               <i
                                 className='ri-link'
-                                style={{ 
-                                  fontSize: 16, 
-                                  color: 'var(--mui-palette-success-main)' 
+                                style={{
+                                  fontSize: 16,
+                                  color: 'var(--mui-palette-success-main)'
                                 }}
                               />
                             </Box>
@@ -1148,9 +1172,9 @@ const ControlsListTable = ({
                           >
                             <i
                               className='ri-link-unlink'
-                              style={{ 
-                                fontSize: 16, 
-                                color: 'var(--mui-palette-text-disabled)' 
+                              style={{
+                                fontSize: 16,
+                                color: 'var(--mui-palette-text-disabled)'
                               }}
                             />
                           </Box>
@@ -1176,7 +1200,7 @@ const ControlsListTable = ({
 
                       {/* Responsible user */}
                       <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
-                        {ctrl.responsibleUserName ? (
+                        {ctrl.responsibleUserId || ctrl.responsibleUserName ? (
                           <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                             <Avatar
                               sx={{
@@ -1188,10 +1212,12 @@ const ControlsListTable = ({
                                 flexShrink: 0
                               }}
                             >
-                              {initials}
+                              {(resolveUser(ctrl.responsibleUserId, ctrl.responsibleUserName) ?? '?')
+                                .charAt(0)
+                                .toUpperCase()}
                             </Avatar>
                             <Typography variant='body2' sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                              {ctrl.responsibleUserName}
+                              {resolveUser(ctrl.responsibleUserId, ctrl.responsibleUserName)}
                             </Typography>
                           </Box>
                         ) : (
@@ -1203,7 +1229,7 @@ const ControlsListTable = ({
 
                       {/* Responsible department */}
                       <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
-                        {ctrl.responsibleDepartmentName ? (
+                        {ctrl.responsibleDepartmentId || ctrl.responsibleDepartmentName ? (
                           <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                             <Box
                               sx={{
@@ -1221,7 +1247,7 @@ const ControlsListTable = ({
                               <i className='ri-building-line' style={{ fontSize: 13, color: 'white' }} />
                             </Box>
                             <Typography variant='body2' sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                              {ctrl.responsibleDepartmentName}
+                              {resolveDept(ctrl.responsibleDepartmentId, ctrl.responsibleDepartmentName)}
                             </Typography>
                           </Box>
                         ) : (

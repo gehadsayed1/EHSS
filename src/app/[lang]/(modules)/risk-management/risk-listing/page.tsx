@@ -81,8 +81,7 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
       console.warn('Failed to fetch activities:', activitiesResult.reason)
     }
   }
-  
-  
+
   return (
     <RiskList initialData={initialData} departments={departments} users={users} sites={sites} activities={activities} />
   )

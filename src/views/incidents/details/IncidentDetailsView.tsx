@@ -16,8 +16,11 @@ import {
   Chip,
   Link as MuiLink,
   Tooltip,
-  Menu,
-  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
   ListItemIcon
 } from '@mui/material'
 
@@ -66,11 +69,9 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const [exportAnchorEl, setExportAnchorEl] = useState<null | HTMLElement>(null)
   const [exportingStates, setExportingStates] = useState<{ [key: string]: boolean }>({})
   const [activeExportSection, setActiveExportSection] = useState<string | null>(null)
   const [reportData, setReportData] = useState<IncidentReportData | null>(null)
-  const isExportMenuOpen = Boolean(exportAnchorEl)
 
   // Modal states
   const [assignModalOpen, setAssignModalOpen] = useState(false)
@@ -79,20 +80,11 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const [activeTab, setActiveTab] = useState(0)
 
   // Export handlers
-  const handleExportClick = (event: React.MouseEvent<HTMLElement>) => {
-    setExportAnchorEl(event.currentTarget)
-  }
-
-  const handleExportClose = () => {
-    setExportAnchorEl(null)
-  }
-
   const handleExport = async (format: ExportFormat, section?: string) => {
     if (!incident) return
 
     const exportKey = section || 'global'
 
-    setExportAnchorEl(null)
     setExportingStates(prev => ({ ...prev, [exportKey]: true }))
     setActiveExportSection(section || 'all')
 
@@ -304,11 +296,6 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Header with Breadcrumbs & Actions */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant='caption' sx={{ opacity: 0.5 }}>
-          DEBUG: Tabs={availableTabs.length} | Incident={incident ? 'YES' : 'NO'} | Perms={userPermissionsArray?.size || 0}
-        </Typography>
-      </Box>
       <Box>
         {!inModal && (
           <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
@@ -374,58 +361,23 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           <Box sx={{ display: 'flex', gap: 2 }}>
             <Button
               variant='contained'
-              id='export-button'
-              aria-controls={isExportMenuOpen ? 'export-menu' : undefined}
-              aria-haspopup='true'
-              aria-expanded={isExportMenuOpen ? 'true' : undefined}
+              id='export-button-main'
               startIcon={
-                exportingStates['global'] ? <CircularProgress size={16} color='inherit' /> : <i className='ri-share-forward-line' />
+                exportingStates['global'] ? <CircularProgress size={16} color='inherit' /> : <i className='ri-download-2-line' />
               }
-              onClick={handleExportClick}
+              onClick={() => handleExport('report')}
               disabled={exportingStates['global']}
-              sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
+              sx={{ 
+                borderRadius: 1, 
+                px: 6,
+                fontWeight: 700,
+                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' 
+              }}
             >
               {exportingStates['global']
                 ? (dictionary['shared'] as any)?.Exporting || 'Exporting...'
-                : (dictionary['shared'] as any)?.Export || (locale === 'ar' ? 'تصدير' : 'Export')}
+                : (dictionary['shared'] as any)?.FullReport || (locale === 'ar' ? 'تصدير التقرير الشامل (PDF)' : 'Export Full Report (PDF)')}
             </Button>
-            <Menu
-              id='export-menu'
-              anchorEl={exportAnchorEl}
-              open={isExportMenuOpen}
-              onClose={handleExportClose}
-              MenuListProps={{
-                'aria-labelledby': 'export-button'
-              }}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right'
-              }}
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right'
-              }}
-            >
-              <MenuItem onClick={() => handleExport('pdf')}>
-                <ListItemIcon>
-                  <i className='ri-file-pdf-line' style={{ fontSize: 20 }} />
-                </ListItemIcon>
-                {(dictionary['shared'] as any)?.ExportPDF || 'Export as PDF'}
-              </MenuItem>
-              <MenuItem onClick={() => handleExport('word')}>
-                <ListItemIcon>
-                  <i className='ri-file-word-line' style={{ fontSize: 20 }} />
-                </ListItemIcon>
-                {(dictionary['shared'] as any)?.ExportWord || 'Export as Word'}
-              </MenuItem>
-              <MenuItem onClick={() => handleExport('report')}>
-                <ListItemIcon>
-                  <i className='ri-file-list-3-line' style={{ fontSize: 20 }} />
-                </ListItemIcon>
-
-                {(dictionary['shared'] as any)?.FullReport || 'Full Incident Report'}
-              </MenuItem>
-            </Menu>
 
             {hasPermission('Incidents.Close') && incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
               <Tooltip

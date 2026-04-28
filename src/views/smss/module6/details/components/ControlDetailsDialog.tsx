@@ -21,6 +21,8 @@ import {
 import { getControlTypeName } from '@/constants/controlTypes'
 import { VerificationStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
+import { useRiskDetail } from '../RiskDetailContext'
 import ControlModal from '../../controls/ControlModal'
 import type { ControlItem } from '@/services/controlService'
 import { deleteControlAction } from '@/server/actions/controlActions'
@@ -227,6 +229,24 @@ const ControlDetailsDialog = ({
   const t = useRiskTranslations()
   const c = t?.controls
   const f = t?.controls?.fields
+  const locale = useLocale()
+  const isAr = locale === 'ar'
+  const { departments, users } = useRiskDetail()
+
+  const resolveUser = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const u = users.find(u => u.id === id)
+      if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
+    }
+    return fallback ?? null
+  }
+  const resolveDept = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (id) {
+      const d = departments.find(d => d.id === id)
+      if (d) return isAr ? (d as any).nameAr || d.name : d.name
+    }
+    return fallback ?? null
+  }
 
   const [showAddForm, setShowAddForm] = useState(false)
   const [showEditForm, setShowEditForm] = useState(false)
@@ -240,7 +260,7 @@ const ControlDetailsDialog = ({
 
   if (!control) return null
 
-  const controlTypeName = control.controlTypeName || getControlTypeName(control.controlType, 'en')
+  const controlTypeName = control.controlTypeName || getControlTypeName(control.controlType, isAr ? 'ar' : 'en')
   const vStatus = control.verificationStatus ?? VerificationStatus.NotVerified
   const vLabel = t?.enums?.verificationStatus?.[String(vStatus)] ?? ''
   const vColor: 'success' | 'warning' | 'error' =
@@ -501,7 +521,7 @@ const ControlDetailsDialog = ({
                           {f?.responsibleUser ?? 'Responsible User'}
                         </Typography>
                         <Typography variant='body2' fontWeight={600}>
-                          {control.responsibleUserName}
+                          {resolveUser(control.responsibleUserId, control.responsibleUserName)}
                         </Typography>
                       </Box>
                     </Paper>
@@ -547,7 +567,7 @@ const ControlDetailsDialog = ({
                           {f?.responsibleDepartment ?? 'Department'}
                         </Typography>
                         <Typography variant='body2' fontWeight={600}>
-                          {control.responsibleDepartmentName}
+                          {resolveDept(control.responsibleDepartmentId, control.responsibleDepartmentName)}
                         </Typography>
                       </Box>
                     </Paper>

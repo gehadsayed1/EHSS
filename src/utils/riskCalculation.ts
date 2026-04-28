@@ -10,7 +10,10 @@ export const calcRiskLevel = (score: number): RiskLevel => {
   return RiskLevel.VeryHigh
 }
 
-export const getRiskLevelLabel = (level: RiskLevel): string => RiskLevel.getEnglishName(level)
+export const getRiskLevelLabel = (level: RiskLevel, labels?: Record<string, string>): string => {
+  if (labels?.[String(level)]) return labels[String(level)]
+  return RiskLevel.getEnglishName(level)
+}
 
 export const getRiskLevelMuiColor = (level: RiskLevel): 'success' | 'warning' | 'error' => {
   if (level === RiskLevel.Low) return 'success'

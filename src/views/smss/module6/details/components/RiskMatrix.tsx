@@ -10,6 +10,7 @@ import {
 } from '@/utils/riskCalculation'
 import { RiskLevel } from '@/types/risk/enums'
 import type { RiskAssessmentResponse } from '@/services/riskAssessmentService'
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 // CSS-variable-based bg per level (lighter variants for cells, solid for selected)
 const CELL_BG: Record<RiskLevel, string> = {
@@ -48,6 +49,11 @@ const SEVERITY_COLS = [...SEVERITY_OPTIONS]
 const CELL_SIZE = 52 // px — compact but readable
 
 const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, currentAssessment }: Props) => {
+  const t = useRiskTranslations()
+  const riskLevelLabels = t?.enums?.riskLevel
+  const likelihoodLabels = t?.enums?.likelihood
+  const severityLabels = t?.enums?.severity
+
   // Determine which cell to highlight:
   // currentAssessment (edit mode) takes priority over selectedLikelihood/selectedSeverity
   const highlightL = currentAssessment?.inherentLikelihood ?? selectedLikelihood
@@ -58,10 +64,10 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
         <i className='ri-grid-line' style={{ fontSize: 16, color: 'var(--mui-palette-primary-main)' }} />
         <Typography variant='subtitle2' fontWeight={700} color='text.primary'>
-          Risk Matrix
+          {t?.assessment?.title ?? 'Risk Matrix'}
         </Typography>
         <Typography variant='caption' color='text.disabled' sx={{ ml: 0.5 }}>
-          — click a cell to pre-fill the form
+          — {t?.assessment?.fields?.selectControls ?? 'click a cell to pre-fill the form'}
         </Typography>
       </Box>
 
@@ -89,7 +95,7 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
               fontSize: '0.65rem'
             }}
           >
-            Likelihood →
+            {t?.assessment?.fields?.inherentLikelihood ?? 'Likelihood'} →
           </Typography>
         </Box>
 
@@ -99,21 +105,14 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
           {LIKELIHOOD_ROWS.map(lRow => (
             <Box key={lRow.value} sx={{ display: 'flex', alignItems: 'center', mb: '2px' }}>
               {/* Row label */}
-              <Box
-                sx={{
-                  width: 72,
-                  flexShrink: 0,
-                  pr: 1,
-                  textAlign: 'right'
-                }}
-              >
+              <Box sx={{ width: 72, flexShrink: 0, pr: 1, textAlign: 'right' }}>
                 <Typography
                   variant='caption'
                   fontWeight={500}
                   color='text.secondary'
                   sx={{ fontSize: '0.65rem', lineHeight: 1.2, display: 'block' }}
                 >
-                  {lRow.englishName}
+                  {likelihoodLabels?.[String(lRow.value)] ?? lRow.englishName}
                 </Typography>
               </Box>
 
@@ -121,7 +120,7 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
               {SEVERITY_COLS.map(sCol => {
                 const score = calcRiskScore(lRow.value, sCol.value)
                 const level = calcRiskLevel(score)
-                const label = getRiskLevelLabel(level)
+                const label = getRiskLevelLabel(level, riskLevelLabels)
                 const isSelected = highlightL === lRow.value && highlightS === sCol.value
 
                 return (
@@ -130,13 +129,16 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
                     title={
                       <Box>
                         <Typography variant='caption' display='block'>
-                          Likelihood: {lRow.englishName}
+                          {t?.assessment?.fields?.inherentLikelihood ?? 'Likelihood'}:{' '}
+                          {likelihoodLabels?.[String(lRow.value)] ?? lRow.englishName}
                         </Typography>
                         <Typography variant='caption' display='block'>
-                          Severity: {sCol.englishName}
+                          {t?.assessment?.fields?.inherentSeverity ?? 'Severity'}:{' '}
+                          {severityLabels?.[String(sCol.value)] ?? sCol.englishName}
                         </Typography>
                         <Typography variant='caption' display='block'>
-                          Score: {score} — {label}
+                          {t?.assessment?.fields?.score?.replace('{score}', String(score)) ?? `Score: ${score}`} —{' '}
+                          {label}
                         </Typography>
                       </Box>
                     }
@@ -194,7 +196,7 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
                   fontWeight={500}
                   sx={{ fontSize: '0.6rem', lineHeight: 1.2, display: 'block' }}
                 >
-                  {sCol.englishName}
+                  {severityLabels?.[String(sCol.value)] ?? sCol.englishName}
                 </Typography>
               </Box>
             ))}
@@ -215,7 +217,7 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
               fontSize: '0.65rem'
             }}
           >
-            Severity →
+            {t?.assessment?.fields?.inherentSeverity ?? 'Severity'} →
           </Typography>
         </Box>
       </Box>
@@ -234,7 +236,7 @@ const RiskMatrix = ({ onCellSelect, selectedLikelihood, selectedSeverity, curren
               }}
             />
             <Typography variant='caption' color='text.secondary' sx={{ fontSize: '0.65rem' }}>
-              {getRiskLevelLabel(lvl)}
+              {getRiskLevelLabel(lvl, riskLevelLabels)}
             </Typography>
           </Box>
         ))}
