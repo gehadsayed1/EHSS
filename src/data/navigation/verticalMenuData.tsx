@@ -287,7 +287,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
-
         // First Aid MODULE 7
         {
           label: (dictionary['navigation'] as any)?.first_aid || 'First Aid',
@@ -312,7 +311,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
-
         // Document Library
         {
           label: (dictionary['navigation'] as any)?.documentLibrary_title || 'Document Library',
