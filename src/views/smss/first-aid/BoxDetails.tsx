@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -32,6 +32,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
@@ -693,6 +694,13 @@ const BoxDetails = ({ id }: Props) => {
   const router = useRouter()
   const params = useParams()
   const { lang: locale } = params
+  const { hasPermission } = useAppPermission()
+
+  const canManageBox = hasPermission('FirstAid.Manage')
+  const canEditItems = hasPermission('FirstAid.Edit')
+  const canRecordUsage = hasPermission('FirstAid.Use')
+  const canViewAlerts = canEditItems || canManageBox
+  const canViewUsageHistory = canEditItems || canManageBox
 
   const t = dictionary['first_aid']
 
@@ -790,6 +798,33 @@ const BoxDetails = ({ id }: Props) => {
     </span>
   )
 
+  const availableTabs = useMemo(() => {
+    const tabs: Array<{ id: string; label: ReactNode }> = [
+      { id: 'overview', label: tabLabel('ri-dashboard-line', t.boxes.tabs.overview) }
+    ]
+
+    if (canEditItems) {
+      tabs.push({ id: 'items', label: tabLabel('ri-medicine-bottle-line', t.boxes.tabs.items) })
+    }
+
+    if (canRecordUsage) {
+      tabs.push({ id: 'usages', label: tabLabel('ri-history-line', t.boxes.tabs.usages) })
+    }
+
+    if (canViewAlerts) {
+      tabs.push({ id: 'alerts', label: tabLabel('ri-alarm-warning-line', t.boxes.tabs.alerts) })
+    }
+
+    return tabs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canEditItems, canRecordUsage, canViewAlerts, t])
+
+  useEffect(() => {
+    if (activeTab >= availableTabs.length) setActiveTab(0)
+  }, [availableTabs.length, activeTab])
+
+  const activeTabId = availableTabs[activeTab]?.id
+
   return (
     <div className='flex bs-full justify-center'>
       <div
@@ -822,16 +857,18 @@ const BoxDetails = ({ id }: Props) => {
                   </Typography>
                 </div>
               </div>
-              <div className='flex gap-2'>
-                <Button
-                  variant='outlined'
-                  color='primary'
-                  startIcon={<i className='ri-edit-box-line' />}
-                  onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/edit`)}
-                >
-                  {t.boxes.actions.edit}
-                </Button>
-              </div>
+              {canManageBox && (
+                <div className='flex gap-2'>
+                  <Button
+                    variant='outlined'
+                    color='primary'
+                    startIcon={<i className='ri-edit-box-line' />}
+                    onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/edit`)}
+                  >
+                    {t.boxes.actions.edit}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -895,15 +932,14 @@ const BoxDetails = ({ id }: Props) => {
             <Card sx={{ boxShadow: 0 }}>
               <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                 <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)}>
-                  <Tab label={tabLabel('ri-dashboard-line', t.boxes.tabs.overview)} />
-                  <Tab label={tabLabel('ri-medicine-bottle-line', t.boxes.tabs.items)} />
-                  <Tab label={tabLabel('ri-history-line', t.boxes.tabs.usages)} />
-                  <Tab label={tabLabel('ri-alarm-warning-line', t.boxes.tabs.alerts)} />
+                  {availableTabs.map(tab => (
+                    <Tab key={tab.id} label={tab.label} />
+                  ))}
                 </Tabs>
               </Box>
 
               {/* Overview Tab */}
-              {activeTab === 0 && (
+              {activeTabId === 'overview' && (
                 <CardContent>
                   <Grid container spacing={4}>
                     <Grid size={{ xs: 12, sm: 6 }}>
@@ -936,8 +972,8 @@ const BoxDetails = ({ id }: Props) => {
                 </CardContent>
               )}
 
-              {/* Items Tab */}
-              {activeTab === 1 && (
+              {/* Items Tab — SafetyManager & SafetyOfficer (FirstAid.Edit) */}
+              {activeTabId === 'items' && (
                 <CardContent>
                   <div className='flex justify-end mb-4'>
                     <Button
@@ -1033,11 +1069,11 @@ const BoxDetails = ({ id }: Props) => {
                 </CardContent>
               )}
 
-              {/* Usages Tab */}
-              {activeTab === 2 && (
+              {/* Usages Tab — users with FirstAid.Use */}
+              {activeTabId === 'usages' && (
                 <CardContent>
-                  <div className='flex justify-between items-center mb-4'>
-                    <Typography variant='h6'>{t.usage.history_title}</Typography>
+                  <div className={`flex ${canViewUsageHistory ? 'justify-between' : 'justify-end'} items-center mb-4`}>
+                    {canViewUsageHistory && <Typography variant='h6'>{t.usage.history_title}</Typography>}
                     <Button
                       variant='contained'
                       size='small'
@@ -1047,47 +1083,49 @@ const BoxDetails = ({ id }: Props) => {
                       {t.usage.title}
                     </Button>
                   </div>
-                  {usages.length === 0 ? (
-                    <Typography className='text-center py-6' color='text.secondary'>
-                      {dictionary['shared'].No_data_available}
-                    </Typography>
-                  ) : (
-                    usages.map(usage => (
-                      <div key={usage.id} className='p-3 border rounded-lg mb-2'>
-                        <div className='flex justify-between items-start'>
-                          <div>
-                            <Typography className='font-medium'>
-                              {usage.isEmployee ? usage.employeeName : usage.injuredPersonName}
-                            </Typography>
-                            <Typography variant='body2' color='text.secondary'>
-                              {new Date(usage.usageDate).toLocaleString()}
-                            </Typography>
-                            {usage.itemsUsed?.length > 0 && (
-                              <Typography variant='caption' color='text.secondary'>
-                                {usage.itemsUsed.map(i => `${i.itemName} × ${i.quantity}`).join(', ')}
+                  {canViewUsageHistory && (
+                    usages.length === 0 ? (
+                      <Typography className='text-center py-6' color='text.secondary'>
+                        {dictionary['shared'].No_data_available}
+                      </Typography>
+                    ) : (
+                      usages.map(usage => (
+                        <div key={usage.id} className='p-3 border rounded-lg mb-2'>
+                          <div className='flex justify-between items-start'>
+                            <div>
+                              <Typography className='font-medium'>
+                                {usage.isEmployee ? usage.employeeName : usage.injuredPersonName}
                               </Typography>
-                            )}
+                              <Typography variant='body2' color='text.secondary'>
+                                {new Date(usage.usageDate).toLocaleString()}
+                              </Typography>
+                              {usage.itemsUsed?.length > 0 && (
+                                <Typography variant='caption' color='text.secondary'>
+                                  {usage.itemsUsed.map(i => `${i.itemName} × ${i.quantity}`).join(', ')}
+                                </Typography>
+                              )}
+                            </div>
+                            <Chip
+                              label={usage.isEmployee ? t.usage.employee : t.usage.external}
+                              color={usage.isEmployee ? 'primary' : 'default'}
+                              size='small'
+                              variant='tonal'
+                            />
                           </div>
-                          <Chip
-                            label={usage.isEmployee ? t.usage.employee : t.usage.external}
-                            color={usage.isEmployee ? 'primary' : 'default'}
-                            size='small'
-                            variant='tonal'
-                          />
+                          {usage.notes && (
+                            <Typography variant='body2' className='mt-1' color='text.secondary'>
+                              {usage.notes}
+                            </Typography>
+                          )}
                         </div>
-                        {usage.notes && (
-                          <Typography variant='body2' className='mt-1' color='text.secondary'>
-                            {usage.notes}
-                          </Typography>
-                        )}
-                      </div>
-                    ))
+                      ))
+                    )
                   )}
                 </CardContent>
               )}
 
               {/* Alerts Tab */}
-              {activeTab === 3 && (
+              {activeTabId === 'alerts' && (
                 <CardContent>
                   {activeAlerts.length === 0 ? (
                     <Typography className='text-center py-6' color='text.secondary'>
@@ -1112,17 +1150,19 @@ const BoxDetails = ({ id }: Props) => {
                               color='error'
                               size='small'
                             />
-                            <Button
-                              variant='outlined'
-                              color='success'
-                              size='small'
-                              onClick={() => {
-                                setSelectedAlert(alert)
-                                setResolveDialogOpen(true)
-                              }}
-                            >
-                              {t.alerts.actions.resolve}
-                            </Button>
+                            {canEditItems && (
+                              <Button
+                                variant='outlined'
+                                color='success'
+                                size='small'
+                                onClick={() => {
+                                  setSelectedAlert(alert)
+                                  setResolveDialogOpen(true)
+                                }}
+                              >
+                                {t.alerts.actions.resolve}
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </div>

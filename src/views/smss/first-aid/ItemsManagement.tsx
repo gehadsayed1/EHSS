@@ -24,8 +24,11 @@ import DialogActions from '@mui/material/DialogActions'
 import TextField from '@mui/material/TextField'
 import TablePagination from '@mui/material/TablePagination'
 
+import Box from '@mui/material/Box'
+
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
@@ -281,6 +284,7 @@ const ItemsManagement = ({ boxId }: Props) => {
   const router = useRouter()
   const params = useParams()
   const { lang: locale } = params
+  const { hasPermission } = useAppPermission()
 
   const t = dictionary['first_aid']
 
@@ -336,6 +340,23 @@ const ItemsManagement = ({ boxId }: Props) => {
     if (item.isLowStock) return { label: t.items.status.low_stock, color: 'warning' as const }
 
     return { label: t.items.status.ok, color: 'success' as const }
+  }
+
+  if (!hasPermission('FirstAid.Edit')) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
+        <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
+        <Typography variant='h5' color='text.secondary' fontWeight={600}>
+          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+        </Typography>
+        <Typography color='text.secondary' textAlign='center'>
+          {locale === 'ar' ? 'لا تملك صلاحية إدارة المواد' : 'You do not have permission to manage items'}
+        </Typography>
+        <Button variant='outlined' onClick={() => router.back()}>
+          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+        </Button>
+      </Box>
+    )
   }
 
   return (

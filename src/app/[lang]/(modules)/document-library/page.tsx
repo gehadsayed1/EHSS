@@ -1,7 +1,7 @@
 import DocumentLibraryClient from './DocumentLibraryClient'
 
 const DocumentLibraryPage = () => {
-  return <DocumentLibraryClient canManage={true} />
+  return <DocumentLibraryClient />
 }
 
 export default DocumentLibraryPage

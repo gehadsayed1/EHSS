@@ -29,6 +29,7 @@ import {
 import { toast } from 'react-toastify'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import {
   getDocuments,
@@ -97,7 +98,8 @@ const DocumentCard = ({
   onEdit,
   onDelete,
   onDownload,
-  canManage,
+  canEdit,
+  canDelete,
   isAr,
   isDownloading
 }: {
@@ -105,7 +107,8 @@ const DocumentCard = ({
   onEdit: (doc: LibraryDocument) => void
   onDelete: (id: string) => void
   onDownload: (id: string, fileName: string) => void
-  canManage: boolean
+  canEdit: boolean
+  canDelete: boolean
   isAr: boolean
   isDownloading: boolean
 }) => {
@@ -175,19 +178,19 @@ const DocumentCard = ({
                   : <i className='ri-download-line text-sm' />}
               </IconButton>
             </Tooltip>
-            {canManage && (
-              <>
-                <Tooltip title={dl?.edit || 'تعديل'}>
-                  <IconButton size='small' color='secondary' onClick={() => onEdit(doc)} sx={{ p: 0.5 }}>
-                    <i className='ri-edit-box-line text-sm' />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={dl?.delete || 'حذف'}>
-                  <IconButton size='small' color='error' onClick={() => onDelete(doc.id)} sx={{ p: 0.5 }}>
-                    <i className='ri-delete-bin-line text-sm' />
-                  </IconButton>
-                </Tooltip>
-              </>
+            {canEdit && (
+              <Tooltip title={dl?.edit || 'تعديل'}>
+                <IconButton size='small' color='secondary' onClick={() => onEdit(doc)} sx={{ p: 0.5 }}>
+                  <i className='ri-edit-box-line text-sm' />
+                </IconButton>
+              </Tooltip>
+            )}
+            {canDelete && (
+              <Tooltip title={dl?.delete || 'حذف'}>
+                <IconButton size='small' color='error' onClick={() => onDelete(doc.id)} sx={{ p: 0.5 }}>
+                  <i className='ri-delete-bin-line text-sm' />
+                </IconButton>
+              </Tooltip>
             )}
           </div>
         </div>
@@ -201,11 +204,16 @@ interface UploadFormState {
   editTarget?: LibraryDocument
 }
 
-const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
+const DocumentLibrary = () => {
   const dictionary = useDictionary()
   const dl = dictionary['documentLibrary']
   const { lang } = useParams()
   const isAr = lang === 'ar'
+
+  const { hasPermission } = useAppPermission()
+  const canUpload = hasPermission('DocumentLibrary.Upload')
+  const canEdit = hasPermission('DocumentLibrary.Edit')
+  const canDelete = hasPermission('DocumentLibrary.Delete')
 
   const [documents, setDocuments] = useState<LibraryDocument[]>([])
   const [categories, setCategories] = useState<DocumentCategory[]>([])
@@ -456,7 +464,7 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
             </div>
           }
           action={
-            canManage && (
+            canUpload && (
               <Button
                 variant='contained'
                 startIcon={<i className='ri-upload-2-line' />}
@@ -618,7 +626,8 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
                             <Grid key={doc.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
                               <DocumentCard
                                 doc={doc}
-                                canManage={canManage}
+                                canEdit={canEdit}
+                                canDelete={canDelete}
                                 isAr={isAr}
                                 onEdit={openUploadForm}
                                 onDelete={id => setDeleteDialogId(id)}
@@ -648,7 +657,8 @@ const DocumentLibrary = ({ canManage = true }: { canManage?: boolean }) => {
                           <Grid key={doc.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
                             <DocumentCard
                               doc={doc}
-                              canManage={canManage}
+                              canEdit={canEdit}
+                              canDelete={canDelete}
                               isAr={isAr}
                               onEdit={openUploadForm}
                               onDelete={id => setDeleteDialogId(id)}

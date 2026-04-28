@@ -21,8 +21,11 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Divider from '@mui/material/Divider'
 
+import Box from '@mui/material/Box'
+
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import type { FirstAidItem } from '@/services/firstAidService'
 import { getBoxItems, recordUsage } from '@/services/firstAidService'
@@ -49,6 +52,7 @@ const RecordUsage = ({ boxId }: Props) => {
   const router = useRouter()
   const params = useParams()
   const { lang: locale } = params
+  const { hasPermission } = useAppPermission()
 
   const t = dictionary['first_aid']
 
@@ -113,6 +117,23 @@ const RecordUsage = ({ boxId }: Props) => {
   const onSubmit = async (data: FormValues) => {
     await recordUsage({ firstAidBoxId: boxId, ...data })
     router.push(`/${locale}/first-aid/boxes/${boxId}`)
+  }
+
+  if (!hasPermission('FirstAid.Use')) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
+        <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
+        <Typography variant='h5' color='text.secondary' fontWeight={600}>
+          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+        </Typography>
+        <Typography color='text.secondary' textAlign='center'>
+          {locale === 'ar' ? 'لا تملك صلاحية تسجيل استخدام الإسعافات' : 'You do not have permission to record first aid usage'}
+        </Typography>
+        <Button variant='outlined' onClick={() => router.back()}>
+          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+        </Button>
+      </Box>
+    )
   }
 
   return (
