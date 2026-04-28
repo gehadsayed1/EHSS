@@ -122,25 +122,36 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
             href: '/dashboards/analytics',
             icon: 'ri-bar-chart-line'
           },
-          { label: dictionary.shared?.search?.crm || 'CRM', href: '/dashboards/crm', icon: 'ri-pie-chart-2-line' },
           {
             label: dictionary.shared?.search?.ecommerce || 'eCommerce',
             href: '/dashboards/ecommerce',
             icon: 'ri-shopping-bag-3-line'
           },
-          { label: dictionary.shared?.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' }
+          {
+            label: dictionary.shared?.search?.userList || 'User List',
+            href: '/apps/user/list',
+            icon: 'ri-file-user-line'
+          }
         ]
       },
       {
         sectionLabel: dictionary.shared?.search?.apps || 'Apps',
         items: [
-          { label: dictionary.shared?.search?.calendar || 'Calendar', href: '/apps/calendar', icon: 'ri-calendar-line' },
+          {
+            label: dictionary.shared?.search?.calendar || 'Calendar',
+            href: '/apps/calendar',
+            icon: 'ri-calendar-line'
+          },
           {
             label: dictionary.shared?.search?.invoiceList || 'Invoice List',
             href: '/apps/invoice/list',
             icon: 'ri-file-list-3-line'
           },
-          { label: dictionary.shared?.search?.userList || 'User List', href: '/apps/user/list', icon: 'ri-file-user-line' },
+          {
+            label: dictionary.shared?.search?.userList || 'User List',
+            href: '/apps/user/list',
+            icon: 'ri-file-user-line'
+          },
           {
             label: dictionary.shared?.search?.rolesPermissions || 'Roles & Permissions',
             href: '/apps/roles',

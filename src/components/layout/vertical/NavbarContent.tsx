@@ -13,6 +13,7 @@ import ShortcutsDropdown from '@components/layout/shared/ShortcutsDropdown'
 import NotificationsDropdown from '@components/layout/shared/NotificationsDropdown'
 import UserDropdown from '@components/layout/shared/UserDropdown'
 import HomeButton from '@components/layout/shared/HomeButton'
+import AccidentRateWidget from '@components/safety/AccidentRateWidget'
 
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
@@ -69,6 +70,7 @@ const NavbarContent = () => {
         <LanguageDropdown />
         <ModeDropdown />
         <ShortcutsDropdown shortcuts={shortcuts} />
+        <AccidentRateWidget />
         <NotificationsDropdown />
         <UserDropdown />
       </div>

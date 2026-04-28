@@ -79,27 +79,37 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
       }),
       ...(!active && {
         '&:hover, &:focus-visible': {
-          backgroundColor: 'var(--mui-palette-action-hover)'
+          backgroundColor: 'var(--mui-palette-action-hover)',
+          ...(level === 0 && {
+            [`& .${menuClasses.label}`]: {
+              color: 'var(--mui-palette-primary-main)'
+            }
+          })
         },
         '&[aria-expanded="true"]': {
           backgroundColor: 'var(--mui-palette-action-selected)'
         }
       })
     }),
-    icon: ({ level }) => ({
-      transition: `margin-inline-end ${transitionDuration}ms ease-in-out`,
+    icon: ({ level, active }) => ({
+      transition: `margin-inline-end ${transitionDuration}ms ease-in-out, transform 0.2s ease-in-out, filter 0.2s ease-in-out, color 0.2s ease-in-out`,
       ...(level === 0 && {
-        fontSize: '1.375rem'
+        fontSize: '1.375rem',
+        color: active ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)',
+        filter: active ? 'drop-shadow(0 0 8px var(--mui-palette-primary-main))' : 'none',
+        transform: active ? 'scale(1.1)' : 'scale(1)'
       }),
       ...(level > 0 && {
-        fontSize: '0.75rem',
-        color: 'var(--mui-palette-text-secondary)'
+        fontSize: '0.875rem',
+        color: active ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-info-main)',
+        filter: active ? 'drop-shadow(0 0 4px var(--mui-palette-primary-main))' : 'none',
+        transform: active ? 'scale(1.05)' : 'scale(1)'
       }),
       ...(level === 0 && {
         marginInlineEnd: theme.spacing(2)
       }),
       ...(level > 0 && {
-        marginInlineEnd: theme.spacing(3.5)
+        marginInlineEnd: theme.spacing(2)
       }),
       ...(level === 1 &&
         !popoutCollapsed && {
@@ -117,7 +127,19 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
         }),
       '& > i, & > svg': {
         fontSize: 'inherit'
-      }
+      },
+      '&:hover':
+        level === 0
+          ? {
+              transform: 'scale(1.15) rotate(5deg)',
+              filter: 'drop-shadow(0 0 12px var(--mui-palette-primary-main))',
+              color: 'var(--mui-palette-primary-main)'
+            }
+          : {
+              transform: 'scale(1.1)',
+              filter: 'drop-shadow(0 0 6px var(--mui-palette-primary-main))',
+              color: 'var(--mui-palette-primary-main)'
+            }
     }),
     prefix: {
       marginInlineEnd: theme.spacing(2)
@@ -128,6 +150,11 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
         ...(collapsedNotHovered && {
           opacity: 0
         })
+      }),
+      ...(level === 0 && {
+        fontWeight: 500,
+        color: 'var(--mui-palette-text-primary)',
+        transition: 'color 0.2s ease-in-out'
       })
     }),
     suffix: {
