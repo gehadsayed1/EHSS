@@ -291,7 +291,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
             {pendingData?.decisionJustification}
           </DialogContentText>
           <DialogContentText sx={{ mt: 3, fontWeight: 600 }}>
-            {'هل أنت متأكد من حفظ هذا القرار؟'}
+            {dictionary['shared'].ConfirmDecision || 'Are you sure you want to save this decision?'}
           </DialogContentText>
         </DialogContent>
 

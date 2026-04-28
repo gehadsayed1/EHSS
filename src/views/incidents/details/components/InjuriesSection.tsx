@@ -68,7 +68,7 @@ const BodyAreaSummary = ({
         />
       ))}
       <Button size='small' color='error' onClick={() => setValue('bodyArea', '')} sx={{ ml: 'auto' }}>
-        {isArabic ? 'مسح الكل' : 'Clear All'}
+        {dictionary['shared']?.ClearAll || (isArabic ? 'مسح الكل' : 'Clear All')}
       </Button>
     </Box>
   )
@@ -121,31 +121,31 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   }
 
   const defaultInjuryTypeOptions: SelectOption[] = [
-    { value: 1, label: 'Minor Injury' },
-    { value: 2, label: 'Fracture' },
-    { value: 3, label: 'Burn' },
-    { value: 4, label: 'Laceration' },
-    { value: 5, label: 'Other' }
+    { value: 1, label: shared.MinorInjury || 'Minor Injury' },
+    { value: 2, label: shared.Fracture || 'Fracture' },
+    { value: 3, label: shared.Burn || 'Burn' },
+    { value: 4, label: shared.Laceration || 'Laceration' },
+    { value: 5, label: shared.Other || 'Other' }
   ]
 
   const defaultFirstAidTypeOptions: SelectOption[] = [
-    { value: 1, label: 'On-site First Aid' },
-    { value: 2, label: 'Clinic Treatment' },
-    { value: 3, label: 'Hospital Referral' }
+    { value: 1, label: shared.OnSiteFirstAid || 'On-site First Aid' },
+    { value: 2, label: shared.TreatmentAtClinic || 'Clinic Treatment' },
+    { value: 3, label: shared.HospitalReferral || 'Hospital Referral' }
   ]
 
   const defaultHealthStatusOptions: SelectOption[] = [
-    { value: 1, label: 'Stable' },
-    { value: 2, label: 'Under Observation' },
-    { value: 3, label: 'Serious' },
-    { value: 4, label: 'Critical' }
+    { value: 1, label: shared.Stable || 'Stable' },
+    { value: 2, label: shared.UnderObservation || 'Under Observation' },
+    { value: 3, label: shared.Serious || 'Serious' },
+    { value: 4, label: shared.Critical || 'Critical' }
   ]
 
   const defaultClassificationOptions: SelectOption[] = [
-    { value: 1, label: 'LTI - Lost Time Injury' },
-    { value: 2, label: 'MTC - Medical Treatment Case' },
-    { value: 3, label: 'RWC - Restricted Work Case' },
-    { value: 4, label: 'FAC - First Aid Case' }
+    { value: 1, label: shared.LTI || 'LTI - Lost Time Injury' },
+    { value: 2, label: shared.MTC || 'MTC - Medical Treatment Case' },
+    { value: 3, label: shared.RWC || 'RWC - Restricted Work Case' },
+    { value: 4, label: shared.FAC || 'FAC - First Aid Case' }
   ]
 
   const mergeSelectOptions = (
@@ -178,7 +178,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         injury => injury.injuryType,
         injury => injury.injuryTypeName
       ),
-    [injuries]
+    [injuries, defaultInjuryTypeOptions]
   )
 
   const firstAidTypeOptions = useMemo(
@@ -189,7 +189,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         injury => injury.firstAidType,
         injury => injury.firstAidTypeName
       ),
-    [injuries]
+    [injuries, defaultFirstAidTypeOptions]
   )
 
   const healthStatusOptions = useMemo(
@@ -200,7 +200,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         injury => injury.healthStatus,
         injury => injury.healthStatusName
       ),
-    [injuries]
+    [injuries, defaultHealthStatusOptions]
   )
 
   const classificationOptions = useMemo(
@@ -211,7 +211,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         injury => injury.classification,
         injury => injury.classificationName
       ),
-    [injuries]
+    [injuries, defaultClassificationOptions]
   )
 
   const columns: CrudColumn<Injury>[] = [

@@ -256,10 +256,10 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               error={Boolean(errors.priority)}
               helperText={errors.priority?.message}
             >
-              <MenuItem value={0}>{locale === 'ar' ? 'منخفض' : 'Low'}</MenuItem>
-              <MenuItem value={1}>{locale === 'ar' ? 'متوسط' : 'Medium'}</MenuItem>
-              <MenuItem value={2}>{locale === 'ar' ? 'مرتفع' : 'High'}</MenuItem>
-              <MenuItem value={3}>{locale === 'ar' ? 'حرج' : 'Critical'}</MenuItem>
+              <MenuItem value={0}>{shared.SeverityLow || (locale === 'ar' ? 'منخفض' : 'Low')}</MenuItem>
+              <MenuItem value={1}>{shared.SeverityMedium || (locale === 'ar' ? 'متوسط' : 'Medium')}</MenuItem>
+              <MenuItem value={2}>{shared.SeverityHigh || (locale === 'ar' ? 'مرتفع' : 'High')}</MenuItem>
+              <MenuItem value={3}>{shared.SeverityCritical || (locale === 'ar' ? 'حرج' : 'Critical')}</MenuItem>
             </TextField>
           )}
         />
@@ -338,7 +338,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
                   fullWidth
                   variant='filled'
                   label={dictionary['shared'].Location}
-                  placeholder={locale === 'ar' ? 'إختر أو اكتب الموقع...' : 'Pick or type location...'}
+                  placeholder={shared.PickOrTypeLocation || (locale === 'ar' ? 'إختر أو اكتب الموقع...' : 'Pick or type location...')}
                   error={Boolean(errors.departmentId)}
                   helperText={errors.departmentId?.message}
                   InputProps={{

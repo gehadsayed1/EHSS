@@ -228,10 +228,10 @@ const CausesSection = ({ incident, onExport, exporting = false, onSuccess }: Pro
           </Box>
           <Box>
             <Typography variant='h6' fontWeight={700}>
-              {locale === 'ar' ? 'تحليل "لماذا" الخمس (5 Whys)' : '5 Whys Analysis'}
+              {shared.FiveWhysAnalysis || (locale === 'ar' ? 'تحليل "لماذا" الخمس (5 Whys)' : '5 Whys Analysis')}
             </Typography>
             <Typography variant='caption' color='text.disabled'>
-              {locale === 'ar' ? 'التعمق في الأسباب للوصول للمصدر الجذري' : 'Drill down to the root cause by asking "Why?"'}
+              {shared.FiveWhysDescription || (locale === 'ar' ? 'التعمق في الأسباب للوصول للمصدر الجذري' : 'Drill down to the root cause by asking "Why?"')}
             </Typography>
           </Box>
         </Box>
@@ -259,9 +259,7 @@ const CausesSection = ({ incident, onExport, exporting = false, onSuccess }: Pro
                 value={why}
                 onChange={e => handleFiveWhysChange(index, e.target.value)}
                 placeholder={
-                  locale === 'ar'
-                    ? `لماذا حدث هذا؟ (الخطوة ${index + 1})`
-                    : `Why did this happen? (Step ${index + 1})`
+                  (shared.WhyQuestion || (locale === 'ar' ? 'لماذا حدث هذا؟ (الخطوة {step})' : 'Why did this happen? (Step {step})')).replace('{step}', (index + 1).toString())
                 }
                 disabled={!canEdit}
                 sx={{
@@ -280,7 +278,7 @@ const CausesSection = ({ incident, onExport, exporting = false, onSuccess }: Pro
 
         <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end' }}>
           <Typography variant='caption' sx={{ color: 'text.disabled', fontStyle: 'italic' }}>
-            {locale === 'ar' ? '* هذا التحليل يساعد في اتخاذ القرار النهائي للأسباب الجذرية' : '* This analysis helps in making the final decision for root causes'}
+            {shared.FiveWhysFooter || (locale === 'ar' ? '* هذا التحليل يساعد في اتخاذ القرار النهائي للأسباب الجذرية' : '* This analysis helps in making the final decision for root causes')}
           </Typography>
         </Box>
       </Box>

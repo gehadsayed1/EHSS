@@ -94,8 +94,15 @@ const PRIORITIES = [
 const getPriorityColor = (priority: string | number) =>
   PRIORITIES.find(p => p.id === Number(priority))?.color || 'default'
 
-const getPriorityLocalName = (priorityId: string | number, locale: string) => {
-  const p = PRIORITIES.find(p => p.id === Number(priorityId))
+const getPriorityLocalName = (priorityId: string | number, locale: string, shared: any = {}) => {
+  const id = Number(priorityId)
+
+  if (id === 0) return shared.SeverityHigh || (locale === 'ar' ? 'عالية' : 'High')
+  if (id === 1) return shared.SeverityMedium || (locale === 'ar' ? 'متوسطة' : 'Medium')
+  if (id === 2) return shared.SeverityLow || (locale === 'ar' ? 'منخفضة' : 'Low')
+  if (id === 3) return shared.SeverityCritical || (locale === 'ar' ? 'حرجة' : 'Critical')
+
+  const p = PRIORITIES.find(p => p.id === id)
 
   return p ? (locale === 'ar' ? p.nameAr : p.nameEn) : String(priorityId)
 }
@@ -572,7 +579,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                   </td>
                   <td style={cellStyle}>
                     <Chip
-                      label={getPriorityLocalName(action.priority, locale as string)}
+                      label={getPriorityLocalName(action.priority, locale as string, shared)}
                       size='small'
                       variant='tonal'
                       sx={{
@@ -712,7 +719,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                       multiline
                       rows={3}
                       variant='filled'
-                      label={locale === 'ar' ? 'وصف الإجراء (EN)' : 'Action Description (EN)'}
+                      label={shared.DescriptionEn || (locale === 'ar' ? 'وصف الإجراء (EN)' : 'Action Description (EN)')}
                       error={!!errors.description}
                       helperText={errors.description?.message}
                     />
@@ -732,7 +739,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                       multiline
                       rows={3}
                       variant='filled'
-                      label={locale === 'ar' ? 'وصف الإجراء (AR)' : 'Action Description (AR)'}
+                      label={shared.DescriptionAr || (locale === 'ar' ? 'وصف الإجراء (AR)' : 'Action Description (AR)')}
                       inputProps={{ dir: 'rtl' }}
                     />
                   )}
@@ -747,11 +754,19 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                   rules={{ required: shared.FieldRequired || 'Required' }}
                   render={({ field }) => (
                     <FormControl fullWidth variant='filled' required error={!!errors.actionType}>
-                      <InputLabel>{locale === 'ar' ? 'نوع الإجراء' : 'Action Type'}</InputLabel>
+                      <InputLabel>{shared.ActionType || (locale === 'ar' ? 'نوع الإجراء' : 'Action Type')}</InputLabel>
                       <Select {...field} value={field.value ?? ''}>
                         {ACTION_TYPES.map(t => (
                           <MenuItem key={t.id} value={t.id}>
-                            {locale === 'ar' ? t.nameAr : t.nameEn}
+                            {t.id === 1
+                              ? shared.Elimination
+                              : t.id === 2
+                                ? shared.Substitution
+                                : t.id === 3
+                                  ? shared.EngineeringSolution
+                                  : t.id === 4
+                                    ? shared.AdministrativeSolution
+                                    : shared.PPE}
                           </MenuItem>
                         ))}
                       </Select>
@@ -773,13 +788,13 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                   rules={{ required: shared.FieldRequired || 'Required' }}
                   render={({ field }) => (
                     <FormControl fullWidth variant='filled' required error={!!errors.priority}>
-                      <InputLabel>{locale === 'ar' ? 'الأولوية' : 'Priority'}</InputLabel>
+                      <InputLabel>{shared.Priority || (locale === 'ar' ? 'الأولوية' : 'Priority')}</InputLabel>
                       <Select {...field} value={field.value ?? ''}>
                         {PRIORITIES.map(p => (
                           <MenuItem key={p.id} value={p.id}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                               <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: p.color }} />
-                              {locale === 'ar' ? p.nameAr : p.nameEn}
+                              {getPriorityLocalName(p.id, locale as string, shared)}
                             </Box>
                           </MenuItem>
                         ))}
@@ -811,7 +826,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                           fullWidth
                           required
                           variant='filled'
-                          label={locale === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date'}
+                          label={shared.DueDate || (locale === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date')}
                           error={!!errors.dueDate}
                           helperText={errors.dueDate?.message as any}
                         />
@@ -838,7 +853,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                 >
                   <Box>
                     <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 2 }}>
-                      {locale === 'ar' ? 'نوع الإسناد' : 'Assignment Type'}
+                      {shared.AssignmentType || (locale === 'ar' ? 'نوع الإسناد' : 'Assignment Type')}
                     </Typography>
                     <Controller
                       name='assignmentType'
