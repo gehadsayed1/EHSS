@@ -10,6 +10,11 @@ export const employeesService = {
 
     return data
   },
+  getEmployeesWithoutUser: async () => {
+    const { data } = await axiosInstance.get(`${API_BASE_URL}/without-user`)
+
+    return data
+  },
 
   // إضافة موظف جديد
   createEmployee: async (employeeData: any) => {
@@ -67,25 +72,31 @@ export const employeesService = {
   // --- الربط مع المستخدمين (User Linking) ---
 
   linkEmployeeToUser: async (employeeId: any, userId: any) => {
-    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/link-to-user/${userId}`)
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/link-to-user/${userId}`, {
+      employeeId,
+      userId
+    })
 
     return data
   },
 
   assignUserToEmployee: async (employeeId: any, userId: any) => {
-    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/assign-user/${userId}`)
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/assign-user/${userId}`, {
+      employeeId,
+      userId
+    })
 
     return data
   },
 
-  createUserForEmployee: async (employeeId: any) => {
-    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/create-user`)
+  createUserForEmployee: async (employeeId: any, userData: any) => {
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/create-user`, userData)
 
     return data
   },
 
   unlinkEmployee: async (employeeId: any) => {
-    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/unlink`)
+    const { data } = await axiosInstance.post(`${API_BASE_URL}/${employeeId}/unlink`, { employeeId })
 
     return data
   },

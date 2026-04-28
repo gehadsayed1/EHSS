@@ -54,6 +54,8 @@ import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import EmployeeExtraDialog from './EmployeeExtraDialog'
+import EmployeeUserSettingsDialog from './EmployeeUserSettingsDialog'
+import UserRelatedDataDialog from './UserRelatedDataDialog'
 
 // --- Types Definition ---
 
@@ -194,7 +196,7 @@ const EmployeeTableList = () => {
         header: t.table.fullName,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <Avatar src={row.original.profileImage} alt={row.original.fullName} sx={{ width: 35, height: 35 }} />
+            <Avatar src={row.original.profilePictureUrl} alt={row.original.fullName} sx={{ width: 35, height: 35 }} />
 
             <div className='flex flex-col'>
               <Typography className='font-medium text-primary leading-none' variant='body2'>
@@ -277,24 +279,55 @@ const EmployeeTableList = () => {
         header: t.table.records,
         cell: ({ row }) => (
           <div className='flex flex-wrap gap-1'>
-            <Chip
-              label={`${row.original.violationsCount ? row.original.violationsCount : 0} ${t.violations}`}
-              size='small'
-              variant='outlined'
-              color={row.original.violationsCount ? 'error' : 'default'}
+            <OpenDialogOnElementClick
+              element={Chip}
+              elementProps={{
+                clickable: true,
+                size: 'small',
+                variant: 'outlined',
+                color: row.original.violationsCount ? 'error' : 'default',
+                label: `${row.original.violationsCount || 0} ${t.violations}`
+              }}
+              dialog={UserRelatedDataDialog}
+              dialogProps={{
+                type: 'violations',
+                userId: row.original.id,
+                title: t.violations
+              }}
             />
 
-            <Chip
-              label={`${row.original.certificationsCount ? row.original.certificationsCount : 0} ${t.certifications}`}
-              size='small'
-              variant='outlined'
-              color='info'
+            <OpenDialogOnElementClick
+              element={Chip}
+              elementProps={{
+                clickable: true,
+                size: 'small',
+                variant: 'outlined',
+                color: 'info',
+                label: `${row.original.certificationsCount || 0} ${t.certifications}`
+              }}
+              dialog={UserRelatedDataDialog}
+              dialogProps={{
+                type: 'certifications',
+                userId: row.original.id,
+                title: t.certifications
+              }}
             />
-            <Chip
-              label={`${row.original.trainingsCount ? row.original.trainingsCount : 0} ${t.documents}`}
-              size='small'
-              variant='outlined'
-              color='success'
+
+            <OpenDialogOnElementClick
+              element={Chip}
+              elementProps={{
+                clickable: true,
+                size: 'small',
+                variant: 'outlined',
+                color: 'success',
+                label: `${row.original.trainingsCount || 0} ${t.documents}`
+              }}
+              dialog={UserRelatedDataDialog}
+              dialogProps={{
+                type: 'trainings',
+                userId: row.original.id,
+                title: t.documents
+              }}
             />
           </div>
         )
@@ -321,7 +354,21 @@ const EmployeeTableList = () => {
                 />
               </span>
             </Tooltip>
-
+            {/* USER */}
+            <Tooltip title={t.userSettings.userSettings}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-primary',
+                    children: <i className='ri-user-add-line' />
+                  }}
+                  dialogProps={{ mode: 'edit', employeeData: row.original, refetch: refetch }}
+                  dialog={EmployeeUserSettingsDialog}
+                />
+              </span>
+            </Tooltip>
             <Tooltip title={t.performance.certification}>
               <span>
                 <OpenDialogOnElementClick

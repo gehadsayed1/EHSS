@@ -249,3 +249,36 @@ export type EmployeeExtraFormValuesMap = {
   training: TrainingType
   violation: ViolationType
 }
+
+export const formUserConfig = (t: any) => {
+  return {
+    createUser: {
+      schema: v.object({
+        email: v.pipe(v.string(), v.minLength(1, t?.performance?.required)),
+        password: v.pipe(v.string(), v.minLength(8, t?.performance?.required))
+      }),
+      key: 'createUser',
+      fields: [
+        { name: 'email', label: t?.fields?.email },
+        { name: 'password', label: `${t?.fields?.password}` }
+      ] satisfies readonly FieldConfig[]
+    },
+
+    linkToUser: {
+      schema: v.object({
+        userId: v.pipe(v.string(), v.minLength(1, t?.performance?.required))
+      }),
+      key: 'linkToUser',
+      fields: [{ name: 'userId', label: t?.user }] satisfies readonly FieldConfig[]
+    },
+    unLinkUser: {
+      schema: v.object({
+        employeeId: v.optional(v.string())
+      }),
+      key: 'unLinkUser',
+      fields: [{ name: 'employeeId', label: t?.user }] satisfies readonly FieldConfig[]
+    }
+  }
+}
+
+export type EmployeeUserFormType = keyof ReturnType<typeof formUserConfig>

@@ -399,6 +399,7 @@
     "RequiredControlsAr": "الضوابط المطلوبة (بالعربية)",
     "ImplementationDueDate": "تاريخ استحقاق التنفيذ",
     "Saving": "جاري الحفظ...",
+    "save": "حفظ",
     "Update": "تحديث",
     "EditRisk": "تعديل المخاطرة",
     "AddNewRisk": "إضافة مخاطرة جديدة",
@@ -1390,6 +1391,7 @@
       "list_title": "قائمة الموظفين",
       "search_placeholder": "ابحث بالاسم، الرقم الوظيفي، أو القسم...",
       "basicInfo": "المعلومات الأساسية",
+      "user": "المستخدم",
       "fields": {
         "employeeName": "اسم الموظف",
         "employeeId": "الرقم الوظيفي",
@@ -1406,6 +1408,7 @@
         "records_and_behavior": "السجلات والسلوك",
         "bloodType": "فصيلة الدم",
         "email": "البريد الإلكتروني",
+        "password": "كلمة المرور",
         "phoneNumber": "رقم الهاتف",
         "SiteID": "معرف الموقع",
         "male": "ذكر",
@@ -1541,6 +1544,19 @@
       "searchparams": {
         "searchUsers": "البحث عن الموظفين",
         "status": "الحالة"
+      },
+      "userSettings": {
+        "userSettings": "إعدادت المستخدم",
+        "createUser": {
+          "createUser": "إنشاء مستخدم"
+        },
+        "linkToUser": {
+          "linkToUser": "ربط بالمستخدم"
+        },
+        "unLinkUser": {
+          "unLinkUser": "إلغاء ربط المستخدم",
+          "confirmationMessage": "هل أنت متأكد من إلغاء ربط المستخدم ؟"
+        }
       }
     }
   },

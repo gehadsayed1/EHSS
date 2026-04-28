@@ -399,6 +399,7 @@
     "RequiredControlsAr": "Required Controls (Arabic)",
     "ImplementationDueDate": "Implementation Due Date",
     "Saving": "Saving...",
+    "save": "Save",
     "Update": "Update",
     "EditRisk": "Edit Risk",
     "AddNewRisk": "Add New Risk",
@@ -1390,6 +1391,7 @@
       "list_title": "Employee List",
       "search_placeholder": "Search by name, ID, or department...",
       "basicInfo": "Basic Information",
+      "user": "User",
       "fields": {
         "employeeName": "Employee Name",
         "employeeId": "Employee ID",
@@ -1406,6 +1408,7 @@
         "action": "Actions",
         "records_and_behavior": "Records & Behavior",
         "email": "Email",
+        "password": "Password",
         "phoneNumber": "Phone Number",
         "SiteID": "Site ID",
         "male": "Male",
@@ -1541,6 +1544,19 @@
       "searchparams": {
         "searchUsers": "Search Employees",
         "status": "Status"
+      },
+      "userSettings": {
+        "userSettings": "User Settings",
+        "createUser": {
+          "createUser": "Create User"
+        },
+        "linkToUser": {
+          "linkToUser": "Link To User"
+        },
+        "unLinkUser": {
+          "unLinkUser": "Unlink User",
+          "confirmationMessage": "Are you sure you want to unlink?"
+        }
       }
     }
   },
