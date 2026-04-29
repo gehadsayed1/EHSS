@@ -21,16 +21,23 @@
  *   Table data           → React Query only
  *   Sort state           → local useState (not URL, not Redux — sort is ephemeral UI)
  *   Modal / realtime     → Redux only
+ *
+ * SignalR:
+ *   useAuditLogRealtime() is called here — inside the QueryClientProvider —
+ *   so it has access to the module-scoped QueryClient for cache invalidation.
+ *   The hook starts on mount and stops on unmount. No global side effects.
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { Alert, Box, Collapse, Snackbar, Typography, Button, Divider } from '@mui/material'
+import { Alert, Box, Collapse, Snackbar, Typography, Button, Divider, Tooltip, LinearProgress } from '@mui/material'
 import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
 import { openLogDetail, closeLogDetail, clearRealtimeQueue } from '../state/auditLogSlice'
-import { useAuditLogs } from '../hooks/useAuditLogs'
+import { useAuditLogs, AUDIT_LOG_POLL_INTERVAL } from '../hooks/useAuditLogs'
 import { useAuditLogFilters } from '../hooks/useAuditLogFilters'
+import { useAuditLogRealtime } from '../hooks/useAuditLogRealtime'
 import { getAuditLogQueryClient } from '../lib/queryClient'
+import { auditLogKeys } from '../lib/queryKeys'
 import { useAuditLogTranslations } from '../hooks/useAuditLogTranslations'
 import AuditLogTable from '../components/AuditLogTable'
 import AuditLogFilters from '../components/AuditLogFilters'
@@ -38,6 +45,56 @@ import AuditLogStats from '../components/AuditLogStats'
 import AuditLogDetailsModal from '../components/AuditLogDetailsModal'
 import AuditLogExportButton from '../components/AuditLogExportButton'
 import type { AuditLogPagedResponse } from '../types/auditLog.types'
+
+// ─── Connection status badge ──────────────────────────────────────────────────
+
+const STATUS_CONFIG = {
+  connected: { color: '#00E396', label: 'Live', icon: 'ri-wifi-line' },
+  connecting: { color: '#FEB019', label: 'Connecting…', icon: 'ri-loader-4-line' },
+  reconnecting: { color: '#FEB019', label: 'Reconnecting…', icon: 'ri-loader-4-line' },
+  disconnected: { color: '#FF4560', label: 'Offline', icon: 'ri-wifi-off-line' }
+} as const
+
+type StatusKey = keyof typeof STATUS_CONFIG
+
+const RealtimeStatusBadge = ({ status }: { status: StatusKey }) => {
+  const cfg = STATUS_CONFIG[status]
+  return (
+    <Tooltip title={`Real-time updates: ${cfg.label}`} arrow>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.6,
+          px: 1.25,
+          py: 0.4,
+          borderRadius: '20px',
+          border: '1px solid',
+          borderColor: cfg.color,
+          bgcolor: `${cfg.color}18`,
+          cursor: 'default',
+          userSelect: 'none'
+        }}
+      >
+        <Box
+          sx={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            bgcolor: cfg.color,
+            // Pulse animation only when connected
+            ...(status === 'connected' && {
+              animation: 'rtPulse 2s ease-in-out infinite'
+            })
+          }}
+        />
+        <Typography variant='caption' fontWeight={700} sx={{ color: cfg.color, fontSize: '0.7rem' }}>
+          {cfg.label}
+        </Typography>
+      </Box>
+    </Tooltip>
+  )
+}
 
 // ─── Inner component (inside QueryClientProvider) ─────────────────────────────
 
@@ -50,13 +107,14 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
   const selectedLogId = useAppSelector(s => s.auditLog.selectedLogId)
   const newLogsCount = useAppSelector(s => s.auditLog.newLogsCount)
 
+  // ── SignalR — starts here, stops on unmount, zero global side effects ──
+  const { status: realtimeStatus } = useAuditLogRealtime()
+
   // ── Filters + pagination — URL is the single source of truth ──
   const { filters, page, pageSize, setFilters, setPage, setPageSize } = useAuditLogFilters()
   const t = useAuditLogTranslations()
 
   // ── Sort — ephemeral UI state, not persisted to URL ──
-  // Sort is not a filter — it doesn't change the dataset, only its order.
-  // Keeping it local avoids polluting the URL with non-essential params.
   const [sortBy, setSortBy] = useState('timestamp')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
 
@@ -64,13 +122,15 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
   const [showStats, setShowStats] = useState(false)
 
   // ── Error toast — local flag so Snackbar can be dismissed ──
-  // isError from React Query stays true until the query succeeds.
-  // Without a local flag, the Snackbar has no way to close itself
-  // because there is no onClose handler that can clear isError.
   const [showErrorToast, setShowErrorToast] = useState(false)
 
-  // React Query — seeded with SSR initialData
-  const { data, isFetching, isLoading, isError, refetch } = useAuditLogs({
+  // ── Countdown to next auto-refresh ───────────────────────────────────────
+  // Counts down from POLL_INTERVAL to 0, resets on every successful refetch.
+  const POLL_SECS = AUDIT_LOG_POLL_INTERVAL / 1000
+  const [countdown, setCountdown] = useState(POLL_SECS)
+
+  // React Query — seeded with SSR initialData, auto-polls every 30s
+  const { data, isFetching, isError, refetch, dataUpdatedAt } = useAuditLogs({
     page,
     pageSize,
     searchTerm: filters.searchTerm,
@@ -82,15 +142,23 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
     sortOrder
   })
 
-  // Raise the error toast once when isError transitions to true.
-  // Cleared by the Snackbar's onClose — not by isError resetting.
+  // Reset countdown whenever React Query successfully fetches fresh data
+  useEffect(() => {
+    setCountdown(POLL_SECS)
+  }, [dataUpdatedAt, POLL_SECS])
+
+  // Tick the countdown down every second
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCountdown(prev => (prev <= 1 ? POLL_SECS : prev - 1))
+    }, 1000)
+    return () => clearInterval(id)
+  }, [POLL_SECS])
+
   useEffect(() => {
     if (isError) setShowErrorToast(true)
   }, [isError])
 
-  // SSR initialData is served on first render.
-  // After staleTime, React Query refetches in the background.
-  // data ?? initialData ensures the table is never empty on first paint.
   const tableData = data ?? initialData
 
   const handleSortChange = (newSortBy: string, newSortOrder: 'asc' | 'desc') => {
@@ -99,10 +167,15 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
     setPage(0)
   }
 
-  const handleRefresh = () => {
+  const handleRefresh = useCallback(() => {
     dispatch(clearRealtimeQueue())
+    getAuditLogQueryClient().invalidateQueries({ queryKey: auditLogKeys.lists() })
     refetch()
-  }
+    setCountdown(POLL_SECS)
+  }, [dispatch, refetch, POLL_SECS])
+
+  // Progress bar value: 100 = just refreshed, 0 = about to refresh
+  const progressValue = (countdown / POLL_SECS) * 100
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -142,6 +215,46 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
         </Box>
 
         <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+          {/* Real-time connection status badge */}
+          <RealtimeStatusBadge status={realtimeStatus} />
+
+          {/* Auto-refresh countdown */}
+          <Tooltip title={`Auto-refreshes every ${POLL_SECS}s`} arrow>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.75,
+                px: 1.25,
+                py: 0.4,
+                borderRadius: '20px',
+                border: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'action.hover',
+                cursor: 'default',
+                minWidth: 90
+              }}
+            >
+              <i className='ri-refresh-line' style={{ fontSize: 13, opacity: 0.5 }} />
+              <Box sx={{ flex: 1 }}>
+                <Typography variant='caption' color='text.secondary' fontWeight={600} sx={{ fontSize: '0.7rem' }}>
+                  {isFetching ? 'Refreshing…' : `Next in ${countdown}s`}
+                </Typography>
+                <LinearProgress
+                  variant={isFetching ? 'indeterminate' : 'determinate'}
+                  value={progressValue}
+                  sx={{
+                    height: 2,
+                    borderRadius: 1,
+                    mt: 0.25,
+                    bgcolor: 'divider',
+                    '& .MuiLinearProgress-bar': { bgcolor: '#775DD0' }
+                  }}
+                />
+              </Box>
+            </Box>
+          </Tooltip>
+
           <Button
             variant='outlined'
             size='small'
@@ -155,7 +268,7 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
         </Box>
       </Box>
 
-      {/* ── Real-time new logs banner (SignalR placeholder) ── */}
+      {/* ── Real-time new logs banner ── */}
       <Collapse in={newLogsCount > 0}>
         <Alert
           severity='info'
@@ -179,13 +292,13 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
         </Alert>
       )}
 
-      {/* ── Statistics panel — isolated query, not affected by table interactions ── */}
+      {/* ── Statistics panel ── */}
       <Collapse in={showStats}>
         <AuditLogStats from={filters.from} to={filters.to} />
         <Divider sx={{ mt: 3 }} />
       </Collapse>
 
-      {/* ── Filter bar — URL is the single source of truth ── */}
+      {/* ── Filter bar ── */}
       <AuditLogFilters
         filters={filters}
         totalRows={tableData?.totalCount ?? 0}
@@ -202,7 +315,7 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
         pageSize={pageSize}
         sortBy={sortBy}
         sortOrder={sortOrder}
-        isFetching={isLoading}
+        isFetching={isFetching}
         onRowClick={id => dispatch(openLogDetail(id))}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
@@ -213,10 +326,6 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
       <AuditLogDetailsModal logId={selectedLogId} open={!!selectedLogId} onClose={() => dispatch(closeLogDetail())} />
 
       {/* ── Background refetch error toast ── */}
-      {/* showErrorToast is a local flag set when isError becomes true.        */}
-      {/* It is cleared by onClose so the Snackbar can actually dismiss.       */}
-      {/* Using isError directly would keep the Snackbar open permanently      */}
-      {/* because React Query holds isError=true until the query succeeds.     */}
       <Snackbar
         open={showErrorToast}
         autoHideDuration={5000}
@@ -227,14 +336,19 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
           {t.errors.refreshFailed}
         </Alert>
       </Snackbar>
+
+      {/* ── Keyframes for the live pulse dot ── */}
+      <style>{`
+        @keyframes rtPulse {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50%       { opacity: 0.4; transform: scale(1.4); }
+        }
+      `}</style>
     </Box>
   )
 }
 
 // ─── Exported container ───────────────────────────────────────────────────────
-// Wraps inner with the module-scoped QueryClientProvider.
-// getAuditLogQueryClient() returns the same singleton on every render —
-// the QueryClientProvider never receives a new client instance.
 
 type Props = {
   initialData?: AuditLogPagedResponse

@@ -90,3 +90,12 @@ export const EMPTY_FILTERS: AuditLogFilters = {
   from: '',
   to: ''
 }
+
+// ─── Real-time (SignalR) ──────────────────────────────────────────────────────
+
+/**
+ * SignalR connection status for the Audit Log module.
+ * Kept here (not in the hook file) to avoid circular imports between
+ * the hook and the Redux slice.
+ */
+export type RealtimeConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
