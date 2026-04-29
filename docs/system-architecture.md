@@ -343,7 +343,6 @@ All API paths are registered in `src/configs/endpointPaths.ts` under `ENDPOINT_P
 
 ```tsx
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
-
 ;<ConfirmDialog
   open={deleteDialogOpen}
   setOpen={setDeleteDialogOpen}
@@ -358,7 +357,6 @@ import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 
 ```tsx
 import FileUploader from '@/components/ssmsComponents/FileUploader'
-
 ;<FileUploader
   label='Attachment'
   acceptType='pdf' // 'image' | 'pdf' | 'excel' | 'all'
@@ -373,7 +371,6 @@ import FileUploader from '@/components/ssmsComponents/FileUploader'
 
 ```tsx
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-
 ;<SignaturePadField label='Approver Signature' value={signature} onChange={val => setSignature(val)} />
 ```
 
