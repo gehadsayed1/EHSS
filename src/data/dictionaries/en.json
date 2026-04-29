@@ -121,6 +121,7 @@
       "contracts_management": "Contracts Management",
       "external_entities_management": "External Entities Management",
       "employees_management": "Employee Data Management",
+      "departments_sites": "Departments & Sites",
       "roles_permissions": "Roles & Permissions",
       "alerts_reminders_system": "Alerts & Reminders System"
     },
@@ -1589,6 +1590,61 @@
         "unLinkUser": {
           "unLinkUser": "Unlink User",
           "confirmationMessage": "Are you sure you want to unlink?"
+        }
+      }
+    },
+    "departments_sites": {
+      "title": "Departments & Sites",
+      "Actions": "Actions",
+      "edit": "Edit",
+      "delete": "Delete",
+      "view_users": "View Users",
+      "users_in": "Users in",
+      "no_users_found": "No users found at the moment",
+      "status": {
+        "status": "Status",
+        "Active": "Active",
+        "inactive": "Inactive"
+      },
+      "success": "Operation completed successfully",
+      "error": "An error occurred",
+      "departments": {
+        "departments": "Departments",
+        "Search_Departments": "Search Departments",
+        "departments_List": "Departments List",
+        "register_department": "Register Department",
+        "fields": {
+          "name": "Department Name",
+          "manager": "Manager",
+          "usersCount": "Users Count",
+          "description": "Description",
+          "status": "Status",
+          "nameAr": "Name (AR)",
+          "parentDepartment": "Parent Department"
+        },
+        "actions": {
+          "edit": "Edit Department",
+          "deleteTitle": "Delete Department",
+          "deleteDescription": "Are you sure you want to delete this department? This action cannot be undone."
+        }
+      },
+      "sites": {
+        "sites": "Sites",
+        "Search_Departments": "Search Sites",
+        "sites_List": "Sites List",
+        "register_site": "Register Site",
+        "fields": {
+          "name": "Site Name",
+          "location": "Location",
+          "address": "Address",
+          "status": "Status",
+          "nameAr": "Name (AR)",
+          "addressAr": "Address (AR)"
+        },
+        "actions": {
+          "edit": "Edit Site",
+          "deleteTitle": "Delete Site",
+          "deleteDescription": "Are you sure you want to delete this site?"
         }
       }
     }
