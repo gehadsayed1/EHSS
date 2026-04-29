@@ -1,11 +1,26 @@
 // Next Imports
 import { headers } from 'next/headers'
+import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google'
 
 // MUI Imports
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript'
 
 // Third-party Imports
 import 'react-perfect-scrollbar/dist/css/styles.css'
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-plus-jakarta-sans'
+})
+
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['300', '400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-ibm-plex-sans-arabic'
+})
 
 // Type Imports
 import { Toaster } from 'react-hot-toast'
@@ -58,7 +73,13 @@ const RootLayout = async (props: ChildrenType & { params: Promise<{ lang: string
 
   return (
     <TranslationWrapper headersList={headersList} lang={lang}>
-      <html id='__next' lang={lang} dir={direction} suppressHydrationWarning>
+      <html
+        id='__next'
+        lang={lang}
+        dir={direction}
+        suppressHydrationWarning
+        className={`${plusJakartaSans.variable} ${ibmPlexSansArabic.variable}`}
+      >
         <body className='flex is-full min-bs-full flex-auto flex-col' suppressHydrationWarning>
           <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
 
