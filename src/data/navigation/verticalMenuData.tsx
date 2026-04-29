@@ -77,6 +77,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             // }
           ]
         },
+
         // Module 2: Operations & Safety
         {
           label: (dictionary['navigation'] as any)?.operationsSafety || 'Operations & Safety',
@@ -149,6 +150,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
+
         // Module 3: Incidents & Investigation
         {
           label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
@@ -171,6 +173,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
+
         // Module 4: Training & Capacity Building
         {
           label: (dictionary['navigation'] as any)?.module4_title || 'Training & Capacity Building',
@@ -181,6 +184,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               href: '/apps/training/dashboard',
               icon: 'ri-bar-chart-box-line'
             }
+
             // {
             //   label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
             //   href: '/training-capacity-building/training-programs'
@@ -203,6 +207,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             // }
           ]
         },
+
         // Module 5: Reports & Analytics
         // {
         //   label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
@@ -266,7 +271,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
-
         // First Aid MODULE 7
         {
           label: (dictionary['navigation'] as any)?.first_aid || 'First Aid',
@@ -291,7 +295,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
-        
         // Document Library
         {
           label: (dictionary['navigation'] as any)?.documentLibrary_title || 'Document Library',
