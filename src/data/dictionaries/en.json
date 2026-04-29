@@ -3564,6 +3564,22 @@
   "header": {
     "showStats": "Show Stats",
     "hideStats": "Hide Stats"
+  },
+  "dashboard": {
+    "title": "Audit Logs",
+    "subtitle": "System activity tracking, user actions, and audit trail",
+    "totalLogs": "Total Logs",
+    "successfulActions": "Successful Actions",
+    "failedActions": "Failed Actions",
+    "successRate": "{rate}% success rate",
+    "actionDistribution": "Action Distribution",
+    "activitySummary": "Activity Summary",
+    "totalSystemLogs": "Total System Logs",
+    "trackingPeriod": "Tracking Period",
+    "period": "Period",
+    "lastUpdated": "Last updated",
+    "autoRefresh": "Auto-refreshing every 30s",
+    "refreshNow": "Refresh now"
   }
 }
 }

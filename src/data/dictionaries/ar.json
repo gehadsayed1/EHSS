@@ -3591,6 +3591,22 @@
     "header": {
       "showStats": "عرض الإحصائيات",
       "hideStats": "إخفاء الإحصائيات"
+    },
+    "dashboard": {
+      "title": "سجلات التدقيق",
+      "subtitle": "تتبع نشاط النظام وإجراءات المستخدمين وسجل التدقيق",
+      "totalLogs": "إجمالي السجلات",
+      "successfulActions": "الإجراءات الناجحة",
+      "failedActions": "الإجراءات الفاشلة",
+      "successRate": "معدل النجاح {rate}%",
+      "actionDistribution": "توزيع الإجراءات",
+      "activitySummary": "ملخص النشاط",
+      "totalSystemLogs": "إجمالي سجلات النظام",
+      "trackingPeriod": "فترة التتبع",
+      "period": "الفترة",
+      "lastUpdated": "آخر تحديث",
+      "autoRefresh": "تحديث تلقائي كل 30 ثانية",
+      "refreshNow": "تحديث الآن"
     }
   }
 }
