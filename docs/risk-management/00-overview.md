@@ -1,7 +1,7 @@
 # Risk Management Module — Overview
 
 > Last updated: April 2026  
-> Stack: Next.js 15, MUI v6, TypeScript, .NET backend
+> Stack: Next.js 16, MUI v7, React 19, TypeScript 5, .NET backend
 
 ---
 
@@ -96,15 +96,18 @@ src/
 
 ## Documentation Index
 
-| File                     | Contents                                       |
-| ------------------------ | ---------------------------------------------- |
-| `01-ssr-architecture.md` | SSR + CSR hybrid pattern, data flow, hydration |
-| `02-listing-tables.md`   | Table architecture, pagination, URL state      |
-| `03-forms-crud.md`       | Form wizard, CRUD operations, Server Actions   |
-| `04-filters.md`          | Filter architecture, URL sync                  |
-| `05-ui-design.md`        | Design system, component patterns              |
-| `06-translations.md`     | i18n setup, translation keys, RTL              |
-| `07-dto-types.md`        | DTO split, type definitions, enums             |
-| `08-cache-tags.md`       | Cache invalidation strategy                    |
-| `09-jsas.md`             | JSA module specifics                           |
-| `10-anti-patterns.md`    | Forbidden patterns and why                     |
+| File                          | Contents                                                   |
+| ----------------------------- | ---------------------------------------------------------- |
+| `01-ssr-architecture.md`      | SSR + CSR hybrid pattern, data flow, hydration             |
+| `02-listing-tables.md`        | Table architecture, pagination, URL state                  |
+| `03-forms-crud.md`            | Form wizard, CRUD operations, Server Actions               |
+| `04-filters.md`               | Filter architecture, URL sync                              |
+| `05-ui-design.md`             | Design system, component patterns                          |
+| `06-translations.md`          | i18n setup, translation keys, RTL                          |
+| `07-dto-types.md`             | DTO split, type definitions, enums                         |
+| `08-cache-tags.md`            | Cache invalidation strategy                                |
+| `09-jsas.md`                  | JSA module specifics                                       |
+| `09b-jsas-user-guide.md`      | User-facing JSA guide                                      |
+| `10-anti-patterns.md`         | Forbidden patterns and why                                 |
+| `11-localization-patterns.md` | LocaleProvider, enum labels, lookup maps, bilingual fields |
+| `12-golden-prompts.md`        | **Copy-paste prompts to scaffold any new module**          |

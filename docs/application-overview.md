@@ -1,7 +1,7 @@
 # EHSS Application — Overview
 
-> Stack: Next.js 15, MUI v6, TypeScript, .NET backend  
-> Auth: NextAuth.js with JWT  
+> Stack: Next.js 16, MUI v7, React 19, TypeScript 5, .NET backend  
+> Auth: NextAuth.js v4 with JWT  
 > i18n: Custom dictionary system (English + Arabic / RTL)
 
 ---
@@ -132,6 +132,18 @@ Some older modules use pure client-side fetching via `useEffect` + axios. These 
 - Server-side: `serverFetch()` in `src/server/fetchWithAuth.ts`
 - Client-side: `axiosInstance` in `src/libs/axios.ts`
 - Endpoint registry: `src/configs/endpointPaths.ts`
+
+---
+
+## Shared Header Components
+
+| Component             | Location                                        | Purpose                                                                                 |
+| --------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `AccidentRateWidget`  | `src/components/safety/AccidentRateWidget.tsx`  | Header icon — opens accident rate calculator popover                                    |
+| `AccidentRatePopover` | `src/components/safety/AccidentRatePopover.tsx` | Calculator UI: inputs → POST `/SSMS/api/AccidentRate/calculate` → severity-coded result |
+| `useAccidentRate`     | `src/components/safety/useAccidentRate.ts`      | API hook for the calculator                                                             |
+
+The widget lives in the header (`NavbarContent.tsx`) between `ShortcutsDropdown` and `NotificationsDropdown`. It shows a severity badge (green/orange/red) based on the last calculation result and animates on moderate/critical severity.
 
 ---
 
