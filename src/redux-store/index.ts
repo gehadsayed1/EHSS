@@ -8,6 +8,8 @@ import kanbanReducer from '@/redux-store/slices/kanban'
 import emailReducer from '@/redux-store/slices/email'
 import userReducer from '@/redux-store/slices/userSlice'
 import notificationSliceReducer from '@/redux-store/slices/notification'
+import incidentReducer from '@/redux-store/slices/incident'
+import auditLogReducer from '@/views/audit-logs/state/auditLogSlice'
 
 export const store = configureStore({
   reducer: {
@@ -16,7 +18,9 @@ export const store = configureStore({
     kanbanReducer,
     emailReducer,
     user: userReducer,
-    notifications: notificationSliceReducer
+    notifications: notificationSliceReducer,
+    incident: incidentReducer,
+    auditLog: auditLogReducer
   },
   middleware: getDefaultMiddleware => getDefaultMiddleware({ serializableCheck: false })
 })
