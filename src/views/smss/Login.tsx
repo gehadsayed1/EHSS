@@ -113,8 +113,32 @@ const Login = ({ mode }: { mode: Mode }) => {
         dispatch(setUser(session))
       }
 
-      const redirectURL = searchParams.get('redirectTo') ?? `/${locale as string}/dashboards/dashboard`
+      // Debug logging
+      const redirectTo = searchParams.get('redirectTo')
+      const localeValue = locale as string
+      
+      console.log({
+        locale: localeValue,
+        redirectTo,
+        localeType: typeof localeValue,
+        redirectToType: typeof redirectTo
+      })
 
+      // Defensive redirect logic
+      let redirectURL: string
+      
+      if (redirectTo && redirectTo.startsWith(`/${localeValue}/`) && redirectTo.length > `/${localeValue}/`.length) {
+        // Valid custom redirect URL
+        redirectURL = redirectTo
+      } else if (localeValue && (localeValue === 'en' || localeValue === 'ar')) {
+        // Fallback to dashboard with validated locale
+        redirectURL = `/${localeValue}/dashboards/dashboard`
+      } else {
+        // Ultimate fallback to English dashboard
+        redirectURL = '/en/dashboards/dashboard'
+      }
+
+      console.log('Final redirect URL:', redirectURL)
       router.replace(redirectURL)
     } else {
       if (res?.error) {

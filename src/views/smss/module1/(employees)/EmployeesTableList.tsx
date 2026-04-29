@@ -56,6 +56,8 @@ import SearchFilterBar from '../SearchFilterBar'
 import EmployeeExtraDialog from './EmployeeExtraDialog'
 import EmployeeUserSettingsDialog from './EmployeeUserSettingsDialog'
 import UserRelatedDataDialog from './UserRelatedDataDialog'
+import { getDepartments } from '@/services/departmentService'
+import { getSites } from '@/services/sitesService'
 
 // --- Types Definition ---
 
@@ -473,38 +475,87 @@ const EmployeeTableList = () => {
     getPaginationRowModel: getPaginationRowModel()
   })
 
+  const [Options, setOptions] = useState<{
+    departments: any
+    sites: any
+  }>({
+    departments: [],
+    sites: []
+  })
+
+  useEffect(() => {
+    const fetchAllOptions = async () => {
+      try {
+        const [depsRes, sitesRes] = await Promise.all([getDepartments(), getSites()])
+
+        console.log(sitesRes)
+        setOptions({
+          departments: depsRes || [],
+          sites: sitesRes || []
+        })
+      } catch (error) {
+        console.error('Error fetching form options:', error)
+      }
+    }
+
+    fetchAllOptions()
+  }, [])
+
   const filterFields: FilterField[] = [
     {
       name: 'SearchTerm',
       label: t.searchparams.searchUsers,
       type: 'text',
       size: { xs: 12, md: 4 }
-    }
-
-    /* {
-      name: 'permissionLevel',
-      label: tUsers.searchparams.permissionLevel,
+    },
+    {
+      name: 'departmentId',
+      label: t.fields.department,
       type: 'select',
       options: [
         { value: '', label: dictionary['shared'].all },
-        ...Object.entries(tUsers.permissionLevels).map(([key, label]) => ({
-          value: key,
-          label
+        ...Options.departments.map((item: any) => ({
+          label: locale === 'ar' ? item.nameAr : item.name,
+          value: item.id
         }))
       ],
       size: { xs: 12, md: 4 }
     },
     {
-      name: 'isActive',
-      label: tUsers.searchparams.status,
+      name: 'siteId',
+      label: t.fields.SiteID,
       type: 'select',
       options: [
         { value: '', label: dictionary['shared'].all },
-        { value: true, label: dictionary['module_1'].entities.status.active },
-        { value: false, label: dictionary['module_1'].entities.status.inactive }
+        ...Options.sites.map((item: any) => ({
+          label: locale === 'ar' ? item.nameAr : item.name,
+          value: item.id
+        }))
       ],
       size: { xs: 12, md: 4 }
-    } */
+    },
+    {
+      name: 'isSafetyEmployee',
+      label: t.safetyEmployee,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        { value: 'true', label: t.safetyEmployee },
+        { value: 'false', label: t.nonSafetyEmployee }
+      ],
+      size: { xs: 12, md: 4 }
+    },
+    {
+      name: 'employmentStatus',
+      label: t.table.employeeStatus,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        { value: 'active', label: t.table.active },
+        { value: 'inactive', label: t.table.Inactive }
+      ],
+      size: { xs: 12, md: 4 }
+    }
   ]
 
   return (

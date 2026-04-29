@@ -121,6 +121,7 @@
       "contracts_management": "إدارة العقود",
       "external_entities_management": "إدارة الجهات الخارجية",
       "employees_management": "إدارة بيانات الموظفين",
+      "departments_sites": "الإدارات و المواقع",
       "roles_permissions": "الأدوار والصلاحيات",
       "alerts_reminders_system": "نظام التنبيهات والتذكير"
     },
@@ -358,6 +359,10 @@
       "toNavigate": "للتنقل",
       "toOpen": "للفتح",
       "toClose": "للإغلاق"
+    },
+    "messages": {
+      "success": "تمت العملية بنجاح",
+      "error": "حدث خطأ ما"
     },
     "Status": "الحالة",
     "Priority": "الأولوية",
@@ -1585,6 +1590,61 @@
         "unLinkUser": {
           "unLinkUser": "إلغاء ربط المستخدم",
           "confirmationMessage": "هل أنت متأكد من إلغاء ربط المستخدم ؟"
+        }
+      }
+    },
+    "departments_sites": {
+      "title": "الإدارات و المواقع",
+      "Actions": "الإجراءات",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "view_users": "عرض المستخدمين",
+      "users_in": "المستخدمين في",
+      "no_users_found": "لا يوجد مستخدمين مضافين حالياً",
+      "status": {
+        "status": "الحالة",
+        "Active": "نشط",
+        "inactive": "غير نشط"
+      },
+      "success": "تمت العملية بنجاح",
+      "error": "حدث خطأ ما",
+      "departments": {
+        "departments": "الإدارات",
+        "Search_Departments": "بحث الإدارات",
+        "departments_List": "قائمة الإدارات",
+        "register_department": "إضافة إدارة",
+        "fields": {
+          "name": "اسم القسم",
+          "manager": "المدير",
+          "usersCount": "عدد الموظفين",
+          "description": "الوصف",
+          "status": "الحالة",
+          "nameAr": "الاسم (بالعربي)",
+          "parentDepartment": "الإدارة الأم"
+        },
+        "actions": {
+          "edit": "تعديل القسم",
+          "deleteTitle": "حذف القسم",
+          "deleteDescription": "هل أنت متأكد من حذف هذا القسم؟ لا يمكن التراجع عن هذا الإجراء."
+        }
+      },
+      "sites": {
+        "sites": "المواقع",
+        "Search_Departments": "بحث المواقع",
+        "sites_List": "قائمة المواقع",
+        "register_site": "إضافة موقع",
+        "fields": {
+          "name": "اسم الموقع",
+          "location": "الموقع",
+          "address": "العنوان",
+          "status": "الحالة",
+          "nameAr": "الاسم (AR)",
+          "addressAr": "العنوان (AR)"
+        },
+        "actions": {
+          "edit": "تعديل الموقع",
+          "deleteTitle": "حذف الموقع",
+          "deleteDescription": "هل أنت متأكد من حذف هذا الموقع؟"
         }
       }
     }
@@ -2917,7 +2977,7 @@
   "landing": {
     "hero": {
       "overline": "منصة السلامة المؤسسية",
-      "title": "إحصائيات النظام العالمية",
+      "title": "احصائيات النظام العامة",
       "subtitle": "نظرة تنفيذية موحدة على جميع مجالات السلامة والمخاطر والامتثال والعمليات"
     },
     "alert": {

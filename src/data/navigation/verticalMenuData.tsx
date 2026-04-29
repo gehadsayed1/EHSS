@@ -65,6 +65,11 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module1_services.employees_management || 'Employees Management',
               href: '/master-data-compliance-management/employees',
               icon: 'ri-team-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.departments_sites || 'Departments & Sites',
+              href: '/master-data-compliance-management/departments-sites',
+              icon: 'ri-building-4-line'
             }
 
             // {
