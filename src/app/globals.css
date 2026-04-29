@@ -95,7 +95,9 @@
 [dir='rtl'],
 [dir='rtl'] body,
 [dir='rtl'] * {
-  font-family: 'Cairo', sans-serif !important;
+  font-family: var(--font-ibm-plex-sans-arabic), 'Cairo', sans-serif !important;
+  font-weight: 300 !important;
+  letter-spacing: 0.03em !important;
 }
 
 @layer base {
