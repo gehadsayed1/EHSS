@@ -1299,13 +1299,13 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               mainLabel={tm.auditLogs?.mainLabel ?? 'Total Log Entries'}
               kpis={[
                 {
-                  label: tm.auditLogs?.kpis?.todayLogs ?? "Today's Logs",
-                  value: n(s.auditLogs?.todayLogs),
+                  label: tm.auditLogs?.kpis?.todayLogs ?? 'Success',
+                  value: n(s.auditLogs?.statistics?.reduce((acc, stat) => acc + stat.successCount, 0) ?? null),
                   color: '#008FFB'
                 },
                 {
-                  label: tm.auditLogs?.kpis?.uniqueUsers ?? 'Unique Users',
-                  value: n(s.auditLogs?.uniqueUsers),
+                  label: tm.auditLogs?.kpis?.uniqueUsers ?? 'Failed',
+                  value: n(s.auditLogs?.statistics?.reduce((acc, stat) => acc + stat.failedCount, 0) ?? null),
                   color: '#775DD0'
                 }
               ]}

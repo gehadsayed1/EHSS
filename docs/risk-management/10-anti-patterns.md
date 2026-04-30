@@ -137,23 +137,26 @@ setModalOpen(true)
 
 ---
 
-## 10. Frozen useState with SSR Prop
+## 10. Frozen useState with SSR Prop — Use sharedCacheUtils
 
 ```ts
-// ❌ FORBIDDEN — frozen at mount, never updates if prop arrives late
-const [users, setUsers] = useState<User[]>(ssrUsers)
-
-// ✅ CORRECT — seed + CSR fallback
-const [users, setUsers] = useState<User[]>(ssrUsers)
+// ❌ FORBIDDEN — raw axios in CSR fallback, no caching
 useEffect(() => {
   if (ssrUsers.length === 0) {
-    getUsers()
-      .then(u => {
-        if (u.length > 0) setUsers(u)
-      })
-      .catch(() => {})
+    axios.get('/Users/paged').then(r => setUsers(r.data?.items ?? []))
   }
 }, [])
+
+// ✅ CORRECT — use sharedCacheUtils (5-min in-memory cache)
+import { getUsersCached, getDepartmentsCached } from '@/services/sharedCacheUtils'
+
+useEffect(() => {
+  if (ssrUsers.length > 0) {
+    setUsers(ssrUsers)
+  } else {
+    getUsersCached().then(u => setUsers(u))
+  }
+}, [ssrUsers])
 ```
 
 ---
@@ -222,4 +225,41 @@ import { serverFetch } from '@/server/fetchWithAuth' // in a 'use client' file
 
 // ✅ CORRECT — use axios in client components for reads
 import axiosInstance from '@/libs/axios'
+```
+
+---
+
+## 16. Using `Promise.all` Instead of `Promise.allSettled` in SSR Pages
+
+```ts
+// ❌ FORBIDDEN — one failed fetch breaks the entire page render
+const [initialData, departments, users] = await Promise.all([fetchRisks(params), fetchDepartments(), fetchUsers()])
+
+// ✅ CORRECT — partial failures are tolerated
+const [initialDataResult, departmentsResult, usersResult] = await Promise.allSettled([
+  fetchRisks(params),
+  fetchDepartments(),
+  fetchUsers()
+])
+const initialData = initialDataResult.status === 'fulfilled' ? initialDataResult.value : undefined
+const departments = departmentsResult.status === 'fulfilled' ? departmentsResult.value : []
+const users = usersResult.status === 'fulfilled' ? usersResult.value : []
+```
+
+---
+
+## 17. Logging Errors Without Context
+
+```ts
+// ❌ FORBIDDEN — silent failure, impossible to debug
+} catch {
+  return { success: false, error: 'Failed' }
+}
+
+// ✅ CORRECT — log with action name for server-side tracing
+} catch (err) {
+  const message = err instanceof Error ? err.message : 'Failed to create risk'
+  console.error('[createRiskAction]', message)
+  return { success: false, error: message }
+}
 ```

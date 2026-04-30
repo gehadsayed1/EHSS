@@ -340,7 +340,7 @@ const DepartmentsSitesTableList = () => {
               element={IconButton}
               elementProps={{
                 className: 'text-error',
-                title: dictionary['shared'].delete,
+                title: dictionary['shared'].Delete,
                 children: <Trash2 />
               }}
               dialog={ConfirmDialog}

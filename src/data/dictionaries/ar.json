@@ -536,14 +536,12 @@
     "FillRequiredFields": "يرجى تعبئة جميع الحقول المطلوبة",
     "AssignedToRequired": "يرجى تحديد الشخص المسؤول",
     "DepartmentRequired": "يرجى تحديد القسم",
-    "WitnessName": "اسم الشاهد",
     "FullName": "الاسم بالكامل",
     "StatementPlaceholder": "ماذا أفاد الشاهد في موقع الحدث...",
     "FieldDateRequired": "التاريخ مطلوب",
     "FieldNotesRequired": "الملاحظات مطلوبة",
     "WitnessNameRequired": "اسم الشاهد مطلوب",
     "StatementRequired": "الإفادة مطلوبة",
-    "Delete": "حذف",
     "loading": "جاري تحميل البيانات...",
     "delete": "حذف",
     "archive": "أرشفة",
@@ -2432,7 +2430,6 @@
         "dueDate": "تاريخ الاستحقاق",
         "verificationStatus": "حالة التحقق",
         "actions": "الإجراءات",
-        "controlNumber": "رقم الإجراء",
         "control": "إجراء التحكم",
         "linkedRisk": "الخطر المرتبط",
         "type": "النوع",
@@ -3591,22 +3588,6 @@
     "header": {
       "showStats": "عرض الإحصائيات",
       "hideStats": "إخفاء الإحصائيات"
-    },
-    "dashboard": {
-      "title": "سجلات التدقيق",
-      "subtitle": "تتبع نشاط النظام وإجراءات المستخدمين وسجل التدقيق",
-      "totalLogs": "إجمالي السجلات",
-      "successfulActions": "الإجراءات الناجحة",
-      "failedActions": "الإجراءات الفاشلة",
-      "successRate": "معدل النجاح {rate}%",
-      "actionDistribution": "توزيع الإجراءات",
-      "activitySummary": "ملخص النشاط",
-      "totalSystemLogs": "إجمالي سجلات النظام",
-      "trackingPeriod": "فترة التتبع",
-      "period": "الفترة",
-      "lastUpdated": "آخر تحديث",
-      "autoRefresh": "تحديث تلقائي كل 30 ثانية",
-      "refreshNow": "تحديث الآن"
     }
   }
 }

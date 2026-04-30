@@ -536,16 +536,13 @@
     "FillRequiredFields": "Please fill in all required fields",
     "AssignedToRequired": "Please select an assignee",
     "DepartmentRequired": "Please select a department",
-    "WitnessName": "Witness Name",
     "FullName": "Full Name",
     "StatementPlaceholder": "What the witness stated at the incident site...",
     "FieldDateRequired": "Date is required",
     "FieldNotesRequired": "Notes are required",
     "WitnessNameRequired": "Witness name is required",
-    "StatementRequired": "Statement is required",
-    "Delete": "Delete",
+    "StatementRequired": "Statement required",
     "loading": "Loading data...",
-    "delete": "Delete",
     "archive": "Archive",
     "all": "All",
     "activate": "Activate",
@@ -2432,7 +2429,6 @@
         "dueDate": "Due Date",
         "verificationStatus": "Verification Status",
         "actions": "Actions",
-        "controlNumber": "Control #",
         "control": "Control",
         "linkedRisk": "Linked Risk",
         "type": "Type",
@@ -3428,7 +3424,9 @@
           "todayLogs": "Today's Logs",
           "uniqueUsers": "Unique Users"
         }
-      },
+      }
+    },
+    "trainingManagement": {
       "title": "Training Management",
       "subtitle": "Programs, sessions, attendance & certificates",
       "mainLabel": "Total Programs",
@@ -3471,115 +3469,98 @@
         "categoryUtilization": "Category Utilization"
       }
     }
-  }
-},
-"auditLogs": {
-  "page": {
-    "title": "Activity Logs",
-    "subtitle": "Full audit trail of system actions and user activity"
   },
-  "table": {
-    "columns": {
-      "timestamp": "Timestamp",
-      "user": "User",
-      "action": "Action",
-      "entity": "Entity",
-      "entityId": "Entity ID",
-      "ipAddress": "IP Address",
-      "status": "Status",
-      "detail": "Detail"
+  "auditLogs": {
+    "page": {
+      "title": "Activity Logs",
+      "subtitle": "Full audit trail of system actions and user activity"
     },
-    "empty": "No audit logs found",
-    "tooltips": {
-      "viewDetail": "View details"
-    }
-  },
-  "filters": {
-    "title": "Filters",
-    "search": "Search",
-    "searchPlaceholder": "Search by user, action, entity…",
-    "userId": "User ID",
-    "userIdPlaceholder": "Filter by user ID",
-    "entity": "Entity",
-    "entityPlaceholder": "e.g. Risk, Incident",
-    "from": "From",
-    "to": "To",
-    "clearAll": "Clear all",
-    "refresh": "Refresh",
-    "results": "results",
-    "result": "result",
-    "chips": {
+    "table": {
+      "columns": {
+        "timestamp": "Timestamp",
+        "user": "User",
+        "action": "Action",
+        "entity": "Entity",
+        "entityId": "Entity ID",
+        "ipAddress": "IP Address",
+        "status": "Status",
+        "detail": "Detail"
+      },
+      "empty": "No audit logs found",
+      "tooltips": {
+        "viewDetail": "View details"
+      }
+    },
+    "filters": {
+      "title": "Filters",
       "search": "Search",
-      "user": "User",
+      "searchPlaceholder": "Search by user, action, entity…",
+      "userId": "User ID",
+      "userIdPlaceholder": "Filter by user ID",
       "entity": "Entity",
+      "entityPlaceholder": "e.g. Risk, Incident",
       "from": "From",
-      "to": "To"
-    }
-  },
-  "stats": {
-    "totalLogs": "Total Logs",
-    "todayLogs": "Today's Logs",
-    "uniqueUsers": "Unique Users",
-    "success": "Success",
-    "failed": "Failed",
-    "successRate": "{rate}% success rate",
-    "actionDistribution": "Action Distribution",
-    "errorLoading": "Statistics could not be loaded."
-  },
-  "modal": {
-    "title": "Audit Log Detail",
-    "fields": {
-      "logId": "Log ID",
-      "timestamp": "Timestamp",
-      "user": "User",
-      "status": "Status",
-      "action": "Action",
-      "entity": "Entity",
-      "ipAddress": "IP Address",
-      "userAgent": "User Agent",
-      "oldValues": "Old Values",
-      "newValues": "New Values"
+      "to": "To",
+      "clearAll": "Clear all",
+      "refresh": "Refresh",
+      "results": "results",
+      "result": "result",
+      "chips": {
+        "search": "Search",
+        "user": "User",
+        "entity": "Entity",
+        "from": "From",
+        "to": "To"
+      }
     },
-    "status": {
+    "stats": {
+      "totalLogs": "Total Logs",
+      "todayLogs": "Today's Logs",
+      "uniqueUsers": "Unique Users",
       "success": "Success",
-      "failed": "Failed"
+      "failed": "Failed",
+      "successRate": "{rate}% success rate",
+      "actionDistribution": "Action Distribution",
+      "errorLoading": "Statistics could not be loaded."
     },
-    "close": "Close",
-    "errorLoading": "Failed to load log details. Please try again."
-  },
-  "export": {
-    "button": "Export CSV",
-    "loading": "Exporting…",
-    "tooltip": "Export current view as CSV"
-  },
-  "banner": {
-    "newLogs": "{count} new log recorded. Click Refresh to load them.",
-    "newLogsPlural": "{count} new logs recorded. Click Refresh to load them.",
-    "refresh": "Refresh"
-  },
-  "errors": {
-    "loadFailed": "Failed to load audit logs. Please try again.",
-    "refreshFailed": "Failed to refresh audit logs."
-  },
-  "header": {
-    "showStats": "Show Stats",
-    "hideStats": "Hide Stats"
-  },
-  "dashboard": {
-    "title": "Audit Logs",
-    "subtitle": "System activity tracking, user actions, and audit trail",
-    "totalLogs": "Total Logs",
-    "successfulActions": "Successful Actions",
-    "failedActions": "Failed Actions",
-    "successRate": "{rate}% success rate",
-    "actionDistribution": "Action Distribution",
-    "activitySummary": "Activity Summary",
-    "totalSystemLogs": "Total System Logs",
-    "trackingPeriod": "Tracking Period",
-    "period": "Period",
-    "lastUpdated": "Last updated",
-    "autoRefresh": "Auto-refreshing every 30s",
-    "refreshNow": "Refresh now"
+    "modal": {
+      "title": "Audit Log Detail",
+      "fields": {
+        "logId": "Log ID",
+        "timestamp": "Timestamp",
+        "user": "User",
+        "status": "Status",
+        "action": "Action",
+        "entity": "Entity",
+        "ipAddress": "IP Address",
+        "userAgent": "User Agent",
+        "oldValues": "Old Values",
+        "newValues": "New Values"
+      },
+      "status": {
+        "success": "Success",
+        "failed": "Failed"
+      },
+      "close": "Close",
+      "errorLoading": "Failed to load log details. Please try again."
+    },
+    "export": {
+      "button": "Export CSV",
+      "loading": "Exporting…",
+      "tooltip": "Export current view as CSV"
+    },
+    "banner": {
+      "newLogs": "{count} new log recorded. Click Refresh to load them.",
+      "newLogsPlural": "{count} new logs recorded. Click Refresh to load them.",
+      "refresh": "Refresh"
+    },
+    "errors": {
+      "loadFailed": "Failed to load audit logs. Please try again.",
+      "refreshFailed": "Failed to refresh audit logs."
+    },
+    "header": {
+      "showStats": "Show Stats",
+      "hideStats": "Hide Stats"
+    }
   }
-}
 }

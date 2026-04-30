@@ -99,6 +99,8 @@ const locale = useLocale() // 'en' | 'ar'
 const isAr = locale === 'ar'
 ```
 
+> **Note:** The context file is `LocaleContext.ts` (not `.tsx`) — it exports no JSX directly.
+
 ### When to use
 
 - Switching between bilingual data fields (`title` vs `titleAr`)
