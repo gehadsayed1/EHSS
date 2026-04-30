@@ -445,7 +445,7 @@ const InspectionsListTable = () => {
               strokeWidth={2.5}
             />
             <Typography color='text.primary' variant='body2'>
-              {row.original.locationAr}
+              {langValue === 'ar' ? row.original.locationAr : row.original.location}
             </Typography>
           </Box>
         )
@@ -476,19 +476,35 @@ const InspectionsListTable = () => {
         header: dictionary['module_2'].inspections['scheduled-date'],
         cell: ({ row }) => {
           const date = new Date(row.original.scheduledDate)
+          const dateObj = new Date(date)
+          const currentLocale = langValue === 'ar' ? 'ar-EG' : 'en-US'
 
           return (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              {/* 2. كتابة الـ JSX مرة واحدة فقط واستخدام المتغيرات الديناميكية */}
               <Typography variant='body2' sx={{ fontWeight: '600', color: 'text.primary' }}>
-                {new Date(date).toLocaleString('en-EG', { day: 'numeric', month: 'short', year: 'numeric' })}
+                {dateObj.toLocaleDateString(currentLocale, {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric'
+                })}
               </Typography>
 
               <Typography
                 variant='caption'
-                sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.25 }}
+                sx={{
+                  color: 'text.secondary',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.25
+                }}
               >
                 <Clock size={14} strokeWidth={2.5} />
-                {new Date(date).toLocaleString('en-EG', { hour: '2-digit', minute: '2-digit', hour12: true })}
+                {dateObj.toLocaleTimeString(currentLocale, {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true
+                })}
               </Typography>
             </Box>
           )
@@ -498,7 +514,7 @@ const InspectionsListTable = () => {
         header: dictionary['module_2'].inspections['inspection-status'],
         cell: ({ row }) => (
           <Chip
-            label={`${row.original.statusColor} ${row.original.statusNameAr}`}
+            label={`${row.original.statusColor} ${langValue === 'ar' ? row.original.statusNameAr : row.original.statusName}`}
             size='medium'
             variant='tonal'
             sx={{
@@ -684,7 +700,7 @@ const InspectionsListTable = () => {
       <CardHeader
         title={
           <div className='flex items-center gap-2'>
-            <Tooltip title='خيارات الفلترة'>
+            <Tooltip title={langValue === 'ar' ? 'خيارات الفلترة' : 'Filtering Options'}>
               <Button
                 variant={showFilters ? 'contained' : 'outlined'}
                 color={statusFilter || inspectorIdFilter || fromDate || toDate ? 'primary' : 'secondary'}
@@ -795,7 +811,7 @@ const InspectionsListTable = () => {
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
-                label='من تاريخ'
+                label={dictionary['module_2'].critical[42]}
                 type='date'
                 size='small'
                 value={fromDate}
@@ -812,7 +828,7 @@ const InspectionsListTable = () => {
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
-                label='إلى تاريخ'
+                label={dictionary['module_2'].critical[43]}
                 type='date'
                 size='small'
                 value={toDate}
@@ -952,15 +968,13 @@ const InspectionsListTable = () => {
         onClose={() => !isDeleting && setOpenDeleteDialog(false)}
         aria-labelledby='delete-dialog-title'
       >
-        <DialogTitle id='delete-dialog-title'>{'تأكيد الحذف'}</DialogTitle>
+        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            {'هل أنت متأكد أنك تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.'}
-          </DialogContentText>
+          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
           <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {'إلغاء'}
+            {dictionary['module_2'].critical[46]}{' '}
           </Button>
           <Button
             onClick={handleDeleteInspection}
@@ -970,7 +984,7 @@ const InspectionsListTable = () => {
             autoFocus
             startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
           >
-            {isDeleting ? 'جاري الحذف...' : 'حذف'}
+            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
           </Button>
         </DialogActions>
       </Dialog>
