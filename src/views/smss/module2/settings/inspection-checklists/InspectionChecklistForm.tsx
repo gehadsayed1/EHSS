@@ -28,6 +28,7 @@ import {
   updateInspectionChecklist,
   updateInspectionType
 } from '@/services/operationsSafetyServices'
+import { useParams } from 'next/navigation'
 
 export const InspectionTypeSchema = v.object({
   id: v.optional(v.string()),
@@ -53,6 +54,8 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
   const isEdit = mode === 'edit'
   const isAdd = mode === 'add'
   const dictionary = useDictionary()
+  const { lang } = useParams()
+  const langValue = Array.isArray(lang) ? lang[0] : lang
 
   const {
     control,
@@ -187,8 +190,8 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                     <TextField
                       {...field}
                       fullWidth
-                      dir='rtl'
-                      label='الاسم (بالعربي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[66]}
                       error={!!errors.nameAr}
                       helperText={errors.nameAr?.message}
                     />
@@ -204,7 +207,8 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                     <TextField
                       {...field}
                       fullWidth
-                      label='الاسم (بالانكليزي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[67]}
                       error={!!errors.name}
                       helperText={errors.name?.message}
                     />
@@ -220,8 +224,8 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                     <TextField
                       {...field}
                       fullWidth
-                      dir='rtl'
-                      label='المصدر'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].settings['inspection-checklists']['inspection-checklist-source']}
                       error={!!errors.nameAr}
                       helperText={errors.nameAr?.message}
                     />
@@ -239,8 +243,8 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                       fullWidth
                       multiline
                       rows={2}
-                      dir='rtl'
-                      label='الوصف (بالعربي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[68]}
                       error={!!errors.descriptionAr}
                       helperText={errors.descriptionAr?.message}
                     />
@@ -258,7 +262,8 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
                       fullWidth
                       multiline
                       rows={2}
-                      label='الوصف (بالانكليزي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[69]}
                       error={!!errors.description}
                       helperText={errors.description?.message}
                     />

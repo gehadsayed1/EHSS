@@ -23,6 +23,7 @@ import { CalendarRange } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { addInspectionType, updateInspectionType } from '@/services/operationsSafetyServices'
+import { useParams } from 'next/navigation'
 
 export const InspectionTypeSchema = v.object({
   id: v.optional(v.number()),
@@ -48,7 +49,12 @@ type Props = {
 const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }: Props) => {
   const isEdit = mode === 'edit'
   const isAdd = mode === 'add'
+
   const dictionary = useDictionary()
+
+  const params = useParams()
+  const { lang } = params
+  const langValue = Array.isArray(lang) ? lang[0] : lang
 
   const {
     control,
@@ -185,8 +191,8 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                     <TextField
                       {...field}
                       fullWidth
-                      dir='rtl'
-                      label='الاسم (بالعربي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[66]}
                       error={!!errors.nameAr}
                       helperText={errors.nameAr?.message}
                     />
@@ -202,7 +208,8 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                     <TextField
                       {...field}
                       fullWidth
-                      label='الاسم (بالانكليزي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[67]}
                       error={!!errors.name}
                       helperText={errors.name?.message}
                     />
@@ -220,8 +227,8 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                       fullWidth
                       multiline
                       rows={2}
-                      dir='rtl'
-                      label='الوصف (بالعربي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[68]}
                       error={!!errors.descriptionAr}
                       helperText={errors.descriptionAr?.message}
                     />
@@ -239,7 +246,8 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                       fullWidth
                       multiline
                       rows={2}
-                      label='الوصف (بالانكليزي)'
+                      dir={langValue === 'ar' ? 'rtl' : 'ltr'}
+                      label={dictionary['module_2'].critical[69]}
                       error={!!errors.description}
                       helperText={errors.description?.message}
                     />
@@ -256,7 +264,7 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                       {...field}
                       fullWidth
                       type='number'
-                      label='أيام التكرار'
+                      label={dictionary['module_2'].critical[71]}
                       slotProps={{ htmlInput: { min: 0 } }}
                       error={!!errors.frequencyDays}
                       helperText={errors.frequencyDays?.message}
@@ -278,7 +286,7 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
                       {...field}
                       fullWidth
                       type='number'
-                      label='ترتيب العرض'
+                      label={dictionary['module_2'].critical[70]}
                       slotProps={{ htmlInput: { min: 1 } }}
                       error={!!errors.displayOrder}
                       helperText={errors.displayOrder?.message}
