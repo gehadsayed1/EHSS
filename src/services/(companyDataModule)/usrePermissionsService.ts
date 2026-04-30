@@ -33,9 +33,16 @@ export const userPermissionService = {
     return data
   },
   updateUserPermissions: async (userId: any, permissionsData: any) => {
-    const { data } = await axiosInstance.put(`${API_BASE_URL_UserPermissions}/all`, {
+    const { data } = await axiosInstance.put(`${API_BASE_URL_UserPermissions}/${userId}`, {
       userId: userId,
       ...permissionsData
+    })
+
+    return data
+  },
+  resetUserPermissions: async (userId: any) => {
+    const { data } = await axiosInstance.post(`${API_BASE_URL_UserPermissions}/${userId}/reset`, {
+      userId: userId
     })
 
     return data
