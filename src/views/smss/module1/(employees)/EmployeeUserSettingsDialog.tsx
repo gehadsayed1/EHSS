@@ -49,6 +49,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { getSites } from '@/services/sitesService'
 import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
+import { getUsersPaged } from '@/services/userService'
 
 type EmployeesUserProps = {
   open: boolean
@@ -69,7 +70,7 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
 
   const currentConfig = formUserConfig(tEmployee)[tabValue]
 
-  const [options, setOptions] = useState<{ employees: any }>({ employees: [] })
+  const [options, setOptions] = useState<{ users: any }>({ users: [] })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   type formSchema = v.InferOutput<typeof currentConfig.schema>
@@ -98,11 +99,10 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
   useEffect(() => {
     const fetchAllOptions = async () => {
       try {
-        const [employeesOptions] = await Promise.all([employeesService.getEmployeesWithoutUser()])
+        const [usersOptions] = await Promise.all([getUsersPaged({ pageSize: 1000 })])
 
-        console.log(employeesOptions)
         setOptions({
-          employees: employeesOptions || []
+          users: usersOptions.items || []
         })
       } catch (error) {
         console.error('Error fetching form options:', error)
@@ -304,10 +304,10 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
                           if (field.name === 'userId') {
                             return (
                               <Autocomplete
-                                options={options.employees || []}
+                                options={options.users || []}
                                 getOptionLabel={option => option.fullName || ''}
                                 isOptionEqualToValue={(option, value) => option.id === value}
-                                value={options.employees.find((emp: any) => emp.id === controllerField.value) || null}
+                                value={options.users.find((user: any) => user.id === controllerField.value) || null}
                                 onChange={(_, newValue) => {
                                   controllerField.onChange(newValue ? newValue.id : null)
                                 }}
