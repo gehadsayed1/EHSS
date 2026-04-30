@@ -23,11 +23,10 @@ import {
   Card,
   CardContent,
   Fade,
-  Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions
 } from '@mui/material'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
 import * as v from 'valibot'
@@ -141,7 +140,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
 
   // Delete state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [attachmentToDelete, setAttachmentToDelete] = useState<string | null>(null)
+  const [attachmentToDelete, setAttachmentToDelete] = useState<{ id: string; name: string } | null>(null)
   const [deleting, setDeleting] = useState(false)
 
   const {
@@ -266,8 +265,8 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
     }
   }
 
-  const handleDeleteClick = (id: string) => {
-    setAttachmentToDelete(id)
+  const handleDeleteClick = (id: string, name: string) => {
+    setAttachmentToDelete({ id, name })
     setDeleteDialogOpen(true)
   }
 
@@ -276,7 +275,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
     setDeleting(true)
 
     try {
-      await deleteInvestigationAttachment(attachmentToDelete)
+      await deleteInvestigationAttachment(attachmentToDelete.id)
       toast.success(shared.DeletedSuccessfully || 'Deleted successfully')
       setDeleteDialogOpen(false)
       setAttachmentToDelete(null)
@@ -754,7 +753,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
                                 <Tooltip title={shared.Delete || 'Delete'}>
                                   <IconButton
                                     size='small'
-                                    onClick={() => handleDeleteClick(att.id)}
+                                    onClick={() => handleDeleteClick(att.id, att.fileName)}
                                     sx={{
                                       bgcolor: 'background.paper',
                                       color: 'error.main',
@@ -854,26 +853,13 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
       </Grid>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onClose={() => !deleting && setDeleteDialogOpen(false)} maxWidth='xs' fullWidth>
-        <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
-        <DialogContent>
-          <Typography>
-            {isArabic ? 'هل أنت متأكد من حذف هذا المرفق؟' : 'Are you sure you want to delete this attachment?'}
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ p: 4 }}>
-          <Button onClick={() => setDeleteDialogOpen(false)} disabled={deleting}>{shared.Cancel || 'Cancel'}</Button>
-          <Button
-            onClick={handleConfirmDelete}
-            color='error'
-            variant='contained'
-            disabled={deleting}
-            startIcon={deleting ? <CircularProgress size={18} color='inherit' /> : <i className='ri-delete-bin-line' />}
-          >
-            {deleting ? (shared.Deleting || 'Deleting...') : (shared.Delete || 'Delete')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        itemName={attachmentToDelete?.name}
+        deleting={deleting}
+        onClose={() => setDeleteDialogOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
     </Box>
   )
 }

@@ -1,4 +1,5 @@
 {
+
   "navigation": {
     "companyGlobalDashboard": "Company Global Dashboard",
     "companyProfile": "Company Profile",
@@ -315,6 +316,7 @@
   "shared": {
     "clickToUpload": "Click to upload file",
     "next": "Next",
+    "list ": "Programs List",
     "pick": "Pick",
     "clear": "Clear",
     "Export": "Export",
@@ -436,8 +438,8 @@
     "TotalCases": "Total cases",
     "Actions": "Actions",
     "Delete": "Delete",
-    "DeleteConfirmTitle": "Delete {entity}",
-    "DeleteConfirmMessage": "Are you sure you want to delete {entity} record for {item}?",
+    "deleteConfirmTitle": "Confirm Delete",
+    "deleteConfirmMessage": "You are about to permanently delete <strong>{itemName}</strong>. This action cannot be undone.",
     "AddEntity": "Add {entity}",
     "EditEntity": "Edit {entity}",
     "UpdateEntity": "Update {entity}",
@@ -3466,6 +3468,105 @@
         "bars": {
           "categoryUtilization": "Category Utilization"
         }
+      }
+    },
+    "training": {
+      "title": "Training & Capacity Building",
+      "programs": {
+        "title": "Training Programs",
+        "addNew": "Add New Program",
+        "edit": "Edit Program",
+        "programCode": "Program Code",
+        "programTitle": "Program Title",
+        "category": "Category",
+        "duration": "Duration (Hours)",
+        "validity": "Validity (Months)",
+        "description": "Description",
+        "status": "Status",
+        "createdAt": "Created At",
+        "deliveryType": "Delivery Type",
+        "objective": "Objective",
+        "passingScore": "Passing Score",
+        "hasPreTest": "Pre-Test",
+        "hasPostTest": "Post-Test",
+        "categories": {
+          "0": "Developmental",
+          "1": "Qualifying",
+          "2": "Specialized",
+          "5": "Workshops"
+        },
+        "validation": {
+          "nameRequired": "Name is required",
+          "nameArRequired": "Arabic Name is required",
+          "categoryRequired": "Category is required",
+          "deliveryTypeRequired": "Delivery Type is required",
+          "durationMin": "Duration must be at least 1 hour",
+          "objectiveRequired": "Objective is required",
+          "objectiveArRequired": "Arabic Objective is required",
+          "passingScoreMin": "Passing score cannot be negative",
+          "passingScoreMax": "Max 100"
+        }
+      },
+      "plans": {
+        "title": "Training Plans",
+        "addNew": "Add New Plan",
+        "year": "Plan Year",
+        "description": "Plan Description",
+        "status": "Plan Status"
+      },
+      "sessions": {
+        "title": "Training Sessions",
+        "addNew": "Schedule New Session",
+        "edit": "Edit Session",
+        "sessionDetails": "Session Details",
+        "location": "Location",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "trainer": "Trainer",
+        "participants": "Participants",
+        "status": "Session Status",
+        "startSession": "Start Session",
+        "endSession": "End Session",
+        "cancelSession": "Cancel Session",
+        "maxParticipants": "Max Participants",
+        "enrolled": "Enrolled"
+      },
+      "attendance": {
+        "title": "Attendance Management",
+        "recordAttendance": "Record Attendance",
+        "employeeName": "Employee Name",
+        "status": "Attendance Status",
+        "present": "Present",
+        "absent": "Absent",
+        "excused": "Excused",
+        "remarks": "Remarks"
+      },
+      "evaluation": {
+        "title": "Training Evaluation",
+        "evaluateSession": "Evaluate Session",
+        "rating": "Rating",
+        "comments": "Comments",
+        "averageRating": "Average Rating",
+        "poor": "Poor",
+        "fair": "Fair",
+        "good": "Good",
+        "veryGood": "Very Good",
+        "excellent": "Excellent"
+      },
+      "certificates": {
+        "title": "Certificates",
+        "issueCertificate": "Issue Certificate",
+        "certificateNumber": "Certificate No.",
+        "issueDate": "Issue Date",
+        "expiryDate": "Expiry Date",
+        "download": "Download Certificate",
+        "upload": "Upload Scanned Certificate"
+      },
+      "employeeRecord": {
+        "title": "Employee Training Record",
+        "history": "Training History",
+        "completedCourses": "Completed Courses",
+        "activeCertificates": "Active Certificates"
       }
     }
   }

@@ -196,31 +196,35 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-building-2-line',
           children: [
             {
-              label: (dictionary['navigation'] as any)?.trainingStatistics || 'Training Statistics',
-              href: '/apps/training/dashboard',
-              icon: 'ri-bar-chart-box-line'
+              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
+              href: '/training/dashboard',
+              icon: 'ri-dashboard-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
+              href: '/training/programs',
+              icon: 'ri-book-read-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_planning || 'Training Planning',
+              href: '/training/plans',
+              icon: 'ri-calendar-event-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
+              href: '/training/attendance',
+              icon: 'ri-user-follow-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
+              href: '/training/certificates',
+              icon: 'ri-medal-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
+              href: '/training/evaluation',
+              icon: 'ri-star-line'
             }
-
-            // {
-            //   label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
-            //   href: '/training-capacity-building/training-programs'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module4_services.training_planning || 'Training Planning',
-            //   href: '/training-capacity-building/training-planning'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
-            //   href: '/training-capacity-building/training-attendance'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
-            //   href: '/training-capacity-building/training-certificates'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
-            //   href: '/training-capacity-building/training-evaluation'
-            // }
           ]
         },
 

@@ -27,6 +27,7 @@ import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import DeleteConfirmDialog from '@components/dialogs/DeleteConfirmDialog'
 
 export type CrudColumn<TItem> = {
   header: string
@@ -560,32 +561,13 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
         </DialogActions>
       </Dialog>
 
-      <Dialog
+      <DeleteConfirmDialog
         open={Boolean(deletingItem)}
-        onClose={() => (!deleting ? setDeletingItem(null) : undefined)}
-        maxWidth='xs'
-        fullWidth
-      >
-        <DialogTitle>{t(shared.DeleteConfirmTitle || 'Delete {entity}', { entity: entityLabel })}</DialogTitle>
-        <DialogContent>
-          <Typography>
-            {deletingItem
-              ? t(shared.DeleteConfirmMessage || 'Are you sure you want to delete {entity} record for {item}?', {
-                  entity: entityLabel,
-                  item: getItemName(deletingItem)
-                })
-              : ''}
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button variant='outlined' color='secondary' onClick={() => setDeletingItem(null)} disabled={deleting}>
-            {shared.Cancel || 'Cancel'}
-          </Button>
-          <Button variant='contained' color='error' onClick={handleDelete} disabled={deleting}>
-            {deleting ? <CircularProgress size={18} color='inherit' /> : shared.Delete || 'Delete'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        itemName={deletingItem ? getItemName(deletingItem) : ''}
+        deleting={deleting}
+        onClose={() => setDeletingItem(null)}
+        onConfirm={handleDelete}
+      />
     </Box>
   )
 }

@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -17,14 +19,16 @@ import {
   Snackbar,
   Stack
 } from '@mui/material'
+
 import Link from '@/components/Link'
 import { getHazardById } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
+import type { Site } from '@/services/sitesService'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 import { deleteHazardAction } from '@/server/actions/hazardActions'
 import HazardModal from './HazardModal'
-import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 type Props = { id: string }
@@ -34,7 +38,8 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
   if (status === 1) return 'warning'
   if (status === 2) return 'warning'
   if (status === 3) return 'error'
-  return 'default'
+  
+return 'default'
 }
 
 // ─── Detail field ─────────────────────────────────────────────────────────────
@@ -129,8 +134,9 @@ const HazardDetailView = ({ id }: Props) => {
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const [sites, setSites] = useState<import('@/services/sitesService').Site[]>([])
+  const [sites, setSites] = useState<Site[]>([])
   const [departments, setDepartments] = useState<Array<{ id: string; name: string; nameAr?: string }>>([])
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -146,21 +152,28 @@ const HazardDetailView = ({ id }: Props) => {
   const resolveSiteName = (locationId: string | null, fallbackName: string | null) => {
     if (locationId && sites.length > 0) {
       const site = sites.find(s => s.id === locationId)
+
       if (site) return isAr ? site.nameAr || site.name : site.name
     }
+
+
     // Hide Arabic-only fallback in English mode
     if (!isAr && isArabicOnly(fallbackName)) return null
-    return fallbackName
+    
+return fallbackName
   }
 
   // Resolve department name with locale awareness
   const resolveDeptName = (deptId: string | null | undefined, fallbackName: string | null | undefined) => {
     if (!deptId) return fallbackName ?? null
     const dept = departments.find(d => d.id === deptId)
+
     if (dept) return isAr ? dept.nameAr || dept.name : dept.name
+
     // Hide Arabic-only fallback in English mode
     if (!isAr && isArabicOnly(fallbackName)) return null
-    return fallbackName ?? null
+    
+return fallbackName ?? null
   }
 
   // Fetch sites for the edit modal
@@ -188,6 +201,8 @@ const HazardDetailView = ({ id }: Props) => {
     getHazardById(id)
       .then(h => {
         setHazard(h)
+
+
         // Fetch linked risk details if present
         if (h.riskRegisterId) {
           getRiskById(h.riskRegisterId)
@@ -207,8 +222,10 @@ const HazardDetailView = ({ id }: Props) => {
 
   const handleDeleteConfirm = async () => {
     setDeleting(true)
+
     try {
       const result = await deleteHazardAction(id)
+
       if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: d?.deletedSuccess ?? 'Hazard deleted.', severity: 'success' })
       setDeleteOpen(false)
@@ -696,6 +713,7 @@ const HazardDetailView = ({ id }: Props) => {
                 </Button>
               </Box>
             ) : (
+
               /* Still loading linked risk details */
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <CircularProgress size={16} color='info' />
@@ -723,9 +741,9 @@ const HazardDetailView = ({ id }: Props) => {
       />
 
       {/* ── Delete Confirm ── */}
-      <JSADeleteConfirmDialog
+      <DeleteConfirmDialog
         open={deleteOpen}
-        jsaNumber={hazard.hazardNumber ?? hazard.hazardType}
+        itemName={hazard.hazardNumber ?? hazard.hazardType}
         deleting={deleting}
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleDeleteConfirm}

@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -43,11 +45,12 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
-import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
+
 const makeFieldSx = (active: boolean) => ({
   '& .MuiOutlinedInput-root': {
     height: INPUT_HEIGHT,
@@ -143,11 +146,13 @@ const JSAListTable = ({
   useEffect(() => {
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
     if (ssrSites.length > 0) setSites(ssrSites)
+
     if (ssrDepartments.length === 0) {
       getDepartmentsCached().then(d => {
         if (d.length > 0) setDepartments(d)
       })
     }
+
     if (ssrSites.length === 0) {
       getSitesCached().then(s => {
         if (s.length > 0) setSites(s)
@@ -162,16 +167,23 @@ const JSAListTable = ({
   const resolveSite = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const s = siteMap.get(id)
+
       if (s) return isAr ? s.nameAr || s.name : s.name
     }
-    return fallback ?? null
+
+    
+return fallback ?? null
   }
+
   const resolveDept = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const d = deptMap.get(id)
+
       if (d) return isAr ? (d as any).nameAr || d.name : d.name
     }
-    return fallback ?? null
+
+    
+return fallback ?? null
   }
 
   // ── State ──
@@ -181,9 +193,12 @@ const JSAListTable = ({
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
   const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+
   const [statusFilter, setStatusFilter] = useState<number | ''>(() => {
     const s = searchParams.get('status')
-    return s !== null && s !== '' ? Number(s) : ''
+
+    
+return s !== null && s !== '' ? Number(s) : ''
   })
 
   // Options for Autocomplete component
@@ -228,6 +243,7 @@ const JSAListTable = ({
 
   const fetchData = useCallback(async () => {
     setLoading(true)
+
     try {
       const params: JSAPagedParams = {
         Page: toUrlPage(page),
@@ -235,7 +251,9 @@ const JSAListTable = ({
         SearchTerm: search || undefined,
         status: statusFilter !== '' ? String(statusFilter) : undefined
       }
+
       const res = await getJSAPaged(params)
+
       setItems(res.items || [])
       setTotalCount(res.totalCount || 0)
     } catch {
@@ -248,8 +266,10 @@ const JSAListTable = ({
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
   }, [page, pageSize, search, statusFilter])
 
@@ -257,6 +277,7 @@ const JSAListTable = ({
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
+
     if (search) params.set('SearchTerm', search)
     if (statusFilter !== '') params.set('status', String(statusFilter))
     if (page > 0) params.set('page', String(toUrlPage(page)))
@@ -268,8 +289,10 @@ const JSAListTable = ({
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteJSAAction(deleteTarget.id)
+
       if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: j?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteTarget(null)
@@ -483,7 +506,9 @@ const JSAListTable = ({
               disableClearable
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+                
+return (
                   <Box
                     key={key}
                     component='li'
@@ -874,9 +899,9 @@ const JSAListTable = ({
       )}
 
       {/* ── Delete Confirm Dialog (replaces window.confirm) ── */}
-      <JSADeleteConfirmDialog
+      <DeleteConfirmDialog
         open={!!deleteTarget}
-        jsaNumber={deleteTarget?.jsaNumber}
+        itemName={deleteTarget?.jsaNumber || ''}
         deleting={deleting}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}

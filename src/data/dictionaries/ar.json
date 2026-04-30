@@ -1,4 +1,5 @@
 {
+
   "navigation": {
     "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
     "companyProfile": "ملف الشركة",
@@ -315,6 +316,7 @@
   "shared": {
     "clickToUpload": "إضغط لرفع ملف",
     "next": "التالي",
+    "list": "قائمة البرامج",
     "pick": "إختر",
     "clear": "مسح",
     "Export": "تصدير",
@@ -436,8 +438,8 @@
     "TotalCases": "إجمالي الحالات",
     "Actions": "الإجراءات",
     "Delete": "حذف",
-    "DeleteConfirmTitle": "حذف {entity}",
-    "DeleteConfirmMessage": "هل أنت متأكد من حذف سجل {entity} الخاص بـ {item}؟",
+    "deleteConfirmTitle": "تأكيد الحذف",
+    "deleteConfirmMessage": "أنت على وشك حذف <strong>{itemName}</strong> نهائياً. لا يمكن التراجع عن هذا الإجراء.",
     "AddEntity": "إضافة {entity}",
     "EditEntity": "تعديل {entity}",
     "UpdateEntity": "تحديث {entity}",
@@ -3494,5 +3496,104 @@
     "toNavigate": "للتنقل",
     "toOpen": "للفتح",
     "toClose": "للإغلاق"
+  },
+  "training": {
+    "title": "التدريب وبناء القدرات",
+    "programs": {
+      "title": "برامج التدريب",
+      "addNew": "إضافة برنامج جديد",
+      "edit": "تعديل برنامج",
+      "programCode": "كود البرنامج",
+      "programTitle": "اسم البرنامج",
+      "category": "الفئة",
+      "duration": "المدة (ساعات)",
+      "validity": "الصلاحية (أشهر)",
+      "description": "الوصف",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء",
+      "deliveryType": "نوع التدريب",
+      "objective": "الهدف",
+      "passingScore": "درجة النجاح",
+      "hasPreTest": "اختبار قبلي",
+      "hasPostTest": "اختبار بعدي",
+      "categories": {
+        "0": "تطويري",
+        "1": "تأهيلي",
+        "2": "متخصص",
+        "5": "ورش عمل"
+      },
+      "validation": {
+        "nameRequired": "الاسم مطلوب",
+        "nameArRequired": "الاسم بالعربية مطلوب",
+        "categoryRequired": "الفئة مطلوبة",
+        "deliveryTypeRequired": "نوع التدريب مطلوب",
+        "durationMin": "المدة يجب أن تكون ساعة واحدة على الأقل",
+        "objectiveRequired": "الهدف مطلوب",
+        "objectiveArRequired": "الهدف بالعربية مطلوب",
+        "passingScoreMin": "درجة النجاح لا يمكن أن تكون سالبة",
+        "passingScoreMax": "الحد الأقصى 100"
+      }
+    },
+    "plans": {
+      "title": "خطط التدريب",
+      "addNew": "إضافة خطة جديدة",
+      "year": "سنة الخطة",
+      "description": "وصف الخطة",
+      "status": "حالة الخطة"
+    },
+    "sessions": {
+      "title": "دورات التدريب",
+      "addNew": "جدولة دورة جديدة",
+      "edit": "تعديل دورة",
+      "sessionDetails": "تفاصيل الدورة",
+      "location": "الموقع",
+      "startDate": "تاريخ البدء",
+      "endDate": "تاريخ الانتهاء",
+      "trainer": "المدرب",
+      "participants": "المشاركون",
+      "status": "حالة الدورة",
+      "startSession": "بدء الدورة",
+      "endSession": "إنهاء الدورة",
+      "cancelSession": "إلغاء الدورة",
+      "maxParticipants": "أقصى عدد للمشاركين",
+      "enrolled": "المسجلون"
+    },
+    "attendance": {
+      "title": "إدارة الحضور",
+      "recordAttendance": "تسجيل الحضور",
+      "employeeName": "اسم الموظف",
+      "status": "حالة الحضور",
+      "present": "حاضر",
+      "absent": "غائب",
+      "excused": "بعذر",
+      "remarks": "ملاحظات"
+    },
+    "evaluation": {
+      "title": "تقييم التدريب",
+      "evaluateSession": "تقييم الدورة",
+      "rating": "التقييم",
+      "comments": "التعليقات",
+      "averageRating": "متوسط التقييم",
+      "poor": "سيء",
+      "fair": "مقبول",
+      "good": "جيد",
+      "veryGood": "جيد جداً",
+      "excellent": "ممتاز"
+    },
+    "certificates": {
+      "title": "الشهادات",
+      "issueCertificate": "إصدار شهادة",
+      "certificateNumber": "رقم الشهادة",
+      "issueDate": "تاريخ الإصدار",
+      "expiryDate": "تاريخ الانتهاء",
+      "download": "تحميل الشهادة",
+      "upload": "رفع شهادة ممسوحة ضوئياً"
+    },
+    "employeeRecord": {
+      "title": "سجل تدريب الموظف",
+      "history": "سجل التدريب",
+      "completedCourses": "الدورات المكتملة",
+      "activeCertificates": "الشهادات النشطة"
+    }
   }
 }

@@ -4,7 +4,6 @@ export const i18n = {
   locales: ['en', 'ar'],
   langDirection: {
     en: 'ltr',
-    fr: 'ltr',
     ar: 'rtl'
   }
 } as const

@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+
 import { useRouter, useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -20,6 +22,7 @@ import {
   Divider,
   Chip
 } from '@mui/material'
+
 import Link from '@/components/Link'
 import { getJSAById } from '@/services/jsaService'
 import type { JSAResponse } from '@/services/jsaService'
@@ -34,7 +37,7 @@ import JSAStatusChip from './components/JSAStatusChip'
 import JSAMetaGrid from './components/JSAMetaGrid'
 import JSARiskSummaryBar from './components/JSARiskSummaryBar'
 import JSAStepAccordion from './components/JSAStepAccordion'
-import JSADeleteConfirmDialog from './components/JSADeleteConfirmDialog'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 type Props = { id: string }
 
@@ -52,6 +55,7 @@ const JSADetailView = ({ id }: Props) => {
   const [deleting, setDeleting] = useState(false)
   const [riskSummary, setRiskSummary] = useState<JSARiskSummary | null>(null)
   const [approvalSignature, setApprovalSignature] = useState<string | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -65,8 +69,10 @@ const JSADetailView = ({ id }: Props) => {
 
   const fetchJSA = useCallback(async () => {
     setLoading(true)
+
     try {
       const data = await getJSAById(id)
+
       applyJSA(data)
     } catch {
       setSnackbar({ open: true, message: j?.snackbar?.loadFailed ?? '...', severity: 'error' })
@@ -81,14 +87,17 @@ const JSADetailView = ({ id }: Props) => {
 
   useEffect(() => {
     const stored = localStorage.getItem(`jsa-sig-${id}`)
+
     if (stored) setApprovalSignature(stored)
   }, [id])
 
   // Delete handler (unchanged business logic)
   const handleDeleteConfirm = async () => {
     setDeleting(true)
+
     try {
       const result = await expireJSAAction(id)
+
       if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: j?.snackbar?.deleted ?? '...', severity: 'success' })
       setDeleteOpen(false)
@@ -386,12 +395,12 @@ const JSADetailView = ({ id }: Props) => {
       />
 
       {/* ── Delete Confirm Dialog ── */}
-      <JSADeleteConfirmDialog
+      <DeleteConfirmDialog
         open={deleteOpen}
-        jsaNumber={jsa.jsaNumber}
-        deleting={deleting}
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleDeleteConfirm}
+        itemName={jsa.jsaNumber}
+        deleting={deleting}
       />
 
       {/* ── Snackbar ── */}
