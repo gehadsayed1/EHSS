@@ -102,6 +102,8 @@ const priorityOptions = [
 
 const ItemForm = ({ formMethods, onSubmit, onCancel, isEdit = false }: ItemFormProps) => {
   const { lang } = useParams()
+  const langValue = Array.isArray(lang) ? lang[0] : lang
+
   const dictionary = useDictionary()
   const {
     control,
@@ -120,7 +122,7 @@ const ItemForm = ({ formMethods, onSubmit, onCancel, isEdit = false }: ItemFormP
               <TextField
                 {...field}
                 fullWidth
-                dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                dir={langValue === 'ar' ? 'rtl' : 'ltr'}
                 label={dictionary['module_2'].settings['inspection-checklists']['question-ar']}
                 error={!!errors.text}
                 helperText={errors.text?.message}
@@ -136,7 +138,7 @@ const ItemForm = ({ formMethods, onSubmit, onCancel, isEdit = false }: ItemFormP
               <TextField
                 {...field}
                 fullWidth
-                dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                dir={langValue === 'ar' ? 'rtl' : 'ltr'}
                 label={dictionary['module_2'].settings['inspection-checklists']['question-en']}
                 error={!!errors.textAr}
                 helperText={errors.textAr?.message}
@@ -184,7 +186,7 @@ const ItemForm = ({ formMethods, onSubmit, onCancel, isEdit = false }: ItemFormP
                   <MenuItem key={option.ar} value={option.ar}>
                     {' '}
                     {/* الـ value دائماً عربي ليطابق الـ API */}
-                    {lang === 'ar' ? option.ar : option.en} {/* العرض فقط يتغير حسب اللغة */}
+                    {langValue === 'ar' ? option.ar : option.en} {/* العرض فقط يتغير حسب اللغة */}
                   </MenuItem>
                 ))}
               </TextField>
@@ -215,10 +217,10 @@ const ItemForm = ({ formMethods, onSubmit, onCancel, isEdit = false }: ItemFormP
         <Grid size={{ xs: 12 }}>
           <Stack direction='row' spacing={2} justifyContent='flex-end' sx={{ mt: 2 }}>
             <Button type='submit' variant='contained' disabled={isSubmitting}>
-              {isSubmitting ? 'جاري الحفظ...' : 'حفظ'}
+              {isSubmitting ? dictionary['module_2'].critical[63] : dictionary['module_2'].critical[62]}
             </Button>
             <Button type='button' variant='outlined' color='secondary' onClick={onCancel}>
-              إالغاء
+              {dictionary['module_2'].critical[46]}
             </Button>
           </Stack>
         </Grid>
@@ -241,6 +243,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
   // console.log(checklistId)
   const dictionary = useDictionary()
   const { lang } = useParams()
+  const langValue = Array.isArray(lang) ? lang[0] : lang
 
   const { showError, ErrorToast } = useErrorToast()
 
@@ -468,7 +471,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
             <Box className='flex flex-col justify-center items-center' sx={{ py: 15, gap: 2 }}>
               <CircularProgress size={40} thickness={4} />
               <Typography color='text.secondary' variant='body2'>
-                {lang === 'ar' ? 'جاري تحميل الأسئلة...' : 'Loading items...'}
+                {langValue === 'ar' ? 'جاري تحميل الأسئلة...' : 'Loading items...'}
               </Typography>
             </Box>
           ) : items.length === 0 ? (
@@ -485,7 +488,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
               {items.map((item, index) => {
                 const isEditingThis = expandedAccordion === `edit-${item.id}`
                 const isConfirmingDelete = itemToDelete === item.id // هل المستخدم طلب حذف هذا العنصر؟
-                const itemText = lang === 'ar' ? item.textAr : item.text
+                const itemText = langValue === 'ar' ? item.textAr : item.text
 
                 return (
                   <Box
@@ -514,7 +517,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                         /* --- واجهة تأكيد الحذف المضمنة --- */
                         <Stack direction='row' spacing={3} alignItems='center' sx={{ width: '100%' }}>
                           <Typography color='error' variant='body2' className='flex-grow'>
-                            {lang === 'ar'
+                            {langValue === 'ar'
                               ? 'هل أنت متأكد من حذف هذا السؤال؟'
                               : 'Are you sure you want to delete this?'}
                           </Typography>
@@ -527,7 +530,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                               onClick={() => handleDeleteItem(item.id)}
                               startIcon={isDeleting && <CircularProgress size={14} color='inherit' />}
                             >
-                              {lang === 'ar' ? 'تأكيد' : 'Confirm'}
+                              {langValue === 'ar' ? 'تأكيد' : 'Confirm'}
                             </Button>
                             <Button
                               size='small'
@@ -536,7 +539,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                               disabled={isDeleting}
                               onClick={() => setItemToDelete(null)}
                             >
-                              {lang === 'ar' ? 'تراجع' : 'Cancel'}
+                              {langValue === 'ar' ? 'إلغاء' : 'Cancel'}
                             </Button>
                           </Stack>
                         </Stack>
@@ -550,7 +553,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
 
                             <Chip
                               label={
-                                lang === 'ar'
+                                langValue === 'ar'
                                   ? item.weight
                                   : priorityOptions.find(o => o.ar === item.weight)?.en || item.weight
                               }
@@ -618,7 +621,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
       {/* --- Footer Actions --- */}
       <DialogActions sx={{ p: 4, borderTop: '1px solid var(--mui-palette-divider)' }}>
         <Button sx={{ mt: 4 }} onClick={handleClose} variant='outlined' color='secondary'>
-          إغلاق
+          {dictionary['module_2'].critical[46]}
         </Button>
       </DialogActions>
 

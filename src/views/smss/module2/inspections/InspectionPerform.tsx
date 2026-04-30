@@ -38,37 +38,40 @@ import {
   InspectionsUpload
 } from '@/services/operationsSafetyServices'
 import { useDictionary } from '@/contexts/DictionaryContext'
-
-// --- الشيمات ---
-const ItemResultSchema = v.object({
-  inspectionItemId: v.string(),
-  value: v.string(),
-  isCompliant: v.boolean(),
-  note: v.optional(v.string(), ''),
-  noteAr: v.optional(v.string(), ''),
-  imageUrl: v.optional(v.any()),
-  isAcceptedLocally: v.boolean(), // تمييز إذا ضغط "اعتماد"
-  isSavedInDB: v.boolean() // تمييز إذا كان موجوداً في الـ Database
-})
-
-const InspectionPerformFormSchema = v.object({
-  results: v.array(ItemResultSchema),
-  signature: v.pipe(
-    v.any(),
-    v.check(input => !!input, 'التوقيع مطلوب')
-  )
-})
-
-type InspectionFormType = v.InferInput<typeof InspectionPerformFormSchema>
+import { useErrorToast } from '../useErrorToast'
 
 const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLocalAnswers, onSuccess }: any) => {
   const { lang } = useParams()
+  const langValue = Array.isArray(lang) ? lang[0] : lang
+  const isAr = langValue === 'ar'
   const dictionary = useDictionary()
   const { id: inspectionId, templateId } = inspectionData
+  const { showError, ErrorToast } = useErrorToast()
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [questions, setQuestions] = useState<any[]>([])
   const [currentStep, setCurrentStep] = useState({ message: '', total: 0, current: 0 })
+
+  const ItemResultSchema = v.object({
+    inspectionItemId: v.string(),
+    value: v.string(),
+    isCompliant: v.boolean(),
+    note: v.optional(v.string(), ''),
+    noteAr: v.optional(v.string(), ''),
+    imageUrl: v.optional(v.any()),
+    isAcceptedLocally: v.boolean(), // تمييز إذا ضغط "اعتماد"
+    isSavedInDB: v.boolean() // تمييز إذا كان موجوداً في الـ Database
+  })
+
+  const InspectionPerformFormSchema = v.object({
+    results: v.array(ItemResultSchema),
+    signature: v.pipe(
+      v.any(),
+      v.check(input => !!input, isAr ? 'التوقيع مطلوب' : 'E-Signature Is Required')
+    )
+  })
+
+  type InspectionFormType = v.InferInput<typeof InspectionPerformFormSchema>
 
   const {
     control,
@@ -172,7 +175,7 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
       newResults[index] = updatedItem
       setLocalAnswers(newResults)
     } else if (!hasValue) {
-      alert(lang === 'ar' ? 'يرجى اختيار إجابة أولاً' : 'Please select an answer first')
+      showError(isAr ? 'يرجى اختيار إجابة أولاً' : 'Please Select An Answer First')
     }
   }
 
@@ -180,7 +183,7 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
     const allDone = formData.results.every(r => r.isAcceptedLocally || r.isSavedInDB)
 
     if (!allDone) {
-      alert('يرجى اعتماد جميع الأسئلة أولاً قبل الإنهاء.')
+      showError(isAr ? 'يرجى اعتماد جميع الأسئلة أولاً قبل الإنهاء.' : 'Please Approve All Questions Before Finishing.')
 
       return
     }
@@ -188,7 +191,11 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
     try {
       const pendingResults = formData.results.filter(r => !r.isSavedInDB)
 
-      setCurrentStep({ message: 'جاري رفع الإجابات والصور...', total: pendingResults.length, current: 0 })
+      setCurrentStep({
+        message: isAr ? 'جاري رفع الإجابات والصور...' : 'Uploading Answers And Images...',
+        total: pendingResults.length,
+        current: 0
+      })
 
       for (let i = 0; i < pendingResults.length; i++) {
         const item = pendingResults[i]
@@ -221,7 +228,11 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
       }
 
       // 3. الإنهاء النهائي والتوقيع
-      setCurrentStep({ message: 'جاري إغلاق التفتيش والتوقيع...', total: 0, current: 0 })
+      setCurrentStep({
+        message: isAr ? 'جاري إغلاق التفتيش والتوقيع...' : 'Finalizing inspection and signing...',
+        total: 0,
+        current: 0
+      })
 
       // ملاحظة: تأكد أن دالة inspectionEnd مهيئة لاستقبال ملف التوقيع (Blob/File)
       // إذا كان الـ signature من نوع Base64 قد تحتاج لتحويله.
@@ -231,7 +242,11 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
       onSuccess?.()
       setOpen(false)
     } catch (error) {
-      alert('حدث خطأ أثناء الرفع، تم حفظ ما تم رفعه بنجاح، يمكنك المحاولة مرة أخرى لاحقاً.')
+      showError(
+        isAr
+          ? 'حدث خطأ أثناء الرفع، تم حفظ ما تم رفعه بنجاح، يمكنك المحاولة مرة أخرى لاحقاً.'
+          : 'An Arror Occurred During Upload. Progress Has Been Saved Successfully; You Can Try Again Later.'
+      )
     }
   }
 
@@ -250,7 +265,7 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
             </Typography>
           </div>
           <Typography variant='subtitle1' color='primary.main' fontWeight='bold'>
-            المكتمل: {completedCount} / {questions.length}
+            {isAr ? 'المكتمل' : 'Completed'}: {completedCount} / {questions.length}
           </Typography>
         </Box>
       </DialogTitle>
@@ -259,7 +274,7 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
         {status === 'loading' && (
           <Box py={10} textAlign='center'>
             <CircularProgress />
-            <Typography mt={2}>جاري التحضير...</Typography>
+            <Typography mt={2}>{isAr ? 'جاري التحضير...' : 'Preparing...'}</Typography>{' '}
           </Box>
         )}
 
@@ -300,15 +315,27 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
                       control={control}
                       render={({ field }) => (
                         <RadioGroup {...field} row>
-                          <FormControlLabel value='Yes' control={<Radio />} label='مطابق' disabled={isLocked} />
-                          <FormControlLabel value='No' control={<Radio />} label='غير مطابق' disabled={isLocked} />
+                          <FormControlLabel
+                            value='Yes'
+                            control={<Radio />}
+                            label={isAr ? 'مطابق' : 'Compliant'}
+                            disabled={isLocked}
+                          />
+                          <FormControlLabel
+                            value='No'
+                            control={<Radio />}
+                            label={isAr ? 'غير مطابق' : 'Not Compliant'}
+                            disabled={isLocked}
+                          />
                         </RadioGroup>
                       )}
                     />
 
                     {isLocked && (
                       <Alert severity='success' icon={<CheckCircle2 size={18} />} sx={{ mt: 2 }}>
-                        تم رفع هذه الإجابة مسبقاً بنجاح.
+                        {isAr
+                          ? 'تم رفع هذه الإجابة مسبقاً بنجاح.'
+                          : 'This Answer Has Been Successfully Uploaded Before.'}{' '}
                       </Alert>
                     )}
 
@@ -318,14 +345,26 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
                           name={`results.${index}.note`}
                           control={control}
                           render={({ field }) => (
-                            <TextField {...field} fullWidth label='Note (EN)' size='small' disabled={isLocked} />
+                            <TextField
+                              {...field}
+                              fullWidth
+                              label={isAr ? 'الملاحظة (انكليزي)' : 'Note (English)'}
+                              size='small'
+                              disabled={isLocked}
+                            />
                           )}
                         />
                         <Controller
                           name={`results.${index}.noteAr`}
                           control={control}
                           render={({ field }) => (
-                            <TextField {...field} fullWidth label='الملاحظة (AR)' size='small' disabled={isLocked} />
+                            <TextField
+                              {...field}
+                              fullWidth
+                              label={isAr ? 'الملاحظة (عربي)' : 'Note (Arabic)'}
+                              size='small'
+                              disabled={isLocked}
+                            />
                           )}
                         />
                         <Box className='md:col-span-2'>
@@ -333,7 +372,11 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
                             name={`results.${index}.imageUrl`}
                             control={control}
                             render={({ field }) => (
-                              <FileUploader value={field.value} onChange={field.onChange} label='صورة توثيقية' />
+                              <FileUploader
+                                value={field.value}
+                                onChange={field.onChange}
+                                label={isAr ? 'صورة توثيقية' : 'Documentary Image'}
+                              />
                             )}
                           />
                         </Box>
@@ -353,7 +396,13 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
                           }}
                           startIcon={isAccepted ? <CheckCircle2 size={16} /> : null}
                         >
-                          {isAccepted ? 'تعديل الإجابة' : 'اعتماد الإجابة'}
+                          {isAccepted
+                            ? isAr
+                              ? 'تعديل الإجابة'
+                              : 'Edit Answer'
+                            : isAr
+                              ? 'اعتماد الإجابة'
+                              : 'Approve Answer'}{' '}
                         </Button>
                       </Box>
                     )}
@@ -364,10 +413,13 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
 
             <Box mt={4} p={4} border='1px dashed' borderColor='divider' textAlign='center'>
               <Typography variant='h6' fontWeight='bold' sx={{ mb: 1 }}>
-                توقيع المفتش المسؤول
+                {isAr ? 'توقيع المفتش المسؤول' : 'Responsible Inspector Signature'}
               </Typography>
+
               <Typography variant='body2' color='text.secondary' sx={{ mb: 4 }}>
-                بمجرد التوقيع هنا، أنت تؤكد إغلاق التفتيش واعتماد كافة الإجابات المرفوعة.
+                {isAr
+                  ? 'بمجرد التوقيع هنا، أنت تؤكد إغلاق التفتيش واعتماد كافة الإجابات المرفوعة.'
+                  : 'By Signing Here, You Confirm The Inspection Closing And The Approving Of All Submitted Answers.'}
               </Typography>
               <Controller
                 name='signature'
@@ -375,7 +427,11 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
                 render={({ field, fieldState }) => (
                   <Box>
                     <SignaturePadField value={field.value} onChange={field.onChange} />
-                    {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
+                    {fieldState.error && (
+                      <FormHelperText sx={{ display: 'flex', justifyContent: 'center' }} error>
+                        {fieldState.error.message}
+                      </FormHelperText>
+                    )}
                   </Box>
                 )}
               />
@@ -386,16 +442,24 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
 
       <DialogActions sx={{ p: 3, mt: 4, mb: 1 }}>
         <Button onClick={() => setOpen(false)} color='inherit'>
-          إلغاء
+          {isAr ? 'إلغاء' : 'Cancel'}
         </Button>
         <Button
           variant='contained'
           onClick={handleSubmit(onFinalSubmit)}
           disabled={isSubmitting || completedCount !== questions.length}
         >
-          {isSubmitting ? 'جاري الرفع النهائي...' : 'إنهاء و حفظ التفتيش'}
+          {isSubmitting
+            ? isAr
+              ? 'جاري الرفع النهائي...'
+              : 'Finalizing Upload...'
+            : isAr
+              ? 'إنهاء وحفظ التفتيش'
+              : 'Finish And Save Inspection'}{' '}
         </Button>
       </DialogActions>
+
+      {ErrorToast}
     </Dialog>
   )
 }

@@ -28,12 +28,14 @@ import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import type { FindingType } from '@/services/operationsSafetyServices'
 import { getInspectionCorrectorFindings, findingComplete, InspectionsUpload } from '@/services/operationsSafetyServices'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useErrorToast } from '../../useErrorToast'
 
 const Corrector = () => {
   const dictionary = useDictionary()
   const theme = useTheme()
   const [findings, setFindings] = useState<FindingType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
+  const { showError, ErrorToast } = useErrorToast()
 
   // حالات التحكم في النافذة المنبثقة
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -48,23 +50,24 @@ const Corrector = () => {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (isSilent = false) => {
+    // لا نشغل اللودينغ الكبير إذا كان الطلب "صامتاً"
+    if (!isSilent) setLoading(true)
 
     try {
       const findingsRes = await getInspectionCorrectorFindings()
 
-      // الفلترة: الحالة 1 أو 2 + ضمان وجود إسناد (UserId أو DepartmentId)
       const filtered = findingsRes.filter(
         (f: FindingType) =>
-          (f.correctiveStatus === 1 || f.correctiveStatus === 2) && (f.assignedToUserId || f.assignedToDepartmentId)
+          (f.correctiveStatus === 1 || f.correctiveStatus === 2 || f.correctiveStatus === 3) &&
+          (f.assignedToUserId || f.assignedToDepartmentId)
       )
 
       setFindings(filtered)
     } catch (error) {
       console.error('Fetch Error:', error)
     } finally {
-      setLoading(false)
+      if (!isSilent) setLoading(false)
     }
   }, [])
 
@@ -98,19 +101,19 @@ const Corrector = () => {
     if (!selectedFinding) return
 
     if (!signature) {
-      setError('التوقيع مطلوب لإتمام عملية الإكمال')
+      setError(`${dictionary['module_2'].critical[60]}`)
 
       return
     }
 
-    setSubmitting(true)
+    setSubmitting(true) // اللودينغ داخل الزر يبقى فعالاً ليضمن المستخدم نجاح الطلب
 
     try {
       let attachmentData = null
 
-      // 1. رفع الملف أولاً إذا تم اختياره
+      // 1. رفع الملف
       if (selectedFile) {
-        const uploadRes = await InspectionsUpload(selectedFile) // نفترض أن الخدمة تعيد بيانات الملف المرفوع
+        const uploadRes = await InspectionsUpload(selectedFile)
 
         attachmentData = {
           fileName: uploadRes.fileName,
@@ -120,14 +123,18 @@ const Corrector = () => {
         }
       }
 
-      // 3. إرسال البيانات للـ API
+      // 2. إرسال الطلب الأساسي وانتظار النجاح
       await findingComplete(selectedFinding.id, signature, completionNote, completionNoteAr, attachmentData as any)
 
-      await loadData()
+      // 3. نجح الطلب؟ الآن نغلق النافذة
       handleCloseDialog()
+
+      // 4. السحر هنا: نعيد جلب البيانات "بصمت" بدون شاشة لودينغ كبيرة
+      // الكاردز ستتحدث خلف النافذة التي أُغلقت فوراً
+      await loadData(true)
     } catch (err) {
       console.error('Action Error:', err)
-      alert('فشلت العملية، يرجى المحاولة مرة أخرى')
+      showError('فشلت العملية، يرجى المحاولة مرة أخرى')
     } finally {
       setSubmitting(false)
     }
@@ -146,7 +153,7 @@ const Corrector = () => {
         }}
       >
         <CircularProgress size={50} />
-        <Typography sx={{ mt: 2 }}>جاري جلب المخالفات...</Typography>
+        <Typography sx={{ mt: 2 }}>{dictionary['module_2'].critical[64]}</Typography>
       </Box>
     )
   }
@@ -169,10 +176,10 @@ const Corrector = () => {
       <Box sx={{ p: 2, px: 4 }}>
         <Box sx={{ mb: 6 }}>
           <Typography variant='h5' color='primary' sx={{ fontWeight: 700 }}>
-            إكمال معالجة المخالفات
+            {dictionary['module_2'].critical[49]}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            قم بمراجعة المخالفات المسندة إليك وتوقيع إقرار الإكمال.
+            {dictionary['module_2'].critical[50]}
           </Typography>
         </Box>
 
@@ -182,97 +189,101 @@ const Corrector = () => {
           </Card>
         ) : (
           <Grid container spacing={4}>
-            {findings.map(finding => (
-              <Grid size={{ xs: 12 }} key={finding.id}>
-                <Card
-                  sx={{
-                    borderRight: `6px solid ${theme.palette.info.main}`,
-                    boxShadow: theme.shadows[10],
-                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // منحنى حركة طبيعي أكثر
-                    '&:hover': {
-                      transform: 'scale(1.02)', // تكبير بسيط جداً بنسبة 2%
-                      boxShadow: theme.shadows[12],
+            {findings
 
-                      // تحويل لون البرودر ليعطي طابعاً حيوياً
-                      borderRightColor: theme.palette.info.dark
-                    }
-                  }}
-                >
-                  <CardContent>
-                    <Box
+              /* الترتيب لضمان ظهور الحالات 1 و 2 (بانتظار الإكمال) قبل الحالة 3 (المنجز) */
+              .sort((a, b) => a.correctiveStatus - b.correctiveStatus)
+              .map(finding => {
+                // تحديد إذا كانت المخالفة منجزة
+                const isCompleted = finding.correctiveStatus === 3
+
+                return (
+                  <Grid size={{ xs: 12 }} key={finding.id}>
+                    <Card
                       sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: 3
+                        // اللون الأزرق للحالة 1 و 2، والأخضر للحالة 3
+                        borderRight: `6px solid ${isCompleted ? theme.palette.success.main : theme.palette.info.main}`,
+                        boxShadow: theme.shadows[10],
+                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        '&:hover': {
+                          transform: 'scale(1.02)',
+                          boxShadow: theme.shadows[12],
+                          borderRightColor: isCompleted ? theme.palette.success.dark : theme.palette.info.dark
+                        }
                       }}
                     >
-                      <Box sx={{ flex: 1 }}>
-                        <Typography variant='h6' sx={{ fontWeight: 'bold' }}>
-                          {finding.descriptionAr}
-                        </Typography>
-                        <Typography variant='body2' sx={{ my: 3, color: 'text.secondary' }}>
-                          <strong>الإجراء المطلوب:</strong> {finding.correctiveActionAr}
-                        </Typography>
-                        <Chip
-                          label={`الخطورة: ${finding.severity || 'غير محدد'}`}
-                          size='small'
-                          variant='filled'
+                      <CardContent>
+                        <Box
                           sx={{
-                            mt: 1.8,
-                            fontWeight: 'bold',
-                            backgroundColor:
-                              finding.severity === 'عالي'
-                                ? theme.palette.error.dark
-                                : finding.severity === 'متوسط'
-                                  ? theme.palette.warning.dark
-                                  : theme.palette.success.dark,
-                            color: '#fff'
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            gap: 3
                           }}
-                        />
-
-                        {/* <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          {finding.assignedToUserName ? <User size={14} /> : <Users size={14} />}
-                          <Typography variant='caption' sx={{ fontWeight: 600 }}>
-                            {finding.assignedToUserName || finding.assignedToDepartmentName}
-                          </Typography>
-                        </Box>
-                        {finding.completedAt && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Calendar size={14} />
-                            <Typography variant='caption'>
-                              {new Date(finding.completedAt).toLocaleDateString('ar-EG')}
-                            </Typography>
-                          </Box>
-                        )}
-                      </Box> */}
-                      </Box>
-
-                      <Box sx={{ minWidth: '140px' }}>
-                        <Button
-                          variant='contained'
-                          color='success'
-                          fullWidth
-                          startIcon={<CheckCircle size={18} />}
-                          onClick={() => handleOpenDialog(finding)}
                         >
-                          إكمال
-                        </Button>
-                      </Box>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
+                          <Box sx={{ flex: 1 }}>
+                            <Typography variant='h6' sx={{ fontWeight: 'bold' }}>
+                              {finding.descriptionAr}
+                            </Typography>
+
+                            <Typography variant='body2' sx={{ my: 3, color: 'text.secondary' }}>
+                              <strong> {dictionary['module_2'].critical[51]}:</strong> {finding.correctiveActionAr}
+                            </Typography>
+
+                            <Chip
+                              label={dictionary['module_2'].critical[52]}
+                              size='small'
+                              variant='filled'
+                              sx={{
+                                mt: 1.8,
+                                fontWeight: 'bold',
+                                backgroundColor:
+                                  finding.severity === 'عالي'
+                                    ? theme.palette.error.dark
+                                    : finding.severity === 'متوسط'
+                                      ? theme.palette.warning.dark
+                                      : theme.palette.success.dark,
+                                color: '#fff'
+                              }}
+                            />
+                          </Box>
+
+                          <Box sx={{ minWidth: '140px' }}>
+                            {isCompleted ? (
+                              /* في حال المنجز يظهر أيقونة نجاح */
+                              <Box sx={{ textAlign: 'center', color: 'success.main' }}>
+                                <CheckCircle size={32} />
+                                <Typography variant='caption' display='block' sx={{ fontWeight: 600 }}>
+                                  {dictionary['module_2'].critical[54]}{' '}
+                                </Typography>
+                              </Box>
+                            ) : (
+                              /* في حال بانتظار الإكمال يظهر الزر */
+                              <Button
+                                variant='contained'
+                                color='success'
+                                fullWidth
+                                startIcon={<CheckCircle size={18} />}
+                                onClick={() => handleOpenDialog(finding)}
+                              >
+                                {dictionary['module_2'].critical[53]}{' '}
+                              </Button>
+                            )}
+                          </Box>
+                        </Box>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                )
+              })}
           </Grid>
         )}
 
         {/* نافذة التوقيع والتأكيد */}
         <Dialog open={dialogOpen} onClose={handleCloseDialog} fullWidth maxWidth='md'>
           <DialogTitle sx={{ fontWeight: 'bold', bgcolor: alpha(theme.palette.success.main, 0.05) }}>
-            إرسال إثبات إكمال المعالجة
+            {dictionary['module_2'].critical[61]}{' '}
           </DialogTitle>
 
           <DialogContent dividers sx={{ py: 4 }}>
@@ -280,26 +291,26 @@ const Corrector = () => {
               {/* قسم الملاحظات */}
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1.5, fontWeight: 700 }}>
-                  ملاحظات الإكمال (عربي)
+                  {dictionary['module_2'].critical[55]}{' '}
                 </Typography>
                 <TextField
                   fullWidth
                   multiline
                   rows={1.5}
-                  placeholder='صف الإجراءات التي قمت بها...'
+                  placeholder={dictionary['module_2'].critical[65]}
                   value={completionNoteAr}
                   onChange={e => setCompletionNoteAr(e.target.value)}
                 />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1.5, fontWeight: 700 }}>
-                  ملاحظات الإكمال (انكليزي)
+                  {dictionary['module_2'].critical[56]}{' '}
                 </Typography>
                 <TextField
                   fullWidth
                   multiline
                   rows={1.5}
-                  placeholder='Describe actions taken...'
+                  placeholder={dictionary['module_2'].critical[65]}
                   value={completionNote}
                   onChange={e => setCompletionNote(e.target.value)}
                   sx={{ '& .MuiInputBase-root': { direction: 'ltr' } }}
@@ -324,7 +335,7 @@ const Corrector = () => {
                       startIcon={<Upload size={18} />}
                       color={selectedFile ? 'success' : 'primary'}
                     >
-                      {selectedFile ? 'تغيير الملف' : 'رفع ملف إثبات (اختياري)'}
+                      {selectedFile ? dictionary['module_2'].critical[58] : dictionary['module_2'].critical[57]}
                     </Button>
                   </label>
                   {selectedFile && (
@@ -339,7 +350,7 @@ const Corrector = () => {
                 {/* التوقيع */}
                 <Box textAlign='center'>
                   <Typography variant='body2' sx={{ mb: 2, fontWeight: 600 }}>
-                    التوقيع الإلكتروني (مطلوب)
+                    {dictionary['module_2'].critical[59]}{' '}
                   </Typography>
                   <SignaturePadField
                     value={signature}
@@ -360,20 +371,23 @@ const Corrector = () => {
 
           <DialogActions sx={{ p: 3, gap: 1, mt: 2.5 }}>
             <Button onClick={handleCloseDialog} color='inherit' disabled={submitting}>
-              إلغاء
+              {dictionary['module_2'].critical[46]}{' '}
             </Button>
             <Button
               onClick={handleConfirmCompletion}
               variant='contained'
               color='success'
               disabled={submitting}
-              sx={{ minWidth: 150 }}
+              sx={{ minWidth: 120 }}
             >
-              {submitting ? <CircularProgress size={24} color='inherit' /> : 'إرسال الإغلاق'}
+              {dictionary['module_2'].critical[62]}{' '}
+              {submitting && <CircularProgress size={24} color='inherit' sx={{ ml: 2 }} />}
             </Button>
           </DialogActions>
         </Dialog>
       </Box>
+
+      {ErrorToast}
     </div>
   )
 }

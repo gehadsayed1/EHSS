@@ -247,6 +247,8 @@ const InspectionChecklistsListTable = () => {
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
 
+  const langValue = Array.isArray(lang) ? lang[0] : lang
+
   const { showError, ErrorToast } = useErrorToast()
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
@@ -335,7 +337,7 @@ const InspectionChecklistsListTable = () => {
         header: dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-list'],
         cell: ({ row }) => (
           <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
-            {row.original.nameAr}
+            {langValue === 'ar' ? row.original.nameAr : row.original.name}
           </Typography>
         )
       }),
@@ -374,19 +376,35 @@ const InspectionChecklistsListTable = () => {
         header: dictionary['module_2'].settings['inspection-checklists']['created-at'],
         cell: ({ row }) => {
           const date = new Date(row.original.createdAt)
+          const dateObj = new Date(date)
+          const currentLocale = langValue === 'ar' ? 'ar-EG' : 'en-US'
 
           return (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              {/* 2. كتابة الـ JSX مرة واحدة فقط واستخدام المتغيرات الديناميكية */}
               <Typography variant='body2' sx={{ fontWeight: '600', color: 'text.primary' }}>
-                {new Date(date).toLocaleString('en-EG', { day: 'numeric', month: 'short', year: 'numeric' })}
+                {dateObj.toLocaleDateString(currentLocale, {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric'
+                })}
               </Typography>
 
               <Typography
                 variant='caption'
-                sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.25 }}
+                sx={{
+                  color: 'text.secondary',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.25
+                }}
               >
                 <Clock size={14} strokeWidth={2.5} />
-                {new Date(date).toLocaleString('en-EG', { hour: '2-digit', minute: '2-digit', hour12: true })}
+                {dateObj.toLocaleTimeString(currentLocale, {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true
+                })}
               </Typography>
             </Box>
           )
@@ -703,15 +721,13 @@ const InspectionChecklistsListTable = () => {
         onClose={() => !isDeleting && setOpenDeleteDialog(false)}
         aria-labelledby='delete-dialog-title'
       >
-        <DialogTitle id='delete-dialog-title'>{'تأكيد الحذف'}</DialogTitle>
+        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            {'هل أنت متأكد أنك تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.'}
-          </DialogContentText>
+          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
           <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {'إلغاء'}
+            {dictionary['module_2'].critical[46]}{' '}
           </Button>
           <Button
             onClick={handleDeleteInspectionChecklist}
@@ -721,7 +737,7 @@ const InspectionChecklistsListTable = () => {
             autoFocus
             startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
           >
-            {isDeleting ? 'جاري الحذف...' : 'حذف'}
+            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
           </Button>
         </DialogActions>
       </Dialog>

@@ -52,7 +52,7 @@ export interface InspectionDataType {
   statusColor: string
   isInspectorSigned: boolean
   results: InspectionResult[]
-  findings: any[]
+  findings: FindingType[]
   createdAt: string
 }
 
@@ -269,6 +269,14 @@ export interface FindingType {
   completedAt: string | null
   approvedAt: string | null
   createdAt: string
+  completionNote: 'as'
+  completionNoteAr: 'as'
+  completionAttachment: {
+    fileName: string
+    fileUrl: string
+    fileType: string
+    fileSize: number
+  }
 }
 
 export interface MakeFindingPayload {
@@ -347,6 +355,22 @@ export interface FindingsBySeverity {
   منخفض: number
   متوسط: number
   عالي: number
+}
+
+export interface AddUser {
+  email: string
+  password: string
+  fullName: string
+  fullNameAr: string
+  departmentId: string
+  siteId: string
+  jobTitle: string
+  jobTitleAr: string
+  employeeId: string
+  gender: number
+  phoneNumber: string
+  isActive: boolean
+  roles: string[]
 }
 
 export const getInspections = async (params: InspectionsParams = {}): Promise<InspectionsResponse> => {
@@ -693,6 +717,17 @@ export const InspectionsUpload = async (
     return response.data
   } catch (error) {
     console.error('Error inspection upload:', error)
+    throw error
+  }
+}
+
+export const AddUser = async (payload: Partial<AddUser>): Promise<UserType> => {
+  try {
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.users, payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error add user:', error)
     throw error
   }
 }
