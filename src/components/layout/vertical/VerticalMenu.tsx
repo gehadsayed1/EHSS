@@ -57,12 +57,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
 
-  const isInspectionsSection = pathname.includes('/operations-safety/inspections') && !pathname.includes('-statistics')
-
-  const isOperationsOpen = pathname.includes('/operations-safety')
-
-  const inspectionsBase = `/${locale}/operations-safety/inspections`
-
   return (
     // eslint-disable-next-line lines-around-comment
     /* Custom scrollbar instead of browser scroll, remove if you want browser scroll only */
