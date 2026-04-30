@@ -240,7 +240,7 @@ const UsersTableList = () => {
                   dialogProps={{
                     mode: 'edit',
                     userData: row.original,
-                    allPermissions: allPermissions, // هنا هتكون وصلت أكيد
+                    allPermissions: allPermissions,
                     refetch: refetch
                   }}
                   dialog={UpdateUserPermissionDialog}
