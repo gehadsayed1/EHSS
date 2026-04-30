@@ -100,13 +100,31 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',
-              href: '/operations-safety/inspections',
-              icon: 'ri-search-line'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services['corrective-lists'] || 'Corrective Lists',
-              href: '/operations-safety/corrective-lists',
-              icon: 'ri-list-check-2'
+              icon: 'ri-file-search-line',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['inspections-list'] || 'Inspection List',
+                  href: '/operations-safety/inspections',
+                  icon: 'ri-search-line'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['corrective-lists'] || 'Corrective Lists',
+                  href: '/operations-safety/corrective-lists',
+                  icon: 'ri-list-check-2'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
+                  href: '/operations-safety/settings',
+                  icon: 'ri-settings-4-line'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['inspections-statistics'] ||
+                    'Inspections Statistics',
+                  href: '/operations-safety/inspections-statistics',
+                  icon: 'ri-bar-chart-grouped-line'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.audit_review || 'Audit & Review',
@@ -145,18 +163,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 'Safety Tasks Evaluation',
               href: '/operations-safety/safety-tasks-evaluation',
               icon: 'ri-task-line'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
-              href: '/operations-safety/settings',
-              icon: 'ri-settings-4-line'
-            },
-            {
-              label:
-                (dictionary['navigation'] as any)?.module2_services['inspections-statistics'] ||
-                'Inspections Statistics',
-              href: '/operations-safety/inspections-statistics',
-              icon: 'ri-bar-chart-grouped-line'
             }
           ]
         },
