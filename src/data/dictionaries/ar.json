@@ -122,7 +122,7 @@
       "external_entities_management": "إدارة الجهات الخارجية",
       "employees_management": "إدارة بيانات الموظفين",
       "departments_sites": "الإدارات و المواقع",
-      "roles_permissions": "الأدوار والصلاحيات",
+      "users_permissions": "صلاحيات المستخدمين",
       "alerts_reminders_system": "نظام التنبيهات والتذكير"
     },
     "module2_title": "إدارة العمليات والسلامة الميدانية",
@@ -1648,6 +1648,16 @@
           "deleteDescription": "هل أنت متأكد من حذف هذا الموقع؟"
         }
       }
+    },
+    "usersPermissions": {
+      "site": "الموقع",
+      "status": "حالة المستخدم",
+      "activate": "تفعيل المستخدم",
+      "deactivate": "إلغاء تفعيل المستخدم",
+      "activateDesc": "هل أنت متأكد أنك تريد تفعيل هذا المستخدم؟",
+      "deactivateDesc": "هل أنت متأكد أنك تريد إلغاء تفعيل هذا المستخدم؟",
+      "editPermissions": "تعديل صلاحيات المستخدم",
+      "roles": "الأدوار"
     }
   },
   "module_2": {

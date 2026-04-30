@@ -26,6 +26,7 @@ import type { Department, departmentSchemaType } from '@/types/smss/companyDataM
 import { departmentSchema } from '@/types/smss/companyDataModule/departmentsSitesTypes'
 import { departmentsService } from '@/services/(companyDataModule)/departmentsSitesService'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import { getUsersPaged } from '@/services/userService'
 
 type Props = {
   open: boolean
@@ -76,7 +77,7 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
         try {
           const [deptsRes, managersRes] = await Promise.all([
             departmentsService.getPagedDepartments({ PageSize: 1000 }),
-            employeesService.getPagedEmployees({ PageSize: 1000 })
+            getUsersPaged({ pageSize: 1000 })
           ])
 
           setOptions({ depts: deptsRes?.items || [], managers: managersRes?.items || [] })
@@ -92,9 +93,8 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
   }, [open])
 
   useEffect(() => {
-    if (departmentData) reset(departmentData)
-    console.log(departmentData)
-  }, [departmentData, reset])
+    if (departmentData && open) reset(departmentData)
+  }, [departmentData, reset, open])
 
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -237,7 +237,7 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
               render={({ field }) => (
                 <FormControlLabel
                   control={<Switch checked={field.value} onChange={field.onChange} />}
-                  label={t.status.status}
+                  label={t.status.Active}
                 />
               )}
             />

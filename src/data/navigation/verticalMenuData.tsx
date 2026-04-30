@@ -70,6 +70,11 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module1_services.departments_sites || 'Departments & Sites',
               href: '/master-data-compliance-management/departments-sites',
               icon: 'ri-building-4-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module1_services.users_permissions || 'Users Permissions',
+              href: '/master-data-compliance-management/users-permissions',
+              icon: 'ri-user-3-line'
             }
 
             // {

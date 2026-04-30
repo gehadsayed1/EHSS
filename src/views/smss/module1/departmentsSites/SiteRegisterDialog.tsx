@@ -289,7 +289,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
               render={({ field }) => (
                 <FormControlLabel
                   control={<Switch checked={field.value} onChange={field.onChange} />}
-                  label={t.sites.fields.status}
+                  label={t.status.Active}
                 />
               )}
             />
