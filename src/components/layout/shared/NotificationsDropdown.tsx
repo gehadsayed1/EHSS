@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useRef, useState, useEffect, useCallback } from 'react'
+import { useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 
 // Next Imports
@@ -18,10 +18,8 @@ import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import Tooltip from '@mui/material/Tooltip'
 import Divider from '@mui/material/Divider'
-import Avatar from '@mui/material/Avatar'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import type { Theme } from '@mui/material/styles'
 
 // Third Party Components
@@ -33,7 +31,7 @@ import { ar, enUS } from 'date-fns/locale'
 // Type Imports
 import type { ThemeColor } from '@core/types'
 import type { CustomAvatarProps } from '@core/components/mui/Avatar'
-import type { NotificationItem, NotificationData } from '@/types/notifications'
+import type { NotificationItem, NotificationData } from '@/modules/notifications/types/notification.types'
 import type { Locale } from '@configs/i18n'
 
 // Component Imports
@@ -44,19 +42,21 @@ import themeConfig from '@configs/themeConfig'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
-import { useNotifications } from '@/hooks/useNotifications'
+import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
 
-// Service Imports
+// Redux actions
+import { markAsRead, markAllAsRead } from '@/redux-store/slices/notification'
+
+// Service Imports — only for API calls, NOT for state
 import {
-  getMyNotifications,
-  getUnreadCount,
-  markAsRead,
-  markAllAsRead
-} from '@/services/notificationService'
+  markAsRead as apiMarkAsRead,
+  markAllAsRead as apiMarkAllAsRead
+} from '@/modules/notifications/services/notificationService'
 
 // Util Imports
-import { getInitials } from '@/utils/getInitials'
 import { getLocalizedUrl } from '@/utils/i18n'
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
   if (hidden) {
@@ -72,11 +72,10 @@ const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: bool
 
 const getAvatar = (params: {
   notificationType: string
-  title: string
   avatarColor?: ThemeColor
   avatarSkin?: CustomAvatarProps['skin']
 }) => {
-  const { notificationType, title, avatarColor, avatarSkin } = params
+  const { notificationType, avatarColor, avatarSkin } = params
 
   let icon = 'ri-notification-3-line'
   let color: ThemeColor = avatarColor || 'primary'
@@ -90,6 +89,9 @@ const getAvatar = (params: {
   } else if (notificationType.includes('SafetyPolicy')) {
     icon = 'ri-file-shield-2-line'
     color = 'warning'
+  } else if (notificationType.includes('Incident')) {
+    icon = 'ri-error-warning-line'
+    color = 'error'
   }
 
   return (
@@ -99,81 +101,55 @@ const getAvatar = (params: {
   )
 }
 
-const NotificationDropdown = () => {
-  // States
-  const [open, setOpen] = useState(false)
-  const [notifications, setNotifications] = useState<NotificationItem[]>([])
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+const parseNotificationData = (dataStr: string): NotificationData => {
+  try {
+    return JSON.parse(dataStr)
+  } catch {
+    return {}
+  }
+}
 
-  // Hooks
+// ─── Component ────────────────────────────────────────────────────────────────
+
+const NotificationDropdown = () => {
+  // ── UI-only state (open/close) ────────────────────────────────────────────
+  const [open, setOpen] = useState(false)
+
+  // ── Redux — single source of truth ───────────────────────────────────────
+  const dispatch = useAppDispatch()
+  const notifications = useAppSelector(s => s.notifications.notifications)
+  const unreadCount = useAppSelector(s => s.notifications.unreadCount)
+
+  // ── Routing / locale ──────────────────────────────────────────────────────
   const { lang: locale } = useParams()
   const router = useRouter()
   const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))
   const isSmallScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
   const { settings } = useSettings()
 
-  // Refs
+  // ── Refs ──────────────────────────────────────────────────────────────────
   const anchorRef = useRef<HTMLButtonElement>(null)
   const ref = useRef<HTMLDivElement | null>(null)
 
-  const fetchNotifications = useCallback(async (showLoading = false) => {
-    if (showLoading) setLoading(true)
+  // ── Handlers ──────────────────────────────────────────────────────────────
 
-    try {
-      const [notificationsRes, countRes] = await Promise.all([getMyNotifications(1, 10), getUnreadCount()])
-
-      setNotifications(notificationsRes.items)
-      setUnreadCount(typeof countRes === 'number' ? countRes : (countRes as any).count || 0)
-      setError(null)
-    } catch (err) {
-      console.error('Failed to fetch notifications:', err)
-      setError('Failed to load')
-    } finally {
-      if (showLoading) setLoading(false)
-    }
-  }, [])
-
-  useNotifications(
-    useCallback((newNotification: NotificationItem) => {
-      setNotifications(prev => {
-        // Prevent duplicate notifications
-        if (prev.some(n => n.id === newNotification.id)) return prev;
-
-        return [newNotification, ...prev];
-      });
-      setUnreadCount(prev => prev + 1);
-    }, [])
-  );
-
-  useEffect(() => {
-    fetchNotifications(true)
-  }, [fetchNotifications])
-
-  const handleClose = () => {
-    setOpen(false)
-  }
-
-  const handleToggle = () => {
-    setOpen(prevOpen => !prevOpen)
-  }
+  const handleClose = () => setOpen(false)
+  const handleToggle = () => setOpen(prev => !prev)
 
   const handleReadNotification = async (event: MouseEvent<HTMLElement>, id: string, clickUrl?: string) => {
     event.stopPropagation()
 
-    // Optimistic update
-    setNotifications(prev => prev.map(n => (n.id === id ? { ...n, isRead: true } : n)))
-    setUnreadCount(prev => Math.max(0, prev - 1))
+    // Optimistic update — Redux is the source of truth
+    dispatch(markAsRead(id))
 
-    try {
-      await markAsRead(id)
-    } catch (err) {
-      console.error('Failed to mark as read:', err)
-    }
+    // Fire-and-forget API call
+    apiMarkAsRead(id).catch(err => {
+      if (process.env.NODE_ENV === 'development') {
+        console.error('[NotificationsDropdown] markAsRead failed:', err)
+      }
+    })
 
     if (clickUrl) {
-      // Validate ClickUrl - ensure it starts with /
       const safeUrl = clickUrl.startsWith('/') ? clickUrl : `/${clickUrl}`
 
       router.push(getLocalizedUrl(safeUrl, locale as Locale))
@@ -183,26 +159,20 @@ const NotificationDropdown = () => {
 
   const handleReadAllNotifications = async () => {
     // Optimistic update
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
-    setUnreadCount(0)
+    dispatch(markAllAsRead())
 
-    try {
-      await markAllAsRead()
-      fetchNotifications(false)
-    } catch (err) {
-      console.error('Failed to mark all as read:', err)
-    }
+    // Fire-and-forget API call
+    apiMarkAllAsRead().catch(err => {
+      if (process.env.NODE_ENV === 'development') {
+        console.error('[NotificationsDropdown] markAllAsRead failed:', err)
+      }
+    })
   }
 
-  const parseNotificationData = (dataStr: string): NotificationData => {
-    try {
-      return JSON.parse(dataStr)
-    } catch (e) {
-      console.error('Failed to parse notification data:', dataStr)
+  // ── Render ────────────────────────────────────────────────────────────────
 
-return {}
-    }
-  }
+  // Show only the 10 most recent in the dropdown
+  const dropdownItems = notifications.slice(0, 10)
 
   return (
     <>
@@ -217,6 +187,7 @@ return {}
           <i className='ri-notification-2-line' />
         </Badge>
       </IconButton>
+
       <Popper
         open={open}
         transition
@@ -230,9 +201,7 @@ return {}
               modifiers: [
                 {
                   name: 'preventOverflow',
-                  options: {
-                    padding: themeConfig.layoutPadding
-                  }
+                  options: { padding: themeConfig.layoutPadding }
                 }
               ]
             }
@@ -243,6 +212,7 @@ return {}
             <Paper className={classnames('bs-full', settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg')}>
               <ClickAwayListener onClickAway={handleClose}>
                 <div className='bs-full flex flex-col'>
+                  {/* Header */}
                   <div className='flex items-center justify-between plb-2 pli-4 is-full gap-4'>
                     <Typography variant='h5' className='flex-auto'>
                       {locale === 'ar' ? 'التنبيهات' : 'Notifications'}
@@ -259,33 +229,28 @@ return {}
                       title={locale === 'ar' ? 'تعيين الكل كمقروء' : 'Mark all as read'}
                       placement={placement === 'bottom-end' ? 'left' : 'right'}
                     >
-                      {notifications.length > 0 ? (
+                      {dropdownItems.length > 0 ? (
                         <IconButton size='small' onClick={handleReadAllNotifications} className='text-textPrimary'>
                           <i className='ri-mail-open-line' />
                         </IconButton>
                       ) : (
-                        <></>
+                        <span />
                       )}
                     </Tooltip>
                   </div>
+
                   <Divider />
+
+                  {/* List */}
                   <ScrollWrapper hidden={hidden}>
-                    {loading && notifications.length === 0 ? (
-                      <div className='flex items-center justify-center bs-full p-6'>
-                        <CircularProgress size={24} />
-                      </div>
-                    ) : error ? (
-                      <div className='flex items-center justify-center bs-full p-6'>
-                        <Typography color='error'>{error}</Typography>
-                      </div>
-                    ) : notifications.length === 0 ? (
+                    {dropdownItems.length === 0 ? (
                       <div className='flex items-center justify-center bs-full p-6'>
                         <Typography color='text.secondary'>
                           {locale === 'ar' ? 'لا توجد تنبيهات' : 'No notifications'}
                         </Typography>
                       </div>
                     ) : (
-                      notifications.map((notification, index) => {
+                      dropdownItems.map((notification: NotificationItem, index: number) => {
                         const { id, title, titleAr, message, messageAr, createdAt, isRead, notificationType, data } =
                           notification
 
@@ -297,12 +262,12 @@ return {}
                           <div
                             key={id}
                             className={classnames('flex plb-3 pli-4 gap-3 cursor-pointer hover:bg-actionHover group', {
-                              'border-be': index !== notifications.length - 1,
+                              'border-be': index !== dropdownItems.length - 1,
                               'bg-actionSelected': !isRead
                             })}
                             onClick={e => handleReadNotification(e, id, parsedData.ClickUrl)}
                           >
-                            {getAvatar({ notificationType, title: displayTitle })}
+                            {getAvatar({ notificationType })}
                             <div className='flex flex-col flex-auto'>
                               <Typography className='font-medium mbe-1' color='text.primary'>
                                 {displayTitle}
@@ -331,7 +296,10 @@ return {}
                       })
                     )}
                   </ScrollWrapper>
+
                   <Divider />
+
+                  {/* Footer */}
                   <div className='p-4'>
                     <Button
                       fullWidth
