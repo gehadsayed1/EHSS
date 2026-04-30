@@ -29,16 +29,26 @@ import { formatDistanceToNow } from 'date-fns'
 import { ar, enUS } from 'date-fns/locale'
 
 // Type Imports
-import type { NotificationItem, NotificationData } from '@/types/notifications'
+import type { NotificationItem, NotificationData } from '@/modules/notifications/types/notification.types'
 import type { Locale } from '@configs/i18n'
 
-// Service Imports
-import { getMyNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/services/notificationService'
+// Redux
+import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
+import { setNotifications, setUnreadCount, markAsRead, markAllAsRead } from '@/redux-store/slices/notification'
+
+// Service Imports — API calls only
+import {
+  getMyNotifications,
+  getUnreadCount,
+  markAsRead as apiMarkAsRead,
+  markAllAsRead as apiMarkAllAsRead
+} from '@/modules/notifications/services/notificationService'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 
-// Helper to parse data field safely
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
 const parseData = (dataStr: string): NotificationData => {
   try {
     return JSON.parse(dataStr)
@@ -47,72 +57,78 @@ const parseData = (dataStr: string): NotificationData => {
   }
 }
 
-// Helper to get icon & color by notification type
-const getNotificationMeta = (type: string): { icon: string; color: 'primary' | 'success' | 'info' | 'warning' | 'error' } => {
-  if (type.includes('CorrectiveAction') || type.includes('Finding')) return { icon: 'ri-checkbox-circle-line', color: 'success' }
+const getNotificationMeta = (
+  type: string
+): { icon: string; color: 'primary' | 'success' | 'info' | 'warning' | 'error' } => {
+  if (type.includes('CorrectiveAction') || type.includes('Finding'))
+    return { icon: 'ri-checkbox-circle-line', color: 'success' }
   if (type.includes('Inspection') || type.includes('Audit')) return { icon: 'ri-search-eye-line', color: 'info' }
-  if (type.includes('SafetyPolicy') || type.includes('Policy')) return { icon: 'ri-file-shield-2-line', color: 'warning' }
+  if (type.includes('SafetyPolicy') || type.includes('Policy'))
+    return { icon: 'ri-file-shield-2-line', color: 'warning' }
   if (type.includes('Certificate') || type.includes('Training')) return { icon: 'ri-award-line', color: 'error' }
   if (type.includes('Incident')) return { icon: 'ri-error-warning-line', color: 'error' }
 
-return { icon: 'ri-notification-3-line', color: 'primary' }
+  return { icon: 'ri-notification-3-line', color: 'primary' }
 }
 
 const PAGE_SIZE = 15
 
+// ─── Component ────────────────────────────────────────────────────────────────
+
 const NotificationsListView = () => {
-  // States
-  const [notifications, setNotifications] = useState<NotificationItem[]>([])
-  const [totalCount, setTotalCount] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
+  // ── Redux — single source of truth ───────────────────────────────────────
+  const dispatch = useAppDispatch()
+  const notifications = useAppSelector(s => s.notifications.notifications)
+  const unreadCount = useAppSelector(s => s.notifications.unreadCount)
+  const totalCount = useAppSelector(s => s.notifications.totalCount)
+  const totalPages = useAppSelector(s => s.notifications.totalPages)
+
+  // ── Local UI state — pagination and filter only ───────────────────────────
   const [currentPage, setCurrentPage] = useState(1)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all')
-  const [unreadCountTotal, setUnreadCountTotal] = useState(0)
 
-  // Hooks
+  // ── Routing / locale ──────────────────────────────────────────────────────
   const { lang: locale } = useParams()
   const router = useRouter()
   const isAr = locale === 'ar'
 
-  const fetchNotifications = useCallback(async (page: number) => {
-    setLoading(true)
-    setError(null)
+  // ── Fetch page from API and sync into Redux ───────────────────────────────
+  const fetchPage = useCallback(
+    async (page: number) => {
+      setLoading(true)
+      setError(null)
 
-    try {
-      const res = await getMyNotifications(page, PAGE_SIZE)
+      try {
+        const [notificationsRes, count] = await Promise.all([getMyNotifications(page, PAGE_SIZE), getUnreadCount()])
 
-      setNotifications(res.items)
-      setTotalCount(res.totalCount)
-      setTotalPages(res.totalPages)
-    } catch (err) {
-      console.error('Failed to fetch notifications:', err)
-      setError(isAr ? 'فشل تحميل التنبيهات' : 'Failed to load notifications')
-    } finally {
-      setLoading(false)
-    }
-  }, [isAr])
+        dispatch(
+          setNotifications({
+            items: notificationsRes.items,
+            totalCount: notificationsRes.totalCount,
+            totalPages: notificationsRes.totalPages
+          })
+        )
 
-  const fetchUnreadCount = useCallback(async () => {
-    try {
-      const res = await getUnreadCount()
+        dispatch(setUnreadCount(typeof count === 'number' ? count : 0))
+      } catch (err) {
+        console.error('[NotificationsListView] Failed to fetch notifications:', err)
+        setError(isAr ? 'فشل تحميل التنبيهات' : 'Failed to load notifications')
+      } finally {
+        setLoading(false)
+      }
+    },
+    [dispatch, isAr]
+  )
 
-      setUnreadCountTotal(typeof res === 'number' ? res : (res as any).count ?? 0)
-    } catch {
-      // silent fail
-    }
-  }, [])
-
+  // Fetch on mount and on page change
   useEffect(() => {
-    fetchNotifications(currentPage)
-  }, [currentPage, fetchNotifications])
+    fetchPage(currentPage)
+  }, [currentPage, fetchPage])
 
-  useEffect(() => {
-    fetchUnreadCount()
-  }, [fetchUnreadCount])
+  // ── Handlers ──────────────────────────────────────────────────────────────
 
-  // Reset to page 1 when filter changes
   const handleFilterChange = (_: React.MouseEvent<HTMLElement>, val: string | null) => {
     if (!val) return
     setFilter(val as 'all' | 'unread' | 'read')
@@ -125,13 +141,13 @@ const NotificationsListView = () => {
   }
 
   const handleMarkAsRead = async (id: string, clickUrl?: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n))
+    // Optimistic update
+    dispatch(markAsRead(id))
 
-    try {
-      await markAsRead(id)
-    } catch (err) {
-      console.error('Failed to mark as read:', err)
-    }
+    // Fire-and-forget API call
+    apiMarkAsRead(id).catch(err => {
+      console.error('[NotificationsListView] markAsRead failed:', err)
+    })
 
     if (clickUrl) {
       const safeUrl = clickUrl.startsWith('/') ? clickUrl : `/${clickUrl}`
@@ -141,24 +157,24 @@ const NotificationsListView = () => {
   }
 
   const handleMarkAllAsRead = async () => {
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
-    setUnreadCountTotal(0)
+    // Optimistic update
+    dispatch(markAllAsRead())
 
-    try {
-      await markAllAsRead()
-      fetchNotifications(currentPage)
-    } catch (err) {
-      console.error('Failed to mark all as read:', err)
-    }
+    // Fire-and-forget API call
+    apiMarkAllAsRead().catch(err => {
+      console.error('[NotificationsListView] markAllAsRead failed:', err)
+    })
   }
 
-  // Client-side filter
+  // ── Client-side filter (applied to the current Redux page) ────────────────
   const filtered = notifications.filter(n => {
     if (filter === 'unread') return !n.isRead
     if (filter === 'read') return n.isRead
 
-return true
+    return true
   })
+
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <Box>
@@ -169,13 +185,11 @@ return true
             {isAr ? 'التنبيهات' : 'Notifications'}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            {isAr
-              ? `${totalCount} تنبيه إجمالي`
-              : `${totalCount} total notifications`}
+            {isAr ? `${totalCount} تنبيه إجمالي` : `${totalCount} total notifications`}
           </Typography>
         </Box>
         <Box className='flex items-center gap-3'>
-          {unreadCountTotal > 0 && (
+          {unreadCount > 0 && (
             <Tooltip title={isAr ? 'تعيين الكل كمقروء' : 'Mark all as read'}>
               <Button
                 variant='outlined'
@@ -192,25 +206,16 @@ return true
 
       {/* Filter Tabs */}
       <Box className='mbe-4'>
-        <ToggleButtonGroup
-          value={filter}
-          exclusive
-          onChange={handleFilterChange}
-          size='small'
-        >
+        <ToggleButtonGroup value={filter} exclusive onChange={handleFilterChange} size='small'>
           <ToggleButton value='all'>
             {isAr ? 'الكل' : 'All'}
             <Chip label={totalCount} size='small' className='mis-2' />
           </ToggleButton>
           <ToggleButton value='unread'>
             {isAr ? 'غير مقروء' : 'Unread'}
-            {unreadCountTotal > 0 && (
-              <Chip label={unreadCountTotal} size='small' color='primary' className='mis-2' />
-            )}
+            {unreadCount > 0 && <Chip label={unreadCount} size='small' color='primary' className='mis-2' />}
           </ToggleButton>
-          <ToggleButton value='read'>
-            {isAr ? 'مقروء' : 'Read'}
-          </ToggleButton>
+          <ToggleButton value='read'>{isAr ? 'مقروء' : 'Read'}</ToggleButton>
         </ToggleButtonGroup>
       </Box>
 
@@ -226,15 +231,13 @@ return true
           <CardContent>
             <Box className='flex flex-col items-center justify-center gap-4 py-16'>
               <i className='ri-notification-off-line text-5xl text-textDisabled' />
-              <Typography color='text.secondary'>
-                {isAr ? 'لا توجد تنبيهات' : 'No notifications found'}
-              </Typography>
+              <Typography color='text.secondary'>{isAr ? 'لا توجد تنبيهات' : 'No notifications found'}</Typography>
             </Box>
           </CardContent>
         </Card>
       ) : (
         <Card>
-          {filtered.map((notification, index) => {
+          {filtered.map((notification: NotificationItem, index: number) => {
             const displayTitle = isAr ? notification.titleAr : notification.title
             const displayMessage = isAr ? notification.messageAr : notification.message
             const parsedData = parseData(notification.data)
@@ -272,11 +275,7 @@ return true
                             locale: isAr ? ar : enUS
                           })}
                         </Typography>
-                        {!notification.isRead && (
-                          <Box
-                            className='w-2 h-2 rounded-full bg-primary shrink-0'
-                          />
-                        )}
+                        {!notification.isRead && <Box className='w-2 h-2 rounded-full bg-primary shrink-0' />}
                       </Box>
                     </Box>
                     <Typography variant='caption' color='text.secondary' className='line-clamp-2'>
@@ -290,7 +289,7 @@ return true
                     )}
                   </Box>
 
-                  {/* Mark as read button (visible on hover) */}
+                  {/* Mark as read button */}
                   {!notification.isRead && (
                     <Tooltip title={isAr ? 'تعيين كمقروء' : 'Mark as read'}>
                       <IconButton
