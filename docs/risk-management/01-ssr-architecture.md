@@ -1,6 +1,6 @@
 # SSR Architecture — Risk Management Module
 
-> The gold standard pattern for all Risk Management pages.  
+> The gold standard pattern for all Risk Management pages.
 > Every new sub-module MUST follow this exactly.
 
 ---
@@ -19,8 +19,8 @@ Client Layer (ListTable component)
   └── mutations → Server Actions only
 ```
 
-**SSR is the fast path.** Data arrives with the HTML — no loading spinner on first load.  
-**CSR is the safety net.** If SSR fails (auth timing, network), the component fetches on mount.
+**SSR is the fast path.** Data arrives with the HTML — no loading spinner on first load.
+**CSR is the safety net.** If SSR fails (auth timing, network), the component fetches on mount via `sharedCacheUtils`.
 
 ---
 
@@ -32,27 +32,45 @@ Every listing page follows this exact template:
 // src/app/[lang]/(modules)/risk-management/[module]/page.tsx
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { fetchModulePaged } from '@/server/queries/moduleQueries'
-import { fetchDepartments, fetchUsers } from '@/server/queries/lookupQueries'
+import { fetchDepartments, fetchUsers, fetchSites, fetchActivities } from '@/server/queries/lookupQueries'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 const ModulePage = async ({ searchParams }: Props) => {
-  // ✅ REQUIRED: await searchParams (Next.js 15 async searchParams)
+  // ✅ REQUIRED: await searchParams (Next.js 16 async searchParams)
   const params = await searchParams
 
-  const [initialData, departments, users] = await Promise.all([
+  // ✅ REQUIRED: Promise.allSettled — partial failures never break the page
+  const [initialDataResult, departmentsResult, usersResult, sitesResult, activitiesResult] = await Promise.allSettled([
     fetchModulePaged({
       Page: parsePage(params), // ✅ NEVER hardcode Page: 1
       PageSize: parsePageSize(params), // ✅ NEVER hardcode PageSize: 10
       SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
       status: typeof params.status === 'string' ? params.status : undefined,
       departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined
-    }).catch(() => undefined), // ✅ graceful fallback — never break the page
+    }),
     fetchDepartments(),
-    fetchUsers()
+    fetchUsers(),
+    fetchSites(),
+    fetchActivities()
   ])
 
-  return <ModuleListTable initialData={initialData} departments={departments} users={users} />
+  // Extract values — failed fetches fall back to safe defaults
+  const initialData = initialDataResult.status === 'fulfilled' ? initialDataResult.value : undefined
+  const departments = departmentsResult.status === 'fulfilled' ? departmentsResult.value : []
+  const users = usersResult.status === 'fulfilled' ? usersResult.value : []
+  const sites = sitesResult.status === 'fulfilled' ? sitesResult.value : []
+  const activities = activitiesResult.status === 'fulfilled' ? activitiesResult.value : []
+
+  return (
+    <ModuleListTable
+      initialData={initialData}
+      departments={departments}
+      users={users}
+      sites={sites}
+      activities={activities}
+    />
+  )
 }
 
 export default ModulePage
@@ -60,11 +78,12 @@ export default ModulePage
 
 ### Rules
 
-- Always `await searchParams` — Next.js 15 makes it a Promise
+- Always `await searchParams` — Next.js 16 makes it a Promise
 - Always use `parsePage(params)` and `parsePageSize(params)` — never hardcode
-- Always `.catch(() => undefined)` on the data fetch
-- Always fetch lookups in parallel with `Promise.all`
+- Always use `Promise.allSettled` — never `Promise.all` (one failure would break the whole page)
+- Extract values from `allSettled` results with `status === 'fulfilled'` checks
 - Pass all filter params from `params` into the server query
+- Status values may need mapping (e.g. `'0'` → `'open'`) — define a `STATUS_MAP` constant
 
 ---
 
@@ -84,7 +103,8 @@ export async function fetchRisks(params: RiskParams = {}): Promise<RiskListRespo
     status: params.status,
     departmentId: params.departmentId,
     SortBy: params.SortBy,
-    SortOrder: params.SortOrder
+    SortOrder: params.SortOrder,
+    riskLevel: params.riskLevel
   })
 
   return serverFetch<RiskListResponse>(`/Risk/paged${query}`, {
@@ -105,6 +125,7 @@ export async function fetchRiskById(id: string): Promise<RiskDataType> {
 - MUST include `next: { tags: [CACHE_TAGS.*] }` on every fetch
 - MUST NOT be imported in `'use client'` files
 - Use `buildQuery()` to build query strings — never manual string concatenation
+- Export types alongside functions so consumers don't need a second import
 
 ---
 
@@ -123,6 +144,7 @@ buildQuery({ Page: 1, PageSize: 10, SearchTerm: undefined })
 
 - Reads `API_URL` or `NEXT_PUBLIC_API_URL` from env
 - Attaches `Authorization: Bearer <token>` from `getServerSession()`
+- Default: `next: { revalidate: 0 }` — always fresh unless overridden
 - Throws on non-2xx with structured error message
 - Returns `undefined` for 204 No Content
 
@@ -137,50 +159,47 @@ buildQuery({ Page: 1, PageSize: 10, SearchTerm: undefined })
 | `fetchSites()`       | `GET /Sites/paged?Page=1&PageSize=500`       | `300s`             | `CACHE_TAGS.sites`       |
 | `fetchActivities()`  | `GET /Lookup/activities`                     | `300s`             | `CACHE_TAGS.activities`  |
 
-`revalidate: 0` for users/departments — critical for form dropdowns (must always be current).  
+`revalidate: 0` for users/departments — critical for form dropdowns (must always be current).
 `revalidate: 300` for sites/activities — change infrequently.
 
-All functions use `catch(() => [])` so a failed lookup never breaks the page render.
+All functions use internal `try/catch` returning `[]` so a failed lookup never breaks the page render.
 
 ---
 
-## 6. CSR Fallback Pattern
+## 6. CSR Fallback Pattern (`sharedCacheUtils`)
 
-When SSR fails (auth timing, network error), the component falls back to client-side fetching.
+When SSR fails (auth timing, network error), the component falls back to client-side fetching via `src/services/sharedCacheUtils.ts`. This module provides in-memory cached versions of all lookup fetches with a 5-minute TTL.
 
 ```tsx
 // In the client component (e.g. RiskListTable)
+import { getUsersCached, getDepartmentsCached, getSitesCached, getActivitiesCached } from '@/services/sharedCacheUtils'
+
 const [departments, setDepartments] = useState(ssrDepartments)
 const [users, setUsers] = useState(ssrUsers)
 
 useEffect(() => {
-  // Only fire if SSR gave us nothing
-  if (ssrDepartments.length === 0) {
-    import('@/libs/axios')
-      .then(m => m.default.get('/Departments/paged?Page=1&PageSize=500'))
-      .then(r => {
-        const d = r.data?.items ?? r.data ?? []
-        if (d.length > 0) setDepartments(d)
-      })
-      .catch(() => {})
+  if (ssrDepartments.length > 0) {
+    setDepartments(ssrDepartments)
+  } else {
+    getDepartmentsCached().then(d => setDepartments(d))
   }
-  if (ssrUsers.length === 0) {
-    import('@/services/usersService')
-      .then(m => m.getUsers())
-      .then(u => {
-        if (u.length > 0) setUsers(u)
-      })
-      .catch(() => {})
+}, [ssrDepartments])
+
+useEffect(() => {
+  if (ssrUsers.length > 0) {
+    setUsers(ssrUsers)
+  } else {
+    getUsersCached().then(u => setUsers(u))
   }
-}, []) // runs once on mount
+}, [ssrUsers])
 ```
 
 ### Rules
 
 - SSR props are renamed `ssrXxx` to distinguish from local state
 - CSR only fires when `ssrXxx.length === 0`
-- Use dynamic imports to avoid importing server-only modules at top level
-- Never use `useState(ssrProp)` without a fallback — initial value is frozen at mount
+- Always use `sharedCacheUtils` functions — never raw axios in the fallback
+- The cache TTL is 5 minutes — stale data is acceptable for lookups
 
 ---
 
@@ -189,7 +208,7 @@ useEffect(() => {
 Every listing table uses `hasHydratedRef` to skip the first client fetch when SSR `initialData` is provided:
 
 ```ts
-const hasHydratedRef = useRef(!!initialData)
+const hasHydratedRef = useRef(initialData !== undefined)
 
 useEffect(() => {
   if (hasHydratedRef.current) {
@@ -200,7 +219,20 @@ useEffect(() => {
 }, [page, pageSize, search, filters])
 ```
 
-This prevents a double-fetch on first load while still allowing all subsequent filter/page changes to trigger a real fetch.
+Also handle the case where SSR re-renders with new `initialData` (e.g. after locale switch):
+
+```ts
+const prevInitialDataRef = useRef(initialData)
+
+useEffect(() => {
+  if (initialData && initialData !== prevInitialDataRef.current) {
+    prevInitialDataRef.current = initialData
+    setData(initialData.items ?? [])
+    setTotalRows(initialData.totalCount ?? 0)
+    hasHydratedRef.current = false
+  }
+}, [initialData])
+```
 
 ---
 
@@ -222,12 +254,14 @@ This prevents a double-fetch on first load while still allowing all subsequent f
 All mutations go through Server Actions. After every write, `updateTag()` busts the relevant cache:
 
 ```ts
-// ✅ Correct — single argument
+// ✅ Correct — single argument, Next.js 16+
 updateTag(CACHE_TAGS.risks)
 updateTag(CACHE_TAGS.riskById(id))
 
-// ❌ Forbidden — second argument is invalid in Next.js
+// ❌ Forbidden — second argument is invalid
 revalidateTag(tag, 'no-store')
 ```
+
+Always use `updateTag` (imported from `'next/cache'`), not `revalidateTag`.
 
 See `08-cache-tags.md` for the full invalidation matrix.

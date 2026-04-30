@@ -81,7 +81,7 @@ import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from
 
 ## 4. URL Sync Effect
 
-After every state change, sync back to the URL:
+After every state change, sync back to the URL. Skip during hydration:
 
 ```tsx
 useEffect(() => {
@@ -100,8 +100,10 @@ useEffect(() => {
 
 ## 5. Data Fetch Function
 
+CSR reads use axios (via service functions), never `serverFetch`:
+
 ```tsx
-const fetchData = useCallback(async () => {
+const fetchData = async () => {
   setLoading(true)
   try {
     const res = await getModulePaged({
@@ -114,19 +116,23 @@ const fetchData = useCallback(async () => {
     setItems(res.items ?? [])
     setTotalCount(res.totalCount ?? 0)
   } catch {
+    setItems([])
+    setTotalCount(0)
     setSnackbar({ open: true, message: t?.table?.snackbar?.loadFailed ?? 'Load failed', severity: 'error' })
   } finally {
     setLoading(false)
   }
-}, [page, pageSize, search, filters])
+}
 ```
+
+Note: the fetch function is NOT wrapped in `useCallback` in the reference implementation — it is defined inline and called directly. Either approach is acceptable.
 
 ---
 
 ## 6. Hydration Guard
 
 ```tsx
-const hasHydratedRef = useRef(!!initialData)
+const hasHydratedRef = useRef(initialData !== undefined)
 
 useEffect(() => {
   if (hasHydratedRef.current) {
@@ -137,6 +143,21 @@ useEffect(() => {
 }, [page, pageSize, search, filters])
 ```
 
+Also sync when SSR re-renders with new `initialData`:
+
+```tsx
+const prevInitialDataRef = useRef(initialData)
+
+useEffect(() => {
+  if (initialData && initialData !== prevInitialDataRef.current) {
+    prevInitialDataRef.current = initialData
+    setData(initialData.items ?? [])
+    setTotalRows(initialData.totalCount ?? 0)
+    hasHydratedRef.current = false
+  }
+}, [initialData])
+```
+
 ---
 
 ## 7. Table Visual Structure
@@ -144,16 +165,37 @@ useEffect(() => {
 ### Page Header
 
 ```tsx
-<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
   <Box>
-    <Typography variant='h5' fontWeight={700}>
-      {t?.table?.title}
-    </Typography>
-    <Typography variant='body2' color='text.secondary'>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
+      <Box
+        sx={{
+          width: 36,
+          height: 36,
+          borderRadius: '10px',
+          bgcolor: 'primary.lighter',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0
+        }}
+      >
+        <i className='ri-error-warning-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+      </Box>
+      <Typography variant='h5' fontWeight={700}>
+        {t?.table?.title}
+      </Typography>
+    </Box>
+    <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
       {totalCount} {t?.common?.results}
     </Typography>
   </Box>
-  <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setCreateOpen(true)}>
+  <Button
+    variant='contained'
+    startIcon={<i className='ri-add-line' />}
+    onClick={() => setCreateOpen(true)}
+    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+  >
     {t?.table?.addNew}
   </Button>
 </Box>
@@ -268,18 +310,21 @@ sx={{
 
 ```tsx
 // Loading
-<Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
+<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 10 }}>
   <CircularProgress size={36} />
 </Box>
 
 // Empty (no data, no filters)
 <Card elevation={0} sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, textAlign: 'center', py: 8 }}>
-  <i className='ri-file-search-line' style={{ fontSize: 32, opacity: 0.4 }} />
+  <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'action.hover', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+    <i className='ri-file-search-line' style={{ fontSize: 32, opacity: 0.4 }} />
+  </Box>
   <Typography variant='h6' fontWeight={600} color='text.secondary'>{t?.table?.noRisks}</Typography>
+  <Typography variant='body2' color='text.disabled' sx={{ mb: 3, maxWidth: 340, mx: 'auto' }}>{t?.table?.noRisksHint}</Typography>
   <Button variant='contained' onClick={() => setCreateOpen(true)}>{t?.table?.addNew}</Button>
 </Card>
 
-// Empty (filters active)
+// Empty (filters active — no add button)
 <Typography>{t?.common?.noResults}</Typography>
 <Typography color='text.disabled'>{t?.common?.noResultsHint}</Typography>
 ```
@@ -294,9 +339,7 @@ sx={{
   count={totalRows}
   page={page} // 0-based
   rowsPerPage={pageSize}
-  onPageChange={(_, newPage) => {
-    setPage(newPage)
-  }}
+  onPageChange={(_, newPage) => setPage(newPage)}
   onRowsPerPageChange={e => {
     setPageSize(Number(e.target.value))
     setPage(0)
@@ -314,7 +357,17 @@ const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; sever
   open: false, message: '', severity: 'success'
 })
 
-<Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
-  <Alert severity={snackbar.severity}>{snackbar.message}</Alert>
+const showSnackbar = (message: string, severity: 'success' | 'error') =>
+  setSnackbar({ open: true, message, severity })
+
+<Snackbar
+  open={snackbar.open}
+  autoHideDuration={4000}
+  onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+  anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+>
+  <Alert severity={snackbar.severity} variant='filled' onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
+    {snackbar.message}
+  </Alert>
 </Snackbar>
 ```

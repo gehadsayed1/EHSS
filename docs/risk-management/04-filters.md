@@ -78,20 +78,34 @@ const handleSearchChange = (value: string) => {
 
 ## 5. Passing Filters to SSR Query
 
-The SSR page reads all filter params and passes them to the server query:
+The SSR page reads all filter params and passes them to the server query. Use `Promise.allSettled` — never `Promise.all`:
 
 ```tsx
 // page.tsx
 const params = await searchParams
 
-const initialData = await fetchRisks({
-  Page: parsePage(params),
-  PageSize: parsePageSize(params),
-  SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
-  status: typeof params.status === 'string' ? params.status : undefined,
-  departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined,
-  riskLevel: typeof params.riskLevel === 'string' ? Number(params.riskLevel) : undefined
-}).catch(() => undefined)
+// Status values may need mapping from numeric string to API string
+const STATUS_MAP: Record<string, string> = {
+  '0': 'open',
+  '1': 'inprogress',
+  '2': 'monitored',
+  '3': 'closed'
+}
+
+const [initialDataResult] = await Promise.allSettled([
+  fetchRisks({
+    Page: parsePage(params),
+    PageSize: parsePageSize(params),
+    SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
+    status:
+      typeof params.status === 'string' && params.status !== ''
+        ? (STATUS_MAP[params.status] ?? params.status)
+        : undefined,
+    departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined
+  })
+])
+
+const initialData = initialDataResult.status === 'fulfilled' ? initialDataResult.value : undefined
 ```
 
 ---

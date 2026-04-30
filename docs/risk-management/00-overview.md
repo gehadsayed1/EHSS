@@ -1,6 +1,6 @@
 # Risk Management Module — Overview
 
-> Last updated: April 2026  
+> Last updated: April 2026
 > Stack: Next.js 16, MUI v7, React 19, TypeScript 5, .NET backend
 
 ---
@@ -30,7 +30,9 @@ The Risk Management module (Module 6) is the core safety risk tracking system of
 2. **SSR + CSR hybrid** — server renders initial data; client handles interactions
 3. **DTO split** — `RiskListItemDTO` for tables, `RiskDataType` for forms/detail
 4. **Server Actions only for mutations** — no axios in UI for writes
-5. **Cache tags** — every SSR fetch is tagged; mutations bust the cache
+5. **Cache tags** — every SSR fetch is tagged; mutations bust the cache via `updateTag()`
+6. **`Promise.allSettled` in SSR pages** — partial failures never break the page render
+7. **`sharedCacheUtils`** — client-side in-memory cache (5 min TTL) for lookup data CSR fallback
 
 ---
 
@@ -39,7 +41,7 @@ The Risk Management module (Module 6) is the core safety risk tracking system of
 ```
 src/
 ├── app/[lang]/(modules)/risk-management/
-│   ├── _context/LocaleContext.tsx          ← locale provider for the module
+│   ├── _context/LocaleContext.ts           ← locale provider for the module
 │   ├── risk-listing/page.tsx
 │   ├── controls-management/page.tsx
 │   ├── hazard-identification/page.tsx
@@ -51,8 +53,8 @@ src/
 │   └── layout.tsx
 │
 ├── server/
-│   ├── fetchWithAuth.ts                    ← SSR fetch wrapper
-│   ├── cacheTags.ts                        ← all cache tag strings
+│   ├── fetchWithAuth.ts                    ← SSR fetch wrapper (serverFetch + buildQuery)
+│   ├── cacheTags.ts                        ← all cache tag strings (CACHE_TAGS registry)
 │   ├── queries/
 │   │   ├── riskQueries.ts
 │   │   ├── controlQueries.ts
@@ -80,7 +82,8 @@ src/
 │   ├── jsaService.ts                       ← JSA wire types + axios
 │   ├── hazardService.ts
 │   ├── controlService.ts
-│   └── riskAssessmentService.ts
+│   ├── riskAssessmentService.ts
+│   └── sharedCacheUtils.ts                 ← client-side in-memory lookup cache (5 min TTL)
 │
 ├── types/risk/
 │   └── enums.ts                            ← all domain enums (bilingual)
@@ -110,4 +113,4 @@ src/
 | `09b-jsas-user-guide.md`      | User-facing JSA guide                                      |
 | `10-anti-patterns.md`         | Forbidden patterns and why                                 |
 | `11-localization-patterns.md` | LocaleProvider, enum labels, lookup maps, bilingual fields |
-| `12-golden-prompts.md`        | **Copy-paste prompts to scaffold any new module**          |
+| `12-golden-prompts.md`        | Copy-paste prompts to scaffold any new module              |
