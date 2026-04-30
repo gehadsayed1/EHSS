@@ -40,8 +40,8 @@ const Providers = async (props: Props) => {
         <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
           <ThemeProvider direction={direction} systemMode={systemMode}>
             <ReduxProvider session={session}>
-              {/* Single SignalR connection + initial data fetch for notifications */}
-              <NotificationInitializer />
+              {/* Single SignalR connection + initial data fetch for notifications — only when authenticated */}
+              {session && <NotificationInitializer />}
               {children}
             </ReduxProvider>
             <AppReactToastify direction={direction} hideProgressBar />

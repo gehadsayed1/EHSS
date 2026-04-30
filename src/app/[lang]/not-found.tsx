@@ -12,14 +12,9 @@ import { i18n } from '@configs/i18n'
 // Util Imports
 import { getSystemMode, getServerMode } from '@core/utils/serverHelpers'
 
-const NotFoundPage = async (props: { params: Promise<{ lang: string }> }) => {
-  const params = await props.params
-
-  // Type guard to ensure lang is a valid Locale
-  const lang: Locale = i18n.locales.includes(params.lang as Locale) ? (params.lang as Locale) : i18n.defaultLocale
-
+const NotFoundPage = async () => {
   // Vars
-  const direction = i18n.langDirection[lang]
+  const direction = i18n.langDirection[i18n.defaultLocale as Locale]
   const systemMode = await getSystemMode()
   const mode = await getServerMode()
 
