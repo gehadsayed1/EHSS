@@ -146,6 +146,7 @@
     "module4_services": {
       "training_programs": "Training Programs Management",
       "training_planning": "Training Planning & Scheduling",
+      "training_sessions": "Training Sessions",
       "training_attendance": "Training Attendance Management",
       "training_certificates": "Training Certificates Management",
       "training_evaluation": "Training Evaluation"

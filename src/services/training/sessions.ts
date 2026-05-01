@@ -3,23 +3,41 @@ import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { TrainingSession, CreateSessionRequest, SessionStatus } from '@/types/training'
 import type { GetProgramsParams, PagedResult } from './programs'
 
-export type GetSessionsParams = GetProgramsParams & { planId?: string }
+export type GetSessionsParams = GetProgramsParams & { 
+  planId?: string
+  status?: string
+  programId?: string
+}
 
 export const getSessionsPaged = async (params: GetSessionsParams): Promise<PagedResult<TrainingSession>> => {
   try {
-    const response = await axiosInstance.get(ENDPOINT_PATHS.training.sessions.paged, {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.training.sessions.base, {
       params: {
         Page: params.page,
         PageSize: params.pageSize,
         SearchTerm: params.searchTerm,
         PlanId: params.planId,
+        ProgramId: params.programId,
+        Status: params.status,
         SortBy: params.sortBy,
         SortOrder: params.sortOrder
       }
     })
 
+    // If backend returns array instead of paged result, wrap it
+    if (Array.isArray(response.data)) {
+      return {
+        items: response.data,
+        totalCount: response.data.length,
+        page: params.page || 1,
+        pageSize: params.pageSize || 10,
+        totalPages: 1,
+        hasPreviousPage: false,
+        hasNextPage: false
+      }
+    }
 
-return response.data
+    return response.data
   } catch (error) {
     console.error('Error fetching training sessions:', error)
     throw error

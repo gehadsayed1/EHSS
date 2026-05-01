@@ -6,6 +6,7 @@ export const ENDPOINT_PATHS = {
       paged: '/Training/programs/paged',
       byId: (id: string) => `/Training/programs/${id}`,
       updateStatus: (id: string) => `/Training/programs/${id}/status`,
+      toggle: (id: string) => `/Training/programs/${id}/toggle`,
     },
     plans: {
       base: '/Training/plans',

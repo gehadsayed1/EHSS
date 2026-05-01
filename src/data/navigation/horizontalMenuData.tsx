@@ -166,7 +166,11 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_planning || 'Training Planning',
-              href: '/training-capacity-building/training-planning'
+              href: '/training/plans'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_sessions || 'Training Sessions',
+              href: '/training/sessions'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',

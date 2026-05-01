@@ -1,9 +1,18 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { TrainingPlan } from '@/types/training'
-import type { GetProgramsParams, PagedResult } from './programs'
+import type { PagedResult } from './programs'
 
-export const getPlansPaged = async (params: GetProgramsParams): Promise<PagedResult<TrainingPlan>> => {
+export interface GetPlansParams {
+  page?: number
+  pageSize?: number
+  searchTerm?: string
+  sortBy?: string
+  sortOrder?: string
+  year?: number | string
+}
+
+export const getPlansPaged = async (params: GetPlansParams): Promise<PagedResult<TrainingPlan>> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.training.plans.paged, {
       params: {
@@ -11,7 +20,8 @@ export const getPlansPaged = async (params: GetProgramsParams): Promise<PagedRes
         PageSize: params.pageSize,
         SearchTerm: params.searchTerm,
         SortBy: params.sortBy,
-        SortOrder: params.sortOrder
+        SortOrder: params.sortOrder,
+        year: params.year
       }
     })
 

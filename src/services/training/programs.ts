@@ -87,3 +87,13 @@ export const deleteProgram = async (id: string): Promise<void> => {
     throw error
   }
 }
+
+export const toggleProgramStatus = async (id: string, isActive: boolean): Promise<void> => {
+  try {
+    await axiosInstance.patch(`${ENDPOINT_PATHS.training.programs.toggle(id)}?isActive=${isActive}`)
+  } catch (error) {
+    console.error(`Error toggling training program status ${id}:`, error)
+    throw error
+  }
+}
+

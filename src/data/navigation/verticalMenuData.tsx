@@ -211,6 +211,11 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-calendar-event-line'
             },
             {
+              label: (dictionary['navigation'] as any)?.module4_services.training_sessions || 'Training Sessions',
+              href: '/training/sessions',
+              icon: 'ri-presentation-line'
+            },
+            {
               label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
               href: '/training/attendance',
               icon: 'ri-user-follow-line'

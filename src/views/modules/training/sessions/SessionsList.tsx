@@ -26,6 +26,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import { toast } from 'react-hot-toast'
 
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+import SessionFormDrawer from './SessionFormDrawer'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useTrainingSessions } from '@/hooks/useTrainingSessions'
@@ -101,6 +102,17 @@ return
   )
 }
 
+const getStatusDisplay = (status: string | number, locale: string) => {
+  const s = String(status).toLowerCase()
+
+  if (s === '0' || s === 'planned') return { label: locale === 'ar' ? 'مخطط' : 'Planned', color: 'warning', icon: '🟡' }
+  if (s === '1' || s === 'in_progress' || s === 'inprogress' || s === 'in progress') return { label: locale === 'ar' ? 'قيد التنفيذ' : 'In Progress', color: 'info', icon: '🔵' }
+  if (s === '2' || s === 'completed') return { label: locale === 'ar' ? 'مكتمل' : 'Completed', color: 'success', icon: '✅' }
+  if (s === '3' || s === 'cancelled') return { label: locale === 'ar' ? 'ملغي' : 'Cancelled', color: 'default', icon: '⚫' }
+
+return { label: status, color: 'default', icon: '' }
+}
+
 const SessionsList = () => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
@@ -117,13 +129,17 @@ const SessionsList = () => {
   } = useTrainingSessions({
     page: 1,
     pageSize: 10,
-    searchTerm: ''
+    searchTerm: '',
+    status: ''
   })
 
   // Delete Dialog State
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [sessionToDelete, setSessionToDelete] = useState<TrainingSession | null>(null)
   const [deleting, setDeleting] = useState(false)
+
+  // Add Session Drawer
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const handleDeleteClick = (session: TrainingSession) => {
     setSessionToDelete(session)
@@ -176,34 +192,29 @@ return <Typography variant='body2'>{name}</Typography>
     columnHelper.accessor('status', {
       header: t.status || 'Status',
       cell: info => {
-        const status = info.getValue()
-        let color: any = 'default'
-        let label = 'Planned'
+        const display = getStatusDisplay(info.getValue() as string | number, locale as string)
 
-        if (status === SessionStatus.IN_PROGRESS) { color = 'info'; label = 'In Progress' }
-        else if (status === SessionStatus.COMPLETED) { color = 'success'; label = 'Completed' }
-        else if (status === SessionStatus.CANCELLED) { color = 'error'; label = 'Cancelled' }
 
-        return (
+return (
           <Chip
-            icon={<i className='ri-checkbox-blank-circle-fill' style={{ fontSize: '8px' }} />}
-            label={label}
+            label={`${display.icon} ${display.label}`}
             size='small'
-            color={color}
+            color={display.color as any}
             variant='tonal'
-            sx={{
-              '& .MuiChip-icon': {
-                color: 'inherit'
-              },
-              fontWeight: 500
-            }}
+            sx={{ fontWeight: 600 }}
           />
         )
       }
     }),
-    columnHelper.accessor('attendeesCount', {
+    columnHelper.accessor('actualParticipants', {
+      id: 'attendees',
       header: t.attendees || 'Attendees',
-      cell: info => <Typography variant='body2'>{info.getValue()} / {info.row.original.capacity}</Typography>
+      cell: info => {
+        const row = info.row.original as any
+
+
+return <Typography variant='body2'>{row.actualParticipants || 0} / {row.plannedParticipants || 0}</Typography>
+      }
     }),
     columnHelper.display({
       id: 'actions',
@@ -259,35 +270,20 @@ return <Typography variant='body2'>{name}</Typography>
             </Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            sx={{ 
-              borderRadius: 0.5, 
-              px: 4, 
-              py: 1.5, 
-              fontWeight: 600,
-              boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
-            }}
-          >
-            {t.addNew || 'Add Session'}
-          </Button>
-        </Box>
       </Box>
 
-      {/* Filters Bar */}
+      {/* Action & Filters Bar */}
       <Box
         sx={{
           display: 'flex',
-          flexWrap: 'nowrap',
+          flexWrap: 'wrap',
           alignItems: 'center',
-          gap: 1.5,
-          mb: 3,
-          overflowX: 'auto',
-          pb: 1
+          justifyContent: 'space-between',
+          gap: 3,
+          mb: 6
         }}
       >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
         <DebouncedInput
           placeholder={(shared.Search || 'Search') + '...'}
           value={params.searchTerm || ''}
@@ -307,6 +303,47 @@ return <Typography variant='body2'>{name}</Typography>
             }
           }}
         />
+
+        <TextField
+          select
+          size='small'
+          value={params.status || ''}
+          onChange={e => setParams(prev => ({ ...prev, status: e.target.value as string, page: 1 }))}
+          SelectProps={{ displayEmpty: true }}
+          sx={{
+            minWidth: 160,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
+              '& fieldset': { border: 'none' }
+            }
+          }}
+          suppressHydrationWarning
+        >
+          <MenuItem value=''>{locale === 'ar' ? 'كل الحالات' : 'All Statuses'}</MenuItem>
+          <MenuItem value='Planned'>🟡 {locale === 'ar' ? 'مخطط' : 'Planned'}</MenuItem>
+          <MenuItem value='InProgress'>🔵 {locale === 'ar' ? 'قيد التنفيذ' : 'In Progress'}</MenuItem>
+          <MenuItem value='Completed'>✅ {locale === 'ar' ? 'مكتمل' : 'Completed'}</MenuItem>
+          <MenuItem value='Cancelled'>⚫ {locale === 'ar' ? 'ملغي' : 'Cancelled'}</MenuItem>
+        </TextField>
+        </Box>
+
+        <Button
+          variant='contained'
+          startIcon={<i className='ri-add-line' />}
+          onClick={() => setDrawerOpen(true)}
+          sx={{
+            borderRadius: '8px',
+            px: 6,
+            py: 2.5,
+            fontWeight: 700,
+            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
+            marginRight: 10
+          }}
+          suppressHydrationWarning
+        >
+          {t.addNew || 'Add Session'}
+        </Button>
       </Box>
 
       <SharedTable
@@ -331,6 +368,12 @@ return <Typography variant='body2'>{name}</Typography>
         deleting={deleting}
         onClose={() => setDeleteDialogOpen(false)}
         onConfirm={handleConfirmDelete}
+      />
+
+      <SessionFormDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        onRefresh={refresh}
       />
     </Box>
   )

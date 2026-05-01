@@ -16,7 +16,9 @@ import {
   InputAdornment,
   CircularProgress,
   Dialog,
+  DialogTitle,
   DialogContent,
+  DialogActions,
   MenuItem
 } from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -28,7 +30,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { getPlansPaged, deletePlan } from '@/services/training/plans'
+import { getPlansPaged, deletePlan, createPlan, updatePlan } from '@/services/training/plans'
 import type { TrainingPlan } from '@/types/training'
 import SharedTable from '@/components/table/SharedTable'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
@@ -108,13 +110,40 @@ const PlansList = () => {
 
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<TrainingPlan[]>([])
-  const [params, setParams] = useState({ page: 1, pageSize: 10, searchTerm: '' })
+  const [params, setParams] = useState<{ page: number, pageSize: number, searchTerm: string, year?: string | number }>({ page: 1, pageSize: 10, searchTerm: '' })
+  const [year, setYear] = useState<string | number>('')
   const [totalCount, setTotalCount] = useState(0)
 
   // Delete Dialog State
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [planToDelete, setPlanToDelete] = useState<TrainingPlan | null>(null)
   const [deleting, setDeleting] = useState(false)
+
+  // Dialog State
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [editingPlan, setEditingPlan] = useState<TrainingPlan | null>(null)
+  const [planYear, setPlanYear] = useState<number>(new Date().getFullYear() + 1)
+  const [saving, setSaving] = useState(false)
+
+  const handleSavePlan = async () => {
+    try {
+      setSaving(true)
+      if (editingPlan) {
+        await updatePlan(editingPlan.id, { id: editingPlan.id, year: planYear })
+        toast.success(shared.success || 'Plan updated successfully')
+      } else {
+        await createPlan({ year: planYear })
+        toast.success(shared.success || 'Plan created successfully')
+      }
+      setDialogOpen(false)
+      fetchData()
+    } catch (error) {
+      console.error(error)
+      toast.error(shared.error || 'Failed to save plan')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const fetchData = async () => {
     setLoading(true)
@@ -159,53 +188,53 @@ const PlansList = () => {
   }
 
   const columns = useMemo(() => [
-    columnHelper.accessor('title', {
+    columnHelper.accessor('year', {
+      id: 'title',
       header: t.planTitle || 'Plan Title',
       cell: info => {
         const row = info.row.original
-        const title = locale === 'ar' ? row.titleAr : row.title
+        const title = locale === 'ar' ? `خطة التدريب لعام ${row.year}` : `Training Plan ${row.year}`
 
-
-return <Typography color='text.primary' sx={{ fontWeight: 500 }}>{title}</Typography>
+        return <Typography color='text.primary' sx={{ fontWeight: 600 }}>{title}</Typography>
       }
     }),
     columnHelper.accessor('year', {
       header: t.year || 'Year',
-      cell: info => <Typography variant='body2'>{info.getValue()}</Typography>
+      cell: info => (
+        <Chip label={info.getValue()} size='small' color='primary' variant='outlined' sx={{ fontWeight: 600 }} />
+      )
     }),
-    columnHelper.accessor('status', {
-      header: t.status || 'Status',
+    columnHelper.display({
+      id: 'sessions',
+      header: locale === 'ar' ? 'الجلسات' : 'Sessions',
       cell: info => {
-        const status = info.getValue()
-        let color: any = 'default'
-        let label = status === 0 ? 'Draft' : status === 1 ? 'Approved' : 'Closed'
-
-        if (status === 1) color = 'success'
-        if (status === 0) color = 'warning'
-
+        const row = info.row.original
+        const count = row.sessions?.length || 0
         return (
           <Chip
-            icon={<i className='ri-checkbox-blank-circle-fill' style={{ fontSize: '8px' }} />}
-            label={label}
+            label={locale === 'ar' ? `${count} جلسة` : `${count} Session${count !== 1 ? 's' : ''}`}
             size='small'
-            color={color}
+            color='info'
             variant='tonal'
-            sx={{
-              '& .MuiChip-icon': {
-                color: 'inherit'
-              },
-              fontWeight: 500
-            }}
+            sx={{ fontWeight: 500 }}
           />
         )
       }
+    }),
+    columnHelper.accessor('createdByName', {
+      header: locale === 'ar' ? 'بواسطة' : 'Created By',
+      cell: info => <Typography variant='body2' color='text.secondary'>{info.getValue() || '-'}</Typography>
     }),
     columnHelper.display({
       id: 'actions',
       header: shared.actions || 'Actions',
       cell: info => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconButton size='small'>
+          <IconButton size='small' color='primary' onClick={() => {
+            setEditingPlan(info.row.original)
+            setPlanYear(info.row.original.year)
+            setDialogOpen(true)
+          }}>
             <i className='ri-edit-box-line' />
           </IconButton>
           <IconButton size='small' color='error' onClick={() => handleDeleteClick(info.row.original)}>
@@ -251,54 +280,88 @@ return <Typography color='text.primary' sx={{ fontWeight: 500 }}>{title}</Typogr
             </Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            sx={{ 
-              borderRadius: 0.5, 
-              px: 4, 
-              py: 1.5, 
-              fontWeight: 600,
-              boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
-            }}
-          >
-            {t.addNew || 'Add Plan'}
-          </Button>
-        </Box>
       </Box>
 
-      {/* Filters Bar */}
+      {/* Action & Filters Bar */}
       <Box
         sx={{
           display: 'flex',
-          flexWrap: 'nowrap',
+          flexWrap: 'wrap',
           alignItems: 'center',
-          gap: 1.5,
-          mb: 3,
-          overflowX: 'auto',
-          pb: 1
+          justifyContent: 'space-between',
+          gap: 3,
+          mb: 6
         }}
       >
-        <DebouncedInput
-          placeholder={(shared.Search || 'Search') + '...'}
-          value={params.searchTerm || ''}
-          onChange={value => setParams(prev => ({ ...prev, searchTerm: String(value), page: 1 }))}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position='start'>
-                <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '4px' }} />
-              </InputAdornment>
-            )
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+          <DebouncedInput
+            placeholder={(shared.Search || 'Search') + '...'}
+            value={params.searchTerm || ''}
+            onChange={value => setParams(prev => ({ ...prev, searchTerm: String(value), page: 1 }))}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='ri-search-line' />
+                </InputAdornment>
+              )
+            }}
+            sx={{
+              minWidth: 250,
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '8px',
+                bgcolor: 'action.hover',
+                '& fieldset': { border: 'none' }
+              }
+            }}
+          />
+
+          <TextField
+            select
+            size='small'
+            value={year}
+            onChange={e => {
+              const val = e.target.value
+              setYear(val)
+              setParams(prev => ({ ...prev, year: val, page: 1 }))
+            }}
+            SelectProps={{ displayEmpty: true }}
+            sx={{
+              minWidth: 160,
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '8px',
+                bgcolor: 'action.hover',
+                '& fieldset': { border: 'none' }
+              }
+            }}
+            suppressHydrationWarning
+          >
+            <MenuItem value=''>{locale === 'ar' ? 'كل السنوات' : 'All Years'}</MenuItem>
+            <MenuItem value={new Date().getFullYear()}>{new Date().getFullYear()}</MenuItem>
+            <MenuItem value={new Date().getFullYear() + 1}>{new Date().getFullYear() + 1}</MenuItem>
+            <MenuItem value={new Date().getFullYear() + 2}>{new Date().getFullYear() + 2}</MenuItem>
+          </TextField>
+        </Box>
+
+        <Button
+          variant='contained'
+          startIcon={<i className='ri-add-line' />}
+          onClick={() => {
+            setEditingPlan(null)
+            setPlanYear(new Date().getFullYear() + 1)
+            setDialogOpen(true)
           }}
           sx={{
-            minWidth: 220,
-            '& .MuiOutlinedInput-root': {
-              borderRadius: '8px',
-              bgcolor: 'action.hover'
-            }
+            borderRadius: '8px',
+            px: 6,
+            py: 2.5,
+            fontWeight: 700,
+            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
+            marginRight: 10
           }}
-        />
+          suppressHydrationWarning
+        >
+          {t.addNew || 'Add Plan'}
+        </Button>
       </Box>
 
       <SharedTable
@@ -324,6 +387,40 @@ return <Typography color='text.primary' sx={{ fontWeight: 500 }}>{title}</Typogr
         onClose={() => setDeleteDialogOpen(false)}
         onConfirm={handleConfirmDelete}
       />
+
+      <Dialog open={dialogOpen} onClose={() => !saving && setDialogOpen(false)} maxWidth='xs' fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>
+          {editingPlan ? (shared.Edit || 'Edit') : (t.addNew || 'Add Plan')}
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{ mt: 2 }}>
+            <TextField
+              select
+              fullWidth
+              label={t.year || 'Year'}
+              value={planYear}
+              onChange={e => setPlanYear(Number(e.target.value))}
+            >
+              {[0, 1, 2, 3].map(offset => {
+                const y = new Date().getFullYear() + offset
+                return (
+                  <MenuItem key={y} value={y}>
+                    {y}
+                  </MenuItem>
+                )
+              })}
+            </TextField>
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ p: 3 }}>
+          <Button onClick={() => setDialogOpen(false)} disabled={saving} variant='outlined' color='secondary'>
+            {shared.cancel || 'Cancel'}
+          </Button>
+          <Button onClick={handleSavePlan} disabled={saving} variant='contained' color='primary'>
+            {saving ? <CircularProgress size={24} color='inherit' /> : (shared.save || 'Save')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }

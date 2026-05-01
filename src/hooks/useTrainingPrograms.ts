@@ -54,7 +54,7 @@ return () => abortRef.current?.abort()
   }, [params, fetchPrograms])
 
   const refresh = useCallback(() => {
-    fetchPrograms(params)
+    return fetchPrograms(params)
   }, [params, fetchPrograms])
 
   return {

@@ -146,6 +146,7 @@
     "module4_services": {
       "training_programs": "إدارة برامج التدريب",
       "training_planning": "تخطيط وجدولة التدريب",
+      "training_sessions": "الدورات التدريبية",
       "training_attendance": "إدارة حضور التدريب",
       "training_certificates": "إدارة شهادات التدريب",
       "training_evaluation": "تقييم التدريب"

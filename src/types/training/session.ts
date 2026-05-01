@@ -19,11 +19,18 @@ export interface TrainingSession {
 }
 
 export interface CreateSessionRequest {
-  programId: string
   planId?: string
-  trainerId: string
-  location: string
+  programId: string
   startDate: string
   endDate: string
-  capacity: number
+  startTime: string
+  endTime: string
+  location?: string
+  locationAr?: string
+  onlineLink?: string
+  trainerId?: string
+  externalTrainerName?: string
+  externalTrainerNameAr?: string
+  plannedParticipants: number
+  employeeIds: string[]
 }
