@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { useParams } from 'next/navigation'
+
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -30,7 +32,8 @@ const EmployeeRolesView = ({ open, setOpen, employeeId, title }: EmployeeRolesVi
   const [loading, setLoading] = useState<boolean>(false)
   const dictionary = useDictionary()
   const handleClose = () => setOpen(false)
-
+  const params = useParams()
+  const { lang: locale } = params
   const labels = dictionary['module_1'].safetyRoles.Employees_List_Details
 
   useEffect(() => {
@@ -72,8 +75,19 @@ const EmployeeRolesView = ({ open, setOpen, employeeId, title }: EmployeeRolesVi
         ) : roles.length > 0 ? (
           <List>
             {roles.map((role, index) => (
-              <ListItem key={index} divider={index !== roles.length - 1}>
-                <ListItemText primary={role.roleName || role.name} secondary={role.roleName || role.name} />
+              <ListItem
+                key={index}
+                sx={{
+                  background: 'var(--mui-palette-primary-lighterOpacity)',
+                  borderRadius: '16px',
+                  padding: '12px 16px'
+                }}
+                divider={index !== roles.length - 1}
+              >
+                <ListItemText
+                  primary={locale == 'ar' ? role.safetyRoleNameAr : role.safetyRoleName}
+                  secondary={role.roleName || role.name}
+                />
               </ListItem>
             ))}
           </List>
