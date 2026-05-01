@@ -887,6 +887,16 @@
         "eastern": "Eastern Region",
         "western": "Western Region",
         "central": "Central Region"
+      },
+      "validation": {
+        "name_required": "Company name is required",
+        "name_ar_required": "Company name (Arabic) is required",
+        "commercial_register_required": "Commercial register is required",
+        "activity_required": "Company activity is required",
+        "address_ar_required": "Company address (Arabic) is required",
+        "invalid_format": "Only JPEG, PNG and WebP are allowed",
+        "max_size": "Max file size is 5MB",
+        "select_valid_file": "Please select a valid file"
       }
     },
     "safetyRoles": {
@@ -942,6 +952,7 @@
       "policyStatus": "Policy Status",
       "statusActive": "Active",
       "statusInactive": "Inactive",
+      "statusDraft": "Draft",
       "actions": "Actions",
       "signature": "Signature",
       "reviewDate": "Next Review Date",
@@ -960,6 +971,8 @@
       "Action": "Action",
       "safetyDistribution": "Policy Distribution",
       "safetyAddApproval": "Add Approval",
+      "chooseJob": "Choose Job",
+      "currentSignature": "Current Signature",
       "policyApproval": {
         "dialogTitle": "Add Policy Approval",
         "approverName": "Approver Name",

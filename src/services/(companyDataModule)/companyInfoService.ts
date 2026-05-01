@@ -1,9 +1,9 @@
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
-import type { CompanyInfoType } from '@/types/smss/companyDataModule/companyInfoTypes'
+import type { Company } from '@/types/smss/companyDataModule/companyInfoTypes'
 import type { ActivityType, CityType, RegionType } from '@/types/smss/lookupTypes'
 
-export const createCompany = async (data: any): Promise<CompanyInfoType> => {
+export const createCompany = async (data: any): Promise<Company> => {
   try {
     const response = await axiosInstance.post(ENDPOINT_PATHS.companyData.companyInfo.base, data)
 
@@ -14,7 +14,7 @@ export const createCompany = async (data: any): Promise<CompanyInfoType> => {
   }
 }
 
-export const getCompany = async (): Promise<CompanyInfoType> => {
+export const getCompany = async (): Promise<Company> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.companyData.companyInfo.base)
 
@@ -27,7 +27,7 @@ export const getCompany = async (): Promise<CompanyInfoType> => {
   }
 }
 
-export const updateCompany = async (id: string, payload: any): Promise<CompanyInfoType> => {
+export const updateCompany = async (id: string, payload: any): Promise<Company> => {
   try {
     const response = await axiosInstance.put(ENDPOINT_PATHS.companyData.companyInfo.updateCompany(id), {
       ...payload,

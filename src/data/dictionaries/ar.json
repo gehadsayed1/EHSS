@@ -888,6 +888,16 @@
         "eastern": "المنطقة الشرقية",
         "western": "المنطقة الغربية",
         "central": "المنطقة الوسطى"
+      },
+      "validation": {
+        "name_required": "اسم الشركة مطلوب",
+        "name_ar_required": "اسم الشركة (بالعربية) مطلوب",
+        "commercial_register_required": "السجل التجاري مطلوب",
+        "activity_required": "نشاط الشركة مطلوب",
+        "address_ar_required": "عنوان الشركة (بالعربية) مطلوب",
+        "invalid_format": "صيغة الملف غير مدعومة، مسموح فقط بـ JPEG, PNG, WebP",
+        "max_size": "حجم الملف كبير جداً، الحد الأقصى 5 ميجابايت",
+        "select_valid_file": "يرجى اختيار ملف صحيح"
       }
     },
     "safetyRoles": {
@@ -943,6 +953,7 @@
       "policyStatus": "حالة السياسة",
       "statusActive": "نشطة",
       "statusInactive": "غير نشطة",
+      "statusDraft": "مسودة",
       "actions": "العمليات",
       "signature": "التوقيع",
       "reviewDate": "تاريخ المراجعة القادمة",
@@ -961,6 +972,8 @@
       "Action": "الإجراء",
       "safetyDistribution": "توزيع السياسة",
       "safetyAddApproval": "إضافة اعتماد",
+      "chooseJob": "اختر الوظيفة",
+      "currentSignature": "التوقيع الحالي",
       "policyApproval": {
         "dialogTitle": "إضافة اعتماد للسياسة",
         "approverName": "اسم المعتمد",

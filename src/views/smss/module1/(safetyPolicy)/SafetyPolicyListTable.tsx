@@ -54,6 +54,15 @@ import { SafetyApprovalsDialog } from './SafetyApprovalsDialog'
 import { SafetyDistributeDialog } from './SafetyDistributeDialog'
 import OptionMenu from '@/@core/components/option-menu'
 import SafetyPolicyViewDialog from './SafetyPolicyViewDialog'
+import type { FilterField } from '../SearchFilterBar'
+import SearchFilterBar from '../SearchFilterBar'
+import type { DepartmentType } from '@/types/smss/module1Types'
+import { getDepartments } from '@/services/departmentService'
+import { getRoles } from '@/services/rolesService'
+import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import { getExternalEntities } from '@/services/externalEntitesServices'
+import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
+import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -130,6 +139,13 @@ const SafetyPolicyListTable = () => {
   const tableRef = useRef<HTMLDivElement>(null)
   const params = useParams()
 
+  const [Options, setOptions] = useState<{
+    departments: DepartmentType[]
+    roles: any
+    employees: Employee[]
+    entities: ExternalEntitiesType[]
+  }>()
+
   const { lang: locale } = params
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
@@ -141,6 +157,28 @@ const SafetyPolicyListTable = () => {
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
+  useEffect(() => {
+    const fetchDeps = async () => {
+      try {
+        const [dep, roles, emps, ents] = await Promise.all([
+          getDepartments(),
+          getRoles(),
+          employeesService.getPagedEmployees({ PageSize: 1000 }),
+          getExternalEntities()
+        ])
+
+        setOptions({
+          departments: dep || [],
+          roles: roles || [],
+          employees: emps.items || [],
+          entities: ents || []
+        })
+      } catch (error) {}
+    }
+
+    fetchDeps()
+  }, [])
 
   // استخدام الـ Custom Hook
   const {
@@ -170,6 +208,7 @@ const SafetyPolicyListTable = () => {
       document.body.appendChild(link)
       link.click()
       link.remove()
+      console.log(response, link)
     } catch (error) {
       console.error('PDF Download failed', error)
     }
@@ -211,12 +250,21 @@ const SafetyPolicyListTable = () => {
       }),
 
       // هنا افترضت وجود حقل status في الـ API
-      columnHelper.accessor('pdfUrl' as any, {
+      columnHelper.accessor('status' as any, {
         header: dictionary['module_1'].safetyPolicy.policyStatus,
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
-            <i className='ri-checkbox-circle-fill text-success' />
-            <Typography>{dictionary['module_1'].safetyPolicy.statusActive} </Typography>
+            {row.original.status.toLowerCase() == 'active' ? (
+              <>
+                <i className='ri-checkbox-circle-fill text-success' />
+                <Typography>{dictionary['module_1'].safetyPolicy.statusActive} </Typography>
+              </>
+            ) : (
+              <>
+                <i className='ri-checkbox-circle-fill text-error' />
+                <Typography>{dictionary['module_1'].safetyPolicy.statusDraft} </Typography>
+              </>
+            )}
           </div>
         )
       }),
@@ -225,7 +273,7 @@ const SafetyPolicyListTable = () => {
         header: dictionary['module_1'].safetyPolicy.actions,
         cell: ({ row }) => {
           const policyId = row.original.id
-          const isActive = row.original.status === 'active'
+          const isActive = row.original.status.toLowerCase() === 'active'
 
           return (
             <>
@@ -251,7 +299,14 @@ const SafetyPolicyListTable = () => {
                         children: <i className='ri-edit-box-line text-[22px] text-textSecondary' />
                       }}
                       dialog={SafetyPolicyFormTabs}
-                      dialogProps={{ mode: 'edit', data: row.original, policyId: policyId, refetch: refetch }}
+                      dialogProps={{
+                        mode: 'edit',
+                        data: row.original,
+                        policyId: policyId,
+                        refetch: refetch,
+                        depsOptions: Options?.departments,
+                        rolesOptions: Options?.roles
+                      }}
                     />
                   </span>
                 </Tooltip>
@@ -343,7 +398,12 @@ const SafetyPolicyListTable = () => {
                         children: <i className='ri-share-forward-line text-textSecondary' />
                       }}
                       dialog={SafetyDistributeDialog}
-                      dialogProps={{ policyId }}
+                      dialogProps={{
+                        policyId,
+                        deps: Options?.departments,
+                        employees: Options?.employees,
+                        entities: Options?.entities
+                      }}
                     />
                   </span>
                 </Tooltip>
@@ -368,7 +428,7 @@ const SafetyPolicyListTable = () => {
                         children: <i className='ri-check-double-line text-textSecondary' />
                       }}
                       dialog={SafetyApprovalsDialog}
-                      dialogProps={{ policyId, refetch }}
+                      dialogProps={{ policyId, refetch, Roles: Options?.roles }}
                     />
                   </span>
                 </Tooltip>
@@ -403,7 +463,7 @@ const SafetyPolicyListTable = () => {
         enableSorting: false
       })
     ],
-    [dictionary]
+    [dictionary, Options]
   )
 
   const pagination = useMemo(
@@ -486,6 +546,39 @@ const SafetyPolicyListTable = () => {
     pdf.save('table.pdf')
   }
 
+  const filterFields: FilterField[] = [
+    {
+      name: 'SearchTerm',
+      label: dictionary['module_1'].safetyPolicy.Search_Policies,
+      type: 'text',
+      size: { xs: 12, md: 4 }
+    },
+    {
+      name: 'status',
+      label: dictionary['module_1'].safetyPolicy.status,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        { value: 'Active', label: dictionary['module_1'].safetyPolicy.statusActive },
+        { value: 'Draft', label: dictionary['module_1'].safetyPolicy.statusDraft }
+      ],
+      size: { xs: 12, md: 2 }
+    },
+    {
+      name: 'ownerDepartmentId',
+      label: dictionary['module_1'].safetyPolicy.safetyPolicyView.department,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        ...Object.entries(dictionary['module_1'].entities.types).map(([key, label]) => ({
+          value: key,
+          label: label as string
+        }))
+      ],
+      size: { xs: 12, md: 2 }
+    }
+  ]
+
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
       <CardHeader
@@ -493,7 +586,7 @@ const SafetyPolicyListTable = () => {
         className='flex flex-wrap gap-4'
         action={
           <div className='flex items-center gap-2'>
-            <DebouncedInput
+            {/* <DebouncedInput
               value={queryParams.SearchTerm ?? ''}
               onChange={value => {
                 updateParams({
@@ -503,7 +596,7 @@ const SafetyPolicyListTable = () => {
               }}
               placeholder={dictionary['module_1'].safetyPolicy.Search_Policies}
               className='min-w-[200px]'
-            />
+            /> */}
 
             <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
               <OpenDialogOnElementClick
@@ -513,7 +606,7 @@ const SafetyPolicyListTable = () => {
                   className: 'h-full min-w-[140px]'
                 }}
                 dialog={SafetyPolicyFormTabs}
-                dialogProps={{ refetch: refetch }}
+                dialogProps={{ refetch: refetch, depsOptions: Options?.departments, rolesOptions: Options?.roles }}
               />
               <OpenDialogOnElementClick
                 element={Button}
@@ -529,6 +622,8 @@ const SafetyPolicyListTable = () => {
           </div>
         }
       />
+      <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
+
       <Box
         sx={{
           borderRadius: 0.2,

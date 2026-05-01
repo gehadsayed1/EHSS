@@ -44,6 +44,7 @@ import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServ
 import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
 import { SafetyPolicySchema } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import { getRoles } from '@/services/rolesService'
+import GlobalFileUploader from '../GlobalFileUploader'
 
 /* export const SafetyPolicySchema = v.object({
   // المجموعة 1
@@ -99,10 +100,20 @@ type SafetyPolicyFormTabsProps = {
   setOpen: (open: boolean) => void
   mode?: 'edit' | 'view'
   refetch: () => void
+  depsOptions: DepartmentType[]
+  rolesOptions: any
   policyId: string
 }
 
-const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' }: SafetyPolicyFormTabsProps) => {
+const SafetyPolicyFormTabs = ({
+  open,
+  setOpen,
+  refetch,
+  policyId,
+  depsOptions,
+  rolesOptions,
+  mode = 'edit'
+}: SafetyPolicyFormTabsProps) => {
   const isView = mode === 'view'
   const params = useParams()
 
@@ -111,8 +122,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
   const dictionary = useDictionary()
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [depsOptions, setDepsOptions] = useState<DepartmentType[]>([])
-  const [rolesOptions, setRolesOptions] = useState<any[]>([])
+
   const [policy, setPolicy] = useState<SafetyPolicySchema | null>(null)
 
   const [tabValue, setTabValue] = useState('basic')
@@ -135,27 +145,6 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
     setOpen(false)
   }
 
-  useEffect(() => {
-    const fetchDeps = async () => {
-      try {
-        setLoading(true)
-
-        const [dep, roles] = await Promise.all([getDepartments(), getRoles()])
-
-        setDepsOptions(dep)
-        setRolesOptions(roles)
-      } catch (error) {
-        console.error('Failed to fetch Deps', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    if (!open) return
-
-    fetchDeps()
-  }, [locale, open])
-
   const {
     control,
     handleSubmit,
@@ -163,6 +152,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
     setValue,
     setFocus,
     reset,
+    watch,
     trigger,
     formState: { errors }
   } = useForm<SafetyPolicySchema>({
@@ -219,8 +209,53 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
         const policyResponse = await safetyPolicyService.getPolicyById(id)
 
         if (policyResponse && policyResponse.data) {
-          setPolicy(policyResponse.data)
+          const incomingData = policyResponse.data
+          const incomingDataSections = policyResponse.data.sections
+          const currentValues = getValues() as any
 
+          const sectionMapping: Record<number, string> = {
+            2: 'introduction',
+            3: 'vision',
+            4: 'objectives',
+            5: 'values',
+            6: 'managementCommitments',
+            7: 'rightsAndDuties',
+            8: 'riskManagementPlans',
+            9: 'riskMatrix',
+            10: 'controlSystems',
+            11: 'auditSchedules',
+            12: 'safetyRecords',
+            13: 'contractRequirements',
+            14: 'performanceCriteria',
+            15: 'trainingSystem',
+            16: 'communicationMethods',
+            17: 'reportingSystem',
+            18: 'firstAidTeam'
+          }
+
+          const sectionsData: any = {}
+
+          if (Array.isArray(incomingDataSections)) {
+            incomingDataSections.forEach((section: any) => {
+              const key = sectionMapping[section.sectionNumber]
+
+              if (key) {
+                sectionsData[key] = section.content || ''
+                sectionsData[`${key}Ar`] = section.contentAr || ''
+              }
+
+              // معالجة التاريخ (سكشن 19 مثلاً)
+              if (section.sectionNumber === 19) {
+                sectionsData['effectiveDate'] = section.content
+                  ? new Date(section.content).toISOString().split('T')[0]
+                  : ''
+              }
+            })
+            console.log(sectionsData)
+          }
+
+          setPolicy(policyResponse.data)
+          console.log(policyResponse.data)
           const titlesOrder = ['preparedBy', 'safetyManager', 'owner', 'officialBody']
 
           const defaultValues = {
@@ -234,8 +269,31 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
             }))
           }
 
-          const currentValues = getValues() as any
-          const incomingData = policyResponse.data
+          const serverApprovals = incomingData.approvals || [] // تأكد من مكانها في الـ response
+
+          let formattedApprovals = []
+
+          if (serverApprovals.length > 0) {
+            formattedApprovals = serverApprovals.map((item: any) => ({
+              approverName: item.approverName || '',
+              approverRole: item.approverRole || '',
+              approverRoleAr: item.approverRoleAr || '',
+              approverTitle: item.approverTitle || '',
+
+              signatureImageUrl: `${process.env.NEXT_PUBLIC_DATABASE_URL}${item.signatureImageUrl}` || '',
+
+              signatureImageBase64: ''
+            }))
+          } else {
+            const titlesOrder = ['preparedBy', 'safetyManager', 'owner', 'officialBody']
+
+            formattedApprovals = titlesOrder.map(title => ({
+              approverName: '',
+              approverRole: '',
+              approverTitle: title,
+              signatureImageBase64: ''
+            }))
+          }
 
           const cleanIncomingData = Object.entries(incomingData).reduce((acc, [key, value]) => {
             const isDateKey = key.toLowerCase().includes('date')
@@ -279,7 +337,9 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
             {
               ...defaultValues,
               ...currentValues,
-              ...cleanIncomingData
+              ...sectionsData,
+              ...cleanIncomingData,
+              approvals: formattedApprovals
             },
             {
               keepDefaultValues: true,
@@ -446,7 +506,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
         console.log('تم حفظ السياسة بالكامل بنجاح!')
         console.log(response.data)
 
-        if (response.data.id || policyId) {
+        if ((response.data.id || policyId) && data.pdfUrl && data.pdfUrl instanceof File) {
           let policyIdToSent = response.data.id ?? policyId
           const PolicyFormData = new FormData()
 
@@ -679,8 +739,8 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                           error={!!fieldState.error}
                           helperText={fieldState.error?.message}
                         >
-                          <MenuItem value='draft'>مسودة</MenuItem>
-                          <MenuItem value='active'>سارية</MenuItem>
+                          <MenuItem value='Draft'>{dictionary['module_1'].safetyPolicy.statusDraft}</MenuItem>
+                          <MenuItem value='Active'>{dictionary['module_1'].safetyPolicy.statusActive}</MenuItem>
                         </TextField>
                       )}
                     />
@@ -720,7 +780,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                         key='pdf-uploader-field'
                         control={control}
                         render={({ field, fieldState }) => (
-                          <FileUploader
+                          <GlobalFileUploader
                             value={field.value}
                             onChange={field.onChange}
                             acceptType='pdf'
@@ -1013,7 +1073,7 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                               renderInput={params => (
                                 <TextField
                                   {...params}
-                                  label='اختر الوظيفة'
+                                  label={dictionary['module_1'].safetyPolicy.chooseJob}
                                   error={!!fieldState.error}
                                   helperText={fieldState.error?.message}
                                 />
@@ -1026,22 +1086,39 @@ const SafetyPolicyFormTabs = ({ open, setOpen, refetch, policyId, mode = 'edit' 
                         <Controller
                           name={`approvals.${index}.signatureImageBase64` as any}
                           control={control}
-                          render={({ field, fieldState }) => (
-                            <div>
-                              <Typography variant='caption' sx={{ mb: 1, display: 'block' }}>
-                                {dictionary['module_1'].safetyPolicy.signature}
-                              </Typography>
-                              <SignaturePadField
-                                value={field.value}
-                                onChange={data => {
-                                  if (data !== field.value) {
+                          render={({ field, fieldState }) => {
+                            const existingImageUrl = watch(`approvals.${index}.signatureImageUrl` as any)
+
+                            return (
+                              <div className='space-y-2'>
+                                <Typography variant='caption' sx={{ mb: 1, display: 'block' }}>
+                                  {dictionary['module_1'].safetyPolicy.signature}
+                                </Typography>
+
+                                {existingImageUrl && !field.value && (
+                                  <div className='mb-2 p-2 border rounded bg-gray-50'>
+                                    <Typography variant='overline'>
+                                      {dictionary['module_1'].safetyPolicy.currentSignature}:
+                                    </Typography>
+                                    <img
+                                      src={existingImageUrl}
+                                      alt='Current Signature'
+                                      style={{ maxHeight: '100px', display: 'block' }}
+                                    />
+                                  </div>
+                                )}
+
+                                <SignaturePadField
+                                  value={field.value}
+                                  onChange={data => {
                                     field.onChange(data)
-                                  }
-                                }}
-                              />
-                              {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
-                            </div>
-                          )}
+                                  }}
+                                />
+
+                                {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
+                              </div>
+                            )
+                          }}
                         />
                       </div>
                     ))}
