@@ -30,80 +30,8 @@ import {
   updateCompany,
   uploadCompanyLogo
 } from '@/services/(companyDataModule)/companyInfoService'
-
-export const companyInfoSchemaOld = v.object({
-  latitude: v.optional(v.string()),
-  longitude: v.optional(v.string()),
-  companyName: v.pipe(v.string(), v.nonEmpty('Company name is required')),
-
-  companyActivity: v.pipe(v.string(), v.nonEmpty('Company activity is required')),
-
-  commercialRegister: v.pipe(v.string(), v.nonEmpty('Commercial register is required')),
-
-  industrialLicense: v.optional(v.string()),
-
-  companyAddress: v.pipe(v.string(), v.nonEmpty('Company address is required')),
-
-  city: v.pipe(v.string(), v.nonEmpty('City is required')),
-
-  region: v.pipe(v.string(), v.nonEmpty('Region is required')),
-
-  postalCode: v.optional(v.string()),
-
-  mapLocation: v.optional(v.string()),
-
-  employeeCount: v.pipe(v.number(), v.minValue(1, 'Employee count must be greater than 0')),
-  companyLogo: v.optional(
-    v.pipe(
-      v.instance(File, 'Please select a valid file'),
-      v.mimeType(['image/jpeg', 'image/png', 'image/webp'], 'Only JPEG, PNG and WebP are allowed'),
-      v.maxSize(1024 * 1024 * 5, 'Max file size is 5MB')
-    )
-  )
-})
-
-export const companyInfoSchema = v.object({
-  latitude: v.optional(v.number()),
-  longitude: v.optional(v.number()),
-  name: v.pipe(v.string(), v.nonEmpty('Company name is required')),
-  nameAr: v.pipe(v.string(), v.nonEmpty('Company name (Arabic) is required')),
-
-  commercialRegister: v.pipe(v.string(), v.nonEmpty('Commercial register is required')),
-
-  taxNumber: v.optional(v.string()),
-
-  industrialLicense: v.optional(v.string()),
-
-  activityId: v.pipe(v.number(), v.minValue(1, 'Company activity is required')),
-
-  address: v.optional(v.string()),
-  addressAr: v.pipe(v.string(), v.nonEmpty('Company address (Arabic) is required')),
-
-  cityId: v.optional(v.number()),
-  regionId: v.optional(v.number()),
-
-  postalCode: v.optional(v.string()),
-
-  mapLocation: v.optional(v.string()),
-
-  phoneNumber: v.optional(v.string()),
-
-  email: v.optional(v.string()),
-
-  website: v.optional(v.string()),
-
-  totalEmployees: v.optional(v.string()),
-
-  companyLogo: v.optional(
-    v.pipe(
-      v.instance(File, 'Please select a valid file'),
-      v.mimeType(['image/jpeg', 'image/png', 'image/webp'], 'Only JPEG, PNG and WebP are allowed'),
-      v.maxSize(1024 * 1024 * 5, 'Max file size is 5MB')
-    )
-  )
-})
-
-export type CompanyInfoSchema = v.InferInput<typeof companyInfoSchema>
+import { companyInfoSchema, type CompanyInfoSchemaType } from '@/types/smss/companyDataModule/companyInfoTypes'
+import GlobalFileUploader from './GlobalFileUploader'
 
 export default function CompanyInfo() {
   const [activityOptions, setActivityOptions] = useState<{ label: string; value: number }[]>([])
@@ -111,9 +39,10 @@ export default function CompanyInfo() {
   const [cityOptions, setCityOptions] = useState<{ label: string; value: number }[]>([])
   const [loading, setLoading] = useState(true)
   const [existingCompanyId, setExistingCompanyId] = useState<string | null>(null)
-
+  const [companyData, setCompanyData] = useState<CompanyInfoSchemaType>()
   const dictionary = useDictionary()
   const { settings } = useSettings()
+  const schema = companyInfoSchema(dictionary.module_1.companyInfo.validation)
 
   // CHECK IF THERE'S COMPANY
   useEffect(() => {
@@ -123,7 +52,8 @@ export default function CompanyInfo() {
 
         if (companyData && companyData.id) {
           setExistingCompanyId(companyData.id)
-
+          setCompanyData(companyData)
+          console.log(companyData)
           reset({
             ...companyData,
             totalEmployees: String(companyData.totalEmployees ?? '0'),
@@ -144,10 +74,12 @@ export default function CompanyInfo() {
     control,
     handleSubmit,
     setValue,
+    getValues,
     reset,
-    formState: { errors }
-  } = useForm<CompanyInfoSchema>({
-    resolver: valibotResolver(companyInfoSchema),
+
+    formState: { errors, isSubmitting }
+  } = useForm<CompanyInfoSchemaType>({
+    resolver: valibotResolver(schema),
     defaultValues: {
       name: '',
       nameAr: '',
@@ -171,7 +103,7 @@ export default function CompanyInfo() {
     }
   })
 
-  const onSubmit = async (data: CompanyInfoSchema) => {
+  const onSubmit = async (data: CompanyInfoSchemaType) => {
     console.log(data)
 
     try {
@@ -215,6 +147,23 @@ export default function CompanyInfo() {
 
   useEffect(() => {
     const initLocation = async () => {
+      const lat = companyData?.latitude
+      const lng = companyData?.longitude
+      const location = companyData?.mapLocation
+
+      if (lat && lng) {
+        setPos([Number(lat), Number(lng)])
+        console.log(lat, lng)
+        setValue('latitude', lat as any)
+        setValue('longitude', lng as any)
+
+        if (location) {
+          setValue('mapLocation', location as any)
+        }
+
+        return
+      }
+
       const setDefaultData = async (lat: number, lng: number) => {
         setPos([lat, lng])
         setValue('latitude', lat as any)
@@ -231,12 +180,8 @@ export default function CompanyInfo() {
 
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition(
-          async position => {
-            await setDefaultData(position.coords.latitude, position.coords.longitude)
-          },
-          async error => {
-            await setDefaultData(defaultPos[0], defaultPos[1])
-          }
+          pos => setDefaultData(pos.coords.latitude, pos.coords.longitude),
+          () => setDefaultData(defaultPos[0], defaultPos[1])
         )
       } else {
         await setDefaultData(defaultPos[0], defaultPos[1])
@@ -284,6 +229,11 @@ export default function CompanyInfo() {
   }, [locale])
 
   const handleMapUpdate = async (lat: number, lng: number) => {
+    setValue('latitude', `${lat}` as any)
+    setValue('longitude', `${lng}` as any)
+
+    const currentLocation = getValues('mapLocation')
+
     if (lat) setValue('latitude', lat as any)
     if (lng) setValue('longitude', lng as any)
 
@@ -558,25 +508,11 @@ export default function CompanyInfo() {
                       control={control}
                       render={({ field }) => <TextField {...field} fullWidth className='flex-[4]' />}
                     />
-                    {/* <OpenDialogOnElementClick
-                      element={Button}
-                      elementProps={{
-                        ...buttonProps(dictionary['shared'].pick, 'primary', 'contained'),
-                        className: 'flex-[1] h-full rounded-[50px]'
-                      }}
-                      dialog={MapPicker}
-                      dialogProps={{
-                        setValue,
-                        latField: 'latitude',
-                        lngField: 'longitude',
-                        addressField: 'mapLocation'
-                      }}
-                    /> */}
                   </div>
                 </div>
                 <div className='grid grid-cols-1 p-[16px] rounded-[24px] bg-[var(--c1-bg-color)] col-span-2 mt-[8px] gap-4'>
                   <div className='overflow-hidden rounded-[24px]'>
-                    <DynamicMap onChange={handleMapUpdate} />
+                    <DynamicMap value={pos} onChange={handleMapUpdate} />
                   </div>
                 </div>
 
@@ -675,18 +611,33 @@ export default function CompanyInfo() {
                 <Controller
                   name='companyLogo'
                   control={control}
-                  render={({ field, fieldState }) => (
-                    <FileUploader
-                      value={field.value}
-                      onChange={field.onChange}
-                      error={fieldState.error?.message}
-                      label={dictionary['module_1'].companyInfo.companyLogo}
-                    />
-                  )}
+                  render={({ field, fieldState }) => {
+                    const currentValue = field.value ?? getValues('logoUrl')
+
+                    const displayValue =
+                      typeof currentValue === 'string' && currentValue.startsWith('http') === false
+                        ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${currentValue}`
+                        : currentValue
+
+                    return (
+                      <GlobalFileUploader
+                        value={displayValue}
+                        onChange={field.onChange}
+                        error={fieldState.error?.message}
+                        label={dictionary['module_1'].companyInfo.companyLogo}
+                      />
+                    )
+                  }}
                 />{' '}
               </div>
             </div>
-            <Button fullWidth variant='contained' type='submit'>
+            <Button
+              fullWidth
+              variant='contained'
+              type='submit'
+              disabled={isSubmitting}
+              startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
+            >
               {dictionary['module_1'].companyInfo.submit}
             </Button>
           </form>

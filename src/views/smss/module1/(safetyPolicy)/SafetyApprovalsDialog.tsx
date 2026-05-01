@@ -35,7 +35,7 @@ type ApprovalSchemaType = ReturnType<typeof getApprovalSchema>
 
 export type ApprovalType = v.InferOutput<ApprovalSchemaType>
 
-export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any) => {
+export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch, Roles }: any) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const dictionary = useDictionary().module_1.safetyPolicy
   const schema = getApprovalSchema(dictionary)
@@ -43,20 +43,6 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any)
   const params = useParams()
 
   const { lang: locale } = params
-
-  const [options, setOptions] = useState<any>({
-    Roles: []
-  })
-
-  useEffect(() => {
-    const fetchOptions = async () => {
-      const [roles] = await Promise.all([getRoles()])
-
-      setOptions({ Roles: roles })
-    }
-
-    if (open) fetchOptions()
-  }, [open])
 
   // 1. إعداد الفورم
   const {
@@ -138,9 +124,9 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any)
               render={({ field }) => (
                 <Autocomplete
                   fullWidth
-                  options={options.Roles || []}
+                  options={Roles || []}
                   getOptionLabel={option => (typeof option === 'string' ? option : option.name || '')}
-                  value={options.Roles.find((r: any) => r.name === field.value) || field.value || null}
+                  value={Roles.find((r: any) => r.name === field.value) || field.value || null}
                   freeSolo
                   renderOption={(props, option) => (
                     <li {...props} key={option.id || option.name}>
@@ -172,9 +158,9 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch }: any)
               render={({ field }) => (
                 <Autocomplete
                   fullWidth
-                  options={options.Roles || []}
+                  options={Roles || []}
                   getOptionLabel={option => (typeof option === 'string' ? option : option.name || '')}
-                  value={options.Roles.find((r: any) => r.name === field.value) || field.value || null}
+                  value={Roles.find((r: any) => r.name === field.value) || field.value || null}
                   freeSolo
                   renderOption={(props, option) => (
                     <li {...props} key={option.id}>

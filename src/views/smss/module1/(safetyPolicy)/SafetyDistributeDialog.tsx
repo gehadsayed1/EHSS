@@ -12,6 +12,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { getDepartments } from '@/services/departmentService'
 import { getEmployees } from '@/services/employeesService'
 import { getExternalEntities } from '@/services/externalEntitesServices'
+import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 
 // Distribution Schema
 export const getDistributionSchema = (dict: any) =>
@@ -26,28 +27,12 @@ export const getDistributionSchema = (dict: any) =>
 // 2. Export Type
 export type DistributeType = v.InferOutput<ReturnType<typeof getDistributionSchema>>
 
-export const SafetyDistributeDialog = ({ open, setOpen, policyId }: any) => {
+export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employees, entities }: any) => {
   const dictionary = useDictionary().module_1.safetyPolicy
   const schema = getDistributionSchema(dictionary)
   const params = useParams()
 
   const { lang: locale } = params
-
-  const [options, setOptions] = useState({
-    departments: [],
-    employees: [],
-    entities: []
-  })
-
-  useEffect(() => {
-    const fetchOptions = async () => {
-      const [deps, emps, ents] = await Promise.all([getDepartments(), getEmployees(), getExternalEntities()])
-
-      setOptions({ departments: deps, employees: emps, entities: ents })
-    }
-
-    if (open) fetchOptions()
-  }, [open])
 
   const {
     register,
@@ -82,7 +67,7 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId }: any) => {
             render={({ field }) => (
               <Autocomplete
                 multiple
-                options={options.departments || []}
+                options={deps || []}
                 getOptionLabel={(option: any) => (locale == 'ar' ? option.nameAr : option.name || '')}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={(_, data) => field.onChange(data.map(i => i.id))}
@@ -104,7 +89,8 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId }: any) => {
             render={({ field }) => (
               <Autocomplete
                 multiple
-                options={options.employees || []}
+                options={employees || []}
+                getOptionKey={(option: any) => option.id}
                 getOptionLabel={(option: any) => option.fullName || ''}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={(_, data) => field.onChange(data.map(i => i.id))}
@@ -122,7 +108,7 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId }: any) => {
             render={({ field }) => (
               <Autocomplete
                 multiple
-                options={options.entities || []}
+                options={entities || []}
                 getOptionLabel={(option: any) => (locale == 'ar' ? option.nameAr : option.name || '')}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={(_, data) => field.onChange(data.map(i => i.id))}
