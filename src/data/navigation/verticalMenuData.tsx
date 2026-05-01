@@ -338,6 +338,24 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           ]
         },
 
+        // Lookups
+        {
+          label: (dictionary['navigation'] as any)?.lookups_title || 'Lookup Management',
+          icon: 'ri-database-2-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.lookups_list || 'Lookups',
+              href: '/lookups',
+              icon: 'ri-list-settings-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.lookups_statistics || 'Lookup Statistics',
+              href: '/lookups/statistics',
+              icon: 'ri-bar-chart-2-line'
+            }
+          ]
+        },
+
         // Audit Logs
         {
           label: (dictionary['navigation'] as any)?.auditLogs_title || 'Audit Logs',

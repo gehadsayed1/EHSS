@@ -69,6 +69,18 @@ export const CACHE_TAGS = {
   sites: 'sites',
   /** Activities lookup — revalidate on activity mutations */
   activities: 'activities',
+  /** Invalidate: update of a specific activity record */
+  activityById: (id: string) => `activity-${id}`,
+  /** Regions lookup — revalidate on region mutations */
+  regions: 'regions',
+  /** Invalidate: update of a specific region record */
+  regionById: (id: string) => `region-${id}`,
+  /** Cities lookup — revalidate on city mutations */
+  cities: 'cities',
+  /** Invalidate: update of a specific city record */
+  cityById: (id: string) => `city-${id}`,
+  /** Lookup module aggregate statistics */
+  lookupStatistics: 'lookup-statistics',
 
   // ── Audit Logs domain ──────────────────────────────────────────────────────
   /** Audit log list — append-only, never invalidated by mutations in this app */

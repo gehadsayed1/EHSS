@@ -208,7 +208,10 @@
     "auditLogs_services": {
       "dashboard": "لوحة التحكم",
       "list": "سجلات النشاط"
-    }
+    },
+    "lookups_title": "إدارة القوائم المرجعية",
+    "lookups_list": "القوائم المرجعية",
+    "lookups_statistics": "إحصائيات القوائم"
   },
   "register": {
     "title": "سجل للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",
@@ -3609,6 +3612,238 @@
     "header": {
       "showStats": "عرض الإحصائيات",
       "hideStats": "إخفاء الإحصائيات"
+    }
+  },
+  "lookups": {
+    "common": {
+      "noResults": "لا توجد نتائج",
+      "noResultsHint": "حاول تعديل الفلاتر",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "add": "إضافة",
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "results": "نتيجة",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteMessage": "هل أنت متأكد من حذف هذا العنصر؟",
+      "deleteSuccess": "تم الحذف بنجاح",
+      "deleteFailed": "فشل الحذف",
+      "loadFailed": "فشل تحميل البيانات",
+      "saveFailed": "فشل الحفظ",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "activate": "تفعيل",
+      "deactivate": "إلغاء التفعيل",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "page": {
+      "title": "إدارة القوائم المرجعية",
+      "subtitle": "إدارة الأنشطة والمدن والمناطق"
+    },
+    "tabs": {
+      "activities": "الأنشطة",
+      "cities": "المدن",
+      "regions": "المناطق"
+    },
+    "activities": {
+      "title": "الأنشطة",
+      "subtitle": "إدارة بيانات الأنشطة المرجعية",
+      "addNew": "إضافة نشاط",
+      "noItems": "لا توجد أنشطة",
+      "noItemsHint": "ابدأ بإضافة أول نشاط",
+      "columns": {
+        "code": "الرمز",
+        "name": "الاسم",
+        "description": "الوصف",
+        "displayOrder": "الترتيب",
+        "status": "الحالة",
+        "createdAt": "تاريخ الإنشاء",
+        "actions": "الإجراءات"
+      },
+      "filter": {
+        "searchLabel": "البحث في الأنشطة...",
+        "status": "الحالة",
+        "allStatuses": "جميع الحالات",
+        "label": "الفلاتر",
+        "clearAll": "مسح الكل"
+      },
+      "delete": {
+        "title": "حذف النشاط",
+        "message": "هل أنت متأكد من حذف النشاط {code}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "success": "تم حذف النشاط بنجاح",
+        "failed": "فشل حذف النشاط"
+      },
+      "snackbar": {
+        "created": "تم إنشاء النشاط بنجاح",
+        "updated": "تم تحديث النشاط بنجاح",
+        "loadFailed": "فشل تحميل الأنشطة",
+        "toggleSuccess": "تم تحديث حالة النشاط",
+        "toggleFailed": "فشل تحديث حالة النشاط"
+      },
+      "form": {
+        "addTitle": "إضافة نشاط",
+        "editTitle": "تعديل النشاط",
+        "subtitle": "أدخل تفاصيل النشاط باللغتين",
+        "code": "الرمز",
+        "name": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "description": "الوصف (EN)",
+        "descriptionAr": "الوصف (AR)",
+        "displayOrder": "ترتيب العرض",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "الرمز الفريد وترتيب العرض لهذا النشاط",
+        "nameSection": "الاسم",
+        "nameSectionSubtitle": "اسم النشاط بالإنجليزية والعربية",
+        "descriptionSection": "الوصف",
+        "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية"
+      }
+    },
+    "regions": {
+      "title": "المناطق",
+      "subtitle": "إدارة بيانات المناطق المرجعية",
+      "addNew": "إضافة منطقة",
+      "noItems": "لا توجد مناطق",
+      "noItemsHint": "ابدأ بإضافة أول منطقة",
+      "columns": {
+        "code": "الرمز",
+        "name": "الاسم",
+        "description": "الوصف",
+        "displayOrder": "الترتيب",
+        "cities": "المدن",
+        "status": "الحالة",
+        "createdAt": "تاريخ الإنشاء",
+        "actions": "الإجراءات"
+      },
+      "filter": {
+        "searchLabel": "البحث في المناطق...",
+        "status": "الحالة",
+        "allStatuses": "جميع الحالات",
+        "label": "الفلاتر",
+        "clearAll": "مسح الكل"
+      },
+      "delete": {
+        "title": "حذف المنطقة",
+        "message": "هل أنت متأكد من حذف المنطقة {code}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "success": "تم حذف المنطقة بنجاح",
+        "failed": "فشل حذف المنطقة"
+      },
+      "snackbar": {
+        "created": "تم إنشاء المنطقة بنجاح",
+        "updated": "تم تحديث المنطقة بنجاح",
+        "loadFailed": "فشل تحميل المناطق",
+        "toggleSuccess": "تم تحديث حالة المنطقة",
+        "toggleFailed": "فشل تحديث حالة المنطقة"
+      },
+      "form": {
+        "addTitle": "إضافة منطقة",
+        "editTitle": "تعديل المنطقة",
+        "subtitle": "أدخل تفاصيل المنطقة باللغتين",
+        "code": "الرمز",
+        "name": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "description": "الوصف (EN)",
+        "descriptionAr": "الوصف (AR)",
+        "displayOrder": "ترتيب العرض",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "الرمز الفريد وترتيب العرض لهذه المنطقة",
+        "nameSection": "الاسم",
+        "nameSectionSubtitle": "اسم المنطقة بالإنجليزية والعربية",
+        "descriptionSection": "الوصف",
+        "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية"
+      }
+    },
+    "cities": {
+      "title": "المدن",
+      "subtitle": "إدارة بيانات المدن المرجعية",
+      "addNew": "إضافة مدينة",
+      "noItems": "لا توجد مدن",
+      "noItemsHint": "ابدأ بإضافة أول مدينة",
+      "columns": {
+        "code": "الرمز",
+        "name": "الاسم",
+        "region": "المنطقة",
+        "displayOrder": "الترتيب",
+        "status": "الحالة",
+        "createdAt": "تاريخ الإنشاء",
+        "actions": "الإجراءات"
+      },
+      "filter": {
+        "searchLabel": "البحث في المدن...",
+        "status": "الحالة",
+        "allStatuses": "جميع الحالات",
+        "region": "المنطقة",
+        "allRegions": "جميع المناطق",
+        "label": "الفلاتر",
+        "clearAll": "مسح الكل"
+      },
+      "delete": {
+        "title": "حذف المدينة",
+        "message": "هل أنت متأكد من حذف المدينة {code}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "success": "تم حذف المدينة بنجاح",
+        "failed": "فشل حذف المدينة"
+      },
+      "snackbar": {
+        "created": "تم إنشاء المدينة بنجاح",
+        "updated": "تم تحديث المدينة بنجاح",
+        "loadFailed": "فشل تحميل المدن",
+        "toggleSuccess": "تم تحديث حالة المدينة",
+        "toggleFailed": "فشل تحديث حالة المدينة"
+      },
+      "form": {
+        "addTitle": "إضافة مدينة",
+        "editTitle": "تعديل المدينة",
+        "subtitle": "أدخل تفاصيل المدينة وحدد المنطقة التابعة لها",
+        "code": "الرمز",
+        "name": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "regionCode": "المنطقة",
+        "displayOrder": "ترتيب العرض",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "الرمز الفريد وترتيب العرض لهذه المدينة",
+        "nameSection": "الاسم",
+        "nameSectionSubtitle": "اسم المدينة بالإنجليزية والعربية",
+        "regionSection": "المنطقة",
+        "regionSectionSubtitle": "اختر المنطقة التي تنتمي إليها هذه المدينة"
+      }
+    },
+    "statistics": {
+      "title": "إحصائيات القوائم المرجعية",
+      "subtitle": "نظرة عامة على جميع البيانات المرجعية",
+      "loadFailed": "فشل تحميل الإحصائيات",
+      "distribution": "التوزيع",
+      "relationshipGraph": "مخطط العلاقات",
+      "relationshipGraphSubtitle": "تسلسل المنطقة ← المدينة ← النشاط — مرر المؤشر على العقد للتعديل أو الحذف",
+      "citiesPerRegion": "المدن لكل منطقة",
+      "citiesPerRegionSubtitle": "عدد المدن التابعة لكل منطقة",
+      "noCities": "— لا توجد مدن",
+      "active": "نشطة",
+      "inactive": "غير نشطة",
+      "cards": {
+        "activities": "الأنشطة",
+        "cities": "المدن",
+        "regions": "المناطق"
+      },
+      "recentActivities": "الأنشطة الأخيرة",
+      "deleteDialog": {
+        "title": "تأكيد الحذف",
+        "message": "هل أنت متأكد من حذف {label}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "regionUpdated": "تم تحديث المنطقة بنجاح",
+        "regionCreated": "تم إنشاء المنطقة بنجاح",
+        "cityUpdated": "تم تحديث المدينة بنجاح",
+        "cityCreated": "تم إنشاء المدينة بنجاح",
+        "activityUpdated": "تم تحديث النشاط بنجاح",
+        "activityCreated": "تم إنشاء النشاط بنجاح",
+        "deleteSuccess": "تم الحذف بنجاح",
+        "deleteFailed": "فشل الحذف"
+      }
     }
   }
 }

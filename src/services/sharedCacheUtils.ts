@@ -14,6 +14,8 @@ import type { Department } from '@/server/queries/lookupQueries'
 import type { Site } from '@/services/sitesService'
 import type { Activity } from '@/services/activitiesService'
 import axiosInstance from '@/libs/axios'
+import type { LookupAllResponse } from '@/services/lookupService'
+import { getLookupAll } from '@/services/lookupService'
 
 // ─── In-memory caches ─────────────────────────────────────────────────────────────
 
@@ -21,6 +23,7 @@ let usersCache: User[] | null = null
 let departmentsCache: Department[] | null = null
 let sitesCache: Site[] | null = null
 let activitiesCache: Activity[] | null = null
+let lookupAllCache: LookupAllResponse | null = null
 
 const CACHE_TTL_MS = 5 * 60_000 // 5 minutes
 
@@ -28,6 +31,7 @@ let usersCacheTs = 0
 let departmentsCacheTs = 0
 let sitesCacheTs = 0
 let activitiesCacheTs = 0
+let lookupAllCacheTs = 0
 
 // ─── User cache ────────────────────────────────────────────────────────────────
 
@@ -130,6 +134,36 @@ export function invalidateAllLookupCaches(): void {
   invalidateDepartmentsCache()
   invalidateSitesCache()
   invalidateActivitiesCache()
+  lookupAllCache = null
+  lookupAllCacheTs = 0
+}
+
+// ─── LookupAll cache (W2 — /Lookup/all CSR fallback) ────────────────────────────
+
+/**
+ * Client-side cached version of GET /Lookup/all.
+ * Used as CSR fallback when SSR fails to provide allRegions/allCities/allActivities.
+ * 5-minute TTL — stale data is acceptable for dropdown population.
+ */
+export async function getLookupAllCached(): Promise<LookupAllResponse> {
+  if (lookupAllCache && Date.now() - lookupAllCacheTs < CACHE_TTL_MS) {
+    return lookupAllCache
+  }
+
+  try {
+    const data = await getLookupAll()
+    lookupAllCache = data
+    lookupAllCacheTs = Date.now()
+    return data
+  } catch (err) {
+    console.error('[getLookupAllCached] failed', err)
+    return { activities: [], cities: [], regions: [] }
+  }
+}
+
+export function invalidateLookupAllCache(): void {
+  lookupAllCache = null
+  lookupAllCacheTs = 0
 }
 
 // ─── Prefetch utilities ─────────────────────────────────────────────────────────
