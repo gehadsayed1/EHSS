@@ -12,62 +12,6 @@ export interface SafetyPolicyApproval {
   displayOrder?: number
 }
 
-/* export interface SafetyPolicy {
-  id?: string
-  policyNumber: string
-  version: string
-  effectiveDate?: string
-  reviewDate?: string
-  ownerDepartmentId?: string
-  ownerDepartmentName?: string
-  status?: string
-  policyPdf?: string
-
-  //2
-  companyName?: string
-  companyLogo?: any
-  introduction?: string
-  introductionAr?: string
-  vision?: string
-  visionAr?: string
-  objectives?: string
-  objectivesAr?: string
-  values?: string
-  valuesAr?: string
-  managementCommitments?: string
-  managementCommitmentsAr?: string
-  rightsAndDuties?: string
-  rightsAndDutiesAr?: string
-
-  /////////////////////3
-  riskManagementPlans?: string
-  riskManagementPlansAr?: string
-  riskMatrix?: string
-  riskMatrixAr?: string
-  controlSystems?: string
-  controlSystemsAr?: string
-  auditSchedules?: string
-  auditSchedulesAr?: string
-  safetyRecords?: string
-  safetyRecordsAr?: string
-  contractRequirements?: string
-  contractRequirementsAr?: string
-  performanceCriteria?: string
-  performanceCriteriaAr?: string
-  trainingSystem?: string
-  trainingSystemAr?: string
-  communicationMethods?: string
-  communicationMethodsAr?: string
-  reportingSystem?: string
-  reportingSystemAr?: string
-  firstAidTeam?: string
-  firstAidTeamAr?: string
-
-  //4
-  approvals?: SafetyPolicyApproval[]
-  pdfUrl?: string
-} */
-
 export const SafetyPolicySchema = v.object({
   companyName: v.optional(v.string()),
   companyLogo: v.nullish(
@@ -87,16 +31,17 @@ export const SafetyPolicySchema = v.object({
   status: v.pipe(v.string(), v.minLength(1, 'حالة السياسة مطلوبة')),
   pdfUrl: v.nullish(
     v.union([
+      // الحالة الأولى: ملف جديد
       v.pipe(
-        v.any(),
-        v.check(file => file instanceof File && file.size > 0, 'ملف السياسة مطلوب'),
-        v.check(
-          file => file instanceof File && file.size <= 1 * 1024 * 1024,
-          'حجم الملف يجب أن يكون أقل من 1 ميجابايت'
-        ),
-        v.check(file => file instanceof File && file.type === 'application/pdf', 'يجب رفع ملف بصيغة PDF فقط')
+        v.instance(File),
+        v.check(file => file.size > 0, 'ملف السياسة مطلوب'),
+        v.check(file => file.size <= 1 * 1024 * 1024, 'حجم الملف يجب أن يكون أقل من 1 ميجابايت'),
+        v.check(file => file.type === 'application/pdf', 'يجب رفع ملف بصيغة PDF فقط')
       ),
-      v.pipe(v.string(), v.minLength(1, 'ملف السياسة مطلوب'))
+
+      v.pipe(v.string(), v.minLength(1, 'ملف السياسة مطلوب')),
+
+      v.literal('')
     ])
   ),
   introduction: v.string(),
@@ -161,6 +106,7 @@ export type SafetyPolicySchema = v.InferInput<typeof SafetyPolicySchema>
 export interface SafetyPolicy extends SafetyPolicySchema {
   id?: string
   ownerDepartmentName: string
+  sections?: any
 }
 
 export interface SafetyPolicyParams {
