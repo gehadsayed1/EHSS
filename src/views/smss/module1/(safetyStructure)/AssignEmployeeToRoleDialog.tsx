@@ -11,15 +11,17 @@ import { useSettings } from '@/@core/hooks/useSettings'
 import { employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
 import type { EmployeeAssignmentSchemaType } from '@/types/smss/companyDataModule/safetyStructureTypes'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   roleId: number
   refetch?: () => void
+  EmployeesList?: Employee[]
 }
 
-export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refetch }: Props) {
+export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refetch, EmployeesList }: Props) {
   const { settings } = useSettings()
   const [loading, setLoading] = useState(false)
   const dictionary = useDictionary()
@@ -32,13 +34,6 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
       isPrimary: false
     }
   })
-
-  // mock employees (بدلها بالـ API عندك)
-  const employeesList = [
-    { id: '1', name: 'أحمد علي' },
-    { id: '2', name: 'سارة محمد' },
-    { id: '3', name: 'خالد حسن' }
-  ]
 
   const onSubmit = async (data: EmployeeAssignmentSchemaType) => {
     try {
@@ -95,11 +90,12 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
             control={control}
             render={({ field }) => (
               <TextField {...field} select label='الموظف' fullWidth>
-                {employeesList.map(emp => (
-                  <MenuItem key={emp.id} value={emp.id}>
-                    {emp.name}
-                  </MenuItem>
-                ))}
+                {EmployeesList &&
+                  EmployeesList.map(emp => (
+                    <MenuItem key={emp.id} value={emp.id}>
+                      {emp.fullName}
+                    </MenuItem>
+                  ))}
               </TextField>
             )}
           />

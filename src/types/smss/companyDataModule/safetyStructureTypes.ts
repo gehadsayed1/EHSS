@@ -46,6 +46,20 @@ export type EmployeeAssignmentSchemaType = v.InferInput<typeof employeeAssignmen
 export interface EmployeeAssignment extends EmployeeAssignmentSchemaType {
   id?: number
 }
+export interface AssignedEmployee {
+  id?: string
+  employeeId: string
+  employeeName: string
+  employeeNameAr: string
+  employeeNumber: string
+  safetyRoleId: number
+  safetyRoleName: string
+  safetyRoleNameAr: string
+  userName: string
+  hasUserAccount: boolean
+  isPrimary: boolean
+  endedAt: string | null
+}
 export interface AssignRolePayload {
   id?: any
 }
