@@ -1,70 +1,119 @@
-import type { PayloadAction } from '@reduxjs/toolkit'
-import { createSlice } from '@reduxjs/toolkit'
+/**
+ * Notification Redux slice — single source of truth.
+ *
+ * ─── Owns ────────────────────────────────────────────────────────────────────
+ *   notifications  — in-memory list, prepended on SignalR push
+ *   unreadCount    — live badge count, never derived from the list
+ *   totalCount     — total from last paged fetch (list page header)
+ *   totalPages     — total pages from last paged fetch
+ *   initialized    — whether the initial REST fetch has completed
+ *
+ * ─── Does NOT own ────────────────────────────────────────────────────────────
+ *   SignalR connection state — owned by useNotificationsRealtime
+ *   Pagination cursor        — owned by NotificationsListView local state
+ *
+ * ─── Isolation ───────────────────────────────────────────────────────────────
+ *   This slice is ONLY for the Notifications module.
+ *   AuditLog has its own slice (auditLogSlice) and must NOT touch this one.
+ */
 
-const initialState: any = {
+import { createSlice } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
+import type { NotificationItem, NotificationState } from '@/modules/notifications/types/notification.types'
+
+// ─── Initial state ────────────────────────────────────────────────────────────
+
+const initialState: NotificationState = {
   notifications: [],
   unreadCount: 0,
-  isConnected: false,
-  loading: false,
-  error: null
+  totalCount: 0,
+  totalPages: 1,
+  initialized: false
 }
+
+// ─── Slice ────────────────────────────────────────────────────────────────────
 
 export const notificationSlice = createSlice({
   name: 'notifications',
   initialState,
   reducers: {
-    addNotification: (state: any, action: PayloadAction<any>) => {
+    /**
+     * Called after the initial REST fetch completes.
+     * Replaces the in-memory list and syncs pagination metadata.
+     */
+    setNotifications: (
+      state,
+      action: PayloadAction<{
+        items: NotificationItem[]
+        totalCount: number
+        totalPages: number
+      }>
+    ) => {
+      state.notifications = action.payload.items
+      state.totalCount = action.payload.totalCount
+      state.totalPages = action.payload.totalPages
+      state.initialized = true
+    },
+
+    /**
+     * Called by useNotificationsRealtime when a SignalR push arrives.
+     * Prepends the new notification and increments the unread badge.
+     * Deduplication: silently drops if the ID already exists.
+     */
+    addNotification: (state, action: PayloadAction<NotificationItem>) => {
+      const exists = state.notifications.some(n => n.id === action.payload.id)
+
+      if (exists) return
+
       state.notifications.unshift(action.payload)
+      state.totalCount += 1
 
       if (!action.payload.isRead) {
         state.unreadCount += 1
       }
     },
 
-    setConnectionStatus: (state: any, action: PayloadAction<any>) => {
-      state.isConnected = action.payload
+    /**
+     * Called after GET /Notifications/unread-count resolves.
+     * Sets the authoritative count from the server.
+     */
+    setUnreadCount: (state, action: PayloadAction<number>) => {
+      state.unreadCount = action.payload
     },
 
-    markAsRead: (state: any, action: PayloadAction<any>) => {
-      const index = state.notifications.findIndex((n: any) => n.id === action.payload)
+    /**
+     * Called after POST /Notifications/{id}/read succeeds.
+     * Marks the notification in the list and decrements the badge.
+     */
+    markAsRead: (state, action: PayloadAction<string>) => {
+      const notification = state.notifications.find(n => n.id === action.payload)
 
-      if (index !== -1 && !state.notifications[index].isRead) {
-        state.notifications[index].isRead = true
+      if (notification && !notification.isRead) {
+        notification.isRead = true
         state.unreadCount = Math.max(0, state.unreadCount - 1)
       }
     },
 
-    markAllAsRead: (state: any) => {
-      state.notifications.forEach((n: any) => {
+    /**
+     * Called after POST /Notifications/read-all succeeds.
+     * Marks every notification in the list as read and resets the badge.
+     */
+    markAllAsRead: state => {
+      state.notifications.forEach(n => {
         n.isRead = true
       })
       state.unreadCount = 0
     },
 
-    removeNotification: (state: any, action: PayloadAction<any>) => {
-      state.notifications = state.notifications.filter((n: any) => n.id !== action.payload)
-    },
-
-    clearAllNotifications: (state: any) => {
-      state.notifications = []
-      state.unreadCount = 0
-    },
-
-    setNotificationError: (state: any, action: PayloadAction<any>) => {
-      state.error = action.payload
-      state.loading = false
-    }
+    /**
+     * Resets the slice to initial state.
+     * Called on logout or session expiry.
+     */
+    clearNotifications: () => initialState
   }
 })
 
-export const {
-  addNotification,
-  setConnectionStatus,
-  markAsRead,
-  markAllAsRead,
-  removeNotification,
-  clearAllNotifications,
-  setNotificationError
-} = notificationSlice.actions
+export const { setNotifications, addNotification, setUnreadCount, markAsRead, markAllAsRead, clearNotifications } =
+  notificationSlice.actions
 
 export default notificationSlice.reducer

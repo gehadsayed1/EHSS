@@ -136,5 +136,16 @@ export const ENDPOINT_PATHS = {
   },
   accidentRate: {
     calculate: 'https://project.demo.uvix10.com/SSMS/api/AccidentRate/calculate'
+  },
+
+  auditLogs: {
+    list: '/AuditLogs',
+    byId: (id: string) => `/AuditLogs/${id}`,
+    byUser: (userId: string) => `/AuditLogs/user/${userId}`,
+    myLogs: '/AuditLogs/my-logs',
+    byEntity: (entityName: string) => `/AuditLogs/entity/${encodeURIComponent(entityName)}`,
+    recent: '/AuditLogs/recent',
+    statistics: '/AuditLogs/statistics',
+    export: '/AuditLogs/export'
   }
 }

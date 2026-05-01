@@ -1,6 +1,6 @@
 # Cache Tags & Invalidation
 
-> All cache tags are defined in `src/server/cacheTags.ts`.  
+> All cache tags are defined in `src/server/cacheTags.ts`.
 > No magic strings anywhere else in the codebase.
 
 ---
@@ -44,7 +44,11 @@ export const CACHE_TAGS = {
   departments: 'departments',
   users: 'users',
   sites: 'sites',
-  activities: 'activities'
+  activities: 'activities',
+
+  // Audit Logs domain
+  auditLogs: 'audit-logs',
+  auditLogStats: 'audit-log-stats'
 } as const
 ```
 
@@ -107,7 +111,7 @@ return serverFetch<Department[]>(`/Departments/paged${query}`, {
 import { updateTag } from 'next/cache'
 import { CACHE_TAGS } from '@/server/cacheTags'
 
-// ✅ Correct — single argument
+// ✅ Correct — single argument, Next.js 16+
 updateTag(CACHE_TAGS.risks)
 updateTag(CACHE_TAGS.riskById(id))
 
@@ -131,6 +135,7 @@ Always use `updateTag` (Next.js 16+), not `revalidateTag`.
 | Sites             | `revalidate: 300, tags: [...]`              | Changes infrequently                       |
 | Activities        | `revalidate: 300, tags: [...]`              | Changes infrequently                       |
 | Statistics        | `tags: [CACHE_TAGS.statistics]`             | Invalidated on create/delete               |
+| Audit logs        | `tags: [CACHE_TAGS.auditLogs]`              | Append-only — never invalidated by app     |
 
 ---
 
@@ -140,3 +145,4 @@ Always use `updateTag` (Next.js 16+), not `revalidateTag`.
 2. Use it in the server query: `next: { tags: [CACHE_TAGS.yourTag] }`
 3. Call `updateTag(CACHE_TAGS.yourTag)` in the relevant Server Action(s)
 4. Never use the raw string anywhere else — always reference `CACHE_TAGS.yourTag`
+5. Document the new tag in the invalidation matrix above

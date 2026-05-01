@@ -203,6 +203,11 @@
       "documents": "الملفات",
       "categories": "إدارة التصنيفات",
       "dashboard": "لوحة التحكم"
+    },
+    "auditLogs_title": "سجلات التدقيق",
+    "auditLogs_services": {
+      "dashboard": "لوحة التحكم",
+      "list": "سجلات النشاط"
     }
   },
   "register": {
@@ -531,14 +536,12 @@
     "FillRequiredFields": "يرجى تعبئة جميع الحقول المطلوبة",
     "AssignedToRequired": "يرجى تحديد الشخص المسؤول",
     "DepartmentRequired": "يرجى تحديد القسم",
-    "WitnessName": "اسم الشاهد",
     "FullName": "الاسم بالكامل",
     "StatementPlaceholder": "ماذا أفاد الشاهد في موقع الحدث...",
     "FieldDateRequired": "التاريخ مطلوب",
     "FieldNotesRequired": "الملاحظات مطلوبة",
     "WitnessNameRequired": "اسم الشاهد مطلوب",
     "StatementRequired": "الإفادة مطلوبة",
-    "Delete": "حذف",
     "loading": "جاري تحميل البيانات...",
     "delete": "حذف",
     "archive": "أرشفة",
@@ -2427,7 +2430,6 @@
         "dueDate": "تاريخ الاستحقاق",
         "verificationStatus": "حالة التحقق",
         "actions": "الإجراءات",
-        "controlNumber": "رقم الإجراء",
         "control": "إجراء التحكم",
         "linkedRisk": "الخطر المرتبط",
         "type": "النوع",
@@ -3494,5 +3496,98 @@
     "toNavigate": "للتنقل",
     "toOpen": "للفتح",
     "toClose": "للإغلاق"
+  },
+  "auditLogs": {
+    "page": {
+      "title": "سجلات النشاط",
+      "subtitle": "سجل تدقيق كامل لإجراءات النظام ونشاط المستخدمين"
+    },
+    "table": {
+      "columns": {
+        "timestamp": "التوقيت",
+        "user": "المستخدم",
+        "action": "الإجراء",
+        "entity": "الكيان",
+        "entityId": "معرّف الكيان",
+        "ipAddress": "عنوان IP",
+        "status": "الحالة",
+        "detail": "التفاصيل"
+      },
+      "empty": "لا توجد سجلات تدقيق",
+      "tooltips": {
+        "viewDetail": "عرض التفاصيل"
+      }
+    },
+    "filters": {
+      "title": "الفلاتر",
+      "search": "بحث",
+      "searchPlaceholder": "البحث بالمستخدم أو الإجراء أو الكيان…",
+      "userId": "معرّف المستخدم",
+      "userIdPlaceholder": "تصفية حسب معرّف المستخدم",
+      "entity": "الكيان",
+      "entityPlaceholder": "مثال: Risk, Incident",
+      "from": "من",
+      "to": "إلى",
+      "clearAll": "مسح الكل",
+      "refresh": "تحديث",
+      "results": "نتائج",
+      "result": "نتيجة",
+      "chips": {
+        "search": "بحث",
+        "user": "مستخدم",
+        "entity": "كيان",
+        "from": "من",
+        "to": "إلى"
+      }
+    },
+    "stats": {
+      "totalLogs": "إجمالي السجلات",
+      "todayLogs": "سجلات اليوم",
+      "uniqueUsers": "المستخدمون الفريدون",
+      "success": "ناجح",
+      "failed": "فاشل",
+      "successRate": "معدل النجاح {rate}%",
+      "actionDistribution": "توزيع الإجراءات",
+      "errorLoading": "تعذّر تحميل الإحصائيات."
+    },
+    "modal": {
+      "title": "تفاصيل سجل التدقيق",
+      "fields": {
+        "logId": "معرّف السجل",
+        "timestamp": "التوقيت",
+        "user": "المستخدم",
+        "status": "الحالة",
+        "action": "الإجراء",
+        "entity": "الكيان",
+        "ipAddress": "عنوان IP",
+        "userAgent": "وكيل المستخدم",
+        "oldValues": "القيم القديمة",
+        "newValues": "القيم الجديدة"
+      },
+      "status": {
+        "success": "ناجح",
+        "failed": "فاشل"
+      },
+      "close": "إغلاق",
+      "errorLoading": "فشل تحميل تفاصيل السجل. يرجى المحاولة مرة أخرى."
+    },
+    "export": {
+      "button": "تصدير CSV",
+      "loading": "جاري التصدير…",
+      "tooltip": "تصدير العرض الحالي كـ CSV"
+    },
+    "banner": {
+      "newLogs": "تم تسجيل {count} سجل جديد. انقر على تحديث لتحميله.",
+      "newLogsPlural": "تم تسجيل {count} سجلات جديدة. انقر على تحديث لتحميلها.",
+      "refresh": "تحديث"
+    },
+    "errors": {
+      "loadFailed": "فشل تحميل سجلات التدقيق. يرجى المحاولة مرة أخرى.",
+      "refreshFailed": "فشل تحديث سجلات التدقيق."
+    },
+    "header": {
+      "showStats": "عرض الإحصائيات",
+      "hideStats": "إخفاء الإحصائيات"
+    }
   }
 }

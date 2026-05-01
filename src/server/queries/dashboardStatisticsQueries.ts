@@ -62,8 +62,14 @@ export interface ObservationStatistics {
 
 export interface AuditLogStatistics {
   totalLogs: number
-  todayLogs: number
-  uniqueUsers: number
+  periodFrom: string
+  periodTo: string
+  statistics: Array<{
+    action: string
+    count: number
+    successCount: number
+    failedCount: number
+  }>
   [key: string]: unknown
 }
 
