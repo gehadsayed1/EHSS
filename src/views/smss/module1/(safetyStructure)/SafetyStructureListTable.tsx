@@ -69,6 +69,8 @@ import AddSafetyRoleDialog from './AddSafetyRoleDialog'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 import { safetyRolesService } from '@/services/(companyDataModule)/safetyStructureService'
 import AssignEmployeeToRoleDialog from './AssignEmployeeToRoleDialog'
+import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -143,6 +145,7 @@ const columnHelper = createColumnHelper<SafetyRole>()
 const SafetyStructureListTable = () => {
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [EmployeesList, setEmployeesList] = useState<Employee[]>([])
   const params = useParams()
   const { lang: locale } = params
   const router = useRouter()
@@ -152,6 +155,23 @@ const SafetyStructureListTable = () => {
     setSelectedRoleId(id)
     setter(true)
   }
+
+  const fetchEmployees = async () => {
+    try {
+      const data = await employeesService.getPagedEmployees({ PageSize: 1000 })
+
+      if (data) {
+        setEmployeesList(data.items)
+        console.log(data)
+      }
+    } catch (error) {
+      console.error('Error fetching employees', error)
+    }
+  }
+
+  useEffect(() => {
+    fetchEmployees()
+  }, [])
 
   const {
     data,
@@ -175,8 +195,6 @@ const SafetyStructureListTable = () => {
     color,
     variant
   })
-
-  console.log('render table')
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -249,7 +267,7 @@ const SafetyStructureListTable = () => {
                       children: <i className='ri-user-add-line text-primary' />
                     }}
                     dialog={AssignEmployeeToRoleDialog}
-                    dialogProps={{ roleId, refetch }}
+                    dialogProps={{ roleId, refetch, EmployeesList }}
                   />
                 </span>
               </Tooltip>
@@ -278,7 +296,7 @@ const SafetyStructureListTable = () => {
         enableSorting: false
       })
     ],
-    [dictionary]
+    [dictionary, EmployeesList]
   )
 
   const sorting = useMemo(() => {

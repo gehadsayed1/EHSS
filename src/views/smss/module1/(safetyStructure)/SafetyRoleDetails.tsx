@@ -55,6 +55,9 @@ import { useSettings } from '@/@core/hooks/useSettings'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 import EmployeeRolesView from './EmployeeRolesView'
+import type { FilterField } from '../SearchFilterBar'
+import SearchFilterBar from '../SearchFilterBar'
+import type { AssignedEmployee } from '@/types/smss/companyDataModule/safetyStructureTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -109,11 +112,15 @@ const DebouncedInput = ({
 }
 
 // Table Helper
-const columnHelper = createColumnHelper<any>()
+const columnHelper = createColumnHelper<AssignedEmployee>()
 
 const SafetyRoleDetails = ({ id }: { id: string }) => {
   const router = useRouter()
+  const params = useParams()
+  const { lang: locale } = params
   const dictionary = useDictionary()
+  const shared = dictionary.shared
+  const t = dictionary.module_1.safetyStructure
   const { settings } = useSettings()
 
   const roleId = id
@@ -149,17 +156,19 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
         header: dictionary['module_1'].safetyRoles.Employees_List_Details.employee,
         cell: info => <Typography>{info.getValue()}</Typography>
       }),
-      columnHelper.accessor('departmentName', {
+      columnHelper.accessor('safetyRoleName', {
         header: dictionary['module_1'].safetyRoles.Employees_List_Details.department,
-        cell: info => <Typography>{info.getValue()}</Typography>
+        cell: ({ row }) => (
+          <Typography>{locale == 'ar' ? row.original.safetyRoleNameAr : row.original.safetyRoleName}</Typography>
+        )
       }),
-      columnHelper.accessor('isActive', {
-        header: dictionary['module_1'].safetyRoles.Employees_List_Details.status,
+      columnHelper.accessor('isPrimary', {
+        header: dictionary['module_1'].safetyRoles.Employees_List_Details.primary,
         cell: ({ row }) => (
           <Typography>
-            {row.original.isActive
-              ? dictionary['module_1'].safetyRoles.Employees_List_Details.active
-              : dictionary['module_1'].safetyRoles.Employees_List_Details.inactive}
+            {row.original.isPrimary
+              ? dictionary['module_1'].safetyRoles.Employees_List_Details.primary
+              : dictionary['module_1'].safetyRoles.Employees_List_Details.notPrimary}
           </Typography>
         )
       }),
@@ -198,7 +207,7 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
                     type: 'delete',
                     id: roleId,
                     title: dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.endAssignment,
-                    actionService: () => employeeSafetyService.endAssignment(row.original.assignmentId as number),
+                    actionService: () => employeeSafetyService.endAssignment(row.original.id!),
                     refetch
                   }}
                 />
@@ -230,6 +239,27 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
     },
     [updateParams]
   )
+
+  const filterFields: FilterField[] = [
+    {
+      name: 'SearchTerm',
+      label: t.searchParams.searchTerm,
+      type: 'text',
+      size: { xs: 12, md: 4 }
+    },
+
+    {
+      name: 'isActive',
+      label: t.searchParams.status,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        { value: 'active', label: t.searchParams.active },
+        { value: 'inactive', label: t.searchParams.inactive }
+      ],
+      size: { xs: 12, md: 4 }
+    }
+  ]
 
   return (
     <>
@@ -267,20 +297,11 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
                           {dictionary['module_1'].safetyRoles.Employees_List}
                         </Typography>
                       </Box>
-
-                      {/* 🔍 Search Row */}
-                      <Box sx={{ display: 'flex', gap: 2 }}>
-                        <DebouncedInput
-                          value={queryParams.SearchTerm ?? ''}
-                          onChange={handleSearch}
-                          placeholder={dictionary['shared'].Search || 'Search...'}
-                          fullWidth
-                        />
-                      </Box>
                     </Box>
                   }
                 />
 
+                <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
                 <Box
                   sx={{
                     borderRadius: 0.2,
@@ -329,8 +350,24 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
                       <tbody>
                         {loading ? (
                           <tr>
-                            <td colSpan={columns.length} className='text-center py-10'>
-                              {dictionary['shared'].loading}
+                            <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
+                              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                                <Box
+                                  sx={{
+                                    width: 40,
+                                    height: 40,
+                                    borderRadius: '50%',
+                                    border: '3px solid',
+                                    borderColor: 'primary.main',
+                                    borderTopColor: 'transparent',
+                                    animation: 'spin 0.8s linear infinite',
+                                    '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                                  }}
+                                />
+                                <Typography variant='body2' color='text.secondary'>
+                                  {dictionary['shared'].Loading}
+                                </Typography>
+                              </Box>
                             </td>
                           </tr>
                         ) : data.length === 0 ? (
@@ -345,8 +382,7 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
                               key={row.id}
                               style={{
                                 borderBottom: '1px solid var(--mui-palette-divider)',
-                                transition: 'background 0.15s',
-                                cursor: 'pointer'
+                                transition: 'background 0.15s'
                               }}
                               onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
                               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

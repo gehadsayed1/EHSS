@@ -925,6 +925,8 @@
         "roleName": "Role Name",
         "noRoles": "No roles found for this employee",
         "close": "Close",
+        "primary": "Primary",
+        "notPrimary": "Not Primary",
         "tooltips": {
           "viewRoles": "Employee Roles",
           "endAssignment": "End Assignment"
@@ -1103,6 +1105,12 @@
       },
       "actions": {
         "saveStructure": "Save Organizational Structure"
+      },
+      "searchParams": {
+        "searchTerm": "Search Employees",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive"
       }
     },
     "licenses": {
