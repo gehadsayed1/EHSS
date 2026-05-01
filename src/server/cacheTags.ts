@@ -68,5 +68,11 @@ export const CACHE_TAGS = {
   /** Sites/locations list — revalidate on site mutations */
   sites: 'sites',
   /** Activities lookup — revalidate on activity mutations */
-  activities: 'activities'
+  activities: 'activities',
+
+  // ── Audit Logs domain ──────────────────────────────────────────────────────
+  /** Audit log list — append-only, never invalidated by mutations in this app */
+  auditLogs: 'audit-logs',
+  /** Audit log statistics — revalidate when new logs arrive */
+  auditLogStats: 'audit-log-stats'
 } as const

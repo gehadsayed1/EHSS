@@ -203,6 +203,11 @@
       "documents": "Documents",
       "categories": "Categories Management",
       "dashboard": "Dashboard"
+    },
+    "auditLogs_title": "Audit Logs",
+    "auditLogs_services": {
+      "dashboard": "Dashboard",
+      "list": "Activity Logs"
     }
   },
   "register": {
@@ -531,16 +536,13 @@
     "FillRequiredFields": "Please fill in all required fields",
     "AssignedToRequired": "Please select an assignee",
     "DepartmentRequired": "Please select a department",
-    "WitnessName": "Witness Name",
     "FullName": "Full Name",
     "StatementPlaceholder": "What the witness stated at the incident site...",
     "FieldDateRequired": "Date is required",
     "FieldNotesRequired": "Notes are required",
     "WitnessNameRequired": "Witness name is required",
-    "StatementRequired": "Statement is required",
-    "Delete": "Delete",
+    "StatementRequired": "Statement required",
     "loading": "Loading data...",
-    "delete": "Delete",
     "archive": "Archive",
     "all": "All",
     "activate": "Activate",
@@ -2435,7 +2437,6 @@
         "dueDate": "Due Date",
         "verificationStatus": "Verification Status",
         "actions": "Actions",
-        "controlNumber": "Control #",
         "control": "Control",
         "linkedRisk": "Linked Risk",
         "type": "Type",
@@ -3431,50 +3432,143 @@
           "todayLogs": "Today's Logs",
           "uniqueUsers": "Unique Users"
         }
-      },
-      "trainingManagement": {
-        "title": "Training Management",
-        "subtitle": "Programs, sessions, attendance & certificates",
-        "mainLabel": "Total Programs",
-        "kpis": {
-          "activePrograms": "Active Programs",
-          "totalSessions": "Total Sessions",
-          "completedSessions": "Completed Sessions",
-          "plannedSessions": "Planned Sessions",
-          "totalAttendees": "Total Attendees",
-          "presentAbsent": "Present / Absent",
-          "attendanceRate": "Attendance Rate",
-          "totalCertificates": "Total Certificates",
-          "expiringCertificates": "Expiring Certificates",
-          "avgTrainerRating": "Avg Trainer Rating",
-          "avgSatisfaction": "Avg Satisfaction",
-          "ratingFormat": "{value} / 5"
-        },
-        "bars": {
-          "sessionCompletionRate": "Session Completion Rate",
-          "attendanceRate": "Attendance Rate"
-        }
-      },
-      "documentLibrary": {
-        "title": "Document Library",
-        "subtitle": "Documents, categories & file management",
-        "mainLabel": "Total Documents",
-        "kpis": {
-          "totalCategories": "Total Categories",
-          "activeCategories": "Active Categories",
-          "totalUsages": "Total Usages",
-          "storageUsed": "Storage Used",
-          "pdfFiles": "PDF Files",
-          "wordFiles": "Word Files",
-          "excelFiles": "Excel Files",
-          "images": "Images",
-          "videos": "Videos",
-          "otherFiles": "Other Files"
-        },
-        "bars": {
-          "categoryUtilization": "Category Utilization"
-        }
       }
+    },
+    "trainingManagement": {
+      "title": "Training Management",
+      "subtitle": "Programs, sessions, attendance & certificates",
+      "mainLabel": "Total Programs",
+      "kpis": {
+        "activePrograms": "Active Programs",
+        "totalSessions": "Total Sessions",
+        "completedSessions": "Completed Sessions",
+        "plannedSessions": "Planned Sessions",
+        "totalAttendees": "Total Attendees",
+        "presentAbsent": "Present / Absent",
+        "attendanceRate": "Attendance Rate",
+        "totalCertificates": "Total Certificates",
+        "expiringCertificates": "Expiring Certificates",
+        "avgTrainerRating": "Avg Trainer Rating",
+        "avgSatisfaction": "Avg Satisfaction",
+        "ratingFormat": "{value} / 5"
+      },
+      "bars": {
+        "sessionCompletionRate": "Session Completion Rate",
+        "attendanceRate": "Attendance Rate"
+      }
+    },
+    "documentLibrary": {
+      "title": "Document Library",
+      "subtitle": "Documents, categories & file management",
+      "mainLabel": "Total Documents",
+      "kpis": {
+        "totalCategories": "Total Categories",
+        "activeCategories": "Active Categories",
+        "totalUsages": "Total Usages",
+        "storageUsed": "Storage Used",
+        "pdfFiles": "PDF Files",
+        "wordFiles": "Word Files",
+        "excelFiles": "Excel Files",
+        "images": "Images",
+        "videos": "Videos",
+        "otherFiles": "Other Files"
+      },
+      "bars": {
+        "categoryUtilization": "Category Utilization"
+      }
+    }
+  },
+  "auditLogs": {
+    "page": {
+      "title": "Activity Logs",
+      "subtitle": "Full audit trail of system actions and user activity"
+    },
+    "table": {
+      "columns": {
+        "timestamp": "Timestamp",
+        "user": "User",
+        "action": "Action",
+        "entity": "Entity",
+        "entityId": "Entity ID",
+        "ipAddress": "IP Address",
+        "status": "Status",
+        "detail": "Detail"
+      },
+      "empty": "No audit logs found",
+      "tooltips": {
+        "viewDetail": "View details"
+      }
+    },
+    "filters": {
+      "title": "Filters",
+      "search": "Search",
+      "searchPlaceholder": "Search by user, action, entity…",
+      "userId": "User ID",
+      "userIdPlaceholder": "Filter by user ID",
+      "entity": "Entity",
+      "entityPlaceholder": "e.g. Risk, Incident",
+      "from": "From",
+      "to": "To",
+      "clearAll": "Clear all",
+      "refresh": "Refresh",
+      "results": "results",
+      "result": "result",
+      "chips": {
+        "search": "Search",
+        "user": "User",
+        "entity": "Entity",
+        "from": "From",
+        "to": "To"
+      }
+    },
+    "stats": {
+      "totalLogs": "Total Logs",
+      "todayLogs": "Today's Logs",
+      "uniqueUsers": "Unique Users",
+      "success": "Success",
+      "failed": "Failed",
+      "successRate": "{rate}% success rate",
+      "actionDistribution": "Action Distribution",
+      "errorLoading": "Statistics could not be loaded."
+    },
+    "modal": {
+      "title": "Audit Log Detail",
+      "fields": {
+        "logId": "Log ID",
+        "timestamp": "Timestamp",
+        "user": "User",
+        "status": "Status",
+        "action": "Action",
+        "entity": "Entity",
+        "ipAddress": "IP Address",
+        "userAgent": "User Agent",
+        "oldValues": "Old Values",
+        "newValues": "New Values"
+      },
+      "status": {
+        "success": "Success",
+        "failed": "Failed"
+      },
+      "close": "Close",
+      "errorLoading": "Failed to load log details. Please try again."
+    },
+    "export": {
+      "button": "Export CSV",
+      "loading": "Exporting…",
+      "tooltip": "Export current view as CSV"
+    },
+    "banner": {
+      "newLogs": "{count} new log recorded. Click Refresh to load them.",
+      "newLogsPlural": "{count} new logs recorded. Click Refresh to load them.",
+      "refresh": "Refresh"
+    },
+    "errors": {
+      "loadFailed": "Failed to load audit logs. Please try again.",
+      "refreshFailed": "Failed to refresh audit logs."
+    },
+    "header": {
+      "showStats": "Show Stats",
+      "hideStats": "Hide Stats"
     }
   }
 }
