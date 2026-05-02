@@ -925,6 +925,7 @@
       "saving": "Saving...",
       "updateRole": "Update Role",
       "saveRole": "Save Role",
+      "deleteRole": "Delete Role",
       "tooltips": {
         "edit": "Edit Role",
         "employeeAssign": "Assign Employee to Role"
@@ -945,6 +946,13 @@
           "viewRoles": "Employee Roles",
           "endAssignment": "End Assignment"
         }
+      },
+      "validation": {
+        "nameRequired": "English name is required",
+        "nameArRequired": "Arabic name is required",
+        "displayOrderMin": "Value must be 0 or greater",
+        "employeeRequired": "Employee is required",
+        "roleRequired": "Safety role is required"
       }
     },
     "safetyPolicy": {
@@ -1091,6 +1099,34 @@
         "archive": "Archive Policy",
         "downloadPdf": "Download PDF",
         "delete": "Delete Policy"
+      },
+      "validation": {
+        "companyLogo": {
+          "invalidFile": "Please select a valid file",
+          "mimeType": "Only JPEG, PNG and WebP are allowed",
+          "maxSize": "Max file size is 5MB"
+        },
+        "policyNumber": "Policy number is required",
+        "version": "Version is required",
+        "effectiveDate": "Effective date is required",
+        "reviewDate": "Review date is required",
+        "ownerDepartmentId": "Policy owner is required",
+        "status": "Policy status is required",
+        "pdfUrl": {
+          "required": "Policy file is required",
+          "maxSize": "File size must be less than 1MB",
+          "onlyPdf": "Only PDF files are allowed"
+        },
+        "introductionAr": "Introduction is required",
+        "visionAr": "Vision is required",
+        "objectivesAr": "Objectives are required",
+        "valuesAr": "Values are required",
+        "managementCommitmentsAr": "Management commitments are required",
+        "rightsAndDutiesAr": "Rights and duties are required",
+        "policyIdRequired": "Policy is required",
+        "atLeastOneDepartment": "Select at least one department",
+        "atLeastOneEmployee": "Select at least one employee",
+        "atLeastOneEntity": "Select at least one external entity"
       }
     },
     "safetyStructure": {

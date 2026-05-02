@@ -144,7 +144,12 @@ const ExporTableModal = ({
         setIsLoading(true)
         const dataFetched = await dataFn()
 
-        const finalData = Array.isArray(dataFetched) ? dataFetched : dataFetched?.data.items || []
+        console.log(dataFetched)
+        const rawData = dataFetched?.data || dataFetched
+
+        const finalData = rawData?.items || []
+
+        //const finalData = Array.isArray(dataFetched) ? dataFetched.items : dataFetched?.data.items || []
 
         console.log(dataFetched)
         setFullData(finalData)

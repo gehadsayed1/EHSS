@@ -57,6 +57,7 @@ import ViewAttachmentsDialog from './ViewAttachmentsDialog'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -428,8 +429,16 @@ const LicensesTableList = () => {
                           startIcon: <i className='ri-upload-2-line' />,
                           className: 'h-full min-w-[140px]'
                         }}
-                        dialog={PrintTableModal}
-                        dialogProps={{ tableRef: tableRef }}
+                        dialog={ExporTableModal}
+                        dialogProps={{
+                          data: null,
+                          dataFn: () => licenseService.getPagedLicenses({ PageSize: 1000 }),
+                          columns: useMemo(() => {
+                            return columns.filter(col => col.id !== 'actions')
+                          }, [columns]),
+                          title: locale == 'ar' ? 'تقرير أدوار السلامة' : 'Safety Roles Report',
+                          isRtl: locale == 'ar' ? true : false
+                        }}
                       />
                     </div>
                   </div>

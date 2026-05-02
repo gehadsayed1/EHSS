@@ -57,7 +57,6 @@ import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import SafetyStructureFormModal from './SafetyStructureFormModal'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import type { SafetyRole } from '@/types/smss/companyDataModule/safetyStructureTypes'
@@ -71,6 +70,9 @@ import { safetyRolesService } from '@/services/(companyDataModule)/safetyStructu
 import AssignEmployeeToRoleDialog from './AssignEmployeeToRoleDialog'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
+import type { FilterField } from '../SearchFilterBar'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import SearchFilterBar from '../SearchFilterBar'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -271,8 +273,26 @@ const SafetyStructureListTable = () => {
                   />
                 </span>
               </Tooltip>
-              {/* حذف الدور */}
               <Tooltip title={isActive ? dictionary['shared'].archive : dictionary['shared'].activate}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: <i className={`ri-inbox-archive-line ${!isActive ? `text-success` : `text-error`}`} />
+                    }}
+                    dialog={GlobalConfirmationDialog} //confirmatio ndialog
+                    dialogProps={{
+                      type: 'delete',
+                      id: roleId,
+                      title: isActive ? 'Deactivate Role' : 'Activate Role',
+                      actionService: () => safetyRolesService.toggleRole(roleId!, isActive),
+                      refetch
+                    }}
+                  />
+                </span>
+              </Tooltip>
+              {/* حذف الدور */}
+              <Tooltip title={dictionary.module_1.safetyRoles.deleteRole}>
                 <span>
                   <OpenDialogOnElementClick
                     element={IconButton}
@@ -283,7 +303,7 @@ const SafetyStructureListTable = () => {
                     dialogProps={{
                       type: 'delete',
                       id: roleId,
-                      title: isActive ? 'Deactivate Role' : 'Activate Role',
+                      title: dictionary.module_1.safetyRoles.deleteRole,
                       actionService: () => safetyRolesService.deleteRole(roleId as number),
                       refetch
                     }}
@@ -342,7 +362,29 @@ const SafetyStructureListTable = () => {
     [updateParams]
   )
 
-  /* const { hasPermission } = useAppPermission() */
+  const filterFields: FilterField[] = [
+    {
+      name: 'SearchTerm',
+      label: dictionary['module_1'].safetyRoles.searchPlaceholder,
+      type: 'text',
+      size: { xs: 12, md: 4 }
+    },
+    {
+      name: 'isActive',
+      label: dictionary['module_1'].safetyRoles.status,
+      type: 'select',
+      options: [
+        { value: '', label: dictionary['shared'].all },
+        { value: 'true', label: dictionary['module_1'].safetyRoles.statusActive },
+        { value: 'false', label: dictionary['module_1'].safetyRoles.statusInactive }
+      ],
+      size: { xs: 12, md: 2 }
+    }
+  ]
+
+  const printableColumns = useMemo(() => {
+    return columns.filter(col => col.id !== 'actions')
+  }, [columns])
 
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
@@ -353,10 +395,10 @@ const SafetyStructureListTable = () => {
         action={
           <div className='flex flex-wrap items-center gap-4'>
             {/* فلتر البحث بالاسم - Search Term */}
-            <DebouncedInput value={queryParams.SearchTerm ?? ''} onChange={handleSearch} />
+            {/* <DebouncedInput value={queryParams.SearchTerm ?? ''} onChange={handleSearch} /> */}
 
             {/* فلتر الحالة - Active Status */}
-            <FormControl size='small' className='min-w-[150px]'>
+            {/* <FormControl size='small' className='min-w-[150px]'>
               <InputLabel>{dictionary['module_1'].safetyRoles.status}</InputLabel>
               <Select
                 label={dictionary['module_1'].safetyRoles.status}
@@ -374,7 +416,7 @@ const SafetyStructureListTable = () => {
                 <MenuItem value='true'>{dictionary['module_1'].safetyRoles.statusActive}</MenuItem>
                 <MenuItem value='false'>{dictionary['module_1'].safetyRoles.statusInactive}</MenuItem>
               </Select>
-            </FormControl>
+            </FormControl> */}
 
             <div className='flex items-center max-sm:flex-col gap-2 max-sm:is-full is-auto'>
               <OpenDialogOnElementClick
@@ -386,6 +428,7 @@ const SafetyStructureListTable = () => {
                 dialog={AddSafetyRoleDialog}
                 dialogProps={{ mode: 'add', refetch }}
               />
+
               <OpenDialogOnElementClick
                 element={Button}
                 elementProps={{
@@ -393,13 +436,21 @@ const SafetyStructureListTable = () => {
                   startIcon: <i className='ri-upload-2-line' />,
                   className: 'h-full min-w-[140px]'
                 }}
-                dialog={PrintTableModal}
-                dialogProps={{ tableRef: tableRef }}
+                dialog={ExporTableModal}
+                dialogProps={{
+                  data: null,
+                  dataFn: () => safetyRolesService.getRolesPaged({ PageSize: 1000 }),
+                  columns: printableColumns,
+                  title: locale == 'ar' ? 'تقرير أدوار السلامة' : 'Safety Roles Report',
+                  isRtl: locale == 'ar' ? true : false
+                }}
               />
             </div>
           </div>
         }
       />
+      <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
+
       <Box
         sx={{
           borderRadius: 0.2,

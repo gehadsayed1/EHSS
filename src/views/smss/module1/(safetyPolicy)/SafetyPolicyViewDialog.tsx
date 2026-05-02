@@ -125,8 +125,8 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
                   </Typography>
                   <Box>
                     <Chip
-                      label={policy?.status === 'active' ? dict.active : dict.inactive}
-                      color={policy?.status === 'active' ? 'success' : 'default'}
+                      label={policy?.status.toLowerCase() === 'active' ? dict.active : dict.inactive}
+                      color={policy?.status.toLowerCase() === 'active' ? 'success' : 'default'}
                       size='small'
                     />
                   </Box>

@@ -15,12 +15,16 @@ import { getExternalEntities } from '@/services/externalEntitesServices'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 
 // Distribution Schema
-export const getDistributionSchema = (dict: any) =>
+export const getDistributionSchema = (t: any) =>
   v.object({
-    policyId: v.pipe(v.string(), v.minLength(1, dict.policyDistribution.validation.policyIdRequired)),
-    departmentIds: v.array(v.string()),
-    employeeIds: v.array(v.string()),
-    externalEntityIds: v.array(v.string()),
+    policyId: v.pipe(v.string(), v.minLength(1, t.validation.policyIdRequired)),
+
+    departmentIds: v.pipe(v.array(v.string()), v.minLength(1, t.validation.atLeastOneDepartment)),
+
+    employeeIds: v.pipe(v.array(v.string()), v.minLength(1, t.validation.atLeastOneEmployee)),
+
+    externalEntityIds: v.pipe(v.array(v.string()), v.minLength(1, t.validation.atLeastOneEntity)),
+
     notes: v.optional(v.string())
   })
 
@@ -41,7 +45,15 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
     formState: { errors }
   } = useForm({
     resolver: valibotResolver(schema),
-    defaultValues: { policyId, departmentIds: [], employeeIds: [], externalEntityIds: [] }
+
+    mode: 'onChange',
+    defaultValues: {
+      policyId: policyId || '',
+      departmentIds: [],
+      employeeIds: [],
+      externalEntityIds: [],
+      notes: ''
+    }
   })
 
   const onSubmit = async (data: any) => {
@@ -64,7 +76,7 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
           <Controller
             name='departmentIds'
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <Autocomplete
                 multiple
                 options={deps || []}
@@ -76,6 +88,7 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
                     {...params}
                     label={dictionary.policyDistribution.departments}
                     error={!!errors.departmentIds}
+                    helperText={fieldState.error?.message}
                   />
                 )}
               />
@@ -86,7 +99,7 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
           <Controller
             name='employeeIds'
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <Autocomplete
                 multiple
                 options={employees || []}
@@ -95,7 +108,12 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={(_, data) => field.onChange(data.map(i => i.id))}
                 renderInput={params => (
-                  <TextField {...params} label={dictionary.policyDistribution.employees} error={!!errors.employeeIds} />
+                  <TextField
+                    {...params}
+                    label={dictionary.policyDistribution.employees}
+                    error={!!errors.employeeIds}
+                    helperText={fieldState.error?.message}
+                  />
                 )}
               />
             )}
@@ -105,7 +123,7 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
           <Controller
             name='externalEntityIds'
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <Autocomplete
                 multiple
                 options={entities || []}
@@ -117,6 +135,7 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
                     {...params}
                     label={dictionary.policyDistribution.externalEntities}
                     error={!!errors.externalEntityIds}
+                    helperText={errors.externalEntityIds?.message}
                   />
                 )}
               />
