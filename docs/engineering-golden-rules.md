@@ -24,15 +24,17 @@ The following dependency behaviors are confirmed, frozen, and must never be assu
 | ------------------------- | ----------------------------------- | --------------------------------------------------------------------------- |
 | Pagination data retention | `placeholderData: (prev) => prev`   | `keepPreviousData: true` (v4 API, removed)                                  |
 | Query client creation     | Module-scoped singleton via factory | `new QueryClient()` inside component or `useState(() => new QueryClient())` |
+| Scope                     | Module-scoped `QueryClientProvider` | Global app-level `QueryClientProvider`                                      |
 
 ### Next.js 16.1.1 (App Router)
 
-| Rule                                | Correct                                             | Forbidden                               |
-| ----------------------------------- | --------------------------------------------------- | --------------------------------------- |
-| `searchParams` in Server Components | `const sp = await searchParams`                     | Accessing `searchParams` synchronously  |
-| Data fetching in Server Components  | `serverFetch()` from `@/server/fetchWithAuth`       | `axiosInstance` in server context       |
-| Data fetching in Client Components  | `axiosInstance` from `@/libs/axios`                 | `serverFetch()` in client context       |
-| Mutations                           | Server Actions (`'use server'`) + `revalidateTag()` | Direct API calls from client for writes |
+| Rule                                | Correct                                         | Forbidden                               |
+| ----------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| `searchParams` in Server Components | `const sp = await searchParams`                 | Accessing `searchParams` synchronously  |
+| Data fetching in Server Components  | `serverFetch()` from `@/server/fetchWithAuth`   | `axiosInstance` in server context       |
+| Data fetching in Client Components  | `axiosInstance` from `@/libs/axios`             | `serverFetch()` in client context       |
+| Mutations                           | Server Actions (`'use server'`) + `updateTag()` | Direct API calls from client for writes |
+| Cache invalidation                  | `updateTag(CACHE_TAGS.xxx)` — single argument   | `revalidateTag()` with second argument  |
 
 ### next-auth 4.24.13
 
@@ -41,6 +43,21 @@ The following dependency behaviors are confirmed, frozen, and must never be assu
 | Server-side session | `getServerSession(authOptions)`  | `getSession()` on server       |
 | Client-side session | `getSession()` or `useSession()` | `getServerSession()` on client |
 | Token access        | `session.accessToken`            | Any other token field name     |
+
+### React Hook Form + Valibot
+
+| Rule                   | Status                                                                    |
+| ---------------------- | ------------------------------------------------------------------------- |
+| React Hook Form 7.68.0 | Installed but **not used** — all forms use `useState` + manual validation |
+| Valibot 1.2.0          | Installed but **not used**                                                |
+| For new modules        | Follow the existing `useState` pattern — do not introduce RHF/Valibot     |
+
+### TanStack Table 8.21.x
+
+| Rule                  | Status                                                                  |
+| --------------------- | ----------------------------------------------------------------------- |
+| @tanstack/react-table | Installed but **not used** — all tables built with MUI `Table` directly |
+| For new modules       | Use MUI `Table`, `TableHead`, `TableBody`, `TableRow`, `TableCell`      |
 
 **These are project-level invariants. Do not re-validate them unless `package.json` version changes or a runtime error proves incompatibility.**
 
@@ -204,40 +221,54 @@ Redux is for **cross-component UI state and realtime queues only**. It must neve
 
 ## 6. SignalR Architecture Rules
 
-> SignalR is not yet wired. This section defines the pattern to follow when it is.
+Two SignalR integrations exist in the codebase. Follow the pattern that matches your use case.
 
-### Singleton manager (not per-component)
+### Pattern A — Global Connection (Notifications)
 
-```ts
-// src/services/signalRManager.ts
-// One HubConnection per hub URL, created once, shared via subscriber pattern
+Used when the connection must survive navigation and be available app-wide.
+
+```
+src/modules/notifications/
+├── components/NotificationInitializer.tsx  ← null-rendering, mounted once in Providers.tsx
+├── hooks/useNotificationsRealtime.ts       ← manages HubConnection lifecycle
+├── services/notificationService.ts         ← axios REST calls
+├── types/notification.types.ts
+└── utils/
+    ├── handleIncomingNotification.tsx      ← sound + toast (injected callback)
+    └── playNotificationSound.ts
 ```
 
-### Lifecycle rules
+Key rules:
 
-- Components **never** call `connection.start()` or `connection.stop()` directly
-- Components call `manager.on(event, handler)` on mount, `manager.off(event, handler)` on unmount
-- The manager calls `start()` when the first subscriber registers
-- The manager calls `stop()` only when subscriber count reaches zero
-- Always check `connection.state` before calling `start()` — never call if `Connecting` or `Connected`
+- `NotificationInitializer` is mounted **once** in `Providers.tsx` — never in a page or component
+- `useNotificationsRealtime` creates the connection, registers handlers, and cleans up on unmount
+- UX side effects (sound, toast) are injected via `onIncomingNotification` callback — the hook never imports router or locale
+- Dispatches to `notificationSlice` only
 
-### Error prevention
+### Pattern B — Module-Scoped Connection (Audit Logs)
 
-The `"Failed to start the HttpConnection before stop() was called"` error is caused by React cleanup functions calling `stop()` on a connection that hasn't finished starting. Prevention:
+Used when the connection is only needed while a specific module is mounted.
 
-1. Guard `stop()` with a state check: only call when `Connected` or `Connecting`
-2. Wrap `stop()` in try/catch
-3. Use `accessTokenFactory` (not query string) for token delivery — avoids stale token on reconnect
-
-### Redux integration
-
-SignalR events dispatch to Redux only:
-
-```ts
-connection.on('ReceiveAuditLog', data => dispatch(enqueueRealtimeLog(data)))
+```
+src/views/audit-logs/
+├── hooks/useAuditLogRealtime.ts   ← starts on mount, stops on unmount
+└── services/auditLogHub.ts        ← hub URL + connection factory
 ```
 
-React Query cache is updated by calling `refetch()` when the user acknowledges the banner — not directly from the SignalR handler.
+Key rules:
+
+- Hook is called inside the module container — zero global side effects
+- Dispatches to `auditLogSlice` (realtime queue) + invalidates React Query cache
+
+### Shared SignalR Rules (both patterns)
+
+- Always use `accessTokenFactory: () => tokenRef.current` — never embed token in hub URL
+- Always check `connection.state === HubConnectionState.Disconnected` before calling `start()`
+- Always wrap `stop()` in try/catch
+- Use `seenIdsRef` Set for deduplication on reconnect
+- Use `withAutomaticReconnect` with exponential backoff
+- Use `LongPolling` transport (WebSockets not confirmed available)
+- Log connection events in development only (`process.env.NODE_ENV === 'development'`)
 
 ---
 
@@ -315,6 +346,9 @@ keepPreviousData: true
 // ❌ QueryClient in component scope
 const [qc] = useState(() => new QueryClient())
 
+// ❌ Global QueryClientProvider
+// There is no app-level QueryClientProvider — each module wraps its own
+
 // ❌ serverFetch in client components
 import { serverFetch } from '@/server/fetchWithAuth'  // in 'use client' file
 
@@ -329,6 +363,22 @@ const [search, setSearch] = useState('')  // URL owns filter state
 
 // ❌ Inline page arithmetic
 Page: page + 1  // use toUrlPage(page)
+
+// ❌ React Hook Form or Valibot
+import { useForm } from 'react-hook-form'  // not used in this project
+import * as v from 'valibot'               // not used in this project
+
+// ❌ TanStack Table
+import { useReactTable } from '@tanstack/react-table'  // not used — use MUI Table
+
+// ❌ Raw useDispatch / useSelector
+import { useDispatch, useSelector } from 'react-redux'  // use useAppDispatch / useAppSelector
+
+// ❌ console.log in production code
+console.log('user slice', state.data)  // use console.error with context in catch blocks only
+
+// ❌ any types in service/hook files
+riskData: any | null  // define proper DTOs
 ```
 
 ---
@@ -338,12 +388,17 @@ Page: page + 1  // use toUrlPage(page)
 Before writing any code for a new module, verify:
 
 - [ ] Read `package.json` — confirm versions of MUI, React Query, Next.js, next-auth
-- [ ] Read the Risk module (`src/views/smss/module6`) as the reference pattern
+- [ ] Read the Risk module (`src/views/smss/module6`) as the reference pattern for SSR + CSR hybrid
+- [ ] Read the Audit Logs module (`src/views/audit-logs`) as the reference pattern for React Query
+- [ ] Read the Notifications module (`src/modules/notifications`) as the reference for SignalR
 - [ ] Identify which server queries already exist in `src/server/queries/`
 - [ ] Check `src/server/cacheTags.ts` — add new tags before writing queries
 - [ ] Check `src/configs/endpointPaths.ts` — add new endpoints before writing services
-- [ ] Register new Redux slice in `src/redux-store/index.ts`
+- [ ] Register new Redux slice in `src/redux-store/index.ts` (if module needs UI state)
 - [ ] Confirm no existing module already handles the same data domain
+- [ ] Decide: does this module need React Query (complex data, polling) or plain useState (simple CRUD)?
+- [ ] Confirm: forms use `useState` + manual validation — do NOT introduce RHF/Valibot
+- [ ] Confirm: tables use MUI `Table` directly — do NOT use TanStack Table
 
 ---
 
@@ -439,5 +494,5 @@ params.entityName = t(filters.entityName)  // FORBIDDEN
 
 ---
 
-_Last updated: Phase 4 — i18n translation layer added to Audit Logs module._
+_Last updated: May 2026 — Architecture analysis pass: React Query scope, SignalR patterns, form handling reality, forbidden library list._
 _Applies to: all modules built after the Audit Logs module._

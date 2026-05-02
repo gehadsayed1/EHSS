@@ -20,9 +20,11 @@
 | Folder                        | Contents                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------- |
 | **risk-management/**          | Full Risk Management module documentation (12 files)                          |
+| **lookups/**                  | Lookups module — activities, regions, cities CRUD                             |
+| **notifications/**            | Real-time notifications — SignalR, Redux slice, global provider               |
+| **audit-logs/**               | Audit Logs module — React Query + SignalR + Redux reference implementation    |
 | **incidents/**                | Incidents module API and lifecycle reference                                  |
 | **accident-rate-calculator/** | Accident Rate Calculator widget — architecture, UX flow, API, severity system |
-| **incidents/**                | Incidents module API and lifecycle reference                                  |
 
 ---
 
@@ -33,7 +35,8 @@
 1. `application-overview.md` — understand what the app does
 2. `system-architecture.md` — understand how it's built
 3. `design-system.md` — understand the UI standards
-4. `risk-management/00-overview.md` — dive into the reference module
+4. `engineering-golden-rules.md` — understand what's forbidden and why
+5. `risk-management/00-overview.md` — dive into the reference module
 
 **Building a new module?** Use the golden prompts:
 
@@ -42,6 +45,14 @@
 - `risk-management/02-listing-tables.md` — table architecture
 - `risk-management/03-forms-crud.md` — forms and Server Actions
 - `risk-management/10-anti-patterns.md` — what NOT to do
+
+**Key facts to know before writing any code:**
+
+- React Hook Form and Valibot are installed but **not used** — all forms use `useState` + manual validation
+- TanStack Table is installed but **not used** — all tables use MUI `Table` directly
+- React Query is installed but **only used in Audit Logs** — there is no global `QueryClientProvider`
+- SignalR has two patterns: global (Notifications) and module-scoped (Audit Logs)
+- Redux is for UI state only — never list data or filters
 
 ---
 

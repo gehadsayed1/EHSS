@@ -263,3 +263,92 @@ const users = usersResult.status === 'fulfilled' ? usersResult.value : []
   return { success: false, error: message }
 }
 ```
+
+---
+
+## 18. Storing List Data in Redux
+
+```ts
+// ❌ FORBIDDEN — incident slice does this, it is an anti-pattern
+dispatch(setIncidents(response.items))
+
+// ✅ CORRECT — list data belongs in React Query or local useState
+// Use React Query (audit-logs pattern) or useState + useEffect (risk/lookups pattern)
+// Redux is for UI state only: selected IDs, modal open/close, realtime queues
+```
+
+---
+
+## 19. Using Raw `useDispatch` / `useSelector`
+
+```ts
+// ❌ FORBIDDEN — loses TypeScript type safety
+import { useDispatch, useSelector } from 'react-redux'
+const dispatch = useDispatch()
+const count = useSelector((state: any) => state.notifications.unreadCount)
+
+// ✅ CORRECT — always use the typed wrappers
+import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
+const dispatch = useAppDispatch()
+const count = useAppSelector(s => s.notifications.unreadCount)
+```
+
+---
+
+## 20. Introducing React Hook Form or Valibot
+
+```ts
+// ❌ FORBIDDEN — these libraries are installed but not used in this project
+import { useForm, Controller } from 'react-hook-form'
+import * as v from 'valibot'
+
+// ✅ CORRECT — follow the existing pattern
+const [form, setForm] = useState(emptyForm)
+const [errors, setErrors] = useState<Record<string, string>>({})
+const validate = () => {
+  /* inline validation */
+}
+```
+
+Consistency with the existing codebase is more important than the theoretical benefits of these libraries.
+
+---
+
+## 21. Using TanStack Table
+
+```ts
+// ❌ FORBIDDEN — @tanstack/react-table is installed but not used
+import { useReactTable, createColumnHelper } from '@tanstack/react-table'
+
+// ✅ CORRECT — use MUI Table directly
+import { Table, TableHead, TableBody, TableRow, TableCell } from '@mui/material'
+```
+
+---
+
+## 22. `console.log` in Production Code
+
+```ts
+// ❌ FORBIDDEN — leaks internal state to browser console
+console.log('user slice', state.data)
+console.log('Full Redux State:', state)
+
+// ✅ CORRECT — only log errors, with context, in catch blocks
+} catch (err) {
+  const message = err instanceof Error ? err.message : 'Failed'
+  console.error('[createRiskAction]', message)
+  return { success: false, error: message }
+}
+```
+
+---
+
+## 23. `any` Types in Service or Hook Files
+
+```ts
+// ❌ FORBIDDEN — defeats TypeScript
+export const useRiskForm = (riskData: any | null, isEdit: boolean) => { ... }
+
+// ✅ CORRECT — define proper DTOs
+export const useRiskForm = (riskData: RiskDataType | null, isEdit: boolean) => { ... }
+```

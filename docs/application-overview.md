@@ -65,7 +65,8 @@ src/
 | Confined Space            | `/confined-space`                    | Confined space permits dashboard                              |
 | Observation               | `/observation`                       | Employee safety observations                                  |
 | Task                      | `/task`                              | Safety task management                                        |
-| Audit Logs                | `/audit-logs`                        | System audit trail                                            |
+| Audit Logs                | `/audit-logs`                        | System audit trail — uses React Query + SignalR               |
+| Notifications             | _(global, no dedicated route)_       | Real-time push notifications via SignalR — global provider    |
 
 ---
 
@@ -111,7 +112,7 @@ Key rules:
 
 ## Data Fetching Strategy
 
-### SSR + CSR Hybrid (Risk Management and newer modules)
+### SSR + CSR Hybrid (Risk Management, Lookups, newer modules)
 
 ```
 page.tsx (SSR) → serverFetch() → passes initialData as props
@@ -119,9 +120,17 @@ Client component → seeds state from props → hasHydratedRef skips first fetch
 User interaction → axios (CSR reads) or Server Actions (mutations)
 ```
 
-### CSR-only (older modules)
+### CSR-only (older modules: Incidents, etc.)
 
-Some older modules use pure client-side fetching via `useEffect` + axios. These are being migrated to the SSR hybrid pattern.
+Some older modules use pure client-side fetching via `useState` + `useEffect` + axios. These are being migrated to the SSR hybrid pattern.
+
+### React Query (Audit Logs module only)
+
+The Audit Logs module uses a module-scoped `QueryClientProvider` with React Query for data fetching, auto-polling (30s), and cache management. This is the only module using React Query — there is no global `QueryClientProvider`.
+
+### Form Handling
+
+All forms use plain `useState` + manual validation. React Hook Form and Valibot are installed but not used anywhere in the codebase. Do not introduce them for new modules.
 
 ---
 

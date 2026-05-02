@@ -208,7 +208,10 @@
     "auditLogs_services": {
       "dashboard": "Dashboard",
       "list": "Activity Logs"
-    }
+    },
+    "lookups_title": "Lookup Management",
+    "lookups_list": "Lookups",
+    "lookups_statistics": "Lookup Statistics"
   },
   "register": {
     "title": "Sign up to access your dashboard and manage your system easily.",
@@ -3582,6 +3585,238 @@
     "header": {
       "showStats": "Show Stats",
       "hideStats": "Hide Stats"
+    }
+  },
+  "lookups": {
+    "common": {
+      "noResults": "No results found",
+      "noResultsHint": "Try adjusting your filters",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save",
+      "add": "Add",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "results": "results",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this item?",
+      "deleteSuccess": "Deleted successfully",
+      "deleteFailed": "Delete failed",
+      "loadFailed": "Failed to load data",
+      "saveFailed": "Failed to save",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "page": {
+      "title": "Lookup Management",
+      "subtitle": "Manage activities, cities, and regions"
+    },
+    "tabs": {
+      "activities": "Activities",
+      "cities": "Cities",
+      "regions": "Regions"
+    },
+    "activities": {
+      "title": "Activities",
+      "subtitle": "Manage activity lookup data",
+      "addNew": "Add Activity",
+      "noItems": "No activities found",
+      "noItemsHint": "Start by adding your first activity",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "description": "Description",
+        "displayOrder": "Order",
+        "status": "Status",
+        "createdAt": "Created At",
+        "actions": "Actions"
+      },
+      "filter": {
+        "searchLabel": "Search activities...",
+        "status": "Status",
+        "allStatuses": "All Statuses",
+        "label": "Filters",
+        "clearAll": "Clear all"
+      },
+      "delete": {
+        "title": "Delete Activity",
+        "message": "Are you sure you want to delete activity {code}? This action cannot be undone.",
+        "success": "Activity deleted successfully",
+        "failed": "Failed to delete activity"
+      },
+      "snackbar": {
+        "created": "Activity created successfully",
+        "updated": "Activity updated successfully",
+        "loadFailed": "Failed to load activities",
+        "toggleSuccess": "Activity status updated",
+        "toggleFailed": "Failed to update activity status"
+      },
+      "form": {
+        "addTitle": "Add Activity",
+        "editTitle": "Edit Activity",
+        "subtitle": "Fill in the activity details in both languages",
+        "code": "Code",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "displayOrder": "Display Order",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Unique code and display order for this activity",
+        "nameSection": "Name",
+        "nameSectionSubtitle": "Activity name in English and Arabic",
+        "descriptionSection": "Description",
+        "descriptionSectionSubtitle": "Optional description in English and Arabic"
+      }
+    },
+    "regions": {
+      "title": "Regions",
+      "subtitle": "Manage region lookup data",
+      "addNew": "Add Region",
+      "noItems": "No regions found",
+      "noItemsHint": "Start by adding your first region",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "description": "Description",
+        "displayOrder": "Order",
+        "cities": "Cities",
+        "status": "Status",
+        "createdAt": "Created At",
+        "actions": "Actions"
+      },
+      "filter": {
+        "searchLabel": "Search regions...",
+        "status": "Status",
+        "allStatuses": "All Statuses",
+        "label": "Filters",
+        "clearAll": "Clear all"
+      },
+      "delete": {
+        "title": "Delete Region",
+        "message": "Are you sure you want to delete region {code}? This action cannot be undone.",
+        "success": "Region deleted successfully",
+        "failed": "Failed to delete region"
+      },
+      "snackbar": {
+        "created": "Region created successfully",
+        "updated": "Region updated successfully",
+        "loadFailed": "Failed to load regions",
+        "toggleSuccess": "Region status updated",
+        "toggleFailed": "Failed to update region status"
+      },
+      "form": {
+        "addTitle": "Add Region",
+        "editTitle": "Edit Region",
+        "subtitle": "Fill in the region details in both languages",
+        "code": "Code",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "displayOrder": "Display Order",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Unique code and display order for this region",
+        "nameSection": "Name",
+        "nameSectionSubtitle": "Region name in English and Arabic",
+        "descriptionSection": "Description",
+        "descriptionSectionSubtitle": "Optional description in English and Arabic"
+      }
+    },
+    "cities": {
+      "title": "Cities",
+      "subtitle": "Manage city lookup data",
+      "addNew": "Add City",
+      "noItems": "No cities found",
+      "noItemsHint": "Start by adding your first city",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "region": "Region",
+        "displayOrder": "Order",
+        "status": "Status",
+        "createdAt": "Created At",
+        "actions": "Actions"
+      },
+      "filter": {
+        "searchLabel": "Search cities...",
+        "status": "Status",
+        "allStatuses": "All Statuses",
+        "region": "Region",
+        "allRegions": "All Regions",
+        "label": "Filters",
+        "clearAll": "Clear all"
+      },
+      "delete": {
+        "title": "Delete City",
+        "message": "Are you sure you want to delete city {code}? This action cannot be undone.",
+        "success": "City deleted successfully",
+        "failed": "Failed to delete city"
+      },
+      "snackbar": {
+        "created": "City created successfully",
+        "updated": "City updated successfully",
+        "loadFailed": "Failed to load cities",
+        "toggleSuccess": "City status updated",
+        "toggleFailed": "Failed to update city status"
+      },
+      "form": {
+        "addTitle": "Add City",
+        "editTitle": "Edit City",
+        "subtitle": "Fill in the city details and assign it to a region",
+        "code": "Code",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "regionCode": "Region",
+        "displayOrder": "Display Order",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Unique code and display order for this city",
+        "nameSection": "Name",
+        "nameSectionSubtitle": "City name in English and Arabic",
+        "regionSection": "Region",
+        "regionSectionSubtitle": "Select the region this city belongs to"
+      }
+    },
+    "statistics": {
+      "title": "Lookup Statistics",
+      "subtitle": "Overview of all lookup reference data",
+      "loadFailed": "Failed to load statistics",
+      "distribution": "Distribution",
+      "relationshipGraph": "Relationship Graph",
+      "relationshipGraphSubtitle": "Region → City → Activity hierarchy — hover nodes to edit or delete",
+      "citiesPerRegion": "Cities per Region",
+      "citiesPerRegionSubtitle": "How many cities belong to each region",
+      "noCities": "— no cities",
+      "active": "active",
+      "inactive": "inactive",
+      "cards": {
+        "activities": "Activities",
+        "cities": "Cities",
+        "regions": "Regions"
+      },
+      "recentActivities": "Recent Activities",
+      "deleteDialog": {
+        "title": "Confirm Delete",
+        "message": "Are you sure you want to delete {label}? This action cannot be undone.",
+        "regionUpdated": "Region updated successfully",
+        "regionCreated": "Region created successfully",
+        "cityUpdated": "City updated successfully",
+        "cityCreated": "City created successfully",
+        "activityUpdated": "Activity updated successfully",
+        "activityCreated": "Activity created successfully",
+        "deleteSuccess": "Deleted successfully",
+        "deleteFailed": "Delete failed"
+      }
     }
   }
 }
