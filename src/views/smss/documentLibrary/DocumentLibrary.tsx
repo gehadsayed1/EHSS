@@ -101,6 +101,7 @@ const DocumentCard = ({
   onEdit,
   onDelete,
   onDownload,
+  onView,
   canEdit,
   canDelete,
   isAr,
@@ -110,6 +111,7 @@ const DocumentCard = ({
   onEdit: (doc: LibraryDocument) => void
   onDelete: (id: string) => void
   onDownload: (id: string, fileName: string) => void
+  onView: (doc: LibraryDocument) => void
   canEdit: boolean
   canDelete: boolean
   isAr: boolean
@@ -174,6 +176,11 @@ const DocumentCard = ({
             {doc.uploadedByName} · {new Date(doc.uploadedAt).toLocaleDateString('ar-SA')}
           </Typography>
           <div className='flex items-center gap-0.5 shrink-0'>
+            <Tooltip title={dl?.view || 'عرض'}>
+              <IconButton size='small' color='info' onClick={() => onView(doc)} sx={{ p: 0.5 }}>
+                <i className='ri-eye-line text-sm' />
+              </IconButton>
+            </Tooltip>
             <Tooltip title={dl?.download || 'تحميل'}>
               <IconButton size='small' color='primary' onClick={() => onDownload(doc.id, doc.fileName)} disabled={isDownloading} sx={{ p: 0.5 }}>
                 {isDownloading
@@ -228,6 +235,11 @@ const DocumentLibrary = () => {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [deleteDialogId, setDeleteDialogId] = useState<string | null>(null)
+
+  const [viewDoc, setViewDoc] = useState<LibraryDocument | null>(null)
+  const [viewBlobUrl, setViewBlobUrl] = useState<string | null>(null)
+  const [viewBlobType, setViewBlobType] = useState<string>('')
+  const [viewLoading, setViewLoading] = useState(false)
 
   // navigation path: array of category IDs from root → current
   const [navPath, setNavPath] = useState<string[]>([])
@@ -459,6 +471,49 @@ const DocumentLibrary = () => {
     }
   }
 
+  const handleView = async (doc: LibraryDocument) => {
+    setViewDoc(doc)
+    setViewBlobUrl(null)
+    setViewBlobType('')
+    setViewLoading(true)
+
+    try {
+      const { blob } = await downloadDocumentAsBlob(doc.id, doc.fileName)
+
+      // Servers often return application/octet-stream for all files.
+      // Override to the correct MIME type so the browser displays inline
+      // instead of triggering a download.
+      const FALLBACK_MIME: Partial<Record<string, string>> = {
+        PDF: 'application/pdf',
+        Image: 'image/jpeg',
+        Video: 'video/mp4'
+      }
+
+      const serverType = blob.type.split(';')[0].trim()
+      const needsOverride = !serverType || serverType === 'application/octet-stream'
+      const correctMime = needsOverride ? (FALLBACK_MIME[doc.fileTypeName] ?? serverType) : serverType
+      const viewBlob = correctMime !== serverType ? new Blob([blob], { type: correctMime }) : blob
+
+      const url = URL.createObjectURL(viewBlob)
+
+      setViewBlobUrl(url)
+
+      setViewBlobType(correctMime)
+    } catch (err: any) {
+      toast.error(err?.message || dl?.downloadError || 'حدث خطأ أثناء تحميل الملف')
+      setViewDoc(null)
+    } finally {
+      setViewLoading(false)
+    }
+  }
+
+  const handleViewClose = () => {
+    if (viewBlobUrl) URL.revokeObjectURL(viewBlobUrl)
+    setViewDoc(null)
+    setViewBlobUrl(null)
+    setViewBlobType('')
+  }
+
   return (
     <>
       <Card sx={{ boxShadow: 0 }}>
@@ -638,6 +693,7 @@ const DocumentLibrary = () => {
                                 onEdit={openUploadForm}
                                 onDelete={id => setDeleteDialogId(id)}
                                 onDownload={(id, fileName) => handleDownload(id, fileName)}
+                                onView={handleView}
                                 isDownloading={downloadingId === doc.id}
                               />
                             </Grid>
@@ -669,6 +725,7 @@ const DocumentLibrary = () => {
                               onEdit={openUploadForm}
                               onDelete={id => setDeleteDialogId(id)}
                               onDownload={(id, fileName) => handleDownload(id, fileName)}
+                              onView={handleView}
                               isDownloading={downloadingId === doc.id}
                             />
                           </Grid>
@@ -783,6 +840,111 @@ const DocumentLibrary = () => {
           </Button>
           <Button variant='contained' color='error' onClick={handleDelete} disabled={saving}>
             {saving ? <CircularProgress size={18} /> : dl?.delete || 'حذف'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Document Viewer Dialog */}
+      <Dialog open={!!viewDoc} onClose={handleViewClose} maxWidth='xl' fullWidth>
+        <DialogTitle sx={{ pb: 1 }}>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='flex items-center gap-2 min-w-0'>
+              <i className={`${FILE_TYPE_ICON[viewDoc?.fileTypeName || 'Other'] || FILE_TYPE_ICON.Other} text-xl shrink-0`} />
+              <Typography variant='h6' noWrap sx={{ maxWidth: { xs: 200, sm: 400, md: 700 } }}>
+                {viewDoc ? (isAr ? viewDoc.fileNameAr || viewDoc.fileName : viewDoc.fileName) : ''}
+              </Typography>
+            </div>
+            <IconButton onClick={handleViewClose} size='small' sx={{ shrink: 0 }}>
+              <i className='ri-close-line' />
+            </IconButton>
+          </div>
+        </DialogTitle>
+        <DialogContent sx={{ p: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          {viewLoading ? (
+            <div className='flex justify-center items-center' style={{ minHeight: 400 }}>
+              <CircularProgress />
+            </div>
+          ) : viewBlobUrl && viewDoc ? (
+            <>
+              {viewDoc.fileTypeName === 'PDF' && (
+                <embed
+                  src={viewBlobUrl}
+                  type='application/pdf'
+                  style={{ width: '100%', height: '75vh', border: 'none', display: 'block' }}
+                />
+              )}
+              {viewDoc.fileTypeName === 'Image' && (
+                <div className='flex justify-center items-center p-4' style={{ minHeight: 400 }}>
+                  <img
+                    src={viewBlobUrl}
+                    alt={isAr ? viewDoc.fileNameAr || viewDoc.fileName : viewDoc.fileName}
+                    style={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 8 }}
+                  />
+                </div>
+              )}
+              {viewDoc.fileTypeName === 'Video' && (
+                <div className='flex justify-center items-center p-4 bg-black' style={{ minHeight: 400 }}>
+                  {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                  <video controls style={{ maxWidth: '100%', maxHeight: '75vh' }}>
+                    <source src={viewBlobUrl} type={viewBlobType} />
+                  </video>
+                </div>
+              )}
+              {(viewDoc.fileTypeName === 'Other' && viewBlobType.startsWith('audio/')) && (
+                <div className='flex flex-col justify-center items-center p-8 gap-4' style={{ minHeight: 200 }}>
+                  <i className='ri-music-line text-6xl text-primary' />
+                  <Typography variant='subtitle1' color='text.secondary'>
+                    {isAr ? viewDoc.fileNameAr || viewDoc.fileName : viewDoc.fileName}
+                  </Typography>
+                  {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                  <audio controls style={{ width: '100%', maxWidth: 500 }}>
+                    <source src={viewBlobUrl} type={viewBlobType} />
+                  </audio>
+                </div>
+              )}
+              {(['Word', 'Excel'].includes(viewDoc.fileTypeName) ||
+                (viewDoc.fileTypeName === 'Other' && !viewBlobType.startsWith('audio/'))) && (
+                <div className='flex flex-col justify-center items-center p-10 gap-4 text-center' style={{ minHeight: 300 }}>
+                  <i className={`${FILE_TYPE_ICON[viewDoc.fileTypeName] || FILE_TYPE_ICON.Other} text-7xl`} />
+                  <Typography variant='h6'>
+                    {isAr ? viewDoc.fileNameAr || viewDoc.fileName : viewDoc.fileName}
+                  </Typography>
+                  <Typography color='text.secondary' sx={{ maxWidth: 360 }}>
+                    {isAr
+                      ? 'لا يمكن معاينة هذا النوع من الملفات في المتصفح. يمكنك تحميله لفتحه.'
+                      : 'This file type cannot be previewed in the browser. Download it to open it.'}
+                  </Typography>
+                  <Button
+                    variant='contained'
+                    startIcon={
+                      downloadingId === viewDoc.id
+                        ? <CircularProgress size={14} color='inherit' />
+                        : <i className='ri-download-line' />
+                    }
+                    disabled={downloadingId === viewDoc.id}
+                    onClick={() => viewDoc && handleDownload(viewDoc.id, viewDoc.fileName)}
+                  >
+                    {dl?.download || 'تحميل'}
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : null}
+        </DialogContent>
+        <DialogActions>
+          <Button
+            startIcon={
+              downloadingId === viewDoc?.id
+                ? <CircularProgress size={14} color='inherit' />
+                : <i className='ri-download-line' />
+            }
+            disabled={downloadingId === viewDoc?.id}
+            onClick={() => viewDoc && handleDownload(viewDoc.id, viewDoc.fileName)}
+          >
+            {dl?.download || 'تحميل'}
+          </Button>
+          <Button onClick={handleViewClose} color='secondary'>
+            {dictionary['shared']?.Cancel || 'إغلاق'}
           </Button>
         </DialogActions>
       </Dialog>
