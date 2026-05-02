@@ -38,6 +38,7 @@ export interface LibraryDocument {
   fileSizeFormatted: string
   tags?: string[]
   usageCount: number
+  uploadedById: string
   uploadedByName: string
   uploadedAt: string
 }

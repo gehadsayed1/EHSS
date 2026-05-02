@@ -24,6 +24,7 @@ import {
 import { toast } from 'react-toastify'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import { getCategoriesTree, createCategory, updateCategory, deleteCategory } from '@/services/documentLibraryService'
 import type { DocumentCategory, CreateCategoryPayload } from '@/types/smss/documentLibraryTypes'
 
@@ -40,13 +41,15 @@ const CategoryRow = ({
   level,
   onAdd,
   onEdit,
-  onDelete
+  onDelete,
+  canManage
 }: {
   category: DocumentCategory
   level: number
   onAdd: (parentId: string, parentName: string) => void
   onEdit: (cat: DocumentCategory) => void
   onDelete: (id: string) => void
+  canManage: boolean
 }) => {
   const [expanded, setExpanded] = useState(true)
   const dictionary = useDictionary()
@@ -77,23 +80,25 @@ const CategoryRow = ({
           </div>
         </td>
         <td>
-          <div className='flex items-center gap-1'>
-            <Tooltip title={dl?.addSubCategory || 'إضافة تصنيف فرعي'}>
-              <IconButton size='small' color='primary' onClick={() => onAdd(category.id, category.nameAr)}>
-                <i className='ri-folder-add-line text-lg' />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={dl?.edit || 'تعديل'}>
-              <IconButton size='small' color='secondary' onClick={() => onEdit(category)}>
-                <i className='ri-edit-box-line text-lg' />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={dl?.delete || 'حذف'}>
-              <IconButton size='small' color='error' onClick={() => onDelete(category.id)}>
-                <i className='ri-delete-bin-line text-lg' />
-              </IconButton>
-            </Tooltip>
-          </div>
+          {canManage && (
+            <div className='flex items-center gap-1'>
+              <Tooltip title={dl?.addSubCategory || 'إضافة تصنيف فرعي'}>
+                <IconButton size='small' color='primary' onClick={() => onAdd(category.id, category.nameAr)}>
+                  <i className='ri-folder-add-line text-lg' />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={dl?.edit || 'تعديل'}>
+                <IconButton size='small' color='secondary' onClick={() => onEdit(category)}>
+                  <i className='ri-edit-box-line text-lg' />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={dl?.delete || 'حذف'}>
+                <IconButton size='small' color='error' onClick={() => onDelete(category.id)}>
+                  <i className='ri-delete-bin-line text-lg' />
+                </IconButton>
+              </Tooltip>
+            </div>
+          )}
         </td>
       </tr>
       {hasChildren && (
@@ -110,6 +115,7 @@ const CategoryRow = ({
                       onAdd={onAdd}
                       onEdit={onEdit}
                       onDelete={onDelete}
+                      canManage={canManage}
                     />
                   ))}
                 </tbody>
@@ -125,6 +131,8 @@ const CategoryRow = ({
 const CategoriesManagement = () => {
   const dictionary = useDictionary()
   const dl = dictionary['documentLibrary']
+  const { hasPermission } = useAppPermission()
+  const canManage = hasPermission('DocumentLibrary.ManageCategories')
 
   const [categories, setCategories] = useState<DocumentCategory[]>([])
   const [loading, setLoading] = useState(true)
@@ -252,9 +260,11 @@ const CategoriesManagement = () => {
             </div>
           }
           action={
-            <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => openCreateForm()}>
-              {dl?.addCategory || 'إضافة تصنيف'}
-            </Button>
+            canManage && (
+              <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => openCreateForm()}>
+                {dl?.addCategory || 'إضافة تصنيف'}
+              </Button>
+            )
           }
         />
         <CardContent>
@@ -266,9 +276,11 @@ const CategoriesManagement = () => {
             <div className='flex flex-col items-center justify-center py-12 gap-3'>
               <i className='ri-folder-open-line text-5xl text-textSecondary' />
               <Typography color='text.secondary'>{dl?.noCategories || 'لا توجد تصنيفات بعد'}</Typography>
-              <Button variant='outlined' onClick={() => openCreateForm()}>
-                {dl?.addFirstCategory || 'أضف أول تصنيف'}
-              </Button>
+              {canManage && (
+                <Button variant='outlined' onClick={() => openCreateForm()}>
+                  {dl?.addFirstCategory || 'أضف أول تصنيف'}
+                </Button>
+              )}
             </div>
           ) : (
             <div className='overflow-x-auto'>
@@ -292,6 +304,7 @@ const CategoriesManagement = () => {
                       onAdd={openCreateForm}
                       onEdit={openEditForm}
                       onDelete={id => setDeleteDialogId(id)}
+                      canManage={canManage}
                     />
                   ))}
                 </tbody>

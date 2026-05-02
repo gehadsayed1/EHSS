@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from 'react'
 
 import { useParams } from 'next/navigation'
 
+import { useSelector } from 'react-redux'
+
 import {
   Card,
   CardHeader,
@@ -30,6 +32,7 @@ import { toast } from 'react-toastify'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import {
   getDocuments,
@@ -211,9 +214,12 @@ const DocumentLibrary = () => {
   const isAr = lang === 'ar'
 
   const { hasPermission } = useAppPermission()
+  const currentUser = useSelector(selectCurrentUser)
+  const currentUserId: string | undefined = currentUser?.user?.id
   const canUpload = hasPermission('DocumentLibrary.Upload')
   const canEdit = hasPermission('DocumentLibrary.Edit')
   const canDelete = hasPermission('DocumentLibrary.Delete')
+  const canManageAll = hasPermission('DocumentLibrary.ManageCategories')
 
   const [documents, setDocuments] = useState<LibraryDocument[]>([])
   const [categories, setCategories] = useState<DocumentCategory[]>([])
@@ -626,8 +632,8 @@ const DocumentLibrary = () => {
                             <Grid key={doc.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
                               <DocumentCard
                                 doc={doc}
-                                canEdit={canEdit}
-                                canDelete={canDelete}
+                                canEdit={canManageAll || (canEdit && doc.uploadedById === currentUserId)}
+                                canDelete={canManageAll || (canDelete && doc.uploadedById === currentUserId)}
                                 isAr={isAr}
                                 onEdit={openUploadForm}
                                 onDelete={id => setDeleteDialogId(id)}

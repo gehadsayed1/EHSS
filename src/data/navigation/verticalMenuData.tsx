@@ -308,7 +308,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.firstAidAlerts || 'First Aid Alerts',
               href: '/first-aid/alerts',
               icon: 'ri-notification-3-line',
-              permissionKey: 'FirstAid.Edit'
+              permissionKey: 'FirstAid.View'
             }
           ]
         },
