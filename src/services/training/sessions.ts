@@ -11,7 +11,7 @@ export type GetSessionsParams = GetProgramsParams & {
 
 export const getSessionsPaged = async (params: GetSessionsParams): Promise<PagedResult<TrainingSession>> => {
   try {
-    const response = await axiosInstance.get(ENDPOINT_PATHS.training.sessions.base, {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.training.sessions.paged, {
       params: {
         Page: params.page,
         PageSize: params.pageSize,
@@ -24,16 +24,13 @@ export const getSessionsPaged = async (params: GetSessionsParams): Promise<Paged
       }
     })
 
-    // If backend returns array instead of paged result, wrap it
     if (Array.isArray(response.data)) {
       return {
         items: response.data,
         totalCount: response.data.length,
         page: params.page || 1,
         pageSize: params.pageSize || 10,
-        totalPages: 1,
-        hasPreviousPage: false,
-        hasNextPage: false
+        pageCount: 1
       }
     }
 

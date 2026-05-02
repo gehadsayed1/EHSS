@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 
+import type { Theme } from '@mui/material/styles'
 import {
   Dialog,
   DialogTitle,
@@ -13,7 +14,10 @@ import {
   IconButton,
   CircularProgress,
   Avatar,
-  Divider
+  Divider,
+  Grid,
+  Paper,
+  Tooltip
 } from '@mui/material'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
@@ -219,7 +223,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
                         alignItems: 'center',
                         gap: 3,
                         transition: 'all 0.2s',
-                        '&:hover': { borderColor: 'primary.main', boxShadow: theme => theme.shadows[2] }
+                        '&:hover': { borderColor: 'primary.main', boxShadow: (theme: Theme) => theme.shadows[2] }
                       }}
                     >
                       <Avatar
@@ -273,7 +277,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
       {/* Delete Confirmation Dialog */}
       <DeleteConfirmDialog
         open={openDeleteConfirm}
-        itemName={attachmentToDelete?.name}
+        itemName={attachmentToDelete?.name ?? ''}
         deleting={deleting}
         onClose={() => setOpenDeleteConfirm(false)}
         onConfirm={handleConfirmDelete}

@@ -26,20 +26,70 @@ import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { createSession } from '@/services/training/sessions'
-import { getProgramsPaged } from '@/services/training/programs'
-import { getPlansPaged } from '@/services/training/plans'
-import { getEmployees } from '@/services/employeesService'
-import { getExternalEntities } from '@/services/externalEntitesServices'
-import type { CreateSessionRequest } from '@/types/training'
+import { createSession, getSessionById, updateSession } from '@/services/training/sessions'
+import { getProgramsList } from '@/services/training/programs'
+import { getPlansList } from '@/services/training/plans'
+import { getEmployeesAll } from '@/services/employeesService'
+import { getExternalEntitiesAll } from '@/services/externalEntitesServices'
+import type { CreateSessionRequest, TrainingSession } from '@/types/training'
+
+const DEFAULT_SESSION_FORM = {
+  programId: '',
+  planId: '',
+  startDate: null as Date | null,
+  endDate: null as Date | null,
+  startTime: '',
+  endTime: '',
+  location: '',
+  locationAr: '',
+  onlineLink: '',
+  trainerId: '',
+  externalTrainerName: '',
+  plannedParticipants: 0,
+  employeeIds: [] as string[]
+}
+
+const isoToDate = (value: string | undefined): Date | null => {
+  if (!value) return null
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
+const toTimeInputValue = (value: string | undefined): string => {
+  if (!value) return ''
+  if (value.includes('T')) {
+    const d = new Date(value)
+    if (Number.isNaN(d.getTime())) return ''
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  }
+  return value.length >= 5 ? value.slice(0, 5) : value
+}
+
+const sessionToFormValues = (s: TrainingSession) => ({
+  ...DEFAULT_SESSION_FORM,
+  programId: s.programId,
+  planId: s.planId || '',
+  startDate: isoToDate(s.startDate),
+  endDate: isoToDate(s.endDate),
+  startTime: toTimeInputValue(s.startTime),
+  endTime: toTimeInputValue(s.endTime),
+  location: s.location || '',
+  locationAr: s.locationAr || '',
+  onlineLink: s.onlineLink || '',
+  trainerId: s.trainerId || '',
+  externalTrainerName: s.externalTrainerName ?? '',
+  plannedParticipants: s.plannedParticipants ?? s.capacity ?? 0,
+  employeeIds: s.employeeIds ?? []
+})
 
 interface SessionFormDrawerProps {
   open: boolean
   onClose: () => void
   onRefresh: () => void
+  editingSessionId?: string | null
 }
 
-const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps) => {
+const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }: SessionFormDrawerProps) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
   const t = (dictionary as any)?.training?.sessions || {}
@@ -58,26 +108,11 @@ const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps)
     control,
     handleSubmit,
     reset,
-    watch,
+    setValue,
     formState: { errors }
   } = useForm<any>({
     mode: 'onChange',
-    defaultValues: {
-      programId: '',
-      planId: '',
-      startDate: null,
-      endDate: null,
-      startTime: '',
-      endTime: '',
-      location: '',
-      locationAr: '',
-      onlineLink: '',
-      trainerId: '',
-      externalTrainerName: '',
-      externalTrainerNameAr: '',
-      plannedParticipants: 0,
-      employeeIds: []
-    }
+    defaultValues: DEFAULT_SESSION_FORM
   })
 
   useEffect(() => {
@@ -86,14 +121,14 @@ const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps)
     const fetchLookups = async () => {
       try {
         const [progs, plns, emps, exts] = await Promise.allSettled([
-          getProgramsPaged({ page: 1, pageSize: 200 }),
-          getPlansPaged({ page: 1, pageSize: 200 }),
-          getEmployees(),
-          getExternalEntities()
+          getProgramsList(),
+          getPlansList(),
+          getEmployeesAll(),
+          getExternalEntitiesAll()
         ])
 
-        if (progs.status === 'fulfilled') setPrograms(progs.value?.items || [])
-        if (plns.status === 'fulfilled') setPlans(plns.value?.items || [])
+        if (progs.status === 'fulfilled') setPrograms(progs.value || [])
+        if (plns.status === 'fulfilled') setPlans(plns.value || [])
         if (emps.status === 'fulfilled') setEmployees(emps.value || [])
         if (exts.status === 'fulfilled') setExternalEntities(exts.value || [])
       } catch {
@@ -104,9 +139,34 @@ const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps)
     fetchLookups()
   }, [open])
 
+  useEffect(() => {
+    if (!open) return
+
+    if (!editingSessionId) {
+      reset({ ...DEFAULT_SESSION_FORM })
+      return
+    }
+
+    let cancelled = false
+
+    void (async () => {
+      try {
+        const s = await getSessionById(editingSessionId)
+        if (!cancelled) reset(sessionToFormValues(s))
+      } catch (error) {
+        console.error(error)
+        if (!cancelled) toast.error(shared.loadFailed || 'Failed to load session')
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [open, editingSessionId, reset])
+
   const handleClose = () => {
     if (!saving) {
-      reset()
+      reset({ ...DEFAULT_SESSION_FORM })
       onClose()
     }
   }
@@ -114,6 +174,25 @@ const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps)
   const onSubmit = async (data: any) => {
     try {
       setSaving(true)
+
+      const combineDateAndTime = (date: Date | null, time: string): Date | null => {
+        if (!date || !time || time.length < 4) return null
+        const [h, m] = time.split(':').map(v => Number.parseInt(v, 10))
+        if (Number.isNaN(h) || Number.isNaN(m)) return null
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m, 0, 0)
+      }
+
+      const startInstant = combineDateAndTime(data.startDate, data.startTime)
+      const endInstant = combineDateAndTime(data.endDate, data.endTime)
+      if (startInstant && endInstant && endInstant.getTime() < startInstant.getTime()) {
+        toast.error(
+          locale === 'ar'
+            ? 'تاريخ/وقت الانتهاء يجب أن يكون بعد البدء'
+            : 'End date/time must be on or after start date/time'
+        )
+        setSaving(false)
+        return
+      }
 
       // Format Date object => "2026-04-15T00:00:00"
       const fmtDateOnly = (date: Date | null) => {
@@ -129,27 +208,37 @@ const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps)
         return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${time}:00`
       }
 
-      const model: any = {
+      const trimOrNull = (v: unknown) => {
+        if (v == null || typeof v !== 'string') return null
+        const s = v.trim()
+        return s.length ? s : null
+      }
+
+      const model: CreateSessionRequest = {
+        planId: trimOrNull(data.planId),
         programId: data.programId,
-        plannedParticipants: Number(data.plannedParticipants),
-        employeeIds: data.employeeIds || [],
         startDate: fmtDateOnly(data.startDate),
         endDate: fmtDateOnly(data.endDate),
         startTime: fmtDateTime(data.startDate, data.startTime),
         endTime: fmtDateTime(data.endDate, data.endTime),
+        location: trimOrNull(data.location),
+        locationAr: trimOrNull(data.locationAr),
+        onlineLink: trimOrNull(data.onlineLink),
+        trainerId: trimOrNull(data.trainerId),
+        externalTrainerName: trimOrNull(data.externalTrainerName),
+        plannedParticipants: Number(data.plannedParticipants),
+        employeeIds: Array.isArray(data.employeeIds) ? data.employeeIds : []
       }
 
-      if (data.planId) model.planId = data.planId
-      if (data.trainerId) model.trainerId = data.trainerId
-      if (data.location) model.location = data.location
-      if (data.locationAr) model.locationAr = data.locationAr
-      if (data.onlineLink) model.onlineLink = data.onlineLink
-      if (data.externalTrainerName) model.externalTrainerName = data.externalTrainerName
-      if (data.externalTrainerNameAr) model.externalTrainerNameAr = data.externalTrainerNameAr
+      if (editingSessionId) {
+        await updateSession(editingSessionId, model)
+        toast.success(shared.success || 'Session updated successfully')
+      } else {
+        await createSession(model)
+        toast.success(shared.success || 'Session created successfully')
+      }
 
-      await createSession(model)
-      toast.success(shared.success || 'Session created successfully')
-      reset()
+      reset({ ...DEFAULT_SESSION_FORM })
       onClose()
       onRefresh()
     } catch (error) {
@@ -200,7 +289,7 @@ const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps)
             <i className='ri-calendar-event-line' style={{ fontSize: 20 }} />
           </Box>
           <Typography variant='h6' fontWeight={700}>
-            {t.addNew || 'Add Session'}
+            {editingSessionId ? (t.editSession || 'Edit Session') : (t.addNew || 'Add Session')}
           </Typography>
         </Box>
         <IconButton onClick={handleClose} disabled={saving} size='small'>
@@ -422,20 +511,38 @@ const SessionFormDrawer = ({ open, onClose, onRefresh }: SessionFormDrawerProps)
               )}
             />
 
-            <TextField
-              fullWidth
-              label={locale === 'ar' ? 'اسم المدرب الخارجي (إنجليزي)' : 'External Trainer Name'}
-              sx={fieldSx}
-              suppressHydrationWarning
-              {...register('externalTrainerName')}
-            />
+            {externalEntities.length > 0 && (
+              <TextField
+                select
+                fullWidth
+                defaultValue=''
+                label={locale === 'ar' ? 'جهة تدريب خارجية (اختياري)' : 'External provider (optional)'}
+                sx={fieldSx}
+                suppressHydrationWarning
+                onChange={e => {
+                  const id = e.target.value
+                  const ent = externalEntities.find((x: any) => String(x.id) === id)
+                  const name = ent
+                    ? (ent.name ?? ent.nameEn ?? ent.nameAr ?? ent.title ?? '')
+                    : ''
+                  setValue('externalTrainerName', name, { shouldDirty: true })
+                }}
+              >
+                <MenuItem value=''>{locale === 'ar' ? '— اختر من القائمة —' : '— Pick from list —'}</MenuItem>
+                {externalEntities.map((ent: any) => (
+                  <MenuItem key={ent.id} value={String(ent.id)}>
+                    {ent.name ?? ent.nameEn ?? ent.nameAr ?? ent.title ?? ent.id}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
 
             <TextField
               fullWidth
-              label={locale === 'ar' ? 'اسم المدرب الخارجي (عربي)' : 'External Trainer Name (Arabic)'}
+              label={locale === 'ar' ? 'اسم المدرب الخارجي' : 'External trainer name'}
               sx={fieldSx}
               suppressHydrationWarning
-              {...register('externalTrainerNameAr')}
+              {...register('externalTrainerName')}
             />
           </Box>
         </Box>

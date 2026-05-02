@@ -12,6 +12,20 @@ export interface GetPlansParams {
   year?: number | string
 }
 
+/** GET /Training/plans — list for dropdowns (non-paged). */
+export const getPlansList = async (): Promise<TrainingPlan[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.training.plans.base)
+    const data = response.data
+    if (Array.isArray(data)) return data
+    if (data?.items && Array.isArray(data.items)) return data.items
+    return []
+  } catch (error) {
+    console.error('Error fetching training plans list:', error)
+    throw error
+  }
+}
+
 export const getPlansPaged = async (params: GetPlansParams): Promise<PagedResult<TrainingPlan>> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.training.plans.paged, {

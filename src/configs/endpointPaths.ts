@@ -19,12 +19,18 @@ export const ENDPOINT_PATHS = {
       byId: (id: string) => `/Training/sessions/${id}`,
       start: (id: string) => `/Training/sessions/${id}/start`,
       end: (id: string) => `/Training/sessions/${id}/end`,
-      materials: (id: string) => `/Training/sessions/${id}/materials`,
+      attachments: (id: string) => `/Training/sessions/${id}/attachments`,
+      sessionEvaluations: (id: string) => `/Training/sessions/${id}/evaluations`,
+    },
+    sessionAttachments: {
+      download: (id: string) => `/Training/attachments/${id}/download`,
+      byId: (id: string) => `/Training/attachments/${id}`,
     },
     attendances: {
       base: '/Training/attendances',
       bulk: '/Training/attendances/bulk',
       bySession: (sessionId: string) => `/Training/attendances/session/${sessionId}`,
+      byId: (id: string) => `/Training/attendances/${id}`,
     },
     evaluations: {
       base: '/Training/evaluations',
@@ -46,7 +52,11 @@ export const ENDPOINT_PATHS = {
   departments: '/Departments/paged',
   sites: '/Sites/paged',
   employees: '/Employees/paged',
+  /** Full list for training session lookups (per API contract). */
+  employeesAll: '/Employees',
   externalEntities: '/ExternalEntities/entities/paged',
+  /** Full list for external trainers lookup (per API contract). */
+  externalEntitiesAll: '/ExternalEntities',
   roles: '/Roles',
   lookups: {
     incidentCauses: '/Lookups/incident-causes'

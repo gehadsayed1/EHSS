@@ -254,6 +254,7 @@ const InspectionTypesListTable = () => {
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [idToDelete, setIdToDelete] = useState<number | null>(null)
+  const [nameToDelete, setNameToDelete] = useState('')
   const [deleting, setDeleting] = useState(false) // حالة تحميل أثناء الحذف
 
   const [rowSelection, setRowSelection] = useState({})
@@ -293,8 +294,9 @@ const InspectionTypesListTable = () => {
     fetchInspectionTypes()
   }, [globalFilter, pagination.pageIndex, pagination.pageSize])
 
-  const confirmDelete = (id: number) => {
+  const confirmDelete = (id: number, displayName: string) => {
     setIdToDelete(id)
+    setNameToDelete(displayName)
     setOpenDeleteDialog(true)
   }
 
@@ -305,6 +307,7 @@ const InspectionTypesListTable = () => {
       await deleteInspectionType(idToDelete)
       setOpenDeleteDialog(false)
       setIdToDelete(null)
+      setNameToDelete('')
       fetchInspectionTypes()
     } catch (error) {
       console.error('Failed to delete inspection type', error)
@@ -414,7 +417,11 @@ const InspectionTypesListTable = () => {
               dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspectionTypes() }}
             />
 
-            <IconButton onClick={() => confirmDelete(row.original.id)}>
+            <IconButton
+              onClick={() =>
+                confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)
+              }
+            >
               <Trash2 size={22} className='text-red-500' />
             </IconButton>
           </div>
@@ -635,6 +642,7 @@ const InspectionTypesListTable = () => {
 
       <DeleteConfirmDialog
         open={openDeleteDialog}
+        itemName={nameToDelete}
         deleting={deleting}
         onClose={() => setOpenDeleteDialog(false)}
         onConfirm={handleDeleteInspectionType}

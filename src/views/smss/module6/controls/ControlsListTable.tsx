@@ -1523,7 +1523,7 @@ const ControlsListTable = ({
       {/* Delete Confirm */}
       <DeleteConfirmDialog
         open={!!deleteTarget}
-        itemName={deleteTarget?.controlNumber ?? deleteTarget?.description?.slice(0, 30)}
+        itemName={deleteTarget?.controlNumber ?? deleteTarget?.description?.slice(0, 30) ?? ''}
         deleting={deleting}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}

@@ -855,7 +855,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
       {/* Delete Confirmation Dialog */}
       <DeleteConfirmDialog
         open={deleteDialogOpen}
-        itemName={attachmentToDelete?.name}
+        itemName={attachmentToDelete?.name ?? ''}
         deleting={deleting}
         onClose={() => setDeleteDialogOpen(false)}
         onConfirm={handleConfirmDelete}

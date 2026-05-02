@@ -5,7 +5,6 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import { useParams } from 'next/navigation'
 
 import {
-  Card,
   Typography,
   Button,
   TablePagination,
@@ -19,7 +18,8 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  MenuItem
+  MenuItem,
+  Skeleton
 } from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable, getFilteredRowModel } from '@tanstack/react-table'
@@ -58,7 +58,9 @@ const DebouncedInput = ({
   value: initialValue,
   onChange,
   debounce = 500,
-  ...props
+  slotProps: slotPropsProp,
+  inputProps,
+  ...rest
 }: {
   value: string | number
   onChange: (value: string | number) => void
@@ -91,13 +93,26 @@ return
     return () => clearTimeout(timeout)
   }, [value, debounce])
 
+  const htmlSlot =
+    slotPropsProp && typeof slotPropsProp.htmlInput === 'object' && slotPropsProp.htmlInput !== null
+      ? slotPropsProp.htmlInput
+      : {}
+
   return (
     <TextField
-      {...props}
+      {...rest}
       value={value}
       onChange={e => setValue(e.target.value)}
       size='small'
       suppressHydrationWarning
+      slotProps={{
+        ...slotPropsProp,
+        htmlInput: {
+          ...htmlSlot,
+          ...(inputProps || {}),
+          suppressHydrationWarning: true
+        }
+      }}
     />
   )
 }
@@ -107,6 +122,13 @@ const PlansList = () => {
   const dictionary = useDictionary()
   const t = (dictionary as any)?.training?.plans || {}
   const shared = (dictionary as any)?.shared || {}
+
+  /** MUI Select / TablePagination use useId(); defer to client to avoid SSR/client id drift (hydration warnings). */
+  const [isClient, setIsClient] = useState(false)
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<TrainingPlan[]>([])
@@ -209,7 +231,7 @@ const PlansList = () => {
       header: locale === 'ar' ? 'الجلسات' : 'Sessions',
       cell: info => {
         const row = info.row.original
-        const count = row.sessions?.length || 0
+        const count = row.sessionCount ?? row.sessions?.length ?? 0
         return (
           <Chip
             label={locale === 'ar' ? `${count} جلسة` : `${count} Session${count !== 1 ? 's' : ''}`}
@@ -223,7 +245,11 @@ const PlansList = () => {
     }),
     columnHelper.accessor('createdByName', {
       header: locale === 'ar' ? 'بواسطة' : 'Created By',
-      cell: info => <Typography variant='body2' color='text.secondary'>{info.getValue() || '-'}</Typography>
+      cell: info => (
+        <Typography variant='body2' color='text.secondary'>
+          {(info.getValue() as string | null | undefined) || '-'}
+        </Typography>
+      )
     }),
     columnHelper.display({
       id: 'actions',
@@ -294,52 +320,61 @@ const PlansList = () => {
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-          <DebouncedInput
-            placeholder={(shared.Search || 'Search') + '...'}
-            value={params.searchTerm || ''}
-            onChange={value => setParams(prev => ({ ...prev, searchTerm: String(value), page: 1 }))}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <i className='ri-search-line' />
-                </InputAdornment>
-              )
-            }}
-            sx={{
-              minWidth: 250,
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '8px',
-                bgcolor: 'action.hover',
-                '& fieldset': { border: 'none' }
-              }
-            }}
-          />
+          {isClient ? (
+            <>
+              <DebouncedInput
+                placeholder={(shared.Search || 'Search') + '...'}
+                value={params.searchTerm || ''}
+                onChange={value => setParams(prev => ({ ...prev, searchTerm: String(value), page: 1 }))}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position='start'>
+                      <i className='ri-search-line' />
+                    </InputAdornment>
+                  )
+                }}
+                sx={{
+                  minWidth: 250,
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '8px',
+                    bgcolor: 'action.hover',
+                    '& fieldset': { border: 'none' }
+                  }
+                }}
+              />
 
-          <TextField
-            select
-            size='small'
-            value={year}
-            onChange={e => {
-              const val = e.target.value
-              setYear(val)
-              setParams(prev => ({ ...prev, year: val, page: 1 }))
-            }}
-            SelectProps={{ displayEmpty: true }}
-            sx={{
-              minWidth: 160,
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '8px',
-                bgcolor: 'action.hover',
-                '& fieldset': { border: 'none' }
-              }
-            }}
-            suppressHydrationWarning
-          >
-            <MenuItem value=''>{locale === 'ar' ? 'كل السنوات' : 'All Years'}</MenuItem>
-            <MenuItem value={new Date().getFullYear()}>{new Date().getFullYear()}</MenuItem>
-            <MenuItem value={new Date().getFullYear() + 1}>{new Date().getFullYear() + 1}</MenuItem>
-            <MenuItem value={new Date().getFullYear() + 2}>{new Date().getFullYear() + 2}</MenuItem>
-          </TextField>
+              <TextField
+                select
+                size='small'
+                value={year}
+                onChange={e => {
+                  const val = e.target.value
+                  setYear(val)
+                  setParams(prev => ({ ...prev, year: val, page: 1 }))
+                }}
+                SelectProps={{ displayEmpty: true }}
+                sx={{
+                  minWidth: 160,
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '8px',
+                    bgcolor: 'action.hover',
+                    '& fieldset': { border: 'none' }
+                  }
+                }}
+                suppressHydrationWarning
+              >
+                <MenuItem value=''>{locale === 'ar' ? 'كل السنوات' : 'All Years'}</MenuItem>
+                <MenuItem value={new Date().getFullYear()}>{new Date().getFullYear()}</MenuItem>
+                <MenuItem value={new Date().getFullYear() + 1}>{new Date().getFullYear() + 1}</MenuItem>
+                <MenuItem value={new Date().getFullYear() + 2}>{new Date().getFullYear() + 2}</MenuItem>
+              </TextField>
+            </>
+          ) : (
+            <>
+              <Skeleton variant='rounded' width={250} height={40} sx={{ borderRadius: '8px' }} />
+              <Skeleton variant='rounded' width={160} height={40} sx={{ borderRadius: '8px' }} />
+            </>
+          )}
         </Box>
 
         <Button
@@ -372,14 +407,18 @@ const PlansList = () => {
         loadingMessage={shared.Loading || 'Loading plans...'}
       />
 
-      <TablePagination
-        component='div'
-        count={totalCount}
-        page={params.page - 1}
-        rowsPerPage={params.pageSize || 10}
-        onPageChange={(_, page) => setParams(prev => ({ ...prev, page: page + 1 }))}
-        onRowsPerPageChange={e => setParams(prev => ({ ...prev, pageSize: parseInt(e.target.value), page: 1 }))}
-      />
+      {isClient ? (
+        <TablePagination
+          component='div'
+          count={totalCount}
+          page={params.page - 1}
+          rowsPerPage={params.pageSize || 10}
+          onPageChange={(_, page) => setParams(prev => ({ ...prev, page: page + 1 }))}
+          onRowsPerPageChange={e => setParams(prev => ({ ...prev, pageSize: parseInt(e.target.value), page: 1 }))}
+        />
+      ) : (
+        <Skeleton variant='rounded' width='100%' height={52} sx={{ mt: 1 }} />
+      )}
       <DeleteConfirmDialog
         open={deleteDialogOpen}
         itemName={planToDelete ? (locale === 'ar' ? planToDelete.titleAr : planToDelete.title) : ''}

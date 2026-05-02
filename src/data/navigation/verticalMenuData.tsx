@@ -216,19 +216,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-presentation-line'
             },
             {
-              label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
-              href: '/training/attendance',
-              icon: 'ri-user-follow-line'
-            },
-            {
               label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
               href: '/training/certificates',
               icon: 'ri-medal-line'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
-              href: '/training/evaluation',
-              icon: 'ri-star-line'
             }
           ]
         },

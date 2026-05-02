@@ -713,7 +713,7 @@ const InspectionChecklistsListTable = () => {
 
       <DeleteConfirmDialog
         open={openDeleteDialog}
-        itemName={checklistToDelete?.name}
+        itemName={checklistToDelete?.name ?? ''}
         deleting={deleting}
         onClose={() => setOpenDeleteDialog(false)}
         onConfirm={handleDeleteInspectionChecklist}

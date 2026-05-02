@@ -20,6 +20,20 @@ export interface PagedResult<T> {
   pageSize: number
 }
 
+/** GET /Training/programs — list for dropdowns (non-paged). */
+export const getProgramsList = async (): Promise<TrainingProgram[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.training.programs.base)
+    const data = response.data
+    if (Array.isArray(data)) return data
+    if (data?.items && Array.isArray(data.items)) return data.items
+    return []
+  } catch (error) {
+    console.error('Error fetching training programs list:', error)
+    throw error
+  }
+}
+
 export const getProgramsPaged = async (params: GetProgramsParams): Promise<PagedResult<TrainingProgram>> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.training.programs.paged, {

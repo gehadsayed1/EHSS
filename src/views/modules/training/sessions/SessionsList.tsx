@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 import {
   Card,
@@ -15,7 +15,8 @@ import {
   TextField,
   InputAdornment,
   CircularProgress,
-  MenuItem
+  MenuItem,
+  Tooltip
 } from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable, getFilteredRowModel } from '@tanstack/react-table'
@@ -31,7 +32,7 @@ import SessionFormDrawer from './SessionFormDrawer'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useTrainingSessions } from '@/hooks/useTrainingSessions'
 import { deleteSession } from '@/services/training/sessions'
-import type { TrainingSession } from '@/types/training'
+import { getSessionTrainerDisplayName, type TrainingSession } from '@/types/training'
 import { SessionStatus } from '@/types/training'
 import SharedTable from '@/components/table/SharedTable'
 
@@ -58,7 +59,9 @@ const DebouncedInput = ({
   value: initialValue,
   onChange,
   debounce = 500,
-  ...props
+  slotProps: slotPropsProp,
+  inputProps,
+  ...rest
 }: {
   value: string | number
   onChange: (value: string | number) => void
@@ -91,13 +94,26 @@ return
     return () => clearTimeout(timeout)
   }, [value, debounce])
 
+  const htmlSlot =
+    slotPropsProp && typeof slotPropsProp.htmlInput === 'object' && slotPropsProp.htmlInput !== null
+      ? slotPropsProp.htmlInput
+      : {}
+
   return (
     <TextField
-      {...props}
+      {...rest}
       value={value}
       onChange={e => setValue(e.target.value)}
       size='small'
       suppressHydrationWarning
+      slotProps={{
+        ...slotPropsProp,
+        htmlInput: {
+          ...htmlSlot,
+          ...(inputProps || {}),
+          suppressHydrationWarning: true
+        }
+      }}
     />
   )
 }
@@ -115,6 +131,7 @@ return { label: status, color: 'default', icon: '' }
 
 const SessionsList = () => {
   const { lang: locale } = useParams()
+  const router = useRouter()
   const dictionary = useDictionary()
   const t = (dictionary as any)?.training?.sessions || {}
   const shared = (dictionary as any)?.shared || {}
@@ -138,15 +155,16 @@ const SessionsList = () => {
   const [sessionToDelete, setSessionToDelete] = useState<TrainingSession | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  // Add Session Drawer
+  // Add / Edit Session Drawer
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null)
 
-  const handleDeleteClick = (session: TrainingSession) => {
+  const handleDeleteClick = useCallback((session: TrainingSession) => {
     setSessionToDelete(session)
     setDeleteDialogOpen(true)
-  }
+  }, [])
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmDelete = useCallback(async () => {
     if (!sessionToDelete) return
 
     try {
@@ -162,9 +180,28 @@ const SessionsList = () => {
     } finally {
       setDeleting(false)
     }
-  }
+  }, [sessionToDelete, refresh, shared.deleteSuccess, shared.deleteFailed])
+
+  const openCreateDrawer = useCallback(() => {
+    setEditingSessionId(null)
+    setDrawerOpen(true)
+  }, [])
+
+  const openEditDrawer = useCallback((session: TrainingSession) => {
+    setEditingSessionId(session.id)
+    setDrawerOpen(true)
+  }, [])
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false)
+    setEditingSessionId(null)
+  }, [])
 
   const columns = useMemo(() => [
+    columnHelper.accessor('sessionNumber', {
+      header: t.sessionCode || 'Code',
+      cell: info => <Typography variant='body2'>{info.getValue() || '—'}</Typography>
+    }),
     columnHelper.accessor('programName', {
       header: t.program || 'Program',
       cell: info => {
@@ -175,14 +212,12 @@ const SessionsList = () => {
 return <Typography color='text.primary' sx={{ fontWeight: 500 }}>{name}</Typography>
       }
     }),
-    columnHelper.accessor('trainerName', {
+    columnHelper.display({
+      id: 'trainer',
       header: t.trainer || 'Trainer',
       cell: info => {
-        const row = info.row.original
-        const name = locale === 'ar' ? row.trainerNameAr : row.trainerName
-
-
-return <Typography variant='body2'>{name}</Typography>
+        const name = getSessionTrainerDisplayName(info.row.original, String(locale))
+        return <Typography variant='body2'>{name || '—'}</Typography>
       }
     }),
     columnHelper.accessor('startDate', {
@@ -206,14 +241,19 @@ return (
         )
       }
     }),
-    columnHelper.accessor('actualParticipants', {
+    columnHelper.display({
       id: 'attendees',
       header: t.attendees || 'Attendees',
       cell: info => {
-        const row = info.row.original as any
+        const row = info.row.original
+        const actual = row.actualParticipants ?? row.attendeesCount ?? 0
+        const planned = row.plannedParticipants ?? row.capacity ?? 0
 
-
-return <Typography variant='body2'>{row.actualParticipants || 0} / {row.plannedParticipants || 0}</Typography>
+        return (
+          <Typography variant='body2'>
+            {actual} / {planned}
+          </Typography>
+        )
       }
     }),
     columnHelper.display({
@@ -221,19 +261,28 @@ return <Typography variant='body2'>{row.actualParticipants || 0} / {row.plannedP
       header: shared.actions || 'Actions',
       cell: info => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconButton size='small'>
-            <i className='ri-eye-line' />
-          </IconButton>
-          <IconButton size='small'>
-            <i className='ri-edit-box-line' />
-          </IconButton>
-          <IconButton size='small' color='error' onClick={() => handleDeleteClick(info.row.original)}>
-            <i className='ri-delete-bin-7-line' />
-          </IconButton>
+          <Tooltip title={shared.view || 'View'}>
+            <IconButton
+              size='small'
+              onClick={() => router.push(`/${locale}/training/sessions/${info.row.original.id}`)}
+            >
+              <i className='ri-eye-line' />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={shared.edit || 'Edit'}>
+            <IconButton size='small' onClick={() => openEditDrawer(info.row.original)}>
+              <i className='ri-edit-box-line' />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={shared.delete || 'Delete'}>
+            <IconButton size='small' color='error' onClick={() => handleDeleteClick(info.row.original)}>
+              <i className='ri-delete-bin-7-line' />
+            </IconButton>
+          </Tooltip>
         </Box>
       )
     })
-  ], [t, locale, shared.actions])
+  ], [t, locale, shared, router, openEditDrawer, handleDeleteClick])
 
   const table = useReactTable({
     data,
@@ -331,7 +380,7 @@ return <Typography variant='body2'>{row.actualParticipants || 0} / {row.plannedP
         <Button
           variant='contained'
           startIcon={<i className='ri-add-line' />}
-          onClick={() => setDrawerOpen(true)}
+          onClick={openCreateDrawer}
           sx={{
             borderRadius: '8px',
             px: 6,
@@ -372,7 +421,8 @@ return <Typography variant='body2'>{row.actualParticipants || 0} / {row.plannedP
 
       <SessionFormDrawer
         open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
+        editingSessionId={editingSessionId}
+        onClose={closeDrawer}
         onRefresh={refresh}
       />
     </Box>

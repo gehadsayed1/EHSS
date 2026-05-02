@@ -7,4 +7,8 @@ export interface TrainingPlan {
   descriptionAr: string
   status: number
   createdAt: string
+  createdByName?: string | null
+  /** When API embeds sessions on the plan; otherwise use sessionCount. */
+  sessions?: unknown[] | null
+  sessionCount?: number
 }

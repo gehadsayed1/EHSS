@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 
 // MUI Imports
 import {
+  Dialog,
+  DialogTitle,
   DialogContent,
   DialogActions,
   Typography,
@@ -487,7 +489,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
             <Stack spacing={3}>
               {items.map((item, index) => {
                 const isEditingThis = expandedAccordion === `edit-${item.id}`
-                const isConfirmingDelete = itemToDelete === item.id // هل المستخدم طلب حذف هذا العنصر؟
+                const isConfirmingDelete = itemToDelete?.id === item.id // هل المستخدم طلب حذف هذا العنصر؟
                 const itemText = langValue === 'ar' ? item.textAr : item.text
 
                 return (
@@ -593,7 +595,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
 
       <DeleteConfirmDialog
         open={!!itemToDelete}
-        itemName={itemToDelete?.text}
+        itemName={itemToDelete?.text ?? ''}
         deleting={deleting}
         onClose={() => setItemToDelete(null)}
         onConfirm={handleDeleteItem}

@@ -28,12 +28,14 @@ export const useTrainingSessions = (initialParams: GetSessionsParams) => {
 
     try {
       const result = await getSessionsPaged(fetchParams)
-      const { items, ...resultMeta } = result
+      const { items } = result
 
       setData(items)
       setMeta({
-        ...resultMeta,
-        totalPages: resultMeta.pageCount || 0
+        totalCount: result.totalCount,
+        page: result.page,
+        pageSize: result.pageSize,
+        totalPages: result.pageCount ?? 0
       })
     } catch (err: any) {
       if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {

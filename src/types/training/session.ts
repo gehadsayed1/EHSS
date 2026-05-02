@@ -1,36 +1,58 @@
 import type { SessionStatus } from './enums'
 
+/** List/detail session from API (fields optional where backend may omit). */
 export interface TrainingSession {
   id: string
   programId: string
   programName: string
   programNameAr: string
   planId?: string
-  trainerId: string
-  trainerName: string
-  trainerNameAr: string
+  planName?: string
+  sessionNumber?: string
+  trainerId?: string | null
+  externalTrainerName?: string | null
+  externalTrainerNameAr?: string | null
+  /** Internal employee trainer; null when external trainer is used. */
+  trainerName?: string | null
+  trainerNameAr?: string | null
   location: string
   locationAr: string
   startDate: string
   endDate: string
-  status: SessionStatus
-  capacity: number
-  attendeesCount: number
+  /** ISO datetime or time string from API */
+  startTime?: string
+  endTime?: string
+  onlineLink?: string
+  status: SessionStatus | string | number
+  capacity?: number
+  attendeesCount?: number
+  plannedParticipants?: number
+  actualParticipants?: number
+  employeeIds?: string[]
 }
 
+/** Matches POST /Training/sessions contract (optional fields may be null). */
 export interface CreateSessionRequest {
-  planId?: string
+  planId?: string | null
   programId: string
   startDate: string
   endDate: string
   startTime: string
   endTime: string
-  location?: string
-  locationAr?: string
-  onlineLink?: string
-  trainerId?: string
-  externalTrainerName?: string
-  externalTrainerNameAr?: string
+  location?: string | null
+  locationAr?: string | null
+  onlineLink?: string | null
+  trainerId?: string | null
+  externalTrainerName?: string | null
   plannedParticipants: number
   employeeIds: string[]
+}
+
+/** Prefer internal trainer name; fall back to external trainer (API returns nulls for the unused path). */
+export function getSessionTrainerDisplayName(session: TrainingSession, locale: string): string {
+  const internal = locale === 'ar' ? session.trainerNameAr : session.trainerName
+  if (internal != null && String(internal).trim()) return String(internal).trim()
+  const external = locale === 'ar' ? session.externalTrainerNameAr : session.externalTrainerName
+  if (external != null && String(external).trim()) return String(external).trim()
+  return ''
 }

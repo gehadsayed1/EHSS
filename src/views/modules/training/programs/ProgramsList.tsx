@@ -64,7 +64,9 @@ const DebouncedInput = ({
   value: initialValue,
   onChange,
   debounce = 500,
-  ...props
+  slotProps: slotPropsProp,
+  inputProps,
+  ...rest
 }: {
   value: string | number
   onChange: (value: string | number) => void
@@ -97,13 +99,26 @@ const DebouncedInput = ({
     return () => clearTimeout(timeout)
   }, [value, debounce])
 
+  const htmlSlot =
+    slotPropsProp && typeof slotPropsProp.htmlInput === 'object' && slotPropsProp.htmlInput !== null
+      ? slotPropsProp.htmlInput
+      : {}
+
   return (
     <TextField
-      {...props}
+      {...rest}
       value={value}
       onChange={e => setValue(e.target.value)}
       size='small'
       suppressHydrationWarning
+      slotProps={{
+        ...slotPropsProp,
+        htmlInput: {
+          ...htmlSlot,
+          ...(inputProps || {}),
+          suppressHydrationWarning: true
+        }
+      }}
     />
   )
 }

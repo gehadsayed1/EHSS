@@ -26,3 +26,19 @@ export interface TrainingProgram {
   createdByName: string
   createdAt: string
 }
+
+/** POST/PUT body: server fills id, programNumber, display names, audit fields. */
+export type CreateProgramRequest = Omit<
+  TrainingProgram,
+  | 'id'
+  | 'programNumber'
+  | 'categoryName'
+  | 'deliveryTypeName'
+  | 'statusName'
+  | 'statusColor'
+  | 'createdById'
+  | 'createdByName'
+  | 'createdAt'
+  | 'targetDepartmentName'
+  | 'providerName'
+>
