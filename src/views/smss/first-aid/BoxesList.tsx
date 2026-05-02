@@ -171,18 +171,6 @@ const BoxesList = () => {
           />
         )
       }),
-      columnHelper.accessor('alerts', {
-        header: t.boxes.alerts_count,
-        cell: ({ row }) => {
-          const activeAlerts = row.original.alerts?.filter(a => a.status === 'Active').length ?? 0
-
-          return activeAlerts > 0 ? (
-            <Chip label={activeAlerts} color='error' size='small' />
-          ) : (
-            <Typography>—</Typography>
-          )
-        }
-      }),
       columnHelper.accessor('id', {
         header: t.boxes.action,
         cell: ({ row }) => (
