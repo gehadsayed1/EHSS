@@ -21,6 +21,10 @@ export const ENDPOINT_PATHS = {
       end: (id: string) => `/Training/sessions/${id}/end`,
       attachments: (id: string) => `/Training/sessions/${id}/attachments`,
       sessionEvaluations: (id: string) => `/Training/sessions/${id}/evaluations`,
+      /** GET /Training/sessions/{id}/attendances */
+      sessionAttendances: (id: string) => `/Training/sessions/${id}/attendances`,
+      /** POST /Training/sessions/{id}/attendances/bulk */
+      sessionAttendancesBulk: (id: string) => `/Training/sessions/${id}/attendances/bulk`,
     },
     sessionAttachments: {
       download: (id: string) => `/Training/attachments/${id}/download`,

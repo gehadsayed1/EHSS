@@ -56,3 +56,15 @@ export function getSessionTrainerDisplayName(session: TrainingSession, locale: s
   if (external != null && String(external).trim()) return String(external).trim()
   return ''
 }
+
+/** Format API startTime/endTime (ISO or HH:mm) for display. */
+export function formatSessionTimeLabel(value: string | undefined, locale: string): string {
+  if (!value) return '—'
+  if (value.includes('T')) {
+    const d = new Date(value)
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleTimeString(locale === 'ar' ? 'ar-EG' : undefined, { hour: '2-digit', minute: '2-digit' })
+    }
+  }
+  return value.length >= 5 ? value.slice(0, 5) : value
+}

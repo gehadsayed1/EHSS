@@ -2001,13 +2001,43 @@
       "contentQuality": "Content quality",
       "overallSatisfaction": "Overall satisfaction",
       "notes": "Notes",
-      "submitEvaluation": "Submit evaluation",
+      "evaluationFormHeading": "Add evaluation",
+      "evaluationSubmit": "Submit",
       "uploadFile": "Upload file",
-      "noAttachments": "No attachments yet."
+      "noAttachments": "No attachments yet.",
+      "sessionDetails": "Session details",
+      "workspaceSubtitle": "Manage attendance, evaluations, and attachments for this session.",
+      "workspaceAttendanceHint": "View and update participant attendance.",
+      "workspaceEvaluationHint": "Submit and review session evaluations.",
+      "workspaceAttachmentsHint": "Upload and download session files.",
+      "addParticipants": "Add employees to session",
+      "addParticipantsHelper": "Select employees to register for this session, then add them in bulk.",
+      "addParticipantsButton": "Add selected",
+      "evaluationsListTitle": "Submitted evaluations",
+      "noEvaluationsYet": "No evaluations submitted for this session yet.",
+      "traineeRatingColumn": "Trainee rating",
+      "traineeRatingNotSet": "Not rated"
     },
     "attendance": {
       "present": "Present",
-      "absent": "Absent"
+      "presentDesc": "The employee attended the session",
+      "absent": "Absent",
+      "absentDesc": "The employee was absent from the session",
+      "excused": "Excused",
+      "excusedDesc": "The employee is excused from the absence"
+    },
+    "traineeRating": {
+      "sectionTitle": "Trainee rating (5 stars)",
+      "oneStar": "One star",
+      "oneStarDesc": "Poor",
+      "twoStars": "Two stars",
+      "twoStarsDesc": "Fair",
+      "threeStars": "Three stars",
+      "threeStarsDesc": "Good",
+      "fourStars": "Four stars",
+      "fourStarsDesc": "Very good",
+      "fiveStars": "Five stars",
+      "fiveStarsDesc": "Excellent"
     },
     "ratings": {
       "title": "Training Ratings",

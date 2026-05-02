@@ -2000,13 +2000,43 @@
       "contentQuality": "جودة المحتوى",
       "overallSatisfaction": "الرضا الإجمالي",
       "notes": "ملاحظات",
-      "submitEvaluation": "إرسال التقييم",
+      "evaluationFormHeading": "إضافة تقييم",
+      "evaluationSubmit": "إرسال",
       "uploadFile": "رفع ملف",
-      "noAttachments": "لا توجد مرفقات بعد."
+      "noAttachments": "لا توجد مرفقات بعد.",
+      "sessionDetails": "تفاصيل الدورة",
+      "workspaceSubtitle": "إدارة الحضور والتقييمات والمرفقات لهذه الدورة.",
+      "workspaceAttendanceHint": "عرض وتحديث حضور المشاركين.",
+      "workspaceEvaluationHint": "إرسال ومراجعة تقييمات الدورة.",
+      "workspaceAttachmentsHint": "رفع وتنزيل ملفات الدورة.",
+      "addParticipants": "إضافة موظفين للدورة",
+      "addParticipantsHelper": "اختر الموظفين لتسجيلهم في الدورة ثم أضفهم دفعة واحدة.",
+      "addParticipantsButton": "إضافة المحددين",
+      "evaluationsListTitle": "التقييمات المرسلة",
+      "noEvaluationsYet": "لا توجد تقييمات لهذه الدورة بعد.",
+      "traineeRatingColumn": "تقييم المتدرب",
+      "traineeRatingNotSet": "بدون تقييم"
     },
     "attendance": {
       "present": "حاضر",
-      "absent": "غائب"
+      "presentDesc": "الموظف حضر الدورة",
+      "absent": "غائب",
+      "absentDesc": "الموظف غاب عن الدورة",
+      "excused": "معذور",
+      "excusedDesc": "الموظف معذور بالغياب"
+    },
+    "traineeRating": {
+      "sectionTitle": "تقييم المتدرب (5 نجوم)",
+      "oneStar": "نجمة واحدة",
+      "oneStarDesc": "ضعيف",
+      "twoStars": "نجمتان",
+      "twoStarsDesc": "مقبول",
+      "threeStars": "ثلاث نجوم",
+      "threeStarsDesc": "جيد",
+      "fourStars": "أربع نجوم",
+      "fourStarsDesc": "جيد جداً",
+      "fiveStars": "خمس نجوم",
+      "fiveStarsDesc": "ممتاز"
     },
     "ratings": {
       "title": "تقييمات التدريب",

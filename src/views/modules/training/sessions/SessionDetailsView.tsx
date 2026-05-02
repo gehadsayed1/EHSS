@@ -13,16 +13,26 @@ import {
   Chip,
   CircularProgress,
   Grid,
-  Divider
+  Divider,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent
 } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { getSessionById, startSession, endSession, deleteSession } from '@/services/training/sessions'
-import { getSessionTrainerDisplayName, type TrainingSession } from '@/types/training'
+import { formatSessionTimeLabel, getSessionTrainerDisplayName, type TrainingSession } from '@/types/training'
 import SessionFormDrawer from './SessionFormDrawer'
+import SessionAttendanceView from './SessionAttendanceView'
+import SessionEvaluationView from './SessionEvaluationView'
+import SessionAttachmentsView from './SessionAttachmentsView'
+
+type WorkspacePanel = 'attendance' | 'evaluation' | 'attachments'
 
 const getStatusDisplay = (status: string | number, locale: string) => {
   const s = String(status).toLowerCase()
@@ -61,6 +71,7 @@ const SessionDetailsView = () => {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [workspacePanel, setWorkspacePanel] = useState<WorkspacePanel | null>(null)
 
   const load = useCallback(async () => {
     if (!id) return
@@ -160,66 +171,76 @@ const SessionDetailsView = () => {
   const location = locale === 'ar' ? session.locationAr : session.location
   const plannedN = session.plannedParticipants ?? session.capacity ?? 0
   const actualN = session.actualParticipants ?? session.attendeesCount ?? 0
+  const planLabel = session.planName || session.planId || '—'
+  const startDateStr = session.startDate ? new Date(session.startDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined) : '—'
+  const endDateStr = session.endDate ? new Date(session.endDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined) : '—'
+  const startTimeStr = formatSessionTimeLabel(session.startTime, locale)
+  const endTimeStr = formatSessionTimeLabel(session.endTime, locale)
+
+  const workspaceCards: { panel: WorkspacePanel; icon: string; title: string; desc: string }[] = [
+    {
+      panel: 'attendance',
+      icon: 'ri-user-follow-line',
+      title: t.openAttendance || 'Attendance',
+      desc: t.workspaceAttendanceHint || 'View and update participant attendance.'
+    },
+    {
+      panel: 'evaluation',
+      icon: 'ri-star-line',
+      title: t.openEvaluation || 'Evaluation',
+      desc: t.workspaceEvaluationHint || 'Submit and review session evaluations.'
+    },
+    {
+      panel: 'attachments',
+      icon: 'ri-attachment-2',
+      title: t.attachments || 'Attachments',
+      desc: t.workspaceAttachmentsHint || 'Upload and download session files.'
+    }
+  ]
+
+  const workspaceDialogTitle =
+    workspacePanel === 'attendance'
+      ? (t.openAttendance || 'Attendance')
+      : workspacePanel === 'evaluation'
+        ? (t.openEvaluation || 'Evaluation')
+        : workspacePanel === 'attachments'
+          ? (t.attachments || 'Attachments')
+          : ''
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
-        <Button
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 3, flexWrap: 'wrap' }}>
+        <IconButton
           component={Link}
           href={`/${locale}/training/sessions`}
-          variant='text'
-          startIcon={<i className='ri-arrow-left-line' />}
-          sx={{ fontWeight: 600 }}
+          aria-label={t.backToList || 'Back to sessions'}
+          sx={{ bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
         >
-          {t.backToList || 'Back to sessions'}
-        </Button>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-          {planned && (
-            <Button
-              variant='contained'
-              color='primary'
-              disabled={!!actionLoading}
-              onClick={handleStart}
-              startIcon={
-                actionLoading === 'start' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-play-line' />
-              }
-            >
-              {t.startSession || 'Start session'}
-            </Button>
-          )}
-          {inProgress && (
-            <Button
-              variant='contained'
-              color='secondary'
-              disabled={!!actionLoading}
-              onClick={handleEnd}
-              startIcon={
-                actionLoading === 'end' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-stop-line' />
-              }
-            >
-              {t.endSession || 'End session'}
-            </Button>
-          )}
-          <Button variant='outlined' startIcon={<i className='ri-edit-line' />} onClick={() => setDrawerOpen(true)}>
-            {t.edit || 'Edit'}
-          </Button>
-          <Button variant='outlined' color='error' startIcon={<i className='ri-delete-bin-line' />} onClick={() => setDeleteOpen(true)}>
-            {shared.delete || 'Delete'}
-          </Button>
+          <i className='ri-arrow-left-line' />
+        </IconButton>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant='overline' color='text.secondary' fontWeight={700} letterSpacing={1} display='block'>
+            {t.sessionDetails || 'Session details'}
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mt: 0.5 }}>
+            <Typography variant='h4' fontWeight={700} sx={{ letterSpacing: '-0.5px' }}>
+              {session.sessionNumber ? `${session.sessionNumber} — ` : ''}
+              {programTitle}
+            </Typography>
+            <Chip label={`${st.icon} ${st.label}`} color={st.color} variant='tonal' sx={{ fontWeight: 700 }} />
+          </Box>
         </Box>
       </Box>
 
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
-        <Typography variant='h4' fontWeight={800}>
-          {session.sessionNumber ? `${session.sessionNumber} — ` : ''}
-          {programTitle}
-        </Typography>
-        <Chip label={`${st.icon} ${st.label}`} color={st.color} variant='tonal' sx={{ fontWeight: 700 }} />
-      </Box>
-
-      <Card variant='outlined'>
-        <CardContent>
+      <Card variant='outlined' sx={{ borderRadius: 1 }}>
+        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
           <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.plan || 'Training plan'}
+              </Typography>
+              <Typography fontWeight={600}>{planLabel}</Typography>
+            </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
               <Typography variant='caption' color='text.secondary' fontWeight={700}>
                 {t.trainer || 'Trainer'}
@@ -236,67 +257,239 @@ const SessionDetailsView = () => {
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
               <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.startDate || 'Start date'}
-              </Typography>
-              <Typography fontWeight={600}>{session.startDate ? new Date(session.startDate).toLocaleString() : '—'}</Typography>
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.endDate || 'End date'}
-              </Typography>
-              <Typography fontWeight={600}>{session.endDate ? new Date(session.endDate).toLocaleString() : '—'}</Typography>
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
                 {t.location || 'Location'}
               </Typography>
               <Typography fontWeight={600}>{location || '—'}</Typography>
             </Grid>
-            {session.onlineLink && (
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.startDate || 'Start date'}
+              </Typography>
+              <Typography fontWeight={600}>{startDateStr}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.startTime || 'Start time'}
+              </Typography>
+              <Typography fontWeight={600}>{startTimeStr}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.endDate || 'End date'}
+              </Typography>
+              <Typography fontWeight={600}>{endDateStr}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.endTime || 'End time'}
+              </Typography>
+              <Typography fontWeight={600}>{endTimeStr}</Typography>
+            </Grid>
+            {session.onlineLink ? (
               <Grid size={{ xs: 12 }}>
                 <Typography variant='caption' color='text.secondary' fontWeight={700}>
                   {t.onlineLink || 'Online link'}
                 </Typography>
-                <Typography component='a' href={session.onlineLink} target='_blank' rel='noreferrer' fontWeight={600}>
+                <Typography component='a' href={session.onlineLink} target='_blank' rel='noreferrer' fontWeight={600} display='block'>
                   {session.onlineLink}
                 </Typography>
               </Grid>
-            )}
+            ) : null}
           </Grid>
         </CardContent>
       </Card>
+
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end' }}>
+        {planned && (
+          <Button
+            variant='contained'
+            color='primary'
+            disabled={!!actionLoading}
+            onClick={handleStart}
+            startIcon={
+              actionLoading === 'start' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-play-line' />
+            }
+          >
+            {t.startSession || 'Start session'}
+          </Button>
+        )}
+        {inProgress && (
+          <Button
+            variant='contained'
+            color='secondary'
+            disabled={!!actionLoading}
+            onClick={handleEnd}
+            startIcon={
+              actionLoading === 'end' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-stop-line' />
+            }
+          >
+            {t.endSession || 'End session'}
+          </Button>
+        )}
+        <Button variant='outlined' startIcon={<i className='ri-edit-line' />} onClick={() => setDrawerOpen(true)}>
+          {t.edit || 'Edit'}
+        </Button>
+        <Button variant='outlined' color='error' startIcon={<i className='ri-delete-bin-line' />} onClick={() => setDeleteOpen(true)}>
+          {shared.delete || 'Delete'}
+        </Button>
+      </Box>
 
       <Divider />
 
       <Typography variant='h6' fontWeight={700}>
         {t.relatedActions || 'Session workspace'}
       </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-        <Button
-          component={Link}
-          href={`/${locale}/training/sessions/${id}/attendance`}
-          variant='outlined'
-          startIcon={<i className='ri-user-follow-line' />}
+      <Typography variant='body2' color='text.secondary' sx={{ mt: -2 }}>
+        {t.workspaceSubtitle || 'Manage attendance, evaluations, and attachments for this session.'}
+      </Typography>
+      <Grid container spacing={1.5}>
+        {workspaceCards.map(card => (
+          <Grid size={{ xs: 12, sm: 4 }} key={card.panel}>
+            <Button
+              type='button'
+              variant='outlined'
+              color='primary'
+              fullWidth
+              onClick={() => setWorkspacePanel(card.panel)}
+              sx={theme => ({
+                py: 1.5,
+                px: 2,
+                minHeight: 76,
+                textTransform: 'none',
+                justifyContent: 'flex-start',
+                textAlign: 'start',
+                borderRadius: 2,
+                borderWidth: 1.5,
+                bgcolor: 'background.paper',
+                boxShadow:
+                  theme.palette.mode === 'dark'
+                    ? `0 1px 0 ${alpha(theme.palette.common.white, 0.06)} inset, 0 2px 14px ${alpha(theme.palette.common.black, 0.45)}`
+                    : theme.shadows[3],
+                transition: 'box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease',
+                '&:hover': {
+                  borderWidth: 1.5,
+                  bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.12 : 0.06),
+                  boxShadow:
+                    theme.palette.mode === 'dark'
+                      ? `0 1px 0 ${alpha(theme.palette.common.white, 0.08)} inset, 0 4px 20px ${alpha(theme.palette.common.black, 0.55)}`
+                      : theme.shadows[8]
+                },
+                '&:active': {
+                  transform: 'scale(0.985)'
+                },
+                '&:focus-visible': {
+                  outline: `2px solid ${theme.palette.primary.main}`,
+                  outlineOffset: 2
+                }
+              })}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: '100%', minWidth: 0 }}>
+                <Box
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: '50%',
+                    bgcolor: 'primary.lighterOpacity',
+                    color: 'primary.main',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    boxShadow: theme => `0 1px 4px ${alpha(theme.palette.primary.main, 0.35)}`
+                  }}
+                >
+                  <i className={card.icon} style={{ fontSize: 20 }} />
+                </Box>
+                <Box sx={{ textAlign: 'start', minWidth: 0, flex: 1 }}>
+                  <Typography variant='subtitle2' fontWeight={700} component='span' display='block' noWrap>
+                    {card.title}
+                  </Typography>
+                  <Typography variant='caption' color='text.secondary' sx={{ mt: 0.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {card.desc}
+                  </Typography>
+                </Box>
+              </Box>
+            </Button>
+          </Grid>
+        ))}
+      </Grid>
+
+      <Dialog
+        open={!!workspacePanel}
+        onClose={() => setWorkspacePanel(null)}
+        maxWidth='md'
+        fullWidth
+        scroll='paper'
+        PaperProps={{ sx: { maxHeight: 'min(900px, 92vh)', borderRadius: 0 } }}
+      >
+        <DialogTitle
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+            py: 3,
+            pr: 2,
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
         >
-          {t.openAttendance || 'Attendance'}
-        </Button>
-        <Button
-          component={Link}
-          href={`/${locale}/training/sessions/${id}/evaluate`}
-          variant='outlined'
-          startIcon={<i className='ri-star-line' />}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: 0,
+                bgcolor: 'primary.lighterOpacity',
+                color: 'primary.main',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i
+                className={
+                  workspacePanel === 'attendance'
+                    ? 'ri-user-follow-line'
+                    : workspacePanel === 'evaluation'
+                      ? 'ri-star-line'
+                      : 'ri-attachment-2'
+                }
+                style={{ fontSize: 20 }}
+              />
+            </Box>
+            <Typography variant='h6' fontWeight={700} noWrap>
+              {workspaceDialogTitle}
+            </Typography>
+          </Box>
+          <IconButton aria-label={shared.Close || 'Close'} onClick={() => setWorkspacePanel(null)} size='small'>
+            <i className='ri-close-line' />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent
+          sx={{
+            p: { xs: 2, sm: 3 },
+            // globals.css uses --mui-shape-borderRadius: 50px (pill). Flatten shapes inside this dialog only.
+            '& .MuiCard-root': { borderRadius: 0 },
+            '& .MuiOutlinedInput-root': { borderRadius: '6px !important' },
+            '& .MuiFilledInput-root': { borderRadius: '6px !important' },
+            '& .MuiButton-root': { borderRadius: '6px' },
+            '& .MuiChip-root': { borderRadius: '4px' },
+            '& .MuiIconButton-root': { borderRadius: '6px' }
+          }}
         >
-          {t.openEvaluation || 'Evaluation'}
-        </Button>
-        <Button
-          component={Link}
-          href={`/${locale}/training/sessions/${id}/attachments`}
-          variant='outlined'
-          startIcon={<i className='ri-attachment-2' />}
-        >
-          {t.attachments || 'Attachments'}
-        </Button>
-      </Box>
+          {workspacePanel === 'attendance' ? (
+            <SessionAttendanceView sessionId={session.id} onEmbeddedClose={() => setWorkspacePanel(null)} />
+          ) : null}
+          {workspacePanel === 'evaluation' ? (
+            <SessionEvaluationView sessionId={session.id} onEmbeddedClose={() => setWorkspacePanel(null)} />
+          ) : null}
+          {workspacePanel === 'attachments' ? (
+            <SessionAttachmentsView sessionId={session.id} onEmbeddedClose={() => setWorkspacePanel(null)} />
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
       <SessionFormDrawer
         open={drawerOpen}

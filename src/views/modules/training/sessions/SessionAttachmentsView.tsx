@@ -18,10 +18,15 @@ import {
 import type { SessionAttachment } from '@/types/training'
 import axiosInstance from '@/libs/axios'
 
-const SessionAttachmentsView = () => {
+export type SessionAttachmentsViewProps = {
+  sessionId?: string
+  onEmbeddedClose?: () => void
+}
+
+const SessionAttachmentsView = ({ sessionId: sessionIdProp, onEmbeddedClose }: SessionAttachmentsViewProps = {}) => {
   const params = useParams()
   const locale = params.lang as string
-  const sessionId = params.id as string
+  const sessionId = sessionIdProp ?? (params.id as string)
   const dictionary = useDictionary()
   const t = (dictionary as any)?.training?.sessions || {}
   const shared = (dictionary as any)?.shared || {}
@@ -104,22 +109,41 @@ const SessionAttachmentsView = () => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Button
-        component={Link}
-        href={`/${locale}/training/sessions/${sessionId}`}
-        variant='text'
-        startIcon={<i className='ri-arrow-left-line' />}
-        sx={{ alignSelf: 'flex-start', fontWeight: 600 }}
-      >
-        {t.backToSession || 'Back to session'}
-      </Button>
-      <Typography variant='h5' fontWeight={800}>
-        {t.attachments || 'Attachments'}
-      </Typography>
+      {!onEmbeddedClose ? (
+        <Button
+          component={Link}
+          href={`/${locale}/training/sessions/${sessionId}`}
+          variant='text'
+          startIcon={<i className='ri-arrow-left-line' />}
+          sx={{ alignSelf: 'flex-start', fontWeight: 600 }}
+        >
+          {t.backToSession || 'Back to session'}
+        </Button>
+      ) : null}
+      {!onEmbeddedClose ? (
+        <Typography variant='h5' fontWeight={800}>
+          {t.attachments || 'Attachments'}
+        </Typography>
+      ) : null}
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Button variant='contained' component='label' disabled={uploading}>
-          {uploading ? <CircularProgress size={22} color='inherit' /> : (t.uploadFile || 'Upload file')}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mt: onEmbeddedClose ? 2.5 : 0,
+          pt: onEmbeddedClose ? 0.5 : 0
+        }}
+      >
+        <Button
+          variant='contained'
+          component='label'
+          disabled={uploading}
+          startIcon={
+            uploading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-upload-cloud-2-line' />
+          }
+        >
+          {t.uploadFile || 'Upload file'}
           <input type='file' hidden onChange={onFile} />
         </Button>
       </Box>
