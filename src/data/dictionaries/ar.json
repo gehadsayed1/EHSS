@@ -856,7 +856,8 @@
     "usageCount": "عدد الاستخدامات",
     "select": "اختر",
     "downloadError": "حدث خطأ أثناء تحميل الملف",
-    "uploading": "جاري الرفع..."
+    "uploading": "جاري الرفع...",
+    "view": "عرض"
   },
   "module_1": {
     "companyInfo": {

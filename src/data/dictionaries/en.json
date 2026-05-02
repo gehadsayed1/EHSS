@@ -855,7 +855,8 @@
     "usageCount": "Usage Count",
     "select": "Select",
     "downloadError": "An error occurred while downloading the file",
-    "uploading": "Uploading..."
+    "uploading": "Uploading...",
+    "view": "View"
   },
   "module_1": {
     "companyInfo": {
