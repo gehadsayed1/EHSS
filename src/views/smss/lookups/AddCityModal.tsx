@@ -262,7 +262,7 @@ const AddCityModal = ({ open, item, regions, onClose, onSuccess }: Props) => {
             subtitle={f?.identitySectionSubtitle ?? 'Unique code and display order for this city'}
           />
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -275,7 +275,7 @@ const AddCityModal = ({ open, item, regions, onClose, onSuccess }: Props) => {
                 sx={fieldSx}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -299,7 +299,7 @@ const AddCityModal = ({ open, item, regions, onClose, onSuccess }: Props) => {
             subtitle={f?.nameSectionSubtitle ?? 'City name in English and Arabic'}
           />
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -312,7 +312,7 @@ const AddCityModal = ({ open, item, regions, onClose, onSuccess }: Props) => {
                 sx={fieldSx}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'

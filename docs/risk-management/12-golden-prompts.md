@@ -30,7 +30,7 @@ Copy everything between the triple-dashes below and paste it into Kiro chat.
 
 ---
 
-```
+````
 I want to build a new CRUD module for [ModuleName] in this EHSS Next.js application.
 This module must follow the exact same architecture as the Risk Management module (Module 6).
 
@@ -301,6 +301,7 @@ MANDATORY ARCHITECTURE RULES — no exceptions:
 - Add button: textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40
 
 ### Form Modal
+- **Forms use `useState` + manual validation — NOT React Hook Form or Valibot**
 - If wizard (multi-step): MUI Modal, height: '95vh', borderRadius: '14px', flex column layout
   - Stepper with custom sx (see 05-ui-design.md section 8)
   - Each step: centered heading (52×52 icon box) + SectionHeader components for field groups
@@ -311,37 +312,49 @@ MANDATORY ARCHITECTURE RULES — no exceptions:
   - Cancel + Save buttons in DialogActions
 - Modal header: gradient left accent bar (::before, insetInlineStart: 0) + glow (::after, insetInlineEnd: 0)
 - Edit mode: fetch full [Entity]DataType before opening — never pass ListItemDTO to form
+- Form state pattern:
+  ```ts
+  const [form, setForm] = useState(emptyForm)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [saving, setSaving] = useState(false)
+  const validate = () => { const e: Record<string, string> = {}; /* checks */; setErrors(e); return Object.keys(e).length === 0 }
+  const handleSubmit = async () => { if (!validate()) return; setSaving(true); try { const result = await createAction(form); if (result.success) { onSuccess(); onClose() } else setErrors({ submit: result.error ?? 'Save failed' }) } finally { setSaving(false) } }
+````
+
 - Submit calls create[Entity]Action or update[Entity]Action
-- Always setSaving(true)/finally setSaving(false)
 - On success: showSnackbar + onClose() + fetchData()
 - On error: showSnackbar with result.error
 
 ### i18n
+
 - Create src/hooks/use[ModuleName]Translations.ts
 - Add [moduleName] namespace to en.json and ar.json
-- Required keys: common.*, enums.*, table.title, table.addNew, table.columns.*, table.filter.*, table.delete.*, table.snackbar.*, form.*
+- Required keys: common._, enums._, table.title, table.addNew, table.columns._, table.filter._, table.delete._, table.snackbar._, form.\*
 - Always optional-chain + fallback: t?.table?.title ?? '[Module] List'
 - Never hardcode English strings in components
 
 ### Localization
+
 - useLocale() from LocaleContext for locale-aware name resolution
 - Build lookup maps with useMemo:
   const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
 - Resolver functions for each lookup type (resolveDept, resolveSite, resolveUser)
-- Enum labels: always t?.enums?.[enumName]?.[String(value)] — never the API's *Name field
+- Enum labels: always t?.enums?.[enumName]?.[String(value)] — never the API's \*Name field
 - Bilingual fields: locale-appropriate primary + opposite locale as caption in listings
 - Forms: always show both EN and AR input fields regardless of locale
 
 ### Pagination
+
 - URL: 1-based (page=1 omitted for first page, pageSize=10 omitted for default)
 - MUI: 0-based
 - API: 1-based
 - Only use utilities from src/lib/pagination.ts — never inline math
 
 ### Anti-patterns (FORBIDDEN)
+
 - No hardcoded Page: 1 or PageSize: 10
 - No axios for mutations in UI components
-- No magic cache tag strings — always CACHE_TAGS.*
+- No magic cache tag strings — always CACHE_TAGS.\*
 - No window.confirm — use MUI Dialog
 - No full DTO in tables — use lean ListItemDTO
 - No revalidateTag with second argument — use updateTag (single arg)
@@ -350,8 +363,14 @@ MANDATORY ARCHITECTURE RULES — no exceptions:
 - No Promise.all in SSR pages — use Promise.allSettled
 - No silent catch blocks — always log with console.error('[actionName]', message)
 - No raw axios in CSR lookup fallback — use sharedCacheUtils functions
+- No React Hook Form or Valibot — use useState + manual validation
+- No TanStack Table — use MUI Table directly
+- No raw useDispatch/useSelector — use useAppDispatch/useAppSelector
+- No console.log in production code — only console.error in catch blocks
+- No `any` types in service or hook files — define proper DTOs
 
 ### Files to create
+
 1. src/app/[lang]/(modules)/[module-route]/page.tsx
 2. src/app/[lang]/(modules)/[module-route]/layout.tsx
 3. src/server/queries/[moduleName]Queries.ts
@@ -366,19 +385,18 @@ MANDATORY ARCHITECTURE RULES — no exceptions:
 12. Update src/data/dictionaries/en.json — add [moduleName] namespace
 13. Update src/data/dictionaries/ar.json — add [moduleName] namespace
 
-If a statistics page was requested in Phase 3, also create:
-14. src/app/[lang]/(modules)/[module-route]/statistics/page.tsx
-15. src/views/[module]/statistics/[ModuleName]StatisticsView.tsx
-16. src/server/queries/[moduleName]StatisticsQueries.ts
+If a statistics page was requested in Phase 3, also create: 14. src/app/[lang]/(modules)/[module-route]/statistics/page.tsx 15. src/views/[module]/statistics/[ModuleName]StatisticsView.tsx 16. src/server/queries/[moduleName]StatisticsQueries.ts
 
 After creating all files, confirm:
+
 - [ ] TypeScript compiles without errors
 - [ ] All cache tags added to cacheTags.ts
 - [ ] Both en.json and ar.json updated
 - [ ] No hardcoded English strings in components
 - [ ] All mutations use Server Actions
 - [ ] All SSR fetches use Promise.allSettled
-```
+
+````
 
 ---
 
@@ -392,7 +410,7 @@ export interface ActionResult<T = void> {
   data?: T
   error?: string
 }
-```
+````
 
 ### Paginated Response Envelope
 

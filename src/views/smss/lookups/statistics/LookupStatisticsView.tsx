@@ -262,7 +262,7 @@ const LookupStatisticsView = ({
 
       {/* KPI Cards */}
       <Grid container spacing={3}>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <KpiCard
             label={s?.cards?.activities ?? 'Activities'}
             value={data?.activitiesCount ?? 0}
@@ -271,7 +271,7 @@ const LookupStatisticsView = ({
             loading={loading}
           />
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <KpiCard
             label={s?.cards?.regions ?? 'Regions'}
             value={data?.regionsCount ?? 0}
@@ -280,7 +280,7 @@ const LookupStatisticsView = ({
             loading={loading}
           />
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <KpiCard
             label={s?.cards?.cities ?? 'Cities'}
             value={data?.citiesCount ?? 0}
@@ -509,7 +509,7 @@ const LookupStatisticsView = ({
                   : ACCENTS[idx % ACCENTS.length]
 
                 return (
-                  <Grid item xs={12} sm={6} md={4} key={region.code}>
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={region.code}>
                     <Box
                       sx={{
                         border: '1px solid',

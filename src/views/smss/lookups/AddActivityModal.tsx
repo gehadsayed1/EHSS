@@ -265,7 +265,7 @@ const AddActivityModal = ({ open, item, onClose, onSuccess }: Props) => {
             subtitle={f?.identitySectionSubtitle ?? 'Unique code and display order for this activity'}
           />
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -278,7 +278,7 @@ const AddActivityModal = ({ open, item, onClose, onSuccess }: Props) => {
                 sx={fieldSx}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -304,7 +304,7 @@ const AddActivityModal = ({ open, item, onClose, onSuccess }: Props) => {
             subtitle={f?.nameSectionSubtitle ?? 'Activity name in English and Arabic'}
           />
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -317,7 +317,7 @@ const AddActivityModal = ({ open, item, onClose, onSuccess }: Props) => {
                 sx={fieldSx}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -343,7 +343,7 @@ const AddActivityModal = ({ open, item, onClose, onSuccess }: Props) => {
             subtitle={f?.descriptionSectionSubtitle ?? 'Optional description in English and Arabic'}
           />
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'
@@ -355,7 +355,7 @@ const AddActivityModal = ({ open, item, onClose, onSuccess }: Props) => {
                 sx={fieldSx}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 size='small'

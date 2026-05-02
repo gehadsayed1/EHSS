@@ -7,28 +7,30 @@
 
 ## 1. Tech Stack
 
-| Layer             | Technology                     | Version     |
-| ----------------- | ------------------------------ | ----------- |
-| Framework         | Next.js (App Router)           | 16.1.1      |
-| UI Library        | React                          | 19.2.1      |
-| Component Library | MUI (Material UI)              | 7.3.6       |
-| Language          | TypeScript                     | 5.9.3       |
-| Styling           | Emotion + Tailwind CSS         | 4.x         |
-| Auth              | NextAuth.js                    | 4.24.13     |
-| HTTP Client       | Axios                          | 1.5.x       |
-| Forms             | React Hook Form                | 7.68.0      |
-| State (global)    | Redux Toolkit                  | 2.11.x      |
-| ORM               | Prisma                         | 6.19.x      |
-| Icons             | Remix Icon (`ri-*`)            | via CSS     |
-| Maps              | Leaflet + React Leaflet        | 1.9.x       |
-| Signatures        | react-signature-canvas         | 1.1.x       |
-| File Upload       | react-dropzone                 | 14.3.x      |
-| Notifications     | SignalR (`@microsoft/signalr`) | 10.x        |
-| PDF/Export        | jsPDF + html2canvas            | 4.x / 1.4.x |
-| Rich Text         | TipTap                         | 3.x         |
-| Charts            | ApexCharts (legacy) + Recharts | —           |
-| Tables            | TanStack Table                 | 8.21.x      |
-| Date Picker       | react-datepicker               | 8.9.x       |
+| Layer             | Technology                     | Version     | Notes                                                                        |
+| ----------------- | ------------------------------ | ----------- | ---------------------------------------------------------------------------- |
+| Framework         | Next.js (App Router)           | 16.1.1      |                                                                              |
+| UI Library        | React                          | 19.2.1      |                                                                              |
+| Component Library | MUI (Material UI)              | 7.3.6       |                                                                              |
+| Language          | TypeScript                     | 5.9.3       |                                                                              |
+| Styling           | Emotion + Tailwind CSS         | 4.x         |                                                                              |
+| Auth              | NextAuth.js                    | 4.24.13     |                                                                              |
+| HTTP Client       | Axios                          | 1.5.x       |                                                                              |
+| Forms             | React Hook Form                | 7.68.0      | ⚠️ Installed but **not used** — all forms use `useState` + manual validation |
+| Validation        | Valibot                        | 1.2.0       | ⚠️ Installed but **not used**                                                |
+| State (global)    | Redux Toolkit                  | 2.11.x      | UI state + realtime queues only — never list data                            |
+| Data Fetching     | TanStack React Query           | 5.80.7      | ⚠️ Used in **Audit Logs module only** — not global                           |
+| ORM               | Prisma                         | 6.19.x      |                                                                              |
+| Icons             | Remix Icon (`ri-*`)            | via CSS     |                                                                              |
+| Maps              | Leaflet + React Leaflet        | 1.9.x       |                                                                              |
+| Signatures        | react-signature-canvas         | 1.1.x       |                                                                              |
+| File Upload       | react-dropzone                 | 14.3.x      |                                                                              |
+| Real-Time         | SignalR (`@microsoft/signalr`) | 10.x        | Notifications (global) + Audit Logs (module-scoped)                          |
+| PDF/Export        | jsPDF + html2canvas            | 4.x / 1.4.x |                                                                              |
+| Rich Text         | TipTap                         | 3.x         |                                                                              |
+| Charts            | ApexCharts (legacy) + Recharts | —           |                                                                              |
+| Tables            | TanStack Table                 | 8.21.x      | ⚠️ Installed but **not used** — tables built with MUI `Table` directly       |
+| Date Picker       | react-datepicker               | 8.9.x       |                                                                              |
 
 ---
 
@@ -53,9 +55,20 @@ EHSS_Front/
 │   │   ├── queries/                ← SSR data queries
 │   │   └── actions/                ← Server Actions (mutations)
 │   │
+│   ├── modules/                    ← Self-contained feature modules
+│   │   └── notifications/          ← Notifications module (components/hooks/services/types/utils)
+│   │
 │   ├── views/                      ← Page-level view components
 │   │   ├── smss/                   ← EHSS module views
 │   │   │   └── module6/            ← Risk Management
+│   │   ├── audit-logs/             ← Audit Logs module (self-contained, uses React Query)
+│   │   │   ├── components/         ← Presentational components
+│   │   │   ├── containers/         ← Orchestration layer (QueryClientProvider)
+│   │   │   ├── hooks/              ← React Query hooks + filter/realtime hooks
+│   │   │   ├── lib/                ← QueryClient singleton, query keys, params builder
+│   │   │   ├── services/           ← axios API calls + SignalR hub
+│   │   │   ├── state/              ← Redux slice (UI state only)
+│   │   │   └── types/              ← All TypeScript types
 │   │   ├── incidents/              ← Incident management
 │   │   ├── apps/                   ← Standard app views
 │   │   ├── dashboards/             ← Dashboard views
@@ -78,7 +91,9 @@ EHSS_Front/
 │   │   ├── incident/               ← Incident service modules
 │   │   └── (companyDataModule)/    ← Company data services
 │   │
-│   ├── hooks/                      ← Custom React hooks
+│   ├── hooks/                      ← Cross-module custom hooks
+│   │   ├── useIncidents.ts         ← Manual fetch hook (useState/useEffect pattern)
+│   │   └── use*Translations.ts     ← Module translation hooks
 │   ├── contexts/                   ← React contexts
 │   ├── types/                      ← TypeScript type definitions
 │   │   ├── risk/                   ← Risk domain types
@@ -93,7 +108,7 @@ EHSS_Front/
 │   ├── configs/                    ← App configuration
 │   │   ├── i18n.ts                 ← Locale config
 │   │   ├── themeConfig.ts          ← Theme defaults
-│   │   ├── endpointPaths.ts        ← API endpoint registry
+│   │   ├── endpointPaths.ts        ← API endpoint registry (all paths here — no magic strings)
 │   │   └── primaryColorConfig.ts   ← Primary color options
 │   │
 │   ├── data/
@@ -103,6 +118,7 @@ EHSS_Front/
 │   ├── libs/                       ← Third-party integrations
 │   │   ├── axios.ts                ← Authenticated axios instance
 │   │   ├── auth.ts                 ← NextAuth options
+│   │   ├── redux/hooks.ts          ← Typed useAppDispatch / useAppSelector
 │   │   └── styles/                 ← Global style overrides
 │   │
 │   ├── utils/                      ← Utility functions
@@ -111,6 +127,9 @@ EHSS_Front/
 │   │   └── i18n.ts                 ← i18n URL helpers
 │   │
 │   └── redux-store/                ← Redux store setup
+│       ├── index.ts                ← configureStore + type exports
+│       ├── ReduxProvider.tsx       ← Provider + session-driven user fetch
+│       └── slices/                 ← All Redux slices
 │
 ├── public/                         ← Static assets
 │   └── images/                     ← Images, logos, hazard icons
@@ -173,10 +192,13 @@ NextAuthProvider          ← Session management
   └── VerticalNavProvider ← Navigation state
         └── SettingsProvider ← Theme settings (from cookie)
               └── ThemeProvider ← MUI theme + direction
-                    └── ReduxProvider ← Redux store + session
+                    └── ReduxProvider ← Redux store + session-driven user/permissions fetch
+                          ├── NotificationInitializer ← SignalR connection + initial notification fetch (auth only)
                           └── {children}
                     └── AppReactToastify ← Toast notifications
 ```
+
+`NotificationInitializer` is a `null`-rendering Client Component mounted once at the root. It owns the global SignalR connection for notifications and pre-fetches the initial notification list into Redux. It is only rendered when a session exists.
 
 ---
 
@@ -196,27 +218,42 @@ NextAuthProvider          ← Session management
 
 ### Two Patterns in Use
 
-#### Pattern A — SSR + CSR Hybrid (Risk Management, newer modules)
+#### Pattern A — SSR + CSR Hybrid (Risk Management, Lookups, newer modules)
 
 ```
 page.tsx (Server Component)
   └── serverFetch() via src/server/queries/*.ts
         ↓ tagged with CACHE_TAGS.*
         ↓ passes initialData + lookup props to client component
-Client Component
+Client Component ('use client')
   └── seeds state from SSR props
   └── hasHydratedRef skips first fetch
   └── subsequent interactions → axios (CSR reads)
   └── mutations → Server Actions only
 ```
 
-#### Pattern B — CSR Only (older modules)
+#### Pattern B — CSR Only (older modules: Incidents, etc.)
 
 ```
 page.tsx (thin shell)
   └── renders 'use client' view component
-        └── useEffect on mount → axios → API
+        └── useState + useEffect on mount → axios → API
+        └── manual abort controller for cancellation
 ```
+
+#### Pattern C — React Query (Audit Logs module only)
+
+```
+page.tsx (Server Component)
+  └── serverFetch() → passes initialData as prop
+AuditLogContainer ('use client')
+  └── wraps its own <QueryClientProvider client={getAuditLogQueryClient()}>
+        └── useAuditLogs() — React Query hook
+              └── staleTime: 30s, refetchInterval: 30s, placeholderData: prev => prev
+              └── seeded with initialData on first render
+```
+
+React Query is **not global**. There is no app-level `QueryClientProvider`. Each module that uses React Query creates its own module-scoped singleton via a factory function.
 
 ### Server Actions (Mutations — all modules)
 
@@ -225,14 +262,14 @@ All writes go through Server Actions in `src/server/actions/`:
 - File starts with `'use server'`
 - Uses `serverFetch()` — never axios
 - Returns `ActionResult<T>` — never throws to client
-- Calls `updateTag(CACHE_TAGS.*)` after every mutation
+- Calls `updateTag(CACHE_TAGS.*)` after every mutation (single argument — no second arg)
 
 ### Client-Side Reads
 
 - `axiosInstance` from `src/libs/axios.ts`
-- Automatically attaches Bearer token via interceptor
-- Used in service files (`src/services/*.ts`)
-- Used in CSR fallback patterns inside client components
+- Automatically attaches Bearer token via request interceptor
+- **No response interceptor** — errors are caught per-call with `try/catch`
+- Used in service files (`src/services/*.ts`) and module `services/` directories
 
 ---
 
@@ -247,6 +284,32 @@ All writes go through Server Actions in `src/server/actions/`:
 | Server cache                    | Next.js fetch cache + `CACHE_TAGS`   |
 | Client-side lookup cache        | `sharedCacheUtils.ts` (5-min TTL)    |
 | Risk dropdown cache             | `riskLookupCache.ts` (2-min TTL)     |
+| Module data cache (audit logs)  | React Query (module-scoped)          |
+
+### Redux Slices
+
+| Slice                        | File                                      | Owns                                                                                                         |
+| ---------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `user`                       | `redux-store/slices/userSlice.ts`         | Session data + permissions array (fetched once on login)                                                     |
+| `notifications`              | `redux-store/slices/notification.ts`      | In-memory notification list, unread badge count, SignalR push state                                          |
+| `incident`                   | `redux-store/slices/incident.ts`          | Current incident ID, loading/error flags ⚠️ also stores incident list (anti-pattern — see anti-patterns doc) |
+| `auditLog`                   | `views/audit-logs/state/auditLogSlice.ts` | Selected modal ID, SignalR realtime queue, connection status — pure UI state                                 |
+| `chat/calendar/kanban/email` | `redux-store/slices/`                     | Template app state — not EHSS business logic                                                                 |
+
+**Redux rule:** Redux is for cross-component UI state and realtime queues only. It must never hold paginated list data or filter values. Those belong in React Query (list data) and the URL (filters).
+
+### Typed Redux Hooks
+
+Always use the typed wrappers from `src/libs/redux/hooks.ts`:
+
+```ts
+import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
+
+const dispatch = useAppDispatch()
+const unreadCount = useAppSelector(s => s.notifications.unreadCount)
+```
+
+Never use raw `useDispatch` / `useSelector` — they lose type safety.
 
 ---
 
@@ -312,8 +375,9 @@ axiosInstance.get('/Risk/paged?Page=1&PageSize=10')
 ```
 
 - Base URL from `NEXT_PUBLIC_API_URL`
-- Request interceptor: injects `Authorization: Bearer <token>` from session
-- Response interceptor: handles 401 → redirect to login
+- **Request interceptor:** injects `Authorization: Bearer <token>` from session (works both server-side and client-side)
+- **No response interceptor** — errors are caught per-call with `try/catch` in each service function
+- No global 401 redirect handler
 
 ### Endpoint Registry
 
@@ -514,3 +578,118 @@ Configured in `tsconfig.json`:
 @configs    → src/configs/
 @layouts    → src/@layouts/
 ```
+
+---
+
+## 19. Form Handling
+
+**React Hook Form and Valibot are installed but not used anywhere in the codebase.** All forms use plain `useState` + manual validation functions.
+
+### Standard Form Pattern
+
+```tsx
+const [form, setForm] = useState(emptyForm)
+const [errors, setErrors] = useState<Record<string, string>>({})
+const [saving, setSaving] = useState(false)
+
+const validate = () => {
+  const e: Record<string, string> = {}
+  if (!form.code.trim()) e.code = 'Code is required'
+  setErrors(e)
+  return Object.keys(e).length === 0
+}
+
+const handleSubmit = async () => {
+  if (!validate()) return
+  setSaving(true)
+  try {
+    const result = await createEntityAction(form)
+    if (result.success) {
+      onSuccess()
+      onClose()
+    } else setErrors({ submit: result.error ?? 'Save failed' })
+  } finally {
+    setSaving(false)
+  }
+}
+```
+
+Complex multi-step forms extract state into a dedicated hook (e.g. `useRiskForm.ts`) that returns `{ formData, handleInputChange, getFinalData, resetForm }`.
+
+**Do not introduce React Hook Form or Valibot** for new modules — consistency with the existing pattern is more important.
+
+---
+
+## 20. Real-Time (SignalR)
+
+Two SignalR integrations exist in the codebase:
+
+### Notifications — Global Connection
+
+- `NotificationInitializer` mounts once in `Providers.tsx` (root layout)
+- `useNotificationsRealtime` hook manages the `HubConnection` lifecycle
+- Uses `LongPolling` transport
+- `withAutomaticReconnect` with exponential backoff (0s → 2s → 10s → 30s)
+- `accessTokenFactory` reads from a `tokenRef` — safe for token rotation
+- `seenIdsRef` Set deduplicates messages on reconnect
+- Dispatches to `notificationSlice` on incoming events
+- UX layer (sound + toast) injected via callback — keeps hook decoupled from router/locale
+
+### Audit Logs — Module-Scoped Connection
+
+- `useAuditLogRealtime` called inside `AuditLogContainer`
+- Starts on mount, stops on unmount — zero global side effects
+- Dispatches to `auditLogSlice` (realtime queue) + invalidates React Query cache
+
+### SignalR Rules
+
+- Components never call `connection.start()` or `connection.stop()` directly
+- Always check `connection.state === HubConnectionState.Disconnected` before calling `start()`
+- Always use `accessTokenFactory` — never embed token in the hub URL
+- Wrap `stop()` in try/catch
+- Use `seenIdsRef` Set for deduplication on reconnect
+
+---
+
+## 21. React Query (Audit Logs Module Only)
+
+React Query is **not global**. It is used exclusively in the Audit Logs module with a module-scoped `QueryClientProvider`.
+
+### Module Structure
+
+```
+src/views/audit-logs/
+├── lib/
+│   ├── queryClient.ts   ← singleton factory: getAuditLogQueryClient()
+│   ├── queryKeys.ts     ← canonical key factory: auditLogKeys.*
+│   └── params.ts        ← buildAuditLogQueryParams() — shared by SSR + client
+├── hooks/
+│   ├── useAuditLogs.ts  ← useQuery with staleTime: 30s, refetchInterval: 30s
+│   └── useAuditLogStats.ts
+└── containers/
+    └── AuditLogContainer.tsx  ← wraps <QueryClientProvider client={getAuditLogQueryClient()}>
+```
+
+### QueryClient Config
+
+```ts
+new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+      retry: 1
+    }
+  }
+})
+```
+
+### Key Rules
+
+- QueryClient is a **module-scoped singleton** — never created inside a component
+- All query keys come from `auditLogKeys.*` — no inline string arrays
+- SSR and client use the **same** `buildAuditLogQueryParams()` function
+- Stats queries use a **separate key hierarchy** from list queries — never nested under list keys
+- `placeholderData: prev => prev` — keeps previous page visible during pagination transitions
+
+For the full pattern, see `docs/engineering-golden-rules.md` §4.
