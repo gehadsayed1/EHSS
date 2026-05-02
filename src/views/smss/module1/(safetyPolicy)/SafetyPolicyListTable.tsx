@@ -63,6 +63,7 @@ import { employeesService } from '@/services/(companyDataModule)/EmployeeService
 import { getExternalEntities } from '@/services/externalEntitesServices'
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -579,6 +580,10 @@ const SafetyPolicyListTable = () => {
     }
   ]
 
+  const printableColumns = useMemo(() => {
+    return columns.filter(col => col.id !== 'actions')
+  }, [columns])
+
   return (
     <Card sx={{ boxShadow: 0, width: '100%' }}>
       <CardHeader
@@ -608,7 +613,7 @@ const SafetyPolicyListTable = () => {
                 dialog={SafetyPolicyFormTabs}
                 dialogProps={{ refetch: refetch, depsOptions: Options?.departments, rolesOptions: Options?.roles }}
               />
-              <OpenDialogOnElementClick
+              {/* <OpenDialogOnElementClick
                 element={Button}
                 elementProps={{
                   ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
@@ -617,6 +622,22 @@ const SafetyPolicyListTable = () => {
                 }}
                 dialog={PrintTableModal}
                 dialogProps={{ tableRef: tableRef }}
+              /> */}
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={{
+                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                  startIcon: <i className='ri-upload-2-line' />,
+                  className: 'h-full min-w-[140px]'
+                }}
+                dialog={ExporTableModal}
+                dialogProps={{
+                  data: null,
+                  dataFn: () => safetyPolicyService.getPagedPolicies({ PageSize: 1000 }),
+                  columns: printableColumns,
+                  title: locale == 'ar' ? 'تقرير سياسات السلامة' : 'Safety Policies Report',
+                  isRtl: locale == 'ar' ? true : false
+                }}
               />
             </div>
           </div>
