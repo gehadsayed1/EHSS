@@ -72,6 +72,11 @@ function getNotificationIcon(type: string): string {
   if (type.includes('SafetyPolicy') || type.includes('Policy')) return '🛡️'
   if (type.includes('Certificate') || type.includes('Training')) return '🏆'
   if (type.includes('Incident')) return '⚠️'
+  if (type.includes('DocumentUploaded')) return '📄'
+  if (type.includes('DocumentDeleted')) return '🗑️'
+  if (type.includes('FirstAidExpired')) return '🔴'
+  if (type.includes('FirstAidExpiringSoon')) return '⏰'
+  if (type.includes('FirstAidLowStock')) return '⚠️'
 
   return '🔔'
 }

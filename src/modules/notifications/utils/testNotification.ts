@@ -9,6 +9,11 @@
  * Usage (browser console):
  *   __triggerTestNotification()
  *   __triggerTestNotification({ notificationType: 'Incident', title: 'Fire alarm' })
+ *   __triggerTestNotification({ notificationType: 'DocumentUploaded', title: 'New file', titleAr: 'ملف جديد', message: 'safety-plan.pdf', messageAr: '📄 ملف جديد في المكتبة: safety-plan.pdf', data: JSON.stringify({ ClickUrl: '/document-library', DocumentId: 'doc-1' }) })
+ *   __triggerTestNotification({ notificationType: 'DocumentDeleted', title: 'File deleted', titleAr: 'تم حذف ملف', message: 'old-report.pdf', messageAr: '🗑️ تم حذف ملف: old-report.pdf', data: JSON.stringify({ ClickUrl: '/document-library' }) })
+ *   __triggerTestNotification({ notificationType: 'FirstAidLowStock', title: 'Low stock', titleAr: 'نقص في المخزون', message: 'Bandages in Box #3 below minimum', messageAr: '⚠️ نقص في مادة ضمادات في صندوق #3', data: JSON.stringify({ ClickUrl: '/first-aid', BoxId: 'box-1', BoxNumber: '3' }) })
+ *   __triggerTestNotification({ notificationType: 'FirstAidExpiringSoon', title: 'Expiring soon', titleAr: 'على وشك الانتهاء', message: 'Antiseptic in Box #3 expires in 12 days', messageAr: '⏰ مادة مطهر في صندوق #3 ستنتهي خلال 12 يوم', data: JSON.stringify({ ClickUrl: '/first-aid', BoxId: 'box-1', DaysLeft: 12 }) })
+ *   __triggerTestNotification({ notificationType: 'FirstAidExpired', title: 'Expired item', titleAr: 'مادة منتهية الصلاحية', message: 'Painkillers in Box #5 have expired', messageAr: '🔴 مادة مسكنات في صندوق #5 منتهية الصلاحية', data: JSON.stringify({ ClickUrl: '/first-aid', BoxId: 'box-2', BoxNumber: '5' }) })
  */
 
 import { store } from '@/redux-store'
