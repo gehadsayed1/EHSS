@@ -21,10 +21,10 @@ export interface FirstAidAlert {
   firstAidBoxNumber?: string
   boxNumber?: string
   firstAidItemName: string
-  alertType: 'LowStock' | 'Expiring' | 'Expired'
+  alertType: number
   alertTypeName: string
   alertIcon: string
-  status: 'Active' | 'Resolved'
+  status: number
   statusName: string
   statusColor: string
   message: string

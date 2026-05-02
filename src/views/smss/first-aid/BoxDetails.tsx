@@ -735,7 +735,7 @@ const BoxDetails = ({ id }: Props) => {
 
   const reloadAlerts = useCallback(() => {
     getAlerts(id)
-      .then(data => setAlerts(data.filter(a => a.status === 'Active')))
+      .then(data => setAlerts(data.filter(a => a.status === 0)))
       .catch(() => setAlerts([]))
   }, [id])
 
@@ -1144,7 +1144,7 @@ const BoxDetails = ({ id }: Props) => {
                           <div className='flex items-center gap-2'>
                             <Chip
                               label={
-                                t.alerts.types[alert.alertType as keyof typeof t.alerts.types] ??
+                                t.alerts.types[alert.alertType as unknown as keyof typeof t.alerts.types] ??
                                 alert.alertTypeName
                               }
                               color='error'

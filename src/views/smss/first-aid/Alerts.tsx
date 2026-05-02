@@ -212,7 +212,7 @@ const Alerts = () => {
         cell: ({ row }) => (
           <Chip
             label={
-              t.alerts.types[row.original.alertType as keyof typeof t.alerts.types] ?? row.original.alertTypeName
+              t.alerts.types[row.original.alertType as unknown as keyof typeof t.alerts.types] ?? row.original.alertTypeName
             }
             color={alertTypeColor[row.original.alertType] ?? 'default'}
             size='small'
@@ -232,9 +232,9 @@ const Alerts = () => {
         cell: ({ row }) => (
           <Chip
             label={
-              t.alerts.status[row.original.status as keyof typeof t.alerts.status] ?? row.original.statusName
+              t.alerts.status[row.original.status as unknown as keyof typeof t.alerts.status] ?? row.original.statusName
             }
-            color={row.original.status === 'Active' ? 'error' : 'success'}
+            color={row.original.status === 0 ? 'error' : 'success'}
             size='small'
             variant='tonal'
           />
