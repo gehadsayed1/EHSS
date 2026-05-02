@@ -354,24 +354,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-list-check'
             }
           ]
-        },
-
-        // Audit Logs
-        {
-          label: (dictionary['navigation'] as any)?.auditLogs_title || 'Audit Logs',
-          icon: 'ri-file-list-3-line',
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.auditLogs_services?.dashboard || 'Dashboard',
-              href: '/audit-logs/dashboard',
-              icon: 'ri-dashboard-line'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.auditLogs_services?.list || 'Activity Logs',
-              href: '/audit-logs/list',
-              icon: 'ri-list-check'
-            }
-          ]
         }
       ]
     },

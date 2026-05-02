@@ -43,6 +43,9 @@ import { menuNavigationHelper } from '@/utils/menuNavigationHelper'
 import verticalMenuData from '@/data/navigation/verticalMenuData'
 import { getClientDictionary } from '@/utils/getClientDictionary'
 
+// Hook Imports
+import { useAppPermission } from '@/hooks/usePermissions'
+
 // Search Sections Imports
 import {
   getLocalizedPopularSearches,
@@ -234,6 +237,7 @@ const NavSearch = () => {
   const { lang: locale } = useParams()
   const { isBreakpointReached } = useVerticalNav()
   const isAboveMdScreen = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'))
+  const { hasPermission } = useAppPermission()
 
   // Get dictionary for translations
   const dictionary = getClientDictionary(locale as Locale)
@@ -305,10 +309,15 @@ const NavSearch = () => {
   // label_en always contains English and label_ar always contains Arabic,
   // enabling cross-language search regardless of the active locale.
   useEffect(() => {
+    const filterByPermission = (items: any[]): any[] =>
+      items
+        .filter(item => !item.permissionKey || hasPermission(item.permissionKey))
+        .map(item => (item.children ? { ...item, children: filterByPermission(item.children) } : item))
+
     const initializeMenuSearch = () => {
       try {
-        const enMenuData = verticalMenuData(enDictionary as any)
-        const arMenuData = verticalMenuData(arDictionary as any)
+        const enMenuData = filterByPermission(verticalMenuData(enDictionary as any))
+        const arMenuData = filterByPermission(verticalMenuData(arDictionary as any))
 
         // Build index from English menu (gives us correct label_en)
         const enIndex = createMenuSearchIndex(enMenuData, enDictionary as any, 'en')
@@ -336,7 +345,7 @@ const NavSearch = () => {
 
     initializeMenuSearch()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale])
+  }, [locale, hasPermission])
 
   // When an item is selected from the search results
   const onSearchItemSelect = (item: Item | MenuItem) => {

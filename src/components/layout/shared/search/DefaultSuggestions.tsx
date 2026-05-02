@@ -8,6 +8,7 @@ import type { Locale } from '@configs/i18n'
 import { getLocalizedUrl } from '@/utils/i18n'
 import verticalMenuData from '@/data/navigation/verticalMenuData'
 import { getClientDictionary } from '@/utils/getClientDictionary'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 type SuggestionItem = {
   label: string
@@ -46,6 +47,7 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
 
   // Get dictionary for translations - reactive to locale changes
   const dictionary = React.useMemo(() => getClientDictionary(locale), [locale]) as any
+  const { hasPermission } = useAppPermission()
 
   // ✅ Unified Materio-style item class
   const itemClass =
@@ -78,7 +80,7 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
           id: module.id ?? `module-${module.label}`,
           name: locale === 'ar' ? (module.label_ar ?? module.label) : (module.label_en ?? module.label),
           icon: module.icon,
-          pages: (module.children ?? []).map(child => {
+          pages: (module.children ?? []).filter((child: any) => !child.permissionKey || hasPermission(child.permissionKey)).map(child => {
             const c = child as {
               label: string
               label_en?: string
@@ -99,7 +101,7 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
       console.error('Modules parsing error:', error)
       return []
     }
-  }, [locale, dictionary])
+  }, [locale, dictionary, hasPermission])
 
   const toggleModule = (id: string): void => {
     setExpandedModules(prev => {
