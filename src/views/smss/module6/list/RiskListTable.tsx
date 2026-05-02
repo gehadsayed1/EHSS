@@ -18,8 +18,9 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useSearchParams, useRouter } from 'next/navigation'
-import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
+
 import {
   Box,
   Typography,
@@ -34,6 +35,8 @@ import {
   DialogContentText,
   DialogActions
 } from '@mui/material'
+
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import AddRiskModal from './AddRiskModal'
 import RiskTableFilters from './RiskTableFilters'
 import RiskTable from './RiskTable'
@@ -135,6 +138,7 @@ const RiskListTable = ({
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [globalFilter, setGlobalFilter] = useState(() => searchParams.get('SearchTerm') || '')
+
   const [filters, setFilters] = useState(() => ({
     status: searchParams.get('status') || '',
     departmentId: searchParams.get('departmentId') || ''
@@ -149,6 +153,7 @@ const RiskListTable = ({
   // Client-side fallback for departments if SSR fails due to auth issues
   useEffect(() => {
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
+
     if (ssrDepartments.length === 0) {
       getDepartmentsCached().then(clientDepartments => {
         setDepartments(clientDepartments)
@@ -159,6 +164,7 @@ const RiskListTable = ({
   // Client-side fallback for users if SSR fails due to auth issues
   useEffect(() => {
     if (ssrUsers.length > 0) setUsers(ssrUsers)
+
     if (ssrUsers.length === 0) {
       getUsersCached().then(clientUsers => {
         setUsers(clientUsers)
@@ -169,6 +175,7 @@ const RiskListTable = ({
   // Client-side fallback for sites if SSR fails due to auth issues
   useEffect(() => {
     if (ssrSites.length > 0) setSites(ssrSites)
+
     if (ssrSites.length === 0) {
       getSitesCached().then(clientSites => {
         setSites(clientSites)
@@ -179,12 +186,14 @@ const RiskListTable = ({
   // Client-side fallback for activities if SSR fails due to auth issues
   useEffect(() => {
     if (ssrActivities.length > 0) setActivities(ssrActivities)
+
     if (ssrActivities.length === 0) {
       getActivitiesCached().then(clientActivities => {
         setActivities(clientActivities)
       })
     }
   }, [ssrActivities])
+
   const [statuses] = useState([
     { status: RiskStatus.Open, statusName: t?.enums?.riskStatus?.['0'] ?? 'Open' },
     { status: RiskStatus.InProgress, statusName: t?.enums?.riskStatus?.['1'] ?? 'In Progress' },
@@ -197,11 +206,13 @@ const RiskListTable = ({
   const [selectedRisk, setSelectedRisk] = useState<RiskDataType | null>(null)
   const [editLoadingId, setEditLoadingId] = useState<string | null>(null)
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null)
+
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; risk: RiskListItemDTO | null; deleting: boolean }>({
     open: false,
     risk: null,
     deleting: false
   })
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -217,16 +228,19 @@ const RiskListTable = ({
   // then send it back with only the status field changed.
   const handleStatusChange = async (risk: RiskListItemDTO, newStatus: number) => {
     setStatusUpdatingId(risk.id)
+
     const statusMeta: Record<number, { statusName: string; statusColor: string }> = {
       0: { statusName: t?.enums?.riskStatus?.['0'] ?? 'Open', statusColor: '🟢' },
       1: { statusName: t?.enums?.riskStatus?.['1'] ?? 'In Progress', statusColor: '🔵' },
       2: { statusName: t?.enums?.riskStatus?.['2'] ?? 'Monitored', statusColor: '🟡' },
       3: { statusName: t?.enums?.riskStatus?.['3'] ?? 'Closed', statusColor: '⚫' }
     }
+
     try {
       // Fetch the full record so the PUT body satisfies backend validation
       const full = await getRiskById(risk.id)
       const result = await updateRiskStatusAction(risk.id, { ...full, status: newStatus })
+
       if (!result.success) throw new Error(result.error ?? 'Failed to update status')
       setData(prev => prev.map(r => (r.id === risk.id ? { ...r, status: newStatus, ...statusMeta[newStatus] } : r)))
       showSnackbar(t?.table?.snackbar?.statusUpdated ?? 'Status updated', 'success')
@@ -241,8 +255,10 @@ const RiskListTable = ({
   // opens the edit form. The list table never holds the full detail payload.
   const handleEditClick = async (risk: RiskListItemDTO) => {
     setEditLoadingId(risk.id)
+
     try {
       const full = await getRiskById(risk.id)
+
       setSelectedRisk(full)
       setAddRiskOpen(true)
     } catch {
@@ -256,12 +272,14 @@ const RiskListTable = ({
     if (!deleteDialog.risk) return
     setDeleteDialog(d => ({ ...d, deleting: true }))
     const result = await deleteRiskAction(deleteDialog.risk.id)
+
     if (result.success) {
       showSnackbar(t?.table?.delete?.success ?? '...', 'success')
       fetchRisks()
     } else {
       showSnackbar(t?.table?.delete?.failedHasRelated ?? t?.table?.delete?.failed ?? '...', 'error')
     }
+
     setDeleteDialog({ open: false, risk: null, deleting: false })
   }
 
@@ -285,6 +303,7 @@ const RiskListTable = ({
   const fetchRisks = async () => {
     setLoading(true)
     const statusMap: Record<string, string> = { '0': 'open', '1': 'inprogress', '2': 'monitored', '3': 'closed' }
+
     try {
       const params: RiskParams = {
         Page: toUrlPage(page),
@@ -293,7 +312,9 @@ const RiskListTable = ({
         ...(filters.status !== '' && { status: statusMap[filters.status] || filters.status }),
         ...(filters.departmentId !== '' && { departmentId: filters.departmentId })
       }
+
       const response: RiskResponse = await getRisks(params)
+
       setData(response.items || [])
       setTotalRows(response.totalCount || 0)
     } catch {
@@ -309,8 +330,10 @@ const RiskListTable = ({
       // Skip the very first run when server data was provided.
       // Clear the flag so every subsequent change triggers a real fetch.
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchRisks()
   }, [page, pageSize, filters, globalFilter])
 
@@ -319,6 +342,7 @@ const RiskListTable = ({
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
+
     if (globalFilter) params.set('SearchTerm', globalFilter)
     if (filters.status) params.set('status', filters.status)
     if (filters.departmentId) params.set('departmentId', filters.departmentId)

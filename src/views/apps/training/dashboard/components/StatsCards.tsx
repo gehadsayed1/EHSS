@@ -31,6 +31,10 @@ const StatCard = ({ title, value, icon, color, gradient, sub, progress }: StatCa
   <Card
     elevation={0}
     sx={{
+      height: '100%',
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'column',
       border: '1px solid',
       borderColor: 'divider',
       position: 'relative',
@@ -43,36 +47,38 @@ const StatCard = ({ title, value, icon, color, gradient, sub, progress }: StatCa
     <Box sx={{ position: 'absolute', bottom: -10, right: -10, opacity: 0.05, pointerEvents: 'none' }}>
       <i className={icon} style={{ fontSize: 80, color }} />
     </Box>
-    <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: progress ? 1.5 : 0 }}>
-        <Avatar
-          sx={{
-            width: 46,
-            height: 46,
-            borderRadius: '12px',
-            background: gradient,
-            boxShadow: `0 6px 16px ${color}35`,
-            flexShrink: 0
-          }}
-        >
-          <i className={icon} style={{ fontSize: 22, color: '#fff' }} />
-        </Avatar>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant='h4' fontWeight={900} lineHeight={1.1}>
-            {value}
-          </Typography>
-          <Typography variant='caption' color='text.secondary' fontWeight={500} noWrap>
-            {title}
-          </Typography>
-          {sub && (
-            <Typography variant='caption' fontWeight={700} sx={{ display: 'block', color }}>
-              {sub}
+    <CardContent sx={{ p: 2.5, flex: 1, display: 'flex', flexDirection: 'column', '&:last-child': { pb: 2.5 } }}>
+      <Box sx={{ flex: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: progress ? 1.5 : 0 }}>
+          <Avatar
+            sx={{
+              width: 46,
+              height: 46,
+              borderRadius: '12px',
+              background: gradient,
+              boxShadow: `0 6px 16px ${color}35`,
+              flexShrink: 0
+            }}
+          >
+            <i className={icon} style={{ fontSize: 22, color: '#fff' }} />
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant='h4' fontWeight={900} lineHeight={1.1}>
+              {value}
             </Typography>
-          )}
+            <Typography variant='caption' color='text.secondary' fontWeight={500} noWrap>
+              {title}
+            </Typography>
+            {sub && (
+              <Typography variant='caption' fontWeight={700} sx={{ display: 'block', color }}>
+                {sub}
+              </Typography>
+            )}
+          </Box>
         </Box>
       </Box>
       {progress && (
-        <>
+        <Box sx={{ mt: 'auto', pt: 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
             <Typography variant='caption' color='text.secondary'>
               {title}
@@ -91,7 +97,7 @@ const StatCard = ({ title, value, icon, color, gradient, sub, progress }: StatCa
               '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 3 }
             }}
           />
-        </>
+        </Box>
       )}
     </CardContent>
   </Card>
@@ -99,6 +105,7 @@ const StatCard = ({ title, value, icon, color, gradient, sub, progress }: StatCa
 
 const StatsCards = ({ statistics, dictionary }: Props) => {
   const t = dictionary.training?.stats ?? {}
+
   const cards: StatCardProps[] = [
     {
       title: t.totalPrograms ?? 'Total Programs',
@@ -151,7 +158,7 @@ const StatsCards = ({ statistics, dictionary }: Props) => {
   return (
     <Grid container spacing={3}>
       {cards.map(c => (
-        <Grid key={c.title} size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
+        <Grid key={c.title} size={{ xs: 12, sm: 6, md: 4, lg: 2 }} sx={{ display: 'flex' }}>
           <StatCard {...c} />
         </Grid>
       ))}

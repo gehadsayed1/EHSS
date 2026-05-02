@@ -48,6 +48,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import IncidentForm from '@/views/incidents/IncidentForm'
 import { exportIncidentsToExcel, getIncidentReportData } from '@/services/incident/core'
 import { exportToPdf } from '@/utils/exportToPdf'
+import SharedTable from '@components/table/SharedTable'
 import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
 
 declare module '@tanstack/table-core' {
@@ -573,7 +574,7 @@ const IncidentList = () => {
           InputProps={{
             startAdornment: (
               <InputAdornment position='start'>
-                <i className='ri-search-line' style={{ color: 'var(--mui-palette-text-disabled)', fontSize: 18 }} />
+                <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20 }} />
               </InputAdornment>
             )
           }}
@@ -681,141 +682,29 @@ const IncidentList = () => {
         />
       </Box>
 
-      {/* Table */}
-      <Box
-        sx={{
-          borderRadius: 0.5,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          overflow: 'hidden'
-        }}
-      >
-        <Box sx={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              {table.getHeaderGroups().map(headerGroup => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <th
-                      key={header.id}
-                      style={{
-                        padding: '14px 16px',
-                        textAlign: 'start',
-                        fontSize: '1rem',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                        color: 'var(--mui-palette-text-secondary)',
-                        borderBottom: '2px solid var(--mui-palette-divider)',
-                        background: 'var(--mui-palette-customColors-tableHeaderBg, var(--mui-palette-action-hover))',
-                        whiteSpace: 'nowrap',
-                        cursor: header.column.getCanSort() ? 'pointer' : 'default',
-                        userSelect: 'none'
-                      }}
-                      onClick={header.column.getToggleSortingHandler()}
-                    >
-                      {header.isPlaceholder ? null : (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {header.column.getCanSort() && (
-                            <Box sx={{ display: 'flex', flexDirection: 'column', opacity: 0.5, lineHeight: 0 }}>
-                              {{
-                                asc: <i className='ri-arrow-up-s-line' style={{ fontSize: 14, opacity: 1 }} />,
-                                desc: <i className='ri-arrow-down-s-line' style={{ fontSize: 14, opacity: 1 }} />
-                              }[header.column.getIsSorted() as 'asc' | 'desc'] ?? (
-                                <i className='ri-expand-up-down-line' style={{ fontSize: 13 }} />
-                              )}
-                            </Box>
-                          )}
-                        </Box>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                      <Box
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: '50%',
-                          border: '3px solid',
-                          borderColor: 'primary.main',
-                          borderTopColor: 'transparent',
-                          animation: 'spin 0.8s linear infinite',
-                          '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
-                        }}
-                      />
-                      <Typography variant='body2' color='text.secondary'>
-                        {dictionary['shared'].Loading}
-                      </Typography>
-                    </Box>
-                  </td>
-                </tr>
-              ) : data.length === 0 ? (
-                <tr>
-                  <td colSpan={columns.length} style={{ padding: '56px 16px', textAlign: 'center' }}>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-                      <Typography variant='body1' color='text.secondary' fontWeight={500}>
-                        {dictionary['shared'].No_data_available}
-                      </Typography>
-                    </Box>
-                  </td>
-                </tr>
-              ) : (
-                table.getRowModel().rows.map(row => (
-                  <tr
-                    key={row.id}
-                    style={{
-                      borderBottom: '1px solid var(--mui-palette-divider)',
-                      transition: 'background 0.15s',
-                      cursor: 'pointer'
-                    }}
-                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
-                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                    onClick={() => {
-                      router.push(`/${localeValue}/incidents/${row.original.id}`)
-                    }}
-                  >
-                    {row.getVisibleCells().map(cell => (
-                      <td
-                        key={cell.id}
-                        style={{ padding: '13px 16px', verticalAlign: 'middle' }}
-                        onClick={e => {
-                          // Prevent row click when clicking action buttons
-                          if ((e.target as HTMLElement).closest('button')) e.stopPropagation()
-                        }}
-                      >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </Box>
+      <SharedTable
+        table={table}
+        loading={loading}
+        columnsCount={columns.length}
+        onRowClick={row => router.push(`/${localeValue}/incidents/${row.id}`)}
+        emptyMessage={dictionary['shared'].No_data_available}
+        loadingMessage={dictionary['shared'].Loading}
+      />
 
-        {/* Pagination */}
-        <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
-          <TablePagination
-            component='div'
-            count={meta.totalCount}
-            page={queryParams.page - 1}
-            onPageChange={(_, page) => updateParams({ page: page + 1 })}
-            rowsPerPage={queryParams.pageSize}
-            onRowsPerPageChange={e => updateParams({ pageSize: parseInt(e.target.value, 10), page: 1 })}
-            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
-            labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
-          />
-        </Box>
+      {/* Pagination */}
+      <Box sx={{ borderTop: '1px solid', borderColor: 'divider', mt: -0.2 }}>
+        <TablePagination
+          component='div'
+          count={meta.totalCount}
+          page={queryParams.page - 1}
+          onPageChange={(_, page) => updateParams({ page: page + 1 })}
+          rowsPerPage={queryParams.pageSize}
+          onRowsPerPageChange={e => updateParams({ pageSize: parseInt(e.target.value, 10), page: 1 })}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+          labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+        />
       </Box>
+
       {/* Hidden Container for PDF Capture */}
       {isMounted &&
         reportData &&

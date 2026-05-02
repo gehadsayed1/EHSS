@@ -33,6 +33,8 @@ import { useForm, Controller } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useCorrectiveActions } from '@/hooks/useCorrectiveActions'
@@ -961,21 +963,13 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
         </DialogActions>
       </Dialog>
 
-      {/* Delete Confirmation Modal */}
-      <Dialog open={openDeleteModal} onClose={() => setOpenDeleteModal(false)} maxWidth='xs' fullWidth>
-        <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
-        <DialogContent>
-          <Typography>
-            {locale === 'ar' ? 'هل أنت متأكد من حذف هذا الإجراء؟' : 'Are you sure you want to delete this action?'}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenDeleteModal(false)}>{shared.Cancel || 'Cancel'}</Button>
-          <Button onClick={handleDelete} color='error' variant='contained' disabled={submitting}>
-            {shared.Delete || 'Delete'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DeleteConfirmDialog
+        open={openDeleteModal}
+        itemName={actionMenuAction ? (locale === 'ar' ? actionMenuAction.descriptionAr : actionMenuAction.description) : ''}
+        deleting={submitting}
+        onClose={() => setOpenDeleteModal(false)}
+        onConfirm={handleDelete}
+      />
 
       {/* Complete Action Modal */}
       <Dialog open={openCompleteModal} onClose={() => setOpenCompleteModal(false)} maxWidth='sm' fullWidth>

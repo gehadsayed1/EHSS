@@ -14,11 +14,8 @@ import TextField from '@mui/material/TextField'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import type { TextFieldProps } from '@mui/material/TextField'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContentText from '@mui/material/DialogContentText'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 // THird-party Imports
 import classnames from 'classnames'
@@ -262,8 +259,8 @@ const InspectionChecklistsListTable = () => {
   const [error, setError] = useState<string | null>(null)
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
-  const [idToDelete, setIdToDelete] = useState<string | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false) // حالة تحميل أثناء الحذف
+  const [checklistToDelete, setChecklistToDelete] = useState<{ id: string; name: string } | null>(null)
+  const [deleting, setDeleting] = useState(false) // حالة تحميل أثناء الحذف
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -302,26 +299,24 @@ const InspectionChecklistsListTable = () => {
     fetchInspectionChecklists()
   }, [globalFilter, pagination.pageIndex, pagination.pageSize])
 
-  const confirmDelete = (id: string) => {
-    setIdToDelete(id)
+  const confirmDelete = (id: string, name: string) => {
+    setChecklistToDelete({ id, name })
     setOpenDeleteDialog(true)
   }
 
   const handleDeleteInspectionChecklist = async () => {
-    if (!idToDelete) return
-
-    setIsDeleting(true)
-
+    if (!checklistToDelete) return
+    setDeleting(true)
     try {
-      await deleteInspectionChecklist(idToDelete)
+      await deleteInspectionChecklist(checklistToDelete.id)
       fetchInspectionChecklists()
       setOpenDeleteDialog(false)
     } catch (error) {
       console.error('Failed to delete inspection checklist', error)
       showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
     } finally {
-      setIsDeleting(false)
-      setIdToDelete(null)
+      setDeleting(false)
+      setChecklistToDelete(null)
     }
   }
 
@@ -450,7 +445,7 @@ const InspectionChecklistsListTable = () => {
               dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspectionChecklists() }}
             />
 
-            <IconButton onClick={() => confirmDelete(row.original.id)}>
+            <IconButton onClick={() => confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)}>
               <Trash2 size={22} className='text-red-500' />{' '}
             </IconButton>
           </div>
@@ -716,31 +711,13 @@ const InspectionChecklistsListTable = () => {
         // labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`}
       />
 
-      <Dialog
+      <DeleteConfirmDialog
         open={openDeleteDialog}
-        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
-        aria-labelledby='delete-dialog-title'
-      >
-        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
-          <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {dictionary['module_2'].critical[46]}{' '}
-          </Button>
-          <Button
-            onClick={handleDeleteInspectionChecklist}
-            disabled={isDeleting}
-            variant='contained'
-            color='error'
-            autoFocus
-            startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
-          >
-            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        itemName={checklistToDelete?.name ?? ''}
+        deleting={deleting}
+        onClose={() => setOpenDeleteDialog(false)}
+        onConfirm={handleDeleteInspectionChecklist}
+      />
 
       {ErrorToast}
     </Card>

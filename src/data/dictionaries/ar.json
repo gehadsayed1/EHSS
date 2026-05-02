@@ -1,4 +1,5 @@
 {
+
   "navigation": {
     "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
     "companyProfile": "ملف الشركة",
@@ -145,6 +146,7 @@
     "module4_services": {
       "training_programs": "إدارة برامج التدريب",
       "training_planning": "تخطيط وجدولة التدريب",
+      "training_sessions": "الدورات التدريبية",
       "training_attendance": "إدارة حضور التدريب",
       "training_certificates": "إدارة شهادات التدريب",
       "training_evaluation": "تقييم التدريب"
@@ -323,6 +325,7 @@
   "shared": {
     "clickToUpload": "إضغط لرفع ملف",
     "next": "التالي",
+    "list": "قائمة البرامج",
     "pick": "إختر",
     "clear": "مسح",
     "Export": "تصدير",
@@ -444,8 +447,8 @@
     "TotalCases": "إجمالي الحالات",
     "Actions": "الإجراءات",
     "Delete": "حذف",
-    "DeleteConfirmTitle": "حذف {entity}",
-    "DeleteConfirmMessage": "هل أنت متأكد من حذف سجل {entity} الخاص بـ {item}؟",
+    "deleteConfirmTitle": "تأكيد الحذف",
+    "deleteConfirmMessage": "أنت على وشك حذف <strong>{itemName}</strong> نهائياً. لا يمكن التراجع عن هذا الإجراء.",
     "AddEntity": "إضافة {entity}",
     "EditEntity": "تعديل {entity}",
     "UpdateEntity": "تحديث {entity}",
@@ -2024,11 +2027,81 @@
       "completed": "مكتمل",
       "inProgress": "قيد التنفيذ",
       "scheduled": "مجدول",
-      "cancelled": "ملغي"
+      "cancelled": "ملغي",
+      "title": "جلسات التدريب",
+      "list": "قائمة الجلسات",
+      "addNew": "إضافة جلسة",
+      "editSession": "تعديل الجلسة",
+      "sessionCode": "رمز الجلسة",
+      "program": "البرنامج",
+      "plan": "خطة التدريب",
+      "trainer": "المدرب",
+      "startDate": "تاريخ البدء",
+      "endDate": "تاريخ الانتهاء",
+      "startTime": "وقت البدء",
+      "endTime": "وقت الانتهاء",
+      "location": "الموقع",
+      "status": "الحالة",
+      "attendees": "الحضور",
+      "plannedParticipants": "المشاركون المخطط",
+      "participants": "المشاركون",
+      "onlineLink": "رابط الاجتماع",
+      "backToList": "العودة للجلسات",
+      "backToSession": "العودة للجلسة",
+      "notFound": "الجلسة غير موجودة",
+      "loadFailed": "فشل تحميل الجلسة",
+      "startSession": "بدء الجلسة",
+      "endSession": "إنهاء الجلسة",
+      "sessionStarted": "تم بدء الجلسة",
+      "sessionEnded": "تم إنهاء الجلسة",
+      "edit": "تعديل",
+      "relatedActions": "مساحة عمل الجلسة",
+      "openAttendance": "الحضور",
+      "openEvaluation": "التقييم",
+      "attachments": "المرفقات",
+      "noAttendanceRows": "لا توجد سجلات حضور لهذه الجلسة بعد.",
+      "attendee": "المتدرب",
+      "trainerPerformance": "أداء المدرب",
+      "contentQuality": "جودة المحتوى",
+      "overallSatisfaction": "الرضا الإجمالي",
+      "notes": "ملاحظات",
+      "evaluationFormHeading": "إضافة تقييم",
+      "evaluationSubmit": "إرسال",
+      "uploadFile": "رفع ملف",
+      "noAttachments": "لا توجد مرفقات بعد.",
+      "sessionDetails": "تفاصيل الدورة",
+      "workspaceSubtitle": "إدارة الحضور والتقييمات والمرفقات لهذه الدورة.",
+      "workspaceAttendanceHint": "عرض وتحديث حضور المشاركين.",
+      "workspaceEvaluationHint": "إرسال ومراجعة تقييمات الدورة.",
+      "workspaceAttachmentsHint": "رفع وتنزيل ملفات الدورة.",
+      "addParticipants": "إضافة موظفين للدورة",
+      "addParticipantsHelper": "اختر الموظفين لتسجيلهم في الدورة ثم أضفهم دفعة واحدة.",
+      "addParticipantsButton": "إضافة المحددين",
+      "evaluationsListTitle": "التقييمات المرسلة",
+      "noEvaluationsYet": "لا توجد تقييمات لهذه الدورة بعد.",
+      "traineeRatingColumn": "تقييم المتدرب",
+      "traineeRatingNotSet": "بدون تقييم"
     },
     "attendance": {
       "present": "حاضر",
-      "absent": "غائب"
+      "presentDesc": "الموظف حضر الدورة",
+      "absent": "غائب",
+      "absentDesc": "الموظف غاب عن الدورة",
+      "excused": "معذور",
+      "excusedDesc": "الموظف معذور بالغياب"
+    },
+    "traineeRating": {
+      "sectionTitle": "تقييم المتدرب (5 نجوم)",
+      "oneStar": "نجمة واحدة",
+      "oneStarDesc": "ضعيف",
+      "twoStars": "نجمتان",
+      "twoStarsDesc": "مقبول",
+      "threeStars": "ثلاث نجوم",
+      "threeStarsDesc": "جيد",
+      "fourStars": "أربع نجوم",
+      "fourStarsDesc": "جيد جداً",
+      "fiveStars": "خمس نجوم",
+      "fiveStarsDesc": "ممتاز"
     },
     "ratings": {
       "title": "تقييمات التدريب",
@@ -3880,6 +3953,105 @@
         "activityCreated": "تم إنشاء النشاط بنجاح",
         "deleteSuccess": "تم الحذف بنجاح",
         "deleteFailed": "فشل الحذف"
+      }
+    },
+    "training": {
+      "title": "التدريب وبناء القدرات",
+      "programs": {
+        "title": "برامج التدريب",
+        "addNew": "إضافة برنامج جديد",
+        "edit": "تعديل برنامج",
+        "programCode": "كود البرنامج",
+        "programTitle": "اسم البرنامج",
+        "category": "الفئة",
+        "duration": "المدة (ساعات)",
+        "validity": "الصلاحية (أشهر)",
+        "description": "الوصف",
+        "status": "الحالة",
+        "createdAt": "تاريخ الإنشاء",
+        "deliveryType": "نوع التدريب",
+        "objective": "الهدف",
+        "passingScore": "درجة النجاح",
+        "hasPreTest": "اختبار قبلي",
+        "hasPostTest": "اختبار بعدي",
+        "categories": {
+          "0": "تطويري",
+          "1": "تأهيلي",
+          "2": "متخصص",
+          "5": "ورش عمل"
+        },
+        "validation": {
+          "nameRequired": "الاسم مطلوب",
+          "nameArRequired": "الاسم بالعربية مطلوب",
+          "categoryRequired": "الفئة مطلوبة",
+          "deliveryTypeRequired": "نوع التدريب مطلوب",
+          "durationMin": "المدة يجب أن تكون ساعة واحدة على الأقل",
+          "objectiveRequired": "الهدف مطلوب",
+          "objectiveArRequired": "الهدف بالعربية مطلوب",
+          "passingScoreMin": "درجة النجاح لا يمكن أن تكون سالبة",
+          "passingScoreMax": "الحد الأقصى 100"
+        }
+      },
+      "plans": {
+        "title": "خطط التدريب",
+        "addNew": "إضافة خطة جديدة",
+        "year": "سنة الخطة",
+        "description": "وصف الخطة",
+        "status": "حالة الخطة"
+      },
+      "sessions": {
+        "title": "دورات التدريب",
+        "addNew": "جدولة دورة جديدة",
+        "edit": "تعديل دورة",
+        "sessionDetails": "تفاصيل الدورة",
+        "location": "الموقع",
+        "startDate": "تاريخ البدء",
+        "endDate": "تاريخ الانتهاء",
+        "trainer": "المدرب",
+        "participants": "المشاركون",
+        "status": "حالة الدورة",
+        "startSession": "بدء الدورة",
+        "endSession": "إنهاء الدورة",
+        "cancelSession": "إلغاء الدورة",
+        "maxParticipants": "أقصى عدد للمشاركين",
+        "enrolled": "المسجلون"
+      },
+      "attendance": {
+        "title": "إدارة الحضور",
+        "recordAttendance": "تسجيل الحضور",
+        "employeeName": "اسم الموظف",
+        "status": "حالة الحضور",
+        "present": "حاضر",
+        "absent": "غائب",
+        "excused": "بعذر",
+        "remarks": "ملاحظات"
+      },
+      "evaluation": {
+        "title": "تقييم التدريب",
+        "evaluateSession": "تقييم الدورة",
+        "rating": "التقييم",
+        "comments": "التعليقات",
+        "averageRating": "متوسط التقييم",
+        "poor": "سيء",
+        "fair": "مقبول",
+        "good": "جيد",
+        "veryGood": "جيد جداً",
+        "excellent": "ممتاز"
+      },
+      "certificates": {
+        "title": "الشهادات",
+        "issueCertificate": "إصدار شهادة",
+        "certificateNumber": "رقم الشهادة",
+        "issueDate": "تاريخ الإصدار",
+        "expiryDate": "تاريخ الانتهاء",
+        "download": "تحميل الشهادة",
+        "upload": "رفع شهادة ممسوحة ضوئياً"
+      },
+      "employeeRecord": {
+        "title": "سجل تدريب الموظف",
+        "history": "سجل التدريب",
+        "completedCourses": "الدورات المكتملة",
+        "activeCertificates": "الشهادات النشطة"
       }
     }
   }

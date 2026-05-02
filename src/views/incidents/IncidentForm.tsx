@@ -17,6 +17,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { createIncident } from '@/services/incident'
 import { getSites } from '@/services/departmentService'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import StandardForm from '@components/form/StandardForm'
 
 type IncidentFormProps = {
   onCancel?: () => void
@@ -172,219 +173,201 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
   }
 
   return (
-    <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
+    <StandardForm
+      title={dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
+      image='/images/smss/incidents/report-header.png'
+      loading={loading}
+      onCancel={handleCancel}
+      onSubmit={handleSubmit(onSubmit)}
+      submitLabel={isArabic ? 'تأكيد' : 'Confirm'}
+    >
+      <Controller
+        name='type'
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            select
+            fullWidth
+            variant='filled'
+            label={dictionary['shared'].Type}
+            error={Boolean(errors.type)}
+            helperText={errors.type?.message}
+          >
+            <MenuItem value={0}>{dictionary['module_3'].incidents.types.incident}</MenuItem>
+            <MenuItem value={1}>{dictionary['module_3'].incidents.types.workInjury}</MenuItem>
+            <MenuItem value={2}>{dictionary['module_3'].incidents.types.nearMiss}</MenuItem>
+            <MenuItem value={3}>{dictionary['module_3'].incidents.types.propertyDamage}</MenuItem>
+          </TextField>
+        )}
+      />
+      
+      <Controller
+        name='priority'
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            select
+            fullWidth
+            variant='filled'
+            label={dictionary['shared'].Priority || 'Severity'}
+            error={Boolean(errors.priority)}
+            helperText={errors.priority?.message}
+          >
+            <MenuItem value={0}>{shared.SeverityLow || (locale === 'ar' ? 'منخفض' : 'Low')}</MenuItem>
+            <MenuItem value={1}>{shared.SeverityMedium || (locale === 'ar' ? 'متوسط' : 'Medium')}</MenuItem>
+            <MenuItem value={2}>{shared.SeverityHigh || (locale === 'ar' ? 'مرتفع' : 'High')}</MenuItem>
+            <MenuItem value={3}>{shared.SeverityCritical || (locale === 'ar' ? 'حرج' : 'Critical')}</MenuItem>
+          </TextField>
+        )}
+      />
+
+      <Controller
+        name='incidentDateTime'
+        control={control}
+        render={({ field }) => (
+          <AppReactDatepicker
+            selected={field.value ? new Date(field.value) : null}
+            onChange={(date: Date | null) => field.onChange(date?.toISOString() || '')}
+            showTimeSelect
+            dateFormat='Pp'
+            customInput={
+              <TextField
+                fullWidth
+                variant='filled'
+                label={dictionary['shared'].Date}
+                error={Boolean(errors.incidentDateTime)}
+                helperText={errors.incidentDateTime?.message}
+              />
+            }
+          />
+        )}
+      />
+
+      <Controller
+        name='workStartTime'
+        control={control}
+        render={({ field }) => (
+          <AppReactDatepicker
+            selected={field.value ? new Date(field.value) : null}
+            onChange={(date: Date | null) => field.onChange(date?.toISOString() || '')}
+            showTimeSelect
+            dateFormat='Pp'
+            customInput={
+              <TextField
+                fullWidth
+                variant='filled'
+                label={`${dictionary['shared'].Date} (Work Start Time)`}
+                error={Boolean(errors.workStartTime)}
+                helperText={errors.workStartTime?.message}
+              />
+            }
+          />
+        )}
+      />
+
+      <Controller
+        name='departmentId'
+        control={control}
+        render={({ field }) => (
+          <Autocomplete
+            freeSolo
+            options={sites}
+            getOptionLabel={option => {
+              if (typeof option === 'string') return option
+
+              return locale === 'ar' ? option.nameAr || option.name : option.name
+            }}
+            value={sites.find(s => s.id === field.value) || field.value || ''}
+            onChange={(_, newValue) => {
+              if (typeof newValue === 'string') {
+                field.onChange(newValue)
+              } else {
+                field.onChange(newValue?.id || '')
+              }
+            }}
+            onInputChange={(_, newInputValue) => {
+              // This ensures that when user types, the form value updates
+              field.onChange(newInputValue)
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                fullWidth
+                variant='filled'
+                label={dictionary['shared'].Location}
+                placeholder={shared.PickOrTypeLocation || (locale === 'ar' ? 'إختر أو اكتب الموقع...' : 'Pick or type location...')}
+                error={Boolean(errors.departmentId)}
+                helperText={errors.departmentId?.message}
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <>
+                      {loadingSites ? <CircularProgress color='inherit' size={20} /> : null}
+                      {params.InputProps.endAdornment}
+                    </>
+                  )
+                }}
+              />
+            )}
+          />
+        )}
+      />
+
+      <Controller
+        name='recoveryAction'
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            fullWidth
+            variant='filled'
+            label={shared.RecoveryAction || 'Immediate Recovery Action'}
+          />
+        )}
+      />
+
+      {/* Toggles Row */}
       <Box
+        className='full-width'
         sx={{
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          mb: 6,
-          animation: 'fadeInDown 0.6s ease-out'
+          flexWrap: 'wrap',
+          gap: 4
         }}
       >
-        <Box
-          component='img'
-          src='/images/smss/incidents/report-header.png'
-          alt='Incident Report'
-          sx={{
-            width: 140,
-            height: 140,
-            objectFit: 'contain',
-            filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.2))',
-            mb: 2,
-            animation: 'float 3s ease-in-out infinite',
-            '@keyframes float': {
-              '0%, 100%': { transform: 'translateY(0)' },
-              '50%': { transform: 'translateY(-10px)' }
-            },
-            '@keyframes fadeInDown': {
-              from: { opacity: 0, transform: 'translateY(-20px)' },
-              to: { opacity: 1, transform: 'translateY(0)' }
-            }
-          }}
-        />
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <i className='ri-file-add-line' style={{ fontSize: 28, color: 'var(--mui-palette-primary-main)' }} />
-          <Typography
-            variant='h5'
-            sx={{
-              fontWeight: 800,
-              color: 'primary.main',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              textAlign: 'center'
-            }}
-          >
-            {dictionary['navigation'].module3_services?.report_incident || 'Report Incident'}
-          </Typography>
-        </Box>
-        <Box sx={{ width: 60, height: 4, bgcolor: 'primary.main', mt: 1, borderRadius: 2, opacity: 0.6 }} />
-      </Box>
-
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
         <Controller
-          name='type'
+          name='hazardsRemoved'
           control={control}
           render={({ field }) => (
-            <TextField
-              {...field}
-              select
-              fullWidth
-              variant='filled'
-              label={dictionary['shared'].Type}
-              error={Boolean(errors.type)}
-              helperText={errors.type?.message}
-            >
-              <MenuItem value={0}>{dictionary['module_3'].incidents.types.incident}</MenuItem>
-              <MenuItem value={1}>{dictionary['module_3'].incidents.types.workInjury}</MenuItem>
-              <MenuItem value={2}>{dictionary['module_3'].incidents.types.nearMiss}</MenuItem>
-              <MenuItem value={3}>{dictionary['module_3'].incidents.types.propertyDamage}</MenuItem>
-            </TextField>
-          )}
-        />
-        
-        <Controller
-          name='priority'
-          control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              select
-              fullWidth
-              variant='filled'
-              label={dictionary['shared'].Priority || 'Severity'}
-              error={Boolean(errors.priority)}
-              helperText={errors.priority?.message}
-            >
-              <MenuItem value={0}>{shared.SeverityLow || (locale === 'ar' ? 'منخفض' : 'Low')}</MenuItem>
-              <MenuItem value={1}>{shared.SeverityMedium || (locale === 'ar' ? 'متوسط' : 'Medium')}</MenuItem>
-              <MenuItem value={2}>{shared.SeverityHigh || (locale === 'ar' ? 'مرتفع' : 'High')}</MenuItem>
-              <MenuItem value={3}>{shared.SeverityCritical || (locale === 'ar' ? 'حرج' : 'Critical')}</MenuItem>
-            </TextField>
-          )}
-        />
-
-        <Controller
-          name='incidentDateTime'
-          control={control}
-          render={({ field }) => (
-            <AppReactDatepicker
-              selected={field.value ? new Date(field.value) : null}
-              onChange={(date: Date | null) => field.onChange(date?.toISOString() || '')}
-              showTimeSelect
-              dateFormat='Pp'
-              customInput={
-                <TextField
-                  fullWidth
-                  variant='filled'
-                  label={dictionary['shared'].Date}
-                  error={Boolean(errors.incidentDateTime)}
-                  helperText={errors.incidentDateTime?.message}
-                />
-              }
-            />
-          )}
-        />
-
-        <Controller
-          name='workStartTime'
-          control={control}
-          render={({ field }) => (
-            <AppReactDatepicker
-              selected={field.value ? new Date(field.value) : null}
-              onChange={(date: Date | null) => field.onChange(date?.toISOString() || '')}
-              showTimeSelect
-              dateFormat='Pp'
-              customInput={
-                <TextField
-                  fullWidth
-                  variant='filled'
-                  label={`${dictionary['shared'].Date} (Work Start Time)`}
-                  error={Boolean(errors.workStartTime)}
-                  helperText={errors.workStartTime?.message}
-                />
-              }
-            />
-          )}
-        />
-
-        <Controller
-          name='departmentId'
-          control={control}
-          render={({ field }) => (
-            <Autocomplete
-              freeSolo
-              options={sites}
-              getOptionLabel={option => {
-                if (typeof option === 'string') return option
-
-                return locale === 'ar' ? option.nameAr || option.name : option.name
+            <FormControlLabel
+              control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+              label={shared.HazardsRemoved || 'Hazards Removed from site?'}
+              sx={{
+                ml: 0,
+                flex: 1,
+                minWidth: 250,
+                height: 56,
+                bgcolor: 'action.hover',
+                borderRadius: '6px',
+                px: 4,
+                border: '1px solid',
+                borderColor: 'divider',
+                '&:hover': { bgcolor: 'action.selected' }
               }}
-              value={sites.find(s => s.id === field.value) || field.value || ''}
-              onChange={(_, newValue) => {
-                if (typeof newValue === 'string') {
-                  field.onChange(newValue)
-                } else {
-                  field.onChange(newValue?.id || '')
-                }
-              }}
-              onInputChange={(_, newInputValue) => {
-                // This ensures that when user types, the form value updates
-                field.onChange(newInputValue)
-              }}
-              renderInput={params => (
-                <TextField
-                  {...params}
-                  fullWidth
-                  variant='filled'
-                  label={dictionary['shared'].Location}
-                  placeholder={shared.PickOrTypeLocation || (locale === 'ar' ? 'إختر أو اكتب الموقع...' : 'Pick or type location...')}
-                  error={Boolean(errors.departmentId)}
-                  helperText={errors.departmentId?.message}
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <>
-                        {loadingSites ? <CircularProgress color='inherit' size={20} /> : null}
-                        {params.InputProps.endAdornment}
-                      </>
-                    )
-                  }}
-                />
-              )}
             />
           )}
         />
 
-        <Controller
-          name='recoveryAction'
-          control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              fullWidth
-              variant='filled'
-              label={shared.RecoveryAction || 'Immediate Recovery Action'}
-            />
-          )}
-        />
-
-        {/* Toggles Row */}
-        <Box
-          sx={{
-            gridColumn: { md: 'span 2' },
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 4
-          }}
-        >
+        {incidentType === 3 && (
           <Controller
-            name='hazardsRemoved'
+            name='equipmentRepaired'
             control={control}
             render={({ field }) => (
               <FormControlLabel
                 control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
-                label={shared.HazardsRemoved || 'Hazards Removed from site?'}
+                label={shared.EquipmentRepaired || 'Asset/Equipment Repaired?'}
                 sx={{
                   ml: 0,
                   flex: 1,
@@ -400,89 +383,55 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               />
             )}
           />
+        )}
+      </Box>
 
-          {incidentType === 3 && (
-            <Controller
-              name='equipmentRepaired'
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
-                  label={shared.EquipmentRepaired || 'Asset/Equipment Repaired?'}
-                  sx={{
-                    ml: 0,
-                    flex: 1,
-                    minWidth: 250,
-                    height: 56,
-                    bgcolor: 'action.hover',
-                    borderRadius: '6px',
-                    px: 4,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    '&:hover': { bgcolor: 'action.selected' }
-                  }}
-                />
-              )}
+      <Box
+        className='full-width'
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          gap: 4
+        }}
+      >
+        <Controller
+          name='description'
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              fullWidth
+              multiline
+              rows={4}
+              variant='filled'
+              label={shared.DescriptionEn || 'Description (English)'}
+              placeholder='Type English description here...'
+              error={Boolean(errors.description)}
+              helperText={errors.description?.message}
             />
           )}
-        </Box>
+        />
 
-        <Box
-          sx={{
-            gridColumn: { md: 'span 2' },
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-            gap: 4
-          }}
-        >
-          <Controller
-            name='description'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                fullWidth
-                multiline
-                rows={4}
-                variant='filled'
-                label={shared.DescriptionEn || 'Description (English)'}
-                placeholder='Type English description here...'
-                error={Boolean(errors.description)}
-                helperText={errors.description?.message}
-              />
-            )}
-          />
-
-          <Controller
-            name='descriptionAr'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                fullWidth
-                multiline
-                rows={4}
-                variant='filled'
-                label={shared.DescriptionAr || 'Description (Arabic)'}
-                placeholder='اكتب الوصف بالعربي هنا...'
-                inputProps={{ dir: 'rtl' }}
-                error={Boolean(errors.descriptionAr)}
-                helperText={errors.descriptionAr?.message}
-              />
-            )}
-          />
-        </Box>
+        <Controller
+          name='descriptionAr'
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              fullWidth
+              multiline
+              rows={4}
+              variant='filled'
+              label={shared.DescriptionAr || 'Description (Arabic)'}
+              placeholder='اكتب الوصف بالعربي هنا...'
+              inputProps={{ dir: 'rtl' }}
+              error={Boolean(errors.descriptionAr)}
+              helperText={errors.descriptionAr?.message}
+            />
+          )}
+        />
       </Box>
-
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
-        <Button variant='outlined' color='secondary' onClick={handleCancel}>
-          {dictionary['shared'].Cancel}
-        </Button>
-        <Button variant='contained' type='submit' disabled={loading}>
-          {loading ? dictionary['shared'].Loading : dictionary['shared'].Confirm || 'Submit'}
-        </Button>
-      </Box>
-    </form>
+    </StandardForm>
   )
 }
 

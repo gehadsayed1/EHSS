@@ -16,13 +16,16 @@ import {
   Avatar,
   Card,
   CardContent,
+  TablePagination,
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
-  TablePagination
+  DialogActions
 } from '@mui/material'
+
 import { toast } from 'react-hot-toast'
+
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
@@ -60,9 +63,8 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
   const [description, setDescription] = useState('')
   const [uploading, setUploading] = useState(false)
 
-  // Delete state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [attachmentToDelete, setAttachmentToDelete] = useState<string | null>(null)
+  const [attachmentToDelete, setAttachmentToDelete] = useState<{ id: string; name: string } | null>(null)
   const [deleting, setDeleting] = useState(false)
 
   const fetchAttachments = useCallback(async () => {
@@ -124,8 +126,8 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
     }
   }
 
-  const handleDeleteClick = (id: string) => {
-    setAttachmentToDelete(id)
+  const handleDeleteClick = (id: string, name: string) => {
+    setAttachmentToDelete({ id, name })
     setDeleteDialogOpen(true)
   }
 
@@ -134,7 +136,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
     setDeleting(true)
 
     try {
-      await deleteIncidentAttachment(attachmentToDelete)
+      await deleteIncidentAttachment(attachmentToDelete.id)
       toast.success(shared.DeletedSuccessfully || 'Deleted successfully')
       setDeleteDialogOpen(false)
       setAttachmentToDelete(null)
@@ -294,7 +296,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
                           <Tooltip title={shared.Delete || 'Delete'}>
                             <IconButton
                               size='small'
-                              onClick={() => handleDeleteClick(att.id)}
+                              onClick={() => handleDeleteClick(att.id, att.fileName)}
                               sx={{ bgcolor: 'background.paper', color: 'error.main', '&:hover': { bgcolor: 'error.lighterOpacity' } }}
                             >
                               <i className='ri-delete-bin-line text-[16px]' />
@@ -389,26 +391,13 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
       </Dialog>
 
       {/* Delete Confirmation */}
-      <Dialog open={deleteDialogOpen} onClose={() => !deleting && setDeleteDialogOpen(false)} maxWidth='xs' fullWidth>
-        <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
-        <DialogContent>
-          <Typography>
-            {isArabic ? 'هل أنت متأكد من حذف هذا المرفق؟ لا يمكن التراجع عن هذا الإجراء.' : 'Are you sure you want to delete this attachment? This action cannot be undone.'}
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ p: 4 }}>
-          <Button onClick={() => setDeleteDialogOpen(false)} disabled={deleting}>{shared.Cancel || 'Cancel'}</Button>
-          <Button
-            onClick={handleConfirmDelete}
-            color='error'
-            variant='contained'
-            disabled={deleting}
-            startIcon={deleting ? <CircularProgress size={18} color='inherit' /> : <i className='ri-delete-bin-line' />}
-          >
-            {deleting ? (shared.Deleting || 'Deleting...') : (shared.Delete || 'Delete')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        itemName={attachmentToDelete?.name || ''}
+        deleting={deleting}
+        onClose={() => setDeleteDialogOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
     </Box>
   )
 }

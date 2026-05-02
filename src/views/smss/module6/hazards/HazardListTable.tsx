@@ -39,13 +39,14 @@ import { deleteHazardAction, linkHazardToRiskAction } from '@/server/actions/haz
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import HazardModal from './HazardModal'
-import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@configs/i18n'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
+
 const makeFieldSx = (active: boolean) => ({
   '& .MuiOutlinedInput-root': {
     height: INPUT_HEIGHT,
@@ -143,8 +144,10 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
   useEffect(() => {
     if (ssrSites.length > 0) {
       setSites(ssrSites)
-      return
+      
+return
     }
+
     getSitesCached().then(s => {
       if (s.length > 0) setSites(s)
     })
@@ -152,19 +155,25 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
 
   // Lookup map for locale-aware site name resolution
   const siteMap = useMemo(() => new Map(sites.map(s => [s.id, s])), [sites])
+
   const resolveSite = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const s = siteMap.get(id)
+
       if (s) return isAr ? s.nameAr || s.name : s.name
     }
-    return fallback ?? null
+
+    
+return fallback ?? null
   }
+
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
   const h = t?.hazard
   const dictionary = useDictionary()
 
   const [isMounted, setIsMounted] = useState(false)
+
   useEffect(() => {
     setIsMounted(true)
   }, [])
@@ -274,7 +283,8 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
 
     fetchData()
@@ -318,8 +328,10 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
     setLinkTarget(item)
     if (linkRisksLoaded.current) return
     setLinkRisksLoading(true)
+
     try {
       const risks = await getRiskLookup()
+
       setLinkRisks(risks)
       linkRisksLoaded.current = true
     } catch {
@@ -332,8 +344,10 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
   const handleLinkRisk = async (risk: RiskListItemDTO) => {
     if (!linkTarget) return
     setLinking(true)
+
     try {
       const result = await linkHazardToRiskAction(linkTarget.id, risk.id)
+
       if (!result.success) throw new Error(result.error)
       setItems(prev => prev.map(i => (i.id === linkTarget.id ? { ...i, riskRegisterId: risk.id } : i)))
       setSnackbar({ open: true, message: h?.linkRisk?.linkSuccess ?? 'Risk linked successfully.', severity: 'success' })
@@ -548,7 +562,9 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
               disableClearable
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+                
+return (
                   <Box
                     key={key}
                     component='li'
@@ -594,7 +610,9 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
               disableClearable
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+                
+return (
                   <Box
                     key={key}
                     component='li'
@@ -1028,9 +1046,9 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
       />
 
       {/* ── Delete Confirm ── */}
-      <JSADeleteConfirmDialog
+      <DeleteConfirmDialog
         open={!!deleteTarget}
-        jsaNumber={deleteTarget?.hazardNumber ?? deleteTarget?.hazardType}
+        itemName={(deleteTarget?.hazardNumber ?? deleteTarget?.hazardType) || ''}
         deleting={deleting}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
@@ -1079,7 +1097,9 @@ const HazardListTable = ({ initialData, sites: ssrSites = [] }: HazardListTableP
               }}
               renderOption={(props, r) => {
                 const { key, ...rest } = props
-                return (
+
+                
+return (
                   <Box key={key} component='li' {...rest}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Chip

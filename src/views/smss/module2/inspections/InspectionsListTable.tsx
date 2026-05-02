@@ -17,11 +17,8 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import type { TextFieldProps } from '@mui/material/TextField'
 import Skeleton from '@mui/material/Skeleton'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContentText from '@mui/material/DialogContentText'
+
 
 // ...
 
@@ -76,6 +73,8 @@ import {
   Trash2,
   User
 } from 'lucide-react'
+
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 import type { ThemeColor } from '@core/types'
 
@@ -295,8 +294,8 @@ const InspectionsListTable = () => {
   const [error, setError] = useState<string | null>(null)
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
-  const [idToDelete, setIdToDelete] = useState<string | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false) // حالة تحميل أثناء الحذف
+  const [inspectionToDelete, setInspectionToDelete] = useState<{ id: string; number: string } | null>(null)
+  const [deleting, setDeleting] = useState(false) // حالة تحميل أثناء الحذف
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -380,26 +379,25 @@ const InspectionsListTable = () => {
     fetchInspections()
   }, [globalFilter, pagination.pageIndex, pagination.pageSize, statusFilter, inspectorIdFilter, fromDate, toDate])
 
-  const confirmDelete = (id: string) => {
-    setIdToDelete(id)
+  const confirmDelete = (id: string, number: string) => {
+    setInspectionToDelete({ id, number })
     setOpenDeleteDialog(true)
   }
 
   const handleDeleteInspection = async () => {
-    if (!idToDelete) return
-
-    setIsDeleting(true)
+    if (!inspectionToDelete) return
+    setDeleting(true)
 
     try {
-      await deleteInspection(idToDelete)
+      await deleteInspection(inspectionToDelete.id)
       fetchInspections()
       setOpenDeleteDialog(false)
     } catch (error) {
       console.error('Failed to delete inspection', error)
       showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
     } finally {
-      setIsDeleting(false)
-      setIdToDelete(null)
+      setDeleting(false)
+      setInspectionToDelete(null)
     }
   }
 
@@ -544,7 +542,7 @@ const InspectionsListTable = () => {
               dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspections() }}
             />
 
-            <IconButton onClick={() => confirmDelete(row.original.id)}>
+            <IconButton onClick={() => confirmDelete(row.original.id, row.original.inspectionNumber)}>
               <Trash2 size={22} className='text-red-500' />
             </IconButton>
           </div>
@@ -963,31 +961,13 @@ const InspectionsListTable = () => {
         // labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`}
       />
 
-      <Dialog
+      <DeleteConfirmDialog
         open={openDeleteDialog}
-        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
-        aria-labelledby='delete-dialog-title'
-      >
-        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
-          <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {dictionary['module_2'].critical[46]}{' '}
-          </Button>
-          <Button
-            onClick={handleDeleteInspection}
-            disabled={isDeleting}
-            variant='contained'
-            color='error'
-            autoFocus
-            startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
-          >
-            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        itemName={inspectionToDelete?.number || ''}
+        deleting={deleting}
+        onClose={() => setOpenDeleteDialog(false)}
+        onConfirm={handleDeleteInspection}
+      />
 
       {ErrorToast}
     </Card>

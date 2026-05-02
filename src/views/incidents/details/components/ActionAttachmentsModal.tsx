@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 
+import type { Theme } from '@mui/material/styles'
 import {
   Dialog,
   DialogTitle,
@@ -12,12 +13,13 @@ import {
   Typography,
   IconButton,
   CircularProgress,
+  Avatar,
+  Divider,
   Grid,
   Paper,
-  Tooltip,
-  Avatar,
-  Divider
+  Tooltip
 } from '@mui/material'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 import { toast } from 'react-hot-toast'
 
@@ -86,11 +88,11 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
   }
 
   const [openDeleteConfirm, setOpenDeleteConfirm] = useState(false)
-  const [attachmentToDelete, setAttachmentToDelete] = useState<string | null>(null)
+  const [attachmentToDelete, setAttachmentToDelete] = useState<{ id: string; name: string } | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  const handleDelete = (attachmentId: string) => {
-    setAttachmentToDelete(attachmentId)
+  const handleDelete = (attachmentId: string, name: string) => {
+    setAttachmentToDelete({ id: attachmentId, name })
     setOpenDeleteConfirm(true)
   }
 
@@ -99,7 +101,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
     setDeleting(true)
 
     try {
-      await deleteActionAttachment(actionId, attachmentToDelete)
+      await deleteActionAttachment(actionId, attachmentToDelete.id)
       toast.success(shared.DeletedSuccessfully || 'Deleted successfully')
       setOpenDeleteConfirm(false)
       setAttachmentToDelete(null)
@@ -221,7 +223,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
                         alignItems: 'center',
                         gap: 3,
                         transition: 'all 0.2s',
-                        '&:hover': { borderColor: 'primary.main', boxShadow: theme => theme.shadows[2] }
+                        '&:hover': { borderColor: 'primary.main', boxShadow: (theme: Theme) => theme.shadows[2] }
                       }}
                     >
                       <Avatar
@@ -252,7 +254,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
                           </IconButton>
                         </Tooltip>
                         <Tooltip title={shared.Delete || 'Delete'}>
-                          <IconButton size='small' color='error' onClick={() => handleDelete(att.id)}>
+                          <IconButton size='small' color='error' onClick={() => handleDelete(att.id, att.fileName)}>
                             <i className='ri-delete-bin-line' />
                           </IconButton>
                         </Tooltip>
@@ -273,20 +275,13 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
       </DialogActions>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={openDeleteConfirm} onClose={() => setOpenDeleteConfirm(false)} maxWidth='xs' fullWidth>
-        <DialogTitle>{shared.ConfirmDelete || 'Confirm Delete'}</DialogTitle>
-        <DialogContent>
-          <Typography>
-            {locale === 'ar' ? 'هل أنت متأكد من حذف هذا المرفق؟' : 'Are you sure you want to delete this attachment?'}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenDeleteConfirm(false)}>{shared.Cancel || 'Cancel'}</Button>
-          <Button onClick={handleConfirmDelete} color='error' variant='contained' disabled={deleting}>
-            {deleting ? <CircularProgress size={18} color='inherit' /> : shared.Delete || 'Delete'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DeleteConfirmDialog
+        open={openDeleteConfirm}
+        itemName={attachmentToDelete?.name ?? ''}
+        deleting={deleting}
+        onClose={() => setOpenDeleteConfirm(false)}
+        onConfirm={handleConfirmDelete}
+      />
     </Dialog>
   )
 }

@@ -181,14 +181,14 @@ export const ehssModules: ModuleItem[] = [
   {
     id: 'training-capacity',
     name: 'Training & Capacity',
-    url: '/apps/training/dashboard',
+    url: '/training/dashboard',
     icon: 'ri-building-2-line',
-    description: 'Training programs, attendance, certificates, evaluation',
+    description: 'Training programs, sessions, certificates',
     pages: [
-      { label: 'Dashboard', href: '/apps/training/dashboard', icon: 'ri-dashboard-line' },
-      { label: 'Training Programs', href: '/apps/training/programs', icon: 'ri-book-2-line' },
-      { label: 'Attendance', href: '/apps/training/attendance', icon: 'ri-user-follow-line' },
-      { label: 'Certificates', href: '/apps/training/certificates', icon: 'ri-award-line' }
+      { label: 'Dashboard', href: '/training/dashboard', icon: 'ri-dashboard-line' },
+      { label: 'Training Programs', href: '/training/programs', icon: 'ri-book-read-line' },
+      { label: 'Training Sessions', href: '/training/sessions', icon: 'ri-presentation-line' },
+      { label: 'Certificates', href: '/training/certificates', icon: 'ri-medal-line' }
     ]
   },
   {

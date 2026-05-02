@@ -25,6 +25,7 @@ import {
   Stack,
   Chip
 } from '@mui/material'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { styled } from '@mui/material/styles'
 
 // Third-party Imports
@@ -248,8 +249,8 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
   const { showError, ErrorToast } = useErrorToast()
 
   // --- States ---
-  const [itemToDelete, setItemToDelete] = useState<string | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
+  const [itemToDelete, setItemToDelete] = useState<{ id: string; text: string } | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const [items, setItems] = useState<InspectionChecklistItem[]>([]) // قائمة الأسئلة
   const [loading, setLoading] = useState(false) // حالة التحميل العامة
@@ -358,17 +359,18 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
   }
 
   // 4. حذف سؤال
-  const handleDeleteItem = async (itemId: string) => {
-    setIsDeleting(true)
+  const handleDeleteItem = async () => {
+    if (!itemToDelete) return
+    setDeleting(true)
     try {
-      await deleteInspectionChecklistItem(itemId)
+      await deleteInspectionChecklistItem(itemToDelete.id)
       await fetchChecklistItems()
-      setItemToDelete(null) // إغلاق وضع التأكيد بعد الحذف
+      setItemToDelete(null)
     } catch (error) {
       console.error('Delete error:', error)
       showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
     } finally {
-      setIsDeleting(false)
+      setDeleting(false)
     }
   }
 
@@ -487,7 +489,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
             <Stack spacing={3}>
               {items.map((item, index) => {
                 const isEditingThis = expandedAccordion === `edit-${item.id}`
-                const isConfirmingDelete = itemToDelete === item.id // هل المستخدم طلب حذف هذا العنصر؟
+                const isConfirmingDelete = itemToDelete?.id === item.id // هل المستخدم طلب حذف هذا العنصر؟
                 const itemText = langValue === 'ar' ? item.textAr : item.text
 
                 return (
@@ -513,38 +515,6 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                       justifyContent='space-between'
                       sx={{ p: 3, ...(isEditingThis && { borderBottom: '1px solid var(--mui-palette-divider)' }) }}
                     >
-                      {isConfirmingDelete ? (
-                        /* --- واجهة تأكيد الحذف المضمنة --- */
-                        <Stack direction='row' spacing={3} alignItems='center' sx={{ width: '100%' }}>
-                          <Typography color='error' variant='body2' className='flex-grow'>
-                            {langValue === 'ar'
-                              ? 'هل أنت متأكد من حذف هذا السؤال؟'
-                              : 'Are you sure you want to delete this?'}
-                          </Typography>
-                          <Stack direction='row' spacing={2}>
-                            <Button
-                              size='small'
-                              variant='contained'
-                              color='error'
-                              disabled={isDeleting}
-                              onClick={() => handleDeleteItem(item.id)}
-                              startIcon={isDeleting && <CircularProgress size={14} color='inherit' />}
-                            >
-                              {langValue === 'ar' ? 'تأكيد' : 'Confirm'}
-                            </Button>
-                            <Button
-                              size='small'
-                              variant='outlined'
-                              color='secondary'
-                              disabled={isDeleting}
-                              onClick={() => setItemToDelete(null)}
-                            >
-                              {langValue === 'ar' ? 'إلغاء' : 'Cancel'}
-                            </Button>
-                          </Stack>
-                        </Stack>
-                      ) : (
-                        /* --- الواجهة العادية (نفس كودك الأصلي مع تعديل بسيط) --- */
                         <>
                           <Stack direction='row' spacing={1} alignItems='center' sx={{ flexGrow: 1 }}>
                             <Typography variant='body1' className='font-medium' color='text.primary'>
@@ -568,7 +538,6 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                             <IconButton
                               size='small'
                               onClick={() => (isEditingThis ? setExpandedAccordion(false) : handleEditClick(item))}
-                              disabled={!!itemToDelete} // تعطيل التعديل إذا كان هناك حذف معلق في أي مكان
                             >
                               <SquarePen size={17} className='text-blue-500 hover:text-blue-700' />
                             </IconButton>
@@ -576,14 +545,13 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                             <IconButton
                               size='small'
                               color='error'
-                              onClick={() => setItemToDelete(item.id)} // هنا نغير الوظيفة لفتح التأكيد فقط
-                              disabled={isEditingThis || !!itemToDelete}
+                              onClick={() => setItemToDelete({ id: item.id, text: itemText })}
+                              disabled={isEditingThis}
                             >
                               <Trash2 size={17} />
                             </IconButton>
                           </Stack>
                         </>
-                      )}
                     </Stack>
 
                     {/* أكورديون التعديل يبقى كما هو تحت الـ Stack */}
@@ -624,6 +592,14 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
           {dictionary['module_2'].critical[46]}
         </Button>
       </DialogActions>
+
+      <DeleteConfirmDialog
+        open={!!itemToDelete}
+        itemName={itemToDelete?.text ?? ''}
+        deleting={deleting}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={handleDeleteItem}
+      />
 
       {ErrorToast}
     </Dialog>

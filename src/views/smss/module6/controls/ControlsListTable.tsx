@@ -63,7 +63,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import ControlModal from './ControlModal'
 import LinkControlToRiskDialog from './LinkControlToRiskDialog'
-import JSADeleteConfirmDialog from '@/views/smss/module6/jsa/components/JSADeleteConfirmDialog'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
@@ -1521,9 +1521,9 @@ const ControlsListTable = ({
       />
 
       {/* Delete Confirm */}
-      <JSADeleteConfirmDialog
+      <DeleteConfirmDialog
         open={!!deleteTarget}
-        jsaNumber={deleteTarget?.controlNumber ?? deleteTarget?.description?.slice(0, 30)}
+        itemName={deleteTarget?.controlNumber ?? deleteTarget?.description?.slice(0, 30) ?? ''}
         deleting={deleting}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}

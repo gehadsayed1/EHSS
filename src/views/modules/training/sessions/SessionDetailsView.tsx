@@ -1,0 +1,512 @@
+'use client'
+
+import { useState, useEffect, useCallback } from 'react'
+
+import { useParams, useRouter } from 'next/navigation'
+
+import {
+  Box,
+  Typography,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  CircularProgress,
+  Grid,
+  Divider,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent
+} from '@mui/material'
+import { alpha } from '@mui/material/styles'
+import { toast } from 'react-hot-toast'
+
+import Link from '@/components/Link'
+import { useDictionary } from '@/contexts/DictionaryContext'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+import { getSessionById, startSession, endSession, deleteSession } from '@/services/training/sessions'
+import { formatSessionTimeLabel, getSessionTrainerDisplayName, type TrainingSession } from '@/types/training'
+import SessionFormDrawer from './SessionFormDrawer'
+import SessionAttendanceView from './SessionAttendanceView'
+import SessionEvaluationView from './SessionEvaluationView'
+import SessionAttachmentsView from './SessionAttachmentsView'
+
+type WorkspacePanel = 'attendance' | 'evaluation' | 'attachments'
+
+const getStatusDisplay = (status: string | number, locale: string) => {
+  const s = String(status).toLowerCase()
+
+  if (s === '0' || s === 'planned') return { label: locale === 'ar' ? 'مخطط' : 'Planned', color: 'warning' as const, icon: '🟡' }
+  if (s === '1' || s === 'in_progress' || s === 'inprogress' || s === 'in progress')
+    return { label: locale === 'ar' ? 'قيد التنفيذ' : 'In Progress', color: 'info' as const, icon: '🔵' }
+  if (s === '2' || s === 'completed') return { label: locale === 'ar' ? 'مكتمل' : 'Completed', color: 'success' as const, icon: '✅' }
+  if (s === '3' || s === 'cancelled') return { label: locale === 'ar' ? 'ملغي' : 'Cancelled', color: 'default' as const, icon: '⚫' }
+
+  return { label: String(status), color: 'default' as const, icon: '' }
+}
+
+const isPlannedStatus = (status: string | number) => {
+  const s = String(status).toLowerCase()
+  return s === '0' || s === 'planned'
+}
+
+const isInProgressStatus = (status: string | number) => {
+  const s = String(status).toLowerCase()
+  return s === '1' || s === 'in_progress' || s === 'inprogress' || s === 'in progress'
+}
+
+const SessionDetailsView = () => {
+  const params = useParams()
+  const locale = params.lang as string
+  const id = params.id as string
+  const router = useRouter()
+  const dictionary = useDictionary()
+  const t = (dictionary as any)?.training?.sessions || {}
+  const shared = (dictionary as any)?.shared || {}
+
+  const [session, setSession] = useState<TrainingSession | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [actionLoading, setActionLoading] = useState<'start' | 'end' | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [workspacePanel, setWorkspacePanel] = useState<WorkspacePanel | null>(null)
+
+  const load = useCallback(async () => {
+    if (!id) return
+
+    try {
+      setLoading(true)
+      const data = await getSessionById(id)
+      setSession(data)
+    } catch (error) {
+      console.error(error)
+      toast.error(t.loadFailed || 'Failed to load session')
+      setSession(null)
+    } finally {
+      setLoading(false)
+    }
+  }, [id, t.loadFailed])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const handleStart = async () => {
+    if (!session) return
+
+    try {
+      setActionLoading('start')
+      await startSession(session.id)
+      toast.success(t.sessionStarted || 'Session started')
+      await load()
+    } catch (error) {
+      console.error(error)
+      toast.error(shared.messages?.error || 'Failed to start session')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleEnd = async () => {
+    if (!session) return
+
+    try {
+      setActionLoading('end')
+      await endSession(session.id)
+      toast.success(t.sessionEnded || 'Session ended')
+      await load()
+    } catch (error) {
+      console.error(error)
+      toast.error(shared.messages?.error || 'Failed to end session')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!session) return
+
+    try {
+      setDeleting(true)
+      await deleteSession(session.id)
+      toast.success(shared.deleteSuccess || 'Deleted')
+      setDeleteOpen(false)
+      router.push(`/${locale}/training/sessions`)
+    } catch (error) {
+      console.error(error)
+      toast.error(shared.deleteFailed || 'Failed to delete')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 280 }}>
+        <CircularProgress />
+      </Box>
+    )
+  }
+
+  if (!session) {
+    return (
+      <Box sx={{ py: 8, textAlign: 'center' }}>
+        <Typography color='error' fontWeight={600}>
+          {t.notFound || 'Session not found'}
+        </Typography>
+        <Button component={Link} href={`/${locale}/training/sessions`} sx={{ mt: 2 }}>
+          {t.backToList || 'Back to sessions'}
+        </Button>
+      </Box>
+    )
+  }
+
+  const st = getStatusDisplay(session.status, locale)
+  const planned = isPlannedStatus(session.status)
+  const inProgress = isInProgressStatus(session.status)
+  const programTitle = locale === 'ar' ? session.programNameAr : session.programName
+  const trainerName = getSessionTrainerDisplayName(session, locale)
+  const location = locale === 'ar' ? session.locationAr : session.location
+  const plannedN = session.plannedParticipants ?? session.capacity ?? 0
+  const actualN = session.actualParticipants ?? session.attendeesCount ?? 0
+  const planLabel = session.planName || session.planId || '—'
+  const startDateStr = session.startDate ? new Date(session.startDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined) : '—'
+  const endDateStr = session.endDate ? new Date(session.endDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined) : '—'
+  const startTimeStr = formatSessionTimeLabel(session.startTime, locale)
+  const endTimeStr = formatSessionTimeLabel(session.endTime, locale)
+
+  const workspaceCards: { panel: WorkspacePanel; icon: string; title: string; desc: string }[] = [
+    {
+      panel: 'attendance',
+      icon: 'ri-user-follow-line',
+      title: t.openAttendance || 'Attendance',
+      desc: t.workspaceAttendanceHint || 'View and update participant attendance.'
+    },
+    {
+      panel: 'evaluation',
+      icon: 'ri-star-line',
+      title: t.openEvaluation || 'Evaluation',
+      desc: t.workspaceEvaluationHint || 'Submit and review session evaluations.'
+    },
+    {
+      panel: 'attachments',
+      icon: 'ri-attachment-2',
+      title: t.attachments || 'Attachments',
+      desc: t.workspaceAttachmentsHint || 'Upload and download session files.'
+    }
+  ]
+
+  const workspaceDialogTitle =
+    workspacePanel === 'attendance'
+      ? (t.openAttendance || 'Attendance')
+      : workspacePanel === 'evaluation'
+        ? (t.openEvaluation || 'Evaluation')
+        : workspacePanel === 'attachments'
+          ? (t.attachments || 'Attachments')
+          : ''
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 3, flexWrap: 'wrap' }}>
+        <IconButton
+          component={Link}
+          href={`/${locale}/training/sessions`}
+          aria-label={t.backToList || 'Back to sessions'}
+          sx={{ bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
+        >
+          <i className='ri-arrow-left-line' />
+        </IconButton>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant='overline' color='text.secondary' fontWeight={700} letterSpacing={1} display='block'>
+            {t.sessionDetails || 'Session details'}
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mt: 0.5 }}>
+            <Typography variant='h4' fontWeight={700} sx={{ letterSpacing: '-0.5px' }}>
+              {session.sessionNumber ? `${session.sessionNumber} — ` : ''}
+              {programTitle}
+            </Typography>
+            <Chip label={`${st.icon} ${st.label}`} color={st.color} variant='tonal' sx={{ fontWeight: 700 }} />
+          </Box>
+        </Box>
+      </Box>
+
+      <Card variant='outlined' sx={{ borderRadius: 1 }}>
+        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.plan || 'Training plan'}
+              </Typography>
+              <Typography fontWeight={600}>{planLabel}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.trainer || 'Trainer'}
+              </Typography>
+              <Typography fontWeight={600}>{trainerName || '—'}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.participants || 'Participants'}
+              </Typography>
+              <Typography fontWeight={600}>
+                {actualN} / {plannedN}
+              </Typography>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.location || 'Location'}
+              </Typography>
+              <Typography fontWeight={600}>{location || '—'}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.startDate || 'Start date'}
+              </Typography>
+              <Typography fontWeight={600}>{startDateStr}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.startTime || 'Start time'}
+              </Typography>
+              <Typography fontWeight={600}>{startTimeStr}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.endDate || 'End date'}
+              </Typography>
+              <Typography fontWeight={600}>{endDateStr}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                {t.endTime || 'End time'}
+              </Typography>
+              <Typography fontWeight={600}>{endTimeStr}</Typography>
+            </Grid>
+            {session.onlineLink ? (
+              <Grid size={{ xs: 12 }}>
+                <Typography variant='caption' color='text.secondary' fontWeight={700}>
+                  {t.onlineLink || 'Online link'}
+                </Typography>
+                <Typography component='a' href={session.onlineLink} target='_blank' rel='noreferrer' fontWeight={600} display='block'>
+                  {session.onlineLink}
+                </Typography>
+              </Grid>
+            ) : null}
+          </Grid>
+        </CardContent>
+      </Card>
+
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end' }}>
+        {planned && (
+          <Button
+            variant='contained'
+            color='primary'
+            disabled={!!actionLoading}
+            onClick={handleStart}
+            startIcon={
+              actionLoading === 'start' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-play-line' />
+            }
+          >
+            {t.startSession || 'Start session'}
+          </Button>
+        )}
+        {inProgress && (
+          <Button
+            variant='contained'
+            color='secondary'
+            disabled={!!actionLoading}
+            onClick={handleEnd}
+            startIcon={
+              actionLoading === 'end' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-stop-line' />
+            }
+          >
+            {t.endSession || 'End session'}
+          </Button>
+        )}
+        <Button variant='outlined' startIcon={<i className='ri-edit-line' />} onClick={() => setDrawerOpen(true)}>
+          {t.edit || 'Edit'}
+        </Button>
+        <Button variant='outlined' color='error' startIcon={<i className='ri-delete-bin-line' />} onClick={() => setDeleteOpen(true)}>
+          {shared.delete || 'Delete'}
+        </Button>
+      </Box>
+
+      <Divider />
+
+      <Typography variant='h6' fontWeight={700}>
+        {t.relatedActions || 'Session workspace'}
+      </Typography>
+      <Typography variant='body2' color='text.secondary' sx={{ mt: -2 }}>
+        {t.workspaceSubtitle || 'Manage attendance, evaluations, and attachments for this session.'}
+      </Typography>
+      <Grid container spacing={1.5}>
+        {workspaceCards.map(card => (
+          <Grid size={{ xs: 12, sm: 4 }} key={card.panel}>
+            <Button
+              type='button'
+              variant='outlined'
+              color='primary'
+              fullWidth
+              onClick={() => setWorkspacePanel(card.panel)}
+              sx={theme => ({
+                py: 1.5,
+                px: 2,
+                minHeight: 76,
+                textTransform: 'none',
+                justifyContent: 'flex-start',
+                textAlign: 'start',
+                borderRadius: 2,
+                borderWidth: 1.5,
+                bgcolor: 'background.paper',
+                boxShadow:
+                  theme.palette.mode === 'dark'
+                    ? `0 1px 0 ${alpha(theme.palette.common.white, 0.06)} inset, 0 2px 14px ${alpha(theme.palette.common.black, 0.45)}`
+                    : theme.shadows[3],
+                transition: 'box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease',
+                '&:hover': {
+                  borderWidth: 1.5,
+                  bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.12 : 0.06),
+                  boxShadow:
+                    theme.palette.mode === 'dark'
+                      ? `0 1px 0 ${alpha(theme.palette.common.white, 0.08)} inset, 0 4px 20px ${alpha(theme.palette.common.black, 0.55)}`
+                      : theme.shadows[8]
+                },
+                '&:active': {
+                  transform: 'scale(0.985)'
+                },
+                '&:focus-visible': {
+                  outline: `2px solid ${theme.palette.primary.main}`,
+                  outlineOffset: 2
+                }
+              })}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: '100%', minWidth: 0 }}>
+                <Box
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: '50%',
+                    bgcolor: 'primary.lighterOpacity',
+                    color: 'primary.main',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    boxShadow: theme => `0 1px 4px ${alpha(theme.palette.primary.main, 0.35)}`
+                  }}
+                >
+                  <i className={card.icon} style={{ fontSize: 20 }} />
+                </Box>
+                <Box sx={{ textAlign: 'start', minWidth: 0, flex: 1 }}>
+                  <Typography variant='subtitle2' fontWeight={700} component='span' display='block' noWrap>
+                    {card.title}
+                  </Typography>
+                  <Typography variant='caption' color='text.secondary' sx={{ mt: 0.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {card.desc}
+                  </Typography>
+                </Box>
+              </Box>
+            </Button>
+          </Grid>
+        ))}
+      </Grid>
+
+      <Dialog
+        open={!!workspacePanel}
+        onClose={() => setWorkspacePanel(null)}
+        maxWidth='md'
+        fullWidth
+        scroll='paper'
+        PaperProps={{ sx: { maxHeight: 'min(900px, 92vh)', borderRadius: 0 } }}
+      >
+        <DialogTitle
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+            py: 3,
+            pr: 2,
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: 0,
+                bgcolor: 'primary.lighterOpacity',
+                color: 'primary.main',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i
+                className={
+                  workspacePanel === 'attendance'
+                    ? 'ri-user-follow-line'
+                    : workspacePanel === 'evaluation'
+                      ? 'ri-star-line'
+                      : 'ri-attachment-2'
+                }
+                style={{ fontSize: 20 }}
+              />
+            </Box>
+            <Typography variant='h6' fontWeight={700} noWrap>
+              {workspaceDialogTitle}
+            </Typography>
+          </Box>
+          <IconButton aria-label={shared.Close || 'Close'} onClick={() => setWorkspacePanel(null)} size='small'>
+            <i className='ri-close-line' />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent
+          sx={{
+            p: { xs: 2, sm: 3 },
+            // globals.css uses --mui-shape-borderRadius: 50px (pill). Flatten shapes inside this dialog only.
+            '& .MuiCard-root': { borderRadius: 0 },
+            '& .MuiOutlinedInput-root': { borderRadius: '6px !important' },
+            '& .MuiFilledInput-root': { borderRadius: '6px !important' },
+            '& .MuiButton-root': { borderRadius: '6px' },
+            '& .MuiChip-root': { borderRadius: '4px' },
+            '& .MuiIconButton-root': { borderRadius: '6px' }
+          }}
+        >
+          {workspacePanel === 'attendance' ? (
+            <SessionAttendanceView sessionId={session.id} onEmbeddedClose={() => setWorkspacePanel(null)} />
+          ) : null}
+          {workspacePanel === 'evaluation' ? (
+            <SessionEvaluationView sessionId={session.id} onEmbeddedClose={() => setWorkspacePanel(null)} />
+          ) : null}
+          {workspacePanel === 'attachments' ? (
+            <SessionAttachmentsView sessionId={session.id} onEmbeddedClose={() => setWorkspacePanel(null)} />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <SessionFormDrawer
+        open={drawerOpen}
+        editingSessionId={session.id}
+        onClose={() => setDrawerOpen(false)}
+        onRefresh={load}
+      />
+
+      <DeleteConfirmDialog
+        open={deleteOpen}
+        itemName={programTitle}
+        deleting={deleting}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
+    </Box>
+  )
+}
+
+export default SessionDetailsView

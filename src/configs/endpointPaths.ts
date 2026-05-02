@@ -1,6 +1,54 @@
 export const ENDPOINT_PATHS = {
   training: {
-    statistics: '/Training/statistics'
+    statistics: '/Training/statistics',
+    programs: {
+      base: '/Training/programs',
+      paged: '/Training/programs/paged',
+      byId: (id: string) => `/Training/programs/${id}`,
+      updateStatus: (id: string) => `/Training/programs/${id}/status`,
+      toggle: (id: string) => `/Training/programs/${id}/toggle`,
+    },
+    plans: {
+      base: '/Training/plans',
+      paged: '/Training/plans/paged',
+      byId: (id: string) => `/Training/plans/${id}`,
+    },
+    sessions: {
+      base: '/Training/sessions',
+      paged: '/Training/sessions/paged',
+      byId: (id: string) => `/Training/sessions/${id}`,
+      start: (id: string) => `/Training/sessions/${id}/start`,
+      end: (id: string) => `/Training/sessions/${id}/end`,
+      attachments: (id: string) => `/Training/sessions/${id}/attachments`,
+      sessionEvaluations: (id: string) => `/Training/sessions/${id}/evaluations`,
+      /** GET /Training/sessions/{id}/attendances */
+      sessionAttendances: (id: string) => `/Training/sessions/${id}/attendances`,
+      /** POST /Training/sessions/{id}/attendances/bulk */
+      sessionAttendancesBulk: (id: string) => `/Training/sessions/${id}/attendances/bulk`,
+    },
+    sessionAttachments: {
+      download: (id: string) => `/Training/attachments/${id}/download`,
+      byId: (id: string) => `/Training/attachments/${id}`,
+    },
+    attendances: {
+      base: '/Training/attendances',
+      bulk: '/Training/attendances/bulk',
+      bySession: (sessionId: string) => `/Training/attendances/session/${sessionId}`,
+      byId: (id: string) => `/Training/attendances/${id}`,
+    },
+    evaluations: {
+      base: '/Training/evaluations',
+      paged: '/Training/evaluations/paged',
+      summary: (sessionId: string) => `/Training/evaluations/session/${sessionId}/summary`,
+    },
+    certificates: {
+      base: '/Training/certificates',
+      paged: '/Training/certificates/paged',
+      byId: (id: string) => `/Training/certificates/${id}`,
+      upload: (id: string) => `/Training/certificates/${id}/upload`,
+      download: (id: string) => `/Training/certificates/${id}/download`,
+    },
+    employeeRecord: (employeeId: string) => `/Training/employee/${employeeId}/record`,
   },
   auth: {
     register: '/Auth/register'
@@ -8,7 +56,11 @@ export const ENDPOINT_PATHS = {
   departments: '/Departments/paged',
   sites: '/Sites/paged',
   employees: '/Employees/paged',
+  /** Full list for training session lookups (per API contract). */
+  employeesAll: '/Employees',
   externalEntities: '/ExternalEntities/entities/paged',
+  /** Full list for external trainers lookup (per API contract). */
+  externalEntitiesAll: '/ExternalEntities',
   roles: '/Roles',
   lookups: {
     incidentCauses: '/Lookups/incident-causes'

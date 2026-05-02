@@ -14,11 +14,8 @@ import TextField from '@mui/material/TextField'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import type { TextFieldProps } from '@mui/material/TextField'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContentText from '@mui/material/DialogContentText'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 // THird-party Imports
 import classnames from 'classnames'
@@ -257,7 +254,8 @@ const InspectionTypesListTable = () => {
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [idToDelete, setIdToDelete] = useState<number | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false) // حالة تحميل أثناء الحذف
+  const [nameToDelete, setNameToDelete] = useState('')
+  const [deleting, setDeleting] = useState(false) // حالة تحميل أثناء الحذف
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -296,26 +294,26 @@ const InspectionTypesListTable = () => {
     fetchInspectionTypes()
   }, [globalFilter, pagination.pageIndex, pagination.pageSize])
 
-  const confirmDelete = (id: number) => {
+  const confirmDelete = (id: number, displayName: string) => {
     setIdToDelete(id)
+    setNameToDelete(displayName)
     setOpenDeleteDialog(true)
   }
 
   const handleDeleteInspectionType = async () => {
-    if (!idToDelete) return
-
-    setIsDeleting(true)
-
+    if (idToDelete === null) return
+    setDeleting(true)
     try {
       await deleteInspectionType(idToDelete)
-      fetchInspectionTypes()
       setOpenDeleteDialog(false)
-    } catch (error) {
-      console.error('Failed to fetch inspection types', error)
-      showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
-    } finally {
-      setIsDeleting(false)
       setIdToDelete(null)
+      setNameToDelete('')
+      fetchInspectionTypes()
+    } catch (error) {
+      console.error('Failed to delete inspection type', error)
+      showError('حدث خطأ أثناء الحذف')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -419,7 +417,11 @@ const InspectionTypesListTable = () => {
               dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspectionTypes() }}
             />
 
-            <IconButton onClick={() => confirmDelete(row.original.id)}>
+            <IconButton
+              onClick={() =>
+                confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)
+              }
+            >
               <Trash2 size={22} className='text-red-500' />
             </IconButton>
           </div>
@@ -429,50 +431,6 @@ const InspectionTypesListTable = () => {
     ],
     []
   )
-
-  // Hooks
-  /* const columns = useMemo<ColumnDef<ProjectListDataType, any>[]>(
-    () => [
-      columnHelper.accessor('projectTitle', {
-        header: 'Project',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <CustomAvatar src={row.original.img} size={34} />
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.projectTitle}
-              </Typography>
-              <Typography variant='body2'>{row.original.projectType}</Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('totalTask', {
-        header: 'Total Task',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.totalTask}</Typography>
-      }),
-      columnHelper.accessor('progressValue', {
-        header: 'Progress',
-        cell: ({ row }) => (
-          <>
-            <Typography color='text.primary'>{`${row.original.progressValue}%`}</Typography>
-            <LinearProgress
-              color={row.original.progressColor}
-              value={row.original.progressValue}
-              variant='determinate'
-              className='is-full'
-            />
-          </>
-        )
-      }),
-      columnHelper.accessor('hours', {
-        header: 'Hours',
-        cell: ({ row }) => <Typography>{row.original.hours}</Typography>
-      })
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  ) */
 
   const table = useReactTable({
     data,
@@ -680,37 +638,15 @@ const InspectionTypesListTable = () => {
         onRowsPerPageChange={e => {
           table.setPageSize(Number(e.target.value))
         }}
-
-        // // التخصيص للعربية (اختياري)
-        // labelRowsPerPage={dictionary['shared']?.Rows_per_page || 'Rows per page:'}
-        // labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`}
       />
 
-      <Dialog
+      <DeleteConfirmDialog
         open={openDeleteDialog}
-        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
-        aria-labelledby='delete-dialog-title'
-      >
-        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
-          <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {dictionary['module_2'].critical[46]}{' '}
-          </Button>
-          <Button
-            onClick={handleDeleteInspectionType}
-            disabled={isDeleting}
-            variant='contained'
-            color='error'
-            autoFocus
-            startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
-          >
-            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        itemName={nameToDelete}
+        deleting={deleting}
+        onClose={() => setOpenDeleteDialog(false)}
+        onConfirm={handleDeleteInspectionType}
+      />
 
       {ErrorToast}
     </Card>

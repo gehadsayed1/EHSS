@@ -1,4 +1,5 @@
 {
+
   "navigation": {
     "companyGlobalDashboard": "Company Global Dashboard",
     "companyProfile": "Company Profile",
@@ -145,6 +146,7 @@
     "module4_services": {
       "training_programs": "Training Programs Management",
       "training_planning": "Training Planning & Scheduling",
+      "training_sessions": "Training Sessions",
       "training_attendance": "Training Attendance Management",
       "training_certificates": "Training Certificates Management",
       "training_evaluation": "Training Evaluation"
@@ -323,6 +325,7 @@
   "shared": {
     "clickToUpload": "Click to upload file",
     "next": "Next",
+    "list ": "Programs List",
     "pick": "Pick",
     "clear": "Clear",
     "Export": "Export",
@@ -444,8 +447,8 @@
     "TotalCases": "Total cases",
     "Actions": "Actions",
     "Delete": "Delete",
-    "DeleteConfirmTitle": "Delete {entity}",
-    "DeleteConfirmMessage": "Are you sure you want to delete {entity} record for {item}?",
+    "deleteConfirmTitle": "Confirm Delete",
+    "deleteConfirmMessage": "You are about to permanently delete <strong>{itemName}</strong>. This action cannot be undone.",
     "AddEntity": "Add {entity}",
     "EditEntity": "Edit {entity}",
     "UpdateEntity": "Update {entity}",
@@ -2023,11 +2026,81 @@
       "completed": "Completed",
       "inProgress": "In Progress",
       "scheduled": "Scheduled",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "title": "Training Sessions",
+      "list": "Sessions list",
+      "addNew": "Add session",
+      "editSession": "Edit session",
+      "sessionCode": "Session code",
+      "program": "Program",
+      "plan": "Training plan",
+      "trainer": "Trainer",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "location": "Location",
+      "status": "Status",
+      "attendees": "Attendees",
+      "plannedParticipants": "Planned participants",
+      "participants": "Participants",
+      "onlineLink": "Online link",
+      "backToList": "Back to sessions",
+      "backToSession": "Back to session",
+      "notFound": "Session not found",
+      "loadFailed": "Failed to load session",
+      "startSession": "Start session",
+      "endSession": "End session",
+      "sessionStarted": "Session started",
+      "sessionEnded": "Session ended",
+      "edit": "Edit",
+      "relatedActions": "Session workspace",
+      "openAttendance": "Attendance",
+      "openEvaluation": "Evaluation",
+      "attachments": "Attachments",
+      "noAttendanceRows": "No attendance records for this session yet.",
+      "attendee": "Attendee",
+      "trainerPerformance": "Trainer performance",
+      "contentQuality": "Content quality",
+      "overallSatisfaction": "Overall satisfaction",
+      "notes": "Notes",
+      "evaluationFormHeading": "Add evaluation",
+      "evaluationSubmit": "Submit",
+      "uploadFile": "Upload file",
+      "noAttachments": "No attachments yet.",
+      "sessionDetails": "Session details",
+      "workspaceSubtitle": "Manage attendance, evaluations, and attachments for this session.",
+      "workspaceAttendanceHint": "View and update participant attendance.",
+      "workspaceEvaluationHint": "Submit and review session evaluations.",
+      "workspaceAttachmentsHint": "Upload and download session files.",
+      "addParticipants": "Add employees to session",
+      "addParticipantsHelper": "Select employees to register for this session, then add them in bulk.",
+      "addParticipantsButton": "Add selected",
+      "evaluationsListTitle": "Submitted evaluations",
+      "noEvaluationsYet": "No evaluations submitted for this session yet.",
+      "traineeRatingColumn": "Trainee rating",
+      "traineeRatingNotSet": "Not rated"
     },
     "attendance": {
       "present": "Present",
-      "absent": "Absent"
+      "presentDesc": "The employee attended the session",
+      "absent": "Absent",
+      "absentDesc": "The employee was absent from the session",
+      "excused": "Excused",
+      "excusedDesc": "The employee is excused from the absence"
+    },
+    "traineeRating": {
+      "sectionTitle": "Trainee rating (5 stars)",
+      "oneStar": "One star",
+      "oneStarDesc": "Poor",
+      "twoStars": "Two stars",
+      "twoStarsDesc": "Fair",
+      "threeStars": "Three stars",
+      "threeStarsDesc": "Good",
+      "fourStars": "Four stars",
+      "fourStarsDesc": "Very good",
+      "fiveStars": "Five stars",
+      "fiveStarsDesc": "Excellent"
     },
     "ratings": {
       "title": "Training Ratings",
@@ -3853,6 +3926,105 @@
         "activityCreated": "Activity created successfully",
         "deleteSuccess": "Deleted successfully",
         "deleteFailed": "Delete failed"
+      }
+    },
+    "training": {
+      "title": "Training & Capacity Building",
+      "programs": {
+        "title": "Training Programs",
+        "addNew": "Add New Program",
+        "edit": "Edit Program",
+        "programCode": "Program Code",
+        "programTitle": "Program Title",
+        "category": "Category",
+        "duration": "Duration (Hours)",
+        "validity": "Validity (Months)",
+        "description": "Description",
+        "status": "Status",
+        "createdAt": "Created At",
+        "deliveryType": "Delivery Type",
+        "objective": "Objective",
+        "passingScore": "Passing Score",
+        "hasPreTest": "Pre-Test",
+        "hasPostTest": "Post-Test",
+        "categories": {
+          "0": "Developmental",
+          "1": "Qualifying",
+          "2": "Specialized",
+          "5": "Workshops"
+        },
+        "validation": {
+          "nameRequired": "Name is required",
+          "nameArRequired": "Arabic Name is required",
+          "categoryRequired": "Category is required",
+          "deliveryTypeRequired": "Delivery Type is required",
+          "durationMin": "Duration must be at least 1 hour",
+          "objectiveRequired": "Objective is required",
+          "objectiveArRequired": "Arabic Objective is required",
+          "passingScoreMin": "Passing score cannot be negative",
+          "passingScoreMax": "Max 100"
+        }
+      },
+      "plans": {
+        "title": "Training Plans",
+        "addNew": "Add New Plan",
+        "year": "Plan Year",
+        "description": "Plan Description",
+        "status": "Plan Status"
+      },
+      "sessions": {
+        "title": "Training Sessions",
+        "addNew": "Schedule New Session",
+        "edit": "Edit Session",
+        "sessionDetails": "Session Details",
+        "location": "Location",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "trainer": "Trainer",
+        "participants": "Participants",
+        "status": "Session Status",
+        "startSession": "Start Session",
+        "endSession": "End Session",
+        "cancelSession": "Cancel Session",
+        "maxParticipants": "Max Participants",
+        "enrolled": "Enrolled"
+      },
+      "attendance": {
+        "title": "Attendance Management",
+        "recordAttendance": "Record Attendance",
+        "employeeName": "Employee Name",
+        "status": "Attendance Status",
+        "present": "Present",
+        "absent": "Absent",
+        "excused": "Excused",
+        "remarks": "Remarks"
+      },
+      "evaluation": {
+        "title": "Training Evaluation",
+        "evaluateSession": "Evaluate Session",
+        "rating": "Rating",
+        "comments": "Comments",
+        "averageRating": "Average Rating",
+        "poor": "Poor",
+        "fair": "Fair",
+        "good": "Good",
+        "veryGood": "Very Good",
+        "excellent": "Excellent"
+      },
+      "certificates": {
+        "title": "Certificates",
+        "issueCertificate": "Issue Certificate",
+        "certificateNumber": "Certificate No.",
+        "issueDate": "Issue Date",
+        "expiryDate": "Expiry Date",
+        "download": "Download Certificate",
+        "upload": "Upload Scanned Certificate"
+      },
+      "employeeRecord": {
+        "title": "Employee Training Record",
+        "history": "Training History",
+        "completedCourses": "Completed Courses",
+        "activeCertificates": "Active Certificates"
       }
     }
   }
