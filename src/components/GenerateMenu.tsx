@@ -64,7 +64,8 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
 
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
-        const { children, icon, prefix, suffix, ...rest } = subMenuItem
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { children, icon, prefix, suffix, permissionKey, ...rest } = subMenuItem
 
         const Icon = icon ? <i className={icon} /> : null
 
@@ -97,7 +98,8 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
       }
 
       // If the current item is neither a section nor a sub menu, return a MenuItem component
-      const { label, excludeLang, icon, prefix, suffix, ...rest } = menuItem
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { label, excludeLang, icon, prefix, suffix, permissionKey, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')
