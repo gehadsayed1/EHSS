@@ -21,6 +21,15 @@ export interface NotificationData {
   PolicyNumber?: string
   PdfUrl?: string
   ClickUrl?: string
+
+  // Document Library
+  DocumentId?: string
+
+  // First Aid
+  BoxId?: string
+  BoxNumber?: string
+  ItemId?: string
+  DaysLeft?: number
 }
 
 // ─── Core entity ──────────────────────────────────────────────────────────────
