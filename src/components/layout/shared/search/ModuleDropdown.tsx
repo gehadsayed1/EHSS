@@ -7,6 +7,7 @@ import type { Locale } from '@configs/i18n'
 import { getLocalizedUrl } from '@/utils/i18n'
 import verticalMenuData from '@/data/navigation/verticalMenuData'
 import { getClientDictionary } from '@/utils/getClientDictionary'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 interface ModuleDropdownProps {
   module: {
@@ -23,6 +24,7 @@ interface ModuleDropdownProps {
 
 const ModuleDropdown: React.FC<ModuleDropdownProps> = ({ module, locale, currentPath, onSelect }) => {
   const [isExpanded, setIsExpanded] = useState(false)
+  const { hasPermission } = useAppPermission()
 
   // Get menu items for this module from vertical menu data
   const getModuleMenuItems = () => {
@@ -52,8 +54,10 @@ const ModuleDropdown: React.FC<ModuleDropdownProps> = ({ module, locale, current
         return []
       }
 
-      // Return all child pages for this module
-      return moduleSection.children.map((child: any) => ({
+      // Return all child pages for this module, filtered by permission
+      return moduleSection.children
+        .filter((child: any) => !child.permissionKey || hasPermission(child.permissionKey))
+        .map((child: any) => ({
         id: child.id || `child-${child.label}`,
         name: locale === 'ar' 
           ? (child.label_ar || child.label) 

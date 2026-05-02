@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation'
 import { Card, CardHeader, CardContent, Typography, CircularProgress, Grid, LinearProgress } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import { getLibraryStatistics } from '@/services/documentLibraryService'
 import type { LibraryStatistics } from '@/types/smss/documentLibraryTypes'
 
@@ -71,6 +72,7 @@ const LibraryDashboard = () => {
   const dl = dictionary['documentLibrary']
   const { lang } = useParams()
   const isAr = lang === 'ar'
+  const { hasPermission } = useAppPermission()
 
   const [stats, setStats] = useState<LibraryStatistics | null>(null)
   const [loading, setLoading] = useState(true)
@@ -92,6 +94,17 @@ const LibraryDashboard = () => {
   useEffect(() => {
     loadStats()
   }, [loadStats])
+
+  if (!hasPermission('DocumentLibrary.Upload')) {
+    return (
+      <div className='flex flex-col items-center justify-center py-20 gap-3'>
+        <i className='ri-lock-line text-5xl text-textSecondary' />
+        <Typography color='text.secondary'>
+          {isAr ? 'ليس لديك صلاحية لعرض هذه الصفحة' : 'You do not have permission to view this page'}
+        </Typography>
+      </div>
+    )
+  }
 
   if (loading) {
     return (

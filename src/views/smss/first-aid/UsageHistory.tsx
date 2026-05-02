@@ -27,9 +27,12 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import Box from '@mui/material/Box'
+
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 import type { FirstAidUsage } from '@/services/firstAidService'
 import { getUsagesPaged } from '@/services/firstAidService'
@@ -66,6 +69,7 @@ const UsageHistory = ({ boxId }: Props) => {
   const router = useRouter()
   const params = useParams()
   const { lang: locale } = params
+  const { hasPermission } = useAppPermission()
 
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
@@ -162,6 +166,23 @@ const UsageHistory = ({ boxId }: Props) => {
       fuzzy: () => true
     }
   })
+
+  if (!hasPermission('FirstAid.View')) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
+        <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
+        <Typography variant='h5' color='text.secondary' fontWeight={600}>
+          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+        </Typography>
+        <Typography color='text.secondary' textAlign='center'>
+          {locale === 'ar' ? 'لا تملك صلاحية عرض سجل الاستخدام' : 'You do not have permission to view usage history'}
+        </Typography>
+        <Button variant='outlined' onClick={() => router.back()}>
+          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+        </Button>
+      </Box>
+    )
+  }
 
   return (
     <div className='flex bs-full justify-center'>

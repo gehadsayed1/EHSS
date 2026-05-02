@@ -19,8 +19,11 @@ import CardContent from '@mui/material/CardContent'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 
+import Box from '@mui/material/Box'
+
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import { getBox, updateBox } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { getUsers, type User } from '@/services/usersService'
@@ -38,6 +41,7 @@ const EditBox = ({ id }: Props) => {
   const dictionary = useDictionary()
   const { settings } = useSettings()
   const router = useRouter()
+  const { hasPermission } = useAppPermission()
   const params = useParams()
   const { lang: locale } = params
 
@@ -84,6 +88,23 @@ const EditBox = ({ id }: Props) => {
   const onSubmit = async (data: FormValues) => {
     await updateBox(id, { id, ...data })
     router.push(`/${locale}/first-aid/boxes/${id}`)
+  }
+
+  if (!hasPermission('FirstAid.Manage')) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
+        <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
+        <Typography variant='h5' color='text.secondary' fontWeight={600}>
+          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+        </Typography>
+        <Typography color='text.secondary' textAlign='center'>
+          {locale === 'ar' ? 'لا تملك صلاحية تعديل الصندوق' : 'You do not have permission to edit this box'}
+        </Typography>
+        <Button variant='outlined' onClick={() => router.back()}>
+          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+        </Button>
+      </Box>
+    )
   }
 
   return (

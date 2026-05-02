@@ -17,7 +17,9 @@ export interface FirstAidItem {
 export interface FirstAidAlert {
   id: string
   firstAidBoxId: string
+  firstAidItemId?: string
   firstAidBoxNumber?: string
+  boxNumber?: string
   firstAidItemName: string
   alertType: 'LowStock' | 'Expiring' | 'Expired'
   alertTypeName: string
@@ -28,6 +30,9 @@ export interface FirstAidAlert {
   message: string
   messageAr: string
   createdAt: string
+  resolvedAt?: string | null
+  resolvedByUserId?: string | null
+  resolvedByName?: string | null
 }
 
 export interface FirstAidUsageItem {

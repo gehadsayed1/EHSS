@@ -296,7 +296,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.firstAidDashboard || 'First Aid Dashboard',
               href: '/first-aid/dashboard',
-              icon: 'ri-dashboard-line'
+              icon: 'ri-dashboard-line',
+              permissionKey: 'FirstAid.Manage'
             },
             {
               label: (dictionary['navigation'] as any)?.firstAidBoxes || 'First Aid Boxes',
@@ -306,7 +307,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.firstAidAlerts || 'First Aid Alerts',
               href: '/first-aid/alerts',
-              icon: 'ri-notification-3-line'
+              icon: 'ri-notification-3-line',
+              permissionKey: 'FirstAid.View'
             }
           ]
         },
@@ -324,12 +326,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.documentLibrary_services.categories || 'Categories',
               href: '/document-library/categories',
-              icon: 'ri-folder-line'
+              icon: 'ri-folder-line',
+              permissionKey: 'DocumentLibrary.ManageCategories'
             },
             {
               label: (dictionary['navigation'] as any)?.documentLibrary_services.dashboard || 'Dashboard',
               href: '/document-library/dashboard',
-              icon: 'ri-dashboard-line'
+              icon: 'ri-dashboard-line',
+              permissionKey: 'DocumentLibrary.Upload'
             }
           ]
         },

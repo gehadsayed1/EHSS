@@ -24,6 +24,9 @@ import type {
 import { SubMenu as HorizontalSubMenu, MenuItem as HorizontalMenuItem } from '@menu/horizontal-menu'
 import { SubMenu as VerticalSubMenu, MenuItem as VerticalMenuItem, MenuSection } from '@menu/vertical-menu'
 
+// Hook Imports
+import { useAppPermission } from '@/hooks/usePermissions'
+
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 
@@ -31,10 +34,17 @@ import { getLocalizedUrl } from '@/utils/i18n'
 export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataType[] }) => {
   // Hooks
   const { lang: locale } = useParams()
+  const { hasPermission } = useAppPermission()
 
   const renderMenuItems = (data: VerticalMenuDataType[]) => {
+    const visible = data.filter(item => {
+      const permKey = (item as any).permissionKey as string | undefined
+
+      return !permKey || hasPermission(permKey)
+    })
+
     // Use the map method to iterate through the array of menu data
-    return data.map((item: VerticalMenuDataType, index) => {
+    return visible.map((item: VerticalMenuDataType, index) => {
       const menuSectionItem = item as VerticalSectionDataType
       const subMenuItem = item as VerticalSubMenuDataType
       const menuItem = item as VerticalMenuItemDataType
@@ -54,7 +64,8 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
 
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
-        const { children, icon, prefix, suffix, ...rest } = subMenuItem
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { children, icon, prefix, suffix, permissionKey, ...rest } = subMenuItem
 
         const Icon = icon ? <i className={icon} /> : null
 
@@ -87,7 +98,8 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
       }
 
       // If the current item is neither a section nor a sub menu, return a MenuItem component
-      const { label, excludeLang, icon, prefix, suffix, ...rest } = menuItem
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { label, excludeLang, icon, prefix, suffix, permissionKey, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')

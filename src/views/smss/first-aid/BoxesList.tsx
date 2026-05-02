@@ -30,6 +30,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
@@ -82,6 +83,11 @@ const BoxesList = () => {
   const router = useRouter()
   const params = useParams()
   const { lang: locale } = params
+  const { hasPermission } = useAppPermission()
+
+  const canCreate = hasPermission('FirstAid.Create')
+  const canEditBox = hasPermission('FirstAid.Manage')
+  const canDelete = hasPermission('FirstAid.Delete')
 
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
@@ -188,29 +194,33 @@ const BoxesList = () => {
             >
               <i className='ri-eye-line text-[20px]' />
             </IconButton>
-            <IconButton
-              className='text-warning'
-              size='small'
-              onClick={() => router.push(`/${locale}/first-aid/boxes/${row.original.id}/edit`)}
-            >
-              <i className='ri-edit-box-line text-[20px]' />
-            </IconButton>
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-error',
-                size: 'small',
-                children: <Trash2 size={18} />
-              }}
-              dialog={ConfirmDialog}
-              dialogProps={{
-                title: t.boxes.actions.deleteTitle,
-                description: t.boxes.actions.deleteDescription,
-                onConfirm: () => handleDelete(row.original.id),
-                icon: Trash2,
-                btnColor: 'error'
-              }}
-            />
+            {canEditBox && (
+              <IconButton
+                className='text-warning'
+                size='small'
+                onClick={() => router.push(`/${locale}/first-aid/boxes/${row.original.id}/edit`)}
+              >
+                <i className='ri-edit-box-line text-[20px]' />
+              </IconButton>
+            )}
+            {canDelete && (
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-error',
+                  size: 'small',
+                  children: <Trash2 size={18} />
+                }}
+                dialog={ConfirmDialog}
+                dialogProps={{
+                  title: t.boxes.actions.deleteTitle,
+                  description: t.boxes.actions.deleteDescription,
+                  onConfirm: () => handleDelete(row.original.id),
+                  icon: Trash2,
+                  btnColor: 'error'
+                }}
+              />
+            )}
           </div>
         )
       })
@@ -277,14 +287,16 @@ const BoxesList = () => {
                       className='min-w-[200px]'
                     />
                     <div className='flex items-center gap-2'>
-                      <Button
-                        variant='contained'
-                        color='primary'
-                        className='min-w-[140px]'
-                        onClick={() => router.push(`/${locale}/first-aid/boxes/create`)}
-                      >
-                        {t.boxes.actions.create}
-                      </Button>
+                      {canCreate && (
+                        <Button
+                          variant='contained'
+                          color='primary'
+                          className='min-w-[140px]'
+                          onClick={() => router.push(`/${locale}/first-aid/boxes/create`)}
+                        >
+                          {t.boxes.actions.create}
+                        </Button>
+                      )}
                       <OpenDialogOnElementClick
                         element={Button}
                         elementProps={{
