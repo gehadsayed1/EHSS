@@ -118,15 +118,36 @@ export const downloadDocumentAsBlob = async (
   fallbackFileName?: string,
   onDownloadProgress?: (percent: number) => void
 ): Promise<{ blob: Blob; filename: string }> => {
-  const response = await axiosInstance.get(ENDPOINT_PATHS.documentLibrary.documents.download(id), {
-    responseType: 'blob',
-    timeout: 300000, // 5 minutes for large files
-    onDownloadProgress: event => {
-      if (onDownloadProgress && event.total) {
-        onDownloadProgress(Math.round((event.loaded * 100) / event.total))
+  let response
+
+  try {
+    response = await axiosInstance.get(ENDPOINT_PATHS.documentLibrary.documents.download(id), {
+      responseType: 'blob',
+      timeout: 300000, // 5 minutes for large files
+      headers: { Accept: '*/*' },
+      onDownloadProgress: event => {
+        if (onDownloadProgress && event.total) {
+          onDownloadProgress(Math.round((event.loaded * 100) / event.total))
+        }
+      }
+    })
+  } catch (err: any) {
+    // Extract real error message from the blob error body
+    const errBlob: Blob | undefined = err?.response?.data
+
+    if (errBlob instanceof Blob) {
+      try {
+        const text = await errBlob.text()
+        const json = JSON.parse(text)
+        
+        throw new Error(json.message || json.title || `Server error ${err.response?.status}`)
+      } catch (parseErr: any) {
+        if (parseErr !== err) throw parseErr
       }
     }
-  })
+
+    throw err
+  }
 
   const contentType: string = String(response.headers['content-type'] ?? '').split(';')[0].trim()
 
