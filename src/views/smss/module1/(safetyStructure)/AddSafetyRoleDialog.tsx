@@ -12,7 +12,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { safetyRolesService } from '@/services/(companyDataModule)/safetyStructureService'
 import type { CreateSafetyRoleDto } from '@/types/smss/companyDataModule/safetyStructureTypes'
-import { createSafetyRoleSchema } from '@/types/smss/companyDataModule/safetyStructureTypes'
+import { createSafetyRoleSchemaFn } from '@/types/smss/companyDataModule/safetyStructureTypes'
 
 // ================= Schema =================
 
@@ -38,7 +38,7 @@ export default function AddSafetyRoleDialog({ open, setOpen, roleId, refetch }: 
     reset,
     formState: { errors }
   } = useForm<CreateSafetyRoleDto>({
-    resolver: valibotResolver(createSafetyRoleSchema),
+    resolver: valibotResolver(createSafetyRoleSchemaFn(dictionary.module_1.safetyRoles)),
     defaultValues: {
       name: '',
       nameAr: '',

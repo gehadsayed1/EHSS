@@ -10,6 +10,7 @@ import { useRouter, useParams } from 'next/navigation'
 import classNames from 'classnames'
 
 // MUI
+import type { ButtonProps } from '@mui/material'
 import {
   Card,
   CardHeader,
@@ -58,6 +59,8 @@ import EmployeeRolesView from './EmployeeRolesView'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import type { AssignedEmployee } from '@/types/smss/companyDataModule/safetyStructureTypes'
+import type { ThemeColor } from '@/@core/types'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -149,6 +152,12 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
 
     console.log(res.data)
   }
+
+  const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
+    children,
+    color,
+    variant
+  })
 
   const columns = useMemo(
     () => [
@@ -254,12 +263,16 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
       type: 'select',
       options: [
         { value: '', label: dictionary['shared'].all },
-        { value: 'active', label: t.searchParams.active },
-        { value: 'inactive', label: t.searchParams.inactive }
+        { value: 'true', label: t.searchParams.active },
+        { value: 'false', label: t.searchParams.inactive }
       ],
       size: { xs: 12, md: 4 }
     }
   ]
+
+  const printableColumns = useMemo(() => {
+    return columns.filter(col => col.id !== 'actions')
+  }, [columns])
 
   return (
     <>
@@ -298,6 +311,28 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
                         </Typography>
                       </Box>
                     </Box>
+                  }
+                  action={
+                    <div className='flex flex-wrap items-center gap-4'>
+                      <OpenDialogOnElementClick
+                        element={Button}
+                        elementProps={{
+                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                          startIcon: <i className='ri-upload-2-line' />,
+                          className: 'h-full min-w-[140px]'
+                        }}
+                        dialog={ExporTableModal}
+                        dialogProps={{
+                          data: null,
+                          dataFn: () => employeeSafetyService.getEmployeesAssignmentPaged({ PageSize: 1000 }),
+                          columns: useMemo(() => {
+                            return columns.filter(col => col.id !== 'actions')
+                          }, [columns]),
+                          title: locale == 'ar' ? 'تقرير أدوار السلامة' : 'Safety Roles Report',
+                          isRtl: locale == 'ar' ? true : false
+                        }}
+                      />
+                    </div>
                   }
                 />
 

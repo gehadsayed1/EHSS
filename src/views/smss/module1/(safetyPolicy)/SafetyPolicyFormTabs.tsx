@@ -42,58 +42,10 @@ import { getDepartments } from '@/services/departmentService'
 import type { DepartmentType } from '@/types/smss/module1Types'
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { useSafetyPolicy } from '@/hooks/useSafetyPolicy'
-import { SafetyPolicySchema } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import type { SafetyPolicySchema } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import { SafetyPolicySchemaFn } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import { getRoles } from '@/services/rolesService'
 import GlobalFileUploader from '../GlobalFileUploader'
-
-/* export const SafetyPolicySchema = v.object({
-  // المجموعة 1
-  companyName: v.pipe(v.string(), v.minLength(1, 'اسم الشركة مطلوب')),
-  companyLogo: v.optional(
-    v.pipe(
-      v.instance(File, 'Please select a valid file'),
-      v.mimeType(['image/jpeg', 'image/png', 'image/webp'], 'Only JPEG, PNG and WebP are allowed'),
-      v.maxSize(1024 * 1024 * 5, 'Max file size is 5MB')
-    )
-  ),
-  introduction: v.pipe(v.string(), v.minLength(1, 'المقدمة مطلوبة')),
-  vision: v.pipe(v.string(), v.minLength(1, 'الرؤية مطلوبة')),
-  goals: v.pipe(v.string(), v.minLength(1, 'الأهداف مطلوبة')),
-  values: v.pipe(v.string(), v.minLength(1, 'القيم مطلوبة')),
-  managementCommitments: v.pipe(v.string(), v.minLength(1, 'التزامات الإدارة مطلوبة')),
-  rightsAndDuties: v.pipe(v.string(), v.minLength(1, 'الحقوق والواجبات مطلوبة')),
-
-  // المجموعة 2
-  riskManagementPlans: v.string(),
-  riskMatrix: v.string(),
-  controlSystems: v.string(),
-  reviewSchedules: v.string(),
-  safetyRecords: v.string(),
-
-  // المجموعة 3
-  contractRequirements: v.string(),
-  performanceStandards: v.string(),
-  trainingSystem: v.string(),
-  communicationMethods: v.string(),
-  reportingSystem: v.string(),
-  ambulanceTeam: v.string(),
-
-  // المجموعة 4
-  policyNumber: v.pipe(v.string(), v.minLength(1, 'رقم السياسة مطلوب')),
-  policyDate: v.nullable(v.date('تاريخ غير صالح')),
-
-  preparedBy: v.pipe(v.string(), v.minLength(1, 'اسم المعد مطلوب')),
-  preparedBySignature: v.nullable(v.any()),
-
-  safetyManager: v.pipe(v.string(), v.minLength(1, 'اسم مدير السلامة مطلوب')),
-  safetyManagerSignature: v.nullable(v.any()),
-
-  owner: v.pipe(v.string(), v.minLength(1, 'اسم صاحب الشركة مطلوب')),
-  ownerSignature: v.nullable(v.any()),
-
-  officialBody: v.pipe(v.string(), v.minLength(1, 'اسم الجهة الرسمية مطلوب')),
-  officialBodySignature: v.nullable(v.any())
-}) */
 
 type SafetyPolicyFormTabsProps = {
   open: boolean
@@ -145,6 +97,8 @@ const SafetyPolicyFormTabs = ({
     setOpen(false)
   }
 
+  const schema = SafetyPolicySchemaFn(dictionary.module_1.safetyPolicy)
+
   const {
     control,
     handleSubmit,
@@ -156,7 +110,7 @@ const SafetyPolicyFormTabs = ({
     trigger,
     formState: { errors }
   } = useForm<SafetyPolicySchema>({
-    resolver: valibotResolver(SafetyPolicySchema),
+    resolver: valibotResolver(schema),
     mode: 'onChange',
     defaultValues: {
       policyNumber: `POL-${new Date().getFullYear()}-001`,

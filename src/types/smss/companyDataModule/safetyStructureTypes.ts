@@ -20,29 +20,34 @@ export interface SafetyRole {
   createdAt: string | Date
 }
 
-export const createSafetyRoleSchema = v.object({
-  name: v.pipe(v.string(), v.nonEmpty('Name is required')),
-  nameAr: v.pipe(v.string(), v.nonEmpty('الاسم العربي مطلوب')),
-  description: v.optional(v.string()),
-  descriptionAr: v.optional(v.string()),
-  displayOrder: v.pipe(v.number(), v.minValue(0, 'Must be >= 0'))
-})
+export const createSafetyRoleSchemaFn = (t: any) =>
+  v.object({
+    name: v.pipe(v.string(), v.minLength(1, t.validation.nameRequired)),
 
-type CreateSafetyRoleSchemaType = v.InferInput<typeof createSafetyRoleSchema>
+    nameAr: v.pipe(v.string(), v.minLength(1, t.validation.nameArRequired)),
+
+    description: v.optional(v.string()),
+    descriptionAr: v.optional(v.string()),
+
+    displayOrder: v.pipe(v.number(), v.minValue(0, t.validation.displayOrderMin))
+  })
+
+type CreateSafetyRoleSchemaType = v.InferInput<ReturnType<typeof createSafetyRoleSchemaFn>>
 export interface CreateSafetyRoleDto extends CreateSafetyRoleSchemaType {
   id?: number
 }
 
-export const employeeAssignmentSchema = v.object({
-  id: v.optional(v.number()),
+export const employeeAssignmentSchemaFn = (t: any) =>
+  v.object({
+    id: v.optional(v.number()),
 
-  employeeId: v.pipe(v.string(), v.nonEmpty('Employee is required')),
+    employeeId: v.pipe(v.string(), v.minLength(1, t.validation.employeeRequired)),
 
-  safetyRoleId: v.pipe(v.number(), v.minValue(1, 'Role is required')),
+    safetyRoleId: v.pipe(v.number(), v.minValue(1, t.validation.roleRequired)),
 
-  isPrimary: v.boolean()
-})
-export type EmployeeAssignmentSchemaType = v.InferInput<typeof employeeAssignmentSchema>
+    isPrimary: v.boolean()
+  })
+export type EmployeeAssignmentSchemaType = v.InferInput<ReturnType<typeof employeeAssignmentSchemaFn>>
 export interface EmployeeAssignment extends EmployeeAssignmentSchemaType {
   id?: number
 }

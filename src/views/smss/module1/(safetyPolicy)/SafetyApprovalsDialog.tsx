@@ -10,7 +10,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  TextField
+  FormHelperText,
+  TextField,
+  Typography
 } from '@mui/material'
 import * as v from 'valibot'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -19,6 +21,7 @@ import { Controller, useForm } from 'react-hook-form'
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getRoles } from '@/services/rolesService'
+import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
 export const getApprovalSchema = (dict: any) =>
   v.object({
@@ -50,6 +53,7 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch, Roles 
     handleSubmit,
     control,
     setValue,
+    watch,
     reset,
     formState: { errors }
   } = useForm<ApprovalType>({
@@ -185,7 +189,41 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch, Roles 
               )}
             />
           </div>
+          <Controller
+            name={`signatureImageBase64` as any}
+            control={control}
+            render={({ field, fieldState }) => {
+              const existingImageUrl = watch(`signatureImageBase64` as any)
 
+              return (
+                <div className='space-y-2'>
+                  <Typography variant='caption' sx={{ mb: 1, display: 'block' }}>
+                    {dictionary.signature}
+                  </Typography>
+
+                  {existingImageUrl && !field.value && (
+                    <div className='mb-2 p-2 border rounded bg-gray-50'>
+                      <Typography variant='overline'>{dictionary.currentSignature}:</Typography>
+                      <img
+                        src={existingImageUrl}
+                        alt='Current Signature'
+                        style={{ maxHeight: '100px', display: 'block' }}
+                      />
+                    </div>
+                  )}
+
+                  <SignaturePadField
+                    value={field.value}
+                    onChange={data => {
+                      field.onChange(data)
+                    }}
+                  />
+
+                  {fieldState.error && <FormHelperText error>{fieldState.error.message}</FormHelperText>}
+                </div>
+              )
+            }}
+          />
           <TextField
             fullWidth
             type='number'

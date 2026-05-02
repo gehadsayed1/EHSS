@@ -7,9 +7,14 @@ import { Dialog, DialogTitle, TextField, Button, MenuItem, Typography } from '@m
 import { UserPlus } from 'lucide-react'
 import classNames from 'classnames'
 
+import { valibotResolver } from '@hookform/resolvers/valibot'
+
 import { useSettings } from '@/@core/hooks/useSettings'
 import { employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
-import type { EmployeeAssignmentSchemaType } from '@/types/smss/companyDataModule/safetyStructureTypes'
+import {
+  employeeAssignmentSchemaFn,
+  type EmployeeAssignmentSchemaType
+} from '@/types/smss/companyDataModule/safetyStructureTypes'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 
@@ -28,9 +33,15 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
 
   const handleClose = () => setOpen(false)
 
-  const { control, handleSubmit } = useForm<EmployeeAssignmentSchemaType>({
+  const {
+    control,
+    handleSubmit,
+    formState: { errors }
+  } = useForm<EmployeeAssignmentSchemaType>({
+    resolver: valibotResolver(employeeAssignmentSchemaFn(dictionary.module_1.safetyRoles)),
     defaultValues: {
       employeeId: '',
+      safetyRoleId: roleId,
       isPrimary: false
     }
   })
@@ -88,8 +99,14 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
           <Controller
             name='employeeId'
             control={control}
-            render={({ field }) => (
-              <TextField {...field} select label='الموظف' fullWidth>
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                select
+                label={dictionary.module_1.safetyStructure.Employee}
+                helperText={fieldState.error?.message}
+                fullWidth
+              >
                 {EmployeesList &&
                   EmployeesList.map(emp => (
                     <MenuItem key={emp.id} value={emp.id}>

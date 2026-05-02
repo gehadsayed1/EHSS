@@ -925,6 +925,7 @@
       "saving": "جاري الحفظ...",
       "updateRole": "تحديث الدور",
       "saveRole": "حفظ الدور",
+      "deleteRole": "حذف الدور",
       "tooltips": {
         "edit": "تعديل الدور",
         "employeeAssign": "تعيين موظف للدور "
@@ -945,6 +946,13 @@
           "viewRoles": "أدوار الموظف",
           "endAssignment": "إنهاء التكليف"
         }
+      },
+      "validation": {
+        "nameRequired": "الاسم الإنجليزي مطلوب",
+        "nameArRequired": "الاسم العربي مطلوب",
+        "displayOrderMin": "يجب أن تكون القيمة 0 أو أكبر",
+        "employeeRequired": "يجب اختيار موظف",
+        "roleRequired": "يجب اختيار دور السلامة"
       }
     },
     "safetyPolicy": {
@@ -1091,6 +1099,34 @@
         "archive": "أرشفة السياسة",
         "downloadPdf": "تحميل ملف PDF",
         "delete": "حذف السياسة"
+      },
+      "validation": {
+        "companyLogo": {
+          "invalidFile": "يرجى اختيار ملف صالح",
+          "mimeType": "يسمح فقط بصيغ JPEG و PNG و WebP",
+          "maxSize": "الحد الأقصى لحجم الملف هو 5 ميجابايت"
+        },
+        "policyNumber": "رقم السياسة مطلوب",
+        "version": "الإصدار مطلوب",
+        "effectiveDate": "تاريخ الاعتماد مطلوب",
+        "reviewDate": "تاريخ المراجعة مطلوب",
+        "ownerDepartmentId": "مالك السياسة مطلوب",
+        "status": "حالة السياسة مطلوبة",
+        "pdfUrl": {
+          "required": "ملف السياسة مطلوب",
+          "maxSize": "حجم الملف يجب أن يكون أقل من 1 ميجابايت",
+          "onlyPdf": "يجب رفع ملف بصيغة PDF فقط"
+        },
+        "introductionAr": "المقدمة مطلوبة",
+        "visionAr": "الرؤية مطلوبة",
+        "objectivesAr": "الأهداف مطلوبة",
+        "valuesAr": "القيم مطلوبة",
+        "managementCommitmentsAr": "التزامات الإدارة مطلوبة",
+        "rightsAndDutiesAr": "الحقوق والواجبات مطلوبة",
+        "policyIdRequired": "يجب اختيار السياسة",
+        "atLeastOneDepartment": "يجب اختيار قسم واحد على الأقل",
+        "atLeastOneEmployee": "يجب اختيار موظف واحد على الأقل",
+        "atLeastOneEntity": "يجب اختيار جهة خارجية واحدة على الأقل"
       }
     },
     "safetyStructure": {
