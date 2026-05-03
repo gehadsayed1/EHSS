@@ -131,7 +131,7 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
         }
       })
       .configureLogging(
-        process.env.NODE_ENV === 'development' ? signalR.LogLevel.Information : signalR.LogLevel.Warning
+        process.env.NODE_ENV === 'development' ? signalR.LogLevel.Warning : signalR.LogLevel.None
       )
       .build()
 

@@ -385,6 +385,19 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-list-check'
             }
           ]
+        },
+
+        // NIOSH Lifting Analysis
+        {
+          label: (dictionary['navigation'] as any)?.niosh_title || 'NIOSH Lifting Analysis',
+          icon: 'ri-bar-chart-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.niosh_list || 'Lifting Analyses',
+              href: '/niosh',
+              icon: 'ri-list-check-2'
+            }
+          ]
         }
       ]
     },
