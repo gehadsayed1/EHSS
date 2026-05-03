@@ -50,8 +50,12 @@ import html2canvas from 'html2canvas'
 import { result } from 'lodash'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import type { InspectionChecklistItem, InspectionDataType } from '@/services/operationsSafetyServices'
-import { getInspection, getInspectionChecklistItems, getInspectionTemplate } from '@/services/operationsSafetyServices'
+import type { InspectionChecklistItem, InspectionDataType } from '@/services/operations-safety-services/inspections'
+import {
+  getInspection,
+  getInspectionChecklistItems,
+  getInspectionTemplate
+} from '@/services/operations-safety-services/inspections'
 import InspectionPerform from './InspectionPerform'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import SafetyManager from './inspection-corrective-actions/SafetyManager'
@@ -61,14 +65,14 @@ import Corrector from './inspection-corrective-actions/Corrector'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
 import type { RootState } from '@/redux-store'
-import { useErrorToast } from '../useErrorToast'
+import { useToast } from '../useToast'
 
 const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
   // const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
   const user = useSelector(selectCurrentUser)
   const isSafetyManager = user?.user?.roles?.includes('SafetyManager') ?? false
   const isAdmin = user?.user?.roles?.includes('Admin') ?? false
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   const router = useRouter()
   const { lang } = useParams()
@@ -126,7 +130,10 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
       console.error(error)
 
       if (!isSilent) {
-        showError(isAr ? 'حدث خطأ أثناء جلب بيانات التفتيش' : 'An Error Occurred While Fetching Inspection Data')
+        showToast(
+          isAr ? 'حدث خطأ أثناء جلب بيانات التفتيش' : 'An Error Occurred While Fetching Inspection Data',
+          'error'
+        )
       }
     } finally {
       if (!isSilent) setLoading(false)
@@ -207,7 +214,7 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
       pdf.save(`Inspection-Report-${data?.inspectionNumber}.pdf`)
     } catch (error) {
       console.error('Export error:', error)
-      showError(isAr ? 'عملية التصدير فشلت' : 'Export Failed')
+      showToast(isAr ? 'عملية التصدير فشلت' : 'Export Failed', 'error')
     } finally {
       setIsExporting(false)
     }
@@ -586,7 +593,7 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
           </TabPanel>
         </TabContext>
       </Grid>
-      {ErrorToast}
+      {ToastElement}
     </Grid>
   )
 }

@@ -25,17 +25,21 @@ import { CheckCircle, User, Users, Calendar, ClipboardCheck, Upload, FileText, X
 
 // Components & Services
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import type { FindingType } from '@/services/operationsSafetyServices'
-import { getInspectionCorrectorFindings, findingComplete, InspectionsUpload } from '@/services/operationsSafetyServices'
+import type { FindingType } from '@/services/operations-safety-services/inspections'
+import {
+  getInspectionCorrectorFindings,
+  findingComplete,
+  InspectionsUpload
+} from '@/services/operations-safety-services/inspections'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { useErrorToast } from '../../useErrorToast'
+import { useToast } from '../../useToast'
 
 const Corrector = () => {
   const dictionary = useDictionary()
   const theme = useTheme()
   const [findings, setFindings] = useState<FindingType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   // حالات التحكم في النافذة المنبثقة
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -134,7 +138,7 @@ const Corrector = () => {
       await loadData(true)
     } catch (err) {
       console.error('Action Error:', err)
-      showError('فشلت العملية، يرجى المحاولة مرة أخرى')
+      showToast('فشلت العملية، يرجى المحاولة مرة أخرى', 'error')
     } finally {
       setSubmitting(false)
     }
@@ -387,7 +391,7 @@ const Corrector = () => {
         </Dialog>
       </Box>
 
-      {ErrorToast}
+      {ToastElement}
     </div>
   )
 }

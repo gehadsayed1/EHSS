@@ -36,9 +36,9 @@ import {
   inspectionResults,
   inspectionStart,
   InspectionsUpload
-} from '@/services/operationsSafetyServices'
+} from '@/services/operations-safety-services/inspections'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { useErrorToast } from '../useErrorToast'
+import { useToast } from '../useToast'
 
 const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLocalAnswers, onSuccess }: any) => {
   const { lang } = useParams()
@@ -46,7 +46,7 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
   const isAr = langValue === 'ar'
   const dictionary = useDictionary()
   const { id: inspectionId, templateId } = inspectionData
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [questions, setQuestions] = useState<any[]>([])
@@ -175,7 +175,7 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
       newResults[index] = updatedItem
       setLocalAnswers(newResults)
     } else if (!hasValue) {
-      showError(isAr ? 'يرجى اختيار إجابة أولاً' : 'Please Select An Answer First')
+      showToast(isAr ? 'يرجى اختيار إجابة أولاً' : 'Please Select An Answer First', 'info')
     }
   }
 
@@ -183,7 +183,10 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
     const allDone = formData.results.every(r => r.isAcceptedLocally || r.isSavedInDB)
 
     if (!allDone) {
-      showError(isAr ? 'يرجى اعتماد جميع الأسئلة أولاً قبل الإنهاء.' : 'Please Approve All Questions Before Finishing.')
+      showToast(
+        isAr ? 'يرجى اعتماد جميع الأسئلة أولاً قبل الإنهاء.' : 'Please Approve All Questions Before Finishing.',
+        'info'
+      )
 
       return
     }
@@ -242,10 +245,11 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
       onSuccess?.()
       setOpen(false)
     } catch (error) {
-      showError(
+      showToast(
         isAr
           ? 'حدث خطأ أثناء الرفع، تم حفظ ما تم رفعه بنجاح، يمكنك المحاولة مرة أخرى لاحقاً.'
-          : 'An Arror Occurred During Upload. Progress Has Been Saved Successfully; You Can Try Again Later.'
+          : 'An Arror Occurred During Upload. Progress Has Been Saved Successfully; You Can Try Again Later.',
+        'error'
       )
     }
   }
@@ -459,7 +463,7 @@ const InspectionPerform = ({ open, setOpen, inspectionData, localAnswers, setLoc
         </Button>
       </DialogActions>
 
-      {ErrorToast}
+      {ToastElement}
     </Dialog>
   )
 }

@@ -47,8 +47,11 @@ import {
   BarChart3
 } from 'lucide-react'
 
-import type { InspectionsStatisticsParams, InspectionStatsData } from '@/services/operationsSafetyServices'
-import { getInspectionsStatistics } from '@/services/operationsSafetyServices'
+import type {
+  InspectionsStatisticsParams,
+  InspectionStatsData
+} from '@/services/operations-safety-services/inspections'
+import { getInspectionsStatistics } from '@/services/operations-safety-services/inspections'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 const InspectionStatistics = () => {

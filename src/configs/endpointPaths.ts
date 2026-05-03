@@ -147,7 +147,11 @@ export const ENDPOINT_PATHS = {
     inspectionsStatistics: `/Inspections/statistics`,
     inspectionTypesSettings: '/Inspections/types',
     inspectionChecklistsSettings: '/Inspections/checklists',
-    inspectionChecklistsItems: '/Inspections/items'
+    inspectionChecklistsItems: '/Inspections/items',
+    workPermits: {
+      workPermitsTypesSettings: '/Permits/types',
+      workPermitsTemplatesSettings: '/Permits/templates'
+    }
   },
 
   documentLibrary: {

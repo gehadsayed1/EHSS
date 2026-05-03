@@ -127,7 +127,9 @@
     },
     "module2_title": "إدارة العمليات والسلامة الميدانية",
     "module2_services": {
-      "work_permits": "إدارة تصاريح العمل",
+      "work-permits": "إدارة تصاريح العمل",
+      "work-permits-list": "تصاريح العمل",
+      "work-permits-settings": "إعدادات تصاريح العمل",
       "inspection": "التفتيش",
       "inspections-list": "قائمة التفتيش",
       "corrective-lists": "قوائم التصحيح",
@@ -2014,6 +2016,20 @@
         "saving": "جاري الحفظ...",
         "cancel": "إلغاء",
         "active-status": "حالة النشاط"
+      }
+    },
+    "workPermits": {
+      "title": "تصاريح العمل",
+      "settings": {
+        "work-permits-types": "إدارة أنواع تصاريح العمل",
+        "work-permits-types-list": "قائمة أنواع تصاريح العمل",
+        "work-permits-templates-list": "قائمة نماذج تصاريح العمل",
+        "search-placeholder": "ابحث عن أنواع تصاريح العمل",
+        "add-work-permits-type": "إضافة نوع تصاريح عمل جديد",
+        "edit-work-permits-type": "تعديل نوع تصاريح عمل حالي",
+        "work-permits-templates": "إدارة نماذج تصاريح العمل",
+        "search-placeholder-templates": "ابحث عن نماذج تصاريح العمل",
+        "work-permits-types-templates": "أنواع تصاريح العمل"
       }
     }
   },

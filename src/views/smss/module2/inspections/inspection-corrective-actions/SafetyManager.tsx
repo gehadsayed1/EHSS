@@ -28,14 +28,14 @@ import { CheckCircle, XCircle, User, Users, Calendar, ShieldCheck, Lock, Clipboa
 
 // Components & Services
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import type { FindingType, InspectionDataType } from '@/services/operationsSafetyServices'
+import type { FindingType, InspectionDataType } from '@/services/operations-safety-services/inspections'
 import {
   getInspectionFindings,
   findingCorrectApprove,
   findingCorrectReject,
   findingClose // افترضت وجود هذا الـ API
-} from '@/services/operationsSafetyServices'
-import { useErrorToast } from '../../useErrorToast'
+} from '@/services/operations-safety-services/inspections'
+import { useToast } from '../../useToast'
 
 // أضفت inspectionData و onSuccess للـ Props
 const SafetyManager = ({
@@ -51,7 +51,7 @@ const SafetyManager = ({
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const isAr = langValue === 'ar'
 
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
   const theme = useTheme()
   const [allFindings, setAllFindings] = useState<FindingType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
@@ -153,7 +153,7 @@ const SafetyManager = ({
       }
     } catch (err: any) {
       // في حال الفشل: يبقى الديالوج مفتوحاً ويظهر التنبيه
-      showError(err?.response?.data?.message || (isAr ? 'فشلت العملية' : 'Operation Failed'))
+      showToast(err?.response?.data?.message || (isAr ? 'فشلت العملية' : 'Operation Failed'), 'error')
     } finally {
       setSubmitting(false)
     }
@@ -638,7 +638,7 @@ const SafetyManager = ({
         </Box>
       </Dialog>
 
-      {ErrorToast}
+      {ToastElement}
     </Box>
   )
 }

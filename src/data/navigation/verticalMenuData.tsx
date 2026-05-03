@@ -94,9 +94,23 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-safe-2-line',
           children: [
             {
-              label: (dictionary['navigation'] as any)?.module2_services.work_permits || 'Work Permits',
-              href: '/operations-safety/work-permits',
-              icon: 'ri-file-check-line'
+              label: (dictionary['navigation'] as any)?.module2_services['work-permits'] || 'Work Permits',
+              icon: 'ri-file-check-line',
+              children: [
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['work-permits-list'] || 'Work Permits List',
+                  href: '/operations-safety/work-permits',
+                  icon: 'ri-check-line'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['work-permits-settings'] ||
+                    'Work Permits Settings',
+                  href: '/operations-safety/work-permits-settings',
+                  icon: 'ri-settings-4-line'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',

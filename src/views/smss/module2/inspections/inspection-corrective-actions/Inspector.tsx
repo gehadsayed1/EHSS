@@ -46,16 +46,16 @@ import {
   getUsers,
   inspectionCreateFinding,
   InspectionsUpload
-} from '@/services/operationsSafetyServices'
+} from '@/services/operations-safety-services/inspections'
 import type {
   FindingType,
   UserType,
   DepartmentType,
   InspectionResult,
   InspectionChecklistItem
-} from '@/services/operationsSafetyServices'
+} from '@/services/operations-safety-services/inspections'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { useErrorToast } from '../../useErrorToast'
+import { useToast } from '../../useToast'
 
 const Inspector = ({
   inspectionId,
@@ -71,7 +71,7 @@ const Inspector = ({
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const isAr = langValue === 'ar'
   const dictionary = useDictionary()
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   // --- States ---
   const [findings, setFindings] = useState<FindingType[]>([])
@@ -201,7 +201,7 @@ const Inspector = ({
 
       await loadData(true) // ✅ تحديث صامت
     } catch (error) {
-      showError(isAr ? 'حدث خطأ أثناء الاعتماد' : 'Error during adoption')
+      showToast(isAr ? 'حدث خطأ أثناء الاعتماد' : 'Error during adoption', 'error')
     } finally {
       setIsSaveAndAdopt(null)
     }
@@ -253,7 +253,7 @@ const Inspector = ({
       setNewUser({ email: '', password: '', fullName: '', fullNameAr: '', departmentId: '' })
     } catch (error) {
       console.error('Error creating user:', error)
-      showError(isAr ? 'فشل في إضافة الموظف' : 'Failed To Add The User')
+      showToast(isAr ? 'فشل في إضافة الموظف' : 'Failed To Add The User', 'error')
     } finally {
       setIsSavingUser(false)
     }
@@ -781,7 +781,7 @@ const Inspector = ({
         </DialogActions>
       </Dialog>
 
-      {ErrorToast}
+      {ToastElement}
     </Box>
   )
 }

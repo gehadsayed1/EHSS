@@ -127,7 +127,9 @@
     },
     "module2_title": "Operations & Field Safety Management",
     "module2_services": {
-      "work_permits": "Work Permits Management",
+      "work-permits": "Work Permits Management",
+      "work-permits-list": "Work Permits List",
+      "work-permits-settings": "Work Permits Settings",
       "inspection": "Inspections",
       "inspections-list": "Inspections List",
       "corrective-lists": "Corrective Lists",
@@ -2013,6 +2015,20 @@
         "saving": "Saving...",
         "cancel": "Cancel",
         "active-status": "Active Status"
+      }
+    },
+    "workPermits": {
+      "title": "Work Permits",
+      "settings": {
+        "work-permits-types": "Work Permits Types Management",
+        "work-permits-types-list": "Work Permits Types List",
+        "work-permits-templates-list": "Work Permits Templates List",
+        "search-placeholder": "Search for work permits types",
+        "add-work-permits-type": "Add New Work Permits Type",
+        "edit-work-permits-type": "Edit New Work Permits Type",
+        "work-permits-templates": "Work Permits Templates Management",
+        "search-placeholder-templates": "Search for work permits templates",
+        "work-permits-types-templates": "Work Permits Types"
       }
     }
   },

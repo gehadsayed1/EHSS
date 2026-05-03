@@ -87,12 +87,12 @@ import SafetyPolicyFormTabs from './InspectionForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import type { InspectionDataType, UserType } from '@/services/operationsSafetyServices'
-import { deleteInspection, getInspections, getInspectors } from '@/services/operationsSafetyServices'
+import type { InspectionDataType, UserType } from '@/services/operations-safety-services/inspections'
+import { deleteInspection, getInspections, getInspectors } from '@/services/operations-safety-services/inspections'
 import InspectionForm from './InspectionForm'
 import InspectionTemplateForm from './InspectionTemplateForm'
 import InspectionPerform from './InspectionPerform'
-import { useErrorToast } from '../useErrorToast'
+import { useToast } from '../useToast'
 
 // type InspectionResponseDataType {
 //   id: number
@@ -281,7 +281,7 @@ const InspectionsListTable = () => {
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
 
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -394,7 +394,7 @@ const InspectionsListTable = () => {
       setOpenDeleteDialog(false)
     } catch (error) {
       console.error('Failed to delete inspection', error)
-      showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
+      showToast('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم', 'error')
     } finally {
       setDeleting(false)
       setInspectionToDelete(null)
@@ -969,7 +969,7 @@ const InspectionsListTable = () => {
         onConfirm={handleDeleteInspection}
       />
 
-      {ErrorToast}
+      {ToastElement}
     </Card>
   )
 }

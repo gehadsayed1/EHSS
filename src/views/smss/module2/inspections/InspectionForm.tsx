@@ -39,7 +39,7 @@ import {
   updateInspectionChecklist,
   updateInspectionType,
   UserType
-} from '@/services/operationsSafetyServices'
+} from '@/services/operations-safety-services/inspections'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useParams } from 'next/navigation'
 
