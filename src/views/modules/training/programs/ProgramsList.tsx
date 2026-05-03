@@ -482,6 +482,7 @@ const ProgramsList = () => {
         table={table}
         loading={loading && !togglingId}
         columnsCount={columns.length}
+        onRowClick={handleView}
         emptyMessage={shared.No_data_available || 'No programs found'}
         loadingMessage={shared.Loading || 'Loading programs...'}
       />

@@ -8,6 +8,7 @@ export interface TrainingEvaluation {
   contentQuality?: string | number
   overallSatisfaction?: string | number
   notes?: string
+  notesAr?: string
   createdAt?: string
 }
 
@@ -17,6 +18,7 @@ export interface CreateEvaluationRequest {
   contentQuality: string
   overallSatisfaction: string
   notes?: string
+  notesAr?: string
 }
 
 /** Maps UI rating to API enum ordinal (EHSS.Core.Enums.EvaluationRating: Poor…Excellent). */
@@ -44,5 +46,6 @@ export function evaluationRatingToApi(value: string): number {
 export function evaluationRatingLabel(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return '—'
   if (typeof value === 'number') return EVALUATION_RATING_FROM_API[value] ?? String(value)
-  return value
+
+return value
 }

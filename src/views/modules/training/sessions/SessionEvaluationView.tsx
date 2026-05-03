@@ -13,7 +13,9 @@ import {
   CircularProgress,
   Card,
   CardContent,
-  Divider
+  Divider,
+  Grid,
+  Chip
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
@@ -30,6 +32,7 @@ type EvalForm = {
   contentQuality: string
   overallSatisfaction: string
   notes: string
+  notesAr: string
 }
 
 export type SessionEvaluationViewProps = {
@@ -51,9 +54,11 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
   const loadEvaluations = useCallback(async () => {
     if (!sessionId) return
+
     try {
       setListLoading(true)
       const data = await getEvaluationsForSession(sessionId)
+
       setEvaluations(data)
     } catch (error) {
       console.error(error)
@@ -73,7 +78,8 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
       trainerPerformance: 'Good',
       contentQuality: 'Good',
       overallSatisfaction: 'Good',
-      notes: ''
+      notes: '',
+      notesAr: ''
     }
   })
 
@@ -85,7 +91,8 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         trainerPerformance: data.trainerPerformance,
         contentQuality: data.contentQuality,
         overallSatisfaction: data.overallSatisfaction,
-        notes: data.notes || undefined
+        notes: data.notes || undefined,
+        notesAr: data.notesAr || undefined
       })
       toast.success(shared.messages?.success || 'Evaluation submitted')
       reset()
@@ -117,7 +124,7 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         </Typography>
       ) : null}
 
-      <Typography variant='subtitle1' fontWeight={700}>
+      <Typography variant='subtitle1' fontWeight={700} sx={{ mt: 3 }}>
         {t.evaluationsListTitle || 'Submitted evaluations'}
       </Typography>
       {listLoading ? (
@@ -128,28 +135,29 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         <Typography color='text.secondary'>{t.noEvaluationsYet || 'No evaluations submitted for this session yet.'}</Typography>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {evaluations.map(ev => (
+          {evaluations.map((ev, index) => (
             <Card key={ev.id} variant='outlined' sx={{ borderRadius: onEmbeddedClose ? 0 : 2 }}>
               <CardContent>
-                <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
-                  {ev.createdAt ? new Date(ev.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : undefined) : ev.id}
-                </Typography>
-                <Typography variant='body2'>
-                  <strong>{t.trainerPerformance || 'Trainer'}:</strong>{' '}
-                  {evaluationRatingLabel(ev.trainerPerformance)}
-                </Typography>
-                <Typography variant='body2'>
-                  <strong>{t.contentQuality || 'Content'}:</strong> {evaluationRatingLabel(ev.contentQuality)}
-                </Typography>
-                <Typography variant='body2'>
-                  <strong>{t.overallSatisfaction || 'Satisfaction'}:</strong>{' '}
-                  {evaluationRatingLabel(ev.overallSatisfaction)}
-                </Typography>
-                {ev.notes ? (
-                  <Typography variant='body2' sx={{ mt: 1 }}>
-                    <strong>{t.notes || 'Notes'}:</strong> {ev.notes}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+                  <Typography variant='subtitle2' color='text.primary' sx={{ fontWeight: 700 }}>
+                    {t.evaluation || 'Evaluation'} #{evaluations.length - index}
                   </Typography>
-                ) : null}
+                  <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 500 }}>
+                    {ev.createdAt ? new Date(ev.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : undefined) : ev.id}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mb: ev.notes || ev.notesAr ? 2 : 0 }}>
+                  <Chip size='small' variant='tonal' color='primary' label={`${t.trainerPerformance || 'Trainer'}: ${evaluationRatingLabel(ev.trainerPerformance)}`} sx={{ fontWeight: 600 }} />
+                  <Chip size='small' variant='tonal' color='info' label={`${t.contentQuality || 'Content'}: ${evaluationRatingLabel(ev.contentQuality)}`} sx={{ fontWeight: 600 }} />
+                  <Chip size='small' variant='tonal' color='success' label={`${t.overallSatisfaction || 'Satisfaction'}: ${evaluationRatingLabel(ev.overallSatisfaction)}`} sx={{ fontWeight: 600 }} />
+                </Box>
+                {(ev.notes || ev.notesAr) && (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Typography variant='body2'>
+                      <strong>{t.notes || 'Notes'}:</strong> {locale === 'ar' ? (ev.notesAr || ev.notes) : (ev.notes || ev.notesAr)}
+                    </Typography>
+                  </Box>
+                )}
               </CardContent>
             </Card>
           ))}
@@ -168,72 +176,91 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         component='form'
         onSubmit={handleSubmit(onSubmit)}
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
           width: '100%',
-          maxWidth: onEmbeddedClose ? '100%' : 520,
+          maxWidth: onEmbeddedClose ? '100%' : 700,
           alignSelf: onEmbeddedClose ? 'stretch' : 'flex-start'
         }}
       >
-        <Controller
-          name='trainerPerformance'
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <TextField {...field} select fullWidth label={t.trainerPerformance || 'Trainer performance'}>
-              {RATINGS.map(r => (
-                <MenuItem key={r} value={r}>
-                  {r}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-        />
-        <Controller
-          name='contentQuality'
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <TextField {...field} select fullWidth label={t.contentQuality || 'Content quality'}>
-              {RATINGS.map(r => (
-                <MenuItem key={r} value={r}>
-                  {r}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-        />
-        <Controller
-          name='overallSatisfaction'
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <TextField {...field} select fullWidth label={t.overallSatisfaction || 'Overall satisfaction'}>
-              {RATINGS.map(r => (
-                <MenuItem key={r} value={r}>
-                  {r}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-        />
-        <Controller
-          name='notes'
-          control={control}
-          render={({ field }) => (
-            <TextField {...field} fullWidth multiline minRows={3} label={t.notes || 'Notes'} />
-          )}
-        />
+        <Grid container spacing={3}>
+          <Grid size={{ xs: 4 }}>
+            <Controller
+              name='trainerPerformance'
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <TextField {...field} select fullWidth size='small' label={t.trainerPerformance || 'Trainer performance'}>
+                  {RATINGS.map(r => (
+                    <MenuItem key={r} value={r}>
+                      {r}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+          </Grid>
+          <Grid size={{ xs: 4 }}>
+            <Controller
+              name='contentQuality'
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <TextField {...field} select fullWidth size='small' label={t.contentQuality || 'Content quality'}>
+                  {RATINGS.map(r => (
+                    <MenuItem key={r} value={r}>
+                      {r}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+          </Grid>
+          <Grid size={{ xs: 4 }}>
+            <Controller
+              name='overallSatisfaction'
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <TextField {...field} select fullWidth size='small' label={t.overallSatisfaction || 'Overall satisfaction'}>
+                  {RATINGS.map(r => (
+                    <MenuItem key={r} value={r}>
+                      {r}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+          </Grid>
 
-        <Button
-          type='submit'
-          variant='contained'
-          disabled={submitting}
-          sx={{ alignSelf: onEmbeddedClose ? 'stretch' : 'flex-start', mt: 0.5 }}
-        >
-          {submitting ? <CircularProgress size={22} color='inherit' /> : (t.evaluationSubmit || 'Submit')}
-        </Button>
+          <Grid size={{ xs: 6 }}>
+            <Controller
+              name='notes'
+              control={control}
+              render={({ field }) => (
+                <TextField {...field} fullWidth size='small' multiline minRows={3} label={locale === 'ar' ? 'ملاحظات (إنجليزي)' : (t.notes || 'Notes (English)')} />
+              )}
+            />
+          </Grid>
+          <Grid size={{ xs: 6 }}>
+            <Controller
+              name='notesAr'
+              control={control}
+              render={({ field }) => (
+                <TextField {...field} fullWidth size='small' multiline minRows={3} label={locale === 'ar' ? 'ملاحظات (عربي)' : (t.notesAr || 'Notes (Arabic)')} />
+              )}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <Button
+              type='submit'
+              variant='contained'
+              disabled={submitting}
+              sx={{ width: onEmbeddedClose ? '100%' : 'auto', minWidth: 150 }}
+            >
+              {submitting ? <CircularProgress size={22} color='inherit' /> : (t.evaluationSubmit || 'Submit')}
+            </Button>
+          </Grid>
+        </Grid>
       </Box>
     </Box>
   )

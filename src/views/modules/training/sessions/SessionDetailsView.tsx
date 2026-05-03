@@ -48,11 +48,13 @@ const getStatusDisplay = (status: string | number, locale: string) => {
 
 const isPlannedStatus = (status: string | number) => {
   const s = String(status).toLowerCase()
+
   return s === '0' || s === 'planned'
 }
 
 const isInProgressStatus = (status: string | number) => {
   const s = String(status).toLowerCase()
+
   return s === '1' || s === 'in_progress' || s === 'inprogress' || s === 'in progress'
 }
 
@@ -79,6 +81,7 @@ const SessionDetailsView = () => {
     try {
       setLoading(true)
       const data = await getSessionById(id)
+
       setSession(data)
     } catch (error) {
       console.error(error)
@@ -316,7 +319,7 @@ const SessionDetailsView = () => {
         {inProgress && (
           <Button
             variant='contained'
-            color='secondary'
+            color='error'
             disabled={!!actionLoading}
             onClick={handleEnd}
             startIcon={
@@ -470,6 +473,7 @@ const SessionDetailsView = () => {
         <DialogContent
           sx={{
             p: { xs: 2, sm: 3 },
+
             // globals.css uses --mui-shape-borderRadius: 50px (pill). Flatten shapes inside this dialog only.
             '& .MuiCard-root': { borderRadius: 0 },
             '& .MuiOutlinedInput-root': { borderRadius: '6px !important' },

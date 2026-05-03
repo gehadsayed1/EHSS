@@ -213,7 +213,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_sessions || 'Training Sessions',
               href: '/training/sessions',
-              icon: 'ri-presentation-line'
+              icon: 'ri-presentation-line',
+              exactMatch: false,
+              activeUrl: '/training/sessions'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',

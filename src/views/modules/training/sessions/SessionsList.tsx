@@ -217,7 +217,9 @@ return <Typography color='text.primary' sx={{ fontWeight: 500 }}>{name}</Typogra
       header: t.trainer || 'Trainer',
       cell: info => {
         const name = getSessionTrainerDisplayName(info.row.original, String(locale))
-        return <Typography variant='body2'>{name || '—'}</Typography>
+
+
+return <Typography variant='body2'>{name || '—'}</Typography>
       }
     }),
     columnHelper.accessor('startDate', {
@@ -399,6 +401,7 @@ return (
         table={table}
         loading={loading}
         columnsCount={columns.length}
+        onRowClick={(row) => router.push(`/${locale}/training/sessions/${row.id}`)}
         emptyMessage={shared.No_data_available || 'No sessions found'}
         loadingMessage={shared.Loading || 'Loading sessions...'}
       />
