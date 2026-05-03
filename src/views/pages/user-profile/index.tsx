@@ -16,8 +16,11 @@ import type { Data } from '@/types/pages/profileTypes'
 // Component Imports
 import UserProfileHeader from './UserProfileHeader'
 import CustomTabList from '@core/components/mui/TabList'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]: ReactElement }; data?: Data }) => {
+  const dictionary = useDictionary()
+
   // States
   const [activeTab, setActiveTab] = useState('profile')
 
@@ -38,12 +41,12 @@ const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]
                 label={
                   <div className='flex items-center gap-1.5'>
                     <i className='ri-user-3-line text-lg' />
-                    Profile
+                    {dictionary.shared.profile}
                   </div>
                 }
                 value='profile'
               />
-              <Tab
+              {/* <Tab
                 label={
                   <div className='flex items-center gap-1.5'>
                     <i className='ri-team-line text-lg' />
@@ -51,8 +54,8 @@ const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]
                   </div>
                 }
                 value='teams'
-              />
-              <Tab
+              /> */}
+              {/* <Tab
                 label={
                   <div className='flex items-center gap-1.5'>
                     <i className='ri-computer-line text-lg' />
@@ -60,8 +63,8 @@ const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]
                   </div>
                 }
                 value='projects'
-              />
-              <Tab
+              /> */}
+              {/* <Tab
                 label={
                   <div className='flex items-center gap-1.5'>
                     <i className='ri-link-m text-lg' />
@@ -69,7 +72,7 @@ const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]
                   </div>
                 }
                 value='connections'
-              />
+              /> */}
             </CustomTabList>
 
             <TabPanel value={activeTab} className='p-0'>

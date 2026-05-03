@@ -38,7 +38,7 @@ export default function ExternalEntitiesRegisterDialog({
 
   const shared = dictionary['shared']
   const t = dictionary['module_1'].entities
-  const schema = externalEntitiesSchema(dictionary)
+  const schema = externalEntitiesSchema(t)
 
   const handleClose = () => {
     setOpen(false)

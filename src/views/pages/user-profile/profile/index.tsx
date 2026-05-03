@@ -1,4 +1,5 @@
 // MUI Imports
+
 import Grid from '@mui/material/Grid'
 
 // Type Imports
@@ -11,8 +12,10 @@ import ConnectionsTeams from './ConnectionsTeams'
 import ProjectsTable from './ProjectsTables'
 import TasksTable from './TasksTable'
 import type { TasksType } from '@/types/smss/userProfileTypes'
+import CorrectiveActionsListView from '@/views/incidents/actions/CorrectiveActionsListView'
+import Corrector from '@/views/smss/module2/inspections/inspection-corrective-actions/Corrector'
 
-const ProfileTab = ({ data }: { data?: ProfileTabType }) => {
+const ProfileTab = ({ data, locale }: { data?: ProfileTabType; locale?: string }) => {
   const tasksDummy: TasksType[] = [
     {
       id: 1,
@@ -83,16 +86,27 @@ const ProfileTab = ({ data }: { data?: ProfileTabType }) => {
       </Grid>
       <Grid size={{ xs: 12, md: 7, lg: 8 }}>
         <Grid container spacing={6}>
-          <Grid size={{ xs: 12 }}>
+          {/* <Grid size={{ xs: 12 }}>
             <TasksTable tasks={tasksDummy} />
+          </Grid> */}
+          <Grid
+            size={{ xs: 12 }}
+            sx={{
+              boxShadow: ' var(--mui-customShadows-md)'
+            }}
+          >
+            <Corrector />
           </Grid>
           <Grid size={{ xs: 12 }}>
+            <CorrectiveActionsListView locale={locale ? locale : ''} />
+          </Grid>
+          {/* <Grid size={{ xs: 12 }}>
             <ActivityTimeline />
           </Grid>
           <ConnectionsTeams connections={data?.connections} teamsTech={data?.teamsTech} />
           <Grid size={{ xs: 12 }}>
             <ProjectsTable projectTable={data?.projectTable} />
-          </Grid>
+          </Grid> */}
         </Grid>
       </Grid>
     </Grid>

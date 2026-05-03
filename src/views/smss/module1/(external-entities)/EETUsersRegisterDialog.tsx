@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { Dialog, DialogTitle, TextField, Button, Autocomplete, Chip } from '@mui/material'
+import { Dialog, DialogTitle, TextField, Button, Autocomplete, Chip, InputAdornment, IconButton } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import classNames from 'classnames'
 import { Building2, UserPlus } from 'lucide-react'
@@ -44,7 +44,7 @@ export default function EETUsersRegisterDialog({
   const shared = dictionary['shared']
   const t = dictionary['module_1'].entities.entityUsers
   const tUsers = dictionary['module_1'].entities.entityUsers
-  const schema = entityUserSchema(dictionary)
+  const schema = entityUserSchema(dictionary.module_1.entities.entityUsers)
 
   const handleClose = () => {
     setOpen(false)
@@ -85,7 +85,6 @@ export default function EETUsersRegisterDialog({
           entityType: externalEntityUserdata?.entityType?.toLowerCase()
         })
       )
-      console.log(externalEntityUserdata)
     }
   }, [externalEntityUserdata, reset, open])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -124,6 +123,10 @@ export default function EETUsersRegisterDialog({
       setIsSubmitting(false)
     }
   }
+
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [errorState, setErrorState] = useState<any | null>(null)
+  const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   return (
     <Dialog
@@ -199,20 +202,51 @@ export default function EETUsersRegisterDialog({
               />
 
               {/* Password */}
-              <Controller
-                name='password'
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type='password'
-                    fullWidth
-                    label={t.fields.password}
-                    error={!!errors.password}
-                    helperText={errors.password?.message}
-                  />
-                )}
-              />
+              {externalEntityId && (
+                <Controller
+                  name='password'
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      sx={{
+                        '& .MuiFilledInput-root': {
+                          backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.04)'
+                        }
+                      }}
+                      label={t.fields.password}
+                      error={!!errors.password}
+                      helperText={errors.password?.message}
+                      id='login-password'
+                      type={isPasswordShown ? 'text' : 'password'}
+                      onChange={e => {
+                        field.onChange(e.target.value)
+                        errorState !== null && setErrorState(null)
+                      }}
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <InputAdornment position='end'>
+                              <IconButton
+                                size='small'
+                                edge='end'
+                                onClick={handleClickShowPassword}
+                                onMouseDown={e => e.preventDefault()}
+                                aria-label='toggle password visibility'
+                              >
+                                <i className={isPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
+                              </IconButton>
+                            </InputAdornment>
+                          )
+                        }
+                      }}
+                      {...(errors.password && { error: true, helperText: errors.password.message })}
+                    />
+                  )}
+                />
+              )}
 
               {/* Phone */}
               <Controller

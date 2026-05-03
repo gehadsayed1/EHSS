@@ -1,5 +1,4 @@
 {
-
   "navigation": {
     "companyGlobalDashboard": "Company Global Dashboard",
     "companyProfile": "Company Profile",
@@ -584,7 +583,8 @@
     "EngineeringSolution": "Engineering Solution",
     "AdministrativeSolution": "Administrative Solution",
     "PPE": "PPE",
-    "PickOrTypeLocation": "Pick or type location..."
+    "PickOrTypeLocation": "Pick or type location...",
+    "profile": "Profile"
   },
   "profile": {
     "tasks": {
@@ -1223,6 +1223,7 @@
         "issuingAuthority": "Please select issuing authority",
         "issueDate": "Issue date is required",
         "expiryDate": "Expiry date is required",
+        "renewalDate": "Renewal Date is required",
         "status": "Please select license status",
         "attachments": "Please upload at least one file"
       },
@@ -1320,7 +1321,9 @@
         "status": "Please select contract status",
         "attachments": "Please upload at least one file (PDF, Word, Image)",
         "valueRequired": "Value is required",
-        "renewalDateRequired": "Renewal date is required"
+        "renewalDateRequired": "Renewal date is required",
+        "mustBeNumber": "Value must be nnumber",
+        "contractNumFormat": "Format must be (CON-YYYY-####)"
       },
       "actions": {
         "register_contract": "Register Contract",
@@ -1391,13 +1394,13 @@
         "other": "Other"
       },
       "validation": {
-        "entityName": "Entity name is required",
-        "entityType": "Please select the entity type",
-        "contactPerson": "Contact person name is required",
-        "phoneNumber": "Phone number is required",
-        "email": "Email address is required",
-        "emailInvalid": "Please enter a valid email address",
-        "permissions": "At least one permission must be selected"
+        "nameRequired": "Name is required",
+        "nameArRequired": "Arabic name is required",
+        "entityTypeRequired": "Entity type is required",
+        "contactPersonRequired": "Contact person is required",
+        "phoneRequired": "Phone number is required",
+        "emailRequired": "Email is required",
+        "emailInvalid": "Invalid email format"
       },
       "permission_labels": {
         "view": "View Only",
@@ -1484,6 +1487,15 @@
             "required": "Password is required",
             "minLength": "Password must be at least 8 characters"
           }
+        },
+        "validation": {
+          "required": "Name is required",
+          "emailRequired": "Email is required",
+          "invalidEmail": "Invalid email format",
+          "passwordRequired": "Password is required",
+          "passwordMin": "Password must be at least 8 characters",
+          "invalidPermission": "Invalid permission level",
+          "invalidPosition": "Invalid position"
         }
       }
     },
@@ -1713,6 +1725,11 @@
           "deleteTitle": "Delete Site",
           "deleteDescription": "Are you sure you want to delete this site?"
         }
+      },
+      "validation": {
+        "nameEnRequired": "English name is required",
+        "nameArRequired": "Arabic name is required",
+        "siteNameRequired": "Site name is required"
       }
     },
     "usersPermissions": {

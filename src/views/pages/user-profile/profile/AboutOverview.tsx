@@ -1,4 +1,9 @@
+'use client'
+
 // MUI Imports
+
+import { useParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
@@ -8,9 +13,12 @@ import CardContent from '@mui/material/CardContent'
 import classnames from 'classnames'
 
 // Type Imports
-import type { ProfileTeamsType, ProfileCommonType, ProfileTabType } from '@/types/pages/profileTypes'
+import { useSelector } from 'react-redux'
 
-const renderList = (list: ProfileCommonType[]) => {
+import type { ProfileTeamsType, ProfileCommonType, ProfileTabType } from '@/types/pages/profileTypes'
+import { selectCurrentUser } from '@/redux-store/slices/userSlice'
+
+const renderListdef = (list: ProfileCommonType[]) => {
   return (
     list.length > 0 &&
     list.map((item, index) => {
@@ -45,7 +53,76 @@ const renderTeams = (teams: ProfileTeamsType[]) => {
   )
 }
 
+const renderList = (list: ProfileCommonType[], locale: string) => {
+  return (
+    list.length > 0 &&
+    list.map((item, index) => {
+      // تنسيق النص: كابيتال للإنجليزي، وعادي للعربي
+      const formatText = (text: string) => {
+        if (!text) return '--'
+
+        return locale === 'en' ? text.charAt(0).toUpperCase() + text.slice(1) : text
+      }
+
+      return (
+        <div key={index} className='flex items-center gap-2 mb-3'>
+          {/* الأيقونة */}
+          <i className={classnames(item.icon, 'text-textSecondary', 'text-[20px]')} />
+
+          <div className='flex items-center flex-wrap gap-1'>
+            <Typography className='font-bold'>{`${item.property}:`}</Typography>
+            <Typography>{formatText(item.value)}</Typography>
+          </div>
+        </div>
+      )
+    })
+  )
+}
+
 const AboutOverview = ({ data }: { data?: ProfileTabType }) => {
+  const user = useSelector(selectCurrentUser)?.user
+
+  const params = useParams()
+  const { lang: locale } = params
+
+  const fallbackUser = {
+    fullName: '-- Guest User',
+    fullNameAr: 'مستخدم زائر--',
+    jobTitle: '--Software Developer',
+    jobTitleAr: 'مطور برمجيات--',
+    siteName: '--Main Branch',
+    siteNameAr: 'الفرع الرئيسي--',
+    departmentName: '--IT Department',
+    departmentNameAr: 'قسم تكنولوجيا المعلومات--',
+    gender: '--Male',
+    roles: ['Admin--', 'SafetyManager--']
+  }
+
+  const userData = user || fallbackUser
+
+  const aboutList: ProfileCommonType[] = [
+    {
+      property: locale === 'ar' ? 'الوظيفة' : 'Job Title',
+      value: locale === 'ar' ? userData.jobTitleAr : userData.jobTitle,
+      icon: 'ri-briefcase-line'
+    },
+    {
+      property: locale === 'ar' ? 'الموقع' : 'Site',
+      value: locale === 'ar' ? userData.siteNameAr : userData.siteName,
+      icon: 'ri-map-pin-line'
+    },
+    {
+      property: locale === 'ar' ? 'القسم' : 'Department',
+      value: locale === 'ar' ? userData.departmentNameAr : userData.departmentName,
+      icon: 'ri-building-line'
+    },
+    {
+      property: locale === 'ar' ? 'الأدوار' : 'Roles',
+      value: Array.isArray(userData.roles) ? userData.roles.join(', ') : userData.roles,
+      icon: 'ri-shield-user-line'
+    }
+  ]
+
   return (
     <Grid container spacing={6}>
       <Grid size={{ xs: 12 }}>
@@ -53,11 +130,12 @@ const AboutOverview = ({ data }: { data?: ProfileTabType }) => {
           <CardContent className='flex flex-col gap-6'>
             <div className='flex flex-col gap-4'>
               <Typography variant='caption' className='uppercase'>
-                About
+                {locale == 'ar' ? 'معلومات المستخدم' : 'About'}
               </Typography>
-              {data?.about && renderList(data?.about)}
+              {/* {data?.about && renderList(data?.about)} */}
+              {renderList(aboutList, locale as string)}
             </div>
-            <div className='flex flex-col gap-4'>
+            {/* <div className='flex flex-col gap-4'>
               <Typography variant='caption' className='uppercase'>
                 Contacts
               </Typography>
@@ -68,11 +146,11 @@ const AboutOverview = ({ data }: { data?: ProfileTabType }) => {
                 Teams
               </Typography>
               {data?.teams && renderTeams(data?.teams)}
-            </div>
+            </div> */}
           </CardContent>
         </Card>
       </Grid>
-      <Grid size={{ xs: 12 }}>
+      {/* <Grid size={{ xs: 12 }}>
         <Card>
           <CardContent>
             <div className='flex flex-col gap-4'>
@@ -83,7 +161,7 @@ const AboutOverview = ({ data }: { data?: ProfileTabType }) => {
             </div>
           </CardContent>
         </Card>
-      </Grid>
+      </Grid> */}
     </Grid>
   )
 }

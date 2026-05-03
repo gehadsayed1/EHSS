@@ -47,28 +47,22 @@ export const licenseSchema = (dictionary: any) =>
 
     licenseNumber: v.pipe(
       v.string(),
-      v.nonEmpty(dictionary?.validation?.licenseNumberRequired || 'License number is required')
+      v.nonEmpty(dictionary?.validation?.licenseNumber || 'License number is required')
     ),
 
-    licenseTypeId: v.pipe(
-      v.number(),
-      v.minValue(1, dictionary?.validation?.licenseTypeRequired || 'License type is required')
-    ),
+    licenseTypeId: v.pipe(v.number(), v.minValue(1, dictionary?.validation?.licenseType || 'License type is required')),
 
-    issuingAuthorityId: v.optional(
-      v.string()
-
-      //v.nonEmpty(dictionary?.validation?.authorityRequired || 'Issuing authority is required')
-    ),
-
-    issueDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.issueDateRequired || 'Issue date is required')),
-
-    expiryDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.expiryDateRequired || 'Expiry date is required')),
-
-    renewalDate: v.pipe(
+    issuingAuthorityId: v.pipe(
       v.string(),
-      v.nonEmpty(dictionary?.validation?.renewalDateRequired || 'Renewal date is required')
+
+      v.nonEmpty(dictionary?.validation?.issuingAuthority || 'Issuing authority is required')
     ),
+
+    issueDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.issueDate || 'Issue date is required')),
+
+    expiryDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.expiryDate || 'Expiry date is required')),
+
+    renewalDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.renewalDate || 'Renewal date is required')),
 
     notes: v.optional(v.string())
   })

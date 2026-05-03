@@ -72,6 +72,7 @@ import type {
 import { departmentsService, sitesService } from '@/services/(companyDataModule)/departmentsSitesService'
 import SiteRegisterDialog from './SiteRegisterDialog'
 import EntityUsersDialog from './EntityUsersDialog'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -221,6 +222,7 @@ const DepartmentsSitesTableList = () => {
         )
       }),
       columnHelper.accessor('id', {
+        id: 'actions',
         header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
@@ -307,6 +309,7 @@ const DepartmentsSitesTableList = () => {
         )
       }),
       columnHelperSites.accessor('id', {
+        id: 'actions',
         header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
@@ -639,12 +642,20 @@ const DepartmentsSitesTableList = () => {
                           <OpenDialogOnElementClick
                             element={Button}
                             elementProps={{
-                              ...buttonProps(shared.Export, 'secondary', 'outlined'),
+                              ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
                               startIcon: <i className='ri-upload-2-line' />,
                               className: 'h-full min-w-[140px]'
                             }}
-                            dialog={PrintTableModal}
-                            dialogProps={{ tableRef: tableRef }}
+                            dialog={ExporTableModal}
+                            dialogProps={{
+                              data: null,
+                              dataFn: () => departmentsService.getPagedDepartments({ PageSize: 1000 }),
+                              columns: useMemo(() => {
+                                return columns.filter(col => col.id !== 'actions')
+                              }, [columns]),
+                              title: locale == 'ar' ? 'تقرير الإدارات' : 'Departments Report',
+                              isRtl: locale == 'ar' ? true : false
+                            }}
                           />
                         </div>
                       </div>
@@ -780,12 +791,20 @@ const DepartmentsSitesTableList = () => {
                           <OpenDialogOnElementClick
                             element={Button}
                             elementProps={{
-                              ...buttonProps(shared.Export, 'secondary', 'outlined'),
+                              ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
                               startIcon: <i className='ri-upload-2-line' />,
                               className: 'h-full min-w-[140px]'
                             }}
-                            dialog={PrintTableModal}
-                            dialogProps={{ tableRef: tableRef }}
+                            dialog={ExporTableModal}
+                            dialogProps={{
+                              data: null,
+                              dataFn: () => sitesService.getPagedSites({ PageSize: 1000 }),
+                              columns: useMemo(() => {
+                                return columnsSites.filter(col => col.id !== 'actions')
+                              }, [columnsSites]),
+                              title: locale == 'ar' ? 'تقرير المواقع' : 'Sites Report',
+                              isRtl: locale == 'ar' ? true : false
+                            }}
                           />
                         </div>
                       </div>

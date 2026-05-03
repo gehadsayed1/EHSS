@@ -3,7 +3,7 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import { useRouter } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 import classNames from 'classnames'
 import { Trash2 } from 'lucide-react'
@@ -52,6 +52,9 @@ import type { ExternalEntity, ExternalEntityParams } from '@/types/smss/companyD
 import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import { buttonProps } from '../(contracts)/ContractsTableList'
+import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -111,6 +114,8 @@ const ExternalEntitiesTableList = () => {
   const { settings } = useSettings()
   const tableRef = useRef<HTMLDivElement>(null)
 
+  const params = useParams()
+  const { lang: locale } = params
   const router = useRouter()
 
   // Maps for Display Labels & Styling
@@ -188,9 +193,10 @@ const ExternalEntitiesTableList = () => {
 
       // Actions
       columnHelper.accessor('id', {
+        id: 'actions',
         header: dictionary['module_1'].entities.fields.action,
         cell: ({ row }) => (
-          <div className='flex items-center'>
+          <div className='flex items-center' onClick={e => e.stopPropagation()}>
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
@@ -207,13 +213,16 @@ const ExternalEntitiesTableList = () => {
                 className: 'text-error',
                 children: <Trash2 />
               }}
-              dialog={ConfirmDialog}
+              dialog={GlobalConfirmationDialog}
               dialogProps={{
                 title: dictionary['module_1'].entities.actions.deleteTitle,
                 description: dictionary['module_1'].entities.actions.deleteDescription,
-                onConfirm: () => console.log('delete entity', row.original.id),
+                actionService: () => externalEntitiesService.deleteExternalEntity(row.original.id), //console.log('delete entity', row.original.id),
                 icon: Trash2,
-                btnColor: 'error'
+                btnColor: 'error',
+                type: 'delete',
+
+                refetch
               }}
             />
           </div>
@@ -329,14 +338,20 @@ const ExternalEntitiesTableList = () => {
                       <OpenDialogOnElementClick
                         element={Button}
                         elementProps={{
-                          children: dictionary['shared'].Export,
-                          color: 'secondary',
-                          variant: 'outlined',
+                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
                           startIcon: <i className='ri-upload-2-line' />,
                           className: 'h-full min-w-[140px]'
                         }}
-                        dialog={PrintTableModal}
-                        dialogProps={{ tableRef: tableRef }}
+                        dialog={ExporTableModal}
+                        dialogProps={{
+                          data: null,
+                          dataFn: () => externalEntitiesService.getPagedExternalEntities({ PageSize: 1000 }),
+                          columns: useMemo(() => {
+                            return columns.filter(col => col.id !== 'actions')
+                          }, [columns]),
+                          title: locale == 'ar' ? 'تقرير الجهات الخارجية' : 'External Entities Report',
+                          isRtl: locale == 'ar' ? true : false
+                        }}
                       />
                     </div>
                   </div>

@@ -43,12 +43,21 @@ export interface ContractDataType {
 
 const contractNumberRegex = /^CON-\d{4}-\d{4}$/
 
+/* 
+
+
+
+
+status
+attachments
+valueRequired
+ */
 export const ContractSchema = (dictionary: any) =>
   v.object({
     contractNumber: v.pipe(
       v.string(),
-      v.regex(contractNumberRegex, 'Format must be CON-YYYY-####'),
-      v.nonEmpty(dictionary?.validation?.ContractNumberRequired || 'Required')
+      v.regex(contractNumberRegex, dictionary?.validation?.contractNumFormat || 'Format must be CON-YYYY-####'),
+      v.nonEmpty(dictionary?.validation?.contractNumber || 'Required')
     ),
 
     contractorName: v.string(),
@@ -56,17 +65,14 @@ export const ContractSchema = (dictionary: any) =>
 
     contractTypeId: v.pipe(
       v.number(),
-      v.minValue(1, dictionary?.validation?.ContractTypeRequired || 'Contract type is required')
+      v.minValue(1, dictionary?.validation?.contractType || 'Contract type is required')
     ),
 
-    contractorId: v.pipe(
-      v.string(),
-      v.nonEmpty(dictionary?.validation?.ContractorRequired || 'Contractor is required')
-    ),
+    contractorId: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.contractingParty || 'Contractor is required')),
 
-    startDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.startDateRequired || 'Start date is required')),
+    startDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.startDate || 'Start date is required')),
 
-    endDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.endDateRequired || 'End date is required')),
+    endDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.endDate || 'End date is required')),
 
     renewalDate: v.pipe(
       v.string(),
@@ -79,8 +85,8 @@ export const ContractSchema = (dictionary: any) =>
       v.transform(val => (val !== null && val !== undefined ? String(val) : '')),
 
       v.string(),
-      v.nonEmpty('Value is required'),
-      v.check(val => !isNaN(Number(val)) && val.trim() !== '', 'Must be a valid number')
+      v.nonEmpty(dictionary?.validation?.valueRequired),
+      v.check(val => !isNaN(Number(val)) && val.trim() !== '', dictionary?.validation?.mustBeNumber)
     ),
 
     currency: v.string(),

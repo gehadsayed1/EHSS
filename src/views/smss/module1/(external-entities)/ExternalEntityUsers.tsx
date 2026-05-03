@@ -63,6 +63,8 @@ import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import { ResetPasswordDialog } from './ResetPasswordDialog'
 import type { PermissionLevel } from '@/types/smss/companyDataModule/externalEntitiesTypes'
+import { buttonProps } from '../(contracts)/ContractsTableList'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -132,9 +134,12 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
 
+  const params = useParams()
+  const { lang: locale } = params
   const t = dictionary['module_1'].entities
   const tUsers = dictionary['module_1'].entities.entityUsers
   const { settings } = useSettings()
+  const [Entity, setEntity] = useState<any>()
 
   const {
     data,
@@ -308,6 +313,18 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
     [updateParams]
   )
 
+  let fetchExternalEntity = async (id: string) => {
+    let data = await externalEntitiesService.getExternalEntity(id)
+
+    if (data) {
+      setEntity(data)
+    }
+  }
+
+  useEffect(() => {
+    fetchExternalEntity(id)
+  }, [id])
+
   const filterFields: FilterField[] = [
     {
       name: 'SearchTerm',
@@ -374,7 +391,7 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
 
                         {/* 🏷 Title */}
                         <Typography variant='h5' fontWeight={700}>
-                          {tUsers.title}
+                          {tUsers.title + ' ' + (locale == 'ar' ? Entity?.nameAr : Entity?.name)}
                         </Typography>
                       </Box>
                     </Box>
@@ -396,14 +413,20 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
                         <OpenDialogOnElementClick
                           element={Button}
                           elementProps={{
-                            children: dictionary['shared'].Export,
-                            color: 'secondary',
-                            variant: 'outlined',
+                            ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
                             startIcon: <i className='ri-upload-2-line' />,
                             className: 'h-full min-w-[140px]'
                           }}
-                          dialog={PrintTableModal}
-                          dialogProps={{ tableRef: tableRef }}
+                          dialog={ExporTableModal}
+                          dialogProps={{
+                            data: null,
+                            dataFn: () => externalEntitiesService.getPagedExternalEntitiesUsers({ PageSize: 1000 }),
+                            columns: useMemo(() => {
+                              return columns.filter(col => col.id !== 'actions')
+                            }, [columns]),
+                            title: locale == 'ar' ? 'تقرير مستخدمي الجهة الخارجية' : 'External Entity Users Report',
+                            isRtl: locale == 'ar' ? true : false
+                          }}
                         />
                       </div>
                     </div>

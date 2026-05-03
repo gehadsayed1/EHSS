@@ -60,6 +60,7 @@ import RenewContractDialog from './RenewContractDialog'
 import { contractsService } from '@/services/(companyDataModule)/contractService'
 import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
 import type { Contract, ContractDataType, ContractParams } from '@/types/smss/companyDataModule/contractsTypes'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -114,6 +115,12 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<Contract>()
 
+export const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
+  children,
+  color,
+  variant
+})
+
 const ContractssTableList = () => {
   const dictionary = useDictionary()
   const { settings } = useSettings()
@@ -122,12 +129,6 @@ const ContractssTableList = () => {
   const { lang: locale } = params
 
   const tableRef = useRef<HTMLDivElement>(null)
-
-  const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
-    children,
-    color,
-    variant
-  })
 
   const statusMap = {
     active: {
@@ -209,6 +210,7 @@ const ContractssTableList = () => {
       }),
 
       columnHelper.accessor('id', {
+        id: 'actions',
         header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
@@ -430,8 +432,16 @@ const ContractssTableList = () => {
                           startIcon: <i className='ri-upload-2-line' />,
                           className: 'h-full min-w-[140px]'
                         }}
-                        dialog={PrintTableModal}
-                        dialogProps={{ tableRef: tableRef }}
+                        dialog={ExporTableModal}
+                        dialogProps={{
+                          data: null,
+                          dataFn: () => contractsService.getPagedContracts({ PageSize: 1000 }),
+                          columns: useMemo(() => {
+                            return columns.filter(col => col.id !== 'actions')
+                          }, [columns]),
+                          title: locale == 'ar' ? 'تقرير العقود' : 'Contracts Report',
+                          isRtl: locale == 'ar' ? true : false
+                        }}
                       />
                     </div>
                   </div>
