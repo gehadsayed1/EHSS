@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -96,6 +96,38 @@ const SessionDetailsView = () => {
     load()
   }, [load])
 
+  const workspaceCards = useMemo(
+    () => [
+      {
+        panel: 'attendance' as const,
+        title: t.attendance || (locale === 'ar' ? 'الحضور' : 'Attendance'),
+        desc: t.attendanceDesc || (locale === 'ar' ? 'سجل حضور الدورة' : 'Manage session attendance'),
+        icon: 'ri-user-add-line'
+      },
+      {
+        panel: 'evaluation' as const,
+        title: t.evaluation || (locale === 'ar' ? 'التقييمات' : 'Evaluations'),
+        desc: t.evaluationDesc || (locale === 'ar' ? 'تقديم ومراجعة التقييمات' : 'Submit and review session evaluations'),
+        icon: 'ri-star-line'
+      },
+      {
+        panel: 'attachments' as const,
+        title: t.attachments || (locale === 'ar' ? 'المرفقات' : 'Attachments'),
+        desc: t.attachmentsDesc || (locale === 'ar' ? 'تحميل وتنزيل ملفات الدورة' : 'Upload and download session files'),
+        icon: 'ri-attachment-line'
+      }
+    ],
+    [
+      locale,
+      t.attendance,
+      t.attendanceDesc,
+      t.attachments,
+      t.attachmentsDesc,
+      t.evaluation,
+      t.evaluationDesc
+    ]
+  )
+
   const handleStart = async () => {
     if (!session) return
 
@@ -180,26 +212,7 @@ const SessionDetailsView = () => {
   const startTimeStr = formatSessionTimeLabel(session.startTime, locale)
   const endTimeStr = formatSessionTimeLabel(session.endTime, locale)
 
-  const workspaceCards: { panel: WorkspacePanel; icon: string; title: string; desc: string }[] = [
-    {
-      panel: 'attendance',
-      icon: 'ri-user-follow-line',
-      title: t.openAttendance || 'Attendance',
-      desc: t.workspaceAttendanceHint || 'View and update participant attendance.'
-    },
-    {
-      panel: 'evaluation',
-      icon: 'ri-star-line',
-      title: t.openEvaluation || 'Evaluation',
-      desc: t.workspaceEvaluationHint || 'Submit and review session evaluations.'
-    },
-    {
-      panel: 'attachments',
-      icon: 'ri-attachment-2',
-      title: t.attachments || 'Attachments',
-      desc: t.workspaceAttachmentsHint || 'Upload and download session files.'
-    }
-  ]
+
 
   const workspaceDialogTitle =
     workspacePanel === 'attendance'
@@ -222,12 +235,11 @@ const SessionDetailsView = () => {
           <i className='ri-arrow-left-line' />
         </IconButton>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant='overline' color='text.secondary' fontWeight={700} letterSpacing={1} display='block'>
-            {t.sessionDetails || 'Session details'}
+          <Typography variant='subtitle1' color='text.secondary' fontWeight={700} letterSpacing={1} display='block'>
+            {t.sessionDetails || (locale === 'ar' ? 'تفاصيل الدورة' : 'Session details')}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mt: 0.5 }}>
             <Typography variant='h4' fontWeight={700} sx={{ letterSpacing: '-0.5px' }}>
-              {session.sessionNumber ? `${session.sessionNumber} — ` : ''}
               {programTitle}
             </Typography>
             <Chip label={`${st.icon} ${st.label}`} color={st.color} variant='tonal' sx={{ fontWeight: 700 }} />
@@ -423,7 +435,7 @@ const SessionDetailsView = () => {
         maxWidth='md'
         fullWidth
         scroll='paper'
-        PaperProps={{ sx: { maxHeight: 'min(900px, 92vh)', borderRadius: 0 } }}
+        PaperProps={{ sx: { maxHeight: 'min(900px, 92vh)' } }}
       >
         <DialogTitle
           sx={{

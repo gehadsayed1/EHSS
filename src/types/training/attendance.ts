@@ -15,7 +15,7 @@ export interface TrainingAttendance {
 export interface CreateAttendanceRequest {
   sessionId: string
   employeeId: string
-  status: string
+  status: string | number
   attendanceTime?: string
   signature?: string
 }
@@ -26,5 +26,5 @@ export interface UpdateAttendanceRequest {
   preTestScore?: number
   postTestScore?: number
   notes?: string
-  status?: string
+  status?: string | number
 }
