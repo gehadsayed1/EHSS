@@ -22,8 +22,8 @@ import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { createEvaluation, getEvaluationsForSession } from '@/services/training/evaluation'
-import { evaluationRatingLabel, type TrainingEvaluation } from '@/types/training'
+import { createEvaluation, getEvaluationsForSession, updateEvaluation } from '@/services/training/evaluation'
+import { evaluationRatingFromApi, evaluationRatingLabel, type TrainingEvaluation } from '@/types/training'
 
 const RATINGS = ['Poor', 'Fair', 'Good', 'VeryGood', 'Excellent']
 
@@ -33,6 +33,14 @@ type EvalForm = {
   overallSatisfaction: string
   notes: string
   notesAr: string
+}
+
+const DEFAULT_EVAL_FORM: EvalForm = {
+  trainerPerformance: 'Good',
+  contentQuality: 'Good',
+  overallSatisfaction: 'Good',
+  notes: '',
+  notesAr: ''
 }
 
 export type SessionEvaluationViewProps = {
@@ -51,6 +59,7 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
   const [submitting, setSubmitting] = useState(false)
   const [listLoading, setListLoading] = useState(true)
   const [evaluations, setEvaluations] = useState<TrainingEvaluation[]>([])
+  const [editingEvaluationId, setEditingEvaluationId] = useState<string | null>(null)
 
   const loadEvaluations = useCallback(async () => {
     if (!sessionId) return
@@ -74,32 +83,55 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
   }, [loadEvaluations])
 
   const { control, handleSubmit, reset } = useForm<EvalForm>({
-    defaultValues: {
-      trainerPerformance: 'Good',
-      contentQuality: 'Good',
-      overallSatisfaction: 'Good',
-      notes: '',
-      notesAr: ''
-    }
+    defaultValues: DEFAULT_EVAL_FORM
   })
 
+  const startEdit = useCallback(
+    (ev: TrainingEvaluation) => {
+      setEditingEvaluationId(ev.id)
+      reset({
+        trainerPerformance: evaluationRatingFromApi(ev.trainerPerformance),
+        contentQuality: evaluationRatingFromApi(ev.contentQuality),
+        overallSatisfaction: evaluationRatingFromApi(ev.overallSatisfaction),
+        notes: ev.notes ?? '',
+        notesAr: ev.notesAr ?? ''
+      })
+    },
+    [reset]
+  )
+
+  const cancelEdit = useCallback(() => {
+    setEditingEvaluationId(null)
+    reset(DEFAULT_EVAL_FORM)
+  }, [reset])
+
   const onSubmit = async (data: EvalForm) => {
+    const payload = {
+      sessionId,
+      trainerPerformance: data.trainerPerformance,
+      contentQuality: data.contentQuality,
+      overallSatisfaction: data.overallSatisfaction,
+      notes: data.notes || undefined,
+      notesAr: data.notesAr || undefined
+    }
+
     try {
       setSubmitting(true)
-      await createEvaluation({
-        sessionId,
-        trainerPerformance: data.trainerPerformance,
-        contentQuality: data.contentQuality,
-        overallSatisfaction: data.overallSatisfaction,
-        notes: data.notes || undefined,
-        notesAr: data.notesAr || undefined
-      })
-      toast.success(shared.messages?.success || 'Evaluation submitted')
-      reset()
+
+      if (editingEvaluationId) {
+        await updateEvaluation(editingEvaluationId, payload)
+        toast.success(shared.messages?.success || 'Evaluation updated')
+      } else {
+        await createEvaluation(payload)
+        toast.success(shared.messages?.success || 'Evaluation submitted')
+      }
+
+      setEditingEvaluationId(null)
+      reset(DEFAULT_EVAL_FORM)
       await loadEvaluations()
     } catch (error) {
       console.error(error)
-      toast.error(shared.messages?.error || 'Failed to submit evaluation')
+      toast.error(shared.messages?.error || (editingEvaluationId ? 'Failed to update evaluation' : 'Failed to submit evaluation'))
     } finally {
       setSubmitting(false)
     }
@@ -142,9 +174,20 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
                   <Typography variant='subtitle2' color='text.primary' sx={{ fontWeight: 700 }}>
                     {t.evaluation || 'Evaluation'} #{evaluations.length - index}
                   </Typography>
-                  <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 500 }}>
-                    {ev.createdAt ? new Date(ev.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : undefined) : ev.id}
-                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                    <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 500 }}>
+                      {ev.createdAt ? new Date(ev.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : undefined) : ev.id}
+                    </Typography>
+                    <Button
+                      type='button'
+                      size='small'
+                      variant='outlined'
+                      disabled={submitting}
+                      onClick={() => startEdit(ev)}
+                    >
+                      {t.editEvaluation || (locale === 'ar' ? 'تعديل' : 'Edit')}
+                    </Button>
+                  </Box>
                 </Box>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mb: ev.notes || ev.notesAr ? 2 : 0 }}>
                   <Chip size='small' variant='tonal' color='primary' label={`${t.trainerPerformance || 'Trainer'}: ${evaluationRatingLabel(ev.trainerPerformance)}`} sx={{ fontWeight: 600 }} />
@@ -166,9 +209,16 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
       <Divider sx={{ my: 1 }} />
 
+      {onEmbeddedClose && editingEvaluationId ? (
+        <Typography variant='body2' fontWeight={700} color='primary'>
+          {t.editEvaluation || (locale === 'ar' ? 'تعديل التقييم' : 'Update evaluation')}
+        </Typography>
+      ) : null}
       {!onEmbeddedClose ? (
         <Typography variant='subtitle1' fontWeight={700}>
-          {t.evaluationFormHeading || 'Add evaluation'}
+          {editingEvaluationId
+            ? (t.editEvaluation || (locale === 'ar' ? 'تعديل التقييم' : 'Update evaluation'))
+            : (t.evaluationFormHeading || 'Add evaluation')}
         </Typography>
       ) : null}
 
@@ -251,14 +301,27 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
           </Grid>
 
           <Grid size={{ xs: 12 }}>
-            <Button
-              type='submit'
-              variant='contained'
-              disabled={submitting}
-              sx={{ width: onEmbeddedClose ? '100%' : 'auto', minWidth: 150 }}
-            >
-              {submitting ? <CircularProgress size={22} color='inherit' /> : (t.evaluationSubmit || 'Submit')}
-            </Button>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+              <Button
+                type='submit'
+                variant='contained'
+                disabled={submitting}
+                sx={{ width: onEmbeddedClose && !editingEvaluationId ? '100%' : 'auto', minWidth: 150 }}
+              >
+                {submitting ? (
+                  <CircularProgress size={22} color='inherit' />
+                ) : editingEvaluationId ? (
+                  (t.saveEvaluation || (locale === 'ar' ? 'حفظ' : 'Save'))
+                ) : (
+                  (t.evaluationSubmit || 'Submit')
+                )}
+              </Button>
+              {editingEvaluationId ? (
+                <Button type='button' variant='outlined' disabled={submitting} onClick={cancelEdit}>
+                  {shared.cancel || (locale === 'ar' ? 'إلغاء' : 'Cancel')}
+                </Button>
+              ) : null}
+            </Box>
           </Grid>
         </Grid>
       </Box>

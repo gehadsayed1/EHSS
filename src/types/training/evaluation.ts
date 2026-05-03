@@ -1,5 +1,16 @@
-/** UI / form values — sent to API as numeric `EvaluationRating` (see `evaluationRatingToApi`). */
+/** Form / UI select values. API wire format uses enum ordinals 0–4 on `trainerPerformance`, `contentQuality`, `overallSatisfaction`. */
 export type EvaluationRatingUi = 'Poor' | 'Fair' | 'Good' | 'VeryGood' | 'Excellent'
+
+const RATING_KEYS = new Set<string>(['Poor', 'Fair', 'Good', 'VeryGood', 'Excellent'])
+
+/** Maps UI / API string names to `EvaluationRating` integer (typical .NET enum). */
+const EVALUATION_RATING_TO_API: Record<string, number> = {
+  Poor: 0,
+  Fair: 1,
+  Good: 2,
+  VeryGood: 3,
+  Excellent: 4
+}
 
 export interface TrainingEvaluation {
   id: string
@@ -21,15 +32,7 @@ export interface CreateEvaluationRequest {
   notesAr?: string
 }
 
-/** Maps UI rating to API enum ordinal (EHSS.Core.Enums.EvaluationRating: Poor…Excellent). */
-const EVALUATION_RATING_TO_API: Record<string, number> = {
-  Poor: 0,
-  Fair: 1,
-  Good: 2,
-  VeryGood: 3,
-  Excellent: 4
-}
-
+/** Legacy responses may still return numeric `EvaluationRating` ordinals. */
 const EVALUATION_RATING_FROM_API: Record<number, string> = {
   0: 'Poor',
   1: 'Fair',
@@ -38,8 +41,26 @@ const EVALUATION_RATING_FROM_API: Record<number, string> = {
   4: 'Excellent'
 }
 
-export function evaluationRatingToApi(value: string): number {
-  return EVALUATION_RATING_TO_API[value] ?? 2
+/** Normalize API value for form `select` (string enum or legacy number). */
+export function evaluationRatingFromApi(value: string | number | null | undefined): EvaluationRatingUi {
+  if (value === null || value === undefined || value === '') return 'Good'
+  if (typeof value === 'number') return (EVALUATION_RATING_FROM_API[value] as EvaluationRatingUi) ?? 'Good'
+  const s = String(value)
+  if (RATING_KEYS.has(s)) return s as EvaluationRatingUi
+
+return 'Good'
+}
+
+/** Serialize rating for POST/PUT body (integers 0–4). */
+export function evaluationRatingToApi(value: string | number): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const n = Math.trunc(value)
+    if (n >= 0 && n <= 4) return n
+  }
+  const key = String(value)
+  if (key in EVALUATION_RATING_TO_API) return EVALUATION_RATING_TO_API[key]
+
+  return 2
 }
 
 /** Display API number or string in lists / cards. */

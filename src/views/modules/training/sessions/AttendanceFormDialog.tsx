@@ -47,10 +47,10 @@ const DEFAULT_FORM = {
   attendanceTime: (() => {
     const d = new Date()
 
-
-return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
   })(),
-  signature: ''
+  signature: '',
+  notes: ''
 }
 
 const AttendanceFormDialog = ({
@@ -102,7 +102,7 @@ const AttendanceFormDialog = ({
     try {
       setSaving(true)
 
-      let isoTime: string | undefined = undefined
+      let attendanceTimeIso: string
 
       if (data.attendanceDate && data.attendanceTime) {
         const [h, m] = data.attendanceTime.split(':').map(Number)
@@ -111,12 +111,12 @@ const AttendanceFormDialog = ({
           const d = new Date(data.attendanceDate)
 
           d.setHours(h, m, 0, 0)
-
-          // Format to yyyy-MM-ddTHH:mm:ss for backend
-          const pad = (n: number) => String(n).padStart(2, '0')
-
-          isoTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(h)}:${pad(m)}:00`
+          attendanceTimeIso = d.toISOString()
+        } else {
+          attendanceTimeIso = new Date().toISOString()
         }
+      } else {
+        attendanceTimeIso = new Date().toISOString()
       }
 
       const STATUS_MAP: Record<string, number> = {
@@ -128,9 +128,10 @@ const AttendanceFormDialog = ({
       const payload: CreateAttendanceRequest = {
         sessionId,
         employeeId: data.employeeId.id,
-        status: STATUS_MAP[data.status] as any,
-        attendanceTime: isoTime,
-        signature: data.signature || undefined
+        status: STATUS_MAP[data.status] ?? 0,
+        attendanceTime: attendanceTimeIso,
+        signature: (data.signature && String(data.signature).trim()) || '',
+        notes: (data.notes && String(data.notes).trim()) || ''
       }
 
       await createAttendance(payload)
@@ -266,6 +267,21 @@ const AttendanceFormDialog = ({
               />
             </Box>
           )}
+
+          <Controller
+            name='notes'
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                fullWidth
+                multiline
+                minRows={2}
+                size='small'
+                label={tAtt.notes || (locale === 'ar' ? 'ملاحظات' : 'Notes')}
+              />
+            )}
+          />
 
         </DialogContent>
         <Box sx={{ p: 3, pt: 2, display: 'flex', justifyContent: 'flex-end', gap: 2, borderTop: '1px solid', borderColor: 'divider' }}>

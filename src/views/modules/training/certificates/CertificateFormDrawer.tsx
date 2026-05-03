@@ -23,11 +23,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { getEmployeesAll } from '@/services/employeesService'
 import { getProgramsList } from '@/services/training/programs'
 import { getSessionsPaged } from '@/services/training/sessions'
-import {
-  createCertificate,
-  generateCertificateNumber,
-  uploadCertificateFile
-} from '@/services/training/certificates'
+import { createCertificate, uploadCertificateFile } from '@/services/training/certificates'
 import type { TrainingProgram } from '@/types/training'
 
 interface EmployeeOption { id: string; label: string }
@@ -66,11 +62,10 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
   const shared = (dictionary as any)?.shared || {}
 
   const [saving, setSaving] = useState(false)
-  const [certNumber, setCertNumber] = useState('')
+  const [loadingLookups, setLoadingLookups] = useState(false)
   const [employees, setEmployees] = useState<EmployeeOption[]>([])
   const [programs, setPrograms] = useState<TrainingProgram[]>([])
   const [sessions, setSessions] = useState<SessionOption[]>([])
-  const [loadingNum, setLoadingNum] = useState(false)
 
   const { control, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({ defaultValues: DEFAULT })
 
@@ -78,29 +73,86 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
     if (!open) return
 
     reset(DEFAULT)
-    setCertNumber('')
 
-    // Load dropdown data + generate cert number in parallel
-    setLoadingNum(true)
-    Promise.all([
-      getEmployeesAll().then((list: any[]) =>
-        list.map(e => ({ id: String(e.id ?? ''), label: String(e.fullName || e.name || e.email || e.id) }))
-      ),
-      getProgramsList(),
-      getSessionsPaged({ page: 1, pageSize: 200, status: '2' }).then(r => r.items || []),
-      generateCertificateNumber()
-    ])
-      .then(([emps, progs, sess, num]) => {
-        setEmployees(emps)
-        setPrograms(progs)
-        setSessions(sess.map((s: any) => ({
-          id: s.id,
-          label: `${s.sessionNumber || ''} — ${locale === 'ar' ? (s.programNameAr || s.programName) : s.programName}`.trim()
-        })))
-        setCertNumber(String(num))
-      })
-      .catch(console.error)
-      .finally(() => setLoadingNum(false))
+    const mapEmployees = (list: unknown): EmployeeOption[] => {
+      if (!Array.isArray(list)) return []
+      const seen = new Set<string>()
+      const out: EmployeeOption[] = []
+
+      for (const raw of list as Record<string, unknown>[]) {
+        const id = String(raw.id ?? raw.employeeId ?? '')
+        if (!id || seen.has(id)) continue
+        seen.add(id)
+        const primary =
+          locale === 'ar'
+            ? (raw.fullNameAr ?? raw.fullName)
+            : (raw.fullName ?? raw.fullNameAr)
+        const label = String(
+          primary ??
+            raw.name ??
+            raw.employeeName ??
+            raw.englishName ??
+            raw.email ??
+            raw.employeeNumber ??
+            id
+        )
+        out.push({ id, label })
+      }
+
+      return out
+    }
+
+    const load = async () => {
+      setLoadingLookups(true)
+      try {
+        const [empsR, progsR, sessR] = await Promise.allSettled([
+          getEmployeesAll(),
+          getProgramsList(),
+          // لا نفلتر بالحالة فقط «مكتمل» — الـ API قد يستخدم قيمًا مختلفة فيُرجع 0 صفوف
+          getSessionsPaged({ page: 1, pageSize: 200 })
+        ])
+
+        if (empsR.status === 'fulfilled') {
+          setEmployees(mapEmployees(empsR.value))
+        } else {
+          console.error(empsR.reason)
+          setEmployees([])
+          toast.error(locale === 'ar' ? 'تعذر تحميل الموظفين' : 'Could not load employees')
+        }
+
+        if (progsR.status === 'fulfilled') {
+          setPrograms(Array.isArray(progsR.value) ? progsR.value : [])
+        } else {
+          console.error(progsR.reason)
+          setPrograms([])
+          toast.error(locale === 'ar' ? 'تعذر تحميل البرامج' : 'Could not load programs')
+        }
+
+        if (sessR.status === 'fulfilled') {
+          const items = sessR.value?.items ?? []
+          setSessions(
+            items
+              .map((s: Record<string, unknown>) => {
+                const id = String(s.id ?? '')
+                const label =
+                  `${s.sessionNumber ?? ''} — ${locale === 'ar' ? (s.programNameAr ?? s.programName) : (s.programName ?? s.programNameAr)}`.trim() ||
+                  id
+
+                return { id, label }
+              })
+              .filter(s => s.id)
+          )
+        } else {
+          console.error(sessR.reason)
+          setSessions([])
+          toast.error(locale === 'ar' ? 'تعذر تحميل الجلسات' : 'Could not load sessions')
+        }
+      } finally {
+        setLoadingLookups(false)
+      }
+    }
+
+    void load()
   }, [open, locale, reset])
 
   const handleClose = () => {
@@ -168,15 +220,11 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
 
       <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
-          {/* Auto-generated number */}
-          <TextField
-            label={t.certNumber || (locale === 'ar' ? 'رقم الشهادة' : 'Certificate Number')}
-            value={loadingNum ? '...' : certNumber}
-            disabled
-            fullWidth
-            InputProps={{ readOnly: true }}
-          />
-
+          {loadingLookups ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+              <CircularProgress size={28} />
+            </Box>
+          ) : null}
           {/* Employee */}
           <Controller
             name='employeeId'
@@ -187,9 +235,15 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
                 {...field}
                 select
                 fullWidth
+                disabled={loadingLookups}
                 label={t.employee || (locale === 'ar' ? 'الموظف' : 'Employee')}
                 error={!!errors.employeeId}
-                helperText={errors.employeeId?.message}
+                helperText={
+                  errors.employeeId?.message ||
+                  (!loadingLookups && employees.length === 0
+                    ? (locale === 'ar' ? 'لا يوجد موظفون' : 'No employees available')
+                    : undefined)
+                }
               >
                 {employees.map(e => (
                   <MenuItem key={e.id} value={e.id}>{e.label}</MenuItem>
@@ -208,13 +262,21 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
                 {...field}
                 select
                 fullWidth
+                disabled={loadingLookups}
                 label={t.program || (locale === 'ar' ? 'البرنامج التدريبي' : 'Training Program')}
                 error={!!errors.programId}
-                helperText={errors.programId?.message}
+                helperText={
+                  errors.programId?.message ||
+                  (!loadingLookups && programs.length === 0
+                    ? (locale === 'ar' ? 'لا توجد برامج' : 'No programs available')
+                    : undefined)
+                }
               >
                 {programs.map(p => (
                   <MenuItem key={p.id} value={p.id}>
-                    {locale === 'ar' ? (p.titleAr || p.title) : p.title}
+                    {locale === 'ar'
+                      ? (p.nameAr || p.name || p.programNumber)
+                      : (p.name || p.nameAr || p.programNumber)}
                   </MenuItem>
                 ))}
               </TextField>
@@ -230,7 +292,13 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
                 {...field}
                 select
                 fullWidth
+                disabled={loadingLookups}
                 label={t.session || (locale === 'ar' ? 'الدورة التدريبية (اختياري)' : 'Training Session (optional)')}
+                helperText={
+                  !loadingLookups && sessions.length === 0
+                    ? (locale === 'ar' ? 'لا توجد جلسات' : 'No sessions available')
+                    : undefined
+                }
               >
                 <MenuItem value=''><em>{locale === 'ar' ? 'بدون' : 'None'}</em></MenuItem>
                 {sessions.map(s => (

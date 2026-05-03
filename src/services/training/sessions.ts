@@ -1,6 +1,6 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import type { TrainingSession, CreateSessionRequest, SessionStatus } from '@/types/training'
+import type { TrainingSession, CreateSessionRequest } from '@/types/training'
 import type { GetProgramsParams, PagedResult } from './programs'
 
 export type GetSessionsParams = GetProgramsParams & { 
@@ -65,9 +65,12 @@ return response.data
   }
 }
 
+/** API expects `application/json` body as a JSON string (quoted ISO-8601), e.g. `"2026-05-03T11:54:52.224Z"`. */
+const sessionActionTimestampJsonBody = () => JSON.stringify(new Date().toISOString())
+
 export const startSession = async (id: string): Promise<void> => {
   try {
-    await axiosInstance.post(ENDPOINT_PATHS.training.sessions.start(id))
+    await axiosInstance.post(ENDPOINT_PATHS.training.sessions.start(id), sessionActionTimestampJsonBody())
   } catch (error) {
     console.error(`Error starting session ${id}:`, error)
     throw error
@@ -76,7 +79,7 @@ export const startSession = async (id: string): Promise<void> => {
 
 export const endSession = async (id: string): Promise<void> => {
   try {
-    await axiosInstance.post(ENDPOINT_PATHS.training.sessions.end(id))
+    await axiosInstance.post(ENDPOINT_PATHS.training.sessions.end(id), sessionActionTimestampJsonBody())
   } catch (error) {
     console.error(`Error ending session ${id}:`, error)
     throw error

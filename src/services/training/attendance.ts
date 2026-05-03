@@ -19,7 +19,16 @@ export const bulkAddAttendancesToSession = async (sessionId: string, employeeIds
 }
 
 export const createAttendance = async (body: CreateAttendanceRequest) => {
-  const { data } = await axiosInstance.post(ENDPOINT_PATHS.training.attendances.base, body)
+  const wire = {
+    sessionId: body.sessionId,
+    employeeId: body.employeeId,
+    status: body.status,
+    attendanceTime: body.attendanceTime,
+    signature: body.signature ?? '',
+    notes: body.notes ?? ''
+  }
+  const { data } = await axiosInstance.post(ENDPOINT_PATHS.training.attendances.base, wire)
+
   return data
 }
 

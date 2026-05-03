@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -57,6 +57,61 @@ const isInProgressStatus = (status: string | number) => {
 
   return s === '1' || s === 'in_progress' || s === 'inprogress' || s === 'in progress'
 }
+
+type SessionDetailItemProps = {
+  iconClass: string
+  label: string
+  value: ReactNode
+  href?: string
+}
+
+const SessionDetailItem = ({ iconClass, label, value, href }: SessionDetailItemProps) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: 1.5,
+      minWidth: 0
+    }}
+  >
+    <Box
+      sx={{
+        width: 40,
+        height: 40,
+        borderRadius: 0,
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: theme => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.2 : 0.12),
+        color: 'primary.main'
+      }}
+    >
+      <i className={iconClass} style={{ fontSize: 20 }} />
+    </Box>
+    <Box sx={{ minWidth: 0, flex: 1 }}>
+      <Typography variant='caption' color='text.secondary' fontWeight={700} display='block' sx={{ mb: 0.25 }}>
+        {label}
+      </Typography>
+      {href ? (
+        <Typography
+          component='a'
+          href={href}
+          target='_blank'
+          rel='noreferrer'
+          fontWeight={600}
+          sx={{ wordBreak: 'break-all', color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+        >
+          {value}
+        </Typography>
+      ) : (
+        <Typography fontWeight={600} sx={{ wordBreak: 'break-word' }}>
+          {value}
+        </Typography>
+      )}
+    </Box>
+  </Box>
+)
 
 const SessionDetailsView = () => {
   const params = useParams()
@@ -206,7 +261,6 @@ const SessionDetailsView = () => {
   const location = locale === 'ar' ? session.locationAr : session.location
   const plannedN = session.plannedParticipants ?? session.capacity ?? 0
   const actualN = session.actualParticipants ?? session.attendeesCount ?? 0
-  const planLabel = session.planName || session.planId || '—'
   const startDateStr = session.startDate ? new Date(session.startDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined) : '—'
   const endDateStr = session.endDate ? new Date(session.endDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined) : '—'
   const startTimeStr = formatSessionTimeLabel(session.startTime, locale)
@@ -247,67 +301,74 @@ const SessionDetailsView = () => {
         </Box>
       </Box>
 
-      <Card variant='outlined' sx={{ borderRadius: 1 }}>
-        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+      <Card variant='outlined' sx={{ borderRadius: 0, borderColor: 'divider' }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Grid container spacing={3}>
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+              <SessionDetailItem
+                iconClass='ri-user-line'
+                label={t.trainer || 'Trainer'}
+                value={trainerName || '—'}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+              <SessionDetailItem
+                iconClass='ri-group-line'
+                label={t.participants || 'Participants'}
+                value={`${actualN} / ${plannedN}`}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+              <SessionDetailItem iconClass='ri-map-pin-line' label={t.location || 'Location'} value={location || '—'} />
+            </Grid>
+
             <Grid size={{ xs: 12, md: 6 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.plan || 'Training plan'}
-              </Typography>
-              <Typography fontWeight={600}>{planLabel}</Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                <SessionDetailItem
+                  iconClass='ri-calendar-event-line'
+                  label={t.startDate || 'Start date'}
+                  value={startDateStr}
+                />
+                <SessionDetailItem
+                  iconClass='ri-calendar-check-line'
+                  label={t.endDate || 'End date'}
+                  value={endDateStr}
+                />
+              </Box>
             </Grid>
+
             <Grid size={{ xs: 12, md: 6 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.trainer || 'Trainer'}
-              </Typography>
-              <Typography fontWeight={600}>{trainerName || '—'}</Typography>
+              <Box
+                sx={{
+                  height: '100%',
+                  p: 2.25,
+                  borderRadius: 0,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: theme => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.1 : 0.06),
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 2.25
+                }}
+              >
+                <SessionDetailItem
+                  iconClass='ri-time-line'
+                  label={t.startTime || 'Start time'}
+                  value={startTimeStr}
+                />
+                <SessionDetailItem iconClass='ri-timer-line' label={t.endTime || 'End time'} value={endTimeStr} />
+              </Box>
             </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.participants || 'Participants'}
-              </Typography>
-              <Typography fontWeight={600}>
-                {actualN} / {plannedN}
-              </Typography>
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.location || 'Location'}
-              </Typography>
-              <Typography fontWeight={600}>{location || '—'}</Typography>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.startDate || 'Start date'}
-              </Typography>
-              <Typography fontWeight={600}>{startDateStr}</Typography>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.startTime || 'Start time'}
-              </Typography>
-              <Typography fontWeight={600}>{startTimeStr}</Typography>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.endDate || 'End date'}
-              </Typography>
-              <Typography fontWeight={600}>{endDateStr}</Typography>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                {t.endTime || 'End time'}
-              </Typography>
-              <Typography fontWeight={600}>{endTimeStr}</Typography>
-            </Grid>
+
             {session.onlineLink ? (
               <Grid size={{ xs: 12 }}>
-                <Typography variant='caption' color='text.secondary' fontWeight={700}>
-                  {t.onlineLink || 'Online link'}
-                </Typography>
-                <Typography component='a' href={session.onlineLink} target='_blank' rel='noreferrer' fontWeight={600} display='block'>
-                  {session.onlineLink}
-                </Typography>
+                <Divider sx={{ borderColor: 'divider', opacity: 0.8, mb: 0.5 }} />
+                <SessionDetailItem
+                  iconClass='ri-links-line'
+                  label={t.onlineLink || 'Online link'}
+                  value={session.onlineLink}
+                  href={session.onlineLink}
+                />
               </Grid>
             ) : null}
           </Grid>

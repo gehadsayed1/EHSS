@@ -129,30 +129,44 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
   const isExpiringSoon = (cert: TrainingCertificate) =>
     expiring.some(e => e.id === cert.id)
 
+  const pageTitle =
+    t.pageHeading ||
+    t.subtitle ||
+    (locale === 'ar' ? 'إصدار وإدارة شهادات إتمام التدريب' : 'Issue and manage training completion certificates')
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
-        <Box>
-          <Typography variant='h5' fontWeight={800}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      {/* Header — عنوان رئيسي مع أيقونة */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 4 }}>
+        <Box
+          sx={{
+            width: 52,
+            height: 52,
+            borderRadius: 2,
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: 'primary.lighterOpacity',
+            color: 'primary.main',
+            boxShadow: theme => `0 2px 8px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.08)'}`
+          }}
+        >
+          <i className='ri-award-line' style={{ fontSize: 28 }} />
+        </Box>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography variant='h4' fontWeight={800} sx={{ letterSpacing: locale === 'ar' ? 0 : '-0.02em', lineHeight: 1.25 }}>
+            {pageTitle}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
             {t.title || (locale === 'ar' ? 'الشهادات التدريبية' : 'Training Certificates')}
           </Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {t.subtitle || (locale === 'ar' ? 'إصدار وإدارة شهادات إتمام التدريب' : 'Issue and manage training completion certificates')}
-          </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => setDrawerOpen(true)}
-        >
-          {t.issue || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
-        </Button>
       </Box>
 
       {/* Expiring soon banner */}
       {expiring.length > 0 && (
-        <Card variant='outlined' sx={{ borderColor: 'warning.main', bgcolor: 'warning.lighterOpacity' }}>
+        <Card variant='outlined' sx={{ borderColor: 'warning.main', bgcolor: 'warning.lighterOpacity', mb: 3 }}>
           <CardContent sx={{ py: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <i className='ri-time-line' style={{ color: 'var(--mui-palette-warning-main)', fontSize: 22 }} />
             <Typography variant='body2' fontWeight={600} color='warning.dark'>
@@ -164,21 +178,55 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
         </Card>
       )}
 
-      {/* Search */}
-      <TextField
-        size='small'
-        placeholder={shared.Search || (locale === 'ar' ? 'بحث...' : 'Search...')}
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        sx={{ maxWidth: 340 }}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position='start'>
-              <i className='ri-search-line' />
-            </InputAdornment>
-          )
+      {/* شريط البحث + زر الإصدار — نفس تخطيط صفحة الجلسات */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 3,
+          mb: 6
         }}
-      />
+      >
+        <TextField
+          size='small'
+          placeholder={(shared.Search || (locale === 'ar' ? 'بحث' : 'Search')) + '...'}
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position='start'>
+                <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '4px' }} />
+              </InputAdornment>
+            )
+          }}
+          sx={{
+            minWidth: { xs: '100%', sm: 220 },
+            flex: { xs: '1 1 100%', sm: '0 1 auto' },
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover'
+            }
+          }}
+        />
+
+        <Button
+          variant='contained'
+          startIcon={<i className='ri-add-line' />}
+          onClick={() => setDrawerOpen(true)}
+          sx={{
+            borderRadius: '8px',
+            px: 6,
+            py: 2.5,
+            fontWeight: 700,
+            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
+            marginInlineEnd: { xs: 0, sm: 10 }
+          }}
+        >
+          {t.issue || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
+        </Button>
+      </Box>
 
       {/* Table */}
       {loading ? (

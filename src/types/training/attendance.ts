@@ -12,12 +12,14 @@ export interface TrainingAttendance {
   notes?: string
 }
 
+/** POST /Training/attendances — wire shape from API. */
 export interface CreateAttendanceRequest {
   sessionId: string
   employeeId: string
-  status: string | number
-  attendanceTime?: string
-  signature?: string
+  status: number
+  attendanceTime: string
+  signature: string
+  notes: string
 }
 
 export interface UpdateAttendanceRequest {
