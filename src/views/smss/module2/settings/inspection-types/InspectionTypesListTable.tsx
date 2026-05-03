@@ -642,29 +642,11 @@ const InspectionTypesListTable = () => {
 
       <DeleteConfirmDialog
         open={openDeleteDialog}
-        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
-        aria-labelledby='delete-dialog-title'
-      >
-        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
-          <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {dictionary['module_2'].critical[46]}{' '}
-          </Button>
-          <Button
-            onClick={handleDeleteInspectionType}
-            disabled={isDeleting}
-            variant='contained'
-            color='error'
-            autoFocus
-            startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
-          >
-            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        itemName={nameToDelete}
+        deleting={deleting}
+        onClose={() => setOpenDeleteDialog(false)}
+        onConfirm={handleDeleteInspectionType}
+      />
 
       {ToastElement}
     </Card>
