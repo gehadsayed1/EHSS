@@ -166,16 +166,14 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
 
       {/* Actions */}
       <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-        {cert.fileUrl && (
-          <Button
-            variant='contained'
-            startIcon={downloading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-download-line' />}
-            disabled={downloading}
-            onClick={handleDownload}
-          >
-            {t.download || (locale === 'ar' ? 'تحميل الشهادة' : 'Download Certificate')}
-          </Button>
-        )}
+        <Button
+          variant='contained'
+          startIcon={downloading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-download-line' />}
+          disabled={downloading}
+          onClick={handleDownload}
+        >
+          {t.download || (locale === 'ar' ? 'تحميل الشهادة' : 'Download Certificate')}
+        </Button>
         <Button
           variant='outlined'
           color='error'
@@ -229,11 +227,10 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
 
       <DeleteConfirmDialog
         open={deleteOpen}
+        itemName={cert.certificateNumber || cert.employeeName || cert.id}
+        deleting={deleting}
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleDelete}
-        loading={deleting}
-        title={t.deleteTitle || (locale === 'ar' ? 'حذف الشهادة' : 'Delete Certificate')}
-        description={t.deleteDesc || (locale === 'ar' ? 'هل أنت متأكد؟ لا يمكن التراجع عن هذه العملية.' : 'Are you sure? This action cannot be undone.')}
       />
     </Box>
   )

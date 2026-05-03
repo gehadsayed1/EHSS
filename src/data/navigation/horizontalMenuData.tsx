@@ -175,6 +175,12 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               activeUrl: '/training/sessions'
             },
             {
+              label: (dictionary['navigation'] as any)?.module4_services.training_record || 'My Training Record',
+              href: '/training/employees/me/record',
+              exactMatch: false,
+              activeUrl: '/training/employees'
+            },
+            {
               label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
               href: '/training-capacity-building/training-attendance'
             },

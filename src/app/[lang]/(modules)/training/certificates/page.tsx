@@ -1,7 +1,7 @@
-import CertificatesList from '@/views/modules/training/certificates/CertificatesList'
+import CertificatesListClient from './CertificatesListClient'
 
 const CertificatesPage = () => {
-  return <CertificatesList />
+  return <CertificatesListClient />
 }
 
 export default CertificatesPage

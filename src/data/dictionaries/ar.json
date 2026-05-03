@@ -149,7 +149,8 @@
       "training_sessions": "الدورات التدريبية",
       "training_attendance": "إدارة حضور التدريب",
       "training_certificates": "إدارة شهادات التدريب",
-      "training_evaluation": "تقييم التدريب"
+      "training_evaluation": "تقييم التدريب",
+      "training_record": "سجلي التدريبي"
     },
     "module5_title": "التقارير والملخصات",
     "module5_services": {
@@ -3658,13 +3659,33 @@
       "issueDate": "تاريخ الإصدار",
       "expiryDate": "تاريخ الانتهاء",
       "download": "تحميل الشهادة",
-      "upload": "رفع شهادة ممسوحة ضوئياً"
+      "upload": "رفع شهادة ممسوحة ضوئياً",
+      "filterEmployee": "تصفية حسب الموظف",
+      "filterProgram": "تصفية حسب البرنامج",
+      "all": "الكل",
+      "empty": "لا توجد شهادات حتى الآن"
     },
     "employeeRecord": {
       "title": "سجل تدريب الموظف",
-      "history": "سجل التدريب",
+      "subtitle": "ملخص ساعات التدريب والشهادات والحضور",
+      "history": "سجل الحضور",
       "completedCourses": "الدورات المكتملة",
-      "activeCertificates": "الشهادات النشطة"
+      "activeCertificates": "الشهادات",
+      "totalHours": "إجمالي ساعات التدريب",
+      "totalCertificates": "عدد الشهادات",
+      "byCategory": "حسب التصنيف",
+      "certNumber": "رقم الشهادة",
+      "program": "البرنامج",
+      "issueDate": "تاريخ الإصدار",
+      "expiryDate": "تاريخ الانتهاء",
+      "session": "الجلسة",
+      "status": "الحالة",
+      "attendanceTime": "وقت الحضور",
+      "emptyCertificates": "لا توجد شهادات",
+      "emptyAttendances": "لا توجد سجلات حضور",
+      "loadFailed": "تعذر تحميل السجل",
+      "notFound": "تعذر عرض السجل",
+      "back": "العودة"
     }
   }
 }

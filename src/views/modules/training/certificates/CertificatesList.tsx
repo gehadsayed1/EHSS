@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -13,28 +13,102 @@ import {
   CircularProgress,
   IconButton,
   InputAdornment,
+  MenuItem,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TablePagination,
   TableRow,
   TextField,
   Tooltip,
   Typography
 } from '@mui/material'
+import type { TextFieldProps } from '@mui/material/TextField'
 import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+import { useTrainingCertificates } from '@/hooks/useTrainingCertificates'
+import { getEmployeesAll } from '@/services/employeesService'
+import { getProgramsList } from '@/services/training/programs'
 import {
   deleteCertificate,
   downloadCertificate,
-  getCertificates,
   getExpiringCertificates,
   type TrainingCertificate
 } from '@/services/training/certificates'
+import type { TrainingProgram } from '@/types/training'
 
 import CertificateFormDrawer from './CertificateFormDrawer'
+
+interface EmployeeOption {
+  id: string
+  label: string
+}
+
+const DebouncedInput = ({
+  value: initialValue,
+  onChange,
+  debounce = 500,
+  slotProps: slotPropsProp,
+  inputProps,
+  ...rest
+}: {
+  value: string | number
+  onChange: (value: string | number) => void
+  debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+  const [value, setValue] = useState(initialValue)
+  const onChangeRef = useRef(onChange)
+
+  useEffect(() => {
+    onChangeRef.current = onChange
+  })
+
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
+
+  const hasMounted = useRef(false)
+
+  useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true
+
+      return
+    }
+
+    const timeout = setTimeout(() => {
+      onChangeRef.current(value)
+    }, debounce)
+
+    return () => clearTimeout(timeout)
+  }, [value, debounce])
+
+  const htmlSlot =
+    slotPropsProp && typeof slotPropsProp.htmlInput === 'object' && slotPropsProp.htmlInput !== null
+      ? slotPropsProp.htmlInput
+      : {}
+
+  return (
+    <TextField
+      {...rest}
+      value={value}
+      onChange={e => setValue(e.target.value)}
+      size='small'
+      suppressHydrationWarning
+      slotProps={{
+        ...slotPropsProp,
+        htmlInput: {
+          ...htmlSlot,
+          ...(inputProps || {}),
+          suppressHydrationWarning: true
+        }
+      }}
+    />
+  )
+}
 
 const CertificatesList = () => {
   const params = useParams()
@@ -44,45 +118,111 @@ const CertificatesList = () => {
   const t = (dictionary as any)?.training?.certificates || {}
   const shared = (dictionary as any)?.shared || {}
 
-  const [rows, setRows] = useState<TrainingCertificate[]>([])
+  const {
+    data: rows,
+    loading,
+    error,
+    params: listParams,
+    setParams: setListParams,
+    meta,
+    refresh
+  } = useTrainingCertificates({
+    page: 1,
+    pageSize: 10,
+    searchTerm: '',
+    employeeId: '',
+    programId: ''
+  })
+
   const [expiring, setExpiring] = useState<TrainingCertificate[]>([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
+  const [expiringLoading, setExpiringLoading] = useState(true)
+  const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([])
+  const [programs, setPrograms] = useState<TrainingProgram[]>([])
+  const [lookupsLoading, setLookupsLoading] = useState(true)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<TrainingCertificate | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [downloading, setDownloading] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    try {
-      setLoading(true)
-      const [all, exp] = await Promise.all([getCertificates(), getExpiringCertificates(30)])
-
-      setRows(all)
-      setExpiring(exp)
-    } catch (e) {
-      console.error(e)
-      toast.error(shared.messages?.error || 'Failed to load certificates')
-    } finally {
-      setLoading(false)
-    }
-  }, [shared.messages?.error])
+  useEffect(() => {
+    if (!error) return
+    toast.error(shared.messages?.error || error)
+  }, [error, shared.messages?.error])
 
   useEffect(() => {
-    load()
-  }, [load])
+    const loadExpiring = async () => {
+      try {
+        setExpiringLoading(true)
+        const exp = await getExpiringCertificates(30)
+        setExpiring(exp)
+      } catch (e) {
+        console.error(e)
+      } finally {
+        setExpiringLoading(false)
+      }
+    }
 
-  const filtered = rows.filter(r => {
-    const q = search.toLowerCase()
+    loadExpiring()
+  }, [])
 
+  useEffect(() => {
+    const mapEmployees = (list: unknown): EmployeeOption[] => {
+      if (!Array.isArray(list)) return []
+      const seen = new Set<string>()
+      const out: EmployeeOption[] = []
 
-return (
-      !q ||
-      r.employeeName?.toLowerCase().includes(q) ||
-      r.programName?.toLowerCase().includes(q) ||
-      r.certificateNumber?.toLowerCase().includes(q)
-    )
-  })
+      for (const raw of list as Record<string, unknown>[]) {
+        const id = String(raw.id ?? raw.employeeId ?? '')
+        if (!id || seen.has(id)) continue
+        seen.add(id)
+        const primary =
+          locale === 'ar' ? (raw.fullNameAr ?? raw.fullName) : (raw.fullName ?? raw.fullNameAr)
+        const label = String(
+          primary ??
+            raw.name ??
+            raw.employeeName ??
+            raw.englishName ??
+            raw.email ??
+            raw.employeeNumber ??
+            id
+        )
+        out.push({ id, label })
+      }
+
+      out.sort((a, b) => a.label.localeCompare(b.label, locale === 'ar' ? 'ar' : 'en'))
+
+      return out
+    }
+
+    const loadLookups = async () => {
+      setLookupsLoading(true)
+      try {
+        const [empsR, progsR] = await Promise.allSettled([getEmployeesAll(), getProgramsList()])
+
+        if (empsR.status === 'fulfilled') {
+          setEmployeeOptions(mapEmployees(empsR.value))
+        } else {
+          console.error(empsR.reason)
+          setEmployeeOptions([])
+        }
+
+        if (progsR.status === 'fulfilled') {
+          setPrograms(Array.isArray(progsR.value) ? progsR.value : [])
+        } else {
+          console.error(progsR.reason)
+          setPrograms([])
+        }
+      } finally {
+        setLookupsLoading(false)
+      }
+    }
+
+    loadLookups()
+  }, [locale])
+
+  const hasActiveFilters = Boolean(
+    listParams.searchTerm?.trim() || listParams.employeeId || listParams.programId
+  )
 
   const handleDownload = async (cert: TrainingCertificate) => {
     try {
@@ -111,7 +251,8 @@ return (
       await deleteCertificate(deleteTarget.id)
       toast.success(shared.deleteSuccess || 'Deleted')
       setDeleteTarget(null)
-      await load()
+      await refresh()
+      void getExpiringCertificates(30).then(setExpiring).catch(() => {})
     } catch (e) {
       console.error(e)
       toast.error(shared.deleteFailed || 'Failed to delete')
@@ -123,20 +264,32 @@ return (
   const formatDate = (iso?: string) => {
     if (!iso) return '—'
 
-return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
+    return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
   }
 
-  const isExpiringSoon = (cert: TrainingCertificate) =>
-    expiring.some(e => e.id === cert.id)
+  const isExpiringSoon = (cert: TrainingCertificate) => expiring.some(e => e.id === cert.id)
 
   const pageTitle =
     t.pageHeading ||
     t.subtitle ||
     (locale === 'ar' ? 'إصدار وإدارة شهادات إتمام التدريب' : 'Issue and manage training completion certificates')
 
+  const filterEmployeeLabel = t.filterEmployee || (locale === 'ar' ? 'الموظف' : 'Employee')
+  const filterProgramLabel = t.filterProgram || (locale === 'ar' ? 'البرنامج' : 'Program')
+  const allLabel = t.all || (locale === 'ar' ? 'الكل' : 'All')
+
+  const programLabel = useCallback(
+    (p: TrainingProgram) => (locale === 'ar' ? (p.nameAr || p.name) : (p.name || p.nameAr)),
+    [locale]
+  )
+
+  const sortedPrograms = useMemo(
+    () => [...programs].sort((a, b) => programLabel(a).localeCompare(programLabel(b), locale === 'ar' ? 'ar' : 'en')),
+    [programs, programLabel, locale]
+  )
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-      {/* Header — عنوان رئيسي مع أيقونة */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 4 }}>
         <Box
           sx={{
@@ -164,8 +317,7 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
         </Box>
       </Box>
 
-      {/* Expiring soon banner */}
-      {expiring.length > 0 && (
+      {!expiringLoading && expiring.length > 0 && (
         <Card variant='outlined' sx={{ borderColor: 'warning.main', bgcolor: 'warning.lighterOpacity', mb: 3 }}>
           <CardContent sx={{ py: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <i className='ri-time-line' style={{ color: 'var(--mui-palette-warning-main)', fontSize: 22 }} />
@@ -178,38 +330,98 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
         </Card>
       )}
 
-      {/* شريط البحث + زر الإصدار — نفس تخطيط صفحة الجلسات */}
       <Box
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
-          alignItems: 'center',
+          alignItems: 'flex-end',
           justifyContent: 'space-between',
           gap: 3,
           mb: 6
         }}
       >
-        <TextField
-          size='small'
-          placeholder={(shared.Search || (locale === 'ar' ? 'بحث' : 'Search')) + '...'}
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position='start'>
-                <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '4px' }} />
-              </InputAdornment>
-            )
-          }}
+        <Box
           sx={{
-            minWidth: { xs: '100%', sm: 220 },
-            flex: { xs: '1 1 100%', sm: '0 1 auto' },
-            '& .MuiOutlinedInput-root': {
-              borderRadius: '8px',
-              bgcolor: 'action.hover'
-            }
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            gap: 2,
+            flex: { xs: '1 1 100%', md: '1 1 auto' }
           }}
-        />
+        >
+          <DebouncedInput
+            label={shared.Search || (locale === 'ar' ? 'بحث' : 'Search')}
+            InputLabelProps={{ shrink: true }}
+            placeholder={locale === 'ar' ? 'رقم، موظف، برنامج…' : 'Number, employee, program…'}
+            value={listParams.searchTerm || ''}
+            onChange={value => setListParams(prev => ({ ...prev, searchTerm: String(value), page: 1 }))}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '4px' }} />
+                </InputAdornment>
+              )
+            }}
+            sx={{
+              minWidth: { xs: '100%', sm: 220 },
+              flex: { xs: '1 1 100%', sm: '0 1 auto' },
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '8px',
+                bgcolor: 'action.hover'
+              }
+            }}
+          />
+
+          <TextField
+            select
+            size='small'
+            label={filterEmployeeLabel}
+            InputLabelProps={{ shrink: true }}
+            value={listParams.employeeId || ''}
+            onChange={e => setListParams(prev => ({ ...prev, employeeId: e.target.value, page: 1 }))}
+            disabled={lookupsLoading}
+            SelectProps={{ displayEmpty: true }}
+            sx={{
+              minWidth: { xs: '100%', sm: 200 },
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '8px',
+                bgcolor: 'action.hover'
+              }
+            }}
+          >
+            <MenuItem value=''>{allLabel}</MenuItem>
+            {employeeOptions.map(e => (
+              <MenuItem key={e.id} value={e.id}>
+                {e.label}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          <TextField
+            select
+            size='small'
+            label={filterProgramLabel}
+            InputLabelProps={{ shrink: true }}
+            value={listParams.programId || ''}
+            onChange={e => setListParams(prev => ({ ...prev, programId: e.target.value, page: 1 }))}
+            disabled={lookupsLoading}
+            SelectProps={{ displayEmpty: true }}
+            sx={{
+              minWidth: { xs: '100%', sm: 200 },
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '8px',
+                bgcolor: 'action.hover'
+              }
+            }}
+          >
+            <MenuItem value=''>{allLabel}</MenuItem>
+            {sortedPrograms.map(p => (
+              <MenuItem key={p.id} value={p.id}>
+                {programLabel(p)}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Box>
 
         <Button
           variant='contained'
@@ -224,21 +436,20 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
             marginInlineEnd: { xs: 0, sm: 10 }
           }}
         >
-          {t.issue || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
+          {t.issue || t.issueCertificate || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
         </Button>
       </Box>
 
-      {/* Table */}
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
           <CircularProgress />
         </Box>
-      ) : filtered.length === 0 ? (
+      ) : rows.length === 0 ? (
         <Card variant='outlined'>
           <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8, gap: 2 }}>
             <i className='ri-award-line' style={{ fontSize: 48, opacity: 0.3 }} />
             <Typography color='text.secondary'>
-              {search
+              {hasActiveFilters
                 ? (locale === 'ar' ? 'لا توجد نتائج' : 'No results found')
                 : (t.empty || (locale === 'ar' ? 'لا توجد شهادات حتى الآن' : 'No certificates yet'))}
             </Typography>
@@ -259,7 +470,7 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
               </TableRow>
             </TableHead>
             <TableBody>
-              {filtered.map(cert => (
+              {rows.map(cert => (
                 <TableRow
                   key={cert.id}
                   hover
@@ -315,18 +526,32 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined)
               ))}
             </TableBody>
           </Table>
+          <TablePagination
+            component='div'
+            count={meta.totalCount}
+            page={Math.max(0, meta.page - 1)}
+            rowsPerPage={listParams.pageSize || 10}
+            onPageChange={(_, page) => setListParams(prev => ({ ...prev, page: page + 1 }))}
+            onRowsPerPageChange={e =>
+              setListParams(prev => ({ ...prev, pageSize: parseInt(e.target.value, 10), page: 1 }))
+            }
+            labelRowsPerPage={locale === 'ar' ? 'صفوف لكل صفحة' : undefined}
+          />
         </Card>
       )}
 
-      <CertificateFormDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onRefresh={load} />
+      <CertificateFormDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onRefresh={refresh} />
 
       <DeleteConfirmDialog
         open={!!deleteTarget}
+        itemName={
+          deleteTarget
+            ? (deleteTarget.certificateNumber || deleteTarget.employeeName || deleteTarget.programName || deleteTarget.id)
+            : ''
+        }
+        deleting={deleting}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        loading={deleting}
-        title={t.deleteTitle || (locale === 'ar' ? 'حذف الشهادة' : 'Delete Certificate')}
-        description={t.deleteDesc || (locale === 'ar' ? 'هل أنت متأكد من حذف هذه الشهادة؟' : 'Are you sure you want to delete this certificate?')}
       />
     </Box>
   )

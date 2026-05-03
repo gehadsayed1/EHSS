@@ -149,7 +149,8 @@
       "training_sessions": "Training Sessions",
       "training_attendance": "Training Attendance Management",
       "training_certificates": "Training Certificates Management",
-      "training_evaluation": "Training Evaluation"
+      "training_evaluation": "Training Evaluation",
+      "training_record": "My Training Record"
     },
     "module5_title": "Reports & Summaries",
     "module5_services": {
@@ -3631,13 +3632,33 @@
         "issueDate": "Issue Date",
         "expiryDate": "Expiry Date",
         "download": "Download Certificate",
-        "upload": "Upload Scanned Certificate"
+        "upload": "Upload Scanned Certificate",
+        "filterEmployee": "Filter by employee",
+        "filterProgram": "Filter by program",
+        "all": "All",
+        "empty": "No certificates yet"
       },
       "employeeRecord": {
         "title": "Employee Training Record",
+        "subtitle": "Training hours, certificates, and attendance summary",
         "history": "Training History",
         "completedCourses": "Completed Courses",
-        "activeCertificates": "Active Certificates"
+        "activeCertificates": "Certificates",
+        "totalHours": "Total training hours",
+        "totalCertificates": "Certificates",
+        "byCategory": "By category",
+        "certNumber": "Certificate #",
+        "program": "Program",
+        "issueDate": "Issue date",
+        "expiryDate": "Expiry date",
+        "session": "Session",
+        "status": "Status",
+        "attendanceTime": "Attendance time",
+        "emptyCertificates": "No certificates",
+        "emptyAttendances": "No attendance records",
+        "loadFailed": "Failed to load record",
+        "notFound": "Could not load this record",
+        "back": "Back"
       }
     }
   }
