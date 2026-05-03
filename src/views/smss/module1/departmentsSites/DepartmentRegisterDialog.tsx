@@ -40,8 +40,9 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
   const dictionary = useDictionary()
   const { settings } = useSettings()
   const { lang: locale } = useParams()
-  const schema = departmentSchema(dictionary)
   const t = dictionary.module_1.departments_sites
+
+  const schema = departmentSchema(t)
 
   const handleClose = () => {
     setOpen(false)

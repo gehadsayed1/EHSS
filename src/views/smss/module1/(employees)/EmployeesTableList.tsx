@@ -58,6 +58,8 @@ import EmployeeUserSettingsDialog from './EmployeeUserSettingsDialog'
 import UserRelatedDataDialog from './UserRelatedDataDialog'
 import { getDepartments } from '@/services/departmentService'
 import { getSites } from '@/services/sitesService'
+import { buttonProps } from '../(contracts)/ContractsTableList'
+import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
 // --- Types Definition ---
 
@@ -338,6 +340,7 @@ const EmployeeTableList = () => {
       /* ================= ACTIONS ================= */
 
       columnHelper.accessor('employeeId', {
+        id: 'actions',
         header: t.table.actions,
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
@@ -609,14 +612,20 @@ const EmployeeTableList = () => {
                       <OpenDialogOnElementClick
                         element={Button}
                         elementProps={{
-                          children: dictionary['shared'].Export,
-                          color: 'secondary',
-                          variant: 'outlined',
+                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
                           startIcon: <i className='ri-upload-2-line' />,
                           className: 'h-full min-w-[140px]'
                         }}
-                        dialog={PrintTableModal}
-                        dialogProps={{ tableRef: tableRef }}
+                        dialog={ExporTableModal}
+                        dialogProps={{
+                          data: null,
+                          dataFn: () => employeesService.getPagedEmployees({ PageSize: 1000 }),
+                          columns: useMemo(() => {
+                            return columns.filter(col => col.id !== 'actions')
+                          }, [columns]),
+                          title: locale == 'ar' ? 'تقرير الموظفين' : 'Employees Report',
+                          isRtl: locale == 'ar' ? true : false
+                        }}
                       />
                     </div>
                   </div>

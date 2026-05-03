@@ -58,7 +58,7 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
 
   const params = useParams()
   const { lang: locale } = params
-  const schema = licenseSchema(dictionary)
+  const schema = licenseSchema(dictionary.module_1.licenses)
 
   const handleClose = () => {
     setOpen(false)

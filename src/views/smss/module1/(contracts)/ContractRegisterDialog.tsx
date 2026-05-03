@@ -60,10 +60,11 @@ export const formatDatesForInput = (data: any) => {
 export default function ContractRegisterDialog({ open, setOpen, refetch, contractData }: Props) {
   const dictionary = useDictionary()
   const { settings } = useSettings()
+  const t = dictionary['module_1'].contracts
 
   const params = useParams()
   const { lang: locale } = params
-  const schema = ContractSchema(dictionary)
+  const schema = ContractSchema(t)
 
   const handleClose = () => {
     setOpen(false)
@@ -96,8 +97,6 @@ export default function ContractRegisterDialog({ open, setOpen, refetch, contrac
       contractorName: ''
     }
   })
-
-  const t = dictionary['module_1'].contracts
 
   const [options, setOptions] = useState<{
     contractTypes: any[]

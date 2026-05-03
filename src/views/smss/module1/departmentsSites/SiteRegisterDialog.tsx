@@ -27,8 +27,9 @@ type Props = {
 export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, mode = 'add' }: Props) {
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
-  const schema = siteSchema(dictionary)
   const t = dictionary.module_1.departments_sites
+
+  const schema = siteSchema(t)
 
   const {
     control,

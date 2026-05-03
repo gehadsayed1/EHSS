@@ -27,19 +27,17 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
 
   const user = useSelector(selectCurrentUser)?.user
 
-  console.log(user)
-
   const fallbackUser = {
-    fullName: 'Guest User',
-    fullNameAr: 'مستخدم زائر',
-    jobTitle: 'Software Developer',
-    jobTitleAr: 'مطور برمجيات',
-    siteName: 'Main Branch',
-    siteNameAr: 'الفرع الرئيسي',
-    departmentName: 'IT Department',
-    departmentNameAr: 'قسم تكنولوجيا المعلومات',
-    gender: 'Male',
-    roles: ['Admin', 'SafetyManager']
+    fullName: '-- Guest User',
+    fullNameAr: 'مستخدم زائر--',
+    jobTitle: '--Software Developer',
+    jobTitleAr: 'مطور برمجيات--',
+    siteName: '--Main Branch',
+    siteNameAr: 'الفرع الرئيسي--',
+    departmentName: '--IT Department',
+    departmentNameAr: 'قسم تكنولوجيا المعلومات--',
+    gender: '--Male',
+    roles: ['Admin--', 'SafetyManager--']
   }
 
   const displayUser = user || fallbackUser
@@ -120,10 +118,10 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
               </div>
             </div>
           </div>
-          <Button variant='contained' className='flex gap-2'>
+          {/* <Button variant='contained' className='flex gap-2'>
             <i className='ri-user-follow-line text-base'></i>
             <span>Connected</span>
-          </Button>
+          </Button> */}
         </div>
       </CardContent>
     </Card>

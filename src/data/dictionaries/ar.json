@@ -1,5 +1,4 @@
 {
-
   "navigation": {
     "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
     "companyProfile": "ملف الشركة",
@@ -585,7 +584,8 @@
     "EngineeringSolution": "3. الحل الهندسي",
     "AdministrativeSolution": "4. الحل الإداري",
     "PPE": "5. حلول أدوات الوقاية الشخصية (PPE)",
-    "PickOrTypeLocation": "إختر أو اكتب الموقع..."
+    "PickOrTypeLocation": "إختر أو اكتب الموقع...",
+    "profile": "الملف الشخصي"
   },
   "profile": {
     "tasks": {
@@ -1224,6 +1224,7 @@
         "issuingAuthority": "يرجى اختيار الجهة المانحة",
         "issueDate": "تاريخ الإصدار مطلوب",
         "expiryDate": "تاريخ الانتهاء مطلوب",
+        "renewalDate": " تاريخ التجديد مطلوب",
         "status": "يرجى اختيار حالة الترخيص",
         "attachments": "يرجى رفع ملف واحد على الأقل"
       },
@@ -1321,7 +1322,9 @@
         "status": "يرجى اختيار حالة العقد",
         "attachments": "يرجى رفع ملف واحد على الأقل (PDF, Word, صورة)",
         "valueRequired": "قيمة العقد مطلوبة",
-        "renewalDateRequired": "تاريخ التجديد مطلوب"
+        "renewalDateRequired": "تاريخ التجديد مطلوب",
+        "mustBeNumber": "يجب أن تكون القيمة رقم",
+        "contractNumFormat": "يجب أن تكون الصيغة (CON-YYYY-####)"
       },
       "actions": {
         "register_contract": "تسجيل عقد",
@@ -1392,13 +1395,13 @@
         "other": "أخرى"
       },
       "validation": {
-        "entityName": "اسم الجهة مطلوب",
-        "entityType": "يرجى اختيار نوع الجهة",
-        "contactPerson": "اسم الشخص المسؤول مطلوب",
-        "phoneNumber": "رقم الهاتف مطلوب",
-        "email": "البريد الإلكتروني مطلوب",
-        "emailInvalid": "يرجى إدخال بريد إلكتروني صحيح",
-        "permissions": "يجب اختيار صلاحية واحدة على الأقل"
+        "nameRequired": "الاسم مطلوب",
+        "nameArRequired": "الاسم بالعربي مطلوب",
+        "entityTypeRequired": "نوع الجهة مطلوب",
+        "contactPersonRequired": "الشخص المسؤول مطلوب",
+        "phoneRequired": "رقم الهاتف مطلوب",
+        "emailRequired": "البريد الإلكتروني مطلوب",
+        "emailInvalid": "صيغة البريد الإلكتروني غير صحيحة"
       },
       "permission_labels": {
         "view": "عرض فقط",
@@ -1485,6 +1488,15 @@
             "required": "كلمة المرور مطلوبة",
             "minLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل"
           }
+        },
+        "validation": {
+          "required": "الاسم مطلوب",
+          "emailRequired": "البريد الإلكتروني مطلوب",
+          "invalidEmail": "صيغة البريد الإلكتروني غير صحيحة",
+          "passwordRequired": "كلمة المرور مطلوبة",
+          "passwordMin": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+          "invalidPermission": "مستوى صلاحية غير صالح",
+          "invalidPosition": "منصب غير صالح"
         }
       }
     },
@@ -1714,6 +1726,11 @@
           "deleteTitle": "حذف الموقع",
           "deleteDescription": "هل أنت متأكد من حذف هذا الموقع؟"
         }
+      },
+      "validation": {
+        "nameEnRequired": "الاسم الإنجليزي مطلوب",
+        "nameArRequired": "الاسم العربي مطلوب",
+        "siteNameRequired": "اسم الموقع مطلوب"
       }
     },
     "usersPermissions": {

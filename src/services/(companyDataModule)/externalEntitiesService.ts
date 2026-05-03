@@ -70,7 +70,7 @@ export const externalEntitiesService = {
 
   // Toggle User Status (Active/Inactive)
   toggleExternalEntityUserStatus: async (userId: string, isActive: boolean) => {
-    const { data } = await axiosInstance.patch(`${API_BASE_URL}/users/${userId}/toggle`, {
+    const { data } = await axiosInstance.patch(`${API_BASE_URL}/users/${userId}/toggle?isActive=${isActive}`, {
       params: { userId, isActive }
     })
 

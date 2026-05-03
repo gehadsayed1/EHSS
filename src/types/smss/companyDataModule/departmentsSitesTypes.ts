@@ -9,11 +9,10 @@ export interface DepartmentSearchParams {
   isActive?: boolean
   parentDepartmentId?: string | null
 }
-
-export const departmentSchema = (dictionary: any) =>
+export const departmentSchema = (t: any) =>
   v.object({
-    name: v.pipe(v.string(), v.nonEmpty('English name is required')),
-    nameAr: v.pipe(v.string(), v.nonEmpty('الاسم العربي مطلوب')),
+    name: v.pipe(v.string(), v.nonEmpty(t.validation.nameEnRequired)),
+    nameAr: v.pipe(v.string(), v.nonEmpty(t.validation.nameArRequired)),
     description: v.nullish(v.string()),
     descriptionAr: v.nullish(v.string()),
     managerId: v.nullish(v.nullable(v.string())),
@@ -40,10 +39,10 @@ export interface SiteSearchParams {
   SearchTerm?: string
   isActive?: boolean
 }
-export const siteSchema = (dictionary: any) =>
+export const siteSchema = (t: any) =>
   v.object({
-    name: v.pipe(v.string(), v.nonEmpty('Site name is required')),
-    nameAr: v.pipe(v.string(), v.nonEmpty('اسم الموقع مطلوب')),
+    name: v.pipe(v.string(), v.nonEmpty(t.validation.siteNameRequired)),
+    nameAr: v.pipe(v.string(), v.nonEmpty(t.validation.nameArRequired)),
     location: v.optional(v.string()),
     latitude: v.optional(v.string()),
     longitude: v.optional(v.string()),

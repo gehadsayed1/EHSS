@@ -34,29 +34,21 @@ export interface ExternalEntityParams {
   isActive?: boolean
   entityType?: string
 }
-
-export const externalEntitiesSchema = (dictionary: any) =>
+export const externalEntitiesSchema = (t: any) =>
   v.object({
     id: v.optional(v.string()),
 
-    name: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.nameRequired || 'Name is required')),
+    name: v.pipe(v.string(), v.nonEmpty(t.validation.nameRequired)),
 
-    nameAr: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.nameArRequired || 'الاسم العربي مطلوب')),
+    nameAr: v.pipe(v.string(), v.nonEmpty(t.validation.nameArRequired)),
 
-    entityType: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.entityTypeRequired || 'Entity type is required')),
+    entityType: v.pipe(v.string(), v.nonEmpty(t.validation.entityTypeRequired)),
 
-    contactPerson: v.pipe(
-      v.string(),
-      v.nonEmpty(dictionary?.validation?.contactPersonRequired || 'Contact person is required')
-    ),
+    contactPerson: v.pipe(v.string(), v.nonEmpty(t.validation.contactPersonRequired)),
 
-    phoneNumber: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.phoneRequired || 'Phone number is required')),
+    phoneNumber: v.pipe(v.string(), v.nonEmpty(t.validation.phoneRequired)),
 
-    email: v.pipe(
-      v.string(),
-      v.nonEmpty(dictionary?.validation?.emailRequired || 'Email is required'),
-      v.email(dictionary?.validation?.emailInvalid || 'Invalid email')
-    ),
+    email: v.pipe(v.string(), v.nonEmpty(t.validation.emailRequired), v.email(t.validation.emailInvalid)),
 
     address: v.nullish(v.string()),
     addressAr: v.nullish(v.string()),
@@ -85,27 +77,23 @@ export enum Position {
   ADMIN = 'admin',
   REPRESENTATIVE = 'representative'
 }
-export const entityUserSchema = (dictionary: any) =>
+export const entityUserSchema = (t: any) =>
   v.object({
     externalEntityId: v.optional(v.string()),
 
-    fullName: v.pipe(v.string(), v.nonEmpty('Name is required')),
+    fullName: v.pipe(v.string(), v.nonEmpty(t.validation.required)),
 
     fullNameAr: v.optional(v.string()),
 
-    email: v.pipe(v.string(), v.nonEmpty('Email is required'), v.email('Invalid email format')),
+    email: v.pipe(v.string(), v.nonEmpty(t.validation.emailRequired), v.email(t.validation.invalidEmail)),
 
-    password: v.pipe(
-      v.string(),
-      v.nonEmpty('Password is required'),
-      v.minLength(8, 'Password must be at least 8 characters')
-    ),
+    password: v.pipe(v.string(), v.nonEmpty(t.validation.passwordRequired), v.minLength(8, t.validation.passwordMin)),
 
     phoneNumber: v.optional(v.string()),
 
-    permissionLevel: v.picklist(Object.values(PermissionLevel), 'Invalid permission level'),
+    permissionLevel: v.picklist(Object.values(PermissionLevel), t.validation.invalidPermission),
 
-    position: v.picklist(Object.values(Position), 'Invalid position'),
+    position: v.picklist(Object.values(Position), t.validation.invalidPosition),
 
     isPrimary: v.boolean()
   })

@@ -423,9 +423,6 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                     name='departmentId'
                     control={control}
                     render={({ field: { onChange, value } }) => {
-                      const selectedDepartment =
-                        options.departments.find((dep: DepartmentType) => dep.id === value) || null
-
                       return (
                         <Autocomplete
                           options={options.departments}

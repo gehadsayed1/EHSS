@@ -211,6 +211,8 @@ const LicensesTableList = () => {
 
       columnHelper.accessor('id', {
         header: dictionary['shared'].Actions,
+        id: 'actions',
+
         cell: ({ row }) => (
           <div className='flex items-center'>
             {/* Edit */}
@@ -436,7 +438,7 @@ const LicensesTableList = () => {
                           columns: useMemo(() => {
                             return columns.filter(col => col.id !== 'actions')
                           }, [columns]),
-                          title: locale == 'ar' ? 'تقرير أدوار السلامة' : 'Safety Roles Report',
+                          title: locale == 'ar' ? 'تقرير التراخيص' : 'Licenses Report',
                           isRtl: locale == 'ar' ? true : false
                         }}
                       />
