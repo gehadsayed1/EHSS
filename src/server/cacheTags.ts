@@ -86,5 +86,11 @@ export const CACHE_TAGS = {
   /** Audit log list — append-only, never invalidated by mutations in this app */
   auditLogs: 'audit-logs',
   /** Audit log statistics — revalidate when new logs arrive */
-  auditLogStats: 'audit-log-stats'
+  auditLogStats: 'audit-log-stats',
+
+  // ── NIOSH Lifting Analysis domain ──────────────────────────────────────────
+  /** Invalidate: calculate-and-save, delete */
+  niosh: 'niosh',
+  /** Invalidate: update of a specific NIOSH analysis record */
+  nioshById: (id: string) => `niosh-${id}`
 } as const

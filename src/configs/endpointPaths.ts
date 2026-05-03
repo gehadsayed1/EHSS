@@ -203,5 +203,12 @@ export const ENDPOINT_PATHS = {
     recent: '/AuditLogs/recent',
     statistics: '/AuditLogs/statistics',
     export: '/AuditLogs/export'
+  },
+
+  niosh: {
+    calculate: '/Niosh/calculate',
+    calculateAndSave: '/Niosh/calculate-and-save',
+    analyses: '/Niosh/analyses',
+    byId: (id: string) => `/Niosh/analysis/${id}`
   }
 }

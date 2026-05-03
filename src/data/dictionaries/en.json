@@ -214,7 +214,9 @@
     },
     "lookups_title": "Lookup Management",
     "lookups_list": "Lookups",
-    "lookups_statistics": "Lookup Statistics"
+    "lookups_statistics": "Lookup Statistics",
+    "niosh_title": "NIOSH Lifting Analysis",
+    "niosh_list": "Lifting Analyses"
   },
   "register": {
     "title": "Sign up to access your dashboard and manage your system easily.",
@@ -4059,6 +4061,187 @@
         "completedCourses": "Completed Courses",
         "activeCertificates": "Active Certificates"
       }
+    }
+  },
+  "niosh": {
+    "common": {
+      "noResults": "No Results Found",
+      "noResultsHint": "Try adjusting your search or filter criteria.",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "save": "Save",
+      "loading": "Loading...",
+      "saving": "Saving..."
+    },
+    "enums": {
+      "riskLevel": {
+        "0": "Safe",
+        "1": "Moderate Risk",
+        "2": "High Risk"
+      },
+      "unitSystem": {
+        "0": "Metric",
+        "1": "Imperial"
+      },
+      "coupling": {
+        "0": "Good",
+        "1": "Fair",
+        "2": "Poor"
+      }
+    },
+    "table": {
+      "title": "NIOSH Lifting Analysis",
+      "subtitle": "Manage and review ergonomic lifting assessments",
+      "addNew": "New Analysis",
+      "noAnalyses": "No analyses yet",
+      "noAnalysesHint": "Create your first NIOSH lifting analysis to get started.",
+      "columns": {
+        "taskName": "Task Name",
+        "employee": "Employee",
+        "department": "Department",
+        "riskLevel": "Risk Level",
+        "liftingIndex": "LI",
+        "rwl": "RWL (kg)",
+        "date": "Date",
+        "actions": "Actions"
+      },
+      "actions": {
+        "delete": "Delete Analysis"
+      },
+      "delete": {
+        "title": "Delete Analysis",
+        "message": "Are you sure you want to delete the analysis \"{taskName}\"? This action cannot be undone.",
+        "success": "Analysis deleted successfully.",
+        "failed": "Failed to delete analysis."
+      },
+      "snackbar": {
+        "created": "Analysis saved successfully.",
+        "loadFailed": "Failed to load analyses."
+      }
+    },
+    "filters": {
+      "label": "Filters",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Search analyses…",
+      "allRiskLevels": "All Risk Levels",
+      "allDepartments": "All Departments",
+      "clearAll": "Clear all",
+      "results": "results"
+    },
+    "form": {
+      "title": "New NIOSH Lifting Analysis",
+      "subtitle": "Calculate the Lifting Index and Recommended Weight Limit",
+      "cancel": "Cancel",
+      "calculate": "Calculate",
+      "calculating": "Calculating...",
+      "save": "Save Analysis",
+      "saving": "Saving...",
+      "calculateFailed": "Calculation failed. Please check your inputs.",
+      "saveFailed": "Failed to save analysis.",
+      "saveNotPersisted": "Analysis was calculated but could not be saved by the server. Please try again.",
+      "analystRequired": "Analyst is required.",
+      "sections": {
+        "taskInfo": "Task Information",
+        "measurements": "Lifting Parameters",
+        "distances": "Distances & Angles",
+        "conditions": "Frequency & Load",
+        "results": "Calculate & Review",
+        "inputSummary": "Input Summary"
+      },
+      "wizard": {
+        "stepTaskInfo": "Task Info",
+        "stepParameters": "Parameters",
+        "stepResults": "Results"
+      },
+      "back": "Back",
+      "next": "Next",
+      "recalculate": "Recalculate",
+      "fields": {
+        "taskName": "Task Name",
+        "taskDescription": "Task Description",
+        "locationName": "Location",
+        "department": "Department",
+        "employee": "Employee",
+        "analyst": "Analyst",
+        "notes": "Notes",
+        "unitSystem": "Unit System",
+        "h": "H — Horizontal Distance",
+        "v": "V — Vertical Distance",
+        "d": "D — Vertical Travel Distance",
+        "a": "A — Asymmetry Angle",
+        "f": "F — Lifting Frequency",
+        "duration": "Duration",
+        "coupling": "Coupling Quality",
+        "loadWeight": "Load Weight"
+      },
+      "placeholders": {
+        "taskName": "e.g. Warehouse box lifting",
+        "taskDescription": "Describe the lifting task...",
+        "locationName": "e.g. Warehouse A",
+        "selectDepartment": "— Select Department —",
+        "selectEmployee": "— Select Employee —",
+        "selectAnalyst": "— Select Analyst —",
+        "notes": "Additional notes..."
+      },
+      "tooltips": {
+        "h": "Horizontal distance from the midpoint between the ankles to the midpoint between the hands (cm)",
+        "v": "Vertical distance of the hands from the floor at the origin of the lift (cm)",
+        "d": "Vertical travel distance of the hands between the origin and destination of the lift (cm)",
+        "a": "Angle of asymmetry (0°–135°). Measures the angular displacement of the load from the sagittal plane",
+        "f": "Average number of lifts per minute over the task duration",
+        "duration": "1 = ≤1 hour, 2 = 1–2 hours, 3 = 2–8 hours",
+        "coupling": "Quality of the hand-to-object coupling (grip)",
+        "loadWeight": "Weight of the object being lifted"
+      },
+      "unitOptions": {
+        "metric": "Metric (cm / kg)",
+        "imperial": "Imperial (in / lb)"
+      },
+      "durationOptions": {
+        "short": "≤ 1 hour",
+        "medium": "1 – 2 hours",
+        "long": "2 – 8 hours"
+      },
+      "couplingOptions": {
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor"
+      },
+      "units": {
+        "liftsPerMin": "lifts/min"
+      }
+    },
+    "result": {
+      "title": "Calculation Result",
+      "liftingIndex": "Lifting Index (LI)",
+      "rwl": "RWL (kg)",
+      "riskLevel": "Risk Level",
+      "safe": "Safe",
+      "moderate": "Moderate Risk",
+      "high": "High Risk",
+      "alertSafe": "This lifting task is within safe limits. The Lifting Index is below 1.0.",
+      "alertModerate": "This lifting task poses a moderate risk. Consider ergonomic improvements to reduce the Lifting Index.",
+      "alertHigh": "This lifting task poses a high risk of musculoskeletal injury. Immediate ergonomic intervention is required."
+    },
+    "guidance": {
+      "title": "Lifting Technique Guide",
+      "subtitle": "Proper vs Improper Lifting",
+      "imageAlt": "Proper vs Improper Lifting Techniques",
+      "descriptionTitle": "Why Proper Lifting Matters",
+      "description": "Improper lifting is a leading cause of musculoskeletal disorders. The NIOSH Lifting Equation helps determine safe lifting limits to protect workers from injury.",
+      "tipsTitle": "Key Principles",
+      "tips": [
+        "Keep load close to the body",
+        "Bend knees, not the back",
+        "Avoid twisting while lifting",
+        "Use smooth, controlled movements"
+      ],
+      "riskLegendTitle": "Lifting Index (LI) Guide",
+      "liSafe": "LI < 1 — Safe",
+      "liModerate": "LI 1–3 — Moderate Risk",
+      "liHigh": "LI > 3 — High Risk"
     }
   }
 }
