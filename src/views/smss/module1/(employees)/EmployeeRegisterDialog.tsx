@@ -184,7 +184,8 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
 
   const [tabValue, setTabValue] = useState<TabType>('basic')
 
-  const handleSaveAndNext = async () => {
+  const handleSaveAndNext = async (e: any) => {
+    if (e) e.preventDefault()
     const currentFields = fieldsByTab[tabValue]
 
     const isTabValid = await trigger(currentFields as any)
@@ -922,7 +923,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
             </Button>
 
             {tabValue === 'basic' ? (
-              <Button variant='contained' type='button' onClick={() => handleSaveAndNext()}>
+              <Button variant='contained' type='button' onClick={handleSaveAndNext}>
                 {shared?.next || 'Next'}
               </Button>
             ) : (

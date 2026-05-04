@@ -1474,6 +1474,7 @@
           "permissionLevel": "مستوى الصلاحية",
           "status": "الحالة",
           "statusRole": "حالة الدور",
+          "statusUser": "حالة المستخدم",
           "actions": "الإجراءات"
         },
         "tooltips": {

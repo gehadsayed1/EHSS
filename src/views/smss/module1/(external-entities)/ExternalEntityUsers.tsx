@@ -186,7 +186,7 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
       }),
 
       columnHelper.accessor('isPrimary', {
-        header: tUsers.table.statusRole,
+        header: tUsers.table.statusUser,
         cell: ({ row }) => (
           <Typography>{row.original.isPrimary ? tUsers.statusRole.primary : tUsers.statusRole.secondary}</Typography>
         )
@@ -268,19 +268,28 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
               </span>
             </Tooltip>
             {/* Delete */}
-            <Tooltip title={tUsers.tooltips.delete}>
+            <Tooltip
+              title={
+                row.original.isPrimary
+                  ? locale == 'ar'
+                    ? 'تغيير حالة المستخدم'
+                    : 'Change User Primary'
+                  : tUsers.tooltips.delete
+              }
+            >
               <span>
                 <OpenDialogOnElementClick
                   element={IconButton}
                   elementProps={{
-                    children: <i className='ri-delete-bin-line text-error' />
+                    children: <i className='ri-delete-bin-line text-error' />,
+                    disabled: row.original.isPrimary
                   }}
                   dialog={GlobalConfirmationDialog}
                   dialogProps={{
                     type: 'delete',
-                    id: row.original.userId,
+                    id: row.original.id,
                     title: tUsers.tooltips.delete,
-                    actionService: () => externalEntitiesService.deleteExternalEntityUser(row.original.userId),
+                    actionService: () => externalEntitiesService.deleteExternalEntityUser(row.original.id),
                     refetch
                   }}
                 />

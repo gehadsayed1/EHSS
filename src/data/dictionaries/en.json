@@ -1473,7 +1473,8 @@
           "permissionLevel": "Permission Level",
           "status": "Status",
           "actions": "Actions",
-          "statusRole": "Role Status"
+          "statusRole": "Role Status",
+          "statusUser": "User Status"
         },
         "tooltips": {
           "view": "View Details",
