@@ -139,7 +139,7 @@ export default function CompanyInfo() {
     console.error('Form Errors:', errors)
   }
 
-  const defaultPos: [number, number] = [30.0444, 31.2357]
+  const defaultPos: [number, number] = [24.7136, 46.6753]
   const [pos, setPos] = useState<[number, number]>(defaultPos)
   const params = useParams()
 
@@ -512,7 +512,7 @@ export default function CompanyInfo() {
                 </div>
                 <div className='grid grid-cols-1 p-[16px] rounded-[24px] bg-[var(--c1-bg-color)] col-span-2 mt-[8px] gap-4'>
                   <div className='overflow-hidden rounded-[24px]'>
-                    <DynamicMap value={pos} onChange={handleMapUpdate} />
+                    <DynamicMap key={`${pos[0]}-${pos[1]}`} value={pos} onChange={handleMapUpdate} />
                   </div>
                 </div>
 
