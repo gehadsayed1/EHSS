@@ -256,7 +256,8 @@ const SessionDetailsView = () => {
   const st = getStatusDisplay(session.status, locale)
   const planned = isPlannedStatus(session.status)
   const inProgress = isInProgressStatus(session.status)
-  const programTitle = locale === 'ar' ? session.programNameAr : session.programName
+  const programTitleRaw = locale === 'ar' ? session.programNameAr : session.programName
+  const programTitle = programTitleRaw?.trim() || session.sessionNumber || '—'
   const trainerName = getSessionTrainerDisplayName(session, locale)
   const location = locale === 'ar' ? session.locationAr : session.location
   const plannedN = session.plannedParticipants ?? session.capacity ?? 0

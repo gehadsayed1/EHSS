@@ -190,8 +190,14 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
       <Card variant='outlined'>
         <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
           <Grid container spacing={3}>
-            <DetailRow label={t.employee || (locale === 'ar' ? 'الموظف' : 'Employee')} value={cert.employeeName || cert.employeeId} />
-            <DetailRow label={t.program || (locale === 'ar' ? 'البرنامج' : 'Program')} value={cert.programName || cert.programId} />
+            <DetailRow
+              label={t.employee || (locale === 'ar' ? 'الموظف' : 'Employee')}
+              value={cert.employeeName?.trim() || '—'}
+            />
+            <DetailRow
+              label={t.program || (locale === 'ar' ? 'البرنامج' : 'Program')}
+              value={cert.programName?.trim() || '—'}
+            />
             <DetailRow label={t.issueDate || (locale === 'ar' ? 'تاريخ الإصدار' : 'Issue Date')} value={formatDate(cert.issueDate)} />
             <DetailRow
               label={t.expiryDate || (locale === 'ar' ? 'تاريخ الانتهاء' : 'Expiry Date')}

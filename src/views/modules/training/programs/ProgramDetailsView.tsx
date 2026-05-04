@@ -99,7 +99,10 @@ const ProgramDetailsView = ({ programId, programData, onClose, onStatusChange }:
     )
   }
 
-  const name = locale === 'ar' ? program.nameAr : program.name
+  const name =
+    (locale === 'ar' ? program.nameAr : program.name)?.trim() ||
+    program.programNumber ||
+    '—'
   const objective = locale === 'ar' ? program.objectiveAr : program.objective
 
   let statusColor: any = 'default'

@@ -1,7 +1,10 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import type { TrainingCertificate } from '@/services/training/certificates'
-import { getCertificatesPaged, type GetCertificatesPagedParams } from '@/services/training/certificates'
+import {
+  getCertificatesPaged,
+  type GetCertificatesPagedParams,
+  type TrainingCertificate
+} from '@/services/training/certificates'
 
 const DEFAULT_META = {
   totalCount: 0,
@@ -38,6 +41,7 @@ export const useTrainingCertificates = (initialParams: GetCertificatesPagedParam
       })
     } catch (err: unknown) {
       const e = err as { name?: string; code?: string; message?: string }
+
       if (e.name !== 'CanceledError' && e.code !== 'ERR_CANCELED') {
         setError(e.message || 'Failed to fetch certificates')
       }

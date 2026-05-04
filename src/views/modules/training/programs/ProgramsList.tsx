@@ -210,7 +210,8 @@ const ProgramsList = () => {
       header: t.programTitle || 'Title',
       cell: info => {
         const row = info.row.original
-        const title = locale === 'ar' ? row.nameAr : row.name
+        const raw = locale === 'ar' ? row.nameAr : row.name
+        const title = raw?.trim() || '—'
 
         return (
           <Typography
@@ -565,7 +566,13 @@ const ProgramsList = () => {
 
       <DeleteConfirmDialog
         open={deleteDialogOpen}
-        itemName={programToDelete ? (locale === 'ar' ? programToDelete.nameAr : programToDelete.name) : ''}
+        itemName={
+          programToDelete
+            ? (locale === 'ar' ? programToDelete.nameAr : programToDelete.name)?.trim() ||
+              programToDelete.programNumber ||
+              '—'
+            : ''
+        }
         deleting={deleting}
         onClose={() => setDeleteDialogOpen(false)}
         onConfirm={handleConfirmDelete}

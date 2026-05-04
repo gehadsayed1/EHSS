@@ -5,7 +5,6 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 
 import {
-  Card,
   Typography,
   Button,
   TablePagination,
@@ -14,12 +13,11 @@ import {
   Chip,
   TextField,
   InputAdornment,
-  CircularProgress,
   MenuItem,
   Tooltip
 } from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
-import { createColumnHelper, flexRender, getCoreRowModel, useReactTable, getFilteredRowModel } from '@tanstack/react-table'
+import { createColumnHelper, getCoreRowModel, useReactTable, getFilteredRowModel } from '@tanstack/react-table'
 import type { FilterFn } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
@@ -31,9 +29,13 @@ import SessionFormDrawer from './SessionFormDrawer'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useTrainingSessions } from '@/hooks/useTrainingSessions'
+import {
+  fetchPlanLookupForSessions,
+  fetchProgramLookupForSessions,
+  type ProgramLookupItem
+} from '@/services/training/sessionLookups'
 import { deleteSession } from '@/services/training/sessions'
 import { getSessionTrainerDisplayName, type TrainingSession } from '@/types/training'
-import { SessionStatus } from '@/types/training'
 import SharedTable from '@/components/table/SharedTable'
 
 declare module '@tanstack/table-core' {
@@ -118,17 +120,6 @@ return
   )
 }
 
-const getStatusDisplay = (status: string | number, locale: string) => {
-  const s = String(status).toLowerCase()
-
-  if (s === '0' || s === 'planned') return { label: locale === 'ar' ? 'مخطط' : 'Planned', color: 'warning', icon: '🟡' }
-  if (s === '1' || s === 'in_progress' || s === 'inprogress' || s === 'in progress') return { label: locale === 'ar' ? 'قيد التنفيذ' : 'In Progress', color: 'info', icon: '🔵' }
-  if (s === '2' || s === 'completed') return { label: locale === 'ar' ? 'مكتمل' : 'Completed', color: 'success', icon: '✅' }
-  if (s === '3' || s === 'cancelled') return { label: locale === 'ar' ? 'ملغي' : 'Cancelled', color: 'default', icon: '⚫' }
-
-return { label: status, color: 'default', icon: '' }
-}
-
 const SessionsList = () => {
   const { lang: locale } = useParams()
   const router = useRouter()
@@ -147,8 +138,74 @@ const SessionsList = () => {
     page: 1,
     pageSize: 10,
     searchTerm: '',
-    status: ''
+    status: '',
+    programId: undefined,
+    planId: undefined
   })
+
+  const [programOptions, setProgramOptions] = useState<ProgramLookupItem[]>([])
+  const [planOptions, setPlanOptions] = useState<ProgramLookupItem[]>([])
+  const [lookupsLoading, setLookupsLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        setLookupsLoading(true)
+        const [progs, plans] = await Promise.all([
+          fetchProgramLookupForSessions(),
+          fetchPlanLookupForSessions()
+        ])
+        if (!cancelled) {
+          setProgramOptions(progs)
+          setPlanOptions(plans)
+        }
+      } catch (e) {
+        console.error(e)
+        if (!cancelled) toast.error(t.filtersLoadFailed || shared.messages?.error || 'Failed to load filters')
+      } finally {
+        if (!cancelled) setLookupsLoading(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [shared.messages?.error, t.filtersLoadFailed])
+
+  const lookupLabel = useCallback(
+    (row: ProgramLookupItem) => {
+      if (locale === 'ar' && row.nameAr?.trim()) return row.nameAr.trim()
+      if (row.name?.trim()) return row.name.trim()
+      return row.label?.trim() || ''
+    },
+    [locale]
+  )
+
+  /** Lookup rows must never show raw GUID as visible label. */
+  const lookupOptionLabel = useCallback(
+    (row: ProgramLookupItem) => {
+      const text = lookupLabel(row)
+      if (text && text !== row.id) return text
+      return t.lookupNoName || ''
+    },
+    [lookupLabel, t.lookupNoName]
+  )
+
+  const statusChipDisplay = useCallback(
+    (status: string | number) => {
+      const s = String(status).toLowerCase()
+      if (s === '0' || s === 'planned')
+        return { label: t.statusPlanned || 'Planned', color: 'warning' as const, icon: '🟡' }
+      if (s === '1' || s === 'in_progress' || s === 'inprogress' || s === 'in progress')
+        return { label: t.statusInProgress || 'In progress', color: 'info' as const, icon: '🔵' }
+      if (s === '2' || s === 'completed')
+        return { label: t.statusCompleted || 'Completed', color: 'success' as const, icon: '✅' }
+      if (s === '3' || s === 'cancelled')
+        return { label: t.statusCancelled || 'Cancelled', color: 'default' as const, icon: '⚫' }
+      return { label: String(status), color: 'default' as const, icon: '' }
+    },
+    [t]
+  )
 
   // Delete Dialog State
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
@@ -199,14 +256,15 @@ const SessionsList = () => {
 
   const columns = useMemo(() => [
     columnHelper.accessor('sessionNumber', {
-      header: t.sessionCode || 'Code',
+      header: t.hdrCode || t.sessionCode || 'Code',
       cell: info => <Typography variant='body2'>{info.getValue() || '—'}</Typography>
     }),
     columnHelper.accessor('programName', {
-      header: t.program || 'Program',
+      header: t.hdrProgram || t.program || 'Program',
       cell: info => {
         const row = info.row.original
-        const name = locale === 'ar' ? row.programNameAr : row.programName
+        const raw = locale === 'ar' ? row.programNameAr : row.programName
+        const name = raw?.trim() || '—'
 
 
 return <Typography color='text.primary' sx={{ fontWeight: 500 }}>{name}</Typography>
@@ -223,13 +281,13 @@ return <Typography variant='body2'>{name || '—'}</Typography>
       }
     }),
     columnHelper.accessor('startDate', {
-      header: t.startDate || 'Start Date',
+      header: t.hdrStartDate || t.startDate || 'Start date',
       cell: info => <Typography variant='body2'>{new Date(info.getValue()).toLocaleDateString()}</Typography>
     }),
     columnHelper.accessor('status', {
-      header: t.status || 'Status',
+      header: t.hdrStatus || t.status || 'Status',
       cell: info => {
-        const display = getStatusDisplay(info.getValue() as string | number, locale as string)
+        const display = statusChipDisplay(info.getValue() as string | number)
 
 
 return (
@@ -245,7 +303,7 @@ return (
     }),
     columnHelper.display({
       id: 'attendees',
-      header: t.attendees || 'Attendees',
+      header: t.hdrAttendees || t.attendees || 'Attendees',
       cell: info => {
         const row = info.row.original
         const actual = row.actualParticipants ?? row.attendeesCount ?? 0
@@ -260,7 +318,7 @@ return (
     }),
     columnHelper.display({
       id: 'actions',
-      header: shared.actions || 'Actions',
+      header: t.hdrActions || shared.actions || 'Actions',
       cell: info => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Tooltip title={shared.view || 'View'}>
@@ -284,7 +342,7 @@ return (
         </Box>
       )
     })
-  ], [t, locale, shared, router, openEditDrawer, handleDeleteClick])
+  ], [t, locale, shared, router, openEditDrawer, handleDeleteClick, statusChipDisplay])
 
   const table = useReactTable({
     data,
@@ -317,26 +375,29 @@ return (
               {t.title || 'Training Sessions'}
             </Typography>
             <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-              {shared.list || 'Sessions List'}
+              {t.list || shared.list || 'Sessions list'}
             </Typography>
           </Box>
         </Box>
       </Box>
 
-      {/* Action & Filters Bar */}
+      {/* Search & filters — single row (scroll on narrow screens) */}
       <Box
         sx={{
           display: 'flex',
-          flexWrap: 'wrap',
+          flexDirection: 'row',
+          flexWrap: 'nowrap',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 3,
-          mb: 6
+          gap: 2,
+          mb: 6,
+          width: '100%',
+          overflowX: 'auto',
+          pb: 0.5,
+          scrollbarWidth: 'thin'
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
         <DebouncedInput
-          placeholder={(shared.Search || 'Search') + '...'}
+          placeholder={t.searchPlaceholder || `${shared.Search || 'Search'}…`}
           value={params.searchTerm || ''}
           onChange={value => setParams(prev => ({ ...prev, searchTerm: String(value), page: 1 }))}
           InputProps={{
@@ -347,7 +408,9 @@ return (
             )
           }}
           sx={{
-            minWidth: 220,
+            flex: '1 1 180px',
+            minWidth: 180,
+            maxWidth: 280,
             '& .MuiOutlinedInput-root': {
               borderRadius: '8px',
               bgcolor: 'action.hover'
@@ -358,11 +421,28 @@ return (
         <TextField
           select
           size='small'
-          value={params.status || ''}
-          onChange={e => setParams(prev => ({ ...prev, status: e.target.value as string, page: 1 }))}
-          SelectProps={{ displayEmpty: true }}
+          label={t.filterLabelProgram || t.program || 'Program'}
+          value={params.programId || ''}
+          onChange={e =>
+            setParams(prev => ({
+              ...prev,
+              programId: e.target.value || undefined,
+              page: 1
+            }))
+          }
+          disabled={lookupsLoading}
+          SelectProps={{
+            displayEmpty: true,
+            renderValue: selected => {
+              const id = String(selected ?? '')
+              if (!id) return t.filterAllPrograms || ''
+              const row = programOptions.find(p => p.id === id)
+              return row ? lookupOptionLabel(row) : (t.lookupNoName || '')
+            }
+          }}
           sx={{
-            minWidth: 160,
+            flex: '0 0 auto',
+            minWidth: 168,
             '& .MuiOutlinedInput-root': {
               borderRadius: '8px',
               bgcolor: 'action.hover',
@@ -371,25 +451,109 @@ return (
           }}
           suppressHydrationWarning
         >
-          <MenuItem value=''>{locale === 'ar' ? 'كل الحالات' : 'All Statuses'}</MenuItem>
-          <MenuItem value='Planned'>🟡 {locale === 'ar' ? 'مخطط' : 'Planned'}</MenuItem>
-          <MenuItem value='InProgress'>🔵 {locale === 'ar' ? 'قيد التنفيذ' : 'In Progress'}</MenuItem>
-          <MenuItem value='Completed'>✅ {locale === 'ar' ? 'مكتمل' : 'Completed'}</MenuItem>
-          <MenuItem value='Cancelled'>⚫ {locale === 'ar' ? 'ملغي' : 'Cancelled'}</MenuItem>
+          <MenuItem value=''>{t.filterAllPrograms || 'All programs'}</MenuItem>
+          {programOptions.map(p => (
+            <MenuItem key={p.id} value={p.id}>
+              {lookupOptionLabel(p)}
+            </MenuItem>
+          ))}
         </TextField>
-        </Box>
+
+        <TextField
+          select
+          size='small'
+          label={t.filterLabelPlan || t.plan || 'Plan'}
+          value={params.planId || ''}
+          onChange={e =>
+            setParams(prev => ({
+              ...prev,
+              planId: e.target.value || undefined,
+              page: 1
+            }))
+          }
+          disabled={lookupsLoading}
+          SelectProps={{
+            displayEmpty: true,
+            renderValue: selected => {
+              const id = String(selected ?? '')
+              if (!id) return t.filterAllPlans || ''
+              const row = planOptions.find(p => p.id === id)
+              return row ? lookupOptionLabel(row) : (t.lookupNoName || '')
+            }
+          }}
+          sx={{
+            flex: '0 0 auto',
+            minWidth: 168,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
+              '& fieldset': { border: 'none' }
+            }
+          }}
+          suppressHydrationWarning
+        >
+          <MenuItem value=''>{t.filterAllPlans || 'All plans'}</MenuItem>
+          {planOptions.map(p => (
+            <MenuItem key={p.id} value={p.id}>
+              {lookupOptionLabel(p)}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        <TextField
+          select
+          size='small'
+          label={t.filterLabelStatus || t.filterStatus || t.status || 'Status'}
+          value={params.status || ''}
+          onChange={e => setParams(prev => ({ ...prev, status: e.target.value as string, page: 1 }))}
+          SelectProps={{
+            displayEmpty: true,
+            renderValue: selected => {
+              const v = String(selected ?? '')
+              if (!v) return t.statusAll || ''
+              const d = statusChipDisplay(v)
+              return `${d.icon} ${d.label}`
+            }
+          }}
+          sx={{
+            flex: '0 0 auto',
+            minWidth: 168,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
+              '& fieldset': { border: 'none' }
+            }
+          }}
+          suppressHydrationWarning
+        >
+          <MenuItem value=''>{t.statusAll || 'All statuses'}</MenuItem>
+          <MenuItem value='Planned'>
+            🟡 {t.statusPlanned || 'Planned'}
+          </MenuItem>
+          <MenuItem value='InProgress'>
+            🔵 {t.statusInProgress || 'In progress'}
+          </MenuItem>
+          <MenuItem value='Completed'>
+            ✅ {t.statusCompleted || 'Completed'}
+          </MenuItem>
+          <MenuItem value='Cancelled'>
+            ⚫ {t.statusCancelled || 'Cancelled'}
+          </MenuItem>
+        </TextField>
 
         <Button
           variant='contained'
           startIcon={<i className='ri-add-line' />}
           onClick={openCreateDrawer}
           sx={{
+            flexShrink: 0,
+            marginInlineStart: 'auto',
             borderRadius: '8px',
-            px: 6,
-            py: 2.5,
+            px: { xs: 3, sm: 6 },
+            py: 2,
             fontWeight: 700,
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
-            marginRight: 10
+            whiteSpace: 'nowrap',
+            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)'
           }}
           suppressHydrationWarning
         >
@@ -399,7 +563,7 @@ return (
 
       <SharedTable
         table={table}
-        loading={loading}
+        loading={loading || lookupsLoading}
         columnsCount={columns.length}
         onRowClick={(row) => router.push(`/${locale}/training/sessions/${row.id}`)}
         emptyMessage={shared.No_data_available || 'No sessions found'}
@@ -416,7 +580,13 @@ return (
       />
       <DeleteConfirmDialog
         open={deleteDialogOpen}
-        itemName={sessionToDelete ? (locale === 'ar' ? sessionToDelete.programNameAr : sessionToDelete.programName) : ''}
+        itemName={
+          sessionToDelete
+            ? (locale === 'ar' ? sessionToDelete.programNameAr : sessionToDelete.programName)?.trim() ||
+              sessionToDelete.sessionNumber ||
+              '—'
+            : ''
+        }
         deleting={deleting}
         onClose={() => setDeleteDialogOpen(false)}
         onConfirm={handleConfirmDelete}

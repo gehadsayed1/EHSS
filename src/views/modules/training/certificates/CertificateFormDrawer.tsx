@@ -24,7 +24,7 @@ import { getEmployeesAll } from '@/services/employeesService'
 import { getProgramsList } from '@/services/training/programs'
 import { getSessionsPaged } from '@/services/training/sessions'
 import { createCertificate, uploadCertificateFile } from '@/services/training/certificates'
-import type { TrainingProgram } from '@/types/training'
+import type { TrainingProgram, TrainingSession } from '@/types/training'
 
 interface EmployeeOption { id: string; label: string }
 interface SessionOption { id: string; label: string }
@@ -132,7 +132,7 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
           const items = sessR.value?.items ?? []
           setSessions(
             items
-              .map((s: Record<string, unknown>) => {
+              .map((s: TrainingSession) => {
                 const id = String(s.id ?? '')
                 const label =
                   `${s.sessionNumber ?? ''} — ${locale === 'ar' ? (s.programNameAr ?? s.programName) : (s.programName ?? s.programNameAr)}`.trim() ||
@@ -272,13 +272,17 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
                     : undefined)
                 }
               >
-                {programs.map(p => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {locale === 'ar'
-                      ? (p.nameAr || p.name || p.programNumber)
-                      : (p.name || p.nameAr || p.programNumber)}
-                  </MenuItem>
-                ))}
+                {programs.map(p => {
+                  const label =
+                    (locale === 'ar' ? (p.nameAr?.trim() || p.name?.trim()) : (p.name?.trim() || p.nameAr?.trim())) ||
+                    p.programNumber ||
+                    '—'
+                  return (
+                    <MenuItem key={p.id} value={p.id}>
+                      {label}
+                    </MenuItem>
+                  )
+                })}
               </TextField>
             )}
           />

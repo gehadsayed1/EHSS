@@ -326,11 +326,17 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
                   suppressHydrationWarning
                 >
                   <MenuItem value=''>{locale === 'ar' ? '-- اختر برنامجاً --' : '-- Select Program --'}</MenuItem>
-                  {programs.map(p => (
-                    <MenuItem key={p.id} value={p.id}>
-                      {locale === 'ar' ? (p.nameAr || p.name) : p.name}
-                    </MenuItem>
-                  ))}
+                  {programs.map(p => {
+                    const label =
+                      (locale === 'ar' ? (p.nameAr?.trim() || p.name?.trim()) : (p.name?.trim() || p.nameAr?.trim())) ||
+                      p.programNumber ||
+                      '—'
+                    return (
+                      <MenuItem key={p.id} value={p.id}>
+                        {label}
+                      </MenuItem>
+                    )
+                  })}
                 </TextField>
               )}
             />

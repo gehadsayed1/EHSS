@@ -11,17 +11,19 @@ export type GetSessionsParams = GetProgramsParams & {
 
 export const getSessionsPaged = async (params: GetSessionsParams): Promise<PagedResult<TrainingSession>> => {
   try {
+    const query: Record<string, string | number | undefined> = {
+      Page: params.page,
+      PageSize: params.pageSize,
+      SearchTerm: params.searchTerm,
+      Status: params.status,
+      SortBy: params.sortBy,
+      SortOrder: params.sortOrder
+    }
+    if (params.programId) query.programId = params.programId
+    if (params.planId) query.planId = params.planId
+
     const response = await axiosInstance.get(ENDPOINT_PATHS.training.sessions.paged, {
-      params: {
-        Page: params.page,
-        PageSize: params.pageSize,
-        SearchTerm: params.searchTerm,
-        PlanId: params.planId,
-        ProgramId: params.programId,
-        Status: params.status,
-        SortBy: params.sortBy,
-        SortOrder: params.sortOrder
-      }
+      params: query
     })
 
     if (Array.isArray(response.data)) {

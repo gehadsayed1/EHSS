@@ -13,6 +13,9 @@ export const ENDPOINT_PATHS = {
       paged: '/Training/plans/paged',
       byId: (id: string) => `/Training/plans/${id}`,
     },
+    /** GET — dropdown options for session list filters. */
+    programLookup: '/Training/program-lookup',
+    planLookup: '/Training/plan-lookup',
     sessions: {
       base: '/Training/sessions',
       paged: '/Training/sessions/paged',
@@ -55,6 +58,8 @@ export const ENDPOINT_PATHS = {
     register: '/Auth/register'
   },
   departments: '/Departments/paged',
+  /** GET /Departments — full list (training program targets per README). */
+  departmentsAll: '/Departments',
   sites: '/Sites/paged',
   employees: '/Employees/paged',
   /** Full list for training session lookups (per API contract). */
