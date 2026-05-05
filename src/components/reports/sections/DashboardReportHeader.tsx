@@ -6,7 +6,7 @@ interface DashboardReportHeaderProps {
 
 const DashboardReportHeader = ({ locale = 'en' }: DashboardReportHeaderProps) => {
   const isRtl = locale === 'ar'
-  const logoSrc = '/images/logos/logoEhss.png'
+  const logoSrc = '/images/logos/joelight.svg'
 
   return (
     <Box sx={{ mb: 6 }}>
