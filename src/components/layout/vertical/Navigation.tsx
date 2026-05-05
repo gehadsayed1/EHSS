@@ -36,7 +36,7 @@ type Props = {
 }
 
 const StyledBoxForShadow = styled('div')(({ theme }) => ({
-  top: 60,
+  top: 150,
   left: -8,
   zIndex: 2,
   opacity: 0,
