@@ -122,7 +122,7 @@ const ExporTableModal = ({
   columns,
   title,
   isRtl,
-  logoSrc = '/images/logos/logoEhss.png'
+  logoSrc = '/images/logos/joelight.svg'
 }: ExporTableModalProps) => {
   const dictionary = useDictionary()
   const reportRef = useRef<HTMLDivElement>(null)

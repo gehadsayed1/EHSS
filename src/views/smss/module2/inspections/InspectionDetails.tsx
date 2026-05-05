@@ -95,7 +95,7 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
 
   // مرجع لتصوير قسم الـ Overview
   const reportRef = useRef<HTMLDivElement>(null)
-  const logoSrc = '/images/logos/logoEhss.png'
+  const logoSrc = '/images/logos/joelight.svg'
 
   // داخل InspectionDetails
   const [localAnswers, setLocalAnswers] = useState<any[]>(() => {
