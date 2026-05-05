@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import {
   Drawer,
   Box,
@@ -19,8 +19,7 @@ import {
   OutlinedInput,
   Select,
   FormControl,
-  InputLabel,
-  FormHelperText
+  InputLabel
 } from '@mui/material'
 import { toast } from 'react-hot-toast'
 
@@ -29,7 +28,8 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { createSession, getSessionById, updateSession } from '@/services/training/sessions'
 import { getProgramsList } from '@/services/training/programs'
 import { getPlansList } from '@/services/training/plans'
-import { getEmployeesAll } from '@/services/employeesService'
+import { getTrainingCoordinatorUsers, getUsers } from '@/services/usersService'
+import type { User } from '@/services/usersService'
 import { getExternalEntitiesAll } from '@/services/externalEntitesServices'
 import type { CreateSessionRequest, TrainingSession } from '@/types/training'
 
@@ -38,13 +38,12 @@ const DEFAULT_SESSION_FORM = {
   planId: '',
   startDate: null as Date | null,
   endDate: null as Date | null,
-  startTime: '',
-  endTime: '',
   location: '',
   locationAr: '',
   onlineLink: '',
   trainerId: '',
   externalTrainerName: '',
+  externalTrainerNameAr: '',
   plannedParticipants: 0,
   employeeIds: [] as string[]
 }
@@ -52,35 +51,33 @@ const DEFAULT_SESSION_FORM = {
 const isoToDate = (value: string | undefined): Date | null => {
   if (!value) return null
   const d = new Date(value)
+
   return Number.isNaN(d.getTime()) ? null : d
 }
 
-const toTimeInputValue = (value: string | undefined): string => {
-  if (!value) return ''
-  if (value.includes('T')) {
-    const d = new Date(value)
-    if (Number.isNaN(d.getTime())) return ''
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  }
-  return value.length >= 5 ? value.slice(0, 5) : value
-}
+const sessionToFormValues = (s: TrainingSession) => {
+  // Detail endpoint returns participants nested under `attendances`; list endpoint may use `employeeIds`.
+  const employeeIds =
+    Array.isArray(s.attendances) && s.attendances.length > 0
+      ? s.attendances.map(a => a.employeeId).filter(Boolean)
+      : (s.employeeIds ?? [])
 
-const sessionToFormValues = (s: TrainingSession) => ({
-  ...DEFAULT_SESSION_FORM,
-  programId: s.programId,
-  planId: s.planId || '',
-  startDate: isoToDate(s.startDate),
-  endDate: isoToDate(s.endDate),
-  startTime: toTimeInputValue(s.startTime),
-  endTime: toTimeInputValue(s.endTime),
-  location: s.location || '',
-  locationAr: s.locationAr || '',
-  onlineLink: s.onlineLink || '',
-  trainerId: s.trainerId || '',
-  externalTrainerName: s.externalTrainerName ?? '',
-  plannedParticipants: s.plannedParticipants ?? s.capacity ?? 0,
-  employeeIds: s.employeeIds ?? []
-})
+  return {
+    ...DEFAULT_SESSION_FORM,
+    programId: s.programId,
+    planId: s.planId || '',
+    startDate: isoToDate(s.startTime || s.startDate),
+    endDate: isoToDate(s.endTime || s.endDate),
+    location: s.location || '',
+    locationAr: s.locationAr || '',
+    onlineLink: s.onlineLink || '',
+    trainerId: s.trainerId || '',
+    externalTrainerName: s.externalTrainerName ?? '',
+    externalTrainerNameAr: s.externalTrainerNameAr ?? '',
+    plannedParticipants: s.plannedParticipants ?? s.capacity ?? 0,
+    employeeIds
+  }
+}
 
 interface SessionFormDrawerProps {
   open: boolean
@@ -97,10 +94,12 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
 
   const [saving, setSaving] = useState(false)
 
-  // Lookup Data
+  // Lookup Data — TrainerId references Users with the TrainingCoordinator role,
+  // employeeIds (participants) references all Users.
   const [programs, setPrograms] = useState<any[]>([])
   const [plans, setPlans] = useState<any[]>([])
-  const [employees, setEmployees] = useState<any[]>([])
+  const [coordinatorUsers, setCoordinatorUsers] = useState<User[]>([])
+  const [allUsers, setAllUsers] = useState<User[]>([])
   const [externalEntities, setExternalEntities] = useState<any[]>([])
 
   const {
@@ -115,21 +114,45 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
     defaultValues: DEFAULT_SESSION_FORM
   })
 
+  // Watch external trainer names to keep the external-entity select in sync with the form (e.g. on edit).
+  const watchedExtName = useWatch({ control, name: 'externalTrainerName' })
+  const watchedExtNameAr = useWatch({ control, name: 'externalTrainerNameAr' })
+
+  const selectedExternalEntityId = useMemo(() => {
+    if (!externalEntities.length) return ''
+
+    const en = (watchedExtName ?? '').trim()
+    const ar = (watchedExtNameAr ?? '').trim()
+
+    if (!en && !ar) return ''
+
+    const match = externalEntities.find((x: any) => {
+      const xName = (x.name ?? x.nameEn ?? x.title ?? '').trim()
+      const xNameAr = (x.nameAr ?? x.titleAr ?? '').trim()
+
+      return (en && xName === en) || (ar && xNameAr === ar)
+    })
+
+    return match ? String(match.id) : ''
+  }, [externalEntities, watchedExtName, watchedExtNameAr])
+
   useEffect(() => {
     if (!open) return
 
     const fetchLookups = async () => {
       try {
-        const [progs, plns, emps, exts] = await Promise.allSettled([
+        const [progs, plns, coords, users, exts] = await Promise.allSettled([
           getProgramsList(),
           getPlansList(),
-          getEmployeesAll(),
+          getTrainingCoordinatorUsers(),
+          getUsers(),
           getExternalEntitiesAll()
         ])
 
         if (progs.status === 'fulfilled') setPrograms(progs.value || [])
         if (plns.status === 'fulfilled') setPlans(plns.value || [])
-        if (emps.status === 'fulfilled') setEmployees(emps.value || [])
+        if (coords.status === 'fulfilled') setCoordinatorUsers(coords.value || [])
+        if (users.status === 'fulfilled') setAllUsers(users.value || [])
         if (exts.status === 'fulfilled') setExternalEntities(exts.value || [])
       } catch {
         // individual failures handled above
@@ -144,6 +167,7 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
 
     if (!editingSessionId) {
       reset({ ...DEFAULT_SESSION_FORM })
+
       return
     }
 
@@ -152,6 +176,7 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
     void (async () => {
       try {
         const s = await getSessionById(editingSessionId)
+
         if (!cancelled) reset(sessionToFormValues(s))
       } catch (error) {
         console.error(error)
@@ -175,67 +200,56 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
     try {
       setSaving(true)
 
-      const combineDateAndTime = (date: Date | null, time: string): Date | null => {
-        if (!date || !time || time.length < 4) return null
-        const [h, m] = time.split(':').map(v => Number.parseInt(v, 10))
-        if (Number.isNaN(h) || Number.isNaN(m)) return null
-        return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m, 0, 0)
-      }
+      const startInstant = data.startDate as Date | null
+      const endInstant = data.endDate as Date | null
 
-      const startInstant = combineDateAndTime(data.startDate, data.startTime)
-      const endInstant = combineDateAndTime(data.endDate, data.endTime)
       if (startInstant && endInstant && endInstant.getTime() < startInstant.getTime()) {
-        toast.error(
-          locale === 'ar'
-            ? 'تاريخ/وقت الانتهاء يجب أن يكون بعد البدء'
-            : 'End date/time must be on or after start date/time'
-        )
+        toast.error(t.validationEndAfterStart || 'End date/time must be on or after start date/time')
         setSaving(false)
+
         return
       }
 
-      // Format Date object => "2026-04-15T00:00:00"
-      const fmtDateOnly = (date: Date | null) => {
-        if (!date) return ''
-        const pad = (n: number) => String(n).padStart(2, '0')
-        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T00:00:00`
+      const fmtIso = (date: Date | null) => (date ? date.toISOString() : '')
+
+      // For regular text fields: trim, keep empty string
+      const trimOrString = (v: unknown): string => {
+        if (v == null || typeof v !== 'string') return ''
+
+        return v.trim()
       }
 
-      // Combine date (Date obj) + time string "HH:mm" => "2026-04-15T09:00:00"
-      const fmtDateTime = (date: Date | null, time: string) => {
-        if (!date || !time) return ''
-        const pad = (n: number) => String(n).padStart(2, '0')
-        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${time}:00`
-      }
-
-      const trimOrNull = (v: unknown) => {
+      // For GUID fields: return null if empty/blank so the backend doesn't reject a non-GUID string
+      const guidOrNull = (v: unknown): string | null => {
         if (v == null || typeof v !== 'string') return null
         const s = v.trim()
-        return s.length ? s : null
+
+        return s === '' ? null : s
       }
 
       const model: CreateSessionRequest = {
-        planId: trimOrNull(data.planId),
+        planId: guidOrNull(data.planId),
         programId: data.programId,
-        startDate: fmtDateOnly(data.startDate),
-        endDate: fmtDateOnly(data.endDate),
-        startTime: fmtDateTime(data.startDate, data.startTime),
-        endTime: fmtDateTime(data.endDate, data.endTime),
-        location: trimOrNull(data.location),
-        locationAr: trimOrNull(data.locationAr),
-        onlineLink: trimOrNull(data.onlineLink),
-        trainerId: trimOrNull(data.trainerId),
-        externalTrainerName: trimOrNull(data.externalTrainerName),
+        startDate: fmtIso(data.startDate),
+        endDate: fmtIso(data.endDate),
+        startTime: fmtIso(data.startDate),
+        endTime: fmtIso(data.endDate),
+        location: trimOrString(data.location),
+        locationAr: trimOrString(data.locationAr),
+        onlineLink: trimOrString(data.onlineLink),
+        trainerId: guidOrNull(data.trainerId),
+        externalTrainerName: trimOrString(data.externalTrainerName),
+        externalTrainerNameAr: trimOrString(data.externalTrainerNameAr),
         plannedParticipants: Number(data.plannedParticipants),
         employeeIds: Array.isArray(data.employeeIds) ? data.employeeIds : []
       }
 
       if (editingSessionId) {
         await updateSession(editingSessionId, model)
-        toast.success(shared.success || 'Session updated successfully')
+        toast.success(t.updateSuccess || 'Session updated successfully')
       } else {
         await createSession(model)
-        toast.success(shared.success || 'Session created successfully')
+        toast.success(t.createSuccess || 'Session created successfully')
       }
 
       reset({ ...DEFAULT_SESSION_FORM })
@@ -243,7 +257,7 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
       onRefresh()
     } catch (error) {
       console.error(error)
-      toast.error(shared.error || 'Failed to create session')
+      toast.error(t.saveFailed || shared.error || 'Failed to save session')
     } finally {
       setSaving(false)
     }
@@ -258,7 +272,7 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
       anchor='right'
       open={open}
       onClose={handleClose}
-      PaperProps={{ sx: { width: { xs: '100%', sm: 520 }, p: 0 } }}
+      PaperProps={{ sx: { width: { xs: '100%', sm: 700, lg: 780 }, p: 0 } }}
     >
       {/* Header */}
       <Box
@@ -273,12 +287,12 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
           bgcolor: 'background.paper'
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
           <Box
             sx={{
-              width: 40,
-              height: 40,
-              borderRadius: '10px',
+              width: 48,
+              height: 48,
+              borderRadius: '12px',
               bgcolor: 'primary.main',
               display: 'flex',
               alignItems: 'center',
@@ -286,11 +300,18 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               color: 'white'
             }}
           >
-            <i className='ri-calendar-event-line' style={{ fontSize: 20 }} />
+            <i className='ri-calendar-event-line' style={{ fontSize: 24 }} />
           </Box>
-          <Typography variant='h6' fontWeight={700}>
-            {editingSessionId ? (t.editSession || 'Edit Session') : (t.addNew || 'Add Session')}
-          </Typography>
+          <Box>
+            <Typography variant='h5' fontWeight={700} sx={{ lineHeight: 1.2 }}>
+              {editingSessionId ? t.editSession || 'Edit Session' : t.addNew || 'Add Session'}
+            </Typography>
+            <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+              {editingSessionId
+                ? t.formSubtitleEdit || 'Update this training session details'
+                : t.formSubtitleAdd || 'Schedule a new training session and assign trainer & participants'}
+            </Typography>
+          </Box>
         </Box>
         <IconButton onClick={handleClose} disabled={saving} size='small'>
           <i className='ri-close-line' />
@@ -301,19 +322,15 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
       <Box
         component='form'
         onSubmit={handleSubmit(onSubmit)}
-        sx={{ overflowY: 'auto', px: 5, py: 4, display: 'flex', flexDirection: 'column', gap: 4 }}
+        sx={{ overflowY: 'auto', px: { xs: 3, sm: 5 }, py: 4, display: 'flex', flexDirection: 'column', gap: 4 }}
       >
         {/* Program & Plan */}
         <Box>
-          <Typography variant='subtitle2' color='text.secondary' fontWeight={700} sx={{ mb: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            {locale === 'ar' ? 'البرنامج والخطة' : 'Program & Plan'}
-          </Typography>
-
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <Controller
               name='programId'
               control={control}
-              rules={{ required: locale === 'ar' ? 'البرنامج مطلوب' : 'Program is required' }}
+              rules={{ required: t.validationProgramRequired || 'Program is required' }}
               render={({ field }) => (
                 <TextField
                   {...field}
@@ -325,12 +342,13 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
                   sx={fieldSx}
                   suppressHydrationWarning
                 >
-                  <MenuItem value=''>{locale === 'ar' ? '-- اختر برنامجاً --' : '-- Select Program --'}</MenuItem>
+                  <MenuItem value=''>{t.selectProgramPlaceholder || '-- Select program --'}</MenuItem>
                   {programs.map(p => {
                     const label =
-                      (locale === 'ar' ? (p.nameAr?.trim() || p.name?.trim()) : (p.name?.trim() || p.nameAr?.trim())) ||
+                      (locale === 'ar' ? p.nameAr?.trim() || p.name?.trim() : p.name?.trim() || p.nameAr?.trim()) ||
                       p.programNumber ||
                       '—'
+
                     return (
                       <MenuItem key={p.id} value={p.id}>
                         {label}
@@ -349,14 +367,14 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
                   {...field}
                   select
                   fullWidth
-                  label={t.plan || 'Training Plan (Optional)'}
+                  label={t.plan || 'Training Plan'}
                   sx={fieldSx}
                   suppressHydrationWarning
                 >
-                  <MenuItem value=''>{locale === 'ar' ? '-- بدون خطة --' : '-- No Plan --'}</MenuItem>
+                  <MenuItem value=''>{t.selectPlanPlaceholder || '-- No plan --'}</MenuItem>
                   {plans.map(p => (
                     <MenuItem key={p.id} value={p.id}>
-                      {locale === 'ar' ? (p.titleAr || p.title || p.year) : (p.title || p.year)}
+                      {locale === 'ar' ? p.titleAr || p.title || p.year : p.title || p.year}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -369,27 +387,23 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
 
         {/* Date & Time */}
         <Box>
-          <Typography variant='subtitle2' color='text.secondary' fontWeight={700} sx={{ mb: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            {locale === 'ar' ? 'التاريخ والوقت' : 'Date & Time'}
-          </Typography>
-
-          {/* Row 1: Dates */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mb: 3 }}>
-            {/* Start Date */}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3 }}>
             <Controller
               name='startDate'
               control={control}
-              rules={{ required: locale === 'ar' ? 'تاريخ البدء مطلوب' : 'Start date is required' }}
+              rules={{ required: t.validationStartRequired || 'Start date/time is required' }}
               render={({ field }) => (
                 <AppReactDatepicker
                   selected={field.value}
                   onChange={(date: Date | null) => field.onChange(date)}
-                  dateFormat='dd/MM/yyyy'
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat='dd/MM/yyyy HH:mm'
                   popperPlacement='bottom-start'
                   customInput={
                     <TextField
                       fullWidth
-                      label={t.startDate || 'Start Date'}
+                      label={t.startDateTimeLabel || 'Start date & time'}
                       error={!!errors.startDate}
                       helperText={errors.startDate?.message as string}
                       sx={fieldSx}
@@ -400,21 +414,22 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               )}
             />
 
-            {/* End Date */}
             <Controller
               name='endDate'
               control={control}
-              rules={{ required: locale === 'ar' ? 'تاريخ الانتهاء مطلوب' : 'End date is required' }}
+              rules={{ required: t.validationEndRequired || 'End date/time is required' }}
               render={({ field }) => (
                 <AppReactDatepicker
                   selected={field.value}
                   onChange={(date: Date | null) => field.onChange(date)}
-                  dateFormat='dd/MM/yyyy'
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat='dd/MM/yyyy HH:mm'
                   popperPlacement='bottom-end'
                   customInput={
                     <TextField
                       fullWidth
-                      label={t.endDate || 'End Date'}
+                      label={t.endDateTimeLabel || 'End date & time'}
                       error={!!errors.endDate}
                       helperText={errors.endDate?.message as string}
                       sx={fieldSx}
@@ -425,59 +440,29 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               )}
             />
           </Box>
-
-          {/* Row 2: Times — native time inputs, side by side */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mt: 1 }}>
-            <TextField
-              fullWidth
-              type='time'
-              label={t.startTime || 'Start Time'}
-              InputLabelProps={{ shrink: true }}
-              error={!!errors.startTime}
-              helperText={errors.startTime?.message as string}
-              sx={fieldSx}
-              suppressHydrationWarning
-              {...register('startTime', { required: locale === 'ar' ? 'وقت البدء مطلوب' : 'Start time is required' })}
-            />
-            <TextField
-              fullWidth
-              type='time'
-              label={t.endTime || 'End Time'}
-              InputLabelProps={{ shrink: true }}
-              error={!!errors.endTime}
-              helperText={errors.endTime?.message as string}
-              sx={fieldSx}
-              suppressHydrationWarning
-              {...register('endTime', { required: locale === 'ar' ? 'وقت الانتهاء مطلوب' : 'End time is required' })}
-            />
-          </Box>
         </Box>
         <Divider />
 
         {/* Location */}
         <Box>
-          <Typography variant='subtitle2' color='text.secondary' fontWeight={700} sx={{ mb: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            {locale === 'ar' ? 'الموقع' : 'Location'}
-          </Typography>
-
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <TextField
               fullWidth
-              label={locale === 'ar' ? 'الموقع (إنجليزي)' : 'Location'}
+              label={t.locationEnLabel || 'Location (English)'}
               sx={fieldSx}
               suppressHydrationWarning
               {...register('location')}
             />
             <TextField
               fullWidth
-              label={locale === 'ar' ? 'الموقع (عربي)' : 'Location (Arabic)'}
+              label={t.locationArLabel || 'Location (Arabic)'}
               sx={fieldSx}
               suppressHydrationWarning
               {...register('locationAr')}
             />
             <TextField
               fullWidth
-              label={locale === 'ar' ? 'رابط الاجتماع الإلكتروني' : 'Online Meeting Link'}
+              label={t.onlineMeetingLinkLabel || 'Online meeting link'}
               placeholder='https://...'
               sx={fieldSx}
               suppressHydrationWarning
@@ -490,10 +475,6 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
 
         {/* Trainer */}
         <Box>
-          <Typography variant='subtitle2' color='text.secondary' fontWeight={700} sx={{ mb: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            {locale === 'ar' ? 'المدرب' : 'Trainer'}
-          </Typography>
-
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <Controller
               name='trainerId'
@@ -503,14 +484,14 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
                   {...field}
                   select
                   fullWidth
-                  label={locale === 'ar' ? 'مدرب داخلي (موظف)' : 'Internal Trainer (Employee)'}
+                  label={t.trainerWithRoleLabel || 'Trainer (Training Coordinator)'}
                   sx={fieldSx}
                   suppressHydrationWarning
                 >
-                  <MenuItem value=''>{locale === 'ar' ? '-- اختر مدرباً --' : '-- Select Trainer --'}</MenuItem>
-                  {employees.map((emp: any) => (
-                    <MenuItem key={emp.id} value={emp.id}>
-                      {emp.fullName || emp.name || emp.email}
+                  <MenuItem value=''>{t.selectTrainerPlaceholder || '-- Select trainer --'}</MenuItem>
+                  {coordinatorUsers.map(u => (
+                    <MenuItem key={u.id} value={u.id}>
+                      {locale === 'ar' ? u.fullNameAr || u.fullName : u.fullName || u.fullNameAr}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -521,35 +502,35 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               <TextField
                 select
                 fullWidth
-                defaultValue=''
-                label={locale === 'ar' ? 'جهة تدريب خارجية (اختياري)' : 'External provider (optional)'}
+                value={selectedExternalEntityId}
+                label={t.externalProviderLabel || 'External training provider (optional)'}
                 sx={fieldSx}
                 suppressHydrationWarning
                 onChange={e => {
                   const id = e.target.value
                   const ent = externalEntities.find((x: any) => String(x.id) === id)
-                  const name = ent
-                    ? (ent.name ?? ent.nameEn ?? ent.nameAr ?? ent.title ?? '')
-                    : ''
+                  const name = ent ? (ent.name ?? ent.nameEn ?? ent.title ?? '') : ''
+                  const nameAr = ent ? (ent.nameAr ?? ent.titleAr ?? '') : ''
+
                   setValue('externalTrainerName', name, { shouldDirty: true })
+                  setValue('externalTrainerNameAr', nameAr, { shouldDirty: true })
                 }}
               >
-                <MenuItem value=''>{locale === 'ar' ? '— اختر من القائمة —' : '— Pick from list —'}</MenuItem>
-                {externalEntities.map((ent: any) => (
-                  <MenuItem key={ent.id} value={String(ent.id)}>
-                    {ent.name ?? ent.nameEn ?? ent.nameAr ?? ent.title ?? ent.id}
-                  </MenuItem>
-                ))}
+                <MenuItem value=''>{t.selectExternalEntityPlaceholder || '-- Pick from list --'}</MenuItem>
+                {externalEntities.map((ent: any) => {
+                  const label =
+                    (locale === 'ar'
+                      ? ent.nameAr ?? ent.name ?? ent.titleAr ?? ent.title
+                      : ent.name ?? ent.nameEn ?? ent.title ?? ent.nameAr) || String(ent.id)
+
+                  return (
+                    <MenuItem key={ent.id} value={String(ent.id)}>
+                      {label}
+                    </MenuItem>
+                  )
+                })}
               </TextField>
             )}
-
-            <TextField
-              fullWidth
-              label={locale === 'ar' ? 'اسم المدرب الخارجي' : 'External trainer name'}
-              sx={fieldSx}
-              suppressHydrationWarning
-              {...register('externalTrainerName')}
-            />
           </Box>
         </Box>
 
@@ -557,11 +538,45 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
 
         {/* Participants */}
         <Box>
-          <Typography variant='subtitle2' color='text.secondary' fontWeight={700} sx={{ mb: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            {locale === 'ar' ? 'المشاركون' : 'Participants'}
-          </Typography>
-
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Controller
+              name='employeeIds'
+              control={control}
+              render={({ field }) => (
+                <FormControl fullWidth>
+                  <InputLabel>{t.selectParticipantsLabel || 'Select participants'}</InputLabel>
+                  <Select
+                    {...field}
+                    multiple
+                    input={<OutlinedInput label={t.selectParticipantsLabel || 'Select participants'} />}
+                    renderValue={(selected: string[]) => (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {selected.map(id => {
+                          const u = allUsers.find(x => x.id === id)
+
+                          const label = u
+                            ? locale === 'ar'
+                              ? u.fullNameAr || u.fullName || u.email
+                              : u.fullName || u.fullNameAr || u.email
+                            : id
+
+                          return <Chip key={id} label={label} size='small' />
+                        })}
+                      </Box>
+                    )}
+                    sx={{ borderRadius: '8px' }}
+                    suppressHydrationWarning
+                  >
+                    {allUsers.map(u => (
+                      <MenuItem key={u.id} value={u.id}>
+                        {locale === 'ar' ? u.fullNameAr || u.fullName || u.email : u.fullName || u.fullNameAr || u.email}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
+            />
+
             <TextField
               fullWidth
               type='number'
@@ -572,47 +587,9 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               sx={fieldSx}
               suppressHydrationWarning
               {...register('plannedParticipants', {
-                required: locale === 'ar' ? 'عدد المشاركين مطلوب' : 'Planned participants is required',
-                min: { value: 1, message: locale === 'ar' ? 'يجب أن يكون أكبر من 0' : 'Must be greater than 0' }
+                required: t.validationPlannedRequired || 'Planned participants is required',
+                min: { value: 1, message: t.validationPlannedMin || 'Must be greater than 0' }
               })}
-            />
-
-            <Controller
-              name='employeeIds'
-              control={control}
-              render={({ field }) => (
-                <FormControl fullWidth>
-                  <InputLabel>{locale === 'ar' ? 'الموظفون المشاركون' : 'Participating Employees'}</InputLabel>
-                  <Select
-                    {...field}
-                    multiple
-                    input={<OutlinedInput label={locale === 'ar' ? 'الموظفون المشاركون' : 'Participating Employees'} />}
-                    renderValue={(selected: string[]) => (
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {selected.map(id => {
-                          const emp = employees.find((e: any) => e.id === id)
-                          return (
-                            <Chip
-                              key={id}
-                              label={emp ? (emp.fullName || emp.name || emp.email) : id}
-                              size='small'
-                            />
-                          )
-                        })}
-                      </Box>
-                    )}
-                    sx={{ borderRadius: '8px' }}
-                    suppressHydrationWarning
-                  >
-                    {employees.map((emp: any) => (
-                      <MenuItem key={emp.id} value={emp.id}>
-                        {emp.fullName || emp.name || emp.email}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  <FormHelperText>{locale === 'ar' ? 'يمكن اختيار أكثر من موظف' : 'Multiple selection allowed'}</FormHelperText>
-                </FormControl>
-              )}
             />
           </Box>
         </Box>
@@ -638,7 +615,7 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
             sx={{ borderRadius: '8px', py: 2.5, fontWeight: 700 }}
             suppressHydrationWarning
           >
-            {saving ? <CircularProgress size={22} color='inherit' /> : (shared.save || 'Save')}
+            {saving ? <CircularProgress size={22} color='inherit' /> : shared.save || 'Save'}
           </Button>
         </Box>
       </Box>

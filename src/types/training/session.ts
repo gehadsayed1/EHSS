@@ -1,5 +1,19 @@
 import type { SessionStatus } from './enums'
 
+/** Attendance record nested inside a session detail response. */
+export interface SessionAttendance {
+  id: string
+  sessionId: string
+  employeeId: string
+  employeeName?: string | null
+  employeeNameAr?: string | null
+  attendanceTime?: string | null
+  departureTime?: string | null
+  status?: number | string
+  statusName?: string | null
+  notes?: string | null
+}
+
 /** List/detail session from API (fields optional where backend may omit). */
 export interface TrainingSession {
   id: string
@@ -29,6 +43,8 @@ export interface TrainingSession {
   plannedParticipants?: number
   actualParticipants?: number
   employeeIds?: string[]
+  /** Detail endpoint returns attendees as nested attendance records. */
+  attendances?: SessionAttendance[]
 }
 
 /** Matches POST /Training/sessions contract (optional fields may be null). */
@@ -44,6 +60,7 @@ export interface CreateSessionRequest {
   onlineLink?: string | null
   trainerId?: string | null
   externalTrainerName?: string | null
+  externalTrainerNameAr?: string | null
   plannedParticipants: number
   employeeIds: string[]
 }

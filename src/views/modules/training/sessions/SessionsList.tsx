@@ -256,11 +256,11 @@ const SessionsList = () => {
 
   const columns = useMemo(() => [
     columnHelper.accessor('sessionNumber', {
-      header: t.hdrCode || t.sessionCode || 'Code',
+      header: t.hdrCode || t.sessionCode || (locale === 'ar' ? 'رمز الجلسة' : 'Code'),
       cell: info => <Typography variant='body2'>{info.getValue() || '—'}</Typography>
     }),
     columnHelper.accessor('programName', {
-      header: t.hdrProgram || t.program || 'Program',
+      header: t.hdrProgram || t.program || (locale === 'ar' ? 'البرنامج' : 'Program'),
       cell: info => {
         const row = info.row.original
         const raw = locale === 'ar' ? row.programNameAr : row.programName
@@ -303,7 +303,7 @@ return (
     }),
     columnHelper.display({
       id: 'attendees',
-      header: t.hdrAttendees || t.attendees || 'Attendees',
+      header: t.hdrAttendees || t.attendees || (locale === 'ar' ? 'الحضور' : 'Attendees'),
       cell: info => {
         const row = info.row.original
         const actual = row.actualParticipants ?? row.attendeesCount ?? 0
@@ -318,7 +318,7 @@ return (
     }),
     columnHelper.display({
       id: 'actions',
-      header: t.hdrActions || shared.actions || 'Actions',
+      header: t.hdrActions || shared.actions || (locale === 'ar' ? 'الإجراءات' : 'Actions'),
       cell: info => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Tooltip title={shared.view || 'View'}>
@@ -387,7 +387,7 @@ return (
           display: 'flex',
           flexDirection: 'row',
           flexWrap: 'nowrap',
-          alignItems: 'center',
+          alignItems: 'flex-end',
           gap: 2,
           mb: 6,
           width: '100%',
@@ -403,7 +403,7 @@ return (
           InputProps={{
             startAdornment: (
               <InputAdornment position='start'>
-                <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '4px' }} />
+                <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '7px' }} />
               </InputAdornment>
             )
           }}
@@ -548,9 +548,10 @@ return (
           sx={{
             flexShrink: 0,
             marginInlineStart: 'auto',
+            marginInlineEnd: 1.5,
             borderRadius: '8px',
-            px: { xs: 3, sm: 6 },
-            py: 2,
+            px: { xs: 4, sm: 7 },
+            py: 2.4,
             fontWeight: 700,
             whiteSpace: 'nowrap',
             boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)'
