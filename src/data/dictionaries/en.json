@@ -152,8 +152,15 @@
       "training_certificates": "Training Certificates Management",
       "training_evaluation": "Training Evaluation"
     },
-    "module5_title": "Reports & Summaries",
+    "module5_title": "Reports & Analytics",
     "module5_services": {
+      "dashboard": "Dashboard",
+      "generate_report": "Generate Report",
+      "reports_list": "Generated Reports",
+      "templates": "Templates",
+      "schedules": "Schedules",
+      "kpis": "KPIs",
+      "prebuilt_reports": "Prebuilt Reports",
       "operational_reports": "General Operational Reports",
       "incident_reports": "Incident Reports",
       "training_reports": "Training Reports",

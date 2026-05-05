@@ -230,7 +230,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-presentation-line'
             },
             {
-              label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
+              label:
+                (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
               href: '/training/certificates',
               icon: 'ri-medal-line'
             }
@@ -238,32 +239,47 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
         },
 
         // Module 5: Reports & Analytics
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
-        //   icon: 'ri-file-ai-2-line',
-        //   children: [
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
-        //   href: '/reports-analytics/operational-reports'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
-        //   href: '/reports-analytics/incident-reports'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
-        //   href: '/reports-analytics/training-reports'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
-        //   href: '/reports-analytics/executive-summaries'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
-        //   href: '/reports-analytics/dashboards-kpi'
-        // }
-        // ]
-        // },
+        {
+          label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
+          icon: 'ri-file-chart-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.dashboard || 'Dashboard',
+              href: '/reports/dashboard',
+              icon: 'ri-dashboard-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.generate_report || 'Generate Report',
+              href: '/reports/generate',
+              icon: 'ri-add-circle-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.reports_list || 'Generated Reports',
+              href: '/reports/reports-list',
+              icon: 'ri-file-list-3-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.templates || 'Templates',
+              href: '/reports/templates',
+              icon: 'ri-file-settings-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.schedules || 'Schedules',
+              href: '/reports/schedules',
+              icon: 'ri-calendar-schedule-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.kpis || 'KPIs',
+              href: '/reports/kpis',
+              icon: 'ri-bar-chart-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.prebuilt_reports || 'Prebuilt Reports',
+              href: '/reports/prebuilt',
+              icon: 'ri-download-cloud-line'
+            }
+          ]
+        },
         // Module 6: Risk Management
         {
           label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',

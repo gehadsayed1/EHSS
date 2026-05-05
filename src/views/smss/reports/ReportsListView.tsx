@@ -1,0 +1,343 @@
+'use client'
+
+/**
+ * Reports List — client container.
+ *
+ * Displays generated reports with pagination, search, and download.
+ * Hydrates from SSR initialData; subsequent filter changes use axiosInstance.
+ */
+
+import { useEffect, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
+import { getLocalizedUrl } from '@/utils/i18n'
+import type { Locale } from '@configs/i18n'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import TablePagination from '@mui/material/TablePagination'
+import TextField from '@mui/material/TextField'
+import InputAdornment from '@mui/material/InputAdornment'
+import CircularProgress from '@mui/material/CircularProgress'
+import Chip from '@mui/material/Chip'
+import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
+import Alert from '@mui/material/Alert'
+import Snackbar from '@mui/material/Snackbar'
+import { getReports, downloadReport, triggerBlobDownload } from '@/services/reportService'
+import { deleteReportAction } from '@/server/actions/reportActions'
+import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import type { ReportListResponse, ReportListItemDTO } from '@/types/reports'
+
+interface Props {
+  initialData?: ReportListResponse
+}
+
+const FORMAT_COLORS: Record<number, string> = { 0: '#FF4560', 1: '#00E396', 2: '#008FFB' }
+const FORMAT_LABELS: Record<number, string> = { 0: 'PDF', 1: 'Excel', 2: 'CSV' }
+
+const ReportsListView = ({ initialData }: Props) => {
+  const router = useRouter()
+  const locale = useLocale()
+  const searchParams = useSearchParams()
+
+  const [data, setData] = useState<ReportListItemDTO[]>(initialData?.items ?? [])
+  const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
+  const [loading, setLoading] = useState(false)
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
+
+  const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
+  const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
+  const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+
+  const hasHydratedRef = useRef(initialData !== undefined)
+  const prevInitialDataRef = useRef(initialData)
+
+  const showSnackbar = (message: string, severity: 'success' | 'error') =>
+    setSnackbar({ open: true, message, severity })
+
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setData(initialData.items ?? [])
+      setTotalRows(initialData.totalCount ?? 0)
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
+
+  const fetchData = async () => {
+    setLoading(true)
+    try {
+      const res = await getReports({
+        Page: toUrlPage(page),
+        PageSize: pageSize,
+        SearchTerm: search || undefined
+      })
+      setData(res.items ?? [])
+      setTotalRows(res.totalCount ?? 0)
+    } catch {
+      setData([])
+      setTotalRows(0)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
+    fetchData()
+  }, [page, pageSize, search])
+
+  // URL sync
+  useEffect(() => {
+    if (hasHydratedRef.current) return
+    const params = new URLSearchParams()
+    if (search) params.set('SearchTerm', search)
+    if (page > 0) params.set('page', String(toUrlPage(page)))
+    if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }, [search, page, pageSize])
+
+  const handleDownload = async (report: ReportListItemDTO) => {
+    setDownloadingId(report.id)
+    try {
+      const blob = await downloadReport(report.id)
+      const ext = FORMAT_LABELS[report.format]?.toLowerCase() ?? 'file'
+      triggerBlobDownload(blob, `${report.title || 'report'}.${ext}`)
+      showSnackbar('Report downloaded successfully', 'success')
+    } catch {
+      showSnackbar('Failed to download report', 'error')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  const handleDelete = async (id: string) => {
+    setDeletingId(id)
+    const result = await deleteReportAction(id)
+    if (result.success) {
+      showSnackbar('Report deleted', 'success')
+      fetchData()
+    } else {
+      showSnackbar(result.error ?? 'Failed to delete report', 'error')
+    }
+    setDeletingId(null)
+  }
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      {/* Header */}
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box
+            sx={{
+              width: 36,
+              height: 36,
+              borderRadius: '10px',
+              bgcolor: '#008FFB15',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <i className='ri-file-list-3-line' style={{ fontSize: 18, color: '#008FFB' }} />
+          </Box>
+          <Box>
+            <Typography variant='h5' fontWeight={700}>
+              Generated Reports
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {totalRows} reports total
+            </Typography>
+          </Box>
+        </Box>
+        <Button
+          variant='contained'
+          startIcon={<i className='ri-add-line' />}
+          onClick={() => router.push(getLocalizedUrl('/reports/generate', locale as Locale))}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+        >
+          Generate Report
+        </Button>
+      </Box>
+
+      {/* Search */}
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2 }}>
+        <TextField
+          size='small'
+          placeholder='Search reports…'
+          value={search}
+          onChange={e => {
+            setSearch(e.target.value)
+            setPage(0)
+          }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position='start'>
+                <i className='ri-search-line' style={{ fontSize: 18, opacity: 0.5 }} />
+              </InputAdornment>
+            )
+          }}
+          sx={{ width: 320 }}
+        />
+      </Card>
+
+      {/* Table */}
+      <Card
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}
+      >
+        {loading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+            <CircularProgress size={36} />
+          </Box>
+        ) : data.length === 0 ? (
+          <Box sx={{ textAlign: 'center', py: 8 }}>
+            <i className='ri-file-search-line' style={{ fontSize: 48, opacity: 0.2 }} />
+            <Typography variant='h6' color='text.secondary' sx={{ mt: 2 }}>
+              No reports found
+            </Typography>
+            <Typography variant='body2' color='text.disabled'>
+              Generate your first report to see it here
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow sx={{ bgcolor: 'action.hover' }}>
+                    <TableCell sx={{ fontWeight: 700 }}>Title</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Type</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Format</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Created</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Created By</TableCell>
+                    <TableCell align='right' sx={{ fontWeight: 700 }}>
+                      Actions
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {data.map(row => (
+                    <TableRow key={row.id} hover>
+                      <TableCell>
+                        <Typography variant='body2' fontWeight={600}>
+                          {row.title || row.typeName}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant='body2' color='text.secondary'>
+                          {row.typeName}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={FORMAT_LABELS[row.format] ?? row.formatName}
+                          size='small'
+                          sx={{
+                            bgcolor: `${FORMAT_COLORS[row.format] ?? '#888'}15`,
+                            color: FORMAT_COLORS[row.format] ?? '#888',
+                            fontWeight: 700,
+                            fontSize: '0.7rem'
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant='body2' color='text.secondary'>
+                          {row.departmentName ?? '—'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant='body2' color='text.secondary'>
+                          {new Date(row.createdAt).toLocaleDateString()}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant='body2' color='text.secondary'>
+                          {row.createdByName}
+                        </Typography>
+                      </TableCell>
+                      <TableCell align='right'>
+                        <Tooltip title='Download'>
+                          <IconButton
+                            size='small'
+                            onClick={() => handleDownload(row)}
+                            disabled={downloadingId === row.id}
+                          >
+                            {downloadingId === row.id ? (
+                              <CircularProgress size={16} />
+                            ) : (
+                              <i className='ri-download-line' style={{ fontSize: 18 }} />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title='Delete'>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => handleDelete(row.id)}
+                            disabled={deletingId === row.id}
+                          >
+                            {deletingId === row.id ? (
+                              <CircularProgress size={16} />
+                            ) : (
+                              <i className='ri-delete-bin-line' style={{ fontSize: 18 }} />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            <TablePagination
+              component='div'
+              count={totalRows}
+              page={page}
+              rowsPerPage={pageSize}
+              rowsPerPageOptions={[5, 10, 25, 50]}
+              onPageChange={(_, p) => setPage(p)}
+              onRowsPerPageChange={e => {
+                setPageSize(Number(e.target.value))
+                setPage(0)
+              }}
+            />
+          </>
+        )}
+      </Card>
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity={snackbar.severity} onClose={() => setSnackbar(s => ({ ...s, open: false }))}>
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  )
+}
+
+export default ReportsListView

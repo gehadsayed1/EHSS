@@ -152,8 +152,15 @@
       "training_certificates": "إدارة شهادات التدريب",
       "training_evaluation": "تقييم التدريب"
     },
-    "module5_title": "التقارير والملخصات",
+    "module5_title": "التقارير والتحليلات",
     "module5_services": {
+      "dashboard": "لوحة التحكم",
+      "generate_report": "إنشاء تقرير",
+      "reports_list": "التقارير المُنشأة",
+      "templates": "القوالب",
+      "schedules": "الجداول الزمنية",
+      "kpis": "مؤشرات الأداء",
+      "prebuilt_reports": "التقارير الجاهزة",
       "operational_reports": "التقارير التشغيلية العامة",
       "incident_reports": "تقارير الحوادث",
       "training_reports": "تقارير التدريب",
