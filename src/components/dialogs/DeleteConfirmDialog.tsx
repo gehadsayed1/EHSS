@@ -19,6 +19,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 interface DeleteConfirmDialogProps {
   open: boolean
   itemName: string
+  message?: string
+  maxWidth?: 'xs' | 'sm' | 'md'
   deleting: boolean
   onClose: () => void
   onConfirm: () => void
@@ -27,6 +29,8 @@ interface DeleteConfirmDialogProps {
 const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
   open,
   itemName,
+  message,
+  maxWidth = 'xs',
   deleting,
   onClose,
   onConfirm
@@ -35,7 +39,7 @@ const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
   const shared = (dictionary as any)?.shared || {}
 
   return (
-    <Dialog open={open} onClose={deleting ? undefined : onClose} maxWidth='xs' fullWidth>
+    <Dialog open={open} onClose={deleting ? undefined : onClose} maxWidth={maxWidth} fullWidth>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box
@@ -62,9 +66,10 @@ const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
       <DialogContent sx={{ pt: 2 }}>
         <Typography
           variant='body1'
+          sx={{ fontSize: '1rem', lineHeight: 1.8 }}
           color='text.secondary'
           dangerouslySetInnerHTML={{
-            __html: (shared.deleteConfirmMessage || 'Are you sure you want to delete <strong>{itemName}</strong>?').replace(
+            __html: (message || shared.deleteConfirmMessage || 'Are you sure you want to delete <strong>{itemName}</strong>?').replace(
               '{itemName}',
               itemName
             )

@@ -47,6 +47,8 @@ const CATEGORY_LABEL_KEY: Record<(typeof PROGRAM_CATEGORY_API)[number], '0' | '1
   Specialized: '2',
   Workshops: '5'
 }
+const ENGLISH_TEXT_REGEX = /^[A-Za-z0-9\s.,'()\-&/:]+$/
+const ARABIC_TEXT_REGEX = /^[\u0600-\u06FF0-9\s.,،'()\-&/:]+$/
 
 const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
   const { lang: locale } = useParams()
@@ -64,14 +66,30 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
   const deliveryPicklist = v.picklist(PROGRAM_DELIVERY_API, t.validation?.deliveryTypeRequired || 'Delivery Type is required')
 
   const schema = v.object({
-    name: v.pipe(v.string(), v.nonEmpty(t.validation?.nameRequired || 'Name is required')),
-    nameAr: v.pipe(v.string(), v.nonEmpty(t.validation?.nameArRequired || 'Arabic Name is required')),
+    name: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.nameRequired || 'Name is required'),
+      v.regex(ENGLISH_TEXT_REGEX, t.validation?.nameEnglishOnly || 'English letters only')
+    ),
+    nameAr: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.nameArRequired || 'Arabic Name is required'),
+      v.regex(ARABIC_TEXT_REGEX, t.validation?.nameArabicOnly || 'Arabic letters only')
+    ),
     category: categoryPicklist,
     deliveryType: deliveryPicklist,
     targetDepartmentId: v.optional(v.nullable(v.string())),
     durationHours: v.pipe(v.number(), v.minValue(1, t.validation?.durationMin || 'Duration must be at least 1 hour')),
-    objective: v.pipe(v.string(), v.nonEmpty(t.validation?.objectiveRequired || 'Objective is required')),
-    objectiveAr: v.pipe(v.string(), v.nonEmpty(t.validation?.objectiveArRequired || 'Arabic Objective is required')),
+    objective: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.objectiveRequired || 'Objective is required'),
+      v.regex(ENGLISH_TEXT_REGEX, t.validation?.objectiveEnglishOnly || 'English letters only')
+    ),
+    objectiveAr: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.objectiveArRequired || 'Arabic Objective is required'),
+      v.regex(ARABIC_TEXT_REGEX, t.validation?.objectiveArabicOnly || 'Arabic letters only')
+    ),
     providerId: v.optional(v.nullable(v.string())),
     hasPreTest: v.boolean(),
     hasPostTest: v.boolean(),
@@ -204,7 +222,7 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
     <StandardForm
       title={program ? t.edit : t.addNew}
       icon='ri-book-open-line'
-      loading={loading || lookupsLoading}
+      loading={loading}
       onCancel={onCancel || (() => router.back())}
       onSubmit={handleSubmit(onSubmit)}
     >

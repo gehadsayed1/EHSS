@@ -196,6 +196,8 @@ const ProgramsList = () => {
     } catch (error) {
       console.error(error)
       toast.error(shared.deleteFailed || 'Failed to delete program')
+      setDeleteDialogOpen(false)
+      setProgramToDelete(null)
     } finally {
       setDeleting(false)
     }
@@ -262,7 +264,7 @@ const ProgramsList = () => {
     }),
     columnHelper.display({
       id: 'actions',
-      header: 'Actions',
+      header: t.hdrActions || shared.actions || 'Actions',
       cell: info => {
         const row = info.row.original
 
@@ -361,10 +363,10 @@ const ProgramsList = () => {
           <i className='ri-graduation-cap-line' style={{ fontSize: 40, color: 'var(--mui-palette-primary-main)' }} />
           <Box>
             <Typography variant='h3' sx={{ fontWeight: 800, mb: 0.5 }}>
-              {t.programsList || 'Training Programs'}
+              {t.title || 'Training Programs'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {shared.manage || 'Manage and monitor your training programs'}
+              {t.subtitle || 'Manage and monitor your training programs'}
             </Typography>
           </Box>
         </Box>
@@ -424,11 +426,11 @@ const ProgramsList = () => {
             }}
             suppressHydrationWarning
           >
-            <MenuItem value=''>{t.allCategories || 'All Categories'}</MenuItem>
-            <MenuItem value={2}>Specialized</MenuItem>
-            <MenuItem value={0}>Developmental</MenuItem>
-            <MenuItem value={1}>Qualifying</MenuItem>
-            <MenuItem value={5}>Workshops</MenuItem>
+            <MenuItem value=''>{t.allCategories || (locale === 'ar' ? 'كل الفئات' : 'All categories')}</MenuItem>
+            <MenuItem value={2}>{t.categories?.['2'] || 'Specialized'}</MenuItem>
+            <MenuItem value={0}>{t.categories?.['0'] || 'Developmental'}</MenuItem>
+            <MenuItem value={1}>{t.categories?.['1'] || 'Qualifying'}</MenuItem>
+            <MenuItem value={5}>{t.categories?.['5'] || 'Workshops'}</MenuItem>
           </TextField>
 
           <TextField
@@ -452,9 +454,9 @@ const ProgramsList = () => {
             }}
             suppressHydrationWarning
           >
-            <MenuItem value=''>{t.allStatuses || 'All Statuses'}</MenuItem>
-            <MenuItem value='Active'>Active</MenuItem>
-            <MenuItem value='Inactive'>Inactive</MenuItem>
+            <MenuItem value=''>{t.allStatuses || (locale === 'ar' ? 'كل الحالات' : 'All statuses')}</MenuItem>
+            <MenuItem value='Active'>{t.statusActive || (locale === 'ar' ? 'نشط' : 'Active')}</MenuItem>
+            <MenuItem value='Inactive'>{t.statusInactive || (locale === 'ar' ? 'غير نشط' : 'Inactive')}</MenuItem>
           </TextField>
         </Box>
 
@@ -573,6 +575,11 @@ const ProgramsList = () => {
               '—'
             : ''
         }
+        message={
+          t.deleteCascadeWarning ||
+          'Deleting <strong>{itemName}</strong> will also delete all linked sessions and certificates. This action cannot be undone.'
+        }
+        maxWidth='sm'
         deleting={deleting}
         onClose={() => setDeleteDialogOpen(false)}
         onConfirm={handleConfirmDelete}
