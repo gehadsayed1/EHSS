@@ -35,7 +35,7 @@ export const safetyRolesService = {
 
   // DELETE /api/SafetyRoles/{id} - حذف دور
   toggleRole: (id: number | string, isActive: boolean) => {
-    return axiosInstance.patch(`${ROLES_BASE_URL}/${id}/toggle`, { id, isActive })
+    return axiosInstance.patch(`${ROLES_BASE_URL}/${id}/toggle?isActive=${isActive}`, { id, isActive })
   },
 
   // DELETE /api/SafetyRoles/{id} - حذف دور

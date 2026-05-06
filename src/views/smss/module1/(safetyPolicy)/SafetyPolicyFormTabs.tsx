@@ -31,6 +31,8 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 
 import { Shield } from 'lucide-react'
 
+import { toast } from 'react-toastify'
+
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -472,10 +474,13 @@ const SafetyPolicyFormTabs = ({
           console.log('Policy created and Pdf uploaded successfully!')
         }
 
+        toast.success(dictionary.shared.messages.success)
         refetch()
         handleClose()
       }
     } catch (error: any) {
+      toast.success(dictionary.shared.messages.error + ': ' + (error.response?.data?.message || error.message))
+
       console.error('Error saving policy:', error)
       console.log('حدث خطأ أثناء الحفظ: ' + (error.response?.data?.message || error.message))
     } finally {

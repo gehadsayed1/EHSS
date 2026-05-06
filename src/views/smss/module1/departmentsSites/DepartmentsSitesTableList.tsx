@@ -175,7 +175,7 @@ const DepartmentsSitesTableList = () => {
   } = useGlobalSearch<Department, DepartmentSearchParams>(departmentsService.getPagedDepartments, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 
@@ -189,7 +189,7 @@ const DepartmentsSitesTableList = () => {
   } = useGlobalSearch<Site, SiteSearchParams>(sitesService.getPagedSites, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 

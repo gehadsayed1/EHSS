@@ -41,6 +41,7 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
   const { settings } = useSettings()
   const { lang: locale } = useParams()
   const t = dictionary.module_1.departments_sites
+  const shared = dictionary.shared
 
   const schema = departmentSchema(t)
 
@@ -117,7 +118,7 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
       handleClose()
       refetch()
     } catch (error: any) {
-      toast.error(error.response?.data?.message || t.error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }

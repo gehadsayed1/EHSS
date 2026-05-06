@@ -7,6 +7,8 @@ import * as v from 'valibot'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { Controller, useForm } from 'react-hook-form'
 
+import { toast } from 'react-toastify'
+
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getDepartments } from '@/services/departmentService'
@@ -33,6 +35,7 @@ export type DistributeType = v.InferOutput<ReturnType<typeof getDistributionSche
 
 export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employees, entities }: any) => {
   const dictionary = useDictionary().module_1.safetyPolicy
+  const shared = useDictionary().shared
   const schema = getDistributionSchema(dictionary)
   const params = useParams()
 
@@ -62,8 +65,10 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
     try {
       await safetyPolicyService.distributePolicy(data)
       setOpen(false)
-    } catch (error) {
+      toast.success(shared.messages.success)
+    } catch (error: any) {
       console.error(error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     }
   }
 

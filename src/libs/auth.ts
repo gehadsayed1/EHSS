@@ -28,7 +28,8 @@ async function refreshAccessToken(token: any) {
       ...token,
       accessToken: refreshedTokens.data.token,
       accessTokenExpires: Date.parse(refreshedTokens.data.expiresAt),
-      refreshToken: refreshedTokens.data.refreshToken ?? token.refreshToken
+      refreshToken: refreshedTokens.data.refreshToken ?? token.refreshToken,
+      error: null
     }
   } catch (error) {
     console.log('Error refreshing access token', error)
@@ -150,7 +151,7 @@ export const authOptions: NextAuthOptions = {
       if (token) {
         session.accessToken = token.accessToken
         session.refreshToken = token.refreshToken
-
+        session.error = token.error
         session.user = {
           ...session.user,
           id: token.id,

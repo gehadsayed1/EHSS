@@ -6,6 +6,8 @@ import { useEffect, useRef, type ReactNode } from 'react'
 // Third-party Imports
 import { Provider } from 'react-redux'
 
+import { signOut } from 'next-auth/react'
+
 import { store } from '@/redux-store'
 import { fetchUserWithPermissions, setUser } from './slices/userSlice'
 
@@ -21,6 +23,10 @@ const ReduxProvider = ({ children, session }: { children: ReactNode; session?: a
       lastFetchedUserId.current = userId
 
       Promise.all([store.dispatch(setUser(session)), store.dispatch(fetchUserWithPermissions(userId))])
+    }
+
+    if (session?.error === 'RefreshAccessTokenError') {
+      signOut({ callbackUrl: '/login' })
     }
   }, [session])
 

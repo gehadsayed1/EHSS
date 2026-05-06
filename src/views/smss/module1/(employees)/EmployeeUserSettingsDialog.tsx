@@ -223,6 +223,7 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
     } catch (error: any) {
       console.log('Error saving employee:', error)
       console.log('حدث خطأ أثناء الحفظ: ' + (error.response?.data?.message || error.message))
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }

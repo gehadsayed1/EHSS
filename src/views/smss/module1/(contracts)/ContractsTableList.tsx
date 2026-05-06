@@ -164,7 +164,7 @@ const ContractssTableList = () => {
   } = useGlobalSearch<Contract, ContractParams>(contractsService.getPagedContracts, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 
