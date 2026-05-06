@@ -11,6 +11,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   CircularProgress,
@@ -23,20 +24,15 @@ import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { getEmployeesWithUserLookup } from '@/services/employeesService'
 import { getAttendancesBySession } from '@/services/training/attendance'
-import { getEmployeesAll } from '@/services/employeesService'
-import {
-  TRAINEE_RATING_CODES,
-  buildTraineeRatingMeta,
-  type TrainingAttendance
-} from '@/types/training'
+import { buildTraineeRatingMeta, traineeRatingFromApi, type TrainingAttendance } from '@/types/training'
 
-import AttendanceFormDialog from './AttendanceFormDialog'
+import AttendanceBulkAddDialog from './AttendanceBulkAddDialog'
+import AttendanceFormDialog, { type AttendanceParticipantOption } from './AttendanceFormDialog'
 import AttendanceEvaluationDialog from './AttendanceEvaluationDialog'
 
 const ATTENDANCE_STATUS_CODES = ['Present', 'Absent', 'Excused'] as const
-
-type EmployeeOption = { id: string; label: string }
 
 export type SessionAttendanceViewProps = {
 
@@ -96,9 +92,10 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
   const [rows, setRows] = useState<TrainingAttendance[]>([])
   const [loading, setLoading] = useState(true)
-  const [employees, setEmployees] = useState<EmployeeOption[]>([])
+  const [participants, setParticipants] = useState<AttendanceParticipantOption[]>([])
 
   const [formOpen, setFormOpen] = useState(false)
+  const [bulkOpen, setBulkOpen] = useState(false)
   const [evalOpen, setEvalOpen] = useState(false)
   const [evalRecord, setEvalRecord] = useState<TrainingAttendance | null>(null)
 
@@ -127,39 +124,40 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
     void (async () => {
       try {
-        const list = await getEmployeesAll()
+        const list = await getEmployeesWithUserLookup()
 
         if (cancelled) return
+
         const seen = new Set<string>()
-        const opts: EmployeeOption[] = []
+        const opts: AttendanceParticipantOption[] = []
 
-        for (const e of list as Record<string, unknown>[]) {
-          const id = String((e as { id?: string | number }).id ?? '')
+        for (const row of list) {
+          if (seen.has(row.id)) continue
+          seen.add(row.id)
 
-          if (!id || seen.has(id)) continue
-          seen.add(id)
+          const nameAr = row.nameAr?.trim()
+          const name = row.name?.trim()
+          const label =
+            locale === 'ar' ? nameAr || name || row.id : name || nameAr || row.id
 
-          const label = String(
-            (e as { fullName?: string }).fullName ||
-              (e as { name?: string }).name ||
-              (e as { email?: string }).email ||
-              id
-          )
-
-          opts.push({ id, label })
+          opts.push({
+            userId: row.userId,
+            employeeId: row.id,
+            label
+          })
         }
 
-        setEmployees(opts)
+        opts.sort((a, b) => a.label.localeCompare(b.label, locale === 'ar' ? 'ar' : 'en', { sensitivity: 'base' }))
+        setParticipants(opts)
       } catch (e) {
         console.error(e)
       }
     })()
 
-
-return () => {
+    return () => {
       cancelled = true
     }
-  }, [])
+  }, [locale])
 
   const existingEmployeeIds = useMemo(() => new Set(rows.map(r => r.employeeId)), [rows])
 
@@ -168,17 +166,43 @@ return () => {
     setEvalOpen(true)
   }
 
-  const formatTime = (isoString?: string) => {
+  const formatDateTime = (isoString?: string | null) => {
     if (!isoString) return '—'
 
     try {
       const d = new Date(isoString)
+      if (Number.isNaN(d.getTime())) return String(isoString)
 
-
-return d.toLocaleTimeString(locale === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' })
+      return d.toLocaleString(locale === 'ar' ? 'ar-EG' : undefined, {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
     } catch {
-      return isoString
+      return String(isoString)
     }
+  }
+
+  const attendeeDisplayName = (row: TrainingAttendance) => {
+    if (locale === 'ar') {
+      return row.employeeNameAr?.trim() || row.employeeName?.trim() || row.employeeId
+    }
+
+    return row.employeeName?.trim() || row.employeeNameAr?.trim() || row.employeeId
+  }
+
+  const statusMetaForRow = (row: TrainingAttendance) => {
+    const n = Number(row.status)
+    const byNum =
+      n === 0 ? attendanceStatusMeta.Present : n === 1 ? attendanceStatusMeta.Absent : n === 2 ? attendanceStatusMeta.Excused : null
+    if (byNum) return byNum
+
+    const key = String(row.status ?? '') as keyof typeof attendanceStatusMeta
+    if (key in attendanceStatusMeta) return attendanceStatusMeta[key]
+
+    return { label: String(row.status ?? '—'), color: 'default' as const, desc: '' }
   }
 
   if (loading) {
@@ -209,97 +233,206 @@ return d.toLocaleTimeString(locale === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digi
         </Typography>
       ) : null}
 
-      <Card
-        variant='outlined'
-        elevation={0}
-        sx={{
-          borderRadius: onEmbeddedClose ? 0 : 2,
-          ...(onEmbeddedClose
-            ? {
-                border: 'none',
-                boxShadow: 'none',
-                bgcolor: 'transparent',
-                backgroundImage: 'none'
-              }
-            : {})
-        }}
-      >
-        <CardContent sx={{ p: onEmbeddedClose ? 0 : undefined, '&:last-child': { pb: onEmbeddedClose ? 0 : undefined }, pt: { xs: 3, sm: 4 }, pb: { xs: 3, sm: 4 } }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-            <Box>
-              <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 1 }}>
-                {t.addParticipants || (locale === 'ar' ? 'إضافة متدربين للجلسة' : 'Add employees to session')}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {t.addParticipantsHelper || (locale === 'ar' ? 'تسجيل حضور كل متدرب على حدة، بما في ذلك الوقت والتوقيع.' : 'Register individual employee attendance, including time and signature.')}
-              </Typography>
+      {onEmbeddedClose ? (
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+            pb: 2,
+            mb: 1,
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          <Button
+            variant='outlined'
+            startIcon={<i className='ri-group-line' />}
+            onClick={() => setBulkOpen(true)}
+            sx={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: 0 }}
+          >
+            {t.bulkAddAttendance || (locale === 'ar' ? 'إضافة مجموعة' : 'Bulk add')}
+          </Button>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-user-add-line' />}
+            onClick={() => setFormOpen(true)}
+            sx={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: 0 }}
+          >
+            {t.addAttendance || (locale === 'ar' ? 'إضافة حضور' : 'Add attendance')}
+          </Button>
+        </Box>
+      ) : (
+        <Card variant='outlined' elevation={0} sx={{ borderRadius: 0 }}>
+          <CardContent sx={{ pt: { xs: 3, sm: 4 }, pb: { xs: 3, sm: 4 } }}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+              <Button
+                variant='outlined'
+                startIcon={<i className='ri-group-line' />}
+                onClick={() => setBulkOpen(true)}
+                sx={{ whiteSpace: 'nowrap', borderRadius: 0 }}
+              >
+                {t.bulkAddAttendance || (locale === 'ar' ? 'إضافة مجموعة' : 'Bulk add')}
+              </Button>
+              <Button
+                variant='contained'
+                startIcon={<i className='ri-user-add-line' />}
+                onClick={() => setFormOpen(true)}
+                sx={{ whiteSpace: 'nowrap', borderRadius: 0 }}
+              >
+                {t.addAttendance || (locale === 'ar' ? 'إضافة حضور' : 'Add attendance')}
+              </Button>
             </Box>
-            <Button
-              variant='contained'
-              startIcon={<i className='ri-user-add-line' />}
-              onClick={() => setFormOpen(true)}
-              sx={{ whiteSpace: 'nowrap' }}
-            >
-              {t.addAttendance || (locale === 'ar' ? 'إضافة حضور' : 'Add Attendance')}
-            </Button>
-          </Box>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       {rows.length === 0 ? (
         <Typography color='text.secondary'>{t.noAttendanceRows || (locale === 'ar' ? 'لا توجد سجلات حضور لهذه الدورة حتى الآن.' : 'No attendance records for this session yet.')}</Typography>
       ) : (
-        <Table size='small' sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }}>
-          <TableHead sx={{ bgcolor: 'action.hover' }}>
-            <TableRow>
-              <TableCell>{t.attendee || 'Attendee'}</TableCell>
-              <TableCell>{t.status || 'Status'}</TableCell>
-              <TableCell>{tAtt.time || (locale === 'ar' ? 'وقت الحضور' : 'Time')}</TableCell>
-              <TableCell>{t.traineeRatingColumn || 'Trainee rating'}</TableCell>
-              <TableCell>{locale === 'ar' ? 'الدرجات' : 'Scores'}</TableCell>
-              <TableCell align='right'>{shared.actions || 'Actions'}</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map(row => {
-              const statusKey = String(row.status ?? 'Present') as keyof typeof attendanceStatusMeta
-              const statusData = attendanceStatusMeta[statusKey] || { label: statusKey, color: 'default' }
+        <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 0, maxWidth: '100%' }}>
+          <Table size='small' sx={{ minWidth: 960 }}>
+            <TableHead sx={{ bgcolor: 'action.hover' }}>
+              <TableRow>
+                <TableCell>{t.attendee || 'Attendee'}</TableCell>
+                <TableCell>{t.status || 'Status'}</TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{tAtt.checkIn || (locale === 'ar' ? 'وقت الحضور' : 'Check-in')}</TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{tAtt.checkOut || (locale === 'ar' ? 'وقت المغادرة' : 'Check-out')}</TableCell>
+                <TableCell>{t.traineeRatingColumn || 'Trainee rating'}</TableCell>
+                <TableCell>{locale === 'ar' ? 'الدرجات' : 'Scores'}</TableCell>
+                <TableCell sx={{ minWidth: 140 }}>{tAtt.notesColumn || (locale === 'ar' ? 'ملاحظات' : 'Notes')}</TableCell>
+                <TableCell align='right'>{shared.actions || 'Actions'}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map(row => {
+                const statusData = statusMetaForRow(row)
+                const chipLabel = [row.statusColor?.trim(), row.statusName?.trim() || statusData.label]
+                  .filter(Boolean)
+                  .join(' ')
 
-              const ratingKey = row.rating as keyof typeof traineeRatingMeta
-              const ratingLabel = ratingKey && traineeRatingMeta[ratingKey] ? traineeRatingMeta[ratingKey].label : '—'
+                const ratingCode = traineeRatingFromApi(row.rating)
+                const ratingLabel =
+                  ratingCode && traineeRatingMeta[ratingCode] ? traineeRatingMeta[ratingCode].label : null
 
-              return (
-                <TableRow key={row.id}>
-                  <TableCell sx={{ fontWeight: 500 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      {row.employeeName || row.employeeId}
-                      {row.signature && (
-                        <i className='ri-quill-pen-line text-success' title={locale === 'ar' ? 'تم التوقيع' : 'Signed'} />
+                const notesText =
+                  locale === 'ar' ? (row.notesAr?.trim() || row.notes?.trim()) : (row.notes?.trim() || row.notesAr?.trim())
+
+                const sig = row.signature?.trim()
+                const sigIsImage = !!sig && sig.startsWith('data:image')
+
+                return (
+                  <TableRow key={row.id} hover>
+                    <TableCell sx={{ fontWeight: 600, maxWidth: 280 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+                        <Typography variant='body2' component='span'>
+                          {attendeeDisplayName(row)}
+                        </Typography>
+                        {sigIsImage ? (
+                          <Box
+                            component='img'
+                            src={sig}
+                            alt=''
+                            sx={{
+                              height: 40,
+                              width: 'auto',
+                              maxWidth: 100,
+                              objectFit: 'contain',
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              display: 'block'
+                            }}
+                            title={locale === 'ar' ? 'التوقيع' : 'Signature'}
+                          />
+                        ) : sig ? (
+                          <Box
+                            component='i'
+                            className='ri-quill-pen-line'
+                            sx={{ color: 'success.main', fontSize: 20 }}
+                            title={locale === 'ar' ? 'تم التوقيع' : 'Signed'}
+                          />
+                        ) : null}
+                      </Box>
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                      <Chip
+                        label={chipLabel || statusData.label}
+                        color={statusData.color as 'default' | 'success' | 'error' | 'warning'}
+                        size='small'
+                        variant='tonal'
+                        sx={{ borderRadius: 0, fontWeight: 600 }}
+                      />
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap', color: 'text.secondary', fontSize: '0.8125rem' }}>
+                      {formatDateTime(row.attendanceTime)}
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap', color: 'text.secondary', fontSize: '0.8125rem' }}>
+                      {formatDateTime(row.departureTime)}
+                    </TableCell>
+                    <TableCell>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+                        {row.ratingStars?.trim() ? (
+                          <Typography variant='body2' component='span' sx={{ lineHeight: 1.2 }}>
+                            {row.ratingStars.trim()}
+                          </Typography>
+                        ) : null}
+                        {ratingLabel ? (
+                          <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 600 }}>
+                            {ratingLabel}
+                          </Typography>
+                        ) : !row.ratingStars?.trim() ? (
+                          '—'
+                        ) : null}
+                      </Box>
+                    </TableCell>
+                    <TableCell>
+                      {row.preTestScore != null || row.postTestScore != null ? (
+                        <Typography variant='caption' sx={{ whiteSpace: 'nowrap', fontWeight: 600 }}>
+                          {row.preTestScore ?? '—'} / {row.postTestScore ?? '—'}
+                        </Typography>
+                      ) : (
+                        '—'
                       )}
-                    </Box>
-                  </TableCell>
-                  <TableCell>
-                    <Chip label={statusData.label} color={statusData.color as any} size='small' variant='tonal' />
-                  </TableCell>
-                  <TableCell>{formatTime(row.attendanceTime)}</TableCell>
-                  <TableCell>{ratingLabel}</TableCell>
-                  <TableCell>
-                    {(row.preTestScore != null || row.postTestScore != null) ? (
-                      <Typography variant='caption' sx={{ whiteSpace: 'nowrap' }}>
-                        {row.preTestScore ?? '-'} / {row.postTestScore ?? '-'}
-                      </Typography>
-                    ) : '—'}
-                  </TableCell>
-                  <TableCell align='right'>
-                    <IconButton size='small' color='primary' onClick={() => openEvaluation(row)} title={tAtt.evaluateAttendance || (locale === 'ar' ? 'تقييم' : 'Evaluate')}>
-                      <i className='ri-edit-line' />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
+                    </TableCell>
+                    <TableCell sx={{ maxWidth: 220 }}>
+                      {notesText ? (
+                        <Typography
+                          variant='body2'
+                          color='text.secondary'
+                          sx={{
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            wordBreak: 'break-word'
+                          }}
+                          title={notesText}
+                        >
+                          {notesText}
+                        </Typography>
+                      ) : (
+                        '—'
+                      )}
+                    </TableCell>
+                    <TableCell align='right'>
+                      <IconButton
+                        size='small'
+                        color='primary'
+                        onClick={() => openEvaluation(row)}
+                        title={tAtt.evaluateAttendance || (locale === 'ar' ? 'تقييم' : 'Evaluate')}
+                        sx={{ borderRadius: 0 }}
+                      >
+                        <i className='ri-edit-line' />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
 
       <AttendanceFormDialog
@@ -307,7 +440,16 @@ return d.toLocaleTimeString(locale === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digi
         onClose={() => setFormOpen(false)}
         onRefresh={load}
         sessionId={sessionId}
-        employees={employees}
+        participants={participants}
+        existingEmployeeIds={existingEmployeeIds}
+      />
+
+      <AttendanceBulkAddDialog
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        onRefresh={load}
+        sessionId={sessionId}
+        participants={participants}
         existingEmployeeIds={existingEmployeeIds}
       />
 

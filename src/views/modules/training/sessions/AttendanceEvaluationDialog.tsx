@@ -21,7 +21,19 @@ import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { updateAttendance } from '@/services/training/attendance'
-import { TRAINEE_RATING_CODES, buildTraineeRatingMeta, type TraineeRatingCode, type TrainingAttendance, type UpdateAttendanceRequest } from '@/types/training'
+import {
+  TRAINEE_RATING_CODES,
+  buildTraineeRatingMeta,
+  traineeRatingFromApi,
+  type TrainingAttendance,
+  type UpdateAttendanceRequest
+} from '@/types/training'
+
+/** Max length aligned with typical API string fields; both note fields use the same cap. */
+const NOTES_MAX_LEN = 2000
+
+/** Arabic script blocks used to validate language-specific note fields. */
+const ARABIC_LETTER_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/
 
 interface AttendanceEvaluationDialogProps {
   open: boolean
@@ -46,6 +58,19 @@ const AttendanceEvaluationDialog = ({
 
   const traineeRatingMeta = buildTraineeRatingMeta(tTr)
 
+  const notesMaxMsg = (tAtt.validationNotesMaxLength || 'Notes must be at most {max} characters').replace(
+    '{max}',
+    String(NOTES_MAX_LEN)
+  )
+  const notesEnNoArabicMsg =
+    tAtt.validationNotesEnNoArabic ||
+    (locale === 'ar' ? 'ملاحظات الإنجليزية لا يمكن أن تحتوي على أحرف عربية' : 'English notes cannot contain Arabic characters')
+  const notesArNeedsArabicMsg =
+    tAtt.validationNotesArNeedsArabic ||
+    (locale === 'ar'
+      ? 'ملاحظات العربية يجب أن تتضمن حرفاً عربياً واحداً على الأقل'
+      : 'Arabic notes must include at least one Arabic letter')
+
   const {
     control,
     handleSubmit,
@@ -58,19 +83,30 @@ const AttendanceEvaluationDialog = ({
       rating: '',
       preTestScore: undefined,
       postTestScore: undefined,
-      notes: ''
+      notes: '',
+      notesAr: ''
     }
   })
 
   useEffect(() => {
     if (open && record) {
+      const statusStr =
+        record.status === 0 || record.status === '0'
+          ? 'Present'
+          : record.status === 1 || record.status === '1'
+            ? 'Absent'
+            : record.status === 2 || record.status === '2'
+              ? 'Excused'
+              : String(record.status || 'Present')
+
       reset({
         id: record.id,
-        status: String(record.status || 'Present'),
-        rating: record.rating || '',
+        status: ['Present', 'Absent', 'Excused'].includes(statusStr) ? statusStr : 'Present',
+        rating: traineeRatingFromApi(record.rating) || '',
         preTestScore: record.preTestScore ?? undefined,
         postTestScore: record.postTestScore ?? undefined,
-        notes: record.notes || ''
+        notes: record.notes || '',
+        notesAr: record.notesAr || ''
       })
     }
   }, [open, record, reset])
@@ -82,6 +118,8 @@ const AttendanceEvaluationDialog = ({
   }
 
   const onSubmit = async (data: UpdateAttendanceRequest) => {
+    if (!record) return
+
     try {
       setSaving(true)
 
@@ -91,13 +129,22 @@ const AttendanceEvaluationDialog = ({
         Excused: 2
       }
 
+      const toScore = (v: unknown) => {
+        if (v === '' || v === null || v === undefined) return undefined
+        const n = Number(v)
+
+        return Number.isFinite(n) ? n : undefined
+      }
+
       const payload: UpdateAttendanceRequest = {
         id: data.id,
-        status: STATUS_MAP[data.status as string] as any,
-        rating: data.rating || undefined,
-        preTestScore: data.preTestScore !== '' as any ? Number(data.preTestScore) : undefined,
-        postTestScore: data.postTestScore !== '' as any ? Number(data.postTestScore) : undefined,
-        notes: data.notes || undefined
+        status: STATUS_MAP[String(data.status)] ?? 0,
+        departureTime: record.departureTime || new Date().toISOString(),
+        rating: data.rating ? String(data.rating) : undefined,
+        preTestScore: toScore(data.preTestScore),
+        postTestScore: toScore(data.postTestScore),
+        notes: data.notes || undefined,
+        notesAr: data.notesAr || undefined
       }
 
       await updateAttendance(payload)
@@ -114,7 +161,7 @@ const AttendanceEvaluationDialog = ({
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth PaperProps={{ sx: { borderRadius: 2 } }}>
+    <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth PaperProps={{ sx: { borderRadius: 0 } }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant='h6' component='span' fontWeight={700}>
           {tAtt.evaluateAttendance || (locale === 'ar' ? 'تقييم المتدرب' : 'Evaluate Trainee')}
@@ -208,13 +255,54 @@ const AttendanceEvaluationDialog = ({
           <Controller
             name='notes'
             control={control}
+            rules={{
+              maxLength: { value: NOTES_MAX_LEN, message: notesMaxMsg },
+              validate: v => {
+                const s = (v ?? '').trim()
+                if (!s) return true
+                if (ARABIC_LETTER_RE.test(s)) return notesEnNoArabicMsg
+
+                return true
+              }
+            }}
             render={({ field }) => (
               <TextField
                 {...field}
                 multiline
                 rows={3}
                 fullWidth
-                label={tAtt.notes || (locale === 'ar' ? 'ملاحظات' : 'Notes')}
+                label={tAtt.notesEn || (locale === 'ar' ? 'ملاحظات (بالإنجليزية)' : 'Notes (English)')}
+                error={!!errors.notes}
+                helperText={errors.notes?.message || tAtt.notesEnHint}
+                inputProps={{ maxLength: NOTES_MAX_LEN }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }}
+              />
+            )}
+          />
+
+          <Controller
+            name='notesAr'
+            control={control}
+            rules={{
+              maxLength: { value: NOTES_MAX_LEN, message: notesMaxMsg },
+              validate: v => {
+                const s = (v ?? '').trim()
+                if (!s) return true
+                if (!ARABIC_LETTER_RE.test(s)) return notesArNeedsArabicMsg
+
+                return true
+              }
+            }}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                multiline
+                rows={3}
+                fullWidth
+                label={tAtt.notesAr || (locale === 'ar' ? 'ملاحظات (بالعربية)' : 'Notes (Arabic)')}
+                error={!!errors.notesAr}
+                helperText={errors.notesAr?.message || tAtt.notesArHint}
+                inputProps={{ maxLength: NOTES_MAX_LEN }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }}
               />
             )}

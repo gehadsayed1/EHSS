@@ -64,6 +64,8 @@ export const ENDPOINT_PATHS = {
   employees: '/Employees/paged',
   /** Full list for training session lookups (per API contract). */
   employeesAll: '/Employees',
+  /** GET — employees with linked user id (attendance / session participant selects). */
+  employeesWithUserLookup: '/Employees/employee-with-user-lookup',
   externalEntities: '/ExternalEntities/entities/paged',
   /** Full list for external trainers lookup (per API contract). */
   externalEntitiesAll: '/ExternalEntities',

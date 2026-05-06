@@ -18,6 +18,17 @@ export interface TrainingEvaluation {
   trainerPerformance?: string | number
   contentQuality?: string | number
   overallSatisfaction?: string | number
+  /** Backend display labels (prefer when not a useless placeholder like `"0"`). */
+  trainerPerformanceName?: string | null
+  contentQualityName?: string | null
+  overallSatisfactionName?: string | null
+  /** Backend pre-formatted star strings, e.g. repeated ⭐ */
+  trainerPerformanceStars?: string | null
+  contentQualityStars?: string | null
+  overallSatisfactionStars?: string | null
+  evaluatedById?: string | null
+  evaluatedByName?: string | null
+  sessionNumber?: string | null
   notes?: string
   notesAr?: string
   createdAt?: string
@@ -67,6 +78,21 @@ export function evaluationRatingToApi(value: string | number): number {
 export function evaluationRatingLabel(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return '—'
   if (typeof value === 'number') return EVALUATION_RATING_FROM_API[value] ?? String(value)
+  const s = String(value)
+  if (RATING_KEYS.has(s)) return s
+  const n = Number(s)
+  if (Number.isFinite(n) && Number.isInteger(n) && n >= 0 && n <= 4) return EVALUATION_RATING_FROM_API[n] ?? s
 
-return value
+  return s
+}
+
+/** Use backend `*Name` when it looks like a real label; otherwise derive from numeric rating. */
+export function evaluationDisplayName(
+  numeric: string | number | null | undefined,
+  backendName: string | null | undefined
+): string {
+  const trimmed = backendName != null ? String(backendName).trim() : ''
+  if (trimmed && trimmed !== '0') return trimmed
+
+  return evaluationRatingLabel(numeric)
 }

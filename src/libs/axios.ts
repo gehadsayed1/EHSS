@@ -36,6 +36,11 @@ axiosInstance.interceptors.request.use(async config => {
     config.headers.Authorization = `Bearer ${session.accessToken}`
   }
 
+  // Instance default is JSON; FormData needs browser-set multipart boundary.
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    delete config.headers['Content-Type']
+  }
+
   return config
 })
 

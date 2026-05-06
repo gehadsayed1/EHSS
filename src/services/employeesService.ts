@@ -48,3 +48,34 @@ export const getEmployeesAll = async () => {
     throw error
   }
 }
+
+/** Row from GET /Employees/employee-with-user-lookup */
+export type EmployeeWithUserLookupRow = {
+  id: string
+  name: string
+  nameAr?: string
+  userId: string
+}
+
+function mapEmployeeWithUserLookupRow(raw: unknown): EmployeeWithUserLookupRow | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  const id = r.id ?? r.Id
+  const userId = r.userId ?? r.UserId
+  if (id == null || userId == null || String(id) === '' || String(userId) === '') return null
+
+  return {
+    id: String(id),
+    name: String(r.name ?? r.Name ?? ''),
+    nameAr: (r.nameAr ?? r.NameAr) as string | undefined,
+    userId: String(userId)
+  }
+}
+
+/** GET /Employees/employee-with-user-lookup — `{ id, name, nameAr, userId }[]` */
+export const getEmployeesWithUserLookup = async (): Promise<EmployeeWithUserLookupRow[]> => {
+  const { data } = await axiosInstance.get(ENDPOINT_PATHS.employeesWithUserLookup)
+  const list = normalizeEmployeesListPayload(data)
+
+  return list.map(mapEmployeeWithUserLookupRow).filter((x): x is EmployeeWithUserLookupRow => x != null)
+}

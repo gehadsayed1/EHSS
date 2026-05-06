@@ -26,9 +26,11 @@ import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import { createAttendance } from '@/services/training/attendance'
 import type { CreateAttendanceRequest } from '@/types/training'
 
-interface EmployeeOption {
-  id: string
+/** User from `/Users` — `employeeId` is sent to attendance API (falls back to user id if unlinked). */
+export type AttendanceParticipantOption = {
+  userId: string
   label: string
+  employeeId: string
 }
 
 interface AttendanceFormDialogProps {
@@ -36,12 +38,12 @@ interface AttendanceFormDialogProps {
   onClose: () => void
   onRefresh: () => void
   sessionId: string
-  employees: EmployeeOption[]
+  participants: AttendanceParticipantOption[]
   existingEmployeeIds: Set<string>
 }
 
 const DEFAULT_FORM = {
-  employeeId: null as EmployeeOption | null,
+  participant: null as AttendanceParticipantOption | null,
   status: 'Present',
   attendanceDate: new Date(),
   attendanceTime: (() => {
@@ -58,12 +60,13 @@ const AttendanceFormDialog = ({
   onClose,
   onRefresh,
   sessionId,
-  employees,
+  participants,
   existingEmployeeIds
 }: AttendanceFormDialogProps) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
   const tAtt = (dictionary as any)?.training?.attendance || {}
+  const tSess = (dictionary as any)?.training?.sessions || {}
   const shared = (dictionary as any)?.shared || {}
 
   const [saving, setSaving] = useState(false)
@@ -80,8 +83,7 @@ const AttendanceFormDialog = ({
 
   const watchStatus = watch('status')
 
-  // Filter out employees who are already in the attendance list
-  const availableEmployees = employees.filter(e => !existingEmployeeIds.has(e.id))
+  const availableParticipants = participants.filter(p => !existingEmployeeIds.has(p.employeeId))
 
   useEffect(() => {
     if (open) {
@@ -97,7 +99,7 @@ const AttendanceFormDialog = ({
   }
 
   const onSubmit = async (data: typeof DEFAULT_FORM) => {
-    if (!data.employeeId) return
+    if (!data.participant) return
 
     try {
       setSaving(true)
@@ -127,7 +129,7 @@ const AttendanceFormDialog = ({
 
       const payload: CreateAttendanceRequest = {
         sessionId,
-        employeeId: data.employeeId.id,
+        employeeId: data.participant.employeeId,
         status: STATUS_MAP[data.status] ?? 0,
         attendanceTime: attendanceTimeIso,
         signature: (data.signature && String(data.signature).trim()) || '',
@@ -154,7 +156,13 @@ const AttendanceFormDialog = ({
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth='sm'
+      fullWidth
+      slotProps={{ paper: { sx: { borderRadius: 0 } } }}
+    >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant='h6' component='span' fontWeight={700}>
           {tAtt.addAttendance || (locale === 'ar' ? 'تسجيل حضور' : 'Add Attendance')}
@@ -167,22 +175,22 @@ const AttendanceFormDialog = ({
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: 3 }}>
           <Controller
-            name='employeeId'
+            name='participant'
             control={control}
-            rules={{ required: locale === 'ar' ? 'الموظف مطلوب' : 'Employee is required' }}
+            rules={{ required: locale === 'ar' ? 'اختر المستخدم' : 'User is required' }}
             render={({ field }) => (
               <Autocomplete
                 {...field}
-                options={availableEmployees}
+                options={availableParticipants}
                 getOptionLabel={o => o.label}
-                getOptionKey={o => o.id}
-                isOptionEqualToValue={(a, b) => a.id === b.id}
+                getOptionKey={o => o.userId}
+                isOptionEqualToValue={(a, b) => a.userId === b.userId}
                 onChange={(_, newValue) => field.onChange(newValue)}
                 renderOption={(props, option) => {
-                  const { key, ...rest } = props as any;
+                  const { key: _muiKey, ...liProps } = props
 
                   return (
-                    <li key={option.id} {...rest}>
+                    <li key={option.userId} {...liProps}>
                       {option.label}
                     </li>
                   )
@@ -190,9 +198,13 @@ const AttendanceFormDialog = ({
                 renderInput={params => (
                   <TextField
                     {...params}
-                    label={tAtt.employee || (locale === 'ar' ? 'الموظف' : 'Employee')}
-                    error={!!errors.employeeId}
-                    helperText={errors.employeeId?.message}
+                    label={
+                      tAtt.selectUser ||
+                      tSess.attendee ||
+                      (locale === 'ar' ? 'المستخدم (متدرب)' : 'User (trainee)')
+                    }
+                    error={!!errors.participant}
+                    helperText={errors.participant?.message as string}
                   />
                 )}
               />
@@ -285,10 +297,10 @@ const AttendanceFormDialog = ({
 
         </DialogContent>
         <Box sx={{ p: 3, pt: 2, display: 'flex', justifyContent: 'flex-end', gap: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Button onClick={handleClose} disabled={saving} variant='outlined' color='secondary' sx={{ px: 3 }}>
+          <Button onClick={handleClose} disabled={saving} variant='outlined' color='secondary' sx={{ px: 3, borderRadius: 0 }}>
             {shared.cancel || 'Cancel'}
           </Button>
-          <Button type='submit' disabled={saving} variant='contained' sx={{ px: 3 }}>
+          <Button type='submit' disabled={saving} variant='contained' sx={{ px: 3, borderRadius: 0 }}>
             {saving ? <CircularProgress size={22} color='inherit' /> : (shared.save || 'Save')}
           </Button>
         </Box>
