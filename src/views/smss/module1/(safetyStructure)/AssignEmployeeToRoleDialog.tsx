@@ -9,6 +9,8 @@ import classNames from 'classnames'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 
+import { toast } from 'react-toastify'
+
 import { useSettings } from '@/@core/hooks/useSettings'
 import { employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
 import {
@@ -30,6 +32,7 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
   const { settings } = useSettings()
   const [loading, setLoading] = useState(false)
   const dictionary = useDictionary()
+  const shared = useDictionary().shared
 
   const handleClose = () => setOpen(false)
 
@@ -58,8 +61,10 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
 
       refetch?.()
       handleClose()
-    } catch (err) {
-      console.error(err)
+      toast.success(shared.messages.success)
+    } catch (error: any) {
+      console.error(error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

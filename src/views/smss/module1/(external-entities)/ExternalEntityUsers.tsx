@@ -151,7 +151,7 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
   } = useGlobalSearch<any, any>(externalEntitiesService.getPagedExternalEntitiesUsers, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 

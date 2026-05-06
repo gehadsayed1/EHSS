@@ -28,6 +28,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
   const t = dictionary.module_1.departments_sites
+  const shared = dictionary.shared
 
   const schema = siteSchema(t)
 
@@ -72,7 +73,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
       setOpen(false)
       refetch()
     } catch (error: any) {
-      toast.error(error.response?.data?.message || t.error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }

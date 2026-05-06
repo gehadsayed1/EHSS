@@ -8,12 +8,15 @@ import DialogActions from '@mui/material/DialogActions'
 
 import { CircularProgress } from '@mui/material'
 
+import { toast } from 'react-toastify'
+
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 export const ConfirmationDialog = ({ open, setOpen, id, type, action, title, refetch }: any) => {
   const [loading, setLoading] = useState(false)
   const dictionary = useDictionary().module_1.safetyPolicy
+  const shared = useDictionary().shared
 
   const handleClose = () => {
     setOpen(false)
@@ -32,8 +35,10 @@ export const ConfirmationDialog = ({ open, setOpen, id, type, action, title, ref
 
       await refetch() // تحديث الجدول بعد العملية
       handleClose()
-    } catch (error) {
+      toast.success(shared.messages.success)
+    } catch (error: any) {
       console.error('Action failed', error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

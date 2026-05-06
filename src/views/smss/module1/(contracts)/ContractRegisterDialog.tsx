@@ -178,7 +178,7 @@ export default function ContractRegisterDialog({ open, setOpen, refetch, contrac
       }
     } catch (error: any) {
       console.error('Submission error:', error)
-      toast.error(error.response?.data?.message || t.messages.error)
+      toast.error(t.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }

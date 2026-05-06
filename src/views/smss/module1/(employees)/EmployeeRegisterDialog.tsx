@@ -30,6 +30,8 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 
+import { toast } from 'react-toastify'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import {
   BloodType,
@@ -283,10 +285,12 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
 
         refetch?.()
         setOpen(false)
+        toast.success(shared.messages.success)
       }
     } catch (error: any) {
       console.error('Error saving employee:', error)
       console.log('حدث خطأ أثناء الحفظ: ' + (error.response?.data?.message || error.message))
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }

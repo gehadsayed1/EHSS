@@ -192,7 +192,7 @@ const SafetyPolicyListTable = () => {
   } = useSafetyPolicy({
     Page: 1,
     PageSize: 10,
-    SortBy: 'policyNumber',
+    SortBy: '',
     SortOrder: 'desc'
   })
 

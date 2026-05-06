@@ -8,6 +8,8 @@ import { Dialog, DialogTitle, TextField, Button, Typography } from '@mui/materia
 import { ShieldCheck } from 'lucide-react'
 import classNames from 'classnames'
 
+import { toast } from 'react-toastify'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { safetyRolesService } from '@/services/(companyDataModule)/safetyStructureService'
@@ -26,6 +28,7 @@ type Props = {
 
 export default function AddSafetyRoleDialog({ open, setOpen, roleId, refetch }: Props) {
   const dictionary = useDictionary()
+  const shared = useDictionary().shared
   const { settings } = useSettings()
   const isEdit = !!roleId
   const [loading, setLoading] = useState(false)
@@ -101,8 +104,10 @@ export default function AddSafetyRoleDialog({ open, setOpen, roleId, refetch }: 
       refetch?.()
       reset()
       handleClose()
-    } catch (error) {
+      toast.success(shared.messages.success)
+    } catch (error: any) {
       console.error('Create Role Error:', error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

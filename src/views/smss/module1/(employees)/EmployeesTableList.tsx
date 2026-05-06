@@ -179,7 +179,7 @@ const EmployeeTableList = () => {
   } = useGlobalSearch<Employee, any>(employeesService.getPagedEmployees, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 

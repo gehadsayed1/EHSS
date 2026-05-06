@@ -18,6 +18,8 @@ import * as v from 'valibot'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { Controller, useForm } from 'react-hook-form'
 
+import { toast } from 'react-toastify'
+
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getRoles } from '@/services/rolesService'
@@ -41,6 +43,7 @@ export type ApprovalType = v.InferOutput<ApprovalSchemaType>
 export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch, Roles }: any) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const dictionary = useDictionary().module_1.safetyPolicy
+  const shared = useDictionary().shared
   const schema = getApprovalSchema(dictionary)
 
   const params = useParams()
@@ -81,8 +84,10 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch, Roles 
       await safetyPolicyService.addApproval(policyId, data)
       await refetch()
       handleClose()
-    } catch (error) {
+      toast.success(shared.messages.success)
+    } catch (error: any) {
       console.error('Failed to add approval:', error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }
