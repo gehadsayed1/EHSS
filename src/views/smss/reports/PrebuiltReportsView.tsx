@@ -24,61 +24,62 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import { downloadPrebuiltReport, triggerBlobDownload } from '@/services/reportService'
 import type { PrebuiltReportKey } from '@/types/reports'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface PrebuiltCard {
   key: PrebuiltReportKey
-  title: string
-  description: string
+  titleKey: string
+  descriptionKey: string
   icon: string
   color: string
   hasDateRange: boolean
 }
 
-const PREBUILT_CARDS: PrebuiltCard[] = [
+const PREBUILT_CARD_DEFS: PrebuiltCard[] = [
   {
     key: 'employeeFull',
-    title: 'Employee Full Report',
-    description: 'Complete employee data export including all safety records',
+    titleKey: 'employeeFull',
+    descriptionKey: 'employeeFull',
     icon: 'ri-user-3-line',
     color: '#008FFB',
     hasDateRange: false
   },
   {
     key: 'equipmentDrivers',
-    title: 'Equipment & Drivers',
-    description: 'Equipment assignments and driver records export',
+    titleKey: 'equipmentDrivers',
+    descriptionKey: 'equipmentDrivers',
     icon: 'ri-truck-line',
     color: '#00E396',
     hasDateRange: false
   },
   {
     key: 'openCorrectiveActions',
-    title: 'Open Corrective Actions',
-    description: 'All open corrective actions requiring attention',
+    titleKey: 'openCorrectiveActions',
+    descriptionKey: 'openCorrectiveActions',
     icon: 'ri-refresh-line',
     color: '#FEB019',
     hasDateRange: true
   },
   {
     key: 'incidentAnalysis',
-    title: 'Incident Analysis',
-    description: 'Incident data analysis for the selected period',
+    titleKey: 'incidentAnalysis',
+    descriptionKey: 'incidentAnalysis',
     icon: 'ri-error-warning-line',
     color: '#FF4560',
     hasDateRange: true
   },
   {
     key: 'completedTraining',
-    title: 'Completed Training',
-    description: 'Training completion records and certificates',
+    titleKey: 'completedTraining',
+    descriptionKey: 'completedTraining',
     icon: 'ri-graduation-cap-line',
     color: '#775DD0',
     hasDateRange: true
   },
   {
     key: 'safetyBudget',
-    title: 'Safety Budget',
-    description: 'Safety budget allocation and expenditure report',
+    titleKey: 'safetyBudget',
+    descriptionKey: 'safetyBudget',
     icon: 'ri-money-dollar-circle-line',
     color: '#00B4D8',
     hasDateRange: true
@@ -87,24 +88,40 @@ const PREBUILT_CARDS: PrebuiltCard[] = [
 
 interface DateRangeDialogProps {
   open: boolean
-  card: PrebuiltCard | null
+  cardTitle: string
   onClose: () => void
-  onDownload: (key: PrebuiltReportKey, startDate: string, endDate: string) => void
+  onDownload: (startDate: string, endDate: string) => void
   downloading: boolean
+  startDateLabel: string
+  endDateLabel: string
+  cancelLabel: string
+  downloadLabel: string
+  downloadingLabel: string
 }
 
-const DateRangeDialog = ({ open, card, onClose, onDownload, downloading }: DateRangeDialogProps) => {
+const DateRangeDialog = ({
+  open,
+  cardTitle,
+  onClose,
+  onDownload,
+  downloading,
+  startDateLabel,
+  endDateLabel,
+  cancelLabel,
+  downloadLabel,
+  downloadingLabel
+}: DateRangeDialogProps) => {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='xs' fullWidth PaperProps={{ sx: { borderRadius: '14px' } }}>
-      <DialogTitle sx={{ fontWeight: 700 }}>{card?.title}</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>{cardTitle}</DialogTitle>
       <DialogContent dividers>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
           <TextField
             fullWidth
-            label='Start Date'
+            label={startDateLabel}
             type='date'
             value={startDate}
             onChange={e => setStartDate(e.target.value)}
@@ -113,7 +130,7 @@ const DateRangeDialog = ({ open, card, onClose, onDownload, downloading }: DateR
           />
           <TextField
             fullWidth
-            label='End Date'
+            label={endDateLabel}
             type='date'
             value={endDate}
             onChange={e => setEndDate(e.target.value)}
@@ -124,18 +141,18 @@ const DateRangeDialog = ({ open, card, onClose, onDownload, downloading }: DateR
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
-          Cancel
+          {cancelLabel}
         </Button>
         <Button
           variant='contained'
-          onClick={() => card && onDownload(card.key, startDate, endDate)}
+          onClick={() => onDownload(startDate, endDate)}
           disabled={downloading}
           startIcon={
             downloading ? <CircularProgress size={16} color='inherit' /> : <i className='ri-download-cloud-line' />
           }
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
-          {downloading ? 'Downloading…' : 'Download'}
+          {downloading ? downloadingLabel : downloadLabel}
         </Button>
       </DialogActions>
     </Dialog>
@@ -143,6 +160,7 @@ const DateRangeDialog = ({ open, card, onClose, onDownload, downloading }: DateR
 }
 
 const PrebuiltReportsView = () => {
+  const t = useReportsTranslations()
   const [downloadingKey, setDownloadingKey] = useState<PrebuiltReportKey | null>(null)
   const [dialogCard, setDialogCard] = useState<PrebuiltCard | null>(null)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -163,9 +181,9 @@ const PrebuiltReportsView = () => {
         endDate: endDate || undefined
       })
       triggerBlobDownload(blob, `${key}-report.csv`)
-      showSnackbar('Report downloaded successfully', 'success')
+      showSnackbar(t?.prebuilt?.snackbar?.success ?? 'Report downloaded successfully', 'success')
     } catch {
-      showSnackbar('Failed to download report. Please try again.', 'error')
+      showSnackbar(t?.prebuilt?.snackbar?.failed ?? 'Failed to download report. Please try again.', 'error')
     } finally {
       setDownloadingKey(null)
     }
@@ -177,6 +195,14 @@ const PrebuiltReportsView = () => {
     } else {
       handleDownload(card.key)
     }
+  }
+
+  const getCardTitle = (key: string): string => {
+    return t?.prebuilt?.reports?.[key]?.title ?? key
+  }
+
+  const getCardDescription = (key: string): string => {
+    return t?.prebuilt?.reports?.[key]?.description ?? ''
   }
 
   return (
@@ -198,111 +224,123 @@ const PrebuiltReportsView = () => {
         </Box>
         <Box>
           <Typography variant='h5' fontWeight={700}>
-            Prebuilt Reports
+            {t?.prebuilt?.title ?? 'Prebuilt Reports'}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            One-click export of standard safety reports
+            {t?.prebuilt?.subtitle ?? 'One-click export of standard safety reports'}
           </Typography>
         </Box>
       </Box>
 
       {/* Cards Grid */}
       <Grid container spacing={3}>
-        {PREBUILT_CARDS.map(card => (
-          <Grid key={card.key} size={{ xs: 12, sm: 6, md: 4 }}>
-            <Card
-              elevation={0}
-              sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: '14px',
-                height: '100%',
-                position: 'relative',
-                overflow: 'hidden',
-                transition: 'border-color 0.15s, box-shadow 0.15s',
-                '&:hover': {
-                  borderColor: card.color,
-                  boxShadow: `0 4px 20px ${card.color}20`
-                }
-              }}
-            >
-              {/* Ghost icon decoration */}
-              <Box sx={{ position: 'absolute', bottom: -16, right: -16, opacity: 0.05, pointerEvents: 'none' }}>
-                <i className={card.icon} style={{ fontSize: 100, color: card.color }} />
-              </Box>
+        {PREBUILT_CARD_DEFS.map(card => {
+          const cardTitle = getCardTitle(card.titleKey)
+          const cardDescription = getCardDescription(card.descriptionKey)
 
-              <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2 }}>
-                  <Box
-                    sx={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: '12px',
-                      bgcolor: `${card.color}15`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0
-                    }}
-                  >
-                    <i className={card.icon} style={{ fontSize: 24, color: card.color }} />
-                  </Box>
-                  <Box>
-                    <Typography variant='body1' fontWeight={700}>
-                      {card.title}
-                    </Typography>
-                    <Typography variant='caption' color='text.secondary'>
-                      {card.description}
-                    </Typography>
-                  </Box>
+          return (
+            <Grid key={card.key} size={{ xs: 12, sm: 6, md: 4 }}>
+              <Card
+                elevation={0}
+                sx={{
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: '14px',
+                  height: '100%',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'border-color 0.15s, box-shadow 0.15s',
+                  '&:hover': {
+                    borderColor: card.color,
+                    boxShadow: `0 4px 20px ${card.color}20`
+                  }
+                }}
+              >
+                {/* Ghost icon decoration */}
+                <Box sx={{ position: 'absolute', bottom: -16, right: -16, opacity: 0.05, pointerEvents: 'none' }}>
+                  <i className={card.icon} style={{ fontSize: 100, color: card.color }} />
                 </Box>
 
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Typography
-                    variant='caption'
-                    color='text.disabled'
-                    sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
-                  >
-                    <i className='ri-file-text-line' style={{ fontSize: 12 }} />
-                    CSV Export
-                    {card.hasDateRange && ' · Date range'}
-                  </Typography>
-                  <Button
-                    variant='contained'
-                    size='small'
-                    onClick={() => handleCardClick(card)}
-                    disabled={downloadingKey === card.key}
-                    startIcon={
-                      downloadingKey === card.key ? (
-                        <CircularProgress size={14} color='inherit' />
-                      ) : (
-                        <i className='ri-download-line' />
-                      )
-                    }
-                    sx={{
-                      textTransform: 'none',
-                      fontWeight: 600,
-                      borderRadius: '6px',
-                      bgcolor: card.color,
-                      '&:hover': { bgcolor: card.color, filter: 'brightness(0.9)' }
-                    }}
-                  >
-                    {downloadingKey === card.key ? 'Downloading…' : 'Download'}
-                  </Button>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
+                <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2 }}>
+                    <Box
+                      sx={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: '12px',
+                        bgcolor: `${card.color}15`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}
+                    >
+                      <i className={card.icon} style={{ fontSize: 24, color: card.color }} />
+                    </Box>
+                    <Box>
+                      <Typography variant='body1' fontWeight={700}>
+                        {cardTitle}
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        {cardDescription}
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Typography
+                      variant='caption'
+                      color='text.disabled'
+                      sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                    >
+                      <i className='ri-file-text-line' style={{ fontSize: 12 }} />
+                      {t?.prebuilt?.csvExport ?? 'CSV Export'}
+                      {card.hasDateRange && ` · ${t?.prebuilt?.dateRange ?? 'Date range'}`}
+                    </Typography>
+                    <Button
+                      variant='contained'
+                      size='small'
+                      onClick={() => handleCardClick(card)}
+                      disabled={downloadingKey === card.key}
+                      startIcon={
+                        downloadingKey === card.key ? (
+                          <CircularProgress size={14} color='inherit' />
+                        ) : (
+                          <i className='ri-download-line' />
+                        )
+                      }
+                      sx={{
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        borderRadius: '6px',
+                        bgcolor: card.color,
+                        '&:hover': { bgcolor: card.color, filter: 'brightness(0.9)' }
+                      }}
+                    >
+                      {downloadingKey === card.key
+                        ? (t?.common?.downloading ?? 'Downloading…')
+                        : (t?.prebuilt?.downloadButton ?? 'Download')}
+                    </Button>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          )
+        })}
       </Grid>
 
       {/* Date range dialog */}
       <DateRangeDialog
         open={!!dialogCard}
-        card={dialogCard}
+        cardTitle={dialogCard ? getCardTitle(dialogCard.titleKey) : ''}
         onClose={() => setDialogCard(null)}
-        onDownload={handleDownload}
+        onDownload={(startDate, endDate) => dialogCard && handleDownload(dialogCard.key, startDate, endDate)}
         downloading={!!downloadingKey}
+        startDateLabel={t?.prebuilt?.startDate ?? 'Start Date'}
+        endDateLabel={t?.prebuilt?.endDate ?? 'End Date'}
+        cancelLabel={t?.common?.cancel ?? 'Cancel'}
+        downloadLabel={t?.prebuilt?.downloadButton ?? 'Download'}
+        downloadingLabel={t?.common?.downloading ?? 'Downloading…'}
       />
 
       <Snackbar

@@ -35,6 +35,7 @@ import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from
 import type { ReportScheduleListResponse, ReportSchedule } from '@/types/reports'
 import { ScheduleStatus } from '@/types/reports'
 import AddScheduleModal from './AddScheduleModal'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   initialData?: ReportScheduleListResponse
@@ -59,6 +60,7 @@ const PERIOD_LABELS: Record<number, string> = {
 const ReportSchedulesView = ({ initialData }: Props) => {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const t = useReportsTranslations()
 
   const [data, setData] = useState<ReportSchedule[]>(initialData?.items ?? [])
   const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
@@ -138,9 +140,9 @@ const ReportSchedulesView = ({ initialData }: Props) => {
             : s
         )
       )
-      showSnackbar('Schedule updated', 'success')
+      showSnackbar(t?.schedules?.snackbar?.toggleSuccess ?? 'Schedule updated', 'success')
     } else {
-      showSnackbar(result.error ?? 'Failed to toggle schedule', 'error')
+      showSnackbar(result.error ?? t?.schedules?.snackbar?.toggleFailed ?? 'Failed to toggle schedule', 'error')
     }
     setTogglingId(null)
   }
@@ -149,9 +151,9 @@ const ReportSchedulesView = ({ initialData }: Props) => {
     setRunningId(id)
     const result = await runScheduleNowAction(id)
     if (result.success) {
-      showSnackbar('Schedule triggered successfully', 'success')
+      showSnackbar(t?.schedules?.snackbar?.runSuccess ?? 'Schedule triggered successfully', 'success')
     } else {
-      showSnackbar(result.error ?? 'Failed to run schedule', 'error')
+      showSnackbar(result.error ?? t?.schedules?.snackbar?.runFailed ?? 'Failed to run schedule', 'error')
     }
     setRunningId(null)
   }
@@ -160,10 +162,10 @@ const ReportSchedulesView = ({ initialData }: Props) => {
     setDeletingId(id)
     const result = await deleteScheduleAction(id)
     if (result.success) {
-      showSnackbar('Schedule deleted', 'success')
+      showSnackbar(t?.schedules?.snackbar?.deleted ?? 'Schedule deleted', 'success')
       fetchData()
     } else {
-      showSnackbar(result.error ?? 'Failed to delete schedule', 'error')
+      showSnackbar(result.error ?? t?.schedules?.snackbar?.deleteFailed ?? 'Failed to delete schedule', 'error')
     }
     setDeletingId(null)
   }
@@ -190,10 +192,10 @@ const ReportSchedulesView = ({ initialData }: Props) => {
           </Box>
           <Box>
             <Typography variant='h5' fontWeight={700}>
-              Report Schedules
+              {t?.schedules?.title ?? 'Report Schedules'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {totalRows} schedules
+              {totalRows} {t?.schedules?.subtitle ?? 'schedules'}
             </Typography>
           </Box>
         </Box>
@@ -206,7 +208,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
           }}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
-          New Schedule
+          {t?.schedules?.addButton ?? 'New Schedule'}
         </Button>
       </Box>
 
@@ -214,7 +216,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2 }}>
         <TextField
           size='small'
-          placeholder='Search schedules…'
+          placeholder={t?.schedules?.searchPlaceholder ?? 'Search schedules…'}
           value={search}
           onChange={e => {
             setSearch(e.target.value)
@@ -244,7 +246,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
           <Box sx={{ textAlign: 'center', py: 8 }}>
             <i className='ri-calendar-schedule-line' style={{ fontSize: 48, opacity: 0.2 }} />
             <Typography variant='h6' color='text.secondary' sx={{ mt: 2 }}>
-              No schedules found
+              {t?.schedules?.noItems ?? 'No schedules found'}
             </Typography>
           </Box>
         ) : (
@@ -253,14 +255,14 @@ const ReportSchedulesView = ({ initialData }: Props) => {
               <Table>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'action.hover' }}>
-                    <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Period</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Send Time</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Next Run</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Active</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.schedules?.columns?.name ?? 'Name'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.schedules?.columns?.period ?? 'Period'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.schedules?.columns?.sendTime ?? 'Send Time'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.schedules?.columns?.nextRun ?? 'Next Run'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.schedules?.columns?.status ?? 'Status'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.schedules?.columns?.active ?? 'Active'}</TableCell>
                     <TableCell align='right' sx={{ fontWeight: 700 }}>
-                      Actions
+                      {t?.schedules?.columns?.actions ?? 'Actions'}
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -307,7 +309,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
                         />
                       </TableCell>
                       <TableCell align='right'>
-                        <Tooltip title='Run Now'>
+                        <Tooltip title={t?.schedules?.actions?.runNow ?? 'Run Now'}>
                           <IconButton size='small' onClick={() => handleRunNow(row.id)} disabled={runningId === row.id}>
                             {runningId === row.id ? (
                               <CircularProgress size={16} />
@@ -316,7 +318,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
                             )}
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Edit'>
+                        <Tooltip title={t?.schedules?.actions?.edit ?? 'Edit'}>
                           <IconButton
                             size='small'
                             onClick={() => {
@@ -327,7 +329,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
                             <i className='ri-edit-line' style={{ fontSize: 18 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Delete'>
+                        <Tooltip title={t?.schedules?.actions?.delete ?? 'Delete'}>
                           <IconButton
                             size='small'
                             color='error'
@@ -370,7 +372,12 @@ const ReportSchedulesView = ({ initialData }: Props) => {
         onSuccess={() => {
           setModalOpen(false)
           fetchData()
-          showSnackbar(editSchedule ? 'Schedule updated' : 'Schedule created', 'success')
+          showSnackbar(
+            editSchedule
+              ? (t?.schedules?.snackbar?.updated ?? 'Schedule updated')
+              : (t?.schedules?.snackbar?.created ?? 'Schedule created'),
+            'success'
+          )
         }}
       />
 

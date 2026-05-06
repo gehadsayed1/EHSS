@@ -19,6 +19,7 @@ import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import { createKpiAction, updateKpiAction } from '@/server/actions/reportActions'
 import type { KPI } from '@/types/reports'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   open: boolean
@@ -43,6 +44,7 @@ const TYPE_OPTIONS = [
 
 const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
   const isEdit = !!kpi
+  const t = useReportsTranslations()
 
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
@@ -97,19 +99,19 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
 
   const handleSave = async () => {
     if (!code.trim()) {
-      setError('Code is required')
+      setError(t?.kpis?.validation?.codeRequired ?? 'Code is required')
       return
     }
     if (!name.trim()) {
-      setError('Name is required')
+      setError(t?.kpis?.validation?.nameRequired ?? 'Name is required')
       return
     }
     if (!formula.trim()) {
-      setError('Formula is required')
+      setError(t?.kpis?.validation?.formulaRequired ?? 'Formula is required')
       return
     }
     if (!dataSource.trim()) {
-      setError('Data source is required')
+      setError(t?.kpis?.validation?.dataSourceRequired ?? 'Data source is required')
       return
     }
 
@@ -138,14 +140,16 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
     if (result.success) {
       onSuccess()
     } else {
-      setError(result.error ?? 'Failed to save KPI')
+      setError(result.error ?? t?.common?.saveFailed ?? 'Failed to save KPI')
     }
     setSaving(false)
   }
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth PaperProps={{ sx: { borderRadius: '14px' } }}>
-      <DialogTitle sx={{ fontWeight: 700 }}>{isEdit ? 'Edit KPI' : 'New KPI'}</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>
+        {isEdit ? (t?.kpis?.form?.editTitle ?? 'Edit KPI') : (t?.kpis?.form?.addTitle ?? 'New KPI')}
+      </DialogTitle>
       <DialogContent dividers>
         <Grid container spacing={2} sx={{ pt: 1 }}>
           {error && (
@@ -156,19 +160,19 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 4 }}>
             <TextField
               fullWidth
-              label='Code'
+              label={t?.kpis?.form?.code ?? 'Code'}
               value={code}
               onChange={e => setCode(e.target.value)}
               size='small'
               required
-              placeholder='KPI-001'
+              placeholder={t?.kpis?.form?.codePlaceholder ?? 'KPI-001'}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <TextField
               fullWidth
               select
-              label='Category'
+              label={t?.kpis?.form?.category ?? 'Category'}
               value={category}
               onChange={e => setCategory(Number(e.target.value))}
               size='small'
@@ -184,14 +188,14 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
             <TextField
               fullWidth
               select
-              label='Type'
+              label={t?.kpis?.form?.type ?? 'Type'}
               value={type}
               onChange={e => setType(Number(e.target.value))}
               size='small'
             >
-              {TYPE_OPTIONS.map(t => (
-                <MenuItem key={t.value} value={t.value}>
-                  {t.label}
+              {TYPE_OPTIONS.map(tp => (
+                <MenuItem key={tp.value} value={tp.value}>
+                  {tp.label}
                 </MenuItem>
               ))}
             </TextField>
@@ -199,7 +203,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Name (EN)'
+              label={t?.kpis?.form?.nameEn ?? 'Name (EN)'}
               value={name}
               onChange={e => setName(e.target.value)}
               size='small'
@@ -209,7 +213,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Name (AR)'
+              label={t?.kpis?.form?.nameAr ?? 'Name (AR)'}
               value={nameAr}
               onChange={e => setNameAr(e.target.value)}
               size='small'
@@ -219,7 +223,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Description (EN)'
+              label={t?.kpis?.form?.descriptionEn ?? 'Description (EN)'}
               value={description}
               onChange={e => setDescription(e.target.value)}
               size='small'
@@ -230,7 +234,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Description (AR)'
+              label={t?.kpis?.form?.descriptionAr ?? 'Description (AR)'}
               value={descriptionAr}
               onChange={e => setDescriptionAr(e.target.value)}
               size='small'
@@ -242,49 +246,49 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12 }}>
             <TextField
               fullWidth
-              label='Formula'
+              label={t?.kpis?.form?.formula ?? 'Formula'}
               value={formula}
               onChange={e => setFormula(e.target.value)}
               size='small'
               required
-              placeholder='(Incidents / Hours Worked) × 200,000'
+              placeholder={t?.kpis?.form?.formulaPlaceholder ?? '(Incidents / Hours Worked) × 200,000'}
             />
           </Grid>
           <Grid size={{ xs: 12 }}>
             <TextField
               fullWidth
-              label='Data Source'
+              label={t?.kpis?.form?.dataSource ?? 'Data Source'}
               value={dataSource}
               onChange={e => setDataSource(e.target.value)}
               size='small'
               required
-              placeholder='Incident module, HR system'
+              placeholder={t?.kpis?.form?.dataSourcePlaceholder ?? 'Incident module, HR system'}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <TextField
               fullWidth
-              label='Target Value'
+              label={t?.kpis?.form?.targetValue ?? 'Target Value'}
               value={targetValue}
               onChange={e => setTargetValue(e.target.value)}
               size='small'
-              placeholder='0'
+              placeholder={t?.kpis?.form?.targetPlaceholder ?? '0'}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <TextField
               fullWidth
-              label='Unit'
+              label={t?.kpis?.form?.unit ?? 'Unit'}
               value={unit}
               onChange={e => setUnit(e.target.value)}
               size='small'
-              placeholder='%'
+              placeholder={t?.kpis?.form?.unitPlaceholder ?? '%'}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <TextField
               fullWidth
-              label='Display Order'
+              label={t?.kpis?.form?.displayOrder ?? 'Display Order'}
               type='number'
               value={displayOrder}
               onChange={e => setDisplayOrder(Number(e.target.value))}
@@ -295,7 +299,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
             <Grid size={{ xs: 12 }}>
               <FormControlLabel
                 control={<Switch checked={isActive} onChange={e => setIsActive(e.target.checked)} color='success' />}
-                label='Active'
+                label={t?.kpis?.form?.isActive ?? 'Active'}
               />
             </Grid>
           )}
@@ -303,7 +307,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
-          Cancel
+          {t?.common?.cancel ?? 'Cancel'}
         </Button>
         <Button
           variant='contained'
@@ -312,7 +316,11 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
           startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
-          {saving ? 'Saving…' : isEdit ? 'Update' : 'Create'}
+          {saving
+            ? (t?.common?.saving ?? 'Saving…')
+            : isEdit
+              ? (t?.common?.update ?? 'Update')
+              : (t?.common?.create ?? 'Create')}
         </Button>
       </DialogActions>
     </Dialog>

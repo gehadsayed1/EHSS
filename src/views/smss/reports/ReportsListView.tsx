@@ -35,6 +35,7 @@ import { getReports, downloadReport, triggerBlobDownload } from '@/services/repo
 import { deleteReportAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { ReportListResponse, ReportListItemDTO } from '@/types/reports'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   initialData?: ReportListResponse
@@ -47,6 +48,7 @@ const ReportsListView = ({ initialData }: Props) => {
   const router = useRouter()
   const locale = useLocale()
   const searchParams = useSearchParams()
+  const t = useReportsTranslations()
 
   const [data, setData] = useState<ReportListItemDTO[]>(initialData?.items ?? [])
   const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
@@ -120,9 +122,9 @@ const ReportsListView = ({ initialData }: Props) => {
       const blob = await downloadReport(report.id)
       const ext = FORMAT_LABELS[report.format]?.toLowerCase() ?? 'file'
       triggerBlobDownload(blob, `${report.title || 'report'}.${ext}`)
-      showSnackbar('Report downloaded successfully', 'success')
+      showSnackbar(t?.list?.snackbar?.downloaded ?? 'Report downloaded successfully', 'success')
     } catch {
-      showSnackbar('Failed to download report', 'error')
+      showSnackbar(t?.list?.snackbar?.downloadFailed ?? 'Failed to download report', 'error')
     } finally {
       setDownloadingId(null)
     }
@@ -132,10 +134,10 @@ const ReportsListView = ({ initialData }: Props) => {
     setDeletingId(id)
     const result = await deleteReportAction(id)
     if (result.success) {
-      showSnackbar('Report deleted', 'success')
+      showSnackbar(t?.list?.snackbar?.deleted ?? 'Report deleted', 'success')
       fetchData()
     } else {
-      showSnackbar(result.error ?? 'Failed to delete report', 'error')
+      showSnackbar(result.error ?? t?.list?.snackbar?.deleteFailed ?? 'Failed to delete report', 'error')
     }
     setDeletingId(null)
   }
@@ -162,10 +164,10 @@ const ReportsListView = ({ initialData }: Props) => {
           </Box>
           <Box>
             <Typography variant='h5' fontWeight={700}>
-              Generated Reports
+              {t?.list?.title ?? 'Generated Reports'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {totalRows} reports total
+              {totalRows} {t?.list?.subtitle ?? 'reports total'}
             </Typography>
           </Box>
         </Box>
@@ -175,7 +177,7 @@ const ReportsListView = ({ initialData }: Props) => {
           onClick={() => router.push(getLocalizedUrl('/reports/generate', locale as Locale))}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
-          Generate Report
+          {t?.list?.generateButton ?? 'Generate Report'}
         </Button>
       </Box>
 
@@ -183,7 +185,7 @@ const ReportsListView = ({ initialData }: Props) => {
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2 }}>
         <TextField
           size='small'
-          placeholder='Search reports…'
+          placeholder={t?.list?.searchPlaceholder ?? 'Search reports…'}
           value={search}
           onChange={e => {
             setSearch(e.target.value)
@@ -213,10 +215,10 @@ const ReportsListView = ({ initialData }: Props) => {
           <Box sx={{ textAlign: 'center', py: 8 }}>
             <i className='ri-file-search-line' style={{ fontSize: 48, opacity: 0.2 }} />
             <Typography variant='h6' color='text.secondary' sx={{ mt: 2 }}>
-              No reports found
+              {t?.list?.noItems ?? 'No reports found'}
             </Typography>
             <Typography variant='body2' color='text.disabled'>
-              Generate your first report to see it here
+              {t?.list?.noItemsHint ?? 'Generate your first report to see it here'}
             </Typography>
           </Box>
         ) : (
@@ -225,14 +227,14 @@ const ReportsListView = ({ initialData }: Props) => {
               <Table>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'action.hover' }}>
-                    <TableCell sx={{ fontWeight: 700 }}>Title</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Type</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Format</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Created</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Created By</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.title ?? 'Title'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.type ?? 'Type'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.format ?? 'Format'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.department ?? 'Department'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.created ?? 'Created'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.createdBy ?? 'Created By'}</TableCell>
                     <TableCell align='right' sx={{ fontWeight: 700 }}>
-                      Actions
+                      {t?.list?.columns?.actions ?? 'Actions'}
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -277,7 +279,7 @@ const ReportsListView = ({ initialData }: Props) => {
                         </Typography>
                       </TableCell>
                       <TableCell align='right'>
-                        <Tooltip title='Download'>
+                        <Tooltip title={t?.list?.actions?.download ?? 'Download'}>
                           <IconButton
                             size='small'
                             onClick={() => handleDownload(row)}
@@ -290,7 +292,7 @@ const ReportsListView = ({ initialData }: Props) => {
                             )}
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Delete'>
+                        <Tooltip title={t?.list?.actions?.delete ?? 'Delete'}>
                           <IconButton
                             size='small'
                             color='error'

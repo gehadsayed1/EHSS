@@ -34,6 +34,7 @@ import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import type { ReportSchedule, ReportTemplate } from '@/types/reports'
 import { ReportPeriod, ReportFormat } from '@/types/reports'
 import type { Department } from '@/server/queries/lookupQueries'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   open: boolean
@@ -69,6 +70,7 @@ const DAY_OF_WEEK_OPTIONS = [
 
 const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
   const isEdit = !!schedule
+  const t = useReportsTranslations()
 
   // Form fields
   const [name, setName] = useState('')
@@ -134,23 +136,23 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      setError('Name is required')
+      setError(t?.schedules?.validation?.nameRequired ?? 'Name is required')
       return
     }
     if (type === '') {
-      setError('Report type is required')
+      setError(t?.schedules?.validation?.typeRequired ?? 'Report type is required')
       return
     }
     if (!sendTime) {
-      setError('Send time is required')
+      setError(t?.schedules?.validation?.timeRequired ?? 'Send time is required')
       return
     }
     if (period === ReportPeriod.Weekly && dayOfWeek === undefined) {
-      setError('Day of week is required for weekly schedules')
+      setError(t?.schedules?.validation?.dayOfWeekRequired ?? 'Day of week is required for weekly schedules')
       return
     }
     if (period === ReportPeriod.Monthly && !dayOfMonth) {
-      setError('Day of month is required for monthly schedules')
+      setError(t?.schedules?.validation?.dayOfMonthRequired ?? 'Day of month is required for monthly schedules')
       return
     }
 
@@ -182,14 +184,16 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
     if (result.success) {
       onSuccess()
     } else {
-      setError(result.error ?? 'Failed to save schedule')
+      setError(result.error ?? t?.common?.saveFailed ?? 'Failed to save schedule')
     }
     setSaving(false)
   }
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { borderRadius: '14px' } }}>
-      <DialogTitle sx={{ fontWeight: 700 }}>{isEdit ? 'Edit Schedule' : 'New Schedule'}</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>
+        {isEdit ? (t?.schedules?.form?.editTitle ?? 'Edit Schedule') : (t?.schedules?.form?.addTitle ?? 'New Schedule')}
+      </DialogTitle>
       <DialogContent dividers>
         <Grid container spacing={2} sx={{ pt: 1 }}>
           {error && (
@@ -202,7 +206,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Name (EN)'
+              label={t?.schedules?.form?.nameEn ?? 'Name (EN)'}
               value={name}
               onChange={e => setName(e.target.value)}
               size='small'
@@ -212,7 +216,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Name (AR)'
+              label={t?.schedules?.form?.nameAr ?? 'Name (AR)'}
               value={nameAr}
               onChange={e => setNameAr(e.target.value)}
               size='small'
@@ -225,19 +229,21 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
             <TextField
               fullWidth
               select
-              label='Report Type'
+              label={t?.schedules?.form?.reportType ?? 'Report Type'}
               value={type}
               onChange={e => setType(Number(e.target.value))}
               size='small'
               required
               disabled={lookupsLoading}
               helperText={
-                !lookupsLoading && templates.length === 0 ? 'No active templates — create one first' : undefined
+                !lookupsLoading && templates.length === 0
+                  ? (t?.schedules?.form?.noTemplatesHint ?? 'No active templates — create one first')
+                  : undefined
               }
             >
-              {templates.map(t => (
-                <MenuItem key={t.type} value={t.type}>
-                  {t.name}
+              {templates.map(tmpl => (
+                <MenuItem key={tmpl.id} value={tmpl.type}>
+                  {tmpl.name}
                 </MenuItem>
               ))}
             </TextField>
@@ -248,7 +254,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
             <TextField
               fullWidth
               select
-              label='Format'
+              label={t?.schedules?.form?.format ?? 'Format'}
               value={format}
               onChange={e => setFormat(Number(e.target.value))}
               size='small'
@@ -266,7 +272,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
             <TextField
               fullWidth
               select
-              label='Period'
+              label={t?.schedules?.form?.period ?? 'Period'}
               value={period}
               onChange={e => setPeriod(Number(e.target.value))}
               size='small'
@@ -283,7 +289,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Send Time'
+              label={t?.schedules?.form?.sendTime ?? 'Send Time'}
               type='time'
               value={sendTime}
               onChange={e => setSendTime(e.target.value)}
@@ -299,7 +305,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
               <TextField
                 fullWidth
                 select
-                label='Day of Week'
+                label={t?.schedules?.form?.dayOfWeek ?? 'Day of Week'}
                 value={dayOfWeek}
                 onChange={e => setDayOfWeek(Number(e.target.value))}
                 size='small'
@@ -318,13 +324,13 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
-                label='Day of Month'
+                label={t?.schedules?.form?.dayOfMonth ?? 'Day of Month'}
                 type='number'
                 value={dayOfMonth}
                 onChange={e => setDayOfMonth(Math.min(28, Math.max(1, Number(e.target.value))))}
                 inputProps={{ min: 1, max: 28 }}
                 size='small'
-                helperText='1–28'
+                helperText={t?.schedules?.form?.dayOfMonthHint ?? '1–28'}
               />
             </Grid>
           )}
@@ -334,13 +340,13 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
             <TextField
               fullWidth
               select
-              label='Department (optional)'
+              label={t?.schedules?.form?.department ?? 'Department (optional)'}
               value={departmentId}
               onChange={e => setDepartmentId(e.target.value)}
               size='small'
               disabled={lookupsLoading}
             >
-              <MenuItem value=''>All Departments</MenuItem>
+              <MenuItem value=''>{t?.common?.allDepartments ?? 'All Departments'}</MenuItem>
               {departments.map(d => (
                 <MenuItem key={d.id} value={d.id}>
                   {d.name}
@@ -353,11 +359,11 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12 }}>
             <TextField
               fullWidth
-              label='Recipients (comma-separated emails)'
+              label={t?.schedules?.form?.recipients ?? 'Recipients (comma-separated emails)'}
               value={recipients}
               onChange={e => setRecipients(e.target.value)}
               size='small'
-              placeholder='user@example.com, manager@example.com'
+              placeholder={t?.schedules?.form?.recipientsPlaceholder ?? 'user@example.com, manager@example.com'}
             />
           </Grid>
 
@@ -365,7 +371,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12 }}>
             <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 2 }}>
               <Typography variant='caption' color='text.secondary'>
-                Summary: {PERIOD_OPTIONS.find(p => p.value === period)?.label}
+                {t?.schedules?.form?.summary ?? 'Summary'}: {PERIOD_OPTIONS.find(p => p.value === period)?.label}
                 {period === ReportPeriod.Weekly && ` on ${DAY_OF_WEEK_OPTIONS.find(d => d.value === dayOfWeek)?.label}`}
                 {period === ReportPeriod.Monthly && ` on day ${dayOfMonth}`}
                 {sendTime && ` at ${sendTime}`}
@@ -379,7 +385,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
-          Cancel
+          {t?.common?.cancel ?? 'Cancel'}
         </Button>
         <Button
           variant='contained'
@@ -388,7 +394,11 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
           startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
-          {saving ? 'Saving…' : isEdit ? 'Update' : 'Create'}
+          {saving
+            ? (t?.common?.saving ?? 'Saving…')
+            : isEdit
+              ? (t?.common?.update ?? 'Update')
+              : (t?.common?.create ?? 'Create')}
         </Button>
       </DialogActions>
     </Dialog>

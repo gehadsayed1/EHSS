@@ -25,6 +25,7 @@ import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { ReportStatistics } from '@/types/reports'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   initialStatistics?: ReportStatistics | null
@@ -38,6 +39,7 @@ const ORANGE = '#FEB019'
 const ReportsDashboard = ({ initialStatistics }: Props) => {
   const router = useRouter()
   const locale = useLocale()
+  const t = useReportsTranslations()
   const [data, setData] = useState<ReportStatistics | null>(initialStatistics ?? null)
   const [loading, setLoading] = useState(!initialStatistics)
 
@@ -54,10 +56,30 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
   const nav = (path: string) => router.push(getLocalizedUrl(path, locale as Locale))
 
   const quickActions = [
-    { label: 'Generate Report', icon: 'ri-add-circle-line', color: ACCENT, path: '/reports/generate' },
-    { label: 'View Reports', icon: 'ri-file-list-3-line', color: GREEN, path: '/reports/reports-list' },
-    { label: 'Manage Schedules', icon: 'ri-calendar-schedule-line', color: PURPLE, path: '/reports/schedules' },
-    { label: 'Prebuilt Reports', icon: 'ri-download-cloud-line', color: ORANGE, path: '/reports/prebuilt' }
+    {
+      label: t?.dashboard?.quickActions?.generate ?? 'Generate Report',
+      icon: 'ri-add-circle-line',
+      color: ACCENT,
+      path: '/reports/generate'
+    },
+    {
+      label: t?.dashboard?.quickActions?.viewReports ?? 'View Reports',
+      icon: 'ri-file-list-3-line',
+      color: GREEN,
+      path: '/reports/reports-list'
+    },
+    {
+      label: t?.dashboard?.quickActions?.manageSchedules ?? 'Manage Schedules',
+      icon: 'ri-calendar-schedule-line',
+      color: PURPLE,
+      path: '/reports/schedules'
+    },
+    {
+      label: t?.dashboard?.quickActions?.prebuilt ?? 'Prebuilt Reports',
+      icon: 'ri-download-cloud-line',
+      color: ORANGE,
+      path: '/reports/prebuilt'
+    }
   ]
 
   return (
@@ -80,10 +102,10 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
           </Box>
           <Box>
             <Typography variant='h4' fontWeight={800}>
-              Reports Management
+              {t?.dashboard?.title ?? 'Reports Management'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              Generated reports, scheduled reports, and reporting activity
+              {t?.dashboard?.subtitle ?? 'Generated reports, scheduled reports, and reporting activity'}
             </Typography>
           </Box>
         </Box>
@@ -92,20 +114,30 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
       {/* KPI Cards */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: 'Total Reports', value: data?.totalReports ?? 0, icon: 'ri-file-chart-line', color: ACCENT },
           {
-            label: 'Generated This Month',
+            label: t?.dashboard?.cards?.totalReports ?? 'Total Reports',
+            value: data?.totalReports ?? 0,
+            icon: 'ri-file-chart-line',
+            color: ACCENT
+          },
+          {
+            label: t?.dashboard?.cards?.generatedThisMonth ?? 'Generated This Month',
             value: data?.generatedThisMonth ?? 0,
             icon: 'ri-calendar-line',
             color: GREEN
           },
           {
-            label: 'Active Schedules',
+            label: t?.dashboard?.cards?.activeSchedules ?? 'Active Schedules',
             value: data?.activeSchedules ?? data?.scheduledReports ?? 0,
             icon: 'ri-calendar-schedule-line',
             color: PURPLE
           },
-          { label: 'Active KPIs', value: data?.activeKpis ?? 0, icon: 'ri-bar-chart-line', color: ORANGE }
+          {
+            label: t?.dashboard?.cards?.activeKpis ?? 'Active KPIs',
+            value: data?.activeKpis ?? 0,
+            icon: 'ri-bar-chart-line',
+            color: ORANGE
+          }
         ].map(card => (
           <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
             <ModuleStatCard {...card} loading={loading} />
@@ -120,29 +152,34 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
             elevation={0}
             sx={{ border: '1px solid', borderColor: 'divider', height: '100%', borderRadius: '14px' }}
           >
-            <CardHeader title='Reporting Activity' />
+            <CardHeader title={t?.dashboard?.sections?.reportingActivity ?? 'Reporting Activity'} />
             <CardContent>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {[
                   {
-                    label: 'Total Reports Generated',
+                    label: t?.dashboard?.activity?.totalGenerated ?? 'Total Reports Generated',
                     value: data?.totalReports ?? 0,
                     icon: 'ri-file-chart-line',
                     color: ACCENT
                   },
                   {
-                    label: 'Generated This Month',
+                    label: t?.dashboard?.activity?.generatedThisMonth ?? 'Generated This Month',
                     value: data?.generatedThisMonth ?? 0,
                     icon: 'ri-calendar-line',
                     color: GREEN
                   },
                   {
-                    label: 'Total Schedules',
+                    label: t?.dashboard?.activity?.totalSchedules ?? 'Total Schedules',
                     value: data?.totalSchedules ?? 0,
                     icon: 'ri-calendar-schedule-line',
                     color: PURPLE
                   },
-                  { label: 'Total KPIs Tracked', value: data?.totalKpis ?? 0, icon: 'ri-bar-chart-line', color: ORANGE }
+                  {
+                    label: t?.dashboard?.activity?.totalKpis ?? 'Total KPIs Tracked',
+                    value: data?.totalKpis ?? 0,
+                    icon: 'ri-bar-chart-line',
+                    color: ORANGE
+                  }
                 ].map(item => (
                   <Box
                     key={item.label}
@@ -194,7 +231,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
             elevation={0}
             sx={{ border: '1px solid', borderColor: 'divider', height: '100%', borderRadius: '14px' }}
           >
-            <CardHeader title='Quick Actions' />
+            <CardHeader title={t?.dashboard?.sections?.quickActions ?? 'Quick Actions'} />
             <CardContent>
               <Grid container spacing={2}>
                 {quickActions.map(action => (
@@ -228,7 +265,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
         {/* Monthly Rate */}
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-            <CardHeader title='Monthly Generation Rate' />
+            <CardHeader title={t?.dashboard?.sections?.monthlyRate ?? 'Monthly Generation Rate'} />
             <CardContent>
               <Box sx={{ textAlign: 'center', py: 3 }}>
                 {loading ? (
@@ -239,12 +276,14 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
                       {data?.generatedThisMonth ?? 0}
                     </Typography>
                     <Typography variant='body1' color='text.secondary' fontWeight={600}>
-                      Reports This Month
+                      {t?.dashboard?.sections?.reportsThisMonth ?? 'Reports This Month'}
                     </Typography>
                     <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
                       <Typography variant='body2' color='text.secondary'>
-                        <strong>{data?.activeSchedules ?? 0}</strong> active schedules ·{' '}
-                        <strong>{data?.totalReports ?? 0}</strong> total generated
+                        <strong>{data?.activeSchedules ?? 0}</strong>{' '}
+                        {t?.dashboard?.cards?.activeSchedules ?? 'active schedules'} ·{' '}
+                        <strong>{data?.totalReports ?? 0}</strong>{' '}
+                        {t?.dashboard?.cards?.totalReports ?? 'total generated'}
                       </Typography>
                     </Box>
                   </>
@@ -258,7 +297,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
             <CardHeader
-              title='KPI Overview'
+              title={t?.dashboard?.sections?.kpiOverview ?? 'KPI Overview'}
               action={
                 <Button
                   size='small'
@@ -266,7 +305,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
                   onClick={() => nav('/reports/kpis')}
                   sx={{ textTransform: 'none', borderRadius: '6px' }}
                 >
-                  View All
+                  {t?.dashboard?.sections?.viewAll ?? 'View All'}
                 </Button>
               }
             />
@@ -274,7 +313,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant='body2' color='text.secondary'>
-                    Total KPIs
+                    {t?.kpis?.columns?.target ?? 'Total KPIs'}
                   </Typography>
                   {loading ? (
                     <Skeleton width={40} />
@@ -288,7 +327,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant='body2' color='text.secondary'>
-                    Active KPIs
+                    {t?.dashboard?.cards?.activeKpis ?? 'Active KPIs'}
                   </Typography>
                   {loading ? (
                     <Skeleton width={40} />

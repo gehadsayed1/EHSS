@@ -33,6 +33,7 @@ import { deleteKpiAction, toggleKpiAction } from '@/server/actions/reportActions
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { KPIListResponse, KPI } from '@/types/reports'
 import AddKpiModal from './AddKpiModal'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   initialData?: KPIListResponse
@@ -41,6 +42,7 @@ interface Props {
 const ReportKpisView = ({ initialData }: Props) => {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const t = useReportsTranslations()
 
   const [data, setData] = useState<KPI[]>(initialData?.items ?? [])
   const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
@@ -110,9 +112,9 @@ const ReportKpisView = ({ initialData }: Props) => {
     const result = await toggleKpiAction(id)
     if (result.success) {
       setData(prev => prev.map(k => (k.id === id ? { ...k, isActive: !k.isActive } : k)))
-      showSnackbar('KPI updated', 'success')
+      showSnackbar(t?.kpis?.snackbar?.toggleSuccess ?? 'KPI updated', 'success')
     } else {
-      showSnackbar(result.error ?? 'Failed to toggle KPI', 'error')
+      showSnackbar(result.error ?? t?.kpis?.snackbar?.toggleFailed ?? 'Failed to toggle KPI', 'error')
     }
     setTogglingId(null)
   }
@@ -121,10 +123,10 @@ const ReportKpisView = ({ initialData }: Props) => {
     setDeletingId(id)
     const result = await deleteKpiAction(id)
     if (result.success) {
-      showSnackbar('KPI deleted', 'success')
+      showSnackbar(t?.kpis?.snackbar?.deleted ?? 'KPI deleted', 'success')
       fetchData()
     } else {
-      showSnackbar(result.error ?? 'Failed to delete KPI', 'error')
+      showSnackbar(result.error ?? t?.kpis?.snackbar?.deleteFailed ?? 'Failed to delete KPI', 'error')
     }
     setDeletingId(null)
   }
@@ -151,10 +153,10 @@ const ReportKpisView = ({ initialData }: Props) => {
           </Box>
           <Box>
             <Typography variant='h5' fontWeight={700}>
-              KPI Management
+              {t?.kpis?.title ?? 'KPI Management'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {totalRows} KPIs
+              {totalRows} {t?.kpis?.subtitle ?? 'KPIs'}
             </Typography>
           </Box>
         </Box>
@@ -167,7 +169,7 @@ const ReportKpisView = ({ initialData }: Props) => {
           }}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
-          New KPI
+          {t?.kpis?.addButton ?? 'New KPI'}
         </Button>
       </Box>
 
@@ -175,7 +177,7 @@ const ReportKpisView = ({ initialData }: Props) => {
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2 }}>
         <TextField
           size='small'
-          placeholder='Search KPIs…'
+          placeholder={t?.kpis?.searchPlaceholder ?? 'Search KPIs…'}
           value={search}
           onChange={e => {
             setSearch(e.target.value)
@@ -205,7 +207,7 @@ const ReportKpisView = ({ initialData }: Props) => {
           <Box sx={{ textAlign: 'center', py: 8 }}>
             <i className='ri-bar-chart-line' style={{ fontSize: 48, opacity: 0.2 }} />
             <Typography variant='h6' color='text.secondary' sx={{ mt: 2 }}>
-              No KPIs found
+              {t?.kpis?.noItems ?? 'No KPIs found'}
             </Typography>
           </Box>
         ) : (
@@ -214,14 +216,14 @@ const ReportKpisView = ({ initialData }: Props) => {
               <Table>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'action.hover' }}>
-                    <TableCell sx={{ fontWeight: 700 }}>Code</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Category</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Target</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Unit</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Active</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.kpis?.columns?.code ?? 'Code'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.kpis?.columns?.name ?? 'Name'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.kpis?.columns?.category ?? 'Category'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.kpis?.columns?.target ?? 'Target'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.kpis?.columns?.unit ?? 'Unit'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.kpis?.columns?.active ?? 'Active'}</TableCell>
                     <TableCell align='right' sx={{ fontWeight: 700 }}>
-                      Actions
+                      {t?.kpis?.columns?.actions ?? 'Actions'}
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -281,7 +283,7 @@ const ReportKpisView = ({ initialData }: Props) => {
                         />
                       </TableCell>
                       <TableCell align='right'>
-                        <Tooltip title='Edit'>
+                        <Tooltip title={t?.common?.edit ?? 'Edit'}>
                           <IconButton
                             size='small'
                             onClick={() => {
@@ -292,7 +294,7 @@ const ReportKpisView = ({ initialData }: Props) => {
                             <i className='ri-edit-line' style={{ fontSize: 18 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Delete'>
+                        <Tooltip title={t?.common?.delete ?? 'Delete'}>
                           <IconButton
                             size='small'
                             color='error'
@@ -335,7 +337,10 @@ const ReportKpisView = ({ initialData }: Props) => {
         onSuccess={() => {
           setModalOpen(false)
           fetchData()
-          showSnackbar(editKpi ? 'KPI updated' : 'KPI created', 'success')
+          showSnackbar(
+            editKpi ? (t?.kpis?.snackbar?.updated ?? 'KPI updated') : (t?.kpis?.snackbar?.created ?? 'KPI created'),
+            'success'
+          )
         }}
       />
 

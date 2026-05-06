@@ -37,6 +37,7 @@ import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { ReportTemplate, ReportFormat } from '@/types/reports'
 import type { Department } from '@/server/queries/lookupQueries'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   ssrTemplates?: ReportTemplate[]
@@ -56,16 +57,24 @@ interface DynamicFieldProps {
   onChange: (key: string, value: string) => void
   departments: Department[]
   sites: Array<{ id: string; name: string }>
+  fieldLabels: {
+    startDate: string
+    endDate: string
+    departmentId: string
+    locationId: string
+    allDepartments: string
+    allLocations: string
+  }
 }
 
-const DynamicField = ({ paramKey, value, onChange, departments, sites }: DynamicFieldProps) => {
+const DynamicField = ({ paramKey, value, onChange, departments, sites, fieldLabels }: DynamicFieldProps) => {
   const key = paramKey.toLowerCase()
 
   if (key === 'startdate') {
     return (
       <TextField
         fullWidth
-        label='Start Date'
+        label={fieldLabels.startDate}
         type='date'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
@@ -79,7 +88,7 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
     return (
       <TextField
         fullWidth
-        label='End Date'
+        label={fieldLabels.endDate}
         type='date'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
@@ -94,12 +103,12 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
       <TextField
         fullWidth
         select
-        label='Department'
+        label={fieldLabels.departmentId}
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
         size='small'
       >
-        <MenuItem value=''>All Departments</MenuItem>
+        <MenuItem value=''>{fieldLabels.allDepartments}</MenuItem>
         {departments.map(d => (
           <MenuItem key={d.id} value={d.id}>
             {d.name}
@@ -114,12 +123,12 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
       <TextField
         fullWidth
         select
-        label='Location'
+        label={fieldLabels.locationId}
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
         size='small'
       >
-        <MenuItem value=''>All Locations</MenuItem>
+        <MenuItem value=''>{fieldLabels.allLocations}</MenuItem>
         {sites.map(s => (
           <MenuItem key={s.id} value={s.id}>
             {s.name}
@@ -139,6 +148,7 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
 // ─── Main component ───────────────────────────────────────────────────────────
 
 const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
+  const t = useReportsTranslations()
   const [templates, setTemplates] = useState<ReportTemplate[]>(ssrTemplates)
   const [selectedTemplate, setSelectedTemplate] = useState<ReportTemplate | null>(null)
   const [format, setFormat] = useState<number>(0)
@@ -152,6 +162,15 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     message: '',
     severity: 'success'
   })
+
+  const fieldLabels = {
+    startDate: t?.generator?.fields?.startDate ?? 'Start Date',
+    endDate: t?.generator?.fields?.endDate ?? 'End Date',
+    departmentId: t?.generator?.fields?.departmentId ?? 'Department',
+    locationId: t?.generator?.fields?.locationId ?? 'Location',
+    allDepartments: t?.common?.allDepartments ?? 'All Departments',
+    allLocations: 'All Locations'
+  }
 
   // CSR fallback for templates if SSR failed
   useEffect(() => {
@@ -212,9 +231,17 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
 
       const ext = FORMAT_OPTIONS.find(f => f.value === format)?.label.toLowerCase() ?? 'file'
       triggerBlobDownload(blob, `${title || selectedTemplate.name || 'report'}.${ext}`)
-      setSnackbar({ open: true, message: 'Report generated and downloaded', severity: 'success' })
+      setSnackbar({
+        open: true,
+        message: t?.generator?.snackbar?.success ?? 'Report generated and downloaded',
+        severity: 'success'
+      })
     } catch {
-      setSnackbar({ open: true, message: 'Failed to generate report. Please try again.', severity: 'error' })
+      setSnackbar({
+        open: true,
+        message: t?.generator?.snackbar?.failed ?? 'Failed to generate report. Please try again.',
+        severity: 'error'
+      })
     } finally {
       setGenerating(false)
     }
@@ -239,10 +266,10 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
         </Box>
         <Box>
           <Typography variant='h5' fontWeight={700}>
-            Generate Report
+            {t?.generator?.title ?? 'Generate Report'}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            Select a template and fill in the parameters
+            {t?.generator?.subtitle ?? 'Select a template and fill in the parameters'}
           </Typography>
         </Box>
       </Box>
@@ -262,42 +289,42 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                     size='small'
                     sx={{ bgcolor: '#008FFB', color: '#fff', fontWeight: 700, width: 24, height: 24 }}
                   />
-                  <Typography fontWeight={700}>Select Template</Typography>
+                  <Typography fontWeight={700}>{t?.generator?.step1 ?? 'Select Template'}</Typography>
                 </Box>
               }
             />
             <CardContent sx={{ pt: 0 }}>
               {templates.length === 0 ? (
                 <Typography variant='body2' color='text.disabled'>
-                  No active templates available
+                  {t?.generator?.noTemplates ?? 'No active templates available'}
                 </Typography>
               ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  {templates.map(t => (
+                  {templates.map(tmpl => (
                     <Box
-                      key={t.id}
-                      onClick={() => handleTemplateSelect(t)}
+                      key={tmpl.id}
+                      onClick={() => handleTemplateSelect(tmpl)}
                       sx={{
                         p: 2,
                         borderRadius: 2,
                         border: '1px solid',
-                        borderColor: selectedTemplate?.id === t.id ? '#008FFB' : 'divider',
-                        bgcolor: selectedTemplate?.id === t.id ? '#008FFB08' : 'transparent',
+                        borderColor: selectedTemplate?.id === tmpl.id ? '#008FFB' : 'divider',
+                        bgcolor: selectedTemplate?.id === tmpl.id ? '#008FFB08' : 'transparent',
                         cursor: 'pointer',
                         transition: 'all 0.15s',
                         '&:hover': { borderColor: '#008FFB', bgcolor: '#008FFB05' }
                       }}
                     >
                       <Typography variant='body2' fontWeight={600}>
-                        {t.name}
+                        {tmpl.name}
                       </Typography>
-                      {t.description && (
+                      {tmpl.description && (
                         <Typography variant='caption' color='text.secondary'>
-                          {t.description}
+                          {tmpl.description}
                         </Typography>
                       )}
                       <Box sx={{ mt: 0.5, display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                        {t.requiredParameters?.map(p => (
+                        {tmpl.requiredParameters?.map(p => (
                           <Chip
                             key={p}
                             label={p}
@@ -332,7 +359,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                       height: 24
                     }}
                   />
-                  <Typography fontWeight={700}>Configure Parameters</Typography>
+                  <Typography fontWeight={700}>{t?.generator?.step2 ?? 'Configure Parameters'}</Typography>
                 </Box>
               }
             />
@@ -341,7 +368,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                 <Box sx={{ textAlign: 'center', py: 6 }}>
                   <i className='ri-arrow-left-line' style={{ fontSize: 32, opacity: 0.2 }} />
                   <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
-                    Select a template to configure parameters
+                    {t?.generator?.selectTemplateHint ?? 'Select a template to configure parameters'}
                   </Typography>
                 </Box>
               ) : (
@@ -350,7 +377,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                   <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
-                      label='Report Title (optional)'
+                      label={t?.generator?.reportTitle ?? 'Report Title (optional)'}
                       value={title}
                       onChange={e => setTitle(e.target.value)}
                       size='small'
@@ -363,7 +390,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                     <TextField
                       fullWidth
                       select
-                      label='Output Format'
+                      label={t?.generator?.outputFormat ?? 'Output Format'}
                       value={format}
                       onChange={e => setFormat(Number(e.target.value))}
                       size='small'
@@ -385,6 +412,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         onChange={handleParamChange}
                         departments={departments}
                         sites={sites}
+                        fieldLabels={fieldLabels}
                       />
                     </Grid>
                   ))}
@@ -405,7 +433,9 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         }
                         sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', px: 3 }}
                       >
-                        {generating ? 'Generating…' : 'Generate & Download'}
+                        {generating
+                          ? (t?.common?.generating ?? 'Generating…')
+                          : (t?.generator?.generateButton ?? 'Generate & Download')}
                       </Button>
                     </Box>
                   </Grid>

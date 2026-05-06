@@ -33,6 +33,7 @@ import { deleteTemplateAction, toggleTemplateAction } from '@/server/actions/rep
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { ReportTemplateListResponse, ReportTemplate } from '@/types/reports'
 import AddTemplateModal from './AddTemplateModal'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   initialData?: ReportTemplateListResponse
@@ -41,6 +42,7 @@ interface Props {
 const ReportTemplatesView = ({ initialData }: Props) => {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const t = useReportsTranslations()
 
   const [data, setData] = useState<ReportTemplate[]>(initialData?.items ?? [])
   const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
@@ -109,10 +111,10 @@ const ReportTemplatesView = ({ initialData }: Props) => {
     setTogglingId(id)
     const result = await toggleTemplateAction(id)
     if (result.success) {
-      setData(prev => prev.map(t => (t.id === id ? { ...t, isActive: !t.isActive } : t)))
-      showSnackbar('Template updated', 'success')
+      setData(prev => prev.map(tmpl => (tmpl.id === id ? { ...tmpl, isActive: !tmpl.isActive } : tmpl)))
+      showSnackbar(t?.templates?.snackbar?.toggleSuccess ?? 'Template updated', 'success')
     } else {
-      showSnackbar(result.error ?? 'Failed to toggle template', 'error')
+      showSnackbar(result.error ?? t?.templates?.snackbar?.toggleFailed ?? 'Failed to toggle template', 'error')
     }
     setTogglingId(null)
   }
@@ -121,10 +123,10 @@ const ReportTemplatesView = ({ initialData }: Props) => {
     setDeletingId(id)
     const result = await deleteTemplateAction(id)
     if (result.success) {
-      showSnackbar('Template deleted', 'success')
+      showSnackbar(t?.templates?.snackbar?.deleted ?? 'Template deleted', 'success')
       fetchData()
     } else {
-      showSnackbar(result.error ?? 'Failed to delete template', 'error')
+      showSnackbar(result.error ?? t?.templates?.snackbar?.deleteFailed ?? 'Failed to delete template', 'error')
     }
     setDeletingId(null)
   }
@@ -151,10 +153,10 @@ const ReportTemplatesView = ({ initialData }: Props) => {
           </Box>
           <Box>
             <Typography variant='h5' fontWeight={700}>
-              Report Templates
+              {t?.templates?.title ?? 'Report Templates'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {totalRows} templates
+              {totalRows} {t?.templates?.subtitle ?? 'templates'}
             </Typography>
           </Box>
         </Box>
@@ -167,7 +169,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
           }}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
         >
-          New Template
+          {t?.templates?.addButton ?? 'New Template'}
         </Button>
       </Box>
 
@@ -175,7 +177,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2 }}>
         <TextField
           size='small'
-          placeholder='Search templates…'
+          placeholder={t?.templates?.searchPlaceholder ?? 'Search templates…'}
           value={search}
           onChange={e => {
             setSearch(e.target.value)
@@ -205,7 +207,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
           <Box sx={{ textAlign: 'center', py: 8 }}>
             <i className='ri-file-settings-line' style={{ fontSize: 48, opacity: 0.2 }} />
             <Typography variant='h6' color='text.secondary' sx={{ mt: 2 }}>
-              No templates found
+              {t?.templates?.noItems ?? 'No templates found'}
             </Typography>
           </Box>
         ) : (
@@ -214,12 +216,12 @@ const ReportTemplatesView = ({ initialData }: Props) => {
               <Table>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'action.hover' }}>
-                    <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Type</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Parameters</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.templates?.columns?.name ?? 'Name'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.templates?.columns?.type ?? 'Type'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.templates?.columns?.parameters ?? 'Parameters'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{t?.templates?.columns?.status ?? 'Status'}</TableCell>
                     <TableCell align='right' sx={{ fontWeight: 700 }}>
-                      Actions
+                      {t?.templates?.columns?.actions ?? 'Actions'}
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -264,7 +266,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
                         />
                       </TableCell>
                       <TableCell align='right'>
-                        <Tooltip title='Edit'>
+                        <Tooltip title={t?.common?.edit ?? 'Edit'}>
                           <IconButton
                             size='small'
                             onClick={() => {
@@ -275,7 +277,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
                             <i className='ri-edit-line' style={{ fontSize: 18 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Delete'>
+                        <Tooltip title={t?.common?.delete ?? 'Delete'}>
                           <IconButton
                             size='small'
                             color='error'
@@ -318,7 +320,12 @@ const ReportTemplatesView = ({ initialData }: Props) => {
         onSuccess={() => {
           setModalOpen(false)
           fetchData()
-          showSnackbar(editTemplate ? 'Template updated' : 'Template created', 'success')
+          showSnackbar(
+            editTemplate
+              ? (t?.templates?.snackbar?.updated ?? 'Template updated')
+              : (t?.templates?.snackbar?.created ?? 'Template created'),
+            'success'
+          )
         }}
       />
 

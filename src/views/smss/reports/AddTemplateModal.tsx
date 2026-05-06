@@ -24,6 +24,7 @@ import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import { createTemplateAction, updateTemplateAction } from '@/server/actions/reportActions'
 import type { ReportTemplate } from '@/types/reports'
+import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 
 interface Props {
   open: boolean
@@ -36,6 +37,7 @@ const COMMON_PARAMS = ['StartDate', 'EndDate', 'DepartmentId', 'LocationId']
 
 const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
   const isEdit = !!template
+  const t = useReportsTranslations()
 
   const [name, setName] = useState('')
   const [nameAr, setNameAr] = useState('')
@@ -85,7 +87,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      setError('Name is required')
+      setError(t?.templates?.form?.nameEn ? `${t.templates.form.nameEn} is required` : 'Name is required')
       return
     }
     setSaving(true)
@@ -100,14 +102,16 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
     if (result.success) {
       onSuccess()
     } else {
-      setError(result.error ?? 'Failed to save template')
+      setError(result.error ?? t?.common?.saveFailed ?? 'Failed to save template')
     }
     setSaving(false)
   }
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { borderRadius: '14px' } }}>
-      <DialogTitle sx={{ fontWeight: 700 }}>{isEdit ? 'Edit Template' : 'New Template'}</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>
+        {isEdit ? (t?.templates?.form?.editTitle ?? 'Edit Template') : (t?.templates?.form?.addTitle ?? 'New Template')}
+      </DialogTitle>
       <DialogContent dividers>
         <Grid container spacing={2} sx={{ pt: 1 }}>
           {error && (
@@ -118,7 +122,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Name (EN)'
+              label={t?.templates?.form?.nameEn ?? 'Name (EN)'}
               value={name}
               onChange={e => setName(e.target.value)}
               size='small'
@@ -128,7 +132,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Name (AR)'
+              label={t?.templates?.form?.nameAr ?? 'Name (AR)'}
               value={nameAr}
               onChange={e => setNameAr(e.target.value)}
               size='small'
@@ -138,7 +142,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Description (EN)'
+              label={t?.templates?.form?.descriptionEn ?? 'Description (EN)'}
               value={description}
               onChange={e => setDescription(e.target.value)}
               size='small'
@@ -149,7 +153,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Description (AR)'
+              label={t?.templates?.form?.descriptionAr ?? 'Description (AR)'}
               value={descriptionAr}
               onChange={e => setDescriptionAr(e.target.value)}
               size='small'
@@ -161,7 +165,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label='Report Type (number)'
+              label={t?.templates?.form?.reportType ?? 'Report Type (number)'}
               type='number'
               value={type}
               onChange={e => setType(Number(e.target.value))}
@@ -172,7 +176,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControlLabel
                 control={<Switch checked={isActive} onChange={e => setIsActive(e.target.checked)} color='success' />}
-                label='Active'
+                label={t?.templates?.form?.isActive ?? 'Active'}
               />
             </Grid>
           )}
@@ -180,7 +184,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
           {/* Required Parameters Builder */}
           <Grid size={{ xs: 12 }}>
             <Typography variant='body2' fontWeight={600} sx={{ mb: 1 }}>
-              Required Parameters
+              {t?.templates?.form?.parametersTitle ?? 'Required Parameters'}
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 1 }}>
               {COMMON_PARAMS.map(p => (
@@ -198,7 +202,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
             <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
               <TextField
                 size='small'
-                placeholder='Custom parameter name'
+                placeholder={t?.templates?.form?.customParamPlaceholder ?? 'Custom parameter name'}
                 value={newParam}
                 onChange={e => setNewParam(e.target.value)}
                 onKeyDown={e => {
@@ -215,7 +219,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
                 onClick={() => addParam(newParam)}
                 sx={{ borderRadius: '6px', textTransform: 'none' }}
               >
-                Add
+                {t?.templates?.form?.addParam ?? 'Add'}
               </Button>
             </Box>
             <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
@@ -228,7 +232,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
-          Cancel
+          {t?.common?.cancel ?? 'Cancel'}
         </Button>
         <Button
           variant='contained'
@@ -237,7 +241,11 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
           startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
-          {saving ? 'Saving…' : isEdit ? 'Update' : 'Create'}
+          {saving
+            ? (t?.common?.saving ?? 'Saving…')
+            : isEdit
+              ? (t?.common?.update ?? 'Update')
+              : (t?.common?.create ?? 'Create')}
         </Button>
       </DialogActions>
     </Dialog>
