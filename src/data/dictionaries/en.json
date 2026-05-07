@@ -127,7 +127,9 @@
     },
     "module2_title": "Operations & Field Safety Management",
     "module2_services": {
-      "work_permits": "Work Permits Management",
+      "work-permits": "Work Permits Management",
+      "work-permits-list": "Work Permits List",
+      "work-permits-settings": "Work Permits Settings",
       "inspection": "Inspections",
       "inspections-list": "Inspections List",
       "corrective-lists": "Corrective Lists",
@@ -151,8 +153,15 @@
       "training_evaluation": "Training Evaluation",
       "training_record": "My Training Record"
     },
-    "module5_title": "Reports & Summaries",
+    "module5_title": "Reports & Analytics",
     "module5_services": {
+      "dashboard": "Dashboard",
+      "generate_report": "Generate Report",
+      "reports_list": "Generated Reports",
+      "templates": "Templates",
+      "schedules": "Schedules",
+      "kpis": "KPIs",
+      "prebuilt_reports": "Prebuilt Reports",
       "operational_reports": "General Operational Reports",
       "incident_reports": "Incident Reports",
       "training_reports": "Training Reports",
@@ -213,7 +222,9 @@
     },
     "lookups_title": "Lookup Management",
     "lookups_list": "Lookups",
-    "lookups_statistics": "Lookup Statistics"
+    "lookups_statistics": "Lookup Statistics",
+    "niosh_title": "NIOSH Lifting Analysis",
+    "niosh_list": "Lifting Analyses"
   },
   "register": {
     "title": "Sign up to access your dashboard and manage your system easily.",
@@ -1470,7 +1481,8 @@
           "permissionLevel": "Permission Level",
           "status": "Status",
           "actions": "Actions",
-          "statusRole": "Role Status"
+          "statusRole": "Role Status",
+          "statusUser": "User Status"
         },
         "tooltips": {
           "view": "View Details",
@@ -2014,6 +2026,20 @@
         "saving": "Saving...",
         "cancel": "Cancel",
         "active-status": "Active Status"
+      }
+    },
+    "workPermits": {
+      "title": "Work Permits",
+      "settings": {
+        "work-permits-types": "Work Permits Types Management",
+        "work-permits-types-list": "Work Permits Types List",
+        "work-permits-templates-list": "Work Permits Templates List",
+        "search-placeholder": "Search for work permits types",
+        "add-work-permits-type": "Add New Work Permits Type",
+        "edit-work-permits-type": "Edit New Work Permits Type",
+        "work-permits-templates": "Work Permits Templates Management",
+        "search-placeholder-templates": "Search for work permits templates",
+        "work-permits-types-templates": "Work Permits Types"
       }
     }
   },
@@ -2805,7 +2831,9 @@
         "steps": {
           "classification": "Classification",
           "descriptionResponsibility": "Description & Responsibility",
-          "verificationReview": "Verification & Review"
+          "verificationReview": "Verification & Review",
+          "attachments": "Attachments",
+          "review": "Review & Submit"
         },
         "sections": {
           "riskClassification": "Risk & Control Classification",
@@ -2844,7 +2872,31 @@
           "descriptionStep": "Describe the control measure and assign responsibility",
           "descriptionSection": "Describe the control measure in both languages",
           "responsibilitySection": "Assign responsibility and set implementation dates",
-          "verificationStep": "How will this control measure be verified?"
+          "verificationStep": "How will this control measure be verified?",
+          "reviewStep": "Confirm all details before closing"
+        },
+        "review": {
+          "title": "Review & Submit",
+          "subtitle": "Confirm all details before closing",
+          "sections": {
+            "classification": "Classification",
+            "description": "Description",
+            "responsibility": "Responsibility & Timeline",
+            "verification": "Verification Method",
+            "attachments": "Attachments"
+          },
+          "fields": {
+            "riskRegister": "Risk Register",
+            "controlType": "Control Type",
+            "descriptionEn": "Description (EN)",
+            "descriptionAr": "Description (AR)",
+            "responsibleUser": "Responsible User",
+            "responsibleDepartment": "Responsible Department",
+            "startDate": "Start Date",
+            "dueDate": "Due Date",
+            "verificationMethodEn": "Verification Method (EN)",
+            "verificationMethodAr": "Verification Method (AR)"
+          }
         }
       },
       "verification": {
@@ -3220,7 +3272,7 @@
           "potentialConsequenceAr": "Potential Consequence (AR)",
           "location": "Location",
           "source": "Source",
-          "sourceId": "Source ID",
+          "sourceId": "Source Reference ID",
           "reportedBy": "Reported By",
           "reportedAt": "Reported At",
           "createdAt": "Created At",
@@ -3256,7 +3308,8 @@
           "taskConsequence": "Task & Consequence",
           "riskLinking": "Risk Linking",
           "controls": "Controls",
-          "review": "Review & Submit"
+          "review": "Review & Submit",
+          "attachments": "Attachments"
         },
         "validation": {
           "hazardTypeRequired": "Hazard Type (EN) is required.",
@@ -3446,6 +3499,38 @@
       },
       "tooltip": {
         "risks": "{value} risks"
+      }
+    },
+    "attachments": {
+      "sectionTitle": "Attachments",
+      "sectionSubtitle": "Upload supporting documents, images, or files",
+      "uploadButton": "Upload File",
+      "uploading": "Uploading…",
+      "uploadSuccess": "File uploaded successfully.",
+      "uploadFailed": "Failed to upload file. Please try again.",
+      "deleteSuccess": "Attachment deleted.",
+      "deleteFailed": "Failed to delete attachment.",
+      "loadFailed": "Failed to load attachments.",
+      "empty": "No attachments yet. Upload files using the form above.",
+      "preview": "Preview",
+      "openFile": "Open File",
+      "uploadedBy": "Uploaded by",
+      "previewNotAvailable": "Preview not available for this file type. Click Open to view it.",
+      "fileSelected": "File selected",
+      "createFirstTitle": "Save First to Add Attachments",
+      "createFirstHint": "Attachments can be added after the record is saved. Complete the other steps and submit to enable file uploads.",
+      "dropzone": {
+        "title": "Drag & drop a file here, or click to browse",
+        "hint": "Allowed: {types} · Max {max} MB"
+      },
+      "fields": {
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "descriptionPlaceholder": "Optional description…"
+      },
+      "validation": {
+        "fileTooLarge": "File exceeds the maximum size of {max} MB.",
+        "fileTypeNotAllowed": "File type not allowed. Allowed types: {types}."
       }
     }
   },
@@ -4221,6 +4306,554 @@
         "loadFailed": "Failed to load record",
         "notFound": "Could not load this record",
         "back": "Back"
+      }
+    }
+  },
+  "niosh": {
+    "common": {
+      "noResults": "No Results Found",
+      "noResultsHint": "Try adjusting your search or filter criteria.",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "save": "Save",
+      "loading": "Loading...",
+      "saving": "Saving..."
+    },
+    "enums": {
+      "riskLevel": {
+        "0": "Safe",
+        "1": "Moderate Risk",
+        "2": "High Risk"
+      },
+      "unitSystem": {
+        "0": "Metric",
+        "1": "Imperial"
+      },
+      "coupling": {
+        "0": "Good",
+        "1": "Fair",
+        "2": "Poor"
+      }
+    },
+    "table": {
+      "title": "NIOSH Lifting Analysis",
+      "subtitle": "Manage and review ergonomic lifting assessments",
+      "addNew": "New Analysis",
+      "noAnalyses": "No analyses yet",
+      "noAnalysesHint": "Create your first NIOSH lifting analysis to get started.",
+      "columns": {
+        "taskName": "Task Name",
+        "employee": "Employee",
+        "department": "Department",
+        "riskLevel": "Risk Level",
+        "liftingIndex": "LI",
+        "rwl": "RWL (kg)",
+        "date": "Date",
+        "actions": "Actions"
+      },
+      "actions": {
+        "delete": "Delete Analysis"
+      },
+      "delete": {
+        "title": "Delete Analysis",
+        "message": "Are you sure you want to delete the analysis \"{taskName}\"? This action cannot be undone.",
+        "success": "Analysis deleted successfully.",
+        "failed": "Failed to delete analysis."
+      },
+      "snackbar": {
+        "created": "Analysis saved successfully.",
+        "loadFailed": "Failed to load analyses."
+      }
+    },
+    "filters": {
+      "label": "Filters",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Search analyses…",
+      "allRiskLevels": "All Risk Levels",
+      "allDepartments": "All Departments",
+      "clearAll": "Clear all",
+      "results": "results"
+    },
+    "form": {
+      "title": "New NIOSH Lifting Analysis",
+      "subtitle": "Calculate the Lifting Index and Recommended Weight Limit",
+      "cancel": "Cancel",
+      "calculate": "Calculate",
+      "calculating": "Calculating...",
+      "save": "Save Analysis",
+      "saving": "Saving...",
+      "calculateFailed": "Calculation failed. Please check your inputs.",
+      "saveFailed": "Failed to save analysis.",
+      "saveNotPersisted": "Analysis was calculated but could not be saved by the server. Please try again.",
+      "analystRequired": "Analyst is required.",
+      "sections": {
+        "taskInfo": "Task Information",
+        "measurements": "Lifting Parameters",
+        "distances": "Distances & Angles",
+        "conditions": "Frequency & Load",
+        "results": "Calculate & Review",
+        "inputSummary": "Input Summary"
+      },
+      "wizard": {
+        "stepTaskInfo": "Task Info",
+        "stepParameters": "Parameters",
+        "stepResults": "Results"
+      },
+      "back": "Back",
+      "next": "Next",
+      "recalculate": "Recalculate",
+      "fields": {
+        "taskName": "Task Name",
+        "taskDescription": "Task Description",
+        "locationName": "Location",
+        "department": "Department",
+        "employee": "Employee",
+        "analyst": "Analyst",
+        "notes": "Notes",
+        "unitSystem": "Unit System",
+        "h": "H — Horizontal Distance",
+        "v": "V — Vertical Distance",
+        "d": "D — Vertical Travel Distance",
+        "a": "A — Asymmetry Angle",
+        "f": "F — Lifting Frequency",
+        "duration": "Duration",
+        "coupling": "Coupling Quality",
+        "loadWeight": "Load Weight"
+      },
+      "placeholders": {
+        "taskName": "e.g. Warehouse box lifting",
+        "taskDescription": "Describe the lifting task...",
+        "locationName": "e.g. Warehouse A",
+        "selectDepartment": "— Select Department —",
+        "selectEmployee": "— Select Employee —",
+        "selectAnalyst": "— Select Analyst —",
+        "notes": "Additional notes..."
+      },
+      "tooltips": {
+        "h": "Horizontal distance from the midpoint between the ankles to the midpoint between the hands (cm)",
+        "v": "Vertical distance of the hands from the floor at the origin of the lift (cm)",
+        "d": "Vertical travel distance of the hands between the origin and destination of the lift (cm)",
+        "a": "Angle of asymmetry (0°–135°). Measures the angular displacement of the load from the sagittal plane",
+        "f": "Average number of lifts per minute over the task duration",
+        "duration": "1 = ≤1 hour, 2 = 1–2 hours, 3 = 2–8 hours",
+        "coupling": "Quality of the hand-to-object coupling (grip)",
+        "loadWeight": "Weight of the object being lifted"
+      },
+      "unitOptions": {
+        "metric": "Metric (cm / kg)",
+        "imperial": "Imperial (in / lb)"
+      },
+      "durationOptions": {
+        "short": "≤ 1 hour",
+        "medium": "1 – 2 hours",
+        "long": "2 – 8 hours"
+      },
+      "couplingOptions": {
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor"
+      },
+      "units": {
+        "liftsPerMin": "lifts/min"
+      }
+    },
+    "result": {
+      "title": "Calculation Result",
+      "liftingIndex": "Lifting Index (LI)",
+      "rwl": "RWL (kg)",
+      "riskLevel": "Risk Level",
+      "safe": "Safe",
+      "moderate": "Moderate Risk",
+      "high": "High Risk",
+      "alertSafe": "This lifting task is within safe limits. The Lifting Index is below 1.0.",
+      "alertModerate": "This lifting task poses a moderate risk. Consider ergonomic improvements to reduce the Lifting Index.",
+      "alertHigh": "This lifting task poses a high risk of musculoskeletal injury. Immediate ergonomic intervention is required."
+    },
+    "guidance": {
+      "title": "Lifting Technique Guide",
+      "subtitle": "Proper vs Improper Lifting",
+      "imageAlt": "Proper vs Improper Lifting Techniques",
+      "descriptionTitle": "Why Proper Lifting Matters",
+      "description": "Improper lifting is a leading cause of musculoskeletal disorders. The NIOSH Lifting Equation helps determine safe lifting limits to protect workers from injury.",
+      "tipsTitle": "Key Principles",
+      "tips": [
+        "Keep load close to the body",
+        "Bend knees, not the back",
+        "Avoid twisting while lifting",
+        "Use smooth, controlled movements"
+      ],
+      "riskLegendTitle": "Lifting Index (LI) Guide",
+      "liSafe": "LI < 1 — Safe",
+      "liModerate": "LI 1–3 — Moderate Risk",
+      "liHigh": "LI > 3 — High Risk"
+    }
+  },
+  "reports": {
+    "common": {
+      "noResults": "No results found",
+      "noResultsHint": "Try adjusting your search or filters",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save",
+      "add": "Add",
+      "create": "Create",
+      "update": "Update",
+      "close": "Close",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "downloading": "Downloading...",
+      "generating": "Generating...",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this record? This action cannot be undone.",
+      "deleteSuccess": "Deleted successfully",
+      "deleteFailed": "Failed to delete",
+      "loadFailed": "Failed to load data",
+      "saveFailed": "Failed to save",
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "inactive": "Inactive",
+      "allDepartments": "All Departments",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "descriptionEn": "Description (EN)",
+      "descriptionAr": "Description (AR)"
+    },
+    "enums": {
+      "format": {
+        "0": "PDF",
+        "1": "Excel",
+        "2": "CSV"
+      },
+      "period": {
+        "0": "Once",
+        "1": "Daily",
+        "2": "Weekly",
+        "3": "Monthly",
+        "4": "Quarterly",
+        "5": "Yearly"
+      },
+      "scheduleStatus": {
+        "0": "Active",
+        "1": "Paused",
+        "2": "Completed",
+        "3": "Failed"
+      },
+      "dayOfWeek": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "kpiCategory": {
+        "0": "Safety",
+        "1": "Health",
+        "2": "Environment",
+        "3": "Quality",
+        "4": "Training",
+        "5": "Compliance"
+      },
+      "kpiType": {
+        "0": "Lagging",
+        "1": "Leading"
+      }
+    },
+    "dashboard": {
+      "title": "Reports Management",
+      "subtitle": "Generated reports, scheduled reports, and reporting activity",
+      "cards": {
+        "totalReports": "Total Reports",
+        "generatedThisMonth": "Generated This Month",
+        "activeSchedules": "Active Schedules",
+        "activeKpis": "Active KPIs"
+      },
+      "sections": {
+        "reportingActivity": "Reporting Activity",
+        "quickActions": "Quick Actions",
+        "monthlyRate": "Monthly Generation Rate",
+        "kpiOverview": "KPI Overview",
+        "reportsThisMonth": "Reports This Month",
+        "viewAll": "View All",
+        "reportsByCategory": "Reports by Category",
+        "reportsByCategoryHint": "Generated reports mapped to taxonomy categories",
+        "generated": "generated"
+      },
+      "activity": {
+        "totalGenerated": "Total Reports Generated",
+        "generatedThisMonth": "Generated This Month",
+        "scheduledForFuture": "Scheduled for Future",
+        "totalSchedules": "Total Schedules",
+        "totalKpis": "Total KPIs Tracked"
+      },
+      "quickActions": {
+        "generate": "Generate Report",
+        "viewReports": "View Reports",
+        "manageSchedules": "Manage Schedules",
+        "prebuilt": "Prebuilt Reports"
+      }
+    },
+    "list": {
+      "title": "Generated Reports",
+      "subtitle": "reports total",
+      "generateButton": "Generate Report",
+      "searchPlaceholder": "Search reports…",
+      "noItems": "No reports found",
+      "noItemsHint": "Generate your first report to see it here",
+      "columns": {
+        "title": "Title",
+        "type": "Type",
+        "format": "Format",
+        "department": "Department",
+        "created": "Created",
+        "createdBy": "Created By",
+        "actions": "Actions"
+      },
+      "actions": {
+        "download": "Download",
+        "delete": "Delete"
+      },
+      "snackbar": {
+        "downloaded": "Report downloaded successfully",
+        "downloadFailed": "Failed to download report",
+        "deleted": "Report deleted",
+        "deleteFailed": "Failed to delete report"
+      }
+    },
+    "generator": {
+      "title": "Generate Report",
+      "subtitle": "Select a category, then a report type, then configure parameters",
+      "step1": "Category",
+      "step2": "Report",
+      "step3": "Parameters",
+      "noTemplates": "No templates for this report type",
+      "noTemplatesHint": "Create a template first to use the generator",
+      "selectTemplateHint": "Select a template to configure parameters",
+      "selectReportHint": "Select a report type from the list",
+      "templateOptional": "Template (optional — overrides default parameters)",
+      "templateLabel": "Template",
+      "templateRequiredHint": "Required",
+      "reportTitle": "Report Title (optional)",
+      "outputFormat": "Output Format",
+      "generateButton": "Generate & Download",
+      "snackbar": {
+        "success": "Report generated and downloaded",
+        "failed": "Failed to generate report. Please try again.",
+        "unsupported": "This report type is not yet supported by the backend",
+        "templateRequired": "Please select a template before generating"
+      },
+      "fields": {
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "departmentId": "Department",
+        "locationId": "Location"
+      }
+    },
+    "templates": {
+      "title": "Report Templates",
+      "subtitle": "templates",
+      "addButton": "New Template",
+      "searchPlaceholder": "Search templates…",
+      "noItems": "No templates found",
+      "noItemsHint": "Create your first template to get started",
+      "columns": {
+        "name": "Name",
+        "type": "Type",
+        "parameters": "Parameters",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "form": {
+        "addTitle": "New Template",
+        "editTitle": "Edit Template",
+        "classificationTitle": "Report Classification",
+        "namesTitle": "Template Names",
+        "category": "Category",
+        "selectCategory": "Select category…",
+        "reportCode": "Report Type",
+        "selectReport": "Select report…",
+        "categoryRequired": "Category is required",
+        "reportCodeRequired": "Report type is required",
+        "nameEn": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "descriptionEn": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "reportType": "Report Type (number)",
+        "isActive": "Active",
+        "parametersTitle": "Required Parameters",
+        "commonParams": "Common Parameters",
+        "customParamPlaceholder": "Custom parameter name",
+        "addParam": "Add",
+        "paramHint": "Press Enter or click Add"
+      },
+      "snackbar": {
+        "created": "Template created",
+        "updated": "Template updated",
+        "deleted": "Template deleted",
+        "deleteFailed": "Failed to delete template",
+        "toggleSuccess": "Template status updated",
+        "toggleFailed": "Failed to update template status"
+      }
+    },
+    "schedules": {
+      "title": "Report Schedules",
+      "subtitle": "schedules",
+      "addButton": "New Schedule",
+      "searchPlaceholder": "Search schedules…",
+      "noItems": "No schedules found",
+      "noItemsHint": "Create your first schedule to automate report delivery",
+      "columns": {
+        "name": "Name",
+        "period": "Period",
+        "sendTime": "Send Time",
+        "nextRun": "Next Run",
+        "status": "Status",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "form": {
+        "addTitle": "New Schedule",
+        "editTitle": "Edit Schedule",
+        "nameEn": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "category": "Category",
+        "selectCategory": "Select category…",
+        "reportType": "Report Type",
+        "selectReport": "Select report…",
+        "noTemplatesHint": "No active templates — create one first",
+        "format": "Format",
+        "period": "Period",
+        "sendTime": "Send Time",
+        "dayOfWeek": "Day of Week",
+        "dayOfMonth": "Day of Month",
+        "dayOfMonthHint": "1–28",
+        "department": "Department (optional)",
+        "recipients": "Recipients (comma-separated emails)",
+        "recipientsPlaceholder": "user@example.com, manager@example.com",
+        "summary": "Summary"
+      },
+      "actions": {
+        "runNow": "Run Now",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "snackbar": {
+        "created": "Schedule created",
+        "updated": "Schedule updated",
+        "deleted": "Schedule deleted",
+        "deleteFailed": "Failed to delete schedule",
+        "runSuccess": "Schedule triggered successfully",
+        "runFailed": "Failed to run schedule",
+        "toggleSuccess": "Schedule updated",
+        "toggleFailed": "Failed to toggle schedule"
+      },
+      "validation": {
+        "nameRequired": "Name is required",
+        "typeRequired": "Report type is required",
+        "categoryRequired": "Category is required",
+        "reportCodeRequired": "Report type is required",
+        "timeRequired": "Send time is required",
+        "dayOfWeekRequired": "Day of week is required for weekly schedules",
+        "dayOfMonthRequired": "Day of month is required for monthly schedules"
+      }
+    },
+    "kpis": {
+      "title": "KPI Management",
+      "subtitle": "KPIs",
+      "addButton": "New KPI",
+      "searchPlaceholder": "Search KPIs…",
+      "noItems": "No KPIs found",
+      "noItemsHint": "Create your first KPI to start tracking performance",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "category": "Category",
+        "target": "Target",
+        "unit": "Unit",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "form": {
+        "addTitle": "New KPI",
+        "editTitle": "Edit KPI",
+        "code": "Code",
+        "codePlaceholder": "KPI-001",
+        "nameEn": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "descriptionEn": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "category": "Category",
+        "type": "Type",
+        "formula": "Formula",
+        "formulaPlaceholder": "(Incidents / Hours Worked) × 200,000",
+        "dataSource": "Data Source",
+        "dataSourcePlaceholder": "Incident module, HR system",
+        "targetValue": "Target Value",
+        "targetPlaceholder": "0",
+        "unit": "Unit",
+        "unitPlaceholder": "%",
+        "displayOrder": "Display Order",
+        "isActive": "Active"
+      },
+      "snackbar": {
+        "created": "KPI created",
+        "updated": "KPI updated",
+        "deleted": "KPI deleted",
+        "deleteFailed": "Failed to delete KPI",
+        "toggleSuccess": "KPI status updated",
+        "toggleFailed": "Failed to update KPI status"
+      },
+      "validation": {
+        "codeRequired": "Code is required",
+        "nameRequired": "Name is required",
+        "formulaRequired": "Formula is required",
+        "dataSourceRequired": "Data source is required"
+      }
+    },
+    "prebuilt": {
+      "title": "Prebuilt Reports",
+      "subtitle": "One-click export of standard safety reports",
+      "csvExport": "CSV Export",
+      "dateRange": "Date range",
+      "downloadButton": "Download",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "snackbar": {
+        "success": "Report downloaded successfully",
+        "failed": "Failed to download report. Please try again."
+      },
+      "reports": {
+        "employeeFull": {
+          "title": "Employee Full Report",
+          "description": "Complete employee data export including all safety records"
+        },
+        "equipmentDrivers": {
+          "title": "Equipment & Drivers",
+          "description": "Equipment assignments and driver records export"
+        },
+        "openCorrectiveActions": {
+          "title": "Open Corrective Actions",
+          "description": "All open corrective actions requiring attention"
+        },
+        "incidentAnalysis": {
+          "title": "Incident Analysis",
+          "description": "Incident data analysis for the selected period"
+        },
+        "completedTraining": {
+          "title": "Completed Training",
+          "description": "Training completion records and certificates"
+        },
+        "safetyBudget": {
+          "title": "Safety Budget",
+          "description": "Safety budget allocation and expenditure report"
+        }
       }
     }
   }

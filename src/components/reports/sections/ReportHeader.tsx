@@ -11,7 +11,7 @@ interface ReportHeaderProps {
 
 const ReportHeader = ({ incident, locale = 'en' }: ReportHeaderProps) => {
   const isRtl = locale === 'ar'
-  const logoSrc = '/images/logos/logoEhss.png'
+  const logoSrc = '/images/logos/joelight.svg'
 
   return (
     <Box sx={{ mb: 6 }}>

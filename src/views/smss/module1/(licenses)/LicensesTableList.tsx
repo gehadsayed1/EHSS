@@ -163,7 +163,7 @@ const LicensesTableList = () => {
   } = useLicenses({
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 

@@ -103,7 +103,8 @@ export default function ExternalEntitiesRegisterDialog({
       }
     } catch (error: any) {
       console.error('Submission error:', error)
-      toast.error(error.response?.data?.message || shared.messages.error)
+
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }

@@ -254,8 +254,14 @@ export const formUserConfig = (t: any) => {
   return {
     createUser: {
       schema: v.object({
-        email: v.pipe(v.string(), v.minLength(1, t?.performance?.required)),
-        password: v.pipe(v.string(), v.minLength(8, t?.performance?.required))
+        email: v.pipe(
+          v.any(),
+          v.check(val => typeof val === 'string' && val.length > 0, t?.performance?.required)
+        ),
+        password: v.pipe(
+          v.any(),
+          v.check(val => typeof val === 'string' && val.length > 0, t?.performance?.required)
+        )
       }),
       key: 'createUser',
       fields: [
@@ -266,7 +272,10 @@ export const formUserConfig = (t: any) => {
 
     linkToUser: {
       schema: v.object({
-        userId: v.pipe(v.string(), v.minLength(1, t?.performance?.required))
+        userId: v.pipe(
+          v.any(),
+          v.check(val => typeof val === 'string' && val.length > 0, t?.performance?.required)
+        )
       }),
       key: 'linkToUser',
       fields: [{ name: 'userId', label: t?.user }] satisfies readonly FieldConfig[]

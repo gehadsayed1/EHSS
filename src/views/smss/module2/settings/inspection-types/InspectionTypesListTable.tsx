@@ -50,10 +50,10 @@ import InspectionTypeForm from './InspectionTypeForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import type { InspectionTypesDataType } from '@/services/operationsSafetyServices'
-import { deleteInspectionType, getInspectionTypes } from '@/services/operationsSafetyServices'
+import type { InspectionTypesDataType } from '@/services/operations-safety-services/inspections'
+import { deleteInspectionType, getInspectionTypes } from '@/services/operations-safety-services/inspections'
 import { CalendarRange, Clock, Plus, SquarePen, Trash2 } from 'lucide-react'
-import { useErrorToast } from '../../useErrorToast'
+import { useToast } from '../../useToast'
 import { useParams } from 'next/navigation'
 
 // type InspectionResponseDataType {
@@ -240,7 +240,7 @@ const InspectionTypesListTable = () => {
   const dictionary = useDictionary()
   const tableRef = useRef<HTMLDivElement>(null)
 
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -310,8 +310,8 @@ const InspectionTypesListTable = () => {
       setNameToDelete('')
       fetchInspectionTypes()
     } catch (error) {
-      console.error('Failed to delete inspection type', error)
-      showError('حدث خطأ أثناء الحذف')
+      console.error('Failed to fetch inspection types', error)
+      showToast('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم', 'error')
     } finally {
       setDeleting(false)
     }
@@ -648,7 +648,7 @@ const InspectionTypesListTable = () => {
         onConfirm={handleDeleteInspectionType}
       />
 
-      {ErrorToast}
+      {ToastElement}
     </Card>
   )
 }

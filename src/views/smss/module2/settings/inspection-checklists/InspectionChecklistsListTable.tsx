@@ -50,17 +50,20 @@ import InspectionChecklistForm from './InspectionChecklistForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import type { InspectionChecklistsDataType, InspectionTypesDataType } from '@/services/operationsSafetyServices'
+import type {
+  InspectionChecklistsDataType,
+  InspectionTypesDataType
+} from '@/services/operations-safety-services/inspections'
 import {
   deleteInspectionChecklist,
   deleteInspectionType,
   getInspectionChecklists,
   getInspectionTypes
-} from '@/services/operationsSafetyServices'
+} from '@/services/operations-safety-services/inspections'
 import InspectionChecklistItemsSettings from './InspectionChecklistItemsSettings'
 import { useParams } from 'next/navigation'
 import { Clock, Eye, Plus, SquarePen, Trash2, User } from 'lucide-react'
-import { useErrorToast } from '../../useErrorToast'
+import { useToast } from '../../useToast'
 
 // type InspectionResponseDataType {
 //   id: number
@@ -246,7 +249,7 @@ const InspectionChecklistsListTable = () => {
 
   const langValue = Array.isArray(lang) ? lang[0] : lang
 
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -313,7 +316,7 @@ const InspectionChecklistsListTable = () => {
       setOpenDeleteDialog(false)
     } catch (error) {
       console.error('Failed to delete inspection checklist', error)
-      showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
+      showToast('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم', 'error')
     } finally {
       setDeleting(false)
       setChecklistToDelete(null)
@@ -719,7 +722,7 @@ const InspectionChecklistsListTable = () => {
         onConfirm={handleDeleteInspectionChecklist}
       />
 
-      {ErrorToast}
+      {ToastElement}
     </Card>
   )
 }

@@ -60,6 +60,7 @@ import { getDepartments } from '@/services/departmentService'
 import { getSites } from '@/services/sitesService'
 import { buttonProps } from '../(contracts)/ContractsTableList'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 
 // --- Types Definition ---
 
@@ -179,7 +180,7 @@ const EmployeeTableList = () => {
   } = useGlobalSearch<Employee, any>(employeesService.getPagedEmployees, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 
@@ -448,12 +449,13 @@ const EmployeeTableList = () => {
                 className: 'text-error',
                 children: <i className='ri-delete-bin-line' />
               }}
-              dialog={ConfirmDialog}
+              dialog={GlobalConfirmationDialog}
               dialogProps={{
                 title: t.delete.title,
                 description: t.delete.description,
                 refetch: refetch,
-                onConfirm: () => employeesService.deleteEmployee(row.original?.id) //console.log('Delete:', row.original.employeeId)
+                type: 'delete',
+                actionService: () => employeesService.deleteEmployee(row.original?.id) //console.log('Delete:', row.original.employeeId)
               }}
             />
           </div>

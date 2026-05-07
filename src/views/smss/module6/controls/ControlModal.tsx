@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Modal from '@mui/material/Modal'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -27,6 +27,8 @@ import { invalidateControlsCache } from '@/services/controlService'
 import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/services/controlService'
 import ModalHeader from '../list/components/ModalHeader'
 import ModalFooter from '../list/components/ModalFooter'
+import AttachmentStep from '../components/AttachmentStep'
+import ControlStepReview from './ControlStepReview'
 
 // ── Shared field style ────────────────────────────────────────────────────────
 const fieldSx = {
@@ -93,7 +95,7 @@ const SectionHeader = ({
 )
 
 // ── Form state ────────────────────────────────────────────────────────────────
-interface ControlFormState {
+export interface ControlFormState {
   riskRegisterId: string
   controlType: number
   description: string
@@ -178,6 +180,23 @@ const ControlModal = ({
   const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [risksLoading, setRisksLoading] = useState(false)
   const [ownershipType, setOwnershipType] = useState<'department' | 'user'>('user')
+  // savedControlId: set after create/update so the Attachments step has an ID to work with
+  const [savedControlId, setSavedControlId] = useState<string | null>(editItem?.id ?? null)
+  // savedItemRef: holds the saved control so onSuccess fires when the user closes from Attachments
+  const savedItemRef = useRef<ControlItem | null>(null)
+  // onAttachmentsStepRef: true while the modal is on the Attachments step after a save,
+  // prevents the open/editItem useEffect from resetting step back to 0
+  const onAttachmentsStepRef = useRef(false)
+
+  // handleDone: called when user closes from the Attachments step (X or Done button)
+  const handleDone = useCallback(() => {
+    onAttachmentsStepRef.current = false
+    if (savedItemRef.current) {
+      onSuccess(savedItemRef.current)
+      savedItemRef.current = null
+    }
+    onClose()
+  }, [onClose, onSuccess])
 
   // CSR fallback — fetch users/departments on open if SSR props are empty
   const [users, setUsers] = useState<User[]>(ssrUsers)
@@ -211,8 +230,12 @@ const ControlModal = ({
 
   useEffect(() => {
     if (open) {
+      // Don't reset if we're already on the Attachments step after a save —
+      // that step was reached intentionally and must not be wiped by this effect.
+      if (onAttachmentsStepRef.current) return
       setStep(0)
       setError(null)
+      setSavedControlId(editItem?.id ?? null)
       const base = editItem ? hydrateForm(editItem) : emptyForm()
       if (!editItem && defaultRiskId) base.riskRegisterId = defaultRiskId
       if (!editItem && lockedRisk) base.riskRegisterId = lockedRisk.id
@@ -240,8 +263,15 @@ const ControlModal = ({
   const STEPS = [
     m?.steps?.classification ?? 'Classification',
     m?.steps?.descriptionResponsibility ?? 'Description & Responsibility',
-    m?.steps?.verificationReview ?? 'Verification & Review'
+    m?.steps?.verificationReview ?? 'Verification & Review',
+    m?.steps?.attachments ?? 'Attachments',
+    m?.steps?.review ?? 'Review & Submit'
   ]
+
+  // Step indices — named constants avoid magic numbers throughout
+  const STEP_VERIFICATION = 2 // last data-entry step before save
+  const STEP_ATTACHMENTS = 3 // save happens when entering this step
+  const STEP_REVIEW = 4 // final step — "Done" closes the modal
 
   const validateStep = (s: number): string | null => {
     if (s === 0) {
@@ -264,6 +294,11 @@ const ControlModal = ({
       return
     }
     setError(null)
+    // Leaving Verification (step 2) → save the control, then advance to Attachments
+    if (step === STEP_VERIFICATION) {
+      handleSubmit({ preventDefault: () => {} } as React.FormEvent)
+      return
+    }
     setStep(s => s + 1)
   }
 
@@ -330,8 +365,13 @@ const ControlModal = ({
         result = res.data
       }
       invalidateControlsCache()
-      onSuccess(result)
-      onClose()
+      // Store the saved item — onSuccess fires when user closes from the Review step
+      savedItemRef.current = result
+      // Mark that we're entering the Attachments step so the reset useEffect won't fire
+      onAttachmentsStepRef.current = true
+      // Advance to Attachments step — user can upload files before reviewing
+      setSavedControlId(result.id)
+      setStep(STEP_ATTACHMENTS)
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || m?.saveFailed || 'Failed to save control.')
     } finally {
@@ -732,9 +772,9 @@ const ControlModal = ({
                         value={selectedUser}
                         onChange={(_, v) => patch({ responsibleUserId: v?.id ?? '', responsibleDepartmentId: '' })}
                         renderOption={(props, u) => {
-                          const { key, ...rest } = props
+                          const { key: _key, ...rest } = props
                           return (
-                            <Box key={key} component='li' {...rest}>
+                            <Box key={u.id} component='li' {...rest}>
                               <Box>
                                 <Typography variant='body1'>{(u as any).fullName ?? (u as any).userName}</Typography>
                                 {(u as any).fullNameAr && (
@@ -789,6 +829,29 @@ const ControlModal = ({
           </Box>
         </Box>
       )
+
+    // step === 4 — Review & Submit
+    if (step === STEP_REVIEW) {
+      return (
+        <ControlStepReview
+          form={form}
+          savedControlId={savedControlId}
+          risks={risks}
+          lockedRisk={lockedRisk ?? null}
+          users={users}
+          departments={departments}
+          translatedControlTypes={translatedControlTypes}
+          m={m}
+        />
+      )
+    }
+
+    // step === 3 — Attachments (after save)
+    if (step === 3) {
+      return (
+        <AttachmentStep sourceType='Control' sourceId={savedControlId} isEdit={isEdit || savedControlId !== null} />
+      )
+    }
 
     // step === 2
     return (
@@ -851,8 +914,10 @@ const ControlModal = ({
     )
   }
 
+  const isReviewStep = step === STEP_REVIEW
+
   return (
-    <Modal open={open} onClose={saving ? undefined : onClose}>
+    <Modal open={open} onClose={saving ? undefined : isReviewStep ? handleDone : onClose}>
       <Box
         sx={{
           position: 'absolute',
@@ -874,7 +939,17 @@ const ControlModal = ({
           flexDirection: 'column'
         }}
       >
-        <ModalHeader isEdit={isEdit} onClose={onClose} />
+        <ModalHeader
+          isEdit={isEdit}
+          onClose={isReviewStep ? handleDone : onClose}
+          title={isEdit ? (m?.editTitle ?? 'Edit Control') : (m?.createTitle ?? 'Create Control')}
+          subtitle={
+            isEdit
+              ? (m?.editingSubtitle ?? 'Editing {number}').replace('{number}', editItem?.controlNumber ?? '')
+              : (m?.newSubtitle ?? 'New risk control measure')
+          }
+          icon={isEdit ? 'ri-edit-2-line' : 'ri-shield-check-line'}
+        />
 
         {/* Stepper */}
         <Box
@@ -927,9 +1002,16 @@ const ControlModal = ({
           loading={saving}
           onBack={handleBack}
           onNext={handleNext}
-          onClose={onClose}
-          onSubmit={handleSubmit}
-          isEdit={isEdit}
+          onClose={isReviewStep ? handleDone : onClose}
+          onSubmit={
+            isReviewStep
+              ? e => {
+                  e.preventDefault()
+                  handleDone()
+                }
+              : handleSubmit
+          }
+          isEdit={isReviewStep ? false : isEdit}
         />
       </Box>
     </Modal>

@@ -73,6 +73,7 @@ import { departmentsService, sitesService } from '@/services/(companyDataModule)
 import SiteRegisterDialog from './SiteRegisterDialog'
 import EntityUsersDialog from './EntityUsersDialog'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -175,7 +176,7 @@ const DepartmentsSitesTableList = () => {
   } = useGlobalSearch<Department, DepartmentSearchParams>(departmentsService.getPagedDepartments, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 
@@ -189,7 +190,7 @@ const DepartmentsSitesTableList = () => {
   } = useGlobalSearch<Site, SiteSearchParams>(sitesService.getPagedSites, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 
@@ -259,13 +260,14 @@ const DepartmentsSitesTableList = () => {
                 title: t.delete,
                 children: <Trash2 />
               }}
-              dialog={ConfirmDialog}
+              dialog={GlobalConfirmationDialog}
               dialogProps={{
                 title: t.departments.actions.deleteTitle,
                 description: t.departments.actions.deleteDescription,
-                onConfirm: () => departmentsService.deleteDepartment(row.original.id!),
+                actionService: () => departmentsService.deleteDepartment(row.original.id!),
                 icon: Trash2,
                 btnColor: 'error',
+                type: 'delete',
                 refetch: refetchDepts
               }}
             />
@@ -346,11 +348,11 @@ const DepartmentsSitesTableList = () => {
                 title: dictionary['shared'].Delete,
                 children: <Trash2 />
               }}
-              dialog={ConfirmDialog}
+              dialog={GlobalConfirmationDialog}
               dialogProps={{
                 title: t.sites.actions.deleteTitle,
                 description: t.sites.actions.deleteDescription,
-                onConfirm: () => sitesService.deleteSite(row.original.id!),
+                actionService: () => sitesService.deleteSite(row.original.id!),
                 icon: Trash2,
                 btnColor: 'error',
                 refetch: refetchSites

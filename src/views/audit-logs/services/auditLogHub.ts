@@ -61,6 +61,6 @@ export function buildAuditLogHubConnection(getToken: () => string): HubConnectio
         return 30_000
       }
     })
-    .configureLogging(process.env.NODE_ENV === 'development' ? signalR.LogLevel.Information : signalR.LogLevel.Warning)
+    .configureLogging(process.env.NODE_ENV === 'development' ? signalR.LogLevel.Warning : signalR.LogLevel.None)
     .build()
 }

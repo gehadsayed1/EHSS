@@ -73,6 +73,11 @@ const Logo = ({
   // Vars
   const { layout } = settings
 
+  // Calculate logo dimensions based on collapsed state
+  const isCollapsed = !isBreakpointReached && layout === 'collapsed' && !isHovered
+  const logoWidth = isCollapsed ? 40 : width
+  const logoHeight = isCollapsed ? 40 : height
+
   useEffect(() => {
     if (layout !== 'collapsed') {
       return
@@ -93,10 +98,10 @@ const Logo = ({
       {/* <MaterioLogo className='text-[22px] text-primary' /> */}
 
       <Image
-        className='object-contain'
-        src={isSystemDark ? '/images/logos/logoEhssDark.png' : '/images/logos/logoEhss.png'}
-        width={width}
-        height={height}
+        className='object-contain transition-all duration-300 ease-in-out'
+        src={isSystemDark ? '/images/logos/joedark.svg' : '/images/logos/joelight.svg'}
+        width={logoWidth}
+        height={logoHeight}
         alt='EHSS Logo'
         loading='eager'
         priority

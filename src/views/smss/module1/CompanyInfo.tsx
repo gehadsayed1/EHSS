@@ -15,6 +15,8 @@ import classNames from 'classnames'
 
 import { useMap } from 'react-leaflet'
 
+import { toast } from 'react-toastify'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useSettings } from '@/@core/hooks/useSettings'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
@@ -105,6 +107,8 @@ export default function CompanyInfo() {
 
   const onSubmit = async (data: CompanyInfoSchemaType) => {
     console.log(data)
+    let saveMsgs = locale == 'ar' ? 'تم حفظ بيانات الشركة بنجاح' : 'Company Info saved successfully'
+    let uploadMsgs = locale == 'ar' ? 'تم رفع الملف بنجاح' : 'File Uploaded Successfully'
 
     try {
       let companyId = existingCompanyId
@@ -120,18 +124,20 @@ export default function CompanyInfo() {
         console.log('Company created successfully!')
       }
 
+      toast.success(saveMsgs)
+
       if (data.companyLogo && companyId) {
         const logoFormData = new FormData()
 
         logoFormData.append('companyId', companyId)
 
         logoFormData.append('logo', data.companyLogo)
-        console.log(Object.fromEntries(logoFormData.entries()))
         await uploadCompanyLogo(companyId, logoFormData)
-        console.log('Company created and logo uploaded successfully!')
+        toast.success(uploadMsgs)
       }
     } catch (error) {
       console.error('Workflow failed:', error)
+      toast.error(dictionary.shared.messages.error)
     }
   }
 
@@ -139,7 +145,7 @@ export default function CompanyInfo() {
     console.error('Form Errors:', errors)
   }
 
-  const defaultPos: [number, number] = [30.0444, 31.2357]
+  const defaultPos: [number, number] = [24.7136, 46.6753]
   const [pos, setPos] = useState<[number, number]>(defaultPos)
   const params = useParams()
 
@@ -512,7 +518,7 @@ export default function CompanyInfo() {
                 </div>
                 <div className='grid grid-cols-1 p-[16px] rounded-[24px] bg-[var(--c1-bg-color)] col-span-2 mt-[8px] gap-4'>
                   <div className='overflow-hidden rounded-[24px]'>
-                    <DynamicMap value={pos} onChange={handleMapUpdate} />
+                    <DynamicMap key={`${pos[0]}-${pos[1]}`} value={pos} onChange={handleMapUpdate} />
                   </div>
                 </div>
 

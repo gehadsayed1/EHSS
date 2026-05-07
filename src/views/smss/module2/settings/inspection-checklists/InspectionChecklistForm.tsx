@@ -27,7 +27,7 @@ import {
   addInspectionType,
   updateInspectionChecklist,
   updateInspectionType
-} from '@/services/operationsSafetyServices'
+} from '@/services/operations-safety-services/inspections'
 import { useParams } from 'next/navigation'
 
 export const InspectionTypeSchema = v.object({

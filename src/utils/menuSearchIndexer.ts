@@ -218,8 +218,7 @@ export const createMenuSearchIndex = (
 
       searchItems.push(searchItem)
     } else if ('children' in item && item.children) {
-      // Debug: Log menu items without href that have children
-      console.debug('📁 Menu section (no route):', labelEn)
+      // Menu section with children but no direct route (normal behavior)
     } else {
       // Debug: Log menu items without href
       console.warn('⚠️ Menu item missing href:', {

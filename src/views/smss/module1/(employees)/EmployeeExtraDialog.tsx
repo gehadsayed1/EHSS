@@ -4,6 +4,8 @@ import { Dialog, DialogTitle, TextField, Button, CircularProgress } from '@mui/m
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 
+import { toast } from 'react-toastify'
+
 import type { Employee, EmployeeExtraFormType } from '@/types/smss/companyDataModule/employeeTypes'
 import { formConfig } from '@/types/smss/companyDataModule/employeeTypes'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
@@ -26,6 +28,7 @@ const apiMap = {
 export default function EmployeeExtraDialog({ open, setOpen, type, refetch, employeeData }: Props) {
   const dictionary = useDictionary()
   const t = dictionary['module_1'].employees.performance
+  const shared = dictionary['shared']
 
   const currentConfig = formConfig(t)[type]
 
@@ -58,8 +61,10 @@ export default function EmployeeExtraDialog({ open, setOpen, type, refetch, empl
       handleClose()
 
       refetch?.()
-    } catch (e) {
-      console.error('Error submitting form:', e)
+      toast.success(shared.messages.success)
+    } catch (error: any) {
+      console.error('Error submitting form:', error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     }
   }
 

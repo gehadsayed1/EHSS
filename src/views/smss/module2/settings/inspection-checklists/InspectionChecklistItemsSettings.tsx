@@ -43,8 +43,8 @@ import {
   getInspectionChecklistItems,
   InspectionChecklistItem,
   updateInspectionChecklistItem
-} from '@/services/operationsSafetyServices'
-import { useErrorToast } from '../../useErrorToast'
+} from '@/services/operations-safety-services/inspections'
+import { useToast } from '../../useToast'
 // افترضت وجود هذه الخدمات في ملف الخدمات الخاص بك
 // import {
 //   getInspectionItemsByChecklistId,
@@ -246,7 +246,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
   const { lang } = useParams()
   const langValue = Array.isArray(lang) ? lang[0] : lang
 
-  const { showError, ErrorToast } = useErrorToast()
+  const { showToast, ToastElement } = useToast()
 
   // --- States ---
   const [itemToDelete, setItemToDelete] = useState<{ id: string; text: string } | null>(null)
@@ -368,7 +368,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
       setItemToDelete(null)
     } catch (error) {
       console.error('Delete error:', error)
-      showError('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم')
+      showToast('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم', 'error')
     } finally {
       setDeleting(false)
     }
@@ -515,43 +515,43 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                       justifyContent='space-between'
                       sx={{ p: 3, ...(isEditingThis && { borderBottom: '1px solid var(--mui-palette-divider)' }) }}
                     >
-                        <>
-                          <Stack direction='row' spacing={1} alignItems='center' sx={{ flexGrow: 1 }}>
-                            <Typography variant='body1' className='font-medium' color='text.primary'>
-                              {index + 1}. {itemText}
-                            </Typography>
+                      <>
+                        <Stack direction='row' spacing={1} alignItems='center' sx={{ flexGrow: 1 }}>
+                          <Typography variant='body1' className='font-medium' color='text.primary'>
+                            {index + 1}. {itemText}
+                          </Typography>
 
-                            <Chip
-                              label={
-                                langValue === 'ar'
-                                  ? item.weight
-                                  : priorityOptions.find(o => o.ar === item.weight)?.en || item.weight
-                              }
-                              size='small'
-                              variant='tonal'
-                              color={getPriorityColor(item.weight)}
-                              sx={{ height: 20, fontSize: '0.75rem', fontWeight: 600, ml: 2 }}
-                            />
-                          </Stack>
+                          <Chip
+                            label={
+                              langValue === 'ar'
+                                ? item.weight
+                                : priorityOptions.find(o => o.ar === item.weight)?.en || item.weight
+                            }
+                            size='small'
+                            variant='tonal'
+                            color={getPriorityColor(item.weight)}
+                            sx={{ height: 20, fontSize: '0.75rem', fontWeight: 600, ml: 2 }}
+                          />
+                        </Stack>
 
-                          <Stack direction='row' spacing={1}>
-                            <IconButton
-                              size='small'
-                              onClick={() => (isEditingThis ? setExpandedAccordion(false) : handleEditClick(item))}
-                            >
-                              <SquarePen size={17} className='text-blue-500 hover:text-blue-700' />
-                            </IconButton>
+                        <Stack direction='row' spacing={1}>
+                          <IconButton
+                            size='small'
+                            onClick={() => (isEditingThis ? setExpandedAccordion(false) : handleEditClick(item))}
+                          >
+                            <SquarePen size={17} className='text-blue-500 hover:text-blue-700' />
+                          </IconButton>
 
-                            <IconButton
-                              size='small'
-                              color='error'
-                              onClick={() => setItemToDelete({ id: item.id, text: itemText })}
-                              disabled={isEditingThis}
-                            >
-                              <Trash2 size={17} />
-                            </IconButton>
-                          </Stack>
-                        </>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => setItemToDelete({ id: item.id, text: itemText })}
+                            disabled={isEditingThis}
+                          >
+                            <Trash2 size={17} />
+                          </IconButton>
+                        </Stack>
+                      </>
                     </Stack>
 
                     {/* أكورديون التعديل يبقى كما هو تحت الـ Stack */}
@@ -593,15 +593,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
         </Button>
       </DialogActions>
 
-      <DeleteConfirmDialog
-        open={!!itemToDelete}
-        itemName={itemToDelete?.text ?? ''}
-        deleting={deleting}
-        onClose={() => setItemToDelete(null)}
-        onConfirm={handleDeleteItem}
-      />
-
-      {ErrorToast}
+      {ToastElement}
     </Dialog>
   )
 }

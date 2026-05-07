@@ -127,7 +127,9 @@
     },
     "module2_title": "إدارة العمليات والسلامة الميدانية",
     "module2_services": {
-      "work_permits": "إدارة تصاريح العمل",
+      "work-permits": "إدارة تصاريح العمل",
+      "work-permits-list": "تصاريح العمل",
+      "work-permits-settings": "إعدادات تصاريح العمل",
       "inspection": "التفتيش",
       "inspections-list": "قائمة التفتيش",
       "corrective-lists": "قوائم التصحيح",
@@ -151,8 +153,15 @@
       "training_evaluation": "تقييم التدريب",
       "training_record": "سجلي التدريبي"
     },
-    "module5_title": "التقارير والملخصات",
+    "module5_title": "التقارير والتحليلات",
     "module5_services": {
+      "dashboard": "لوحة التحكم",
+      "generate_report": "إنشاء تقرير",
+      "reports_list": "التقارير المُنشأة",
+      "templates": "القوالب",
+      "schedules": "الجداول الزمنية",
+      "kpis": "مؤشرات الأداء",
+      "prebuilt_reports": "التقارير الجاهزة",
       "operational_reports": "التقارير التشغيلية العامة",
       "incident_reports": "تقارير الحوادث",
       "training_reports": "تقارير التدريب",
@@ -213,7 +222,9 @@
     },
     "lookups_title": "إدارة القوائم المرجعية",
     "lookups_list": "القوائم المرجعية",
-    "lookups_statistics": "إحصائيات القوائم"
+    "lookups_statistics": "إحصائيات القوائم",
+    "niosh_title": "تحليل الرفع NIOSH",
+    "niosh_list": "تحليلات الرفع"
   },
   "register": {
     "title": "سجل للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",
@@ -1471,6 +1482,7 @@
           "permissionLevel": "مستوى الصلاحية",
           "status": "الحالة",
           "statusRole": "حالة الدور",
+          "statusUser": "حالة المستخدم",
           "actions": "الإجراءات"
         },
         "tooltips": {
@@ -2015,6 +2027,20 @@
         "saving": "جاري الحفظ...",
         "cancel": "إلغاء",
         "active-status": "حالة النشاط"
+      }
+    },
+    "workPermits": {
+      "title": "تصاريح العمل",
+      "settings": {
+        "work-permits-types": "إدارة أنواع تصاريح العمل",
+        "work-permits-types-list": "قائمة أنواع تصاريح العمل",
+        "work-permits-templates-list": "قائمة نماذج تصاريح العمل",
+        "search-placeholder": "ابحث عن أنواع تصاريح العمل",
+        "add-work-permits-type": "إضافة نوع تصاريح عمل جديد",
+        "edit-work-permits-type": "تعديل نوع تصاريح عمل حالي",
+        "work-permits-templates": "إدارة نماذج تصاريح العمل",
+        "search-placeholder-templates": "ابحث عن نماذج تصاريح العمل",
+        "work-permits-types-templates": "أنواع تصاريح العمل"
       }
     }
   },
@@ -2860,7 +2886,9 @@
         "steps": {
           "classification": "التصنيف",
           "descriptionResponsibility": "الوصف والمسؤولية",
-          "verificationReview": "التحقق والمراجعة"
+          "verificationReview": "التحقق والمراجعة",
+          "attachments": "المرفقات",
+          "review": "مراجعة وإرسال"
         },
         "sections": {
           "riskClassification": "تصنيف الخطر وإجراء التحكم",
@@ -2899,7 +2927,31 @@
           "descriptionStep": "صف إجراء التحكم وحدد المسؤولية",
           "descriptionSection": "صف إجراء التحكم باللغتين",
           "responsibilitySection": "حدد المسؤولية وضع الجدول الزمني للتنفيذ",
-          "verificationStep": "كيف سيتم التحقق من إجراء التحكم هذا؟"
+          "verificationStep": "كيف سيتم التحقق من إجراء التحكم هذا؟",
+          "reviewStep": "تأكد من جميع التفاصيل قبل الإغلاق"
+        },
+        "review": {
+          "title": "مراجعة وإرسال",
+          "subtitle": "تأكد من جميع التفاصيل قبل الإغلاق",
+          "sections": {
+            "classification": "التصنيف",
+            "description": "الوصف",
+            "responsibility": "المسؤولية والجدول الزمني",
+            "verification": "طريقة التحقق",
+            "attachments": "المرفقات"
+          },
+          "fields": {
+            "riskRegister": "سجل المخاطر",
+            "controlType": "نوع الإجراء",
+            "descriptionEn": "الوصف (EN)",
+            "descriptionAr": "الوصف (AR)",
+            "responsibleUser": "المستخدم المسؤول",
+            "responsibleDepartment": "القسم المسؤول",
+            "startDate": "تاريخ البداية",
+            "dueDate": "تاريخ الاستحقاق",
+            "verificationMethodEn": "طريقة التحقق (EN)",
+            "verificationMethodAr": "طريقة التحقق (AR)"
+          }
         }
       },
       "verification": {
@@ -3275,7 +3327,7 @@
           "potentialConsequenceAr": "العواقب المحتملة (AR)",
           "location": "الموقع",
           "source": "المصدر",
-          "sourceId": "معرّف المصدر",
+          "sourceId": "رقم مرجع المصدر",
           "reportedBy": "أبلغ عنه",
           "reportedAt": "تاريخ الإبلاغ",
           "createdAt": "تاريخ الإنشاء",
@@ -3311,7 +3363,8 @@
           "taskConsequence": "المهمة والعواقب",
           "riskLinking": "ربط المخاطر",
           "controls": "الضوابط",
-          "review": "مراجعة وإرسال"
+          "review": "مراجعة وإرسال",
+          "attachments": "المرفقات"
         },
         "validation": {
           "hazardTypeRequired": "نوع الخطر (EN) مطلوب.",
@@ -3501,6 +3554,38 @@
       },
       "tooltip": {
         "risks": "{value} مخاطر"
+      }
+    },
+    "attachments": {
+      "sectionTitle": "المرفقات",
+      "sectionSubtitle": "رفع المستندات والصور والملفات الداعمة",
+      "uploadButton": "رفع ملف",
+      "uploading": "جارٍ الرفع…",
+      "uploadSuccess": "تم رفع الملف بنجاح.",
+      "uploadFailed": "فشل رفع الملف. يرجى المحاولة مرة أخرى.",
+      "deleteSuccess": "تم حذف المرفق.",
+      "deleteFailed": "فشل حذف المرفق.",
+      "loadFailed": "فشل تحميل المرفقات.",
+      "empty": "لا توجد مرفقات بعد. ارفع الملفات باستخدام النموذج أعلاه.",
+      "preview": "معاينة",
+      "openFile": "فتح الملف",
+      "uploadedBy": "رُفع بواسطة",
+      "previewNotAvailable": "المعاينة غير متاحة لهذا النوع من الملفات. انقر على فتح لعرضه.",
+      "fileSelected": "تم اختيار الملف",
+      "createFirstTitle": "احفظ أولاً لإضافة المرفقات",
+      "createFirstHint": "يمكن إضافة المرفقات بعد حفظ السجل. أكمل الخطوات الأخرى وأرسل لتفعيل رفع الملفات.",
+      "dropzone": {
+        "title": "اسحب وأفلت ملفاً هنا، أو انقر للتصفح",
+        "hint": "المسموح به: {types} · الحد الأقصى {max} ميجابايت"
+      },
+      "fields": {
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "descriptionPlaceholder": "وصف اختياري…"
+      },
+      "validation": {
+        "fileTooLarge": "حجم الملف يتجاوز الحد الأقصى البالغ {max} ميجابايت.",
+        "fileTypeNotAllowed": "نوع الملف غير مسموح به. الأنواع المسموح بها: {types}."
       }
     }
   },
@@ -4260,6 +4345,554 @@
         "history": "سجل التدريب",
         "completedCourses": "الدورات المكتملة",
         "activeCertificates": "الشهادات النشطة"
+      }
+    }
+  },
+  "niosh": {
+    "common": {
+      "noResults": "لا توجد نتائج",
+      "noResultsHint": "حاول تعديل معايير البحث أو التصفية.",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "deleting": "جارٍ الحذف...",
+      "save": "حفظ",
+      "loading": "جارٍ التحميل...",
+      "saving": "جارٍ الحفظ..."
+    },
+    "enums": {
+      "riskLevel": {
+        "0": "آمن",
+        "1": "خطر متوسط",
+        "2": "خطر مرتفع"
+      },
+      "unitSystem": {
+        "0": "متري",
+        "1": "إمبراطوري"
+      },
+      "coupling": {
+        "0": "جيد",
+        "1": "مقبول",
+        "2": "ضعيف"
+      }
+    },
+    "table": {
+      "title": "تحليل الرفع وفق معادلة NIOSH",
+      "subtitle": "إدارة ومراجعة تقييمات الرفع الإرغونومية",
+      "addNew": "تحليل جديد",
+      "noAnalyses": "لا توجد تحليلات بعد",
+      "noAnalysesHint": "أنشئ أول تحليل رفع وفق معادلة NIOSH للبدء.",
+      "columns": {
+        "taskName": "اسم المهمة",
+        "employee": "الموظف",
+        "department": "القسم",
+        "riskLevel": "مستوى الخطر",
+        "liftingIndex": "مؤشر الرفع",
+        "rwl": "الحد الموصى به (كجم)",
+        "date": "التاريخ",
+        "actions": "الإجراءات"
+      },
+      "actions": {
+        "delete": "حذف التحليل"
+      },
+      "delete": {
+        "title": "حذف التحليل",
+        "message": "هل أنت متأكد من حذف تحليل \"{taskName}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+        "success": "تم حذف التحليل بنجاح.",
+        "failed": "فشل حذف التحليل."
+      },
+      "snackbar": {
+        "created": "تم حفظ التحليل بنجاح.",
+        "loadFailed": "فشل تحميل التحليلات."
+      }
+    },
+    "filters": {
+      "label": "التصفية",
+      "searchLabel": "بحث",
+      "searchPlaceholder": "البحث في التحليلات...",
+      "allRiskLevels": "جميع مستويات الخطر",
+      "allDepartments": "جميع الأقسام",
+      "clearAll": "مسح الكل",
+      "results": "نتيجة"
+    },
+    "form": {
+      "title": "تحليل رفع جديد وفق معادلة NIOSH",
+      "subtitle": "احسب مؤشر الرفع والحد الموصى به للوزن",
+      "cancel": "إلغاء",
+      "calculate": "احسب",
+      "calculating": "جارٍ الحساب...",
+      "save": "حفظ التحليل",
+      "saving": "جارٍ الحفظ...",
+      "calculateFailed": "فشل الحساب. يرجى التحقق من المدخلات.",
+      "saveFailed": "فشل حفظ التحليل.",
+      "saveNotPersisted": "تم الحساب لكن لم يتمكن الخادم من حفظ التحليل. يرجى المحاولة مرة أخرى.",
+      "analystRequired": "المحلل مطلوب.",
+      "sections": {
+        "taskInfo": "معلومات المهمة",
+        "measurements": "معاملات الرفع",
+        "distances": "المسافات والزوايا",
+        "conditions": "التكرار والحمل",
+        "results": "الحساب والمراجعة",
+        "inputSummary": "ملخص المدخلات"
+      },
+      "wizard": {
+        "stepTaskInfo": "معلومات المهمة",
+        "stepParameters": "المعاملات",
+        "stepResults": "النتائج"
+      },
+      "back": "رجوع",
+      "next": "التالي",
+      "recalculate": "إعادة الحساب",
+      "fields": {
+        "taskName": "اسم المهمة",
+        "taskDescription": "وصف المهمة",
+        "locationName": "الموقع",
+        "department": "القسم",
+        "employee": "الموظف",
+        "analyst": "المحلل",
+        "notes": "ملاحظات",
+        "unitSystem": "نظام الوحدات",
+        "h": "H — المسافة الأفقية",
+        "v": "V — المسافة الرأسية",
+        "d": "D — مسافة الانتقال الرأسي",
+        "a": "A — زاوية عدم التماثل",
+        "f": "F — تكرار الرفع",
+        "duration": "مدة العمل",
+        "coupling": "جودة الإمساك",
+        "loadWeight": "وزن الحمل"
+      },
+      "placeholders": {
+        "taskName": "مثال: رفع صناديق المستودع",
+        "taskDescription": "صف مهمة الرفع...",
+        "locationName": "مثال: مستودع أ",
+        "selectDepartment": "— اختر القسم —",
+        "selectEmployee": "— اختر الموظف —",
+        "selectAnalyst": "— اختر المحلل —",
+        "notes": "ملاحظات إضافية..."
+      },
+      "tooltips": {
+        "h": "المسافة الأفقية من منتصف الكاحلين إلى منتصف اليدين (سم)",
+        "v": "المسافة الرأسية لليدين من الأرض عند بداية الرفع (سم)",
+        "d": "مسافة الانتقال الرأسي لليدين بين نقطة البداية والوجهة (سم)",
+        "a": "زاوية عدم التماثل (0°–135°): تقيس الانحراف الزاوي للحمل عن المستوى السهمي",
+        "f": "متوسط عدد مرات الرفع في الدقيقة خلال مدة المهمة",
+        "duration": "1 = ساعة أو أقل، 2 = من 1 إلى 2 ساعة، 3 = من 2 إلى 8 ساعات",
+        "coupling": "جودة الإمساك باليد على الحمل",
+        "loadWeight": "وزن الجسم المراد رفعه"
+      },
+      "unitOptions": {
+        "metric": "متري (سم / كجم)",
+        "imperial": "إمبراطوري (بوصة / رطل)"
+      },
+      "durationOptions": {
+        "short": "ساعة أو أقل",
+        "medium": "من 1 إلى 2 ساعة",
+        "long": "من 2 إلى 8 ساعات"
+      },
+      "couplingOptions": {
+        "good": "جيد",
+        "fair": "مقبول",
+        "poor": "ضعيف"
+      },
+      "units": {
+        "liftsPerMin": "رفعة/دقيقة"
+      }
+    },
+    "result": {
+      "title": "نتيجة الحساب",
+      "liftingIndex": "مؤشر الرفع (LI)",
+      "rwl": "الحد الموصى به (كجم)",
+      "riskLevel": "مستوى الخطر",
+      "safe": "آمن",
+      "moderate": "خطر متوسط",
+      "high": "خطر مرتفع",
+      "alertSafe": "مهمة الرفع هذه ضمن الحدود الآمنة. مؤشر الرفع أقل من 1.0.",
+      "alertModerate": "تنطوي مهمة الرفع هذه على خطر متوسط. يُنصح بإجراء تحسينات إرغونومية لتقليل مؤشر الرفع.",
+      "alertHigh": "تنطوي مهمة الرفع هذه على خطر مرتفع للإصابة بالاضطرابات العضلية الهيكلية. يُلزم التدخل الإرغونومي الفوري."
+    },
+    "guidance": {
+      "title": "دليل تقنيات الرفع",
+      "subtitle": "الرفع الصحيح مقابل الرفع الخاطئ",
+      "imageAlt": "تقنيات الرفع الصحيحة مقابل الخاطئة",
+      "descriptionTitle": "لماذا يهم الرفع الصحيح؟",
+      "description": "يُعدّ الرفع الخاطئ من الأسباب الرئيسية للاضطرابات العضلية الهيكلية. تساعد معادلة NIOSH للرفع على تحديد حدود الرفع الآمنة لحماية العمال من الإصابات.",
+      "tipsTitle": "المبادئ الأساسية",
+      "tips": [
+        "أبقِ الحمل قريباً من الجسم",
+        "اثنِ الركبتين لا الظهر",
+        "تجنب الالتواء أثناء الرفع",
+        "استخدم حركات سلسة ومتحكم بها"
+      ],
+      "riskLegendTitle": "دليل مؤشر الرفع (LI)",
+      "liSafe": "LI < 1 — آمن",
+      "liModerate": "LI من 1 إلى 3 — خطر متوسط",
+      "liHigh": "LI > 3 — خطر مرتفع"
+    }
+  },
+  "reports": {
+    "common": {
+      "noResults": "لا توجد نتائج",
+      "noResultsHint": "حاول تعديل البحث أو الفلاتر",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "add": "إضافة",
+      "create": "إنشاء",
+      "update": "تحديث",
+      "close": "إغلاق",
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "downloading": "جاري التنزيل...",
+      "generating": "جاري الإنشاء...",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteMessage": "هل أنت متأكد من حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleteSuccess": "تم الحذف بنجاح",
+      "deleteFailed": "فشل الحذف",
+      "loadFailed": "فشل تحميل البيانات",
+      "saveFailed": "فشل الحفظ",
+      "yes": "نعم",
+      "no": "لا",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "allDepartments": "جميع الأقسام",
+      "nameEn": "الاسم (EN)",
+      "nameAr": "الاسم (AR)",
+      "descriptionEn": "الوصف (EN)",
+      "descriptionAr": "الوصف (AR)"
+    },
+    "enums": {
+      "format": {
+        "0": "PDF",
+        "1": "Excel",
+        "2": "CSV"
+      },
+      "period": {
+        "0": "مرة واحدة",
+        "1": "يومي",
+        "2": "أسبوعي",
+        "3": "شهري",
+        "4": "ربع سنوي",
+        "5": "سنوي"
+      },
+      "scheduleStatus": {
+        "0": "نشط",
+        "1": "موقوف",
+        "2": "مكتمل",
+        "3": "فاشل"
+      },
+      "dayOfWeek": {
+        "0": "الأحد",
+        "1": "الاثنين",
+        "2": "الثلاثاء",
+        "3": "الأربعاء",
+        "4": "الخميس",
+        "5": "الجمعة",
+        "6": "السبت"
+      },
+      "kpiCategory": {
+        "0": "السلامة",
+        "1": "الصحة",
+        "2": "البيئة",
+        "3": "الجودة",
+        "4": "التدريب",
+        "5": "الامتثال"
+      },
+      "kpiType": {
+        "0": "متأخر",
+        "1": "متقدم"
+      }
+    },
+    "dashboard": {
+      "title": "إدارة التقارير",
+      "subtitle": "التقارير المُنشأة والجداول الزمنية ونشاط إعداد التقارير",
+      "cards": {
+        "totalReports": "إجمالي التقارير",
+        "generatedThisMonth": "المُنشأة هذا الشهر",
+        "activeSchedules": "الجداول النشطة",
+        "activeKpis": "مؤشرات الأداء النشطة"
+      },
+      "sections": {
+        "reportingActivity": "نشاط التقارير",
+        "quickActions": "إجراءات سريعة",
+        "monthlyRate": "معدل الإنشاء الشهري",
+        "kpiOverview": "نظرة عامة على مؤشرات الأداء",
+        "reportsThisMonth": "تقارير هذا الشهر",
+        "viewAll": "عرض الكل",
+        "reportsByCategory": "التقارير حسب الفئة",
+        "reportsByCategoryHint": "التقارير المُنشأة مرتبطة بفئات التصنيف",
+        "generated": "مُنشأ"
+      },
+      "activity": {
+        "totalGenerated": "إجمالي التقارير المُنشأة",
+        "generatedThisMonth": "المُنشأة هذا الشهر",
+        "scheduledForFuture": "مجدولة للمستقبل",
+        "totalSchedules": "إجمالي الجداول",
+        "totalKpis": "إجمالي مؤشرات الأداء المتابَعة"
+      },
+      "quickActions": {
+        "generate": "إنشاء تقرير",
+        "viewReports": "عرض التقارير",
+        "manageSchedules": "إدارة الجداول",
+        "prebuilt": "التقارير الجاهزة"
+      }
+    },
+    "list": {
+      "title": "التقارير المُنشأة",
+      "subtitle": "تقرير إجمالاً",
+      "generateButton": "إنشاء تقرير",
+      "searchPlaceholder": "البحث في التقارير...",
+      "noItems": "لا توجد تقارير",
+      "noItemsHint": "أنشئ أول تقرير لك لعرضه هنا",
+      "columns": {
+        "title": "العنوان",
+        "type": "النوع",
+        "format": "الصيغة",
+        "department": "القسم",
+        "created": "تاريخ الإنشاء",
+        "createdBy": "أنشأه",
+        "actions": "الإجراءات"
+      },
+      "actions": {
+        "download": "تنزيل",
+        "delete": "حذف"
+      },
+      "snackbar": {
+        "downloaded": "تم تنزيل التقرير بنجاح",
+        "downloadFailed": "فشل تنزيل التقرير",
+        "deleted": "تم حذف التقرير",
+        "deleteFailed": "فشل حذف التقرير"
+      }
+    },
+    "generator": {
+      "title": "إنشاء تقرير",
+      "subtitle": "اختر الفئة، ثم نوع التقرير، ثم اضبط المعاملات",
+      "step1": "الفئة",
+      "step2": "التقرير",
+      "step3": "المعاملات",
+      "noTemplates": "لا توجد قوالب لهذا النوع",
+      "noTemplatesHint": "أنشئ قالباً أولاً لاستخدام المولّد",
+      "selectTemplateHint": "اختر قالباً لضبط المعاملات",
+      "selectReportHint": "اختر نوع التقرير من القائمة",
+      "templateOptional": "القالب (اختياري — يتجاوز المعاملات الافتراضية)",
+      "templateLabel": "القالب",
+      "templateRequiredHint": "مطلوب",
+      "reportTitle": "عنوان التقرير (اختياري)",
+      "outputFormat": "صيغة الإخراج",
+      "generateButton": "إنشاء وتنزيل",
+      "snackbar": {
+        "success": "تم إنشاء التقرير وتنزيله",
+        "failed": "فشل إنشاء التقرير. يرجى المحاولة مرة أخرى.",
+        "unsupported": "نوع التقرير هذا غير مدعوم بعد من الخادم",
+        "templateRequired": "يرجى اختيار قالب قبل إنشاء التقرير"
+      },
+      "fields": {
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "departmentId": "القسم",
+        "locationId": "الموقع"
+      }
+    },
+    "templates": {
+      "title": "قوالب التقارير",
+      "subtitle": "قالب",
+      "addButton": "قالب جديد",
+      "searchPlaceholder": "البحث في القوالب...",
+      "noItems": "لا توجد قوالب",
+      "noItemsHint": "أنشئ أول قالب للبدء",
+      "columns": {
+        "name": "الاسم",
+        "type": "النوع",
+        "parameters": "المعاملات",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "form": {
+        "addTitle": "قالب جديد",
+        "editTitle": "تعديل القالب",
+        "classificationTitle": "تصنيف التقرير",
+        "namesTitle": "أسماء القالب",
+        "category": "الفئة",
+        "selectCategory": "اختر الفئة...",
+        "reportCode": "نوع التقرير",
+        "selectReport": "اختر التقرير...",
+        "categoryRequired": "الفئة مطلوبة",
+        "reportCodeRequired": "نوع التقرير مطلوب",
+        "nameEn": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "descriptionEn": "الوصف (EN)",
+        "descriptionAr": "الوصف (AR)",
+        "reportType": "نوع التقرير (رقم)",
+        "isActive": "نشط",
+        "parametersTitle": "المعاملات المطلوبة",
+        "commonParams": "المعاملات الشائعة",
+        "customParamPlaceholder": "اسم معامل مخصص",
+        "addParam": "إضافة",
+        "paramHint": "اضغط Enter أو انقر إضافة"
+      },
+      "snackbar": {
+        "created": "تم إنشاء القالب",
+        "updated": "تم تحديث القالب",
+        "deleted": "تم حذف القالب",
+        "deleteFailed": "فشل حذف القالب",
+        "toggleSuccess": "تم تحديث حالة القالب",
+        "toggleFailed": "فشل تحديث حالة القالب"
+      }
+    },
+    "schedules": {
+      "title": "جداول التقارير",
+      "subtitle": "جدول",
+      "addButton": "جدول جديد",
+      "searchPlaceholder": "البحث في الجداول...",
+      "noItems": "لا توجد جداول",
+      "noItemsHint": "أنشئ أول جدول لأتمتة إرسال التقارير",
+      "columns": {
+        "name": "الاسم",
+        "period": "الدورية",
+        "sendTime": "وقت الإرسال",
+        "nextRun": "التشغيل التالي",
+        "status": "الحالة",
+        "active": "نشط",
+        "actions": "الإجراءات"
+      },
+      "form": {
+        "addTitle": "جدول جديد",
+        "editTitle": "تعديل الجدول",
+        "nameEn": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "category": "الفئة",
+        "selectCategory": "اختر الفئة...",
+        "reportType": "نوع التقرير",
+        "selectReport": "اختر التقرير...",
+        "noTemplatesHint": "لا توجد قوالب نشطة — أنشئ قالباً أولاً",
+        "format": "الصيغة",
+        "period": "الدورية",
+        "sendTime": "وقت الإرسال",
+        "dayOfWeek": "يوم الأسبوع",
+        "dayOfMonth": "يوم الشهر",
+        "dayOfMonthHint": "1–28",
+        "department": "القسم (اختياري)",
+        "recipients": "المستلمون (بريد إلكتروني مفصول بفواصل)",
+        "recipientsPlaceholder": "user@example.com, manager@example.com",
+        "summary": "ملخص"
+      },
+      "actions": {
+        "runNow": "تشغيل الآن",
+        "edit": "تعديل",
+        "delete": "حذف"
+      },
+      "snackbar": {
+        "created": "تم إنشاء الجدول",
+        "updated": "تم تحديث الجدول",
+        "deleted": "تم حذف الجدول",
+        "deleteFailed": "فشل حذف الجدول",
+        "runSuccess": "تم تشغيل الجدول بنجاح",
+        "runFailed": "فشل تشغيل الجدول",
+        "toggleSuccess": "تم تحديث الجدول",
+        "toggleFailed": "فشل تحديث الجدول"
+      },
+      "validation": {
+        "nameRequired": "الاسم مطلوب",
+        "typeRequired": "نوع التقرير مطلوب",
+        "categoryRequired": "الفئة مطلوبة",
+        "reportCodeRequired": "نوع التقرير مطلوب",
+        "timeRequired": "وقت الإرسال مطلوب",
+        "dayOfWeekRequired": "يوم الأسبوع مطلوب للجداول الأسبوعية",
+        "dayOfMonthRequired": "يوم الشهر مطلوب للجداول الشهرية"
+      }
+    },
+    "kpis": {
+      "title": "إدارة مؤشرات الأداء",
+      "subtitle": "مؤشر أداء",
+      "addButton": "مؤشر جديد",
+      "searchPlaceholder": "البحث في مؤشرات الأداء...",
+      "noItems": "لا توجد مؤشرات أداء",
+      "noItemsHint": "أنشئ أول مؤشر أداء لبدء المتابعة",
+      "columns": {
+        "code": "الرمز",
+        "name": "الاسم",
+        "category": "الفئة",
+        "target": "الهدف",
+        "unit": "الوحدة",
+        "active": "نشط",
+        "actions": "الإجراءات"
+      },
+      "form": {
+        "addTitle": "مؤشر أداء جديد",
+        "editTitle": "تعديل مؤشر الأداء",
+        "code": "الرمز",
+        "codePlaceholder": "KPI-001",
+        "nameEn": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "descriptionEn": "الوصف (EN)",
+        "descriptionAr": "الوصف (AR)",
+        "category": "الفئة",
+        "type": "النوع",
+        "formula": "الصيغة الحسابية",
+        "formulaPlaceholder": "(الحوادث / ساعات العمل) × 200,000",
+        "dataSource": "مصدر البيانات",
+        "dataSourcePlaceholder": "وحدة الحوادث، نظام الموارد البشرية",
+        "targetValue": "القيمة المستهدفة",
+        "targetPlaceholder": "0",
+        "unit": "الوحدة",
+        "unitPlaceholder": "%",
+        "displayOrder": "ترتيب العرض",
+        "isActive": "نشط"
+      },
+      "snackbar": {
+        "created": "تم إنشاء مؤشر الأداء",
+        "updated": "تم تحديث مؤشر الأداء",
+        "deleted": "تم حذف مؤشر الأداء",
+        "deleteFailed": "فشل حذف مؤشر الأداء",
+        "toggleSuccess": "تم تحديث حالة مؤشر الأداء",
+        "toggleFailed": "فشل تحديث حالة مؤشر الأداء"
+      },
+      "validation": {
+        "codeRequired": "الرمز مطلوب",
+        "nameRequired": "الاسم مطلوب",
+        "formulaRequired": "الصيغة الحسابية مطلوبة",
+        "dataSourceRequired": "مصدر البيانات مطلوب"
+      }
+    },
+    "prebuilt": {
+      "title": "التقارير الجاهزة",
+      "subtitle": "تصدير فوري للتقارير القياسية",
+      "csvExport": "تصدير CSV",
+      "dateRange": "نطاق التاريخ",
+      "downloadButton": "تنزيل",
+      "startDate": "تاريخ البداية",
+      "endDate": "تاريخ النهاية",
+      "snackbar": {
+        "success": "تم تنزيل التقرير بنجاح",
+        "failed": "فشل تنزيل التقرير. يرجى المحاولة مرة أخرى."
+      },
+      "reports": {
+        "employeeFull": {
+          "title": "تقرير الموظفين الكامل",
+          "description": "تصدير شامل لبيانات الموظفين بما يشمل سجلات السلامة"
+        },
+        "equipmentDrivers": {
+          "title": "المعدات والسائقون",
+          "description": "تصدير تعيينات المعدات وسجلات السائقين"
+        },
+        "openCorrectiveActions": {
+          "title": "الإجراءات التصحيحية المفتوحة",
+          "description": "جميع الإجراءات التصحيحية المفتوحة التي تستلزم الاهتمام"
+        },
+        "incidentAnalysis": {
+          "title": "تحليل الحوادث",
+          "description": "تحليل بيانات الحوادث للفترة المحددة"
+        },
+        "completedTraining": {
+          "title": "التدريب المكتمل",
+          "description": "سجلات إتمام التدريب والشهادات"
+        },
+        "safetyBudget": {
+          "title": "ميزانية السلامة",
+          "description": "تقرير تخصيص ميزانية السلامة والإنفاق"
+        }
       }
     }
   }

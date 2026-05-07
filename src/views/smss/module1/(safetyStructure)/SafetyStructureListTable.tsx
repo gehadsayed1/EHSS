@@ -185,7 +185,7 @@ const SafetyStructureListTable = () => {
   } = useSafetyRoles({
     Page: 1,
     PageSize: 10,
-    SortBy: 'employeesCount',
+    SortBy: '',
     SortOrder: 'desc'
   })
 
@@ -284,8 +284,15 @@ const SafetyStructureListTable = () => {
                     dialogProps={{
                       type: 'delete',
                       id: roleId,
-                      title: isActive ? 'Deactivate Role' : 'Activate Role',
-                      actionService: () => safetyRolesService.toggleRole(roleId!, isActive),
+                      title:
+                        locale == 'ar'
+                          ? isActive
+                            ? 'أرشفة الدور'
+                            : 'تفعيل الدور'
+                          : isActive
+                            ? 'Deactivate Role'
+                            : 'Activate Role',
+                      actionService: () => safetyRolesService.toggleRole(roleId!, !isActive),
                       refetch
                     }}
                   />

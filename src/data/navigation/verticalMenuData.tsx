@@ -94,9 +94,23 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-safe-2-line',
           children: [
             {
-              label: (dictionary['navigation'] as any)?.module2_services.work_permits || 'Work Permits',
-              href: '/operations-safety/work-permits',
-              icon: 'ri-file-check-line'
+              label: (dictionary['navigation'] as any)?.module2_services['work-permits'] || 'Work Permits',
+              icon: 'ri-file-check-line',
+              children: [
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['work-permits-list'] || 'Work Permits List',
+                  href: '/operations-safety/work-permits',
+                  icon: 'ri-check-line'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['work-permits-settings'] ||
+                    'Work Permits Settings',
+                  href: '/operations-safety/work-permits-settings',
+                  icon: 'ri-settings-4-line'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',
@@ -218,7 +232,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               activeUrl: '/training/sessions'
             },
             {
-              label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
+              label:
+                (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
               href: '/training/certificates',
               icon: 'ri-medal-line'
             },
@@ -233,32 +248,47 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
         },
 
         // Module 5: Reports & Analytics
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
-        //   icon: 'ri-file-ai-2-line',
-        //   children: [
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
-        //   href: '/reports-analytics/operational-reports'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
-        //   href: '/reports-analytics/incident-reports'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
-        //   href: '/reports-analytics/training-reports'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
-        //   href: '/reports-analytics/executive-summaries'
-        // },
-        // {
-        //   label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
-        //   href: '/reports-analytics/dashboards-kpi'
-        // }
-        // ]
-        // },
+        {
+          label: (dictionary['navigation'] as any)?.module5_title || 'Reports & Analytics',
+          icon: 'ri-file-chart-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.dashboard || 'Dashboard',
+              href: '/reports/dashboard',
+              icon: 'ri-dashboard-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.generate_report || 'Generate Report',
+              href: '/reports/generate',
+              icon: 'ri-add-circle-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.reports_list || 'Generated Reports',
+              href: '/reports/reports-list',
+              icon: 'ri-file-list-3-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.templates || 'Templates',
+              href: '/reports/templates',
+              icon: 'ri-file-settings-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.schedules || 'Schedules',
+              href: '/reports/schedules',
+              icon: 'ri-calendar-schedule-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.kpis || 'KPIs',
+              href: '/reports/kpis',
+              icon: 'ri-bar-chart-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module5_services?.prebuilt_reports || 'Prebuilt Reports',
+              href: '/reports/prebuilt',
+              icon: 'ri-download-cloud-line'
+            }
+          ]
+        },
         // Module 6: Risk Management
         {
           label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
@@ -270,28 +300,41 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 (dictionary['navigation'] as any)?.module6_services.risk_register ||
                 'Risk Register',
               href: '/risk-management/risk-listing',
-              icon: 'ri-file-list-3-line'
+              icon: 'ri-file-list-3-line',
+              // Active on list page AND on risk detail tabs (/apps/risk/[id]/*)
+              exactMatch: false,
+              activeUrls: ['/risk-management/risk-listing', '/apps/risk/']
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
               href: '/risk-management/job-risk-analysis',
-              icon: 'ri-search-eye-line'
+              icon: 'ri-search-eye-line',
+              // Active on list, create, and detail pages
+              exactMatch: false,
+              activeUrl: '/risk-management/job-risk-analysis'
             },
             {
               label:
                 (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
               href: '/risk-management/hazard-identification',
-              icon: 'ri-alert-line'
+              icon: 'ri-alert-line',
+              // Active on list page AND on hazard detail pages (/risk-management/hazard-identification/[id])
+              exactMatch: false,
+              activeUrl: '/risk-management/hazard-identification'
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
               href: '/risk-management/controls-management',
-              icon: 'ri-settings-3-line'
+              icon: 'ri-settings-3-line',
+              exactMatch: false,
+              activeUrl: '/risk-management/controls-management'
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
               href: '/risk-management/statistics',
-              icon: 'ri-pie-chart-line'
+              icon: 'ri-pie-chart-line',
+              exactMatch: false,
+              activeUrl: '/risk-management/statistics'
             }
           ]
         },
@@ -378,6 +421,19 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.auditLogs_services?.list || 'Activity Logs',
               href: '/audit-logs/list',
               icon: 'ri-list-check'
+            }
+          ]
+        },
+
+        // NIOSH Lifting Analysis
+        {
+          label: (dictionary['navigation'] as any)?.niosh_title || 'NIOSH Lifting Analysis',
+          icon: 'ri-bar-chart-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.niosh_list || 'Lifting Analyses',
+              href: '/niosh',
+              icon: 'ri-list-check-2'
             }
           ]
         }

@@ -19,6 +19,7 @@ type StyledNavHeaderProps = {
 }
 
 const StyledNavHeader = styled.div<StyledNavHeaderProps>`
+  flex-shrink: 0;
   padding: 15px;
   padding-inline-start: 20px;
   display: flex;

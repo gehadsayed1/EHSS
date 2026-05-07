@@ -51,7 +51,7 @@ export const ENDPOINT_PATHS = {
       upload: (id: string) => `/Training/certificates/${id}/upload`,
       download: (id: string) => `/Training/certificates/${id}/download`
     },
-    /** GET /Training/employees/{id}/record — employee training record (Screen 15). */
+<<    /** GET /Training/employees/{id}/record - employee training record (Screen 15). */
     employeeTrainingRecord: (employeeId: string) => `/Training/employees/${employeeId}/record`
   },
   auth: {
@@ -129,7 +129,11 @@ export const ENDPOINT_PATHS = {
     jsa: '/Risk/jsas',
     jsaPaged: '/Risk/jsas/paged',
     hazards: '/Risk/hazards',
-    reviews: '/Risk/reviews'
+    reviews: '/Risk/reviews',
+    hazardAttachments: (hazardId: string) => `/Risk/hazards/${hazardId}/attachments`,
+    hazardAttachmentDelete: (attachmentId: string) => `/Risk/hazards/attachments/${attachmentId}`,
+    controlAttachments: (controlId: string) => `/Risk/controls/${controlId}/attachments`,
+    controlAttachmentDelete: (attachmentId: string) => `/Risk/controls/attachments/${attachmentId}`
   },
   operationsSafety: {
     inspections: '/Inspections',
@@ -156,7 +160,11 @@ export const ENDPOINT_PATHS = {
     inspectionsStatistics: `/Inspections/statistics`,
     inspectionTypesSettings: '/Inspections/types',
     inspectionChecklistsSettings: '/Inspections/checklists',
-    inspectionChecklistsItems: '/Inspections/items'
+    inspectionChecklistsItems: '/Inspections/items',
+    workPermits: {
+      workPermitsTypesSettings: '/Permits/types',
+      workPermitsTemplatesSettings: '/Permits/templates'
+    }
   },
 
   documentLibrary: {
@@ -208,5 +216,46 @@ export const ENDPOINT_PATHS = {
     recent: '/AuditLogs/recent',
     statistics: '/AuditLogs/statistics',
     export: '/AuditLogs/export'
+  },
+
+  niosh: {
+    calculate: '/Niosh/calculate',
+    calculateAndSave: '/Niosh/calculate-and-save',
+    analyses: '/Niosh/analyses',
+    byId: (id: string) => `/Niosh/analysis/${id}`
+  },
+
+  reports: {
+    statistics: '/Reports/statistics',
+    list: '/Reports',
+    byId: (id: string) => `/Reports/${id}`,
+    download: (id: string) => `/Reports/${id}/download`,
+    generate: '/Reports/generate',
+    generateNumber: '/Reports/generate-number',
+    templates: {
+      list: '/Reports/templates',
+      byId: (id: string) => `/Reports/templates/${id}`,
+      toggle: (id: string) => `/Reports/templates/${id}/toggle`
+    },
+    schedules: {
+      list: '/Reports/schedules',
+      byId: (id: string) => `/Reports/schedules/${id}`,
+      toggle: (id: string) => `/Reports/schedules/${id}/toggle`,
+      run: (id: string) => `/Reports/schedules/${id}/run`
+    },
+    kpis: {
+      list: '/Reports/kpis',
+      byId: (id: string) => `/Reports/kpis/${id}`,
+      toggle: (id: string) => `/Reports/kpis/${id}/toggle`,
+      values: (id: string) => `/Reports/kpis/${id}/values`
+    },
+    prebuilt: {
+      employeeFull: '/Reports/generate/employee-full',
+      equipmentDrivers: '/Reports/generate/equipment-drivers',
+      openCorrectiveActions: '/Reports/generate/open-corrective-actions',
+      incidentAnalysis: '/Reports/generate/incident-analysis',
+      completedTraining: '/Reports/generate/completed-training',
+      safetyBudget: '/Reports/generate/safety-budget'
+    }
   }
 }

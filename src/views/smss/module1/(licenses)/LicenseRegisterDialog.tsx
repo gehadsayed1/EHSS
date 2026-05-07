@@ -29,6 +29,7 @@ import { licenseSchema } from '@/types/smss/companyDataModule/licensesTypes'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
 import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 type Props = {
   open: boolean
@@ -151,6 +152,8 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
       }
     } catch (error: any) {
       console.error('Submission error:', error)
+
+      toast.error(t.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }
@@ -260,15 +263,19 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
               <Controller
                 name='issueDate'
                 control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type='date'
-                    fullWidth
-                    label={t.fields.issueDate}
-                    InputLabelProps={{ shrink: true }}
-                    error={!!errors.issueDate}
-                    helperText={errors.issueDate?.message}
+                render={({ field, fieldState }) => (
+                  <AppReactDatepicker
+                    selected={field.value ? new Date(field.value) : null}
+                    onChange={(date: Date | null) => field.onChange(date?.toISOString())}
+                    popperProps={{ strategy: 'fixed' }}
+                    customInput={
+                      <TextField
+                        fullWidth
+                        label={t.fields.issueDate}
+                        error={!!errors.issueDate}
+                        helperText={errors.issueDate?.message}
+                      />
+                    }
                   />
                 )}
               />
@@ -277,14 +284,20 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
                 name='expiryDate'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type='date'
-                    fullWidth
-                    label={t.fields.expiryDate}
-                    InputLabelProps={{ shrink: true }}
-                    error={!!errors.expiryDate}
-                    helperText={errors.expiryDate?.message}
+                  <AppReactDatepicker
+                    selected={field.value ? new Date(field.value) : null}
+                    onChange={(date: Date | null) => field.onChange(date?.toISOString())}
+                    popperProps={{ strategy: 'fixed' }}
+                    customInput={
+                      <TextField
+                        {...field}
+                        fullWidth
+                        label={t.fields.expiryDate}
+                        InputLabelProps={{ shrink: true }}
+                        error={!!errors.expiryDate}
+                        helperText={errors.expiryDate?.message}
+                      />
+                    }
                   />
                 )}
               />
@@ -293,14 +306,20 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
                 name='renewalDate'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type='date'
-                    fullWidth
-                    label={t.fields.renewalDate}
-                    InputLabelProps={{ shrink: true }}
-                    error={!!errors.renewalDate}
-                    helperText={errors.renewalDate?.message}
+                  <AppReactDatepicker
+                    selected={field.value ? new Date(field.value) : null}
+                    onChange={(date: Date | null) => field.onChange(date?.toISOString())}
+                    popperProps={{ strategy: 'fixed' }}
+                    customInput={
+                      <TextField
+                        {...field}
+                        fullWidth
+                        label={t.fields.renewalDate}
+                        InputLabelProps={{ shrink: true }}
+                        error={!!errors.renewalDate}
+                        helperText={errors.renewalDate?.message}
+                      />
+                    }
                   />
                 )}
               />

@@ -8,13 +8,22 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 type ModalHeaderProps = {
   isEdit: boolean
   onClose: () => void
+  /** Override the title shown in the header (defaults to risk form titles) */
+  title?: string
+  /** Override the subtitle/description shown below the title */
+  subtitle?: string
+  /** Override the icon class (defaults to ri-edit-2-line / ri-file-warning-line) */
+  icon?: string
 }
 
-const ModalHeader = ({ isEdit, onClose }: ModalHeaderProps) => {
+const ModalHeader = ({ isEdit, onClose, title, subtitle, icon: iconOverride }: ModalHeaderProps) => {
   const t = useRiskTranslations()
 
   const color = isEdit ? 'warning' : 'primary'
-  const icon = isEdit ? 'ri-edit-2-line' : 'ri-file-warning-line'
+  const icon = iconOverride ?? (isEdit ? 'ri-edit-2-line' : 'ri-file-warning-line')
+
+  const resolvedTitle = title ?? (isEdit ? t?.form?.editTitle : t?.form?.addTitle)
+  const resolvedSubtitle = subtitle ?? (isEdit ? t?.form?.editDescription : t?.form?.addDescription)
 
   return (
     <Box
@@ -107,7 +116,7 @@ const ModalHeader = ({ isEdit, onClose }: ModalHeaderProps) => {
                   backgroundClip: 'text'
                 }}
               >
-                {isEdit ? t?.form?.editTitle : t?.form?.addTitle}
+                {resolvedTitle}
               </Typography>
               <Chip
                 label={isEdit ? (t?.common?.edit ?? 'Edit') : (t?.common?.add ?? 'New')}
@@ -127,7 +136,7 @@ const ModalHeader = ({ isEdit, onClose }: ModalHeaderProps) => {
               />
             </Box>
             <Typography variant='body2' sx={{ color: 'text.secondary', fontWeight: 400, lineHeight: 1.4 }}>
-              {isEdit ? t?.form?.editDescription : t?.form?.addDescription}
+              {resolvedSubtitle}
             </Typography>
           </Box>
         </Box>

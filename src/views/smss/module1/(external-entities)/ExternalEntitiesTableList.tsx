@@ -138,7 +138,7 @@ const ExternalEntitiesTableList = () => {
   } = useGlobalSearch<ExternalEntity, ExternalEntityParams>(externalEntitiesService.getPagedExternalEntities, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
+    SortBy: '',
     SortOrder: 'desc'
   })
 

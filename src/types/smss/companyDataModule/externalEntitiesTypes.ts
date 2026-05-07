@@ -87,7 +87,9 @@ export const entityUserSchema = (t: any) =>
 
     email: v.pipe(v.string(), v.nonEmpty(t.validation.emailRequired), v.email(t.validation.invalidEmail)),
 
-    password: v.pipe(v.string(), v.nonEmpty(t.validation.passwordRequired), v.minLength(8, t.validation.passwordMin)),
+    password: v.optional(
+      v.pipe(v.string(), v.nonEmpty(t.validation.passwordRequired), v.minLength(8, t.validation.passwordMin))
+    ),
 
     phoneNumber: v.optional(v.string()),
 

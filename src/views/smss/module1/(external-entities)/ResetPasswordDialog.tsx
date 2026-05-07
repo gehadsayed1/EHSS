@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
+import { toast } from 'react-toastify'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 const schemaF = (t: any) =>
@@ -17,6 +19,7 @@ type FormData = v.InferOutput<ReturnType<typeof schemaF>>
 export const ResetPasswordDialog = ({ open, setOpen, userId, title, refetch, actionService }: any) => {
   const [loading, setLoading] = useState(false)
   const t = useDictionary().module_1.entities.entityUsers.resetPassword
+  const shared = useDictionary().shared
   const schema = schemaF(t)
 
   const {
@@ -41,8 +44,10 @@ export const ResetPasswordDialog = ({ open, setOpen, userId, title, refetch, act
       await actionService({ userId, newPassword: data.newPassword })
       await refetch()
       handleClose()
-    } catch (error) {
+      toast.success(shared.messages.success)
+    } catch (error: any) {
       console.error('Reset password failed', error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

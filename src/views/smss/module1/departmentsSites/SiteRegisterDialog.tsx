@@ -28,6 +28,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
   const dictionary = useDictionary()
   const { lang: locale } = useParams()
   const t = dictionary.module_1.departments_sites
+  const shared = dictionary.shared
 
   const schema = siteSchema(t)
 
@@ -63,7 +64,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
 
     try {
       if (siteData?.id) {
-        await sitesService.updateSite(siteData.id, formData)
+        await sitesService.updateSite(siteData.id, { id: siteData.id, ...formData })
       } else {
         await sitesService.createSite(formData)
       }
@@ -72,7 +73,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
       setOpen(false)
       refetch()
     } catch (error: any) {
-      toast.error(error.response?.data?.message || t.error)
+      toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setIsSubmitting(false)
     }
@@ -108,7 +109,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
     }
   }
 
-  const defaultPos: [number, number] = [30.0444, 31.2357]
+  const defaultPos: [number, number] = [24.7136, 46.6753]
   const [pos, setPos] = useState<[number, number]>(defaultPos)
   let timeout: any
 
@@ -221,7 +222,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
             </div>
             <div className='grid grid-cols-1 p-[16px] rounded-[24px] bg-[var(--c1-bg-color)] col-span-2 mt-[8px] gap-4'>
               <div className='overflow-hidden rounded-[24px]'>
-                <DynamicMap value={pos} onChange={handleMapUpdate} />
+                <DynamicMap key={`${pos[0]}-${pos[1]}`} value={pos} onChange={handleMapUpdate} />
               </div>
             </div>
 

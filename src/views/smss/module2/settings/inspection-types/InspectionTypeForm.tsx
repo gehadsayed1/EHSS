@@ -22,7 +22,7 @@ import * as v from 'valibot'
 import { CalendarRange } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { addInspectionType, updateInspectionType } from '@/services/operationsSafetyServices'
+import { addInspectionType, updateInspectionType } from '@/services/operations-safety-services/inspections'
 import { useParams } from 'next/navigation'
 
 export const InspectionTypeSchema = v.object({
