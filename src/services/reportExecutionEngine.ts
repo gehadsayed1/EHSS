@@ -157,8 +157,14 @@ export async function generateReport(input: GenerateReportInput): Promise<Genera
   const effectiveMime = isGeneric ? formatToMime(format ?? 0) : normalizedCt
 
   // Guard: if the response is actually a JSON error (e.g. 400 with arraybuffer),
-  // decode it and throw a readable error instead of creating a corrupt Blob
-  if (normalizedCt.includes('json') || normalizedCt.includes('text')) {
+  // decode it and throw a readable error instead of creating a corrupt Blob.
+  //
+  // IMPORTANT: text/csv is a valid file response — never treat it as an error.
+  // Only flag text/plain and application/json as potential error bodies.
+  const isErrorContentType =
+    normalizedCt.includes('json') || normalizedCt === 'text/plain' || normalizedCt === 'text/html'
+
+  if (isErrorContentType) {
     const text = new TextDecoder().decode(response.data as ArrayBuffer)
     let msg = text
     try {
