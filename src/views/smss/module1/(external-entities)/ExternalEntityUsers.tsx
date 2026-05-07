@@ -272,8 +272,8 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
               title={
                 row.original.isPrimary
                   ? locale == 'ar'
-                    ? 'تغيير حالة المستخدم'
-                    : 'Change User Primary'
+                    ? ' يجب تغيير حالة المستخدم'
+                    : 'Must Change User Primary'
                   : tUsers.tooltips.delete
               }
             >
