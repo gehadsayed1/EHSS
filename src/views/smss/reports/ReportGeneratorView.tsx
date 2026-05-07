@@ -1,17 +1,14 @@
 'use client'
 
 /**
- * Report Generator — Taxonomy-Driven 3-Step Flow.
+ * Report Generator — 4-Step Wizard
  *
- * Step 1: Category selection (from REPORT_TAXONOMY)
- * Step 2: Report selection (filtered by selected category)
- * Step 3: Parameters + format → generate → blob download
+ * Step 1 — Category   : Pick a report category (grid of cards)
+ * Step 2 — Report     : Pick a specific report type from the category
+ * Step 3 — Configure  : Choose template (if any), output format, title, and fill parameters
+ * Step 4 — Review     : Summary of all selections before generating
  *
- * Templates are OPTIONAL. When no template exists for a report type,
- * the generator falls back to the report's parameterSchema from taxonomy.
- * The user is never blocked by missing templates.
- *
- * Blob uses arraybuffer + Content-Type header so PDFs open correctly.
+ * All generation goes through reportExecutionEngine — no direct axios calls here.
  */
 
 import { useEffect, useState } from 'react'
@@ -19,7 +16,6 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import CardHeader from '@mui/material/CardHeader'
 import Grid from '@mui/material/Grid'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
@@ -29,6 +25,9 @@ import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
+import Stepper from '@mui/material/Stepper'
+import Step from '@mui/material/Step'
+import StepLabel from '@mui/material/StepLabel'
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
@@ -45,33 +44,12 @@ interface Props {
 }
 
 const FORMAT_OPTIONS = [
-  { value: 0, label: 'PDF', icon: 'ri-file-pdf-line', color: '#FF4560' },
-  { value: 1, label: 'Excel', icon: 'ri-file-excel-line', color: '#00E396' },
-  { value: 2, label: 'CSV', icon: 'ri-file-text-line', color: '#008FFB' }
+  { value: 0, label: 'PDF', icon: 'ri-file-pdf-line', color: '#FF4560', bg: '#FF456015' },
+  { value: 1, label: 'Excel', icon: 'ri-file-excel-line', color: '#00E396', bg: '#00E39615' },
+  { value: 2, label: 'CSV', icon: 'ri-file-text-line', color: '#008FFB', bg: '#008FFB15' }
 ]
 
-// ─── Step badge ───────────────────────────────────────────────────────────────
-
-const StepBadge = ({ number, active }: { number: number; active: boolean }) => (
-  <Box
-    sx={{
-      width: 26,
-      height: 26,
-      borderRadius: '50%',
-      bgcolor: active ? '#008FFB' : 'action.disabledBackground',
-      color: active ? '#fff' : 'text.disabled',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontWeight: 700,
-      fontSize: '0.8rem',
-      flexShrink: 0,
-      transition: 'all 0.2s'
-    }}
-  >
-    {number}
-  </Box>
-)
+const WIZARD_STEPS = ['Category', 'Report Type', 'Configure', 'Review']
 
 // ─── Dynamic field renderer ───────────────────────────────────────────────────
 
@@ -81,24 +59,17 @@ interface DynamicFieldProps {
   onChange: (key: string, value: string) => void
   departments: Department[]
   sites: Array<{ id: string; name: string }>
-  fieldLabels: {
-    startDate: string
-    endDate: string
-    departmentId: string
-    locationId: string
-    allDepartments: string
-    allLocations: string
-  }
 }
 
-const DynamicField = ({ paramKey, value, onChange, departments, sites, fieldLabels }: DynamicFieldProps) => {
+const DynamicField = ({ paramKey, value, onChange, departments, sites }: DynamicFieldProps) => {
   const key = paramKey.toLowerCase()
+  const label = paramKey.replace(/([A-Z])/g, ' $1').trim()
 
   if (key === 'startdate') {
     return (
       <TextField
         fullWidth
-        label={fieldLabels.startDate}
+        label='Start Date'
         type='date'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
@@ -107,12 +78,11 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites, fieldLabe
       />
     )
   }
-
   if (key === 'enddate') {
     return (
       <TextField
         fullWidth
-        label={fieldLabels.endDate}
+        label='End Date'
         type='date'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
@@ -121,18 +91,17 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites, fieldLabe
       />
     )
   }
-
   if (key === 'departmentid') {
     return (
       <TextField
         fullWidth
         select
-        label={fieldLabels.departmentId}
+        label='Department'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
         size='small'
       >
-        <MenuItem value=''>{fieldLabels.allDepartments}</MenuItem>
+        <MenuItem value=''>All Departments</MenuItem>
         {departments.map(d => (
           <MenuItem key={d.id} value={d.id}>
             {d.name}
@@ -141,18 +110,17 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites, fieldLabe
       </TextField>
     )
   }
-
   if (key === 'locationid') {
     return (
       <TextField
         fullWidth
         select
-        label={fieldLabels.locationId}
+        label='Location'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
         size='small'
       >
-        <MenuItem value=''>{fieldLabels.allLocations}</MenuItem>
+        <MenuItem value=''>All Locations</MenuItem>
         {sites.map(s => (
           <MenuItem key={s.id} value={s.id}>
             {s.name}
@@ -161,16 +129,12 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites, fieldLabe
       </TextField>
     )
   }
-
-  // Generic text field for unknown parameters
-  const label = paramKey.replace(/([A-Z])/g, ' $1').trim()
   return (
     <TextField fullWidth label={label} value={value} onChange={e => onChange(paramKey, e.target.value)} size='small' />
   )
 }
 
-// ─── Derive active parameter keys ─────────────────────────────────────────────
-// Priority: template.requiredParameters > report.parameterSchema keys > []
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function resolveParamKeys(template: ReportTemplate | null, report: ReportDefinition | null): string[] {
   if (template?.requiredParameters?.length) return template.requiredParameters
@@ -178,17 +142,51 @@ function resolveParamKeys(template: ReportTemplate | null, report: ReportDefinit
   return []
 }
 
+function friendlyParamLabel(key: string): string {
+  const map: Record<string, string> = {
+    startdate: 'Start Date',
+    enddate: 'End Date',
+    departmentid: 'Department',
+    locationid: 'Location'
+  }
+  return map[key.toLowerCase()] ?? key.replace(/([A-Z])/g, ' $1').trim()
+}
+
+// ─── Step indicator ───────────────────────────────────────────────────────────
+
+const WizardStepIcon = ({ step, active, completed }: { step: number; active: boolean; completed: boolean }) => (
+  <Box
+    sx={{
+      width: 36,
+      height: 36,
+      borderRadius: '50%',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      bgcolor: completed ? '#008FFB' : active ? '#008FFB' : 'action.disabledBackground',
+      color: completed || active ? '#fff' : 'text.disabled',
+      fontWeight: 700,
+      fontSize: '0.85rem',
+      flexShrink: 0,
+      transition: 'all 0.25s',
+      boxShadow: active ? '0 0 0 4px #008FFB25' : 'none'
+    }}
+  >
+    {completed ? <i className='ri-check-line' style={{ fontSize: 16 }} /> : step}
+  </Box>
+)
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
   const t = useReportsTranslations()
 
-  // Step state: 1 = category, 2 = report + params + generate
-  const [step, setStep] = useState<1 | 2>(1)
+  // Wizard step: 0=Category, 1=Report, 2=Configure, 3=Review
+  const [step, setStep] = useState(0)
+
   const [selectedCategory, setSelectedCategory] = useState<ReportCategory | null>(null)
   const [selectedReport, setSelectedReport] = useState<ReportDefinition | null>(null)
   const [selectedTemplate, setSelectedTemplate] = useState<ReportTemplate | null>(null)
-
   const [allTemplates, setAllTemplates] = useState<ReportTemplate[]>(ssrTemplates)
   const [format, setFormat] = useState<number>(0)
   const [title, setTitle] = useState('')
@@ -202,16 +200,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     severity: 'success'
   })
 
-  const fieldLabels = {
-    startDate: t?.generator?.fields?.startDate ?? 'Start Date',
-    endDate: t?.generator?.fields?.endDate ?? 'End Date',
-    departmentId: t?.generator?.fields?.departmentId ?? 'Department',
-    locationId: t?.generator?.fields?.locationId ?? 'Location',
-    allDepartments: t?.common?.allDepartments ?? 'All Departments',
-    allLocations: 'All Locations'
-  }
-
-  // CSR fallback for templates if SSR failed
+  // CSR fallback for templates
   useEffect(() => {
     if (ssrTemplates.length === 0) {
       axiosInstance
@@ -224,7 +213,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     }
   }, [ssrTemplates])
 
-  // Fetch lookup data for dynamic fields
+  // Fetch lookup data
   useEffect(() => {
     getDepartmentsCached()
       .then(setDepartments)
@@ -235,14 +224,16 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
       .catch(() => {})
   }, [])
 
-  // Templates filtered by selected report's apiType
   const filteredTemplates =
     selectedReport?.apiType !== undefined
       ? allTemplates.filter(tmpl => tmpl.type === selectedReport.apiType)
       : allTemplates
 
-  // Active parameter keys — from template if selected, else from taxonomy schema
   const activeParamKeys = resolveParamKeys(selectedTemplate, selectedReport)
+
+  // ─── Navigation ─────────────────────────────────────────────────────────────
+
+  const goToStep = (n: number) => setStep(n)
 
   const handleCategorySelect = (cat: ReportCategory) => {
     setSelectedCategory(cat)
@@ -250,15 +241,14 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setSelectedTemplate(null)
     setParameters({})
     setTitle('')
-    setStep(2)
+    setFormat(0)
+    setStep(1)
   }
 
   const handleReportSelect = (report: ReportDefinition) => {
     setSelectedReport(report)
     setSelectedTemplate(null)
     setTitle('')
-
-    // Seed parameters from taxonomy schema or empty
     const paramKeys = report.parameterSchema ? Object.keys(report.parameterSchema) : []
     const initial: Record<string, string> = {}
     paramKeys.forEach(p => {
@@ -266,7 +256,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     })
     setParameters(initial)
 
-    // Auto-select template if exactly one matches
+    // Auto-select if exactly one template matches
     const matching =
       report.apiType !== undefined ? allTemplates.filter(tmpl => tmpl.type === report.apiType) : allTemplates
     if (matching.length === 1) {
@@ -278,6 +268,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
       })
       setParameters(tmplInitial)
     }
+    setStep(2)
   }
 
   const handleTemplateSelect = (template: ReportTemplate | null) => {
@@ -297,20 +288,17 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setParameters(prev => ({ ...prev, [key]: value }))
   }
 
+  const canProceedToReview = (): boolean => {
+    if (!selectedReport) return false
+    if (filteredTemplates.length > 0 && !selectedTemplate) return false
+    return true
+  }
+
+  // ─── Generate ────────────────────────────────────────────────────────────────
+
   const handleGenerate = async () => {
     if (!selectedReport) return
 
-    // If templates exist for this report, one must be selected
-    if (filteredTemplates.length > 0 && !selectedTemplate) {
-      setSnackbar({
-        open: true,
-        message: t?.generator?.snackbar?.templateRequired ?? 'Please select a template before generating',
-        severity: 'error'
-      })
-      return
-    }
-
-    // Validate template ↔ taxonomy consistency only when a template is selected
     if (selectedTemplate) {
       const validationError = validateGeneratorSelection(selectedTemplate, selectedReport)
       if (validationError) {
@@ -322,10 +310,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setGenerating(true)
     try {
       const params: Record<string, unknown> = Object.fromEntries(Object.entries(parameters).filter(([, v]) => v !== ''))
-
-      // Pass base name without extension — engine appends the correct one from Content-Type
       const baseName = title || selectedTemplate?.name || selectedReport.name || selectedReport.code
-
       await generateAndDownload(
         {
           reportCode: selectedReport.code,
@@ -336,19 +321,12 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
         },
         baseName
       )
-
-      setSnackbar({
-        open: true,
-        message: t?.generator?.snackbar?.success ?? 'Report generated and downloaded',
-        severity: 'success'
-      })
+      setSnackbar({ open: true, message: 'Report generated and downloaded successfully', severity: 'success' })
     } catch (err) {
       const msg = decodeArrayBufferError(err)
       setSnackbar({
         open: true,
-        message: msg.startsWith('[ReportExecutionEngine]')
-          ? (t?.generator?.snackbar?.unsupported ?? 'This report type is not yet supported')
-          : msg,
+        message: msg.startsWith('[ReportExecutionEngine]') ? 'This report type is not yet supported' : msg,
         severity: 'error'
       })
     } finally {
@@ -356,357 +334,342 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     }
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────────────
+  const handleReset = () => {
+    setStep(0)
+    setSelectedCategory(null)
+    setSelectedReport(null)
+    setSelectedTemplate(null)
+    setParameters({})
+    setTitle('')
+    setFormat(0)
+  }
+
+  // ─── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }} suppressHydrationWarning>
-      {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: '12px',
-            bgcolor: '#008FFB15',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          <i className='ri-add-circle-line' style={{ fontSize: 20, color: '#008FFB' }} />
-        </Box>
-        <Box>
-          <Typography variant='h5' fontWeight={700}>
-            {t?.generator?.title ?? 'Generate Report'}
-          </Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {t?.generator?.subtitle ?? 'Select a category, then configure and generate'}
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* Step breadcrumb */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        {[
-          { n: 1, label: t?.generator?.step1 ?? 'Category' },
-          { n: 2, label: t?.generator?.step2 ?? 'Report & Generate' }
-        ].map((s, idx) => (
-          <Box key={s.n} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            {idx > 0 && (
-              <i className='ri-arrow-right-s-line' style={{ fontSize: 16, color: step > 1 ? '#008FFB' : '#ccc' }} />
-            )}
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.75,
-                cursor: s.n === 1 && step === 2 ? 'pointer' : 'default',
-                opacity: step >= s.n ? 1 : 0.4
-              }}
-              onClick={() => {
-                if (s.n === 1) {
-                  setStep(1)
-                  setSelectedCategory(null)
-                  setSelectedReport(null)
-                  setSelectedTemplate(null)
-                  setParameters({})
-                }
-              }}
-            >
-              <StepBadge number={s.n} active={step >= s.n} />
-              <Typography
-                variant='body2'
-                fontWeight={step === s.n ? 700 : 400}
-                color={step >= s.n ? 'text.primary' : 'text.disabled'}
-              >
-                {s.label}
-              </Typography>
-            </Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }} suppressHydrationWarning>
+      {/* ── Page header ── */}
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              borderRadius: '12px',
+              bgcolor: '#008FFB15',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <i className='ri-file-chart-line' style={{ fontSize: 22, color: '#008FFB' }} />
           </Box>
-        ))}
-
-        {/* Breadcrumb chips */}
-        {selectedCategory && (
-          <Chip
-            label={selectedCategory.name}
-            size='small'
-            sx={{ ml: 1, bgcolor: `${selectedCategory.color}15`, color: selectedCategory.color, fontWeight: 600 }}
-            onDelete={() => {
-              setStep(1)
-              setSelectedCategory(null)
-              setSelectedReport(null)
-              setSelectedTemplate(null)
-              setParameters({})
-            }}
-          />
-        )}
-        {selectedReport && (
-          <Chip
-            label={selectedReport.name}
-            size='small'
+          <Box>
+            <Typography variant='h5' fontWeight={700}>
+              Generate Report
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              Follow the steps to build and download your report
+            </Typography>
+          </Box>
+        </Box>
+        {step > 0 && (
+          <Button
             variant='outlined'
-            sx={{ fontWeight: 600 }}
-            onDelete={() => {
-              setSelectedReport(null)
-              setSelectedTemplate(null)
-              setParameters({})
-            }}
-          />
+            size='small'
+            startIcon={<i className='ri-restart-line' />}
+            onClick={handleReset}
+            sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600 }}
+          >
+            Start Over
+          </Button>
         )}
       </Box>
 
-      {/* ── STEP 1: Category Selection ── */}
-      {step === 1 && (
-        <Grid container spacing={2}>
-          {REPORT_TAXONOMY.map(cat => (
-            <Grid key={cat.key} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-              <Card
-                elevation={0}
-                onClick={() => handleCategorySelect(cat)}
-                sx={{
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  borderRadius: '14px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s',
-                  '&:hover': {
-                    borderColor: cat.color,
-                    boxShadow: `0 4px 16px ${cat.color}25`,
-                    transform: 'translateY(-2px)'
-                  }
-                }}
-              >
-                <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+      {/* ── Wizard stepper ── */}
+      <Card
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '16px', overflow: 'hidden' }}
+      >
+        <Box sx={{ px: { xs: 2, sm: 4 }, py: 3, bgcolor: 'action.hover' }}>
+          <Stepper activeStep={step} alternativeLabel>
+            {WIZARD_STEPS.map((label, idx) => (
+              <Step key={label} completed={idx < step}>
+                <StepLabel
+                  StepIconComponent={() => (
+                    <WizardStepIcon step={idx + 1} active={step === idx} completed={idx < step} />
+                  )}
+                  sx={{
+                    '& .MuiStepLabel-label': {
+                      fontWeight: step === idx ? 700 : 400,
+                      color: step >= idx ? 'text.primary' : 'text.disabled',
+                      fontSize: '0.8rem',
+                      mt: 0.5
+                    }
+                  }}
+                >
+                  {label}
+                </StepLabel>
+              </Step>
+            ))}
+          </Stepper>
+        </Box>
+
+        {/* ── Step content ── */}
+        <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
+          {/* ════════════════════════════════════════════════════════
+              STEP 0 — Category Selection
+          ════════════════════════════════════════════════════════ */}
+          {step === 0 && (
+            <Box>
+              <Typography variant='body1' fontWeight={600} sx={{ mb: 0.5 }}>
+                Select a Report Category
+              </Typography>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
+                Choose the domain that best matches the report you need
+              </Typography>
+              <Grid container spacing={2}>
+                {REPORT_TAXONOMY.map(cat => (
+                  <Grid key={cat.key} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
                     <Box
+                      onClick={() => handleCategorySelect(cat)}
                       sx={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: '12px',
-                        bgcolor: `${cat.color}15`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
+                        p: 2.5,
+                        borderRadius: '14px',
+                        border: '1.5px solid',
+                        borderColor: 'divider',
+                        cursor: 'pointer',
+                        transition: 'all 0.18s',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        '&:hover': {
+                          borderColor: cat.color,
+                          boxShadow: `0 6px 20px ${cat.color}20`,
+                          transform: 'translateY(-3px)'
+                        }
                       }}
                     >
-                      <i className={cat.icon} style={{ fontSize: 22, color: cat.color }} />
-                    </Box>
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography variant='body2' fontWeight={700} noWrap>
+                      {/* Ghost icon */}
+                      <Box sx={{ position: 'absolute', bottom: -12, right: -12, opacity: 0.06, pointerEvents: 'none' }}>
+                        <i className={cat.icon} style={{ fontSize: 80, color: cat.color }} />
+                      </Box>
+                      <Box
+                        sx={{
+                          width: 46,
+                          height: 46,
+                          borderRadius: '12px',
+                          bgcolor: `${cat.color}15`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          mb: 1.5
+                        }}
+                      >
+                        <i className={cat.icon} style={{ fontSize: 22, color: cat.color }} />
+                      </Box>
+                      <Typography variant='body2' fontWeight={700} sx={{ mb: 0.25 }}>
                         {cat.name}
                       </Typography>
-                      <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.5 }}>
+                      <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 1 }}>
                         {cat.nameAr}
                       </Typography>
                       <Chip
-                        label={`${cat.reports.length} ${cat.reports.length === 1 ? 'report' : 'reports'}`}
+                        label={`${cat.reports.length} report${cat.reports.length !== 1 ? 's' : ''}`}
                         size='small'
                         sx={{
                           bgcolor: `${cat.color}15`,
                           color: cat.color,
-                          fontWeight: 600,
+                          fontWeight: 700,
                           fontSize: '0.65rem',
                           height: 20
                         }}
                       />
                     </Box>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      )}
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
+          )}
 
-      {/* ── STEP 2: Report list (left) + Parameters & Generate (right) ── */}
-      {step === 2 && selectedCategory && (
-        <Grid container spacing={3}>
-          {/* Left: Report list */}
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-              <CardHeader
-                title={
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Box
-                      sx={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: '10px',
-                        bgcolor: `${selectedCategory.color}15`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <i className={selectedCategory.icon} style={{ fontSize: 17, color: selectedCategory.color }} />
-                    </Box>
-                    <Box>
-                      <Typography variant='body1' fontWeight={700}>
-                        {selectedCategory.name}
-                      </Typography>
-                      <Typography variant='caption' color='text.secondary'>
-                        {selectedCategory.nameAr}
-                      </Typography>
-                    </Box>
-                  </Box>
-                }
-              />
-              <CardContent sx={{ pt: 0 }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  {selectedCategory.reports.map(report => {
-                    const isSelected = selectedReport?.code === report.code
-                    return (
-                      <Box
-                        key={report.code}
-                        onClick={() => handleReportSelect(report)}
-                        sx={{
-                          p: 1.5,
-                          borderRadius: '10px',
-                          border: '1px solid',
-                          borderColor: isSelected ? selectedCategory.color : 'divider',
-                          bgcolor: isSelected ? `${selectedCategory.color}08` : 'transparent',
-                          cursor: 'pointer',
-                          transition: 'all 0.15s',
-                          '&:hover': { borderColor: selectedCategory.color, bgcolor: `${selectedCategory.color}06` }
-                        }}
-                      >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Chip
-                            label={report.code}
-                            size='small'
-                            sx={{
-                              bgcolor: `${selectedCategory.color}15`,
-                              color: selectedCategory.color,
-                              fontWeight: 700,
-                              fontSize: '0.6rem',
-                              height: 20,
-                              flexShrink: 0
-                            }}
-                          />
-                          <Box>
-                            <Typography variant='body2' fontWeight={600}>
-                              {report.name}
-                            </Typography>
-                            <Typography variant='caption' color='text.secondary'>
-                              {report.nameAr}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Box>
-                    )
-                  })}
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          {/* Right: Parameters + Generate */}
-          <Grid size={{ xs: 12, md: 8 }}>
-            {!selectedReport ? (
-              /* Placeholder — no report selected yet */
-              <Card
-                elevation={0}
-                sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', height: '100%' }}
-              >
-                <CardContent
+          {/* ════════════════════════════════════════════════════════
+              STEP 1 — Report Type Selection
+          ════════════════════════════════════════════════════════ */}
+          {step === 1 && selectedCategory && (
+            <Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                <Box
                   sx={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '8px',
+                    bgcolor: `${selectedCategory.color}15`,
                     display: 'flex',
-                    flexDirection: 'column',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    height: '100%',
-                    py: 10
+                    justifyContent: 'center'
                   }}
                 >
-                  <i className='ri-arrow-left-line' style={{ fontSize: 40, opacity: 0.15 }} />
-                  <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
-                    {t?.generator?.selectReportHint ?? 'Select a report type from the list'}
-                  </Typography>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-                <CardHeader
-                  title={
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <i className={selectedCategory.icon} style={{ fontSize: 16, color: selectedCategory.color }} />
+                </Box>
+                <Typography variant='body1' fontWeight={700}>
+                  {selectedCategory.name}
+                </Typography>
+              </Box>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
+                Select the specific report type you want to generate
+              </Typography>
+              <Grid container spacing={2}>
+                {selectedCategory.reports.map(report => (
+                  <Grid key={report.code} size={{ xs: 12, sm: 6 }}>
+                    <Box
+                      onClick={() => handleReportSelect(report)}
+                      sx={{
+                        p: 2.5,
+                        borderRadius: '14px',
+                        border: '1.5px solid',
+                        borderColor: 'divider',
+                        cursor: 'pointer',
+                        transition: 'all 0.18s',
+                        height: '100%',
+                        '&:hover': {
+                          borderColor: selectedCategory.color,
+                          boxShadow: `0 4px 16px ${selectedCategory.color}18`,
+                          transform: 'translateY(-2px)'
+                        }
+                      }}
+                    >
                       <Box
                         sx={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: '10px',
-                          bgcolor: `${selectedCategory.color}15`,
                           display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
+                          alignItems: 'flex-start',
+                          justifyContent: 'space-between',
+                          gap: 1,
+                          mb: 1
                         }}
                       >
-                        <i className={selectedCategory.icon} style={{ fontSize: 17, color: selectedCategory.color }} />
-                      </Box>
-                      <Box>
-                        <Typography variant='body1' fontWeight={700}>
-                          {selectedReport.name}
-                        </Typography>
-                        <Typography variant='caption' color='text.secondary'>
-                          {selectedTemplate ? selectedTemplate.name : selectedReport.nameAr}
-                        </Typography>
-                      </Box>
-                      {selectedTemplate && (
                         <Chip
-                          label={selectedTemplate.name}
+                          label={report.code}
                           size='small'
-                          sx={{ ml: 'auto', bgcolor: '#008FFB15', color: '#008FFB', fontWeight: 600 }}
-                          icon={<i className='ri-file-list-3-line' style={{ fontSize: 13, color: '#008FFB' }} />}
+                          sx={{
+                            bgcolor: `${selectedCategory.color}15`,
+                            color: selectedCategory.color,
+                            fontWeight: 700,
+                            fontSize: '0.6rem',
+                            height: 20
+                          }}
+                        />
+                        {report.prebuiltKey && (
+                          <Chip
+                            label='Ready'
+                            size='small'
+                            color='success'
+                            variant='outlined'
+                            sx={{ fontSize: '0.6rem', height: 20 }}
+                          />
+                        )}
+                      </Box>
+                      <Typography variant='body2' fontWeight={700} sx={{ mb: 0.25 }}>
+                        {report.name}
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        {report.nameAr}
+                      </Typography>
+                      {report.parameterSchema && (
+                        <Box sx={{ mt: 1.5, display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                          {Object.keys(report.parameterSchema).map(p => (
+                            <Chip
+                              key={p}
+                              label={friendlyParamLabel(p)}
+                              size='small'
+                              variant='outlined'
+                              sx={{ fontSize: '0.6rem', height: 18, color: 'text.secondary' }}
+                            />
+                          ))}
+                        </Box>
+                      )}
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3 }}>
+                <Button
+                  variant='outlined'
+                  startIcon={<i className='ri-arrow-left-line' />}
+                  onClick={() => goToStep(0)}
+                  sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600 }}
+                >
+                  Back to Categories
+                </Button>
+              </Box>
+            </Box>
+          )}
+
+          {/* ════════════════════════════════════════════════════════
+              STEP 2 — Configure (template, format, title, params)
+          ════════════════════════════════════════════════════════ */}
+          {step === 2 && selectedReport && selectedCategory && (
+            <Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                <Chip
+                  label={selectedReport.code}
+                  size='small'
+                  sx={{
+                    bgcolor: `${selectedCategory.color}15`,
+                    color: selectedCategory.color,
+                    fontWeight: 700,
+                    fontSize: '0.65rem'
+                  }}
+                />
+                <Typography variant='body1' fontWeight={700}>
+                  {selectedReport.name}
+                </Typography>
+              </Box>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
+                Configure your report — choose a template, output format, and fill in the required fields
+              </Typography>
+
+              <Grid container spacing={3}>
+                {/* ── Template selector ── */}
+                {filteredTemplates.length > 0 && (
+                  <Grid size={{ xs: 12 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                      <i className='ri-file-list-3-line' style={{ fontSize: 16, color: '#008FFB' }} />
+                      <Typography variant='body2' fontWeight={700}>
+                        Template
+                      </Typography>
+                      <Typography variant='caption' color='error.main' fontWeight={700}>
+                        *
+                      </Typography>
+                      {!selectedTemplate && (
+                        <Chip
+                          label='Required'
+                          size='small'
+                          color='warning'
+                          variant='outlined'
+                          sx={{ fontSize: '0.6rem', height: 18 }}
                         />
                       )}
                     </Box>
-                  }
-                />
-                <CardContent sx={{ pt: 0 }}>
-                  <Grid container spacing={2}>
-                    {/* ── Template selector (required when templates exist) ── */}
-                    {filteredTemplates.length > 0 && (
-                      <Grid size={{ xs: 12 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-                          <Typography variant='body2' fontWeight={600}>
-                            {t?.generator?.templateLabel ?? 'Template'}
-                          </Typography>
-                          <Typography variant='caption' color='error.main' fontWeight={700}>
-                            *
-                          </Typography>
-                          {!selectedTemplate && (
-                            <Chip
-                              label={t?.generator?.templateRequiredHint ?? 'Required'}
-                              size='small'
-                              color='warning'
-                              variant='outlined'
-                              sx={{ fontSize: '0.6rem', height: 18, ml: 0.5 }}
-                            />
-                          )}
-                        </Box>
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                          {filteredTemplates.map(tmpl => (
+                    <Grid container spacing={1.5}>
+                      {filteredTemplates.map(tmpl => {
+                        const isSelected = selectedTemplate?.id === tmpl.id
+                        return (
+                          <Grid key={tmpl.id} size={{ xs: 12, sm: 6 }}>
                             <Box
-                              key={tmpl.id}
-                              onClick={() =>
-                                handleTemplateSelect(
-                                  selectedTemplate?.id === tmpl.id ? (null as unknown as ReportTemplate) : tmpl
-                                )
-                              }
+                              onClick={() => handleTemplateSelect(isSelected ? null : tmpl)}
                               sx={{
-                                p: 1.5,
-                                borderRadius: '10px',
-                                border: '1px solid',
-                                borderColor: selectedTemplate?.id === tmpl.id ? '#008FFB' : 'divider',
-                                bgcolor: selectedTemplate?.id === tmpl.id ? '#008FFB08' : 'transparent',
+                                p: 2,
+                                borderRadius: '12px',
+                                border: '1.5px solid',
                                 cursor: 'pointer',
                                 transition: 'all 0.15s',
+                                borderColor: isSelected ? '#008FFB' : 'divider',
+                                bgcolor: isSelected ? '#008FFB08' : 'transparent',
                                 '&:hover': { borderColor: '#008FFB', bgcolor: '#008FFB05' }
                               }}
                             >
-                              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <Box>
-                                  <Typography variant='body2' fontWeight={600}>
+                              <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                                <Box sx={{ flex: 1, minWidth: 0 }}>
+                                  <Typography variant='body2' fontWeight={700}>
                                     {tmpl.name}
                                   </Typography>
                                   {tmpl.nameAr && (
@@ -715,121 +678,419 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                                     </Typography>
                                   )}
                                 </Box>
-                                {selectedTemplate?.id === tmpl.id && (
-                                  <i className='ri-checkbox-circle-fill' style={{ fontSize: 18, color: '#008FFB' }} />
-                                )}
+                                <Box
+                                  sx={{
+                                    width: 22,
+                                    height: 22,
+                                    borderRadius: '50%',
+                                    border: '2px solid',
+                                    borderColor: isSelected ? '#008FFB' : 'divider',
+                                    bgcolor: isSelected ? '#008FFB' : 'transparent',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
+                                    ml: 1
+                                  }}
+                                >
+                                  {isSelected && (
+                                    <i className='ri-check-line' style={{ fontSize: 12, color: '#fff' }} />
+                                  )}
+                                </Box>
                               </Box>
                               {tmpl.requiredParameters?.length > 0 && (
-                                <Box sx={{ mt: 0.5, display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                                <Box sx={{ mt: 1, display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                                   {tmpl.requiredParameters.map(p => (
                                     <Chip
                                       key={p}
-                                      label={p}
+                                      label={friendlyParamLabel(p)}
                                       size='small'
                                       variant='outlined'
-                                      sx={{ fontSize: '0.6rem', height: 18 }}
+                                      sx={{ fontSize: '0.6rem', height: 18, color: 'text.secondary' }}
                                     />
                                   ))}
                                 </Box>
                               )}
                             </Box>
-                          ))}
-                        </Box>
-                        <Divider sx={{ my: 2 }} />
-                      </Grid>
-                    )}
-
-                    {/* ── Report title ── */}
-                    <Grid size={{ xs: 12 }}>
-                      <TextField
-                        fullWidth
-                        label={t?.generator?.reportTitle ?? 'Report Title (optional)'}
-                        value={title}
-                        onChange={e => setTitle(e.target.value)}
-                        size='small'
-                        placeholder={selectedTemplate?.name ?? selectedReport.name}
-                      />
+                          </Grid>
+                        )
+                      })}
                     </Grid>
+                    <Divider sx={{ mt: 3 }} />
+                  </Grid>
+                )}
 
-                    {/* ── Format selector ── */}
-                    <Grid size={{ xs: 12 }}>
-                      <Typography variant='body2' fontWeight={600} sx={{ mb: 1 }}>
-                        {t?.generator?.outputFormat ?? 'Output Format'}
-                      </Typography>
-                      <Box sx={{ display: 'flex', gap: 1 }}>
-                        {FORMAT_OPTIONS.map(f => (
-                          <Box
-                            key={f.value}
-                            onClick={() => setFormat(f.value)}
-                            sx={{
-                              flex: 1,
-                              p: 1.5,
-                              borderRadius: '10px',
-                              border: '2px solid',
-                              borderColor: format === f.value ? f.color : 'divider',
-                              bgcolor: format === f.value ? `${f.color}10` : 'transparent',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              transition: 'all 0.15s',
-                              '&:hover': { borderColor: f.color }
-                            }}
-                          >
-                            <i className={f.icon} style={{ fontSize: 22, color: f.color }} />
-                            <Typography
-                              variant='caption'
-                              fontWeight={700}
-                              sx={{ display: 'block', color: format === f.value ? f.color : 'text.secondary' }}
-                            >
-                              {f.label}
-                            </Typography>
-                          </Box>
-                        ))}
-                      </Box>
-                    </Grid>
-
-                    {/* ── Dynamic parameter fields ── */}
-                    {activeParamKeys.map(param => (
-                      <Grid key={param} size={{ xs: 12, sm: 6 }}>
-                        <DynamicField
-                          paramKey={param}
-                          value={parameters[param] ?? ''}
-                          onChange={handleParamChange}
-                          departments={departments}
-                          sites={sites}
-                          fieldLabels={fieldLabels}
-                        />
-                      </Grid>
-                    ))}
-
-                    {/* ── Generate button ── */}
-                    <Grid size={{ xs: 12 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 1 }}>
-                        <Button
-                          variant='contained'
-                          onClick={handleGenerate}
-                          disabled={generating}
-                          startIcon={
-                            generating ? (
-                              <CircularProgress size={16} color='inherit' />
-                            ) : (
-                              <i className='ri-download-cloud-line' />
-                            )
-                          }
-                          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', px: 3 }}
+                {/* ── Output format ── */}
+                <Grid size={{ xs: 12 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                    <i className='ri-file-download-line' style={{ fontSize: 16, color: '#008FFB' }} />
+                    <Typography variant='body2' fontWeight={700}>
+                      Output Format
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', gap: 1.5 }}>
+                    {FORMAT_OPTIONS.map(f => (
+                      <Box
+                        key={f.value}
+                        onClick={() => setFormat(f.value)}
+                        sx={{
+                          flex: 1,
+                          p: 2,
+                          borderRadius: '12px',
+                          border: '1.5px solid',
+                          cursor: 'pointer',
+                          textAlign: 'center',
+                          transition: 'all 0.15s',
+                          borderColor: format === f.value ? f.color : 'divider',
+                          bgcolor: format === f.value ? f.bg : 'transparent',
+                          '&:hover': { borderColor: f.color }
+                        }}
+                      >
+                        <i className={f.icon} style={{ fontSize: 26, color: f.color }} />
+                        <Typography
+                          variant='caption'
+                          fontWeight={700}
+                          sx={{ display: 'block', mt: 0.5, color: format === f.value ? f.color : 'text.secondary' }}
                         >
-                          {generating
-                            ? (t?.common?.generating ?? 'Generating…')
-                            : (t?.generator?.generateButton ?? 'Generate & Download')}
-                        </Button>
+                          {f.label}
+                        </Typography>
                       </Box>
+                    ))}
+                  </Box>
+                </Grid>
+
+                {/* ── Report title ── */}
+                <Grid size={{ xs: 12 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                    <i className='ri-text' style={{ fontSize: 16, color: '#008FFB' }} />
+                    <Typography variant='body2' fontWeight={700}>
+                      Report Title{' '}
+                      <Typography component='span' variant='caption' color='text.secondary'>
+                        (optional)
+                      </Typography>
+                    </Typography>
+                  </Box>
+                  <TextField
+                    fullWidth
+                    size='small'
+                    placeholder={selectedTemplate?.name ?? selectedReport.name}
+                    value={title}
+                    onChange={e => setTitle(e.target.value)}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                  />
+                </Grid>
+
+                {/* ── Dynamic parameter fields ── */}
+                {activeParamKeys.length > 0 && (
+                  <Grid size={{ xs: 12 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                      <i className='ri-filter-3-line' style={{ fontSize: 16, color: '#008FFB' }} />
+                      <Typography variant='body2' fontWeight={700}>
+                        Report Parameters
+                      </Typography>
+                    </Box>
+                    <Grid container spacing={2}>
+                      {activeParamKeys.map(param => (
+                        <Grid key={param} size={{ xs: 12, sm: 6 }}>
+                          <DynamicField
+                            paramKey={param}
+                            value={parameters[param] ?? ''}
+                            onChange={handleParamChange}
+                            departments={departments}
+                            sites={sites}
+                          />
+                        </Grid>
+                      ))}
                     </Grid>
                   </Grid>
-                </CardContent>
-              </Card>
-            )}
-          </Grid>
-        </Grid>
-      )}
+                )}
+              </Grid>
+
+              {/* Navigation */}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+                <Button
+                  variant='outlined'
+                  startIcon={<i className='ri-arrow-left-line' />}
+                  onClick={() => goToStep(1)}
+                  sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600 }}
+                >
+                  Back
+                </Button>
+                <Button
+                  variant='contained'
+                  endIcon={<i className='ri-arrow-right-line' />}
+                  disabled={!canProceedToReview()}
+                  onClick={() => goToStep(3)}
+                  sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600, px: 3 }}
+                >
+                  Review Report
+                </Button>
+              </Box>
+            </Box>
+          )}
+
+          {/* ════════════════════════════════════════════════════════
+              STEP 3 — Review & Generate
+          ════════════════════════════════════════════════════════ */}
+          {step === 3 && selectedReport && selectedCategory && (
+            <Box>
+              <Typography variant='body1' fontWeight={700} sx={{ mb: 0.5 }}>
+                Review Your Report
+              </Typography>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
+                Confirm the details below, then click Generate to download your report
+              </Typography>
+
+              <Grid container spacing={2.5}>
+                {/* Summary card */}
+                <Grid size={{ xs: 12, md: 7 }}>
+                  <Box sx={{ borderRadius: '14px', border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+                    {/* Category + Report */}
+                    <Box
+                      sx={{
+                        p: 2.5,
+                        bgcolor: `${selectedCategory.color}08`,
+                        borderBottom: '1px solid',
+                        borderColor: 'divider'
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Box
+                          sx={{
+                            width: 42,
+                            height: 42,
+                            borderRadius: '10px',
+                            bgcolor: `${selectedCategory.color}20`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                          }}
+                        >
+                          <i
+                            className={selectedCategory.icon}
+                            style={{ fontSize: 20, color: selectedCategory.color }}
+                          />
+                        </Box>
+                        <Box>
+                          <Typography
+                            variant='caption'
+                            color='text.secondary'
+                            fontWeight={600}
+                            sx={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}
+                          >
+                            {selectedCategory.name}
+                          </Typography>
+                          <Typography variant='body1' fontWeight={700}>
+                            {selectedReport.name}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {selectedReport.nameAr}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Box>
+
+                    {/* Details rows */}
+                    {[
+                      {
+                        icon: 'ri-file-list-3-line',
+                        label: 'Template',
+                        value: selectedTemplate
+                          ? selectedTemplate.name
+                          : filteredTemplates.length === 0
+                            ? 'No template required'
+                            : '—',
+                        color: selectedTemplate ? '#008FFB' : 'text.secondary'
+                      },
+                      {
+                        icon: FORMAT_OPTIONS[format].icon,
+                        label: 'Output Format',
+                        value: FORMAT_OPTIONS[format].label,
+                        color: FORMAT_OPTIONS[format].color
+                      },
+                      {
+                        icon: 'ri-text',
+                        label: 'Report Title',
+                        value: title || selectedTemplate?.name || selectedReport.name,
+                        color: 'text.primary'
+                      }
+                    ].map((row, i) => (
+                      <Box
+                        key={i}
+                        sx={{
+                          px: 2.5,
+                          py: 1.75,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 2,
+                          borderBottom: '1px solid',
+                          borderColor: 'divider'
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: 32,
+                            height: 32,
+                            borderRadius: '8px',
+                            bgcolor: 'action.hover',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                          }}
+                        >
+                          <i
+                            className={row.icon}
+                            style={{
+                              fontSize: 15,
+                              color: typeof row.color === 'string' && row.color.startsWith('#') ? row.color : undefined
+                            }}
+                          />
+                        </Box>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography variant='caption' color='text.secondary' fontWeight={600}>
+                            {row.label}
+                          </Typography>
+                          <Typography variant='body2' fontWeight={600} color={row.color} noWrap>
+                            {row.value}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    ))}
+
+                    {/* Parameters */}
+                    {activeParamKeys.length > 0 && (
+                      <Box sx={{ px: 2.5, py: 1.75 }}>
+                        <Typography
+                          variant='caption'
+                          color='text.secondary'
+                          fontWeight={600}
+                          sx={{ display: 'block', mb: 1 }}
+                        >
+                          Parameters
+                        </Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                          {activeParamKeys.map(key => {
+                            const val = parameters[key]
+                            return (
+                              <Box
+                                key={key}
+                                sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
+                              >
+                                <Typography variant='caption' color='text.secondary'>
+                                  {friendlyParamLabel(key)}
+                                </Typography>
+                                <Typography
+                                  variant='caption'
+                                  fontWeight={600}
+                                  color={val ? 'text.primary' : 'text.disabled'}
+                                >
+                                  {val || 'Not specified'}
+                                </Typography>
+                              </Box>
+                            )
+                          })}
+                        </Box>
+                      </Box>
+                    )}
+                  </Box>
+                </Grid>
+
+                {/* Action panel */}
+                <Grid size={{ xs: 12, md: 5 }}>
+                  <Box
+                    sx={{
+                      borderRadius: '14px',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      p: 3,
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 2
+                    }}
+                  >
+                    <Box>
+                      <Typography variant='body2' fontWeight={700} sx={{ mb: 0.5 }}>
+                        Ready to generate?
+                      </Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        Your report will be generated and downloaded automatically to your device.
+                      </Typography>
+                    </Box>
+
+                    <Divider />
+
+                    {/* Format badge */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        p: 1.5,
+                        borderRadius: '10px',
+                        bgcolor: `${FORMAT_OPTIONS[format].color}10`,
+                        border: '1px solid',
+                        borderColor: `${FORMAT_OPTIONS[format].color}30`
+                      }}
+                    >
+                      <i
+                        className={FORMAT_OPTIONS[format].icon}
+                        style={{ fontSize: 28, color: FORMAT_OPTIONS[format].color }}
+                      />
+                      <Box>
+                        <Typography variant='caption' color='text.secondary'>
+                          File format
+                        </Typography>
+                        <Typography variant='body2' fontWeight={700} color={FORMAT_OPTIONS[format].color}>
+                          {FORMAT_OPTIONS[format].label} Document
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    <Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      <Button
+                        fullWidth
+                        variant='contained'
+                        size='large'
+                        onClick={handleGenerate}
+                        disabled={generating}
+                        startIcon={
+                          generating ? (
+                            <CircularProgress size={18} color='inherit' />
+                          ) : (
+                            <i className='ri-download-cloud-2-line' />
+                          )
+                        }
+                        sx={{
+                          textTransform: 'none',
+                          fontWeight: 700,
+                          borderRadius: '10px',
+                          py: 1.5,
+                          fontSize: '0.95rem'
+                        }}
+                      >
+                        {generating ? 'Generating…' : 'Generate & Download'}
+                      </Button>
+                      <Button
+                        fullWidth
+                        variant='outlined'
+                        startIcon={<i className='ri-arrow-left-line' />}
+                        onClick={() => goToStep(2)}
+                        disabled={generating}
+                        sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 600 }}
+                      >
+                        Back to Configure
+                      </Button>
+                    </Box>
+                  </Box>
+                </Grid>
+              </Grid>
+            </Box>
+          )}
+        </CardContent>
+      </Card>
 
       <Snackbar
         open={snackbar.open}

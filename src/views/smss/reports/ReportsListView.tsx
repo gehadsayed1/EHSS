@@ -43,6 +43,7 @@ interface Props {
 
 const FORMAT_COLORS: Record<number, string> = { 0: '#FF4560', 1: '#00E396', 2: '#008FFB' }
 const FORMAT_LABELS: Record<number, string> = { 0: 'PDF', 1: 'Excel', 2: 'CSV' }
+const FORMAT_EXTENSIONS: Record<number, string> = { 0: 'pdf', 1: 'xlsx', 2: 'csv' }
 
 const ReportsListView = ({ initialData }: Props) => {
   const router = useRouter()
@@ -120,7 +121,7 @@ const ReportsListView = ({ initialData }: Props) => {
     setDownloadingId(report.id)
     try {
       const blob = await downloadReport(report.id)
-      const ext = FORMAT_LABELS[report.format]?.toLowerCase() ?? 'file'
+      const ext = FORMAT_EXTENSIONS[report.format] ?? 'file'
       triggerBlobDownload(blob, `${report.title || 'report'}.${ext}`)
       showSnackbar(t?.list?.snackbar?.downloaded ?? 'Report downloaded successfully', 'success')
     } catch {
