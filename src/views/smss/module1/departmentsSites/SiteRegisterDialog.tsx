@@ -64,7 +64,7 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
 
     try {
       if (siteData?.id) {
-        await sitesService.updateSite(siteData.id, formData)
+        await sitesService.updateSite(siteData.id, { id: siteData.id, ...formData })
       } else {
         await sitesService.createSite(formData)
       }
