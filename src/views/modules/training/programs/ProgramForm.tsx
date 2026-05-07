@@ -1,20 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import {
-  Button,
   TextField,
   Box,
-  Typography,
-  CircularProgress,
-  MenuItem,
   FormControlLabel,
-  Checkbox
+  Checkbox,
+  MenuItem,
+  CircularProgress
 } from '@mui/material'
 import * as v from 'valibot'
 import { toast } from 'react-hot-toast'
@@ -22,7 +20,20 @@ import { toast } from 'react-hot-toast'
 import StandardForm from '@components/form/StandardForm'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { createProgram, updateProgram } from '@/services/training/programs'
-import type { TrainingProgram } from '@/types/training'
+import {
+  fetchDepartmentsForPrograms,
+  fetchExternalEntitiesForPrograms,
+  type ProgramLookupItem
+} from '@/services/training/programLookups'
+import {
+  PROGRAM_CATEGORY_API,
+  PROGRAM_DELIVERY_API,
+  programCategoryToApi,
+  programDeliveryToApi,
+  type CreateProgramRequest,
+  type TrainingProgram,
+  type UpdateProgramRequest
+} from '@/types/training'
 
 interface ProgramFormProps {
   program?: TrainingProgram
@@ -30,27 +41,56 @@ interface ProgramFormProps {
   onCancel?: () => void
 }
 
+const CATEGORY_LABEL_KEY: Record<(typeof PROGRAM_CATEGORY_API)[number], '0' | '1' | '2' | '5'> = {
+  Developmental: '0',
+  Qualification: '1',
+  Specialized: '2',
+  Workshops: '5'
+}
+const ENGLISH_TEXT_REGEX = /^[A-Za-z0-9\s.,'()\-&/:]+$/
+const ARABIC_TEXT_REGEX = /^[\u0600-\u06FF0-9\s.,،'()\-&/:]+$/
+
 const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [departments, setDepartments] = useState<ProgramLookupItem[]>([])
+  const [externalEntities, setExternalEntities] = useState<ProgramLookupItem[]>([])
+  const [lookupsLoading, setLookupsLoading] = useState(true)
 
   const t = (dictionary as any)?.training?.programs || {}
   const shared = (dictionary as any)?.shared || {}
 
+  const categoryPicklist = v.picklist(PROGRAM_CATEGORY_API, t.validation?.categoryRequired || 'Category is required')
+  const deliveryPicklist = v.picklist(PROGRAM_DELIVERY_API, t.validation?.deliveryTypeRequired || 'Delivery Type is required')
+
   const schema = v.object({
-    id: v.optional(v.string()),
-    name: v.pipe(v.string(), v.nonEmpty(t.validation?.nameRequired || 'Name is required')),
-    nameAr: v.pipe(v.string(), v.nonEmpty(t.validation?.nameArRequired || 'Arabic Name is required')),
-    category: v.pipe(v.number(), v.minValue(0, t.validation?.categoryRequired || 'Category is required')),
-    deliveryType: v.pipe(v.number(), v.minValue(0, t.validation?.deliveryTypeRequired || 'Delivery Type is required')),
+    name: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.nameRequired || 'Name is required'),
+      v.regex(ENGLISH_TEXT_REGEX, t.validation?.nameEnglishOnly || 'English letters only')
+    ),
+    nameAr: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.nameArRequired || 'Arabic Name is required'),
+      v.regex(ARABIC_TEXT_REGEX, t.validation?.nameArabicOnly || 'Arabic letters only')
+    ),
+    category: categoryPicklist,
+    deliveryType: deliveryPicklist,
     targetDepartmentId: v.optional(v.nullable(v.string())),
     durationHours: v.pipe(v.number(), v.minValue(1, t.validation?.durationMin || 'Duration must be at least 1 hour')),
-    objective: v.pipe(v.string(), v.nonEmpty(t.validation?.objectiveRequired || 'Objective is required')),
-    objectiveAr: v.pipe(v.string(), v.nonEmpty(t.validation?.objectiveArRequired || 'Arabic Objective is required')),
+    objective: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.objectiveRequired || 'Objective is required'),
+      v.regex(ENGLISH_TEXT_REGEX, t.validation?.objectiveEnglishOnly || 'English letters only')
+    ),
+    objectiveAr: v.pipe(
+      v.string(),
+      v.nonEmpty(t.validation?.objectiveArRequired || 'Arabic Objective is required'),
+      v.regex(ARABIC_TEXT_REGEX, t.validation?.objectiveArabicOnly || 'Arabic letters only')
+    ),
     providerId: v.optional(v.nullable(v.string())),
-    status: v.optional(v.number()),
     hasPreTest: v.boolean(),
     hasPostTest: v.boolean(),
     passingScore: v.pipe(
@@ -62,6 +102,9 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
 
   type Schema = v.InferInput<typeof schema>
 
+  const defaultCategory = useMemo(() => programCategoryToApi(program?.category), [program?.category])
+  const defaultDelivery = useMemo(() => programDeliveryToApi(program?.deliveryType), [program?.deliveryType])
+
   const {
     control,
     handleSubmit,
@@ -69,40 +112,107 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
   } = useForm<Schema>({
     resolver: valibotResolver(schema),
     defaultValues: {
-      id: program?.id || '',
       name: program?.name || '',
       nameAr: program?.nameAr || '',
-      category: program?.category ?? 0,
-      deliveryType: program?.deliveryType ?? 0,
-      targetDepartmentId: program?.targetDepartmentId || null,
+      category: defaultCategory,
+      deliveryType: defaultDelivery,
+      targetDepartmentId: program?.targetDepartmentId ?? '',
       durationHours: program?.durationHours || 0,
       objective: program?.objective || '',
       objectiveAr: program?.objectiveAr || '',
-      providerId: program?.providerId || null,
-      status: program?.status ?? 0,
+      providerId: program?.providerId ?? '',
       hasPreTest: program?.hasPreTest || false,
       hasPostTest: program?.hasPostTest || false,
       passingScore: program?.passingScore || 0
     }
   })
 
+  const loadLookups = useCallback(async () => {
+    try {
+      setLookupsLoading(true)
+      const [deps, ents] = await Promise.all([fetchDepartmentsForPrograms(), fetchExternalEntitiesForPrograms()])
+      setDepartments(deps)
+      setExternalEntities(ents)
+    } catch (e) {
+      console.error(e)
+      toast.error(shared.messages?.error || 'Failed to load options')
+    } finally {
+      setLookupsLoading(false)
+    }
+  }, [shared.messages?.error])
+
+  useEffect(() => {
+    loadLookups()
+  }, [loadLookups])
+
+  const lookupLabel = useCallback(
+    (row: ProgramLookupItem) => {
+      if (locale === 'ar' && row.nameAr) return row.nameAr
+      return row.name || row.label
+    },
+    [locale]
+  )
+
+  const deliveryLabel = useCallback(
+    (code: (typeof PROGRAM_DELIVERY_API)[number]) => {
+      switch (code) {
+        case 'InPerson':
+          return t.deliveryInPerson || 'In person'
+        case 'Online':
+          return t.deliveryOnline || 'Online'
+        case 'Practical':
+          return t.deliveryPractical || 'Practical'
+        case 'Workshop':
+          return t.deliveryWorkshop || 'Workshop'
+        default:
+          return code
+      }
+    },
+    [t]
+  )
+
+  const categoryMenuLabel = useCallback(
+    (code: (typeof PROGRAM_CATEGORY_API)[number]) => {
+      const key = CATEGORY_LABEL_KEY[code]
+      const fromDict = t.categories?.[key]
+      return fromDict || code
+    },
+    [t]
+  )
+
   const onSubmit = async (data: Schema) => {
     setLoading(true)
 
+    const payload: CreateProgramRequest = {
+      name: data.name.trim(),
+      nameAr: data.nameAr.trim(),
+      category: data.category,
+      deliveryType: data.deliveryType,
+      targetDepartmentId: data.targetDepartmentId?.trim() ? data.targetDepartmentId.trim() : null,
+      objective: data.objective.trim(),
+      objectiveAr: data.objectiveAr.trim(),
+      durationHours: data.durationHours,
+      providerId: data.providerId?.trim() ? data.providerId.trim() : null,
+      hasPreTest: data.hasPreTest,
+      hasPostTest: data.hasPostTest,
+      passingScore: data.passingScore
+    }
+
     try {
       if (program?.id) {
-        await updateProgram(program.id, data)
-        toast.success('Program updated successfully')
+        const updateBody: UpdateProgramRequest = { ...payload, status: program.status }
+        await updateProgram(program.id, updateBody)
+        toast.success(shared.messages?.success || 'Program updated successfully')
       } else {
-        await createProgram(data as any)
-        toast.success('Program created successfully')
+        await createProgram(payload)
+        toast.success(shared.messages?.success || 'Program created successfully')
       }
 
       if (onSuccess) onSuccess()
       else router.push(`/${locale}/training/programs`)
     } catch (error) {
       console.error(error)
-      toast.error('Failed to save program')
+      toast.error(shared.messages?.error || 'Failed to save program')
     } finally {
       setLoading(false)
     }
@@ -124,7 +234,7 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
             {...field}
             fullWidth
             variant='filled'
-            label={t.programTitle + ' (EN)'}
+            label={t.programTitleEn || `${t.programTitle} (EN)`}
             error={Boolean(errors.name)}
             helperText={errors.name?.message}
           />
@@ -138,7 +248,7 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
             {...field}
             fullWidth
             variant='filled'
-            label={t.programTitle + ' (AR)'}
+            label={t.programTitleAr || `${t.programTitle} (AR)`}
             dir='rtl'
             error={Boolean(errors.nameAr)}
             helperText={errors.nameAr?.message}
@@ -155,14 +265,14 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
             fullWidth
             variant='filled'
             label={t.category}
-            onChange={e => field.onChange(Number(e.target.value))}
             error={Boolean(errors.category)}
             helperText={errors.category?.message}
           >
-            <MenuItem value={0}>{t.categories?.[0]}</MenuItem>
-            <MenuItem value={1}>{t.categories?.[1]}</MenuItem>
-            <MenuItem value={2}>{t.categories?.[2]}</MenuItem>
-            <MenuItem value={5}>{t.categories?.[5]}</MenuItem>
+            {PROGRAM_CATEGORY_API.map(code => (
+              <MenuItem key={code} value={code}>
+                {categoryMenuLabel(code)}
+              </MenuItem>
+            ))}
           </TextField>
         )}
       />
@@ -176,14 +286,88 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
             fullWidth
             variant='filled'
             label={t.deliveryType}
-            onChange={e => field.onChange(Number(e.target.value))}
             error={Boolean(errors.deliveryType)}
             helperText={errors.deliveryType?.message}
           >
-            <MenuItem value={0}>{locale === 'ar' ? 'حضوري' : 'In-person'}</MenuItem>
-            <MenuItem value={1}>{locale === 'ar' ? 'أون لاين' : 'Online'}</MenuItem>
-            <MenuItem value={2}>{locale === 'ar' ? 'عملي' : 'Practical'}</MenuItem>
-            <MenuItem value={3}>{locale === 'ar' ? 'ورشة عمل' : 'Workshop'}</MenuItem>
+            {PROGRAM_DELIVERY_API.map(code => (
+              <MenuItem key={code} value={code}>
+                {deliveryLabel(code)}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
+      />
+      <Controller
+        name='targetDepartmentId'
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            value={field.value ?? ''}
+            select
+            fullWidth
+            variant='filled'
+            label={t.targetDepartment || 'Target department'}
+            disabled={lookupsLoading}
+            error={Boolean(errors.targetDepartmentId)}
+            helperText={errors.targetDepartmentId?.message}
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                renderValue: (v: unknown) => {
+                  const id = String(v ?? '')
+                  if (!id) return '—'
+                  const row = departments.find(d => d.id === id)
+                  return row ? lookupLabel(row) : id
+                }
+              }
+            }}
+          >
+            <MenuItem value=''>
+              <em>—</em>
+            </MenuItem>
+            {departments.map(d => (
+              <MenuItem key={d.id} value={d.id}>
+                {lookupLabel(d)}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
+      />
+      <Controller
+        name='providerId'
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            value={field.value ?? ''}
+            select
+            fullWidth
+            variant='filled'
+            label={t.externalProvider || 'External provider'}
+            disabled={lookupsLoading}
+            error={Boolean(errors.providerId)}
+            helperText={errors.providerId?.message}
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                renderValue: (v: unknown) => {
+                  const id = String(v ?? '')
+                  if (!id) return t.providerNone || 'None (internal)'
+                  const row = externalEntities.find(e => e.id === id)
+                  return row ? lookupLabel(row) : id
+                }
+              }
+            }}
+          >
+            <MenuItem value=''>
+              <em>{t.providerNone || 'None (internal)'}</em>
+            </MenuItem>
+            {externalEntities.map(e => (
+              <MenuItem key={e.id} value={e.id}>
+                {lookupLabel(e)}
+              </MenuItem>
+            ))}
           </TextField>
         )}
       />
@@ -260,7 +444,7 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
               multiline
               rows={3}
               variant='filled'
-              label={t.objective + ' (EN)'}
+              label={t.objectiveEn || `${t.objective} (EN)`}
               error={Boolean(errors.objective)}
               helperText={errors.objective?.message}
             />
@@ -278,7 +462,7 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
               multiline
               rows={3}
               variant='filled'
-              label={t.objective + ' (AR)'}
+              label={t.objectiveAr || `${t.objective} (AR)`}
               dir='rtl'
               error={Boolean(errors.objectiveAr)}
               helperText={errors.objectiveAr?.message}

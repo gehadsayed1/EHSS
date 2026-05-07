@@ -1,6 +1,13 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import type { TrainingProgram, CreateProgramRequest, ProgramStatus } from '@/types/training'
+import {
+  type ProgramStatus,
+  type TrainingProgram,
+  type CreateProgramRequest,
+  type UpdateProgramRequest,
+  programCategoryToApiNumber,
+  programDeliveryToApiNumber
+} from '@/types/training'
 
 export interface GetProgramsParams {
   page?: number
@@ -64,9 +71,48 @@ export const getProgramById = async (id: string): Promise<TrainingProgram> => {
   }
 }
 
+/** Swagger: flat JSON body, camelCase; `category` / `deliveryType` are int enums. */
+function buildCreateProgramBody(data: CreateProgramRequest): Record<string, unknown> {
+  return {
+    name: data.name,
+    nameAr: data.nameAr,
+    category: programCategoryToApiNumber(data.category),
+    deliveryType: programDeliveryToApiNumber(data.deliveryType),
+    objective: data.objective,
+    objectiveAr: data.objectiveAr,
+    durationHours: data.durationHours,
+    hasPreTest: data.hasPreTest,
+    hasPostTest: data.hasPostTest,
+    passingScore: data.passingScore,
+    targetDepartmentId: data.targetDepartmentId ?? null,
+    providerId: data.providerId ?? null
+  }
+}
+
+function buildUpdateProgramBody(data: UpdateProgramRequest): Record<string, unknown> {
+  const m: Record<string, unknown> = {}
+  if (data.name !== undefined) m.name = data.name
+  if (data.nameAr !== undefined) m.nameAr = data.nameAr
+  if (data.category !== undefined) m.category = programCategoryToApiNumber(data.category)
+  if (data.deliveryType !== undefined) m.deliveryType = programDeliveryToApiNumber(data.deliveryType)
+  if (data.objective !== undefined) m.objective = data.objective
+  if (data.objectiveAr !== undefined) m.objectiveAr = data.objectiveAr
+  if (data.durationHours !== undefined) m.durationHours = data.durationHours
+  if (data.hasPreTest !== undefined) m.hasPreTest = data.hasPreTest
+  if (data.hasPostTest !== undefined) m.hasPostTest = data.hasPostTest
+  if (data.passingScore !== undefined) m.passingScore = data.passingScore
+  if (data.status !== undefined) m.status = data.status
+  if (data.targetDepartmentId !== undefined) m.targetDepartmentId = data.targetDepartmentId
+  if (data.providerId !== undefined) m.providerId = data.providerId
+  return m
+}
+
 export const createProgram = async (data: CreateProgramRequest): Promise<TrainingProgram> => {
   try {
-    const response = await axiosInstance.post(ENDPOINT_PATHS.training.programs.base, data)
+    const response = await axiosInstance.post(
+      ENDPOINT_PATHS.training.programs.base,
+      buildCreateProgramBody(data)
+    )
     return response.data
   } catch (error) {
     console.error('Error creating training program:', error)
@@ -74,9 +120,12 @@ export const createProgram = async (data: CreateProgramRequest): Promise<Trainin
   }
 }
 
-export const updateProgram = async (id: string, data: Partial<CreateProgramRequest>): Promise<TrainingProgram> => {
+export const updateProgram = async (id: string, data: UpdateProgramRequest): Promise<TrainingProgram> => {
   try {
-    const response = await axiosInstance.put(ENDPOINT_PATHS.training.programs.byId(id), data)
+    const response = await axiosInstance.put(
+      ENDPOINT_PATHS.training.programs.byId(id),
+      buildUpdateProgramBody(data)
+    )
     return response.data
   } catch (error) {
     console.error(`Error updating training program ${id}:`, error)

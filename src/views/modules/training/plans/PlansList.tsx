@@ -364,9 +364,11 @@ const PlansList = () => {
                 suppressHydrationWarning
               >
                 <MenuItem value=''>{locale === 'ar' ? 'كل السنوات' : 'All Years'}</MenuItem>
-                <MenuItem value={new Date().getFullYear()}>{new Date().getFullYear()}</MenuItem>
-                <MenuItem value={new Date().getFullYear() + 1}>{new Date().getFullYear() + 1}</MenuItem>
-                <MenuItem value={new Date().getFullYear() + 2}>{new Date().getFullYear() + 2}</MenuItem>
+                {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - 3 + i).map(y => (
+                  <MenuItem key={y} value={y}>
+                    {y}
+                  </MenuItem>
+                ))}
               </TextField>
             </>
           ) : (
@@ -440,14 +442,11 @@ const PlansList = () => {
               value={planYear}
               onChange={e => setPlanYear(Number(e.target.value))}
             >
-              {[0, 1, 2, 3].map(offset => {
-                const y = new Date().getFullYear() + offset
-                return (
-                  <MenuItem key={y} value={y}>
-                    {y}
-                  </MenuItem>
-                )
-              })}
+              {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - 3 + i).map(y => (
+                <MenuItem key={y} value={y}>
+                  {y}
+                </MenuItem>
+              ))}
             </TextField>
           </Box>
         </DialogContent>

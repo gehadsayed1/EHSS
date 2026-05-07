@@ -13,23 +13,65 @@ import {
   CircularProgress,
   Card,
   CardContent,
-  Divider
+  Divider,
+  Grid,
+  Rating
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { createEvaluation, getEvaluationsForSession } from '@/services/training/evaluation'
-import { evaluationRatingLabel, type TrainingEvaluation } from '@/types/training'
+import { createEvaluation, getEvaluationsForSession, updateEvaluation } from '@/services/training/evaluation'
+import {
+  evaluationRatingFromApi,
+  evaluationDisplayName,
+  type TrainingEvaluation,
+  type EvaluationRatingUi
+} from '@/types/training'
 
-const RATINGS = ['Poor', 'Fair', 'Good', 'VeryGood', 'Excellent']
+const RATINGS: EvaluationRatingUi[] = ['Poor', 'Fair', 'Good', 'VeryGood', 'Excellent']
+
+const RATING_TO_STARS: Record<EvaluationRatingUi, number> = {
+  Poor: 1,
+  Fair: 2,
+  Good: 3,
+  VeryGood: 4,
+  Excellent: 5
+}
 
 type EvalForm = {
   trainerPerformance: string
   contentQuality: string
   overallSatisfaction: string
   notes: string
+  notesAr: string
+}
+
+const DEFAULT_EVAL_FORM: EvalForm = {
+  trainerPerformance: 'Good',
+  contentQuality: 'Good',
+  overallSatisfaction: 'Good',
+  notes: '',
+  notesAr: ''
+}
+
+/** Prefer backend `message` (e.g. `{ message: "You have already evaluated this session" }`). */
+const getApiErrorMessage = (error: unknown, fallback: string): string => {
+  if (error && typeof error === 'object' && 'response' in error) {
+    const res = (error as { response?: { data?: unknown } }).response
+    const data = res?.data
+
+    if (typeof data === 'string' && data.trim()) return data.trim()
+
+    if (data && typeof data === 'object') {
+      const msg = (data as { message?: unknown }).message
+
+      if (msg != null && String(msg).trim()) return String(msg).trim()
+    }
+  }
+
+  return fallback
 }
 
 export type SessionEvaluationViewProps = {
@@ -43,17 +85,41 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
   const sessionId = sessionIdProp ?? (params.id as string)
   const dictionary = useDictionary()
   const t = (dictionary as any)?.training?.sessions || {}
+  const evalLabels = (dictionary as any)?.training?.evaluation || {}
   const shared = (dictionary as any)?.shared || {}
+
+  const ratingWordLocalized = (word: string): string => {
+    const m: Record<string, string> = {
+      Poor: evalLabels.poor || 'Poor',
+      Fair: evalLabels.fair || 'Fair',
+      Good: evalLabels.good || 'Good',
+      VeryGood: evalLabels.veryGood || 'Very good',
+      Excellent: evalLabels.excellent || 'Excellent'
+    }
+
+    return m[word] ?? word
+  }
+
+
+  // Convert API/UI rating value to a numeric star count (1-5).
+  const ratingToStars = (value: string | number | null | undefined): number => {
+    const ui = evaluationRatingFromApi(value)
+
+    return RATING_TO_STARS[ui]
+  }
 
   const [submitting, setSubmitting] = useState(false)
   const [listLoading, setListLoading] = useState(true)
   const [evaluations, setEvaluations] = useState<TrainingEvaluation[]>([])
+  const [editingEvaluationId, setEditingEvaluationId] = useState<string | null>(null)
 
   const loadEvaluations = useCallback(async () => {
     if (!sessionId) return
+
     try {
       setListLoading(true)
       const data = await getEvaluationsForSession(sessionId)
+
       setEvaluations(data)
     } catch (error) {
       console.error(error)
@@ -69,34 +135,74 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
   }, [loadEvaluations])
 
   const { control, handleSubmit, reset } = useForm<EvalForm>({
-    defaultValues: {
-      trainerPerformance: 'Good',
-      contentQuality: 'Good',
-      overallSatisfaction: 'Good',
-      notes: ''
-    }
+    defaultValues: DEFAULT_EVAL_FORM
   })
 
+  const startEdit = useCallback(
+    (ev: TrainingEvaluation) => {
+      setEditingEvaluationId(ev.id)
+      reset({
+        trainerPerformance: evaluationRatingFromApi(ev.trainerPerformance),
+        contentQuality: evaluationRatingFromApi(ev.contentQuality),
+        overallSatisfaction: evaluationRatingFromApi(ev.overallSatisfaction),
+        notes: ev.notes ?? '',
+        notesAr: ev.notesAr ?? ''
+      })
+    },
+    [reset]
+  )
+
+  const cancelEdit = useCallback(() => {
+    setEditingEvaluationId(null)
+    reset(DEFAULT_EVAL_FORM)
+  }, [reset])
+
   const onSubmit = async (data: EvalForm) => {
+    const payload = {
+      sessionId,
+      trainerPerformance: data.trainerPerformance,
+      contentQuality: data.contentQuality,
+      overallSatisfaction: data.overallSatisfaction,
+      notes: data.notes || undefined,
+      notesAr: data.notesAr || undefined
+    }
+
     try {
       setSubmitting(true)
-      await createEvaluation({
-        sessionId,
-        trainerPerformance: data.trainerPerformance,
-        contentQuality: data.contentQuality,
-        overallSatisfaction: data.overallSatisfaction,
-        notes: data.notes || undefined
-      })
-      toast.success(shared.messages?.success || 'Evaluation submitted')
-      reset()
+
+      if (editingEvaluationId) {
+        await updateEvaluation(editingEvaluationId, payload)
+        toast.success(shared.messages?.success || 'Evaluation updated')
+      } else {
+        await createEvaluation(payload)
+        toast.success(shared.messages?.success || 'Evaluation submitted')
+      }
+
+      setEditingEvaluationId(null)
+      reset(DEFAULT_EVAL_FORM)
       await loadEvaluations()
     } catch (error) {
       console.error(error)
-      toast.error(shared.messages?.error || 'Failed to submit evaluation')
+      const fallback = editingEvaluationId ? 'Failed to update evaluation' : 'Failed to submit evaluation'
+      const msg = getApiErrorMessage(error, shared.messages?.error || fallback)
+
+      toast.error(msg)
+
+      if (!editingEvaluationId && msg.toLowerCase().includes('already')) {
+        await loadEvaluations()
+      }
     } finally {
       setSubmitting(false)
     }
   }
+
+  const hasEvaluation = evaluations.length > 0
+
+  /**
+   * While list is loading, `evaluations` is still [] so do not show the add form (avoids flash).
+   * Keep the edit form visible if `editingEvaluationId` is set during a refresh.
+   */
+  const showEvaluationForm = (!listLoading && !hasEvaluation) || editingEvaluationId !== null
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, width: onEmbeddedClose ? '100%' : undefined }}>
@@ -117,8 +223,10 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         </Typography>
       ) : null}
 
-      <Typography variant='subtitle1' fontWeight={700}>
-        {t.evaluationsListTitle || 'Submitted evaluations'}
+      <Typography variant='subtitle1' fontWeight={700} sx={{ mt: 3 }}>
+        {hasEvaluation && evaluations.length === 1
+          ? (t.evaluationSingleBlockTitle || (locale === 'ar' ? 'تقييم الدورة' : 'Session evaluation'))
+          : (t.evaluationsListTitle || 'Submitted evaluations')}
       </Typography>
       {listLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
@@ -128,113 +236,267 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         <Typography color='text.secondary'>{t.noEvaluationsYet || 'No evaluations submitted for this session yet.'}</Typography>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {evaluations.map(ev => (
-            <Card key={ev.id} variant='outlined' sx={{ borderRadius: onEmbeddedClose ? 0 : 2 }}>
+          {evaluations.map((ev, index) => (
+            <Card
+              key={ev.id}
+              elevation={0}
+              sx={{
+                border: onEmbeddedClose ? 'none' : '1px solid',
+                borderColor: 'divider',
+                boxShadow: 'none',
+                bgcolor: onEmbeddedClose ? 'transparent' : 'background.paper',
+                borderRadius: onEmbeddedClose ? 0 : 2
+              }}
+            >
               <CardContent>
-                <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
-                  {ev.createdAt ? new Date(ev.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : undefined) : ev.id}
-                </Typography>
-                <Typography variant='body2'>
-                  <strong>{t.trainerPerformance || 'Trainer'}:</strong>{' '}
-                  {evaluationRatingLabel(ev.trainerPerformance)}
-                </Typography>
-                <Typography variant='body2'>
-                  <strong>{t.contentQuality || 'Content'}:</strong> {evaluationRatingLabel(ev.contentQuality)}
-                </Typography>
-                <Typography variant='body2'>
-                  <strong>{t.overallSatisfaction || 'Satisfaction'}:</strong>{' '}
-                  {evaluationRatingLabel(ev.overallSatisfaction)}
-                </Typography>
-                {ev.notes ? (
-                  <Typography variant='body2' sx={{ mt: 1 }}>
-                    <strong>{t.notes || 'Notes'}:</strong> {ev.notes}
-                  </Typography>
-                ) : null}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant='subtitle2' color='text.primary' sx={{ fontWeight: 700 }}>
+                      {evaluations.length === 1
+                        ? (t.evaluationSingleCardTitle || (locale === 'ar' ? 'التقييم' : 'Evaluation'))
+                        : `${t.evaluation || 'Evaluation'} #${evaluations.length - index}`}
+                    </Typography>
+                    {ev.evaluatedByName ? (
+                      <Typography variant='body2' color='text.secondary' sx={{ mt: 1, lineHeight: 1.5 }}>
+                        <Box component='span' sx={{ fontWeight: 600, color: 'text.secondary' }}>
+                          {t.evaluatedBy || (locale === 'ar' ? 'قيم بواسطة' : 'Evaluated by')}
+                        </Box>{' '}
+                        <Box component='span' sx={{ fontWeight: 700, color: 'text.primary' }}>
+                          {ev.evaluatedByName}
+                        </Box>
+                      </Typography>
+                    ) : null}
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                    <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 500 }}>
+                      {ev.createdAt ? new Date(ev.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : undefined) : ev.id}
+                    </Typography>
+                    <Button
+                      type='button'
+                      size='small'
+                      variant='outlined'
+                      disabled={submitting}
+                      onClick={() => startEdit(ev)}
+                    >
+                      {t.editEvaluation || (locale === 'ar' ? 'تعديل' : 'Edit')}
+                    </Button>
+                  </Box>
+                </Box>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1,
+                    mb: ev.notes || ev.notesAr ? 2 : 0
+                  }}
+                >
+                  {(
+                    [
+                      {
+                        label: t.trainerPerformance || 'Trainer',
+                        value: ev.trainerPerformance,
+                        name: ev.trainerPerformanceName
+                      },
+                      {
+                        label: t.contentQuality || 'Content',
+                        value: ev.contentQuality,
+                        name: ev.contentQualityName
+                      },
+                      {
+                        label: t.overallSatisfaction || 'Satisfaction',
+                        value: ev.overallSatisfaction,
+                        name: ev.overallSatisfactionName
+                      }
+                    ] as const
+                  ).map((row, idx) => {
+                    const stars = ratingToStars(row.value)
+                    const displayRaw = evaluationDisplayName(row.value, row.name)
+
+                    const displayText = RATINGS.includes(displayRaw as EvaluationRatingUi)
+                      ? ratingWordLocalized(displayRaw)
+                      : displayRaw
+
+                    return (
+                      <Box
+                        key={idx}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 1.5,
+                          py: 0.75,
+                          px: 0
+                        }}
+                      >
+                        <Typography variant='subtitle1' component='span' sx={{ fontWeight: 700 }}>
+                          {row.label}
+                          {': '}
+                        </Typography>
+                        <Box
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 1,
+                            direction: 'ltr',
+                            flexWrap: 'wrap'
+                          }}
+                        >
+                          <Rating
+                            value={stars}
+                            max={5}
+                            readOnly
+                            size='medium'
+                            precision={1}
+                            sx={{
+                              '& .MuiRating-icon': { fontSize: '1.35rem' },
+                              '& .MuiRating-iconFilled': { color: 'warning.main' }
+                            }}
+                          />
+                          <Typography
+                            variant='subtitle1'
+                            component='span'
+                            color='text.secondary'
+                            sx={{ fontWeight: 700, lineHeight: 1.2 }}
+                          >
+                            {displayText}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    )
+                  })}
+                </Box>
+                {(ev.notes || ev.notesAr) && (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Typography variant='body2'>
+                      <strong>{t.notes || 'Notes'}:</strong> {locale === 'ar' ? (ev.notesAr || ev.notes) : (ev.notes || ev.notesAr)}
+                    </Typography>
+                  </Box>
+                )}
               </CardContent>
             </Card>
           ))}
         </Box>
       )}
 
-      <Divider sx={{ my: 1 }} />
+      {showEvaluationForm ? (
+        <>
+          <Divider sx={{ my: 1 }} />
 
-      {!onEmbeddedClose ? (
-        <Typography variant='subtitle1' fontWeight={700}>
-          {t.evaluationFormHeading || 'Add evaluation'}
+          {onEmbeddedClose && editingEvaluationId ? (
+            <Typography variant='body2' fontWeight={700} color='primary'>
+              {t.editEvaluation || (locale === 'ar' ? 'تعديل التقييم' : 'Update evaluation')}
+            </Typography>
+          ) : null}
+          {!onEmbeddedClose ? (
+            <Typography variant='subtitle1' fontWeight={700}>
+              {editingEvaluationId
+                ? (t.editEvaluation || (locale === 'ar' ? 'تعديل التقييم' : 'Update evaluation'))
+                : (t.evaluationFormHeading || 'Add evaluation')}
+            </Typography>
+          ) : null}
+
+          <Box
+            component='form'
+            onSubmit={handleSubmit(onSubmit)}
+            sx={{
+              width: '100%',
+              maxWidth: onEmbeddedClose ? '100%' : 700,
+              alignSelf: onEmbeddedClose ? 'stretch' : 'flex-start'
+            }}
+          >
+            <Grid container spacing={3}>
+              {(
+                [
+                  { name: 'trainerPerformance', label: t.trainerPerformance || 'Trainer performance' },
+                  { name: 'contentQuality', label: t.contentQuality || 'Content quality' },
+                  { name: 'overallSatisfaction', label: t.overallSatisfaction || 'Overall satisfaction' }
+                ] as const
+              ).map(spec => (
+                <Grid key={spec.name} size={{ xs: 12, md: 4 }}>
+                  <Controller
+                    name={spec.name}
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field }) => (
+                      <TextField {...field} select fullWidth size='small' label={spec.label}>
+                        {RATINGS.map(r => (
+                          <MenuItem key={r} value={r}>
+                            {r}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+                  />
+                </Grid>
+              ))}
+
+              <Grid size={{ xs: 6 }}>
+                <Controller
+                  name='notes'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      size='small'
+                      multiline
+                      minRows={3}
+                      label={locale === 'ar' ? 'ملاحظات (إنجليزي)' : t.notes || 'Notes (English)'}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid size={{ xs: 6 }}>
+                <Controller
+                  name='notesAr'
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      size='small'
+                      multiline
+                      minRows={3}
+                      label={locale === 'ar' ? 'ملاحظات (عربي)' : t.notesAr || 'Notes (Arabic)'}
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+                  <Button
+                    type='submit'
+                    variant='contained'
+                    disabled={submitting}
+                    sx={{ width: onEmbeddedClose && !editingEvaluationId ? '100%' : 'auto', minWidth: 150 }}
+                  >
+                    {submitting ? (
+                      <CircularProgress size={22} color='inherit' />
+                    ) : editingEvaluationId ? (
+                      t.saveEvaluation || (locale === 'ar' ? 'حفظ' : 'Save')
+                    ) : (
+                      t.evaluationSubmit || 'Submit'
+                    )}
+                  </Button>
+                  {editingEvaluationId ? (
+                    <Button type='button' variant='outlined' disabled={submitting} onClick={cancelEdit}>
+                      {shared.cancel || (locale === 'ar' ? 'إلغاء' : 'Cancel')}
+                    </Button>
+                  ) : null}
+                </Box>
+              </Grid>
+            </Grid>
+          </Box>
+        </>
+      ) : hasEvaluation ? (
+        <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
+          {t.evaluationOnePerSessionHint ||
+            (locale === 'ar'
+              ? 'يمكنك تقديم تقييم واحد لهذه الدورة. استخدم «تعديل» لتحديث التقييم.'
+              : 'You can submit one evaluation for this session. Use Edit to update it.')}
         </Typography>
       ) : null}
-
-      <Box
-        component='form'
-        onSubmit={handleSubmit(onSubmit)}
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
-          width: '100%',
-          maxWidth: onEmbeddedClose ? '100%' : 520,
-          alignSelf: onEmbeddedClose ? 'stretch' : 'flex-start'
-        }}
-      >
-        <Controller
-          name='trainerPerformance'
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <TextField {...field} select fullWidth label={t.trainerPerformance || 'Trainer performance'}>
-              {RATINGS.map(r => (
-                <MenuItem key={r} value={r}>
-                  {r}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-        />
-        <Controller
-          name='contentQuality'
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <TextField {...field} select fullWidth label={t.contentQuality || 'Content quality'}>
-              {RATINGS.map(r => (
-                <MenuItem key={r} value={r}>
-                  {r}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-        />
-        <Controller
-          name='overallSatisfaction'
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <TextField {...field} select fullWidth label={t.overallSatisfaction || 'Overall satisfaction'}>
-              {RATINGS.map(r => (
-                <MenuItem key={r} value={r}>
-                  {r}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-        />
-        <Controller
-          name='notes'
-          control={control}
-          render={({ field }) => (
-            <TextField {...field} fullWidth multiline minRows={3} label={t.notes || 'Notes'} />
-          )}
-        />
-
-        <Button
-          type='submit'
-          variant='contained'
-          disabled={submitting}
-          sx={{ alignSelf: onEmbeddedClose ? 'stretch' : 'flex-start', mt: 0.5 }}
-        >
-          {submitting ? <CircularProgress size={22} color='inherit' /> : (t.evaluationSubmit || 'Submit')}
-        </Button>
-      </Box>
     </Box>
   )
 }

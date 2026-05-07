@@ -25,20 +25,49 @@ async function handler(request: NextRequest, context: RouteContext) {
     const contentType = request.headers.get('content-type')
     const isMultipart = contentType?.includes('multipart/form-data')
 
-    if (!isMultipart) {
+    if (isMultipart && contentType) {
+      // Must forward full header (including boundary) or upstream returns 415.
+      headers['Content-Type'] = contentType
+    } else if (!isMultipart) {
       headers['Content-Type'] = 'application/json'
     }
 
     const init: RequestInit = { method: request.method, headers }
+    let requestBodyText: string | null = null
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
-      init.body = isMultipart ? await request.blob() : await request.text()
+      if (isMultipart) {
+        init.body = await request.blob()
+      } else {
+        requestBodyText = await request.text()
+        init.body = requestBodyText
+      }
     }
 
     const response = await fetch(url, init)
 
+    // Status codes 204 (No Content) and 205 (Reset Content) MUST NOT include a body.
+    // Constructing a Response with a body on these statuses throws "Invalid response status code 204".
+    if (response.status === 204 || response.status === 205) {
+      return new NextResponse(null, { status: response.status })
+    }
+
     const responseContentType = response.headers.get('content-type') ?? ''
     const body = await response.arrayBuffer()
+
+    if (!response.ok) {
+      const errorText = new TextDecoder().decode(body)
+
+      console.error('\n========================================')
+      console.error(`[API Proxy] ${request.method} ${url} → ${response.status}`)
+
+      if (requestBodyText) {
+        console.error('  REQUEST BODY:', requestBodyText)
+      }
+
+      console.error('  RESPONSE:', errorText)
+      console.error('========================================\n')
+    }
 
     return new NextResponse(body, {
       status: response.status,

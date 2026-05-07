@@ -213,12 +213,21 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_sessions || 'Training Sessions',
               href: '/training/sessions',
-              icon: 'ri-presentation-line'
+              icon: 'ri-presentation-line',
+              exactMatch: false,
+              activeUrl: '/training/sessions'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
               href: '/training/certificates',
               icon: 'ri-medal-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module4_services.training_record || 'My Training Record',
+              href: '/training/employees/me/record',
+              icon: 'ri-user-star-line',
+              exactMatch: false,
+              activeUrl: '/training/employees'
             }
           ]
         },
