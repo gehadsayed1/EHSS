@@ -225,6 +225,7 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
               <Autocomplete
                 options={options.depts}
                 getOptionLabel={opt => (locale === 'ar' ? opt.nameAr : opt.name) || ''}
+                getOptionKey={d => d.id}
                 value={options.depts.find(opt => opt.id === value) || null}
                 onChange={(_, data) => onChange(data?.id || null)}
                 renderInput={params => <TextField {...params} label={t.departments.fields.parentDepartment} />}

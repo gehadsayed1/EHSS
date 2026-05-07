@@ -23,7 +23,9 @@ import {
   DialogActions,
   Autocomplete,
   CircularProgress,
-  Typography
+  Typography,
+  InputAdornment,
+  IconButton
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
 
@@ -229,6 +231,10 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
     }
   }
 
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [errorState, setErrorState] = useState<any | null>(null)
+  const handleClickShowPassword = () => setIsPasswordShown(show => !show)
+
   return (
     <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth='md'>
       <DialogTitle className='border-be'>{t.userSettings}</DialogTitle>
@@ -302,15 +308,19 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
                         name={field.name}
                         control={control}
                         render={({ field: controllerField }) => {
+                          const Errors = errors as any
+
+                          const passwordError = (errors as any).password
+
                           if (field.name === 'userId') {
                             return (
                               <Autocomplete
                                 options={options.users || []}
                                 getOptionLabel={option => option.fullName || ''}
                                 isOptionEqualToValue={(option, value) => option.id === value}
-                                value={options.users.find((user: any) => user.id === controllerField.value) || null}
+                                value={options.users.find((user: any) => user.id === controllerField.value) || ''}
                                 onChange={(_, newValue) => {
-                                  controllerField.onChange(newValue ? newValue.id : null)
+                                  controllerField.onChange(newValue ? newValue.id : '')
                                 }}
                                 renderOption={(props, option) => (
                                   <li {...props} key={option.id}>
@@ -323,10 +333,48 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
                                     {...params}
                                     label={field.label}
                                     error={!!(errors as any)[field.name]}
-
-                                    //helperText={(errors as any)[field.name]?.message}
+                                    helperText={(errors as any)[field.name]?.message}
                                   />
                                 )}
+                              />
+                            )
+                          } else if (field.name == 'password') {
+                            return (
+                              <TextField
+                                {...field}
+                                fullWidth
+                                sx={{
+                                  '& .MuiFilledInput-root': {
+                                    backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.04)'
+                                  }
+                                }}
+                                label={field.label}
+                                error={!!passwordError}
+                                helperText={passwordError?.message}
+                                id='login-password'
+                                type={isPasswordShown ? 'text' : 'password'}
+                                onChange={e => {
+                                  controllerField.onChange(e.target.value)
+                                  errorState !== null && setErrorState(null)
+                                }}
+                                slotProps={{
+                                  input: {
+                                    endAdornment: (
+                                      <InputAdornment position='end'>
+                                        <IconButton
+                                          size='small'
+                                          edge='end'
+                                          onClick={handleClickShowPassword}
+                                          onMouseDown={e => e.preventDefault()}
+                                          aria-label='toggle password visibility'
+                                        >
+                                          <i className={isPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
+                                        </IconButton>
+                                      </InputAdornment>
+                                    )
+                                  }
+                                }}
+                                {...(passwordError && { error: true, helperText: passwordError.message })}
                               />
                             )
                           }
@@ -347,8 +395,7 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
                               type={field.type || 'text'}
                               error={!!(errors as any)[field.name]}
                               InputLabelProps={field.type === 'date' ? { shrink: true } : undefined}
-
-                              //helperText={(errors as any)[field.name]?.message || ''}
+                              helperText={Errors[field.name]?.message || ''}
                             />
                           )
                         }}
