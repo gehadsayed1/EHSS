@@ -152,8 +152,15 @@
       "training_certificates": "Training Certificates Management",
       "training_evaluation": "Training Evaluation"
     },
-    "module5_title": "Reports & Summaries",
+    "module5_title": "Reports & Analytics",
     "module5_services": {
+      "dashboard": "Dashboard",
+      "generate_report": "Generate Report",
+      "reports_list": "Generated Reports",
+      "templates": "Templates",
+      "schedules": "Schedules",
+      "kpis": "KPIs",
+      "prebuilt_reports": "Prebuilt Reports",
       "operational_reports": "General Operational Reports",
       "incident_reports": "Incident Reports",
       "training_reports": "Training Reports",
@@ -2687,7 +2694,9 @@
         "steps": {
           "classification": "Classification",
           "descriptionResponsibility": "Description & Responsibility",
-          "verificationReview": "Verification & Review"
+          "verificationReview": "Verification & Review",
+          "attachments": "Attachments",
+          "review": "Review & Submit"
         },
         "sections": {
           "riskClassification": "Risk & Control Classification",
@@ -2726,7 +2735,31 @@
           "descriptionStep": "Describe the control measure and assign responsibility",
           "descriptionSection": "Describe the control measure in both languages",
           "responsibilitySection": "Assign responsibility and set implementation dates",
-          "verificationStep": "How will this control measure be verified?"
+          "verificationStep": "How will this control measure be verified?",
+          "reviewStep": "Confirm all details before closing"
+        },
+        "review": {
+          "title": "Review & Submit",
+          "subtitle": "Confirm all details before closing",
+          "sections": {
+            "classification": "Classification",
+            "description": "Description",
+            "responsibility": "Responsibility & Timeline",
+            "verification": "Verification Method",
+            "attachments": "Attachments"
+          },
+          "fields": {
+            "riskRegister": "Risk Register",
+            "controlType": "Control Type",
+            "descriptionEn": "Description (EN)",
+            "descriptionAr": "Description (AR)",
+            "responsibleUser": "Responsible User",
+            "responsibleDepartment": "Responsible Department",
+            "startDate": "Start Date",
+            "dueDate": "Due Date",
+            "verificationMethodEn": "Verification Method (EN)",
+            "verificationMethodAr": "Verification Method (AR)"
+          }
         }
       },
       "verification": {
@@ -3102,7 +3135,7 @@
           "potentialConsequenceAr": "Potential Consequence (AR)",
           "location": "Location",
           "source": "Source",
-          "sourceId": "Source ID",
+          "sourceId": "Source Reference ID",
           "reportedBy": "Reported By",
           "reportedAt": "Reported At",
           "createdAt": "Created At",
@@ -3138,7 +3171,8 @@
           "taskConsequence": "Task & Consequence",
           "riskLinking": "Risk Linking",
           "controls": "Controls",
-          "review": "Review & Submit"
+          "review": "Review & Submit",
+          "attachments": "Attachments"
         },
         "validation": {
           "hazardTypeRequired": "Hazard Type (EN) is required.",
@@ -3328,6 +3362,38 @@
       },
       "tooltip": {
         "risks": "{value} risks"
+      }
+    },
+    "attachments": {
+      "sectionTitle": "Attachments",
+      "sectionSubtitle": "Upload supporting documents, images, or files",
+      "uploadButton": "Upload File",
+      "uploading": "Uploading…",
+      "uploadSuccess": "File uploaded successfully.",
+      "uploadFailed": "Failed to upload file. Please try again.",
+      "deleteSuccess": "Attachment deleted.",
+      "deleteFailed": "Failed to delete attachment.",
+      "loadFailed": "Failed to load attachments.",
+      "empty": "No attachments yet. Upload files using the form above.",
+      "preview": "Preview",
+      "openFile": "Open File",
+      "uploadedBy": "Uploaded by",
+      "previewNotAvailable": "Preview not available for this file type. Click Open to view it.",
+      "fileSelected": "File selected",
+      "createFirstTitle": "Save First to Add Attachments",
+      "createFirstHint": "Attachments can be added after the record is saved. Complete the other steps and submit to enable file uploads.",
+      "dropzone": {
+        "title": "Drag & drop a file here, or click to browse",
+        "hint": "Allowed: {types} · Max {max} MB"
+      },
+      "fields": {
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "descriptionPlaceholder": "Optional description…"
+      },
+      "validation": {
+        "fileTooLarge": "File exceeds the maximum size of {max} MB.",
+        "fileTypeNotAllowed": "File type not allowed. Allowed types: {types}."
       }
     }
   },
@@ -4243,6 +4309,373 @@
       "liSafe": "LI < 1 — Safe",
       "liModerate": "LI 1–3 — Moderate Risk",
       "liHigh": "LI > 3 — High Risk"
+    }
+  },
+  "reports": {
+    "common": {
+      "noResults": "No results found",
+      "noResultsHint": "Try adjusting your search or filters",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save",
+      "add": "Add",
+      "create": "Create",
+      "update": "Update",
+      "close": "Close",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "downloading": "Downloading...",
+      "generating": "Generating...",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this record? This action cannot be undone.",
+      "deleteSuccess": "Deleted successfully",
+      "deleteFailed": "Failed to delete",
+      "loadFailed": "Failed to load data",
+      "saveFailed": "Failed to save",
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "inactive": "Inactive",
+      "allDepartments": "All Departments",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "descriptionEn": "Description (EN)",
+      "descriptionAr": "Description (AR)"
+    },
+    "enums": {
+      "format": {
+        "0": "PDF",
+        "1": "Excel",
+        "2": "CSV"
+      },
+      "period": {
+        "0": "Once",
+        "1": "Daily",
+        "2": "Weekly",
+        "3": "Monthly",
+        "4": "Quarterly",
+        "5": "Yearly"
+      },
+      "scheduleStatus": {
+        "0": "Active",
+        "1": "Paused",
+        "2": "Completed",
+        "3": "Failed"
+      },
+      "dayOfWeek": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "kpiCategory": {
+        "0": "Safety",
+        "1": "Health",
+        "2": "Environment",
+        "3": "Quality",
+        "4": "Training",
+        "5": "Compliance"
+      },
+      "kpiType": {
+        "0": "Lagging",
+        "1": "Leading"
+      }
+    },
+    "dashboard": {
+      "title": "Reports Management",
+      "subtitle": "Generated reports, scheduled reports, and reporting activity",
+      "cards": {
+        "totalReports": "Total Reports",
+        "generatedThisMonth": "Generated This Month",
+        "activeSchedules": "Active Schedules",
+        "activeKpis": "Active KPIs"
+      },
+      "sections": {
+        "reportingActivity": "Reporting Activity",
+        "quickActions": "Quick Actions",
+        "monthlyRate": "Monthly Generation Rate",
+        "kpiOverview": "KPI Overview",
+        "reportsThisMonth": "Reports This Month",
+        "viewAll": "View All",
+        "reportsByCategory": "Reports by Category",
+        "reportsByCategoryHint": "Generated reports mapped to taxonomy categories",
+        "generated": "generated"
+      },
+      "activity": {
+        "totalGenerated": "Total Reports Generated",
+        "generatedThisMonth": "Generated This Month",
+        "scheduledForFuture": "Scheduled for Future",
+        "totalSchedules": "Total Schedules",
+        "totalKpis": "Total KPIs Tracked"
+      },
+      "quickActions": {
+        "generate": "Generate Report",
+        "viewReports": "View Reports",
+        "manageSchedules": "Manage Schedules",
+        "prebuilt": "Prebuilt Reports"
+      }
+    },
+    "list": {
+      "title": "Generated Reports",
+      "subtitle": "reports total",
+      "generateButton": "Generate Report",
+      "searchPlaceholder": "Search reports…",
+      "noItems": "No reports found",
+      "noItemsHint": "Generate your first report to see it here",
+      "columns": {
+        "title": "Title",
+        "type": "Type",
+        "format": "Format",
+        "department": "Department",
+        "created": "Created",
+        "createdBy": "Created By",
+        "actions": "Actions"
+      },
+      "actions": {
+        "download": "Download",
+        "delete": "Delete"
+      },
+      "snackbar": {
+        "downloaded": "Report downloaded successfully",
+        "downloadFailed": "Failed to download report",
+        "deleted": "Report deleted",
+        "deleteFailed": "Failed to delete report"
+      }
+    },
+    "generator": {
+      "title": "Generate Report",
+      "subtitle": "Select a category, then a report type, then configure parameters",
+      "step1": "Category",
+      "step2": "Report",
+      "step3": "Parameters",
+      "noTemplates": "No templates for this report type",
+      "noTemplatesHint": "Create a template first to use the generator",
+      "selectTemplateHint": "Select a template to configure parameters",
+      "selectReportHint": "Select a report type from the list",
+      "templateOptional": "Template (optional — overrides default parameters)",
+      "templateLabel": "Template",
+      "templateRequiredHint": "Required",
+      "reportTitle": "Report Title (optional)",
+      "outputFormat": "Output Format",
+      "generateButton": "Generate & Download",
+      "snackbar": {
+        "success": "Report generated and downloaded",
+        "failed": "Failed to generate report. Please try again.",
+        "unsupported": "This report type is not yet supported by the backend",
+        "templateRequired": "Please select a template before generating"
+      },
+      "fields": {
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "departmentId": "Department",
+        "locationId": "Location"
+      }
+    },
+    "templates": {
+      "title": "Report Templates",
+      "subtitle": "templates",
+      "addButton": "New Template",
+      "searchPlaceholder": "Search templates…",
+      "noItems": "No templates found",
+      "noItemsHint": "Create your first template to get started",
+      "columns": {
+        "name": "Name",
+        "type": "Type",
+        "parameters": "Parameters",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "form": {
+        "addTitle": "New Template",
+        "editTitle": "Edit Template",
+        "classificationTitle": "Report Classification",
+        "namesTitle": "Template Names",
+        "category": "Category",
+        "selectCategory": "Select category…",
+        "reportCode": "Report Type",
+        "selectReport": "Select report…",
+        "categoryRequired": "Category is required",
+        "reportCodeRequired": "Report type is required",
+        "nameEn": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "descriptionEn": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "reportType": "Report Type (number)",
+        "isActive": "Active",
+        "parametersTitle": "Required Parameters",
+        "commonParams": "Common Parameters",
+        "customParamPlaceholder": "Custom parameter name",
+        "addParam": "Add",
+        "paramHint": "Press Enter or click Add"
+      },
+      "snackbar": {
+        "created": "Template created",
+        "updated": "Template updated",
+        "deleted": "Template deleted",
+        "deleteFailed": "Failed to delete template",
+        "toggleSuccess": "Template status updated",
+        "toggleFailed": "Failed to update template status"
+      }
+    },
+    "schedules": {
+      "title": "Report Schedules",
+      "subtitle": "schedules",
+      "addButton": "New Schedule",
+      "searchPlaceholder": "Search schedules…",
+      "noItems": "No schedules found",
+      "noItemsHint": "Create your first schedule to automate report delivery",
+      "columns": {
+        "name": "Name",
+        "period": "Period",
+        "sendTime": "Send Time",
+        "nextRun": "Next Run",
+        "status": "Status",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "form": {
+        "addTitle": "New Schedule",
+        "editTitle": "Edit Schedule",
+        "nameEn": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "category": "Category",
+        "selectCategory": "Select category…",
+        "reportType": "Report Type",
+        "selectReport": "Select report…",
+        "noTemplatesHint": "No active templates — create one first",
+        "format": "Format",
+        "period": "Period",
+        "sendTime": "Send Time",
+        "dayOfWeek": "Day of Week",
+        "dayOfMonth": "Day of Month",
+        "dayOfMonthHint": "1–28",
+        "department": "Department (optional)",
+        "recipients": "Recipients (comma-separated emails)",
+        "recipientsPlaceholder": "user@example.com, manager@example.com",
+        "summary": "Summary"
+      },
+      "actions": {
+        "runNow": "Run Now",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "snackbar": {
+        "created": "Schedule created",
+        "updated": "Schedule updated",
+        "deleted": "Schedule deleted",
+        "deleteFailed": "Failed to delete schedule",
+        "runSuccess": "Schedule triggered successfully",
+        "runFailed": "Failed to run schedule",
+        "toggleSuccess": "Schedule updated",
+        "toggleFailed": "Failed to toggle schedule"
+      },
+      "validation": {
+        "nameRequired": "Name is required",
+        "typeRequired": "Report type is required",
+        "categoryRequired": "Category is required",
+        "reportCodeRequired": "Report type is required",
+        "timeRequired": "Send time is required",
+        "dayOfWeekRequired": "Day of week is required for weekly schedules",
+        "dayOfMonthRequired": "Day of month is required for monthly schedules"
+      }
+    },
+    "kpis": {
+      "title": "KPI Management",
+      "subtitle": "KPIs",
+      "addButton": "New KPI",
+      "searchPlaceholder": "Search KPIs…",
+      "noItems": "No KPIs found",
+      "noItemsHint": "Create your first KPI to start tracking performance",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "category": "Category",
+        "target": "Target",
+        "unit": "Unit",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "form": {
+        "addTitle": "New KPI",
+        "editTitle": "Edit KPI",
+        "code": "Code",
+        "codePlaceholder": "KPI-001",
+        "nameEn": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "descriptionEn": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "category": "Category",
+        "type": "Type",
+        "formula": "Formula",
+        "formulaPlaceholder": "(Incidents / Hours Worked) × 200,000",
+        "dataSource": "Data Source",
+        "dataSourcePlaceholder": "Incident module, HR system",
+        "targetValue": "Target Value",
+        "targetPlaceholder": "0",
+        "unit": "Unit",
+        "unitPlaceholder": "%",
+        "displayOrder": "Display Order",
+        "isActive": "Active"
+      },
+      "snackbar": {
+        "created": "KPI created",
+        "updated": "KPI updated",
+        "deleted": "KPI deleted",
+        "deleteFailed": "Failed to delete KPI",
+        "toggleSuccess": "KPI status updated",
+        "toggleFailed": "Failed to update KPI status"
+      },
+      "validation": {
+        "codeRequired": "Code is required",
+        "nameRequired": "Name is required",
+        "formulaRequired": "Formula is required",
+        "dataSourceRequired": "Data source is required"
+      }
+    },
+    "prebuilt": {
+      "title": "Prebuilt Reports",
+      "subtitle": "One-click export of standard safety reports",
+      "csvExport": "CSV Export",
+      "dateRange": "Date range",
+      "downloadButton": "Download",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "snackbar": {
+        "success": "Report downloaded successfully",
+        "failed": "Failed to download report. Please try again."
+      },
+      "reports": {
+        "employeeFull": {
+          "title": "Employee Full Report",
+          "description": "Complete employee data export including all safety records"
+        },
+        "equipmentDrivers": {
+          "title": "Equipment & Drivers",
+          "description": "Equipment assignments and driver records export"
+        },
+        "openCorrectiveActions": {
+          "title": "Open Corrective Actions",
+          "description": "All open corrective actions requiring attention"
+        },
+        "incidentAnalysis": {
+          "title": "Incident Analysis",
+          "description": "Incident data analysis for the selected period"
+        },
+        "completedTraining": {
+          "title": "Completed Training",
+          "description": "Training completion records and certificates"
+        },
+        "safetyBudget": {
+          "title": "Safety Budget",
+          "description": "Safety budget allocation and expenditure report"
+        }
+      }
     }
   }
 }

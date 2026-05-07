@@ -74,7 +74,15 @@ export interface RiskDict {
     noRisksHint: string
     columns: Record<string, string>
     actions: Record<string, string>
-    filter: { label: string; searchLabel: string; clearAll: string; status: string; department: string; allStatuses: string; allDepartments: string }
+    filter: {
+      label: string
+      searchLabel: string
+      clearAll: string
+      status: string
+      department: string
+      allStatuses: string
+      allDepartments: string
+    }
     delete: { title: string; message: string; success: string; failed: string; failedHasRelated: string }
     snackbar: {
       created: string
@@ -167,6 +175,12 @@ export interface RiskDict {
       sections: Record<string, string>
       fields: Record<string, string>
       subtitles: Record<string, string>
+      review: {
+        title: string
+        subtitle: string
+        sections: Record<string, string>
+        fields: Record<string, string>
+      }
     }
     verification: Record<string, string>
   }
@@ -319,5 +333,27 @@ export interface RiskDict {
     charts: Record<string, string>
     progress: Record<string, string>
     tooltip: Record<string, string>
+  }
+  attachments: {
+    sectionTitle: string
+    sectionSubtitle: string
+    uploadButton: string
+    uploading: string
+    uploadSuccess: string
+    uploadFailed: string
+    deleteSuccess: string
+    deleteFailed: string
+    loadFailed: string
+    empty: string
+    preview: string
+    openFile: string
+    uploadedBy: string
+    previewNotAvailable: string
+    fileSelected: string
+    createFirstTitle: string
+    createFirstHint: string
+    dropzone: { title: string; hint: string }
+    fields: { description: string; descriptionAr: string; descriptionPlaceholder: string }
+    validation: { fileTooLarge: string; fileTypeNotAllowed: string }
   }
 }

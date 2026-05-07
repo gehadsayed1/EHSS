@@ -6,12 +6,12 @@ export const ENDPOINT_PATHS = {
       paged: '/Training/programs/paged',
       byId: (id: string) => `/Training/programs/${id}`,
       updateStatus: (id: string) => `/Training/programs/${id}/status`,
-      toggle: (id: string) => `/Training/programs/${id}/toggle`,
+      toggle: (id: string) => `/Training/programs/${id}/toggle`
     },
     plans: {
       base: '/Training/plans',
       paged: '/Training/plans/paged',
-      byId: (id: string) => `/Training/plans/${id}`,
+      byId: (id: string) => `/Training/plans/${id}`
     },
     sessions: {
       base: '/Training/sessions',
@@ -24,31 +24,31 @@ export const ENDPOINT_PATHS = {
       /** GET /Training/sessions/{id}/attendances */
       sessionAttendances: (id: string) => `/Training/sessions/${id}/attendances`,
       /** POST /Training/sessions/{id}/attendances/bulk */
-      sessionAttendancesBulk: (id: string) => `/Training/sessions/${id}/attendances/bulk`,
+      sessionAttendancesBulk: (id: string) => `/Training/sessions/${id}/attendances/bulk`
     },
     sessionAttachments: {
       download: (id: string) => `/Training/attachments/${id}/download`,
-      byId: (id: string) => `/Training/attachments/${id}`,
+      byId: (id: string) => `/Training/attachments/${id}`
     },
     attendances: {
       base: '/Training/attendances',
       bulk: '/Training/attendances/bulk',
       bySession: (sessionId: string) => `/Training/attendances/session/${sessionId}`,
-      byId: (id: string) => `/Training/attendances/${id}`,
+      byId: (id: string) => `/Training/attendances/${id}`
     },
     evaluations: {
       base: '/Training/evaluations',
       paged: '/Training/evaluations/paged',
-      summary: (sessionId: string) => `/Training/evaluations/session/${sessionId}/summary`,
+      summary: (sessionId: string) => `/Training/evaluations/session/${sessionId}/summary`
     },
     certificates: {
       base: '/Training/certificates',
       paged: '/Training/certificates/paged',
       byId: (id: string) => `/Training/certificates/${id}`,
       upload: (id: string) => `/Training/certificates/${id}/upload`,
-      download: (id: string) => `/Training/certificates/${id}/download`,
+      download: (id: string) => `/Training/certificates/${id}/download`
     },
-    employeeRecord: (employeeId: string) => `/Training/employee/${employeeId}/record`,
+    employeeRecord: (employeeId: string) => `/Training/employee/${employeeId}/record`
   },
   auth: {
     register: '/Auth/register'
@@ -120,7 +120,11 @@ export const ENDPOINT_PATHS = {
     jsa: '/Risk/jsas',
     jsaPaged: '/Risk/jsas/paged',
     hazards: '/Risk/hazards',
-    reviews: '/Risk/reviews'
+    reviews: '/Risk/reviews',
+    hazardAttachments: (hazardId: string) => `/Risk/hazards/${hazardId}/attachments`,
+    hazardAttachmentDelete: (attachmentId: string) => `/Risk/hazards/attachments/${attachmentId}`,
+    controlAttachments: (controlId: string) => `/Risk/controls/${controlId}/attachments`,
+    controlAttachmentDelete: (attachmentId: string) => `/Risk/controls/attachments/${attachmentId}`
   },
   operationsSafety: {
     inspections: '/Inspections',
@@ -210,5 +214,39 @@ export const ENDPOINT_PATHS = {
     calculateAndSave: '/Niosh/calculate-and-save',
     analyses: '/Niosh/analyses',
     byId: (id: string) => `/Niosh/analysis/${id}`
+  },
+
+  reports: {
+    statistics: '/Reports/statistics',
+    list: '/Reports',
+    byId: (id: string) => `/Reports/${id}`,
+    download: (id: string) => `/Reports/${id}/download`,
+    generate: '/Reports/generate',
+    generateNumber: '/Reports/generate-number',
+    templates: {
+      list: '/Reports/templates',
+      byId: (id: string) => `/Reports/templates/${id}`,
+      toggle: (id: string) => `/Reports/templates/${id}/toggle`
+    },
+    schedules: {
+      list: '/Reports/schedules',
+      byId: (id: string) => `/Reports/schedules/${id}`,
+      toggle: (id: string) => `/Reports/schedules/${id}/toggle`,
+      run: (id: string) => `/Reports/schedules/${id}/run`
+    },
+    kpis: {
+      list: '/Reports/kpis',
+      byId: (id: string) => `/Reports/kpis/${id}`,
+      toggle: (id: string) => `/Reports/kpis/${id}/toggle`,
+      values: (id: string) => `/Reports/kpis/${id}/values`
+    },
+    prebuilt: {
+      employeeFull: '/Reports/generate/employee-full',
+      equipmentDrivers: '/Reports/generate/equipment-drivers',
+      openCorrectiveActions: '/Reports/generate/open-corrective-actions',
+      incidentAnalysis: '/Reports/generate/incident-analysis',
+      completedTraining: '/Reports/generate/completed-training',
+      safetyBudget: '/Reports/generate/safety-budget'
+    }
   }
 }

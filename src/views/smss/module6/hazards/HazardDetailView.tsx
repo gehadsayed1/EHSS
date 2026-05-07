@@ -30,6 +30,7 @@ import { deleteHazardAction } from '@/server/actions/hazardActions'
 import HazardModal from './HazardModal'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import AttachmentStep from '../components/AttachmentStep'
 
 type Props = { id: string }
 
@@ -38,8 +39,8 @@ const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'e
   if (status === 1) return 'warning'
   if (status === 2) return 'warning'
   if (status === 3) return 'error'
-  
-return 'default'
+
+  return 'default'
 }
 
 // ─── Detail field ─────────────────────────────────────────────────────────────
@@ -156,11 +157,10 @@ const HazardDetailView = ({ id }: Props) => {
       if (site) return isAr ? site.nameAr || site.name : site.name
     }
 
-
     // Hide Arabic-only fallback in English mode
     if (!isAr && isArabicOnly(fallbackName)) return null
-    
-return fallbackName
+
+    return fallbackName
   }
 
   // Resolve department name with locale awareness
@@ -172,8 +172,8 @@ return fallbackName
 
     // Hide Arabic-only fallback in English mode
     if (!isAr && isArabicOnly(fallbackName)) return null
-    
-return fallbackName ?? null
+
+    return fallbackName ?? null
   }
 
   // Fetch sites for the edit modal
@@ -201,7 +201,6 @@ return fallbackName ?? null
     getHazardById(id)
       .then(h => {
         setHazard(h)
-
 
         // Fetch linked risk details if present
         if (h.riskRegisterId) {
@@ -252,15 +251,6 @@ return fallbackName ?? null
       </Alert>
     )
   }
-
-  const controls = hazard.controls ?? []
-
-  const controlTypeLabel = (type: number, name?: string) => name || d?.controlTypes?.[String(type)] || `Type ${type}`
-
-  const controlsChipLabel =
-    controls.length === 1
-      ? (d?.controlsChip ?? '{count} control').replace('{count}', '1')
-      : (d?.controlsChipPlural ?? '{count} controls').replace('{count}', String(controls.length))
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
@@ -337,15 +327,6 @@ return fallbackName ?? null
                   color={getStatusColor(hazard.status)}
                   sx={{ fontWeight: 700 }}
                 />
-                {controls.length > 0 && (
-                  <Chip
-                    label={controlsChipLabel}
-                    size='small'
-                    color='success'
-                    variant='tonal'
-                    sx={{ fontWeight: 600 }}
-                  />
-                )}
               </Box>
               <Stack direction='row' spacing={2} flexWrap='wrap' useFlexGap>
                 {hazard.hazardNumber && (
@@ -483,91 +464,15 @@ return fallbackName ?? null
         </CardContent>
       </Card>
 
-      {/* ── Controls ── */}
+      {/* ── Attachments ── */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: '24px !important' }}>
           <SectionHeader
-            icon='ri-shield-check-line'
-            label={s?.controlMeasures ?? 'Control Measures'}
-            color='success'
-            count={controls.length}
+            icon='ri-attachment-line'
+            label={t?.attachments?.sectionTitle ?? 'Attachments'}
+            color='primary'
           />
-
-          {controls.length === 0 ? (
-            <Box sx={{ py: 4, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 1.5 }}>
-              <i className='ri-shield-line' style={{ fontSize: 32, opacity: 0.2 }} />
-              <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
-                {d?.controls?.noControls ?? 'No control measures defined. Edit this hazard to add controls.'}
-              </Typography>
-            </Box>
-          ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              {controls.map((ctrl, ci) => (
-                <Box
-                  key={ctrl.id ?? ci}
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    border: '1px solid',
-                    borderColor: 'success.light',
-                    borderLeft: '3px solid',
-                    borderLeftColor: 'success.main',
-                    bgcolor: 'background.paper'
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: ctrl.description ? 1 : 0 }}>
-                    <Box
-                      sx={{
-                        width: 22,
-                        height: 22,
-                        borderRadius: '50%',
-                        bgcolor: 'success.main',
-                        color: '#fff',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '0.65rem',
-                        fontWeight: 700,
-                        flexShrink: 0
-                      }}
-                    >
-                      {ci + 1}
-                    </Box>
-                    <Chip
-                      label={
-                        d?.controlTypes?.[String(ctrl.controlType)] ??
-                        ctrl.controlTypeName ??
-                        `Type ${ctrl.controlType}`
-                      }
-                      size='small'
-                      color='success'
-                      variant='tonal'
-                      sx={{ fontWeight: 700, fontSize: '0.72rem' }}
-                    />
-                    {(ctrl.requiredPPE ?? []).map(ppe => (
-                      <Chip key={ppe} label={ppe} size='small' variant='outlined' sx={{ fontSize: '0.7rem' }} />
-                    ))}
-                  </Box>
-                  {ctrl.description && (
-                    <Box sx={{ pl: 4.5 }}>
-                      <Typography variant='body2'>{ctrl.description}</Typography>
-                      {ctrl.descriptionAr && (
-                        <Typography
-                          variant='caption'
-                          color='text.secondary'
-                          dir='rtl'
-                          display='block'
-                          sx={{ mt: 0.25 }}
-                        >
-                          {ctrl.descriptionAr}
-                        </Typography>
-                      )}
-                    </Box>
-                  )}
-                </Box>
-              ))}
-            </Box>
-          )}
+          <AttachmentStep sourceType='Hazard' sourceId={hazard.id} isEdit />
         </CardContent>
       </Card>
 
@@ -713,7 +618,6 @@ return fallbackName ?? null
                 </Button>
               </Box>
             ) : (
-
               /* Still loading linked risk details */
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <CircularProgress size={16} color='info' />

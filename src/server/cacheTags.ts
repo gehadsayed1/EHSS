@@ -92,5 +92,25 @@ export const CACHE_TAGS = {
   /** Invalidate: calculate-and-save, delete */
   niosh: 'niosh',
   /** Invalidate: update of a specific NIOSH analysis record */
-  nioshById: (id: string) => `niosh-${id}`
+  nioshById: (id: string) => `niosh-${id}`,
+
+  // ── Reports domain ─────────────────────────────────────────────────────────
+  /** Invalidate: generate, delete */
+  reports: 'reports',
+  /** Invalidate: update of a specific report record */
+  reportById: (id: string) => `report-${id}`,
+  /** Invalidate: create, update, delete, toggle of templates */
+  reportTemplates: 'report-templates',
+  /** Invalidate: update of a specific template */
+  reportTemplateById: (id: string) => `report-template-${id}`,
+  /** Invalidate: create, update, delete, toggle of schedules */
+  reportSchedules: 'report-schedules',
+  /** Invalidate: update of a specific schedule */
+  reportScheduleById: (id: string) => `report-schedule-${id}`,
+  /** Invalidate: create, update, delete, toggle of KPIs */
+  reportKpis: 'report-kpis',
+  /** Invalidate: update of a specific KPI */
+  reportKpiById: (id: string) => `report-kpi-${id}`,
+  /** Invalidate: any mutation that changes report aggregate counts */
+  reportStatistics: 'report-statistics'
 } as const

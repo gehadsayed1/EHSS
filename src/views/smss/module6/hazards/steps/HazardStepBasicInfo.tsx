@@ -125,13 +125,6 @@ const HazardStepBasicInfo = ({
 
   const selectedSite = sites.find(site => site.id === form.locationId) ?? null
 
-  const SOURCE_OPTIONS = sites.map(s => ({
-    value: s.id,
-    label: locale === 'ar' ? s.nameAr || s.name : s.name
-  }))
-
-  const selectedSource = SOURCE_OPTIONS.find(o => o.value === form.sourceId) ?? null
-
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Page heading */}
@@ -380,25 +373,46 @@ const HazardStepBasicInfo = ({
                 />
               </Grid>
 
-              {/* Source — Location */}
+              {/* Source category */}
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Autocomplete
-                  options={SOURCE_OPTIONS}
-                  getOptionLabel={o => o.label}
-                  isOptionEqualToValue={(o, v) => o.value === v.value}
-                  value={selectedSource}
-                  onChange={(_, v) => patch({ source: v?.label ?? '', sourceId: v?.value ?? '' })}
+                  options={[
+                    t?.hazard?.form?.fields?.sourceNone ?? 'None',
+                    ...((Object.values(t?.hazard?.form?.sourceOptions ?? {}) as string[]).length > 0
+                      ? (Object.values(t?.hazard?.form?.sourceOptions ?? {}) as string[])
+                      : ['Incident', 'Observation', 'Inspection'])
+                  ]}
+                  value={form.source || (t?.hazard?.form?.fields?.sourceNone ?? 'None')}
+                  onChange={(_, v) => {
+                    const none = t?.hazard?.form?.fields?.sourceNone ?? 'None'
+                    patch({ source: v === none ? '' : (v ?? '') })
+                  }}
+                  disableClearable
                   renderOption={(props, o) => {
                     const { key, ...r } = props
                     return (
                       <Box key={key} component='li' {...r}>
-                        <Typography variant='body1'>{o.label}</Typography>
+                        <Typography variant='body1'>{o}</Typography>
                       </Box>
                     )
                   }}
-                  renderInput={p => <TextField {...p} label={f?.source ?? 'Source Location'} sx={fieldSx} />}
+                  renderInput={p => <TextField {...p} label={f?.source ?? 'Source'} sx={fieldSx} />}
                 />
               </Grid>
+
+              {/* Source ID — free-text reference to the source record */}
+              {form.source && (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    fullWidth
+                    label={f?.sourceId ?? 'Source Reference ID'}
+                    value={form.sourceId}
+                    onChange={e => patch({ sourceId: e.target.value })}
+                    placeholder='e.g. INC-2026-001'
+                    sx={fieldSx}
+                  />
+                </Grid>
+              )}
             </Grid>
           </Box>
         </>
