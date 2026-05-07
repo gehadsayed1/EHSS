@@ -30,12 +30,13 @@ import { toast } from 'react-hot-toast'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useTrainingCertificates } from '@/hooks/useTrainingCertificates'
-import { getEmployeesAll } from '@/services/employeesService'
+import { getUsers } from '@/services/usersService'
 import { getProgramsList } from '@/services/training/programs'
 import {
   deleteCertificate,
   downloadCertificate,
   getExpiringCertificates,
+  uploadCertificateFile,
   type TrainingCertificate
 } from '@/services/training/certificates'
 import type { TrainingProgram } from '@/types/training'
@@ -143,6 +144,7 @@ const CertificatesList = () => {
   const [deleteTarget, setDeleteTarget] = useState<TrainingCertificate | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [downloading, setDownloading] = useState<string | null>(null)
+  const [uploadingId, setUploadingId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!error) return
@@ -166,26 +168,19 @@ const CertificatesList = () => {
   }, [])
 
   useEffect(() => {
-    const mapEmployees = (list: unknown): EmployeeOption[] => {
+    const mapUsers = (list: unknown): EmployeeOption[] => {
       if (!Array.isArray(list)) return []
       const seen = new Set<string>()
       const out: EmployeeOption[] = []
 
       for (const raw of list as Record<string, unknown>[]) {
-        const id = String(raw.id ?? raw.employeeId ?? '')
+        const id = String(raw.id ?? '')
         if (!id || seen.has(id)) continue
+        if (raw.isActive === false) continue
         seen.add(id)
         const primary =
           locale === 'ar' ? (raw.fullNameAr ?? raw.fullName) : (raw.fullName ?? raw.fullNameAr)
-        const label = String(
-          primary ??
-            raw.name ??
-            raw.employeeName ??
-            raw.englishName ??
-            raw.email ??
-            raw.employeeNumber ??
-            id
-        )
+        const label = String(primary ?? raw.userName ?? raw.email ?? id)
         out.push({ id, label })
       }
 
@@ -197,10 +192,10 @@ const CertificatesList = () => {
     const loadLookups = async () => {
       setLookupsLoading(true)
       try {
-        const [empsR, progsR] = await Promise.allSettled([getEmployeesAll(), getProgramsList()])
+        const [empsR, progsR] = await Promise.allSettled([getUsers(), getProgramsList()])
 
         if (empsR.status === 'fulfilled') {
-          setEmployeeOptions(mapEmployees(empsR.value))
+          setEmployeeOptions(mapUsers(empsR.value))
         } else {
           console.error(empsR.reason)
           setEmployeeOptions([])
@@ -258,6 +253,20 @@ const CertificatesList = () => {
       toast.error(shared.deleteFailed || 'Failed to delete')
     } finally {
       setDeleting(false)
+    }
+  }
+
+  const handleUpload = async (cert: TrainingCertificate, file: File) => {
+    try {
+      setUploadingId(cert.id)
+      await uploadCertificateFile(cert.id, file)
+      toast.success(shared.messages?.success || (locale === 'ar' ? 'تم رفع الملف' : 'File uploaded'))
+      await refresh()
+    } catch (e) {
+      console.error(e)
+      toast.error(shared.messages?.error || (locale === 'ar' ? 'فشل رفع الملف' : 'Upload failed'))
+    } finally {
+      setUploadingId(null)
     }
   }
 
@@ -466,7 +475,7 @@ const CertificatesList = () => {
                 <TableCell>{t.issueDate || (locale === 'ar' ? 'تاريخ الإصدار' : 'Issue Date')}</TableCell>
                 <TableCell>{t.expiryDate || (locale === 'ar' ? 'تاريخ الانتهاء' : 'Expiry Date')}</TableCell>
                 <TableCell>{t.status || (locale === 'ar' ? 'الحالة' : 'Status')}</TableCell>
-                <TableCell align='right'>{shared.actions || (locale === 'ar' ? 'إجراءات' : 'Actions')}</TableCell>
+                <TableCell align='center'>{shared.actions || (locale === 'ar' ? 'إجراءات' : 'Actions')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -501,8 +510,8 @@ const CertificatesList = () => {
                       <Chip label={locale === 'ar' ? 'بدون ملف' : 'No File'} color='default' size='small' variant='tonal' />
                     )}
                   </TableCell>
-                  <TableCell align='right' onClick={e => e.stopPropagation()}>
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                  <TableCell align='center' onClick={e => e.stopPropagation()}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
                       {cert.fileUrl && (
                         <Tooltip title={t.download || (locale === 'ar' ? 'تحميل' : 'Download')}>
                           <IconButton
@@ -515,6 +524,26 @@ const CertificatesList = () => {
                           </IconButton>
                         </Tooltip>
                       )}
+                      <Tooltip title={t.uploadFile || (locale === 'ar' ? 'رفع ملف' : 'Upload file')}>
+                        <IconButton
+                          size='small'
+                          color='secondary'
+                          component='label'
+                          disabled={uploadingId === cert.id}
+                        >
+                          {uploadingId === cert.id ? <CircularProgress size={16} /> : <i className='ri-upload-2-line' />}
+                          <input
+                            hidden
+                            type='file'
+                            accept='.pdf,image/*'
+                            onChange={e => {
+                              const file = e.target.files?.[0]
+                              e.currentTarget.value = ''
+                              if (file) void handleUpload(cert, file)
+                            }}
+                          />
+                        </IconButton>
+                      </Tooltip>
                       <Tooltip title={shared.delete || (locale === 'ar' ? 'حذف' : 'Delete')}>
                         <IconButton size='small' color='error' onClick={() => setDeleteTarget(cert)}>
                           <i className='ri-delete-bin-line' />
@@ -540,7 +569,11 @@ const CertificatesList = () => {
         </Card>
       )}
 
-      <CertificateFormDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onRefresh={refresh} />
+      <CertificateFormDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        onRefresh={refresh}
+      />
 
       <DeleteConfirmDialog
         open={!!deleteTarget}

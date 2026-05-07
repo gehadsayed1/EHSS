@@ -20,10 +20,10 @@ import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { getEmployeesAll } from '@/services/employeesService'
+import { getUsers } from '@/services/usersService'
 import { getProgramsList } from '@/services/training/programs'
 import { getSessionsPaged } from '@/services/training/sessions'
-import { createCertificate, uploadCertificateFile } from '@/services/training/certificates'
+import { createCertificate, updateCertificate, type TrainingCertificate } from '@/services/training/certificates'
 import type { TrainingProgram, TrainingSession } from '@/types/training'
 
 interface EmployeeOption { id: string; label: string }
@@ -36,7 +36,6 @@ interface FormValues {
   issueDate: Date | null
   expiryDate: Date | null
   notes: string
-  file: File | null
 }
 
 const DEFAULT: FormValues = {
@@ -45,17 +44,17 @@ const DEFAULT: FormValues = {
   sessionId: '',
   issueDate: new Date(),
   expiryDate: null,
-  notes: '',
-  file: null
+  notes: ''
 }
 
 interface Props {
   open: boolean
   onClose: () => void
   onRefresh: () => void
+  initialData?: TrainingCertificate | null
 }
 
-const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
+const CertificateFormDrawer = ({ open, onClose, onRefresh, initialData }: Props) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
   const t = (dictionary as any)?.training?.certificates || {}
@@ -72,30 +71,34 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
   useEffect(() => {
     if (!open) return
 
-    reset(DEFAULT)
+    reset({
+      employeeId: initialData?.employeeId || '',
+      programId: initialData?.programId || '',
+      sessionId: initialData?.sessionId || '',
+      issueDate: initialData?.issueDate ? new Date(initialData.issueDate) : new Date(),
+      expiryDate: initialData?.expiryDate ? new Date(initialData.expiryDate) : null,
+      notes: initialData?.notes || ''
+    })
 
-    const mapEmployees = (list: unknown): EmployeeOption[] => {
+    const mapUsers = (list: unknown): EmployeeOption[] => {
       if (!Array.isArray(list)) return []
       const seen = new Set<string>()
       const out: EmployeeOption[] = []
 
       for (const raw of list as Record<string, unknown>[]) {
-        const id = String(raw.id ?? raw.employeeId ?? '')
+        const id = String(raw.id ?? '')
+
         if (!id || seen.has(id)) continue
+        if (raw.isActive === false) continue
         seen.add(id)
+
         const primary =
           locale === 'ar'
             ? (raw.fullNameAr ?? raw.fullName)
             : (raw.fullName ?? raw.fullNameAr)
-        const label = String(
-          primary ??
-            raw.name ??
-            raw.employeeName ??
-            raw.englishName ??
-            raw.email ??
-            raw.employeeNumber ??
-            id
-        )
+
+        const label = String(primary ?? raw.userName ?? raw.email ?? id)
+
         out.push({ id, label })
       }
 
@@ -104,16 +107,18 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
 
     const load = async () => {
       setLoadingLookups(true)
+
       try {
         const [empsR, progsR, sessR] = await Promise.allSettled([
-          getEmployeesAll(),
+          getUsers(),
           getProgramsList(),
+
           // لا نفلتر بالحالة فقط «مكتمل» — الـ API قد يستخدم قيمًا مختلفة فيُرجع 0 صفوف
           getSessionsPaged({ page: 1, pageSize: 200 })
         ])
 
         if (empsR.status === 'fulfilled') {
-          setEmployees(mapEmployees(empsR.value))
+          setEmployees(mapUsers(empsR.value))
         } else {
           console.error(empsR.reason)
           setEmployees([])
@@ -130,10 +135,12 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
 
         if (sessR.status === 'fulfilled') {
           const items = sessR.value?.items ?? []
+
           setSessions(
             items
               .map((s: TrainingSession) => {
                 const id = String(s.id ?? '')
+
                 const label =
                   `${s.sessionNumber ?? ''} — ${locale === 'ar' ? (s.programNameAr ?? s.programName) : (s.programName ?? s.programNameAr)}`.trim() ||
                   id
@@ -153,7 +160,7 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
     }
 
     void load()
-  }, [open, locale, reset])
+  }, [open, locale, reset, initialData])
 
   const handleClose = () => {
     if (!saving) {
@@ -165,30 +172,33 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
   const onSubmit = async (data: FormValues) => {
     try {
       setSaving(true)
-      const pad = (n: number) => String(n).padStart(2, '0')
+      const toISO = (d: Date | null) => (d ? d.toISOString() : undefined)
 
-      const toISO = (d: Date | null) =>
-        d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T00:00:00` : undefined
-
-      const cert = await createCertificate({
+      const payload = {
         employeeId: data.employeeId,
         programId: data.programId,
-        sessionId: data.sessionId || undefined,
+        sessionId: data.sessionId || '',
         issueDate: toISO(data.issueDate)!,
         expiryDate: toISO(data.expiryDate),
-        notes: data.notes || undefined
-      })
-
-      if (data.file) {
-        try {
-          await uploadCertificateFile(cert.id, data.file)
-        } catch (e) {
-          console.error('File upload failed:', e)
-          toast.error(locale === 'ar' ? 'تم الإنشاء لكن فشل رفع الملف' : 'Created but file upload failed')
-        }
+        notes: data.notes ?? ''
       }
 
-      toast.success(shared.messages?.success || (locale === 'ar' ? 'تم الإصدار بنجاح' : 'Certificate issued'))
+      if (initialData?.id) {
+        await updateCertificate({ id: initialData.id, ...payload })
+      } else {
+        await createCertificate(payload)
+      }
+
+      toast.success(
+        shared.messages?.success ||
+          (initialData?.id
+            ? locale === 'ar'
+              ? 'تم تحديث الشهادة بنجاح'
+              : 'Certificate updated'
+            : locale === 'ar'
+              ? 'تم الإصدار بنجاح'
+              : 'Certificate issued')
+      )
       reset(DEFAULT)
       onClose()
       onRefresh()
@@ -211,7 +221,9 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 3, py: 2.5, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant='h6' fontWeight={700}>
-          {t.issue || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
+          {initialData?.id
+            ? t.editCertificate || (locale === 'ar' ? 'تعديل الشهادة' : 'Edit Certificate')
+            : t.issue || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
         </Typography>
         <IconButton onClick={handleClose} disabled={saving} size='small'>
           <i className='ri-close-line' />
@@ -220,11 +232,6 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
 
       <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
-          {loadingLookups ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-              <CircularProgress size={28} />
-            </Box>
-          ) : null}
           {/* Employee */}
           <Controller
             name='employeeId'
@@ -277,7 +284,9 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
                     (locale === 'ar' ? (p.nameAr?.trim() || p.name?.trim()) : (p.name?.trim() || p.nameAr?.trim())) ||
                     p.programNumber ||
                     '—'
-                  return (
+
+                  
+return (
                     <MenuItem key={p.id} value={p.id}>
                       {label}
                     </MenuItem>
@@ -371,32 +380,6 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
             )}
           />
 
-          {/* File upload */}
-          <Controller
-            name='file'
-            control={control}
-            render={({ field: { onChange, value } }) => (
-              <Box>
-                <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 1 }}>
-                  {t.uploadFile || (locale === 'ar' ? 'رفع ملف الشهادة (اختياري)' : 'Upload Certificate File (optional)')}
-                </Typography>
-                <Button
-                  component='label'
-                  variant='outlined'
-                  startIcon={<i className='ri-upload-line' />}
-                  fullWidth
-                >
-                  {value ? (value as File).name : (locale === 'ar' ? 'اختر ملف PDF' : 'Choose PDF file')}
-                  <input
-                    type='file'
-                    hidden
-                    accept='.pdf,image/*'
-                    onChange={e => onChange(e.target.files?.[0] || null)}
-                  />
-                </Button>
-              </Box>
-            )}
-          />
         </Box>
 
         {/* Footer */}
@@ -405,7 +388,13 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh }: Props) => {
             {shared.cancel || (locale === 'ar' ? 'إلغاء' : 'Cancel')}
           </Button>
           <Button type='submit' disabled={saving} variant='contained'>
-            {saving ? <CircularProgress size={22} color='inherit' /> : (t.issue || (locale === 'ar' ? 'إصدار' : 'Issue'))}
+            {saving ? (
+              <CircularProgress size={22} color='inherit' />
+            ) : initialData?.id ? (
+              t.save || (locale === 'ar' ? 'حفظ' : 'Save')
+            ) : (
+              t.issue || (locale === 'ar' ? 'إصدار' : 'Issue')
+            )}
           </Button>
         </Box>
       </form>

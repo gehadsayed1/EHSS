@@ -101,7 +101,16 @@ const AttendanceBulkAddDialog = ({
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth PaperProps={{ sx: { borderRadius: 0 } }}>
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          pb: 2,
+          borderBottom: '1px solid',
+          borderColor: 'divider'
+        }}
+      >
         <Typography variant='h6' component='span' fontWeight={700}>
           {tSess.bulkAddAttendance || (locale === 'ar' ? 'إضافة حضور (مجموعة)' : 'Bulk add attendance')}
         </Typography>
@@ -131,8 +140,7 @@ const AttendanceBulkAddDialog = ({
               {...params}
               label={tAtt.selectUser || (locale === 'ar' ? 'المتدربون' : 'Trainees')}
               placeholder={
-                tSess.bulkAddSelectPlaceholder ||
-                (locale === 'ar' ? 'اختر واحداً أو أكثر…' : 'Select one or more…')
+                tSess.bulkAddSelectPlaceholder || (locale === 'ar' ? 'اختر واحداً أو أكثر…' : 'Select one or more…')
               }
               sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }}
             />
@@ -150,7 +158,13 @@ const AttendanceBulkAddDialog = ({
       </DialogContent>
 
       <DialogActions sx={{ p: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-        <Button onClick={handleClose} disabled={saving} variant='outlined' color='secondary' sx={{ borderRadius: '8px', px: 3 }}>
+        <Button
+          onClick={handleClose}
+          disabled={saving}
+          variant='outlined'
+          color='secondary'
+          sx={{ borderRadius: '8px', px: 3 }}
+        >
           {shared.cancel || 'Cancel'}
         </Button>
         <Button

@@ -28,6 +28,10 @@ export interface CreateCertificateRequest {
   notes?: string
 }
 
+export interface UpdateCertificateRequest extends CreateCertificateRequest {
+  id: string
+}
+
 export type GetCertificatesPagedParams = {
   page?: number
   pageSize?: number
@@ -118,6 +122,23 @@ function pickItemsArray(d: Record<string, unknown>): unknown[] {
   }
 
   return []
+}
+
+function unwrapEntityPayload(raw: unknown): Record<string, unknown> | null {
+  const parsed = parseJsonIfString(raw)
+  if (!parsed || typeof parsed !== 'object') return null
+
+  let o = parsed as Record<string, unknown>
+  for (let depth = 0; depth < 4; depth++) {
+    const inner =
+      (o.data && typeof o.data === 'object' ? o.data : null) ??
+      (o.result && typeof o.result === 'object' ? o.result : null) ??
+      (o.payload && typeof o.payload === 'object' ? o.payload : null)
+    if (!inner || inner === o) break
+    o = inner as Record<string, unknown>
+  }
+
+  return o
 }
 
 /** Map API row (camelCase or PascalCase) to our TrainingCertificate shape. */
@@ -219,25 +240,34 @@ export const getCertificatesPaged = async (
 
 export const getCertificates = async (params?: { employeeId?: string }): Promise<TrainingCertificate[]> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.training.certificates.base, { params })
-
-
-return Array.isArray(response.data) ? response.data : response.data?.items ?? []
+  const parsed = parseJsonIfString(response.data)
+  if (Array.isArray(parsed)) return parsed.map(mapCertificateApiRow).filter((x): x is TrainingCertificate => x != null)
+  if (parsed && typeof parsed === 'object') {
+    const items = pickItemsArray(parsed as Record<string, unknown>)
+    return items.map(mapCertificateApiRow).filter((x): x is TrainingCertificate => x != null)
+  }
+  return []
 }
 
 export const getExpiringCertificates = async (days = 30): Promise<TrainingCertificate[]> => {
   const response = await axiosInstance.get(`${ENDPOINT_PATHS.training.certificates.base}/expiring`, {
     params: { days }
   })
-
-
-return Array.isArray(response.data) ? response.data : response.data?.items ?? []
+  const parsed = parseJsonIfString(response.data)
+  if (Array.isArray(parsed)) return parsed.map(mapCertificateApiRow).filter((x): x is TrainingCertificate => x != null)
+  if (parsed && typeof parsed === 'object') {
+    const items = pickItemsArray(parsed as Record<string, unknown>)
+    return items.map(mapCertificateApiRow).filter((x): x is TrainingCertificate => x != null)
+  }
+  return []
 }
 
 export const getCertificateById = async (id: string): Promise<TrainingCertificate> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.training.certificates.byId(id))
-
-
-return response.data
+  const o = unwrapEntityPayload(response.data)
+  const mapped = mapCertificateApiRow(o)
+  if (!mapped) throw new Error('Invalid certificate payload')
+  return mapped
 }
 
 export const generateCertificateNumber = async (): Promise<string> => {
@@ -249,18 +279,32 @@ return typeof response.data === 'string' ? response.data : response.data?.certif
 
 export const createCertificate = async (data: CreateCertificateRequest): Promise<TrainingCertificate> => {
   const response = await axiosInstance.post(ENDPOINT_PATHS.training.certificates.base, data)
+  const o = unwrapEntityPayload(response.data)
+  const mapped = mapCertificateApiRow(o)
+  if (!mapped) throw new Error('Invalid certificate payload')
+  return mapped
+}
 
-
-return response.data
+export const updateCertificate = async (data: UpdateCertificateRequest): Promise<TrainingCertificate> => {
+  const response = await axiosInstance.put(ENDPOINT_PATHS.training.certificates.byId(data.id), {
+    employeeId: data.employeeId,
+    programId: data.programId,
+    sessionId: data.sessionId,
+    issueDate: data.issueDate,
+    expiryDate: data.expiryDate,
+    notes: data.notes
+  })
+  const o = unwrapEntityPayload(response.data)
+  const mapped = mapCertificateApiRow(o)
+  if (!mapped) throw new Error('Invalid certificate payload')
+  return mapped
 }
 
 export const uploadCertificateFile = async (id: string, file: File): Promise<void> => {
   const form = new FormData()
 
   form.append('file', file)
-  await axiosInstance.post(ENDPOINT_PATHS.training.certificates.upload(id), form, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  })
+  await axiosInstance.post(ENDPOINT_PATHS.training.certificates.upload(id), form)
 }
 
 export const downloadCertificate = async (id: string): Promise<Blob> => {

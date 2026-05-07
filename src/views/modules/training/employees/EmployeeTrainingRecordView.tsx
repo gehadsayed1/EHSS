@@ -109,7 +109,7 @@ const EmployeeTrainingRecordView = () => {
           <i className='ri-arrow-left-line' />
         </IconButton>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant='overline' color='text.secondary' fontWeight={700} letterSpacing={1}>
+          <Typography variant='h5' color='text.secondary' fontWeight={800} sx={{ lineHeight: 1.2 }}>
             {t.title || (locale === 'ar' ? 'سجل تدريبي للموظف' : 'Employee Training Record')}
           </Typography>
           <Typography variant='h4' fontWeight={800} sx={{ mt: 0.5 }}>
