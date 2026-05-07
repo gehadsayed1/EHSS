@@ -26,6 +26,9 @@ import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { ReportStatistics } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
+import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
+import { getCategoryForReport } from '@/configs/reportTaxonomy'
 
 interface Props {
   initialStatistics?: ReportStatistics | null
@@ -352,6 +355,99 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
                       </Box>
                     ))}
               </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Reports by Category — taxonomy + real API data merged */}
+        <Grid size={{ xs: 12 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
+            <CardHeader
+              title={t?.dashboard?.sections?.reportsByCategory ?? 'Reports by Category'}
+              subheader={
+                <Typography variant='caption' color='text.secondary'>
+                  {loading
+                    ? (t?.common?.loading ?? 'Loading…')
+                    : (t?.dashboard?.sections?.reportsByCategoryHint ??
+                      'Generated reports mapped to taxonomy categories')}
+                </Typography>
+              }
+            />
+            <CardContent>
+              <Grid container spacing={2}>
+                {REPORT_TAXONOMY.map(cat => {
+                  // Aggregate generated report counts for this category from API data
+                  let generatedCount = 0
+                  if (data?.reportsByType) {
+                    Object.entries(data.reportsByType).forEach(([apiTypeStr, count]) => {
+                      const apiType = Number(apiTypeStr)
+                      const code = mapApiTypeToReportCode(apiType)
+                      if (code) {
+                        const reportCat = getCategoryForReport(code)
+                        if (reportCat?.key === cat.key) {
+                          generatedCount += count as number
+                        }
+                      }
+                    })
+                  }
+
+                  return (
+                    <Grid key={cat.key} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+                      <Box
+                        sx={{
+                          p: 2,
+                          borderRadius: '12px',
+                          border: '1px solid',
+                          borderColor: generatedCount > 0 ? cat.color : 'divider',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1.5,
+                          transition: 'border-color 0.15s',
+                          '&:hover': { borderColor: cat.color }
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: 38,
+                            height: 38,
+                            borderRadius: '10px',
+                            bgcolor: `${cat.color}15`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                          }}
+                        >
+                          <i className={cat.icon} style={{ fontSize: 18, color: cat.color }} />
+                        </Box>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography variant='body2' fontWeight={700} noWrap>
+                            {cat.name}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary' noWrap sx={{ display: 'block' }}>
+                            {cat.nameAr}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
+                          {/* Report definitions count */}
+                          <Chip
+                            label={cat.reports.length}
+                            size='small'
+                            sx={{ bgcolor: `${cat.color}15`, color: cat.color, fontWeight: 700, minWidth: 28 }}
+                          />
+                          {/* Generated count from API — only show when data available */}
+                          {!loading && generatedCount > 0 && (
+                            <Typography variant='caption' color='text.secondary' sx={{ fontSize: '0.65rem' }}>
+                              {generatedCount} {t?.dashboard?.sections?.generated ?? 'generated'}
+                            </Typography>
+                          )}
+                          {loading && <Skeleton width={32} height={16} />}
+                        </Box>
+                      </Box>
+                    </Grid>
+                  )
+                })}
+              </Grid>
             </CardContent>
           </Card>
         </Grid>

@@ -4343,7 +4343,10 @@
         "monthlyRate": "Monthly Generation Rate",
         "kpiOverview": "KPI Overview",
         "reportsThisMonth": "Reports This Month",
-        "viewAll": "View All"
+        "viewAll": "View All",
+        "reportsByCategory": "Reports by Category",
+        "reportsByCategoryHint": "Generated reports mapped to taxonomy categories",
+        "generated": "generated"
       },
       "activity": {
         "totalGenerated": "Total Reports Generated",
@@ -4388,18 +4391,25 @@
     },
     "generator": {
       "title": "Generate Report",
-      "subtitle": "Select a template and fill in the parameters",
-      "step1": "Select Template",
-      "step2": "Configure Parameters",
-      "noTemplates": "No active templates available",
+      "subtitle": "Select a category, then a report type, then configure parameters",
+      "step1": "Category",
+      "step2": "Report",
+      "step3": "Parameters",
+      "noTemplates": "No templates for this report type",
       "noTemplatesHint": "Create a template first to use the generator",
       "selectTemplateHint": "Select a template to configure parameters",
+      "selectReportHint": "Select a report type from the list",
+      "templateOptional": "Template (optional — overrides default parameters)",
+      "templateLabel": "Template",
+      "templateRequiredHint": "Required",
       "reportTitle": "Report Title (optional)",
       "outputFormat": "Output Format",
       "generateButton": "Generate & Download",
       "snackbar": {
         "success": "Report generated and downloaded",
-        "failed": "Failed to generate report. Please try again."
+        "failed": "Failed to generate report. Please try again.",
+        "unsupported": "This report type is not yet supported by the backend",
+        "templateRequired": "Please select a template before generating"
       },
       "fields": {
         "startDate": "Start Date",
@@ -4425,6 +4435,14 @@
       "form": {
         "addTitle": "New Template",
         "editTitle": "Edit Template",
+        "classificationTitle": "Report Classification",
+        "namesTitle": "Template Names",
+        "category": "Category",
+        "selectCategory": "Select category…",
+        "reportCode": "Report Type",
+        "selectReport": "Select report…",
+        "categoryRequired": "Category is required",
+        "reportCodeRequired": "Report type is required",
         "nameEn": "Name (EN)",
         "nameAr": "Name (AR)",
         "descriptionEn": "Description (EN)",
@@ -4467,7 +4485,10 @@
         "editTitle": "Edit Schedule",
         "nameEn": "Name (EN)",
         "nameAr": "Name (AR)",
+        "category": "Category",
+        "selectCategory": "Select category…",
         "reportType": "Report Type",
+        "selectReport": "Select report…",
         "noTemplatesHint": "No active templates — create one first",
         "format": "Format",
         "period": "Period",
@@ -4498,6 +4519,8 @@
       "validation": {
         "nameRequired": "Name is required",
         "typeRequired": "Report type is required",
+        "categoryRequired": "Category is required",
+        "reportCodeRequired": "Report type is required",
         "timeRequired": "Send time is required",
         "dayOfWeekRequired": "Day of week is required for weekly schedules",
         "dayOfMonthRequired": "Day of month is required for monthly schedules"

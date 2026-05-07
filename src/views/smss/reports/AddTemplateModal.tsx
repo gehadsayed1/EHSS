@@ -5,6 +5,9 @@
  *
  * Handles both create and update flows.
  * Uses Server Actions for mutations — never direct axios.
+ *
+ * Every template MUST belong to a taxonomy category + report.
+ * categoryKey and reportCode are required fields sourced from REPORT_TAXONOMY.
  */
 
 import { useEffect, useState } from 'react'
@@ -14,6 +17,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
+import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -25,6 +29,9 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import { createTemplateAction, updateTemplateAction } from '@/server/actions/reportActions'
 import type { ReportTemplate } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
+import type { ReportCategoryKey } from '@/configs/reportTaxonomy'
+import { safeValidateTemplate } from '@/utils/reportValidation'
 
 interface Props {
   open: boolean
@@ -43,12 +50,20 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
   const [nameAr, setNameAr] = useState('')
   const [description, setDescription] = useState('')
   const [descriptionAr, setDescriptionAr] = useState('')
-  const [type, setType] = useState<number>(0)
+  const [categoryKey, setCategoryKey] = useState<ReportCategoryKey | ''>('')
+  const [reportCode, setReportCode] = useState('')
   const [isActive, setIsActive] = useState(true)
   const [requiredParameters, setRequiredParameters] = useState<string[]>([])
   const [newParam, setNewParam] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Reports filtered by selected category
+  const categoryReports = categoryKey ? (REPORT_TAXONOMY.find(c => c.key === categoryKey)?.reports ?? []) : []
+
+  // Derive the apiType from the selected report (used as template `type`)
+  const selectedReportDef = categoryReports.find(r => r.code === reportCode)
+  const derivedType = selectedReportDef?.apiType ?? 0
 
   useEffect(() => {
     if (open) {
@@ -57,21 +72,36 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
         setNameAr(template.nameAr)
         setDescription(template.description ?? '')
         setDescriptionAr(template.descriptionAr ?? '')
-        setType(template.type)
         setIsActive(template.isActive)
         setRequiredParameters(template.requiredParameters ?? [])
+        // Try to reverse-map type → reportCode
+        const matchedReport = REPORT_TAXONOMY.flatMap(c => c.reports).find(r => r.apiType === template.type)
+        if (matchedReport) {
+          setCategoryKey(matchedReport.category)
+          setReportCode(matchedReport.code)
+        } else {
+          setCategoryKey('')
+          setReportCode('')
+        }
       } else {
         setName('')
         setNameAr('')
         setDescription('')
         setDescriptionAr('')
-        setType(0)
+        setCategoryKey('')
+        setReportCode('')
         setIsActive(true)
         setRequiredParameters([])
       }
       setError(null)
     }
   }, [open, template])
+
+  // Reset reportCode when category changes
+  const handleCategoryChange = (key: ReportCategoryKey | '') => {
+    setCategoryKey(key)
+    setReportCode('')
+  }
 
   const addParam = (param: string) => {
     const trimmed = param.trim()
@@ -90,10 +120,34 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
       setError(t?.templates?.form?.nameEn ? `${t.templates.form.nameEn} is required` : 'Name is required')
       return
     }
+    if (!categoryKey) {
+      setError(t?.templates?.form?.categoryRequired ?? 'Category is required')
+      return
+    }
+    if (!reportCode) {
+      setError(t?.templates?.form?.reportCodeRequired ?? 'Report type is required')
+      return
+    }
+
+    // Validate template ↔ taxonomy consistency
+    const validationError = safeValidateTemplate({ type: derivedType, name }, reportCode)
+    if (validationError) {
+      setError(validationError)
+      return
+    }
+
     setSaving(true)
     setError(null)
 
-    const payload = { type, name, nameAr, description, descriptionAr, requiredParameters, isActive }
+    const payload = {
+      type: derivedType,
+      name,
+      nameAr,
+      description,
+      descriptionAr,
+      requiredParameters,
+      isActive
+    }
 
     const result = isEdit
       ? await updateTemplateAction(template!.id, { ...payload, id: template!.id })
@@ -107,6 +161,8 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
     setSaving(false)
   }
 
+  const selectedCategory = REPORT_TAXONOMY.find(c => c.key === categoryKey)
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { borderRadius: '14px' } }}>
       <DialogTitle sx={{ fontWeight: 700 }}>
@@ -119,6 +175,103 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
               <Alert severity='error'>{error}</Alert>
             </Grid>
           )}
+
+          {/* ── Taxonomy Classification ── */}
+          <Grid size={{ xs: 12 }}>
+            <Typography variant='body2' fontWeight={600} sx={{ mb: 1, color: 'text.secondary' }}>
+              {t?.templates?.form?.classificationTitle ?? 'Report Classification'}
+            </Typography>
+          </Grid>
+
+          {/* Category */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              fullWidth
+              select
+              label={t?.templates?.form?.category ?? 'Category'}
+              value={categoryKey}
+              onChange={e => handleCategoryChange(e.target.value as ReportCategoryKey | '')}
+              size='small'
+              required
+            >
+              <MenuItem value=''>
+                <em>{t?.templates?.form?.selectCategory ?? 'Select category…'}</em>
+              </MenuItem>
+              {REPORT_TAXONOMY.map(cat => (
+                <MenuItem key={cat.key} value={cat.key}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <i className={cat.icon} style={{ fontSize: 16, color: cat.color }} />
+                    {cat.name}
+                  </Box>
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
+
+          {/* Report Code */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              fullWidth
+              select
+              label={t?.templates?.form?.reportCode ?? 'Report Type'}
+              value={reportCode}
+              onChange={e => setReportCode(e.target.value)}
+              size='small'
+              required
+              disabled={!categoryKey}
+            >
+              <MenuItem value=''>
+                <em>{t?.templates?.form?.selectReport ?? 'Select report…'}</em>
+              </MenuItem>
+              {categoryReports.map(r => (
+                <MenuItem key={r.code} value={r.code}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Chip
+                      label={r.code}
+                      size='small'
+                      sx={{
+                        bgcolor: selectedCategory ? `${selectedCategory.color}15` : undefined,
+                        color: selectedCategory?.color,
+                        fontWeight: 700,
+                        fontSize: '0.6rem',
+                        height: 18
+                      }}
+                    />
+                    {r.name}
+                  </Box>
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
+
+          {/* API type preview */}
+          {selectedReportDef && (
+            <Grid size={{ xs: 12 }}>
+              <Box
+                sx={{
+                  p: 1.5,
+                  bgcolor: 'action.hover',
+                  borderRadius: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1
+                }}
+              >
+                <i className='ri-information-line' style={{ fontSize: 16, color: '#008FFB' }} />
+                <Typography variant='caption' color='text.secondary'>
+                  {selectedReportDef.nameAr} · API type: <strong>{derivedType}</strong>
+                </Typography>
+              </Box>
+            </Grid>
+          )}
+
+          {/* ── Names ── */}
+          <Grid size={{ xs: 12 }}>
+            <Typography variant='body2' fontWeight={600} sx={{ mb: 0, color: 'text.secondary' }}>
+              {t?.templates?.form?.namesTitle ?? 'Template Names'}
+            </Typography>
+          </Grid>
+
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
@@ -162,16 +315,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
               inputProps={{ dir: 'rtl' }}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              fullWidth
-              label={t?.templates?.form?.reportType ?? 'Report Type (number)'}
-              type='number'
-              value={type}
-              onChange={e => setType(Number(e.target.value))}
-              size='small'
-            />
-          </Grid>
+
           {isEdit && (
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControlLabel
@@ -181,7 +325,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
             </Grid>
           )}
 
-          {/* Required Parameters Builder */}
+          {/* ── Required Parameters Builder ── */}
           <Grid size={{ xs: 12 }}>
             <Typography variant='body2' fontWeight={600} sx={{ mb: 1 }}>
               {t?.templates?.form?.parametersTitle ?? 'Required Parameters'}

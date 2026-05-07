@@ -24,17 +24,21 @@ import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
+import Chip from '@mui/material/Chip'
 import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import { createScheduleAction, updateScheduleAction } from '@/server/actions/reportActions'
-import { toApiTime, toUiTime, getTemplates } from '@/services/reportService'
+import { toApiTime, toUiTime } from '@/services/reportService'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
-import type { ReportSchedule, ReportTemplate } from '@/types/reports'
+import type { ReportSchedule } from '@/types/reports'
 import { ReportPeriod, ReportFormat } from '@/types/reports'
 import type { Department } from '@/server/queries/lookupQueries'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
+import type { ReportCategoryKey } from '@/configs/reportTaxonomy'
+import { safeValidateScheduleReportCode } from '@/utils/reportValidation'
 
 interface Props {
   open: boolean
@@ -75,7 +79,8 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
   // Form fields
   const [name, setName] = useState('')
   const [nameAr, setNameAr] = useState('')
-  const [type, setType] = useState<number | ''>('')
+  const [categoryKey, setCategoryKey] = useState<ReportCategoryKey | ''>('')
+  const [reportCode, setReportCode] = useState('')
   const [period, setPeriod] = useState<ReportPeriod>(ReportPeriod.Daily)
   const [sendTime, setSendTime] = useState('08:00')
   const [dayOfWeek, setDayOfWeek] = useState<number>(1)
@@ -89,19 +94,22 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
   const [error, setError] = useState<string | null>(null)
 
   // Lookup data
-  const [templates, setTemplates] = useState<ReportTemplate[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [lookupsLoading, setLookupsLoading] = useState(false)
 
-  // Fetch templates + departments when modal opens
+  // Reports filtered by selected category
+  const categoryReports = categoryKey ? (REPORT_TAXONOMY.find(c => c.key === categoryKey)?.reports ?? []) : []
+
+  // Derive the apiType from the selected report (used as schedule `type`)
+  const selectedReportDef = categoryReports.find(r => r.code === reportCode)
+  const derivedType = selectedReportDef?.apiType ?? 0
+
+  // Fetch departments when modal opens
   useEffect(() => {
     if (!open) return
     setLookupsLoading(true)
-    Promise.allSettled([getTemplates({ Page: 1, PageSize: 100, isActive: true }), getDepartmentsCached()])
-      .then(([templatesResult, deptsResult]) => {
-        if (templatesResult.status === 'fulfilled') setTemplates(templatesResult.value.items ?? [])
-        if (deptsResult.status === 'fulfilled') setDepartments(deptsResult.value)
-      })
+    getDepartmentsCached()
+      .then(setDepartments)
       .finally(() => setLookupsLoading(false))
   }, [open])
 
@@ -111,7 +119,6 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
     if (schedule) {
       setName(schedule.name)
       setNameAr(schedule.nameAr)
-      setType(schedule.type)
       setPeriod(schedule.period)
       setSendTime(toUiTime(schedule.sendTime))
       setDayOfWeek(schedule.dayOfWeek ?? 1)
@@ -119,10 +126,20 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
       setFormat(schedule.format)
       setRecipients(schedule.recipients?.join(', ') ?? '')
       setDepartmentId(schedule.departmentId ?? '')
+      // Try to reverse-map type → reportCode
+      const matchedReport = REPORT_TAXONOMY.flatMap(c => c.reports).find(r => r.apiType === schedule.type)
+      if (matchedReport) {
+        setCategoryKey(matchedReport.category)
+        setReportCode(matchedReport.code)
+      } else {
+        setCategoryKey('')
+        setReportCode('')
+      }
     } else {
       setName('')
       setNameAr('')
-      setType('')
+      setCategoryKey('')
+      setReportCode('')
       setPeriod(ReportPeriod.Daily)
       setSendTime('08:00')
       setDayOfWeek(1)
@@ -134,15 +151,33 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
     setError(null)
   }, [open, schedule])
 
+  // Reset reportCode when category changes
+  const handleCategoryChange = (key: ReportCategoryKey | '') => {
+    setCategoryKey(key)
+    setReportCode('')
+  }
+
   const handleSave = async () => {
     if (!name.trim()) {
       setError(t?.schedules?.validation?.nameRequired ?? 'Name is required')
       return
     }
-    if (type === '') {
-      setError(t?.schedules?.validation?.typeRequired ?? 'Report type is required')
+    if (!categoryKey) {
+      setError(t?.schedules?.validation?.categoryRequired ?? 'Category is required')
       return
     }
+    if (!reportCode) {
+      setError(t?.schedules?.validation?.reportCodeRequired ?? 'Report type is required')
+      return
+    }
+
+    // Validate reportCode exists in taxonomy
+    const codeError = safeValidateScheduleReportCode(reportCode)
+    if (codeError) {
+      setError(codeError)
+      return
+    }
+
     if (!sendTime) {
       setError(t?.schedules?.validation?.timeRequired ?? 'Send time is required')
       return
@@ -165,7 +200,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
       .filter(Boolean)
 
     const payload = {
-      type: type as number,
+      type: derivedType,
       name,
       nameAr,
       period,
@@ -188,6 +223,8 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
     }
     setSaving(false)
   }
+
+  const selectedCategory = REPORT_TAXONOMY.find(c => c.key === categoryKey)
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { borderRadius: '14px' } }}>
@@ -224,26 +261,62 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
             />
           </Grid>
 
-          {/* Report Type — dropdown from active templates */}
+          {/* Category */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              fullWidth
+              select
+              label={t?.schedules?.form?.category ?? 'Category'}
+              value={categoryKey}
+              onChange={e => handleCategoryChange(e.target.value as ReportCategoryKey | '')}
+              size='small'
+              required
+            >
+              <MenuItem value=''>
+                <em>{t?.schedules?.form?.selectCategory ?? 'Select category…'}</em>
+              </MenuItem>
+              {REPORT_TAXONOMY.map(cat => (
+                <MenuItem key={cat.key} value={cat.key}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <i className={cat.icon} style={{ fontSize: 16, color: cat.color }} />
+                    {cat.name}
+                  </Box>
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
+
+          {/* Report Code */}
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
               select
               label={t?.schedules?.form?.reportType ?? 'Report Type'}
-              value={type}
-              onChange={e => setType(Number(e.target.value))}
+              value={reportCode}
+              onChange={e => setReportCode(e.target.value)}
               size='small'
               required
-              disabled={lookupsLoading}
-              helperText={
-                !lookupsLoading && templates.length === 0
-                  ? (t?.schedules?.form?.noTemplatesHint ?? 'No active templates — create one first')
-                  : undefined
-              }
+              disabled={!categoryKey}
             >
-              {templates.map(tmpl => (
-                <MenuItem key={tmpl.id} value={tmpl.type}>
-                  {tmpl.name}
+              <MenuItem value=''>
+                <em>{t?.schedules?.form?.selectReport ?? 'Select report…'}</em>
+              </MenuItem>
+              {categoryReports.map(r => (
+                <MenuItem key={r.code} value={r.code}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Chip
+                      label={r.code}
+                      size='small'
+                      sx={{
+                        bgcolor: selectedCategory ? `${selectedCategory.color}15` : undefined,
+                        color: selectedCategory?.color,
+                        fontWeight: 700,
+                        fontSize: '0.6rem',
+                        height: 18
+                      }}
+                    />
+                    {r.name}
+                  </Box>
                 </MenuItem>
               ))}
             </TextField>

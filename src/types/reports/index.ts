@@ -5,6 +5,8 @@
  * Consumed by: reportService.ts, reportQueries.ts, reportActions.ts, and all view components.
  */
 
+import type { ReportCategoryKey } from '@/configs/reportTaxonomy'
+
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
 export enum ReportFormat {
@@ -204,6 +206,8 @@ export interface KPI {
   descriptionAr?: string
   category: number
   categoryName: string
+  /** Optional taxonomy category key for cross-module alignment */
+  categoryKey?: ReportCategoryKey
   type: number
   typeName: string
   formula: string

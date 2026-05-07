@@ -4370,7 +4370,10 @@
         "monthlyRate": "معدل الإنشاء الشهري",
         "kpiOverview": "نظرة عامة على مؤشرات الأداء",
         "reportsThisMonth": "تقارير هذا الشهر",
-        "viewAll": "عرض الكل"
+        "viewAll": "عرض الكل",
+        "reportsByCategory": "التقارير حسب الفئة",
+        "reportsByCategoryHint": "التقارير المُنشأة مرتبطة بفئات التصنيف",
+        "generated": "مُنشأ"
       },
       "activity": {
         "totalGenerated": "إجمالي التقارير المُنشأة",
@@ -4415,18 +4418,25 @@
     },
     "generator": {
       "title": "إنشاء تقرير",
-      "subtitle": "اختر قالباً وأدخل المعاملات",
-      "step1": "اختيار القالب",
-      "step2": "ضبط المعاملات",
-      "noTemplates": "لا توجد قوالب نشطة",
+      "subtitle": "اختر الفئة، ثم نوع التقرير، ثم اضبط المعاملات",
+      "step1": "الفئة",
+      "step2": "التقرير",
+      "step3": "المعاملات",
+      "noTemplates": "لا توجد قوالب لهذا النوع",
       "noTemplatesHint": "أنشئ قالباً أولاً لاستخدام المولّد",
       "selectTemplateHint": "اختر قالباً لضبط المعاملات",
+      "selectReportHint": "اختر نوع التقرير من القائمة",
+      "templateOptional": "القالب (اختياري — يتجاوز المعاملات الافتراضية)",
+      "templateLabel": "القالب",
+      "templateRequiredHint": "مطلوب",
       "reportTitle": "عنوان التقرير (اختياري)",
       "outputFormat": "صيغة الإخراج",
       "generateButton": "إنشاء وتنزيل",
       "snackbar": {
         "success": "تم إنشاء التقرير وتنزيله",
-        "failed": "فشل إنشاء التقرير. يرجى المحاولة مرة أخرى."
+        "failed": "فشل إنشاء التقرير. يرجى المحاولة مرة أخرى.",
+        "unsupported": "نوع التقرير هذا غير مدعوم بعد من الخادم",
+        "templateRequired": "يرجى اختيار قالب قبل إنشاء التقرير"
       },
       "fields": {
         "startDate": "تاريخ البداية",
@@ -4452,6 +4462,14 @@
       "form": {
         "addTitle": "قالب جديد",
         "editTitle": "تعديل القالب",
+        "classificationTitle": "تصنيف التقرير",
+        "namesTitle": "أسماء القالب",
+        "category": "الفئة",
+        "selectCategory": "اختر الفئة...",
+        "reportCode": "نوع التقرير",
+        "selectReport": "اختر التقرير...",
+        "categoryRequired": "الفئة مطلوبة",
+        "reportCodeRequired": "نوع التقرير مطلوب",
         "nameEn": "الاسم (EN)",
         "nameAr": "الاسم (AR)",
         "descriptionEn": "الوصف (EN)",
@@ -4494,7 +4512,10 @@
         "editTitle": "تعديل الجدول",
         "nameEn": "الاسم (EN)",
         "nameAr": "الاسم (AR)",
+        "category": "الفئة",
+        "selectCategory": "اختر الفئة...",
         "reportType": "نوع التقرير",
+        "selectReport": "اختر التقرير...",
         "noTemplatesHint": "لا توجد قوالب نشطة — أنشئ قالباً أولاً",
         "format": "الصيغة",
         "period": "الدورية",
@@ -4525,6 +4546,8 @@
       "validation": {
         "nameRequired": "الاسم مطلوب",
         "typeRequired": "نوع التقرير مطلوب",
+        "categoryRequired": "الفئة مطلوبة",
+        "reportCodeRequired": "نوع التقرير مطلوب",
         "timeRequired": "وقت الإرسال مطلوب",
         "dayOfWeekRequired": "يوم الأسبوع مطلوب للجداول الأسبوعية",
         "dayOfMonthRequired": "يوم الشهر مطلوب للجداول الشهرية"

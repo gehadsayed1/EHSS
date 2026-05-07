@@ -14,6 +14,7 @@ import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
@@ -22,9 +23,11 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import { downloadPrebuiltReport, triggerBlobDownload } from '@/services/reportService'
+import { triggerBlobDownload } from '@/services/reportService'
+import { generateReport } from '@/services/reportExecutionEngine'
 import type { PrebuiltReportKey } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { REPORT_TAXONOMY, getPrebuiltReports } from '@/configs/reportTaxonomy'
 
 interface PrebuiltCard {
   key: PrebuiltReportKey
@@ -85,6 +88,21 @@ const PREBUILT_CARD_DEFS: PrebuiltCard[] = [
     hasDateRange: true
   }
 ]
+
+// Build a lookup: prebuiltKey → category (for badge display)
+const PREBUILT_TAXONOMY_MAP = Object.fromEntries(
+  getPrebuiltReports().map(r => {
+    const cat = REPORT_TAXONOMY.find(c => c.reports.some(rr => rr.code === r.code))
+    return [r.prebuiltKey!, cat]
+  })
+)
+
+// Build a lookup: prebuiltKey → reportCode (for execution engine routing)
+const PREBUILT_KEY_TO_CODE: Record<PrebuiltReportKey, string> = Object.fromEntries(
+  getPrebuiltReports()
+    .filter(r => r.prebuiltKey)
+    .map(r => [r.prebuiltKey!, r.code])
+) as Record<PrebuiltReportKey, string>
 
 interface DateRangeDialogProps {
   open: boolean
@@ -176,11 +194,16 @@ const PrebuiltReportsView = () => {
     setDownloadingKey(key)
     setDialogCard(null)
     try {
-      const blob = await downloadPrebuiltReport(key, {
-        startDate: startDate || undefined,
-        endDate: endDate || undefined
+      const reportCode = PREBUILT_KEY_TO_CODE[key]
+      const params: Record<string, unknown> = {}
+      if (startDate) params['StartDate'] = startDate
+      if (endDate) params['EndDate'] = endDate
+
+      const { blob, extension } = await generateReport({
+        reportCode,
+        parameters: params
       })
-      triggerBlobDownload(blob, `${key}-report.csv`)
+      triggerBlobDownload(blob, `${key}-report.${extension}`)
       showSnackbar(t?.prebuilt?.snackbar?.success ?? 'Report downloaded successfully', 'success')
     } catch {
       showSnackbar(t?.prebuilt?.snackbar?.failed ?? 'Failed to download report. Please try again.', 'error')
@@ -277,13 +300,31 @@ const PrebuiltReportsView = () => {
                     >
                       <i className={card.icon} style={{ fontSize: 24, color: card.color }} />
                     </Box>
-                    <Box>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography variant='body1' fontWeight={700}>
                         {cardTitle}
                       </Typography>
-                      <Typography variant='caption' color='text.secondary'>
+                      <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.5 }}>
                         {cardDescription}
                       </Typography>
+                      {/* Taxonomy category badge */}
+                      {(() => {
+                        const taxCat = PREBUILT_TAXONOMY_MAP[card.key]
+                        return taxCat ? (
+                          <Chip
+                            icon={<i className={taxCat.icon} style={{ fontSize: 12, color: taxCat.color }} />}
+                            label={taxCat.name}
+                            size='small'
+                            sx={{
+                              bgcolor: `${taxCat.color}12`,
+                              color: taxCat.color,
+                              fontWeight: 600,
+                              fontSize: '0.65rem',
+                              height: 20
+                            }}
+                          />
+                        ) : null
+                      })()}
                     </Box>
                   </Box>
 

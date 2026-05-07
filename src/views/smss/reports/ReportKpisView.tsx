@@ -34,7 +34,7 @@ import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from
 import type { KPIListResponse, KPI } from '@/types/reports'
 import AddKpiModal from './AddKpiModal'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
-
+import MenuItem from '@mui/material/MenuItem'
 interface Props {
   initialData?: KPIListResponse
 }
@@ -60,6 +60,10 @@ const ReportKpisView = ({ initialData }: Props) => {
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+  const [categoryFilter, setCategoryFilter] = useState<number | ''>(() => {
+    const c = searchParams.get('category')
+    return c !== null ? Number(c) : ''
+  })
 
   const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
@@ -79,7 +83,12 @@ const ReportKpisView = ({ initialData }: Props) => {
   const fetchData = async () => {
     setLoading(true)
     try {
-      const res = await getKpis({ Page: toUrlPage(page), PageSize: pageSize, SearchTerm: search || undefined })
+      const res = await getKpis({
+        Page: toUrlPage(page),
+        PageSize: pageSize,
+        SearchTerm: search || undefined,
+        category: categoryFilter !== '' ? categoryFilter : undefined
+      })
       setData(res.items ?? [])
       setTotalRows(res.totalCount ?? 0)
     } catch {
@@ -96,16 +105,17 @@ const ReportKpisView = ({ initialData }: Props) => {
       return
     }
     fetchData()
-  }, [page, pageSize, search])
+  }, [page, pageSize, search, categoryFilter])
 
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
     if (search) params.set('SearchTerm', search)
+    if (categoryFilter !== '') params.set('category', String(categoryFilter))
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
-  }, [search, page, pageSize])
+  }, [search, page, pageSize, categoryFilter])
 
   const handleToggle = async (id: string) => {
     setTogglingId(id)
@@ -173,25 +183,46 @@ const ReportKpisView = ({ initialData }: Props) => {
         </Button>
       </Box>
 
-      {/* Search */}
+      {/* Search + Category Filter */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2 }}>
-        <TextField
-          size='small'
-          placeholder={t?.kpis?.searchPlaceholder ?? 'Search KPIs…'}
-          value={search}
-          onChange={e => {
-            setSearch(e.target.value)
-            setPage(0)
-          }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position='start'>
-                <i className='ri-search-line' style={{ fontSize: 18, opacity: 0.5 }} />
-              </InputAdornment>
-            )
-          }}
-          sx={{ width: 320 }}
-        />
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+          <TextField
+            size='small'
+            placeholder={t?.kpis?.searchPlaceholder ?? 'Search KPIs…'}
+            value={search}
+            onChange={e => {
+              setSearch(e.target.value)
+              setPage(0)
+            }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='ri-search-line' style={{ fontSize: 18, opacity: 0.5 }} />
+                </InputAdornment>
+              )
+            }}
+            sx={{ width: 280 }}
+          />
+          <TextField
+            select
+            size='small'
+            label={t?.kpis?.columns?.category ?? 'Category'}
+            value={categoryFilter}
+            onChange={e => {
+              setCategoryFilter(e.target.value === '' ? '' : Number(e.target.value))
+              setPage(0)
+            }}
+            sx={{ width: 200 }}
+          >
+            <MenuItem value=''>{t?.common?.allDepartments ?? 'All Categories'}</MenuItem>
+            <MenuItem value={0}>{t?.enums?.kpiCategory?.['0'] ?? 'Safety'}</MenuItem>
+            <MenuItem value={1}>{t?.enums?.kpiCategory?.['1'] ?? 'Health'}</MenuItem>
+            <MenuItem value={2}>{t?.enums?.kpiCategory?.['2'] ?? 'Environment'}</MenuItem>
+            <MenuItem value={3}>{t?.enums?.kpiCategory?.['3'] ?? 'Quality'}</MenuItem>
+            <MenuItem value={4}>{t?.enums?.kpiCategory?.['4'] ?? 'Training'}</MenuItem>
+            <MenuItem value={5}>{t?.enums?.kpiCategory?.['5'] ?? 'Compliance'}</MenuItem>
+          </TextField>
+        </Box>
       </Card>
 
       {/* Table */}

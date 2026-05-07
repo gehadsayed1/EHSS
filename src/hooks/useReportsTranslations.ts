@@ -80,9 +80,14 @@ export interface ReportsDict {
     subtitle: string
     step1: string
     step2: string
+    step3: string
     noTemplates: string
     noTemplatesHint: string
     selectTemplateHint: string
+    selectReportHint: string
+    templateOptional: string
+    templateLabel: string
+    templateRequiredHint: string
     reportTitle: string
     outputFormat: string
     generateButton: string
