@@ -280,8 +280,12 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     }
   }
 
-  const handleTemplateSelect = (template: ReportTemplate) => {
+  const handleTemplateSelect = (template: ReportTemplate | null) => {
     setSelectedTemplate(template)
+    if (!template) {
+      setParameters({})
+      return
+    }
     const initial: Record<string, string> = {}
     template.requiredParameters?.forEach(p => {
       initial[p] = ''
