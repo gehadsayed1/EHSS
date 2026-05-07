@@ -2694,7 +2694,9 @@
         "steps": {
           "classification": "Classification",
           "descriptionResponsibility": "Description & Responsibility",
-          "verificationReview": "Verification & Review"
+          "verificationReview": "Verification & Review",
+          "attachments": "Attachments",
+          "review": "Review & Submit"
         },
         "sections": {
           "riskClassification": "Risk & Control Classification",
@@ -2733,7 +2735,31 @@
           "descriptionStep": "Describe the control measure and assign responsibility",
           "descriptionSection": "Describe the control measure in both languages",
           "responsibilitySection": "Assign responsibility and set implementation dates",
-          "verificationStep": "How will this control measure be verified?"
+          "verificationStep": "How will this control measure be verified?",
+          "reviewStep": "Confirm all details before closing"
+        },
+        "review": {
+          "title": "Review & Submit",
+          "subtitle": "Confirm all details before closing",
+          "sections": {
+            "classification": "Classification",
+            "description": "Description",
+            "responsibility": "Responsibility & Timeline",
+            "verification": "Verification Method",
+            "attachments": "Attachments"
+          },
+          "fields": {
+            "riskRegister": "Risk Register",
+            "controlType": "Control Type",
+            "descriptionEn": "Description (EN)",
+            "descriptionAr": "Description (AR)",
+            "responsibleUser": "Responsible User",
+            "responsibleDepartment": "Responsible Department",
+            "startDate": "Start Date",
+            "dueDate": "Due Date",
+            "verificationMethodEn": "Verification Method (EN)",
+            "verificationMethodAr": "Verification Method (AR)"
+          }
         }
       },
       "verification": {
@@ -3109,7 +3135,7 @@
           "potentialConsequenceAr": "Potential Consequence (AR)",
           "location": "Location",
           "source": "Source",
-          "sourceId": "Source ID",
+          "sourceId": "Source Reference ID",
           "reportedBy": "Reported By",
           "reportedAt": "Reported At",
           "createdAt": "Created At",
@@ -3145,7 +3171,8 @@
           "taskConsequence": "Task & Consequence",
           "riskLinking": "Risk Linking",
           "controls": "Controls",
-          "review": "Review & Submit"
+          "review": "Review & Submit",
+          "attachments": "Attachments"
         },
         "validation": {
           "hazardTypeRequired": "Hazard Type (EN) is required.",
@@ -3335,6 +3362,38 @@
       },
       "tooltip": {
         "risks": "{value} risks"
+      }
+    },
+    "attachments": {
+      "sectionTitle": "Attachments",
+      "sectionSubtitle": "Upload supporting documents, images, or files",
+      "uploadButton": "Upload File",
+      "uploading": "Uploading…",
+      "uploadSuccess": "File uploaded successfully.",
+      "uploadFailed": "Failed to upload file. Please try again.",
+      "deleteSuccess": "Attachment deleted.",
+      "deleteFailed": "Failed to delete attachment.",
+      "loadFailed": "Failed to load attachments.",
+      "empty": "No attachments yet. Upload files using the form above.",
+      "preview": "Preview",
+      "openFile": "Open File",
+      "uploadedBy": "Uploaded by",
+      "previewNotAvailable": "Preview not available for this file type. Click Open to view it.",
+      "fileSelected": "File selected",
+      "createFirstTitle": "Save First to Add Attachments",
+      "createFirstHint": "Attachments can be added after the record is saved. Complete the other steps and submit to enable file uploads.",
+      "dropzone": {
+        "title": "Drag & drop a file here, or click to browse",
+        "hint": "Allowed: {types} · Max {max} MB"
+      },
+      "fields": {
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "descriptionPlaceholder": "Optional description…"
+      },
+      "validation": {
+        "fileTooLarge": "File exceeds the maximum size of {max} MB.",
+        "fileTypeNotAllowed": "File type not allowed. Allowed types: {types}."
       }
     }
   },

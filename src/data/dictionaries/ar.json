@@ -2695,7 +2695,9 @@
         "steps": {
           "classification": "التصنيف",
           "descriptionResponsibility": "الوصف والمسؤولية",
-          "verificationReview": "التحقق والمراجعة"
+          "verificationReview": "التحقق والمراجعة",
+          "attachments": "المرفقات",
+          "review": "مراجعة وإرسال"
         },
         "sections": {
           "riskClassification": "تصنيف الخطر وإجراء التحكم",
@@ -2734,7 +2736,31 @@
           "descriptionStep": "صف إجراء التحكم وحدد المسؤولية",
           "descriptionSection": "صف إجراء التحكم باللغتين",
           "responsibilitySection": "حدد المسؤولية وضع الجدول الزمني للتنفيذ",
-          "verificationStep": "كيف سيتم التحقق من إجراء التحكم هذا؟"
+          "verificationStep": "كيف سيتم التحقق من إجراء التحكم هذا؟",
+          "reviewStep": "تأكد من جميع التفاصيل قبل الإغلاق"
+        },
+        "review": {
+          "title": "مراجعة وإرسال",
+          "subtitle": "تأكد من جميع التفاصيل قبل الإغلاق",
+          "sections": {
+            "classification": "التصنيف",
+            "description": "الوصف",
+            "responsibility": "المسؤولية والجدول الزمني",
+            "verification": "طريقة التحقق",
+            "attachments": "المرفقات"
+          },
+          "fields": {
+            "riskRegister": "سجل المخاطر",
+            "controlType": "نوع الإجراء",
+            "descriptionEn": "الوصف (EN)",
+            "descriptionAr": "الوصف (AR)",
+            "responsibleUser": "المستخدم المسؤول",
+            "responsibleDepartment": "القسم المسؤول",
+            "startDate": "تاريخ البداية",
+            "dueDate": "تاريخ الاستحقاق",
+            "verificationMethodEn": "طريقة التحقق (EN)",
+            "verificationMethodAr": "طريقة التحقق (AR)"
+          }
         }
       },
       "verification": {
@@ -3110,7 +3136,7 @@
           "potentialConsequenceAr": "العواقب المحتملة (AR)",
           "location": "الموقع",
           "source": "المصدر",
-          "sourceId": "معرّف المصدر",
+          "sourceId": "رقم مرجع المصدر",
           "reportedBy": "أبلغ عنه",
           "reportedAt": "تاريخ الإبلاغ",
           "createdAt": "تاريخ الإنشاء",
@@ -3146,7 +3172,8 @@
           "taskConsequence": "المهمة والعواقب",
           "riskLinking": "ربط المخاطر",
           "controls": "الضوابط",
-          "review": "مراجعة وإرسال"
+          "review": "مراجعة وإرسال",
+          "attachments": "المرفقات"
         },
         "validation": {
           "hazardTypeRequired": "نوع الخطر (EN) مطلوب.",
@@ -3336,6 +3363,38 @@
       },
       "tooltip": {
         "risks": "{value} مخاطر"
+      }
+    },
+    "attachments": {
+      "sectionTitle": "المرفقات",
+      "sectionSubtitle": "رفع المستندات والصور والملفات الداعمة",
+      "uploadButton": "رفع ملف",
+      "uploading": "جارٍ الرفع…",
+      "uploadSuccess": "تم رفع الملف بنجاح.",
+      "uploadFailed": "فشل رفع الملف. يرجى المحاولة مرة أخرى.",
+      "deleteSuccess": "تم حذف المرفق.",
+      "deleteFailed": "فشل حذف المرفق.",
+      "loadFailed": "فشل تحميل المرفقات.",
+      "empty": "لا توجد مرفقات بعد. ارفع الملفات باستخدام النموذج أعلاه.",
+      "preview": "معاينة",
+      "openFile": "فتح الملف",
+      "uploadedBy": "رُفع بواسطة",
+      "previewNotAvailable": "المعاينة غير متاحة لهذا النوع من الملفات. انقر على فتح لعرضه.",
+      "fileSelected": "تم اختيار الملف",
+      "createFirstTitle": "احفظ أولاً لإضافة المرفقات",
+      "createFirstHint": "يمكن إضافة المرفقات بعد حفظ السجل. أكمل الخطوات الأخرى وأرسل لتفعيل رفع الملفات.",
+      "dropzone": {
+        "title": "اسحب وأفلت ملفاً هنا، أو انقر للتصفح",
+        "hint": "المسموح به: {types} · الحد الأقصى {max} ميجابايت"
+      },
+      "fields": {
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "descriptionPlaceholder": "وصف اختياري…"
+      },
+      "validation": {
+        "fileTooLarge": "حجم الملف يتجاوز الحد الأقصى البالغ {max} ميجابايت.",
+        "fileTypeNotAllowed": "نوع الملف غير مسموح به. الأنواع المسموح بها: {types}."
       }
     }
   },

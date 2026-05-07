@@ -291,28 +291,41 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 (dictionary['navigation'] as any)?.module6_services.risk_register ||
                 'Risk Register',
               href: '/risk-management/risk-listing',
-              icon: 'ri-file-list-3-line'
+              icon: 'ri-file-list-3-line',
+              // Active on list page AND on risk detail tabs (/apps/risk/[id]/*)
+              exactMatch: false,
+              activeUrls: ['/risk-management/risk-listing', '/apps/risk/']
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
               href: '/risk-management/job-risk-analysis',
-              icon: 'ri-search-eye-line'
+              icon: 'ri-search-eye-line',
+              // Active on list, create, and detail pages
+              exactMatch: false,
+              activeUrl: '/risk-management/job-risk-analysis'
             },
             {
               label:
                 (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
               href: '/risk-management/hazard-identification',
-              icon: 'ri-alert-line'
+              icon: 'ri-alert-line',
+              // Active on list page AND on hazard detail pages (/risk-management/hazard-identification/[id])
+              exactMatch: false,
+              activeUrl: '/risk-management/hazard-identification'
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
               href: '/risk-management/controls-management',
-              icon: 'ri-settings-3-line'
+              icon: 'ri-settings-3-line',
+              exactMatch: false,
+              activeUrl: '/risk-management/controls-management'
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
               href: '/risk-management/statistics',
-              icon: 'ri-pie-chart-line'
+              icon: 'ri-pie-chart-line',
+              exactMatch: false,
+              activeUrl: '/risk-management/statistics'
             }
           ]
         },

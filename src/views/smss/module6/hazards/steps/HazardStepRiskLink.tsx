@@ -387,12 +387,6 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
           {rl.linkedNoDetail ?? 'Hazard is linked. Loading risk details…'}
         </Alert>
       )}
-
-      {!form.riskRegisterId && (
-        <Alert severity='info' variant='outlined' icon={<i className='ri-information-line' />}>
-          {rl.skipHint ?? 'Skipping this step is fine — you can add controls manually in the next step.'}
-        </Alert>
-      )}
     </Box>
   )
 }

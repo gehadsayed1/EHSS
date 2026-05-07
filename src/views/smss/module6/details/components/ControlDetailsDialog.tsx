@@ -28,6 +28,7 @@ import type { ControlItem } from '@/services/controlService'
 import { deleteControlAction } from '@/server/actions/controlActions'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
+import AttachmentStep from '../../components/AttachmentStep'
 
 type ControlDetailsDialogProps = {
   open: boolean
@@ -633,27 +634,14 @@ const ControlDetailsDialog = ({
             </Grid>
 
             {/* Attachments */}
-            {control.attachments && control.attachments.length > 0 && (
-              <Grid size={{ xs: 12 }}>
-                <SectionHeader
-                  icon='ri-attachment-2'
-                  color='primary'
-                  title={`Attachments (${control.attachments.length})`}
-                />
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  {control.attachments.map((attachment: any, index: number) => (
-                    <Chip
-                      key={index}
-                      icon={<i className='ri-file-line' style={{ fontSize: 13 }} />}
-                      label={attachment.fileName || `Document ${index + 1}`}
-                      variant='outlined'
-                      size='small'
-                      sx={{ borderRadius: '8px', fontWeight: 500 }}
-                    />
-                  ))}
-                </Box>
-              </Grid>
-            )}
+            <Grid size={{ xs: 12 }}>
+              <SectionHeader
+                icon='ri-attachment-2'
+                color='primary'
+                title={t?.attachments?.sectionTitle ?? 'Attachments'}
+              />
+              <AttachmentStep sourceType='Control' sourceId={control.id} isEdit />
+            </Grid>
 
             {/* Meta */}
             <Grid size={{ xs: 12 }}>

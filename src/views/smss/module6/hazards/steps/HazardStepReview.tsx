@@ -1,10 +1,20 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Box, Typography, Paper, Chip } from '@mui/material'
 import type { HazardFormState } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { getHazardAttachments } from '@/services/attachmentService'
+import type { Attachment } from '@/services/attachmentService'
+import { getFileIcon, formatFileSize } from '@/services/attachmentService'
 
-type Props = { form: HazardFormState }
+type Props = {
+  form: HazardFormState
+  /** ID of the already-saved hazard — used to show attachment count in the review */
+  savedHazardId?: string | null
+  /** Sites list for resolving locationId → location name */
+  sites?: import('@/services/sitesService').Site[]
+}
 
 const ReviewField = ({ label, value, dir }: { label: string; value?: string | null; dir?: 'rtl' }) => (
   <Box>
@@ -50,23 +60,24 @@ const ReviewSection = ({
   </Paper>
 )
 
-const HazardStepReview = ({ form }: Props) => {
+const HazardStepReview = ({ form, savedHazardId, sites = [] }: Props) => {
   const t = useRiskTranslations()
   const rv = t?.hazard?.review
   const rf = rv?.fields
   const rs = rv?.sections
-  const cs = t?.hazard?.controlsStep
+  const at = t?.attachments
 
-  const statusLabels = t?.hazard?.form?.statusOptions
-  const statusLabel = [
-    statusLabels?.open ?? 'Open',
-    statusLabels?.inProgress ?? 'In Progress',
-    statusLabels?.monitored ?? 'Monitored',
-    statusLabels?.closed ?? 'Closed'
-  ][form.status]
+  // Resolve location name from sites list
+  const locationName = form.locationId ? (sites.find(s => s.id === form.locationId)?.name ?? null) : null
 
-  const controlTypeLabel = (type: number) =>
-    cs?.types?.[String(type)] ?? t?.enums?.controlType?.[String(type)] ?? `${type}`
+  // Fetch attachment list so the review can show what was uploaded
+  const [attachments, setAttachments] = useState<Attachment[]>([])
+  useEffect(() => {
+    if (!savedHazardId) return
+    getHazardAttachments(savedHazardId)
+      .then(setAttachments)
+      .catch(() => {})
+  }, [savedHazardId])
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
@@ -123,17 +134,16 @@ const HazardStepReview = ({ form }: Props) => {
         </Box>
       </ReviewSection>
 
-      {/* Classification */}
-      <ReviewSection icon='ri-map-pin-2-line' title={rs?.classification ?? 'Classification'} color='primary'>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2.5 }}>
-          <ReviewField
-            label={rf?.location ?? 'Location'}
-            value={form.locationId ? (rf?.locationSelected ?? 'Selected') : null}
-          />
-          <ReviewField label={rf?.source ?? 'Source'} value={form.source} />
-          <ReviewField label={rf?.status ?? 'Status'} value={statusLabel} />
-        </Box>
-      </ReviewSection>
+      {/* Classification — only shown when at least one field has a value */}
+      {(locationName || form.source || form.sourceId) && (
+        <ReviewSection icon='ri-map-pin-2-line' title={rs?.classification ?? 'Classification'} color='primary'>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2.5 }}>
+            {locationName && <ReviewField label={rf?.location ?? 'Location'} value={locationName} />}
+            {form.source && <ReviewField label={rf?.source ?? 'Source'} value={form.source} />}
+            {form.sourceId && <ReviewField label={rf?.sourceId ?? 'Source Reference ID'} value={form.sourceId} />}
+          </Box>
+        </ReviewSection>
+      )}
 
       {/* Risk Link */}
       {form.linkedRisk && (
@@ -160,35 +170,55 @@ const HazardStepReview = ({ form }: Props) => {
         </ReviewSection>
       )}
 
-      {/* Controls */}
-      <ReviewSection icon='ri-shield-check-line' title={rs?.controls ?? 'Controls'} color='success'>
-        {form.controls.length === 0 ? (
+      {/* Attachments summary */}
+      <ReviewSection icon='ri-attachment-2' title={at?.sectionTitle ?? 'Attachments'} color='primary'>
+        {attachments.length === 0 ? (
           <Typography variant='body2' color='text.disabled'>
-            {rv?.noControls ?? 'No controls defined.'}
+            {at?.empty ?? 'No attachments uploaded.'}
           </Typography>
         ) : (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            {form.controls.map((ctrl, ci) => (
-              <Box key={ctrl._key} sx={{ pl: 2, borderLeft: '3px solid', borderLeftColor: 'success.main' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, flexWrap: 'wrap' }}>
-                  <Typography variant='caption' color='text.disabled' fontWeight={600}>
-                    #{ci + 1}
-                  </Typography>
-                  <Chip
-                    label={controlTypeLabel(ctrl.controlType)}
-                    size='small'
-                    color='success'
-                    variant='tonal'
-                    sx={{ fontSize: '0.7rem', fontWeight: 700 }}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            {attachments.map(a => (
+              <Box
+                key={a.id}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.25,
+                  p: 1,
+                  borderRadius: '8px',
+                  border: '1px solid',
+                  borderColor: 'divider'
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '7px',
+                    bgcolor: 'primary.lighter',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}
+                >
+                  <i
+                    className={getFileIcon(a.fileName, a.fileType)}
+                    style={{ fontSize: 14, color: 'var(--mui-palette-primary-main)' }}
                   />
-                  {ctrl.requiredPPE.map(p => (
-                    <Chip key={p} label={p} size='small' variant='outlined' sx={{ fontSize: '0.68rem' }} />
-                  ))}
                 </Box>
-                <Typography variant='body2'>{ctrl.description || '—'}</Typography>
-                {ctrl.descriptionAr && (
-                  <Typography variant='caption' color='text.secondary' dir='rtl' display='block' sx={{ mt: 0.25 }}>
-                    {ctrl.descriptionAr}
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography variant='body2' fontWeight={600} noWrap>
+                    {a.fileName}
+                  </Typography>
+                  <Typography variant='caption' color='text.disabled'>
+                    {formatFileSize(a.fileSize)}
+                  </Typography>
+                </Box>
+                {a.description && (
+                  <Typography variant='caption' color='text.secondary' noWrap sx={{ maxWidth: 160 }}>
+                    {a.description}
                   </Typography>
                 )}
               </Box>

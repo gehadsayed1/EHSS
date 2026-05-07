@@ -120,7 +120,11 @@ export const ENDPOINT_PATHS = {
     jsa: '/Risk/jsas',
     jsaPaged: '/Risk/jsas/paged',
     hazards: '/Risk/hazards',
-    reviews: '/Risk/reviews'
+    reviews: '/Risk/reviews',
+    hazardAttachments: (hazardId: string) => `/Risk/hazards/${hazardId}/attachments`,
+    hazardAttachmentDelete: (attachmentId: string) => `/Risk/hazards/attachments/${attachmentId}`,
+    controlAttachments: (controlId: string) => `/Risk/controls/${controlId}/attachments`,
+    controlAttachmentDelete: (attachmentId: string) => `/Risk/controls/attachments/${attachmentId}`
   },
   operationsSafety: {
     inspections: '/Inspections',
