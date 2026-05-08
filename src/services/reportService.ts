@@ -64,23 +64,57 @@ export async function getReportStatistics(): Promise<ReportStatistics> {
 
 /**
  * Generate a report and download the resulting file as a Blob.
- * Caller is responsible for triggering the browser download.
+ * @deprecated Use generateReport() from reportExecutionEngine instead — it has
+ * proper arraybuffer handling and Content-Type error detection.
  */
 export async function generateReport(dto: CreateReportDto): Promise<Blob> {
   const response = await axiosInstance.post(R.generate, dto, {
-    responseType: 'blob'
+    responseType: 'arraybuffer'
   })
-  return response.data as Blob
+  const rawCt = (response.headers['content-type'] as string | undefined) ?? 'application/octet-stream'
+  const ct = rawCt.split(';')[0].trim().toLowerCase()
+  if (ct.includes('json') || ct === 'text/plain' || ct === 'text/html') {
+    const text = new TextDecoder().decode(response.data as ArrayBuffer)
+    let msg = text
+    try {
+      const json = JSON.parse(text)
+      msg = json?.message ?? json?.title ?? json?.error ?? text
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(msg)
+  }
+  return new Blob([response.data as ArrayBuffer], { type: ct || 'application/octet-stream' })
 }
 
 /**
  * Download an existing report file by ID.
+ * Uses arraybuffer so we can inspect Content-Type and detect JSON error responses
+ * before creating a Blob — prevents corrupt file downloads on backend errors.
  */
 export async function downloadReport(id: string): Promise<Blob> {
   const response = await axiosInstance.get(R.download(id), {
-    responseType: 'blob'
+    responseType: 'arraybuffer'
   })
-  return response.data as Blob
+
+  const rawCt = (response.headers['content-type'] as string | undefined) ?? 'application/octet-stream'
+  const ct = rawCt.split(';')[0].trim().toLowerCase()
+
+  // If the server returned a JSON/text error body, decode and throw it.
+  // text/csv is a valid file response — never treat it as an error.
+  if (ct.includes('json') || ct === 'text/plain' || ct === 'text/html') {
+    const text = new TextDecoder().decode(response.data as ArrayBuffer)
+    let msg = text
+    try {
+      const json = JSON.parse(text)
+      msg = json?.message ?? json?.title ?? json?.error ?? text
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(msg)
+  }
+
+  return new Blob([response.data as ArrayBuffer], { type: ct || 'application/octet-stream' })
 }
 
 // ─── Templates ────────────────────────────────────────────────────────────────
@@ -186,9 +220,22 @@ const PREBUILT_ENDPOINT_MAP: Record<PrebuiltReportKey, string> = {
 export async function downloadPrebuiltReport(key: PrebuiltReportKey, params: PrebuiltReportParams = {}): Promise<Blob> {
   const endpoint = PREBUILT_ENDPOINT_MAP[key]
   const response = await axiosInstance.post(endpoint, params, {
-    responseType: 'blob'
+    responseType: 'arraybuffer'
   })
-  return response.data as Blob
+  const rawCt = (response.headers['content-type'] as string | undefined) ?? 'application/octet-stream'
+  const ct = rawCt.split(';')[0].trim().toLowerCase()
+  if (ct.includes('json') || ct === 'text/plain' || ct === 'text/html') {
+    const text = new TextDecoder().decode(response.data as ArrayBuffer)
+    let msg = text
+    try {
+      const json = JSON.parse(text)
+      msg = json?.message ?? json?.title ?? json?.error ?? text
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(msg)
+  }
+  return new Blob([response.data as ArrayBuffer], { type: ct || 'application/octet-stream' })
 }
 
 // ─── Utility ──────────────────────────────────────────────────────────────────
