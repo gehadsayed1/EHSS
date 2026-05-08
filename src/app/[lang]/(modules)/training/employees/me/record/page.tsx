@@ -8,24 +8,19 @@ import { useSession } from 'next-auth/react'
 
 import { Box, CircularProgress, Typography } from '@mui/material'
 
-/** يوجّه المستخدم إلى `/training/employees/{employeeId}/record` حسب `session.user.employeeId`. */
+
 const MyTrainingRecordRedirectPage = () => {
   const { lang: locale } = useParams()
   const router = useRouter()
   const { data: session, status } = useSession()
 
   useEffect(() => {
-    console.log('MyTrainingRecord Page - Status:', status)
-    console.log('MyTrainingRecord Page - Session:', session)
-
     if (status === 'loading') {
       return
     }
 
     const loggedUserId = session?.user?.id
     const employeeId = session?.user?.employeeId
-
-    console.log('MyTrainingRecord Page - IDs:', { loggedUserId, employeeId })
 
     if (!loggedUserId) {
       router.replace(`/${locale}/training/dashboard`)
@@ -37,7 +32,6 @@ const MyTrainingRecordRedirectPage = () => {
     const targetId = employeeId || loggedUserId
     const targetPath = `/${locale}/training/employees/${targetId}/record`
 
-    console.log('MyTrainingRecord Page - Redirecting to:', targetPath)
     router.replace(targetPath)
   }, [status, session, router, locale])
 
