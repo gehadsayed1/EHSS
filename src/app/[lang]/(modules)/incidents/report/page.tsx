@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 
-export default function ReportIncidentPage({ params }: { params: { lang: string } }) {
-  redirect(`/${params.lang}/incidents`)
+export default async function ReportIncidentPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params
+  redirect(`/${lang}/incidents`)
 }

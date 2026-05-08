@@ -15,11 +15,17 @@ const MyTrainingRecordRedirectPage = () => {
   const { data: session, status } = useSession()
 
   useEffect(() => {
+    console.log('MyTrainingRecord Page - Status:', status)
+    console.log('MyTrainingRecord Page - Session:', session)
+
     if (status === 'loading') {
       return
     }
 
     const loggedUserId = session?.user?.id
+    const employeeId = session?.user?.employeeId
+
+    console.log('MyTrainingRecord Page - IDs:', { loggedUserId, employeeId })
 
     if (!loggedUserId) {
       router.replace(`/${locale}/training/dashboard`)
@@ -27,7 +33,12 @@ const MyTrainingRecordRedirectPage = () => {
       return
     }
 
-    router.replace(`/${locale}/training/employees/${loggedUserId}/record`)
+    // Use employeeId if available, fallback to userId
+    const targetId = employeeId || loggedUserId
+    const targetPath = `/${locale}/training/employees/${targetId}/record`
+
+    console.log('MyTrainingRecord Page - Redirecting to:', targetPath)
+    router.replace(targetPath)
   }, [status, session, router, locale])
 
   if (status === 'unauthenticated') {

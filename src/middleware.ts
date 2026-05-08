@@ -1,14 +1,19 @@
-import { withAuth } from 'next-auth/middleware'
 import { NextResponse } from 'next/server'
+
+import { withAuth } from 'next-auth/middleware'
 
 export default withAuth(
   function middleware(req) {
     if (!req.nextauth.token) {
       const { pathname } = req.nextUrl
       const locale = pathname.startsWith('/ar/') ? 'ar' : 'en'
-      return NextResponse.redirect(new URL(`/${locale}/unauthorized`, req.url))
+
+
+return NextResponse.redirect(new URL(`/${locale}/unauthorized`, req.url))
     }
-    return NextResponse.next()
+
+
+return NextResponse.next()
   },
   {
     callbacks: {
@@ -27,6 +32,8 @@ export const config = {
     '/en/risk-management/:path*',
     '/ar/risk-management/:path*',
     '/en/apps/training/:path*',
-    '/ar/apps/training/:path*'
+    '/ar/apps/training/:path*',
+    '/en/training/:path*',
+    '/ar/training/:path*'
   ]
 }

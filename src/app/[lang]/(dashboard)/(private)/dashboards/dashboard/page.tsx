@@ -6,7 +6,6 @@ import Grid from '@mui/material/Grid'
 import CardStatVertical from '@components/card-statistics/Vertical'
 
 import { getDictionary } from '@/utils/getDictionary'
-import type { ChildrenType } from '@/@core/types'
 import type { Locale } from '@/configs/i18n'
 import { i18n } from '@/configs/i18n'
 import CompanyProfileCompletionChart from '@/components/dashboard/CompanyProfileCompletionChart'
@@ -18,7 +17,7 @@ import { SafetyStatsChart } from '@/components/dashboard/SafetyStatsChart'
 import { TrainingChart } from '@/components/dashboard/TrainingChart'
 import { DonutChart } from '@/components/layout/shared/DonutChart'
 
-const Dashboard = async (props: ChildrenType & { params: Promise<{ lang: string }> }) => {
+const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
   const params = await props.params
 
   const lang: Locale = i18n.locales.includes(params.lang as Locale) ? (params.lang as Locale) : i18n.defaultLocale

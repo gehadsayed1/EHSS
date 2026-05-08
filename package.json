@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/run-next.mjs dev --turbopack",
-    "build": "rimraf .next/dev && next build",
+    "build": "rimraf .next/dev && next build --webpack",
     "start": "node scripts/run-next.mjs start",
     "dev:clean": "rimraf .next && node scripts/run-next.mjs dev --turbopack",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",

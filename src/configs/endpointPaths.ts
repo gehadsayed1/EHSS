@@ -51,7 +51,7 @@ export const ENDPOINT_PATHS = {
       upload: (id: string) => `/Training/certificates/${id}/upload`,
       download: (id: string) => `/Training/certificates/${id}/download`
     },
-<<    /** GET /Training/employees/{id}/record - employee training record (Screen 15). */
+    /** GET /Training/employees/{id}/record - employee training record (Screen 15). */
     employeeTrainingRecord: (employeeId: string) => `/Training/employees/${employeeId}/record`
   },
   auth: {
