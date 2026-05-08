@@ -52,10 +52,10 @@ import { result } from 'lodash'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { InspectionChecklistItem, InspectionDataType } from '@/services/operations-safety-services/inspections'
 import {
-  getInspection,
-  getInspectionChecklistItems,
-  getInspectionTemplate
-} from '@/services/operations-safety-services/inspections'
+  fetchInspectionDetails,
+  fetchInspectionChecklist,
+  fetchInspectionTemplateData
+} from './services/inspection-details.service'
 import InspectionPerform from './InspectionPerform'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import SafetyManager from './inspection-corrective-actions/SafetyManager'
@@ -67,7 +67,11 @@ import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
 import type { RootState } from '@/redux-store'
 import { useToast } from '../useToast'
 
-const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
+const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSuccess }: { 
+  id: string 
+  refreshTrigger?: number
+  onOperationSuccess?: () => void 
+}) => {
   // const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
   const user = useSelector(selectCurrentUser)
   const isSafetyManager = user?.user?.roles?.includes('SafetyManager') ?? false
@@ -120,10 +124,10 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
   // --- Fetch Data ---
   const fetchData = async (id: string, isSilent = false) => {
     try {
-      // ✅ لا تظهر اللودينج الكبير إذا كان التحديث صامتاً (خلفياً)
+      // ✅ لا تظهر اللودينغ الكبير إذا كان التحديث صامتاً (خلفياً)
       if (!isSilent) setLoading(true)
 
-      const res = await getInspection(id)
+      const res = await fetchInspectionDetails(id) // Use details service
 
       setData(res)
     } catch (error) {
@@ -140,9 +144,15 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
     }
   }
 
+  // Event handler for successful operations - emits event only
+  const handleOperationSuccess = () => {
+    // Event emission ONLY - parent container decides refresh behavior
+    onOperationSuccess?.()
+  }
+
   useEffect(() => {
     if (typeof inspectionId === 'string') fetchData(inspectionId)
-  }, [inspectionId])
+  }, [inspectionId, refreshTrigger]) // Use refreshTrigger instead of refreshKey
 
   // دالة التصدير
   const handleExportPDF = async () => {
@@ -154,8 +164,8 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
 
     try {
       if (!questions) {
-        const { checklistId } = await getInspectionTemplate(data.templateId)
-        const questionsRes = await getInspectionChecklistItems(checklistId)
+        const { checklistId } = await fetchInspectionTemplateData(data.templateId) // Use details service
+        const questionsRes = await fetchInspectionChecklist(checklistId) // Use details service
 
         setQuestions(questionsRes)
       }
@@ -250,8 +260,8 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
                   {langValue === 'ar' ? <ArrowRight /> : <ArrowLeft />}
                 </IconButton>
 
-                <div className='flex items-center justify-center w-14 h-14 bg-[var(--mui-palette-primary-main)] rounded-full shadow-md text-white'>
-                  <InspectionPanel className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+                <div className='flex items-center justify-center w-14 h-14 bg-(--mui-palette-primary-main) rounded-full shadow-md text-white'>
+                  <InspectionPanel className='w-8 h-8 text-(--mui-palette-primary-contrastText)' />
                 </div>
 
                 <Box>
@@ -568,7 +578,7 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
                       inspectionData: data,
                       localAnswers,
                       setLocalAnswers,
-                      onSuccess: () => fetchData(inspectionId) // إعادة جلب البيانات بعد الإغلاق بنجاح
+                      onSuccess: handleOperationSuccess // Event emission ONLY
                     }}
                   />
                 )}
@@ -586,7 +596,7 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
                 <SafetyManager
                   inspectionId={inspectionId}
                   inspectionData={data}
-                  onSuccess={id => fetchData(id, true)}
+                  onSuccess={handleOperationSuccess} // Event emission ONLY
                 />
               </CardContent>
             </Card>

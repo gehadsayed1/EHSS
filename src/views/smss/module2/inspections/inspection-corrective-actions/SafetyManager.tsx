@@ -36,6 +36,7 @@ import {
   findingClose // افترضت وجود هذا الـ API
 } from '@/services/operations-safety-services/inspections'
 import { useToast } from '../../useToast'
+import type { SafetyManagerEvents } from '../types/event-contracts'
 
 // أضفت inspectionData و onSuccess للـ Props
 const SafetyManager = ({
@@ -45,7 +46,7 @@ const SafetyManager = ({
 }: {
   inspectionId: string
   inspectionData: InspectionDataType
-  onSuccess: (id: string) => Promise<void>
+  onSuccess?: SafetyManagerEvents['onSuccess'] // Strict event contract
 }) => {
   const { lang } = useParams()
   const langValue = Array.isArray(lang) ? lang[0] : lang
@@ -131,24 +132,23 @@ const SafetyManager = ({
       if (actionType === 'approve' && selectedFinding) {
         await findingCorrectApprove(selectedFinding.id, signature)
 
-        // ✅ سيناريو الاعتماد: إغلاق فوري وجلب صامت
+        // ✅ Event emission ONLY
         setDialogOpen(false)
-        await onSuccess(inspectionId)
-        await loadData(true) // جلب صامت
+        onSuccess() // Emit event only
+        await loadData(true) // Local data refresh
       } else if (actionType === 'reject' && selectedFinding) {
         await findingCorrectReject(selectedFinding.id, reason)
 
-        // ✅ سيناريو الرفض: إغلاق فوري وجلب صامت
+        // ✅ Event emission ONLY
         setDialogOpen(false)
-        await onSuccess(inspectionId)
-        await loadData(true) // جلب صامت
+        onSuccess() // Emit event only
+        await loadData(true) // Local data refresh
       } else if (actionType === 'final_close') {
         await findingClose(inspectionId, signature)
 
-        // ⚠️ سيناريو الإغلاق النهائي: لا نغلق الديالوج بصمت
-        // نطلب البيانات باللودينغ الكامل (Global Loading) للتأكد من الحالة الجديدة
-        await onSuccess(inspectionId)
-        await loadData(false) // جلب كامل مع شاشة لودينغ لضمان الانتقال للحالة النهائية
+        // ⚠️ Event emission ONLY
+        await onSuccess() // Emit event only
+        await loadData(false) // Local data refresh
         setDialogOpen(false)
       }
     } catch (err: any) {
@@ -185,7 +185,7 @@ const SafetyManager = ({
           variant='outlined'
           onClick={async () => {
             try {
-              await onSuccess(inspectionId)
+              onSuccess() // Event emission only
               await loadData()
             } catch (updateErr) {
               setFetchError(

@@ -46,9 +46,10 @@ export type InspectionTemplateSchemaType = v.InferOutput<typeof InspectionTempla
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
+  onSuccess?: () => void
 }
 
-const InspectionTemplateForm = ({ open, setOpen }: Props) => {
+const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
   const dictionary = useDictionary()
 
   const [inspectionTypes, setInspectionTypes] = useState<InspectionTypesDataType[]>([])
@@ -112,6 +113,7 @@ const InspectionTemplateForm = ({ open, setOpen }: Props) => {
     try {
       const result = await addInspectionTemplate(data)
       console.log('Successfully added:', result)
+      onSuccess && onSuccess()
       handleClose()
     } catch (error) {
       console.error('Submission error:', error)
@@ -135,8 +137,8 @@ const InspectionTemplateForm = ({ open, setOpen }: Props) => {
           variant='h4'
           className='flex gap-3 justify-center items-center sm:pbe-10 sm:pli-16'
         >
-          <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
-            <Form className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+          <div className='flex items-start justify-center aspect-square w-14 p-3 bg-(--mui-palette-primary-main) rounded-full'>
+            <Form className='w-8 h-8 text-(--mui-palette-primary-contrastText)' />
           </div>
           <div className='max-sm:is-[80%] max-sm:text-center'>
             {dictionary['module_2'].inspections['add-new-inspection-template']}

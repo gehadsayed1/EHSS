@@ -23,23 +23,22 @@ import * as v from 'valibot'
 import { CalendarRange, InspectionPanel, ListCheck } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import type { 
+  InspectionDataType, 
+  InspectionTemplateType,
+  DepartmentType,
+  SiteType,
+  UserType 
+} from '@/services/operations-safety-services/inspections'
 import {
   addInspection,
-  addInspectionChecklist,
-  addInspectionType,
-  DepartmentType,
-  getDepartments,
-  getInspectionTemplates,
-  getInspectors,
-  getSites,
-  InspectionDataType,
-  InspectionTemplateType,
-  SiteType,
   updateInspection,
-  updateInspectionChecklist,
-  updateInspectionType,
-  UserType
+  getInspectionTemplates,
+  getDepartments,
+  getSites,
+  getInspectors
 } from '@/services/operations-safety-services/inspections'
+import type { InspectionFormEvents } from './types/event-contracts'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useParams } from 'next/navigation'
 
@@ -67,7 +66,7 @@ type Props = {
   setOpen: (open: boolean) => void
   mode?: 'add' | 'edit'
   initialData?: InspectionDataType
-  onSuccess?: () => void
+  onSuccess?: InspectionFormEvents['onSuccess'] // Strict event contract
 }
 
 const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }: Props) => {
@@ -82,10 +81,10 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
-        const result = await getInspectionTemplates()
+        const result = await getInspectionTemplates() // Use global service directly
         setTemplates(result)
       } catch (error) {
-        console.error('Error fetching inspection templates:', error)
+        console.error('Failed to fetch templates', error)
       }
     }
 
@@ -99,10 +98,10 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
   useEffect(() => {
     const fetchLocations = async () => {
       try {
-        const result = await getSites()
+        const result = await getSites() // Use global service directly
         setLocations(result)
       } catch (error) {
-        console.error('Error fetching locations:', error)
+        console.error('Failed to fetch locations', error)
       }
     }
 
@@ -114,10 +113,10 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
   useEffect(() => {
     const fetchDepartments = async () => {
       try {
-        const result = await getDepartments()
+        const result = await getDepartments() // Use global service directly
         setDepartments(result)
       } catch (error) {
-        console.error('Error fetching inspection departments:', error)
+        console.error('Failed to fetch departments', error)
       }
     }
 
@@ -131,10 +130,10 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
   useEffect(() => {
     const fetchInspectors = async () => {
       try {
-        const result = await getInspectors()
-        setInspectors(result.users)
+        const result = await getInspectors() // Use global service directly
+        setInspectors(result)
       } catch (error) {
-        console.error('Error fetching inspectors:', error)
+        console.error('Failed to fetch inspectors', error)
       }
     }
 
@@ -210,7 +209,7 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
           scheduledDate: data.scheduledDate.toISOString()
         }
         // console.log(payload)
-        const result = await addInspection(payload)
+        const result = await addInspection(payload) // Use global service directly
         onSuccess && onSuccess()
         console.log('Successfully added:', result)
       } else {
@@ -220,10 +219,10 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
           location: location.en,
           locationAr: location.ar,
           scheduledDate: data.scheduledDate.toISOString(),
-          status: String(data.status)
+          status: Number(data.status)
         }
         // console.log(payload)
-        const result = await updateInspection(payload)
+        const result = await updateInspection(payload) // Use global service directly
         onSuccess && onSuccess()
         console.log('Successfully updated:', result)
       }
