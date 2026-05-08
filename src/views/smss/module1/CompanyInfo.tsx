@@ -56,6 +56,7 @@ export default function CompanyInfo() {
           setExistingCompanyId(companyData.id)
           setCompanyData(companyData)
           console.log(companyData)
+          if (companyData.latitude && companyData.longitude) setPos([companyData.latitude, companyData.longitude])
           reset({
             ...companyData,
             totalEmployees: String(companyData.totalEmployees ?? '0'),
@@ -157,6 +158,8 @@ export default function CompanyInfo() {
       const lng = companyData?.longitude
       const location = companyData?.mapLocation
 
+      console.log(lat, lng, location)
+
       if (lat && lng) {
         setPos([Number(lat), Number(lng)])
         console.log(lat, lng)
@@ -195,7 +198,7 @@ export default function CompanyInfo() {
     }
 
     initLocation()
-  }, [setValue])
+  }, [setValue, reset])
 
   useEffect(() => {
     const fetchLookups = async () => {
@@ -246,6 +249,7 @@ export default function CompanyInfo() {
     if (lat && lng) {
       const address = await getAddressFromCoords(lat, lng, locale as string)
 
+      setPos([lat, lng])
       setValue('mapLocation', address as any)
     }
   }

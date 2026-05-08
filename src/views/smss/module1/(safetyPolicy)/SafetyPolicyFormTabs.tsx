@@ -707,7 +707,7 @@ const SafetyPolicyFormTabs = ({
                       name='ownerDepartmentId'
                       control={control}
                       render={({ field: { onChange, value, ...field }, fieldState }) => {
-                        const selectedDepartment = depsOptions.find((dep: DepartmentType) => dep.id === value) || null
+                        const selectedDepartment = depsOptions?.find((dep: DepartmentType) => dep.id === value) || null
 
                         return (
                           <Autocomplete
@@ -738,15 +738,24 @@ const SafetyPolicyFormTabs = ({
                         name='pdfUrl'
                         key='pdf-uploader-field'
                         control={control}
-                        render={({ field, fieldState }) => (
-                          <GlobalFileUploader
-                            value={field.value}
-                            onChange={field.onChange}
-                            acceptType='pdf'
-                            label={dictionary['module_1'].safetyPolicy.policyPdf}
-                            error={fieldState.error?.message}
-                          />
-                        )}
+                        render={({ field, fieldState }) => {
+                          const currentValue = field.value ?? getValues('pdfUrl')
+
+                          const displayValue =
+                            typeof currentValue === 'string' && currentValue.startsWith('http') === false
+                              ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${currentValue}`
+                              : currentValue
+
+                          return (
+                            <GlobalFileUploader
+                              value={displayValue}
+                              onChange={field.onChange}
+                              acceptType='pdf'
+                              label={dictionary['module_1'].safetyPolicy.policyPdf}
+                              error={fieldState.error?.message}
+                            />
+                          )
+                        }}
                       />
                     </div>
                   </div>
