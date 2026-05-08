@@ -105,6 +105,7 @@ const GlobalFileUploader = ({
 
   useEffect(() => {
     setFiles(initialFiles)
+    console.log(initialFiles)
   }, [initialFiles])
 
   const acceptedFormats = useMemo((): Accept | undefined => {
@@ -158,6 +159,18 @@ const GlobalFileUploader = ({
     onChange?.(updatedFiles.length ? updatedFiles : null)
   }
 
+  const handleFileClick = (file: File | string) => {
+    const url = typeof file === 'string' ? file : URL.createObjectURL(file)
+
+    window.open(url, '_blank')
+
+    if (file instanceof File) {
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 10000)
+    }
+  }
+
   return (
     <Box {...getRootProps()} sx={{ width: '100%' }}>
       <input {...getInputProps()} />
@@ -200,7 +213,7 @@ const GlobalFileUploader = ({
 
       {/* قائمة الملفات المرفوعة (Chips) */}
       {files.length > 0 && (
-        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1, cursor: 'pointer' }}>
           {files.map((f, index) => {
             const fileName = f instanceof File ? f.name : f.split('/').pop()
 
@@ -209,6 +222,10 @@ const GlobalFileUploader = ({
                 key={index}
                 label={fileName}
                 onDelete={disabled ? undefined : () => removeFile(index)}
+                onClick={(e: any) => {
+                  e.stopPropagation()
+                  handleFileClick(f)
+                }}
                 variant='outlined'
                 size='small'
                 icon={<i className={getFileIcon(f)} />}
@@ -219,7 +236,7 @@ const GlobalFileUploader = ({
       )}
 
       {/* معاينة الصور المرفوعة */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: files.length > 0 ? 2 : 0 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', cursor: 'pointer', gap: 2, mt: files.length > 0 ? 2 : 0 }}>
         {files.map((f, index) => {
           const isFile = f instanceof File
 

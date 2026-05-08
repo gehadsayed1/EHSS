@@ -441,8 +441,13 @@ const SafetyPolicyListTable = () => {
                       text: dictionary['module_1'].safetyPolicy.tooltips.downloadPdf,
                       icon: <i className='ri-file-pdf-line' />,
                       menuItemProps: {
-                        onClick: () => handleDownloadPdf(policyId as string),
-                        className: 'text-error'
+                        onClick: () =>
+                          row.original.pdfUrl &&
+                          window.open(`${process.env.NEXT_PUBLIC_DATABASE_URL}` + row.original.pdfUrl, '_blank'),
+
+                        //onClick: () => handleDownloadPdf(policyId as string),
+                        disabled: !row.original.pdfUrl,
+                        className: row.original.pdfUrl ? '' : 'opacity-50 cursor-not-allowed'
                       }
                     }
 

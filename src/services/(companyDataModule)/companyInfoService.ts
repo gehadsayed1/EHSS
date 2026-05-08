@@ -18,8 +18,6 @@ export const getCompany = async (): Promise<Company> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.companyData.companyInfo.base)
 
-    console.log(response.data)
-
     return response.data
   } catch (error) {
     console.error('Error getting company:', error)

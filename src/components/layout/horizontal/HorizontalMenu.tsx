@@ -31,7 +31,8 @@ import verticalMenuItemStyles from '@core/styles/vertical/menuItemStyles'
 import verticalMenuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 
 // Menu Data Imports
-// import menuData from '@/data/navigation/horizontalMenuData'
+import menuData from '@/data/navigation/horizontalMenuData'
+import { GenerateHorizontalMenu } from '@/components/GenerateMenu'
 
 type RenderExpandIconProps = {
   level?: number
@@ -76,7 +77,7 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
           skin === 'bordered' ? 'var(--mui-palette-background-paper)' : 'var(--mui-palette-background-default)'
       }}
     >
-      <Menu
+      {/* <Menu
         rootStyles={menuRootStyles(theme)}
         renderExpandIcon={({ level }) => <RenderExpandIcon level={level} />}
         renderExpandedMenuItemIcon={{ icon: <i className='ri-circle-line' /> }}
@@ -423,9 +424,9 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
           </SubMenu>
           <MenuItem disabled>{dictionary['navigation'].disabledMenu}</MenuItem>
         </SubMenu>
-      </Menu>
+      </Menu> */}
 
-      {/* <Menu
+      <Menu
         rootStyles={menuRootStyles(theme)}
         renderExpandIcon={({ level }) => <RenderExpandIcon level={level} />}
         renderExpandedMenuItemIcon={{ icon: <i className='ri-circle-line' /> }}
@@ -444,7 +445,7 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         }}
       >
         <GenerateHorizontalMenu menuData={menuData(dictionary)} />
-      </Menu> */}
+      </Menu>
     </HorizontalNav>
   )
 }
