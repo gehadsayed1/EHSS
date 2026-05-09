@@ -18,6 +18,7 @@ import * as v from 'valibot'
 import { toast } from 'react-hot-toast'
 
 import StandardForm from '@components/form/StandardForm'
+import BilingualField from '@components/form/BilingualField'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { createProgram, updateProgram } from '@/services/training/programs'
 import {
@@ -226,35 +227,16 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
       onCancel={onCancel || (() => router.back())}
       onSubmit={handleSubmit(onSubmit)}
     >
-      <Controller
-        name='name'
-        control={control}
-        render={({ field }) => (
-          <TextField
-            {...field}
-            fullWidth
-            variant='filled'
-            label={t.programTitleEn || `${t.programTitle} (EN)`}
-            error={Boolean(errors.name)}
-            helperText={errors.name?.message}
-          />
-        )}
-      />
-      <Controller
-        name='nameAr'
-        control={control}
-        render={({ field }) => (
-          <TextField
-            {...field}
-            fullWidth
-            variant='filled'
-            label={t.programTitleAr || `${t.programTitle} (AR)`}
-            dir='rtl'
-            error={Boolean(errors.nameAr)}
-            helperText={errors.nameAr?.message}
-          />
-        )}
-      />
+      <Box className='full-width'>
+        <BilingualField
+          label={t.programTitle || 'Program title'}
+          enName='name'
+          arName='nameAr'
+          control={control}
+          enError={errors.name?.message as string | undefined}
+          arError={errors.nameAr?.message as string | undefined}
+        />
+      </Box>
       <Controller
         name='category'
         control={control}
@@ -434,40 +416,15 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
         />
       </Box>
       <Box className='full-width'>
-        <Controller
-          name='objective'
+        <BilingualField
+          label={t.objective || 'Objective'}
+          enName='objective'
+          arName='objectiveAr'
           control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              fullWidth
-              multiline
-              rows={3}
-              variant='filled'
-              label={t.objectiveEn || `${t.objective} (EN)`}
-              error={Boolean(errors.objective)}
-              helperText={errors.objective?.message}
-            />
-          )}
-        />
-      </Box>
-      <Box className='full-width'>
-        <Controller
-          name='objectiveAr'
-          control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              fullWidth
-              multiline
-              rows={3}
-              variant='filled'
-              label={t.objectiveAr || `${t.objective} (AR)`}
-              dir='rtl'
-              error={Boolean(errors.objectiveAr)}
-              helperText={errors.objectiveAr?.message}
-            />
-          )}
+          enError={errors.objective?.message as string | undefined}
+          arError={errors.objectiveAr?.message as string | undefined}
+          multiline
+          rows={3}
         />
       </Box>
     </StandardForm>

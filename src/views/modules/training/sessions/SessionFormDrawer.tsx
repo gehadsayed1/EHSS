@@ -24,6 +24,7 @@ import {
 import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import BilingualField from '@components/form/BilingualField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { createSession, getSessionById, updateSession } from '@/services/training/sessions'
 import { getProgramsList } from '@/services/training/programs'
@@ -446,19 +447,14 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
         {/* Location */}
         <Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <TextField
-              fullWidth
-              label={t.locationEnLabel || 'Location (English)'}
-              sx={fieldSx}
-              suppressHydrationWarning
-              {...register('location')}
-            />
-            <TextField
-              fullWidth
-              label={t.locationArLabel || 'Location (Arabic)'}
-              sx={fieldSx}
-              suppressHydrationWarning
-              {...register('locationAr')}
+            <BilingualField
+              label={t.locationLabel || t.locationEnLabel?.replace(' (English)', '') || 'Location'}
+              enName='location'
+              arName='locationAr'
+              control={control}
+              variant='outlined'
+              fieldSx={fieldSx}
+              defaultLang={(locale === 'ar' ? 'ar' : 'en') as 'ar' | 'en'}
             />
             <TextField
               fullWidth

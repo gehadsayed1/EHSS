@@ -63,54 +63,6 @@ const TrainingDashboard = ({ statistics, dictionary }: Props) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
-      {/* ── Hero Banner ── */}
-      <Box
-        sx={{
-          p: { xs: 3, md: 5 },
-          borderRadius: 3,
-          position: 'relative',
-          overflow: 'hidden',
-          background:
-            'linear-gradient(135deg, var(--mui-palette-primary-main) 0%, var(--mui-palette-primary-dark) 100%)'
-        }}
-      >
-        <Box sx={{ position: 'absolute', top: 0, right: 0, opacity: 0.07, pointerEvents: 'none' }}>
-          <i className='ri-book-open-line' style={{ fontSize: 180, color: '#fff' }} />
-        </Box>
-        <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 3 }}>
-          <Box
-            sx={{
-              width: 64,
-              height: 64,
-              borderRadius: 3,
-              background: 'rgba(255,255,255,0.15)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}
-          >
-            <i className='ri-book-open-line' style={{ fontSize: 32, color: '#fff' }} />
-          </Box>
-          <Box>
-            <Typography
-              variant='overline'
-              sx={{ color: 'rgba(255,255,255,0.65)', letterSpacing: 3, fontSize: '0.7rem' }}
-            >
-              {t.hero?.overline ?? 'Human Capability & Culture'}
-            </Typography>
-            <Typography variant='h3' fontWeight={800} sx={{ color: '#fff', lineHeight: 1.2 }}>
-              {t.hero?.title ?? 'Training Management'}
-            </Typography>
-            <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }}>
-              {t.hero?.subtitle ?? 'Programs, sessions, attendance & certifications overview'}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
-
       {/* ── KPI Strip ── */}
       <StatsCards statistics={statistics} dictionary={dictionary} />
 
