@@ -42,12 +42,15 @@ export interface InspectionListItemDTO {
   inspectionNumber: string
   templateId: string
   templateName: string
+  templateNameAr: string
   location: string
   locationAr: string
   departmentId: string
   departmentName: string
+  departmentNameAr: string
   inspectorId: string
   inspectorName: string
+  inspectorNameAr: string
   scheduledDate: string
   status: number
   statusName: string

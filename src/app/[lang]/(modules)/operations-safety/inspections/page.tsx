@@ -17,22 +17,25 @@ import type { InspectionListResponse, InspectionsParams } from '@/server/queries
 import type { Department } from '@/server/queries/lookupQueries'
 import type { InspectionTemplateType } from '@/services/operations-safety-services/inspections'
 import { parsePage, parsePageSize } from '@/lib/pagination'
+import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
+  params: Promise<{ lang: string }>
 }
 
-const InspectionsPage = async ({ searchParams }: Props) => {
-  const params = await searchParams
+const InspectionsPage = async ({ searchParams, params }: Props) => {
+  const searchParamsResolved = await searchParams
+  const { lang } = await params
 
   const serverParams: InspectionsParams = {
-    Page: parsePage(params),
-    PageSize: parsePageSize(params),
-    SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
-    status: typeof params.status === 'string' ? params.status : undefined,
-    inspectorId: typeof params.inspectorId === 'string' ? params.inspectorId : undefined,
-    from: typeof params.from === 'string' ? params.from : undefined,
-    to: typeof params.to === 'string' ? params.to : undefined
+    Page: parsePage(searchParamsResolved),
+    PageSize: parsePageSize(searchParamsResolved),
+    SearchTerm: typeof searchParamsResolved.SearchTerm === 'string' ? searchParamsResolved.SearchTerm : undefined,
+    status: typeof searchParamsResolved.status === 'string' ? searchParamsResolved.status : undefined,
+    inspectorId: typeof searchParamsResolved.inspectorId === 'string' ? searchParamsResolved.inspectorId : undefined,
+    from: typeof searchParamsResolved.from === 'string' ? searchParamsResolved.from : undefined,
+    to: typeof searchParamsResolved.to === 'string' ? searchParamsResolved.to : undefined
   }
 
   // Fetch inspections + inspectors + departments + templates in parallel with error handling
@@ -66,12 +69,14 @@ const InspectionsPage = async ({ searchParams }: Props) => {
   }
 
   return (
-    <InspectionsListTable 
-      initialData={initialData}
-      inspectors={inspectors}
-      departments={departments}
-      templates={templates}
-    />
+    <LocaleProvider locale={lang as 'ar' | 'en'}>
+      <InspectionsListTable 
+        initialData={initialData}
+        inspectors={inspectors}
+        departments={departments}
+        templates={templates}
+      />
+    </LocaleProvider>
   )
 }
 

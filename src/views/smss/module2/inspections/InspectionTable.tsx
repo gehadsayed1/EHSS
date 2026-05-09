@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { Box, Typography, IconButton, Tooltip, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Card, Divider, TablePagination } from '@mui/material'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
+import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import type { InspectionListItemDTO } from '@/services/operations-safety-services/inspections'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { InspectionTemplateType } from '@/services/operations-safety-services/inspections'
@@ -55,24 +56,32 @@ const InspectionTable = ({
   const t = useInspectionTranslations()
   const { formatDate, formatTime } = useSSRSafeDate()
   const dictionary = useDictionary()
+  const locale = useLocale()
   
   // Build lookup maps for fast O(1) resolution
   const templateMap = useMemo(() => new Map(templates.map(t => [t.id, t])), [templates])
   const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
   
-  const isAr = langValue === 'ar'
-  
-  // Simple localized name resolution since lookup data already contains proper Arabic names
+  const isAr = locale === 'ar'
+
+  // Resolve a localized name: prefer the lookup nameAr/name, fall back to the API string.
+  // If the lookup misses and the fallback is Arabic-only, hide it on EN locale.
+  const isArabicOnly = (s: string | null | undefined) => !!s && /[\u0600-\u06FF]/.test(s) && !/[A-Za-z]/.test(s)
+
   const templateName = (id: string | null | undefined, fallback: string | null | undefined) => {
-    if (!id) return fallback || '—'
+    if (!id) return fallback ?? null
     const tmpl = templateMap.get(id)
-    return tmpl ? (isAr ? tmpl.nameAr : tmpl.name) || fallback || '—' : fallback || '—'
+    if (tmpl) return (isAr ? tmpl?.nameAr || tmpl?.name : tmpl?.name) ?? fallback ?? null
+    if (!isAr && isArabicOnly(fallback)) return null
+    return fallback ?? null
   }
   
   const deptName = (id: string | null | undefined, fallback: string | null | undefined) => {
-    if (!id) return fallback || '—'
+    if (!id) return fallback ?? null
     const d = deptMap.get(id)
-    return d ? (isAr ? d.nameAr || d.name : d.name) || fallback || '—' : fallback || '—'
+    if (d) return (isAr ? d?.nameAr || d?.name : d?.name) ?? fallback ?? null
+    if (!isAr && isArabicOnly(fallback)) return null
+    return fallback ?? null
   }
   
 
@@ -238,7 +247,7 @@ const InspectionTable = ({
                     {/* Type */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
                       <Typography color='text.primary' variant='body2' sx={{ fontWeight: 600 }}>
-                        {templateName(inspection.templateId, inspection.templateName) || '—'}
+                        {locale === 'ar' && inspection.templateNameAr ? inspection.templateNameAr : templateName(inspection.templateId, inspection.templateName) || '—'}
                       </Typography>
                     </TableCell>
 
@@ -247,7 +256,7 @@ const InspectionTable = ({
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                         <Typography color='text.primary' variant='body2'>
-                          {langValue === 'ar' ? inspection.locationAr : inspection.location}
+                          {locale === 'ar' && inspection.locationAr ? inspection.locationAr : inspection.location}
                         </Typography>
                       </Box>
                     </TableCell>
@@ -257,7 +266,7 @@ const InspectionTable = ({
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                         <Typography color='text.primary' variant='body2'>
-                          {deptName(inspection.departmentId, inspection.departmentName) || '—'}
+                          {locale === 'ar' && inspection.departmentNameAr ? inspection.departmentNameAr : deptName(inspection.departmentId, inspection.departmentName) || '—'}
                         </Typography>
                       </Box>
                     </TableCell>
@@ -267,7 +276,7 @@ const InspectionTable = ({
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i className='ri-user-star-line' style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8, marginTop: 2 }} />
                         <Typography color='text.primary' variant='body2' sx={{ fontWeight: 600 }}>
-                          {inspection.inspectorName}
+                          {locale === 'ar' && inspection.inspectorNameAr ? inspection.inspectorNameAr : inspection.inspectorName}
                         </Typography>
                       </Box>
                     </TableCell>
@@ -318,7 +327,7 @@ const InspectionTable = ({
                           borderColor: 'divider'
                         }}
                       >
-                        {t?.enums?.status?.[inspection.status] || t?.status?.closed || 'Closed'}
+                        {locale === 'ar' && inspection.statusNameAr ? inspection.statusNameAr : inspection.statusName}
                       </Box>
                     </TableCell>
 
