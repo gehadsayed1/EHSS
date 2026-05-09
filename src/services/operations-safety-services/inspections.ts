@@ -11,15 +11,6 @@ export interface InspectionsParams {
   to?: string
 }
 
-export interface InspectionsResponse {
-  items: InspectionDataType[]
-  totalCount: number
-  page: number
-  pageSize: number
-  totalPages: number
-  hasPreviousPage: boolean
-  hasNextPage: boolean
-}
 
 export interface InspectionResult {
   id: string
@@ -32,7 +23,21 @@ export interface InspectionResult {
   createdAt: string
 }
 
-export interface InspectionDataType {
+// ─── DTO Split ────────────────────────────────────────────────────────────────
+//
+// InspectionListItemDTO — lean shape for list pages, tables, and dropdowns.
+// Contains only the fields needed to render a row or option.
+// Does NOT include nested results, findings arrays, or heavy relational data.
+//
+// InspectionDataType — full detail shape. Used for detail pages, forms, and edit views.
+// InspectionDataType remains the canonical type; InspectionListItemDTO is a strict subset.
+//
+// Migration rule:
+//   List queries  → return InspectionListItemDTO[]
+//   Detail queries → return InspectionDataType
+//   Dropdowns / lookups → use InspectionListItemDTO (id + title + inspectionNumber only)
+
+export interface InspectionListItemDTO {
   id: string
   inspectionNumber: string
   templateId: string
@@ -43,6 +48,43 @@ export interface InspectionDataType {
   departmentName: string
   inspectorId: string
   inspectorName: string
+  scheduledDate: string
+  status: number
+  statusName: string
+  statusNameAr: string
+  statusColor: string
+  isInspectorSigned: boolean
+  createdAt: string
+}
+
+export interface InspectionListResponse {
+  items: InspectionListItemDTO[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
+// InspectionResponse is kept as an alias for backward compatibility.
+// New code should use InspectionListResponse directly.
+export type InspectionsResponse = InspectionListResponse
+
+export interface InspectionDataType {
+  id: string
+  inspectionNumber: string
+  templateId: string
+  templateName: string
+  templateNameAr: string
+  location: string
+  locationAr: string
+  departmentId: string
+  departmentName: string
+  departmentNameAr: string
+  inspectorId: string
+  inspectorName: string
+  inspectorNameAr: string
   scheduledDate: string
   startTime: string
   endTime: string | null
@@ -382,6 +424,17 @@ export const getInspections = async (params: InspectionsParams = {}): Promise<In
     return response.data
   } catch (error) {
     console.log('Error fetching inspections:', error)
+    throw error
+  }
+}
+
+export const getInspectionById = async (inspectionId: string): Promise<InspectionDataType> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspections}/${inspectionId}`)
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspection details:', error)
     throw error
   }
 }

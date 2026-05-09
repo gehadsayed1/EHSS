@@ -94,6 +94,14 @@ export const CACHE_TAGS = {
   /** Invalidate: update of a specific NIOSH analysis record */
   nioshById: (id: string) => `niosh-${id}`,
 
+  // ── Inspection domain ────────────────────────────────────────────────────────
+  /** Invalidate: create, delete, status change */
+  inspections: 'inspections',
+  /** Invalidate: update of a specific inspection record */
+  inspectionById: (id: string) => `inspection-${id}`,
+  /** Invalidate: user management changes affecting inspectors */
+  inspectors: 'inspectors',
+
   // ── Reports domain ─────────────────────────────────────────────────────────
   /** Invalidate: generate, delete */
   reports: 'reports',

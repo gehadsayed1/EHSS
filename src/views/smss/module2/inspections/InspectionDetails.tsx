@@ -47,9 +47,8 @@ import jsPDF from 'jspdf'
 
 import html2canvas from 'html2canvas'
 
-import { result } from 'lodash'
 
-import { useDictionary } from '@/contexts/DictionaryContext'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import type { InspectionChecklistItem, InspectionDataType } from '@/services/operations-safety-services/inspections'
 import {
   fetchInspectionDetails,
@@ -82,7 +81,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
   const { lang } = useParams()
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const isAr = langValue === 'ar'
-  const dictionary = useDictionary()
+  const t = useInspectionTranslations()
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -135,7 +134,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
 
       if (!isSilent) {
         showToast(
-          isAr ? 'حدث خطأ أثناء جلب بيانات التفتيش' : 'An Error Occurred While Fetching Inspection Data',
+          t?.detail?.loadFailed || 'An error occurred while fetching inspection data',
           'error'
         )
       }
@@ -224,7 +223,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
       pdf.save(`Inspection-Report-${data?.inspectionNumber}.pdf`)
     } catch (error) {
       console.error('Export error:', error)
-      showToast(isAr ? 'عملية التصدير فشلت' : 'Export Failed', 'error')
+      showToast(t?.detail?.exportFailed || 'Export failed', 'error')
     } finally {
       setIsExporting(false)
     }
@@ -242,7 +241,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
     <Grid container spacing={6}>
       {/* ================= Header Section ================= */}
       <Grid size={{ xs: 12 }}>
-        <Card sx={{ background: 'var(--c1-bg-linear)', border: '1px solid var(--mui-palette-divider)' }}>
+        <Card sx={{ border: '1px solid var(--mui-palette-divider)' }}>
           <CardContent>
             <Stack direction='row' justifyContent='space-between' alignItems='center' spacing={4}>
               <Stack direction='row' alignItems='center' spacing={4}>
@@ -275,7 +274,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
               </Stack>
 
               <Chip
-                label={`${data.statusColor} ${langValue === 'ar' ? data.statusNameAr : data.statusName}`}
+                label={`${data.statusColor} ${t?.enums?.status?.[data.status] || t?.status?.closed || 'Closed'}`}
                 color={(data.statusColor as any) || 'primary'}
                 variant='tonal'
                 sx={{ fontWeight: 600, fontSize: '1rem', px: 2, height: 36 }}
@@ -339,27 +338,27 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                       <Grid container spacing={4}>
                         <InfoItem
                           icon={<Form size={20} />}
-                          label={dictionary['module_2'].inspections['template-name']}
-                          value={data.templateName}
+                          label={t?.table?.fields?.type || 'Type'}
+                          value={langValue === 'ar' ? data.templateNameAr : data.templateName}
                         />
                         <InfoItem
                           icon={<MapPin size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-location']}
+                          label={t?.table?.fields?.location || 'Location'}
                           value={langValue === 'ar' ? data.locationAr : data.location}
                         />
                         <InfoItem
                           icon={<Building2 size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-department']}
-                          value={data.departmentName}
+                          label={t?.table?.fields?.department || 'Department'}
+                          value={langValue === 'ar' ? data.departmentNameAr : data.departmentName}
                         />
                         <InfoItem
                           icon={<User size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-inspector']}
-                          value={data.inspectorName}
+                          label={t?.table?.fields?.inspector || 'Inspector'}
+                          value={langValue === 'ar' ? data.inspectorNameAr : data.inspectorName}
                         />
                         <InfoItem
                           icon={<Calendar size={20} />}
-                          label={dictionary['module_2'].inspections['scheduled-date']}
+                          label={t?.table?.fields?.date || 'Date'}
                           value={new Date(data.scheduledDate).toLocaleString(langValue === 'ar' ? 'ar-EG' : 'en-EG', {
                             year: 'numeric',
                             month: 'long',
@@ -371,8 +370,8 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                         />
                         <InfoItem
                           icon={<Info size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-status']}
-                          value={langValue === 'ar' ? data.statusNameAr : data.statusName}
+                          label={t?.form?.fields?.status || 'Status'}
+                          value={t?.enums?.status?.[data.status] || t?.status?.closed || 'Closed'}
                         />
                         {/* <InfoItem icon={<Clock size={20} />} label='Start Time' value={data.startTime} /> */}
                       </Grid>
@@ -434,10 +433,10 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                 <tbody>
                   {[
                     { label: 'نموذج التفتيش', value: data.templateName },
-                    { label: 'موقع العمل', value: langValue === 'ar' ? data.locationAr : data.location },
-                    { label: 'القسم المسؤول', value: data.departmentName },
-                    { label: 'اسم المفتش', value: data.inspectorName },
-                    { label: 'حالة التفتيش', value: langValue === 'ar' ? data.statusNameAr : data.statusName }
+                    { label: t?.form?.fields?.location || 'Location', value: langValue === 'ar' ? data.locationAr : data.location },
+                    { label: t?.form?.fields?.department || 'Department', value: data.departmentName },
+                    { label: t?.form?.fields?.inspector || 'Inspector', value: data.inspectorName },
+                    { label: t?.form?.fields?.status || 'Status', value: t?.enums?.status?.[data.status] || t?.status?.closed || 'Closed' }
                   ].map((row, index) => (
                     <tr key={index} className='bg-white' style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
                       <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
@@ -570,7 +569,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                   <OpenDialogOnElementClick
                     element={Button}
                     elementProps={{
-                      ...buttonProps(dictionary['module_2'].inspections['inspection-perform'], 'primary', 'contained'),
+                      ...buttonProps(t?.actions?.perform || 'Perform Inspection', 'primary', 'contained'),
                       className: 'h-full min-w-[60px] mx-2'
                     }}
                     dialog={InspectionPerform}

@@ -1,10 +1,44 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Box, TextField, MenuItem, Grid, Button, Collapse, CardContent, Tooltip } from '@mui/material'
+import { 
+  Box, 
+  TextField, 
+  Button, 
+  Tooltip, 
+  IconButton, 
+  Typography, 
+  Chip,
+  Autocomplete,
+  InputAdornment
+} from '@mui/material'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { UserType } from '@/services/operations-safety-services/inspections'
-import { useDebouncedEffect } from '../hooks/useStableEffect'
+import { useDebouncedEffect } from './hooks/useStableEffect'
+
+// Shared input height token - matching Risk pattern
+const INPUT_HEIGHT = 40
+
+// Shared sx applied to every TextField / Autocomplete renderInput
+const makeFieldSx = (active: boolean) => ({
+  '& .MuiOutlinedInput-root': {
+    height: INPUT_HEIGHT,
+    overflow: 'hidden',
+    borderRadius: '10px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    bgcolor: active ? 'primary.lighter' : 'transparent',
+    '& fieldset': {
+      borderColor: active ? 'primary.light' : 'divider',
+      borderWidth: active ? '2px' : '1.5px'
+    },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.10)' }
+  },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 },
+  '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
+})
 
 // Stable DebouncedInput component - prevents cascading triggers
 const DebouncedInput = ({
@@ -27,13 +61,13 @@ const DebouncedInput = ({
   // Debounced effect to prevent rapid successive calls
   useDebouncedEffect(() => {
     onChange(value)
-  }, [value, onChange], debounce)
+  }, [value], debounce)
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
 
 interface InspectionTableFiltersProps {
-  showFilters: boolean
+  showFilters?: boolean
   globalFilter: string
   statusFilter: string
   inspectorIdFilter: string
@@ -41,7 +75,6 @@ interface InspectionTableFiltersProps {
   toDate: string
   inspectors: UserType[]
   langValue: string
-  dictionary: any
   
   // Callbacks only - no internal state
   onToggleFilters: () => void
@@ -62,7 +95,6 @@ const InspectionTableFilters = ({
   toDate,
   inspectors,
   langValue,
-  dictionary,
   onToggleFilters,
   onGlobalFilterChange,
   onStatusFilterChange,
@@ -71,119 +103,348 @@ const InspectionTableFilters = ({
   onToDateChange,
   onClearFilters
 }: InspectionTableFiltersProps) => {
-  const hasActiveFilters = !!(statusFilter || inspectorIdFilter || fromDate || toDate)
+  const t = useInspectionTranslations()
+  const hasActiveFilters = !!(statusFilter || inspectorIdFilter || fromDate || toDate || globalFilter)
+  const activeFilterCount = 
+    (statusFilter !== '' ? 1 : 0) + 
+    (inspectorIdFilter !== '' ? 1 : 0) + 
+    (fromDate !== '' ? 1 : 0) + 
+    (toDate !== '' ? 1 : 0) + 
+    (globalFilter ? 1 : 0)
+
+  const STATUS_OPTIONS = [
+    { value: '', label: t?.table?.filter?.allStatuses || 'All Statuses' },
+    { value: '1', label: t?.status?.open || 'Open' },
+    { value: '4', label: t?.status?.closed || 'Closed' },
+    { value: '3', label: t?.status?.pending || 'Pending' },
+    { value: '2', label: t?.status?.inProgress || 'In Progress' }
+  ]
+
+  const INSPECTOR_OPTIONS = [
+    { value: '', label: t?.table?.filter?.allInspectors || 'All Inspectors' },
+    ...(Array.isArray(inspectors) ? inspectors.map(ins => ({ 
+      value: ins.id, 
+      label: langValue === 'ar' ? ins.fullNameAr : ins.fullNameEn 
+    })) : [])
+  ]
+
+  const selectedStatus = STATUS_OPTIONS.find(o => o.value === statusFilter) ?? STATUS_OPTIONS[0]
+  const selectedInspector = INSPECTOR_OPTIONS.find(o => o.value === inspectorIdFilter) ?? INSPECTOR_OPTIONS[0]
+
+  const handleClearAll = () => {
+    onGlobalFilterChange('')
+    onStatusFilterChange('')
+    onInspectorFilterChange('')
+    onFromDateChange('')
+    onToDateChange('')
+  }
 
   return (
-    <>
-      {/* Filter Toggle Button */}
-      <div className='flex items-center gap-2'>
-        <Tooltip title={langValue === 'ar' ? 'خيارات الفلترة' : 'Filtering Options'}>
-          <Button
-            variant={showFilters ? 'contained' : 'outlined'}
-            color={hasActiveFilters ? 'primary' : 'secondary'}
-            onClick={onToggleFilters}
-            startIcon={<span className='ri-filter-3-line' style={{ fontSize: 18 }} />}
-            size='medium'
+    <Box
+      sx={{
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: '14px',
+        bgcolor: 'background.paper',
+        overflow: 'hidden'
+      }}
+    >
+      {/* Filter header bar */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          px: 2.5,
+          py: 1.25,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'action.hover'
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <i className='ri-filter-3-line' style={{ fontSize: 15, opacity: 0.6 }} />
+          <Typography
+            variant='caption'
+            fontWeight={700}
+            color='text.secondary'
+            sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}
           >
-            {dictionary['risk'].table.filters}
-          </Button>
-        </Tooltip>
+            {t?.table?.filters || 'Filters'}
+          </Typography>
+          {activeFilterCount > 0 && (
+            <Chip
+              label={activeFilterCount}
+              size='small'
+              color='primary'
+              sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }}
+            />
+          )}
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {hasActiveFilters && (
+            <Button
+              size='small'
+              variant='text'
+              onClick={handleClearAll}
+              sx={{
+                fontSize: '0.75rem',
+                color: 'error.main',
+                py: 0.25,
+                px: 1,
+                minWidth: 0,
+                borderRadius: '6px',
+                '&:hover': { bgcolor: 'error.lighter' }
+              }}
+            >
+              {t?.table?.filter?.clearAll || 'Clear All'}
+            </Button>
+          )}
+          <Tooltip title={t?.common?.refresh || 'Refresh'}>
+            <IconButton
+              size='small'
+              sx={{
+                color: 'text.secondary',
+                borderRadius: '8px',
+                width: 28,
+                height: 28,
+                '&:hover': { bgcolor: 'action.selected', color: 'primary.main' }
+              }}
+            >
+              <i className='ri-refresh-line' style={{ fontSize: 15 }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      </Box>
 
-        {(statusFilter || inspectorIdFilter || fromDate || toDate) && (
-          <Button
-            variant='text'
-            color='error'
-            onClick={onClearFilters}
-            startIcon={<span className='ri-close-circle-line' style={{ fontSize: 18 }} />}
-          >
-            مسح
-          </Button>
-        )}
-      </div>
+      {/* Filter fields row */}
+      {showFilters && (
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', px: 2.5, py: 2 }}>
+          {/* Search */}
+          <Box sx={{ flex: '1 1 180px', minWidth: 160 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.search || 'Search'}
+            </Typography>
+            <DebouncedInput
+              fullWidth
+              placeholder={t?.table?.filter?.searchLabel || 'Search inspections…'}
+              value={globalFilter}
+              onChange={(value) => onGlobalFilterChange(String(value))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position='start'>
+                    <i className='ri-search-line' style={{ fontSize: 15, opacity: 0.45 }} />
+                  </InputAdornment>
+                ),
+                endAdornment: globalFilter ? (
+                  <InputAdornment position='end'>
+                    <IconButton size='small' onClick={() => onGlobalFilterChange('')} edge='end' sx={{ p: 0.25 }}>
+                      <i className='ri-close-line' style={{ fontSize: 14 }} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : undefined
+              }}
+              sx={makeFieldSx(!!globalFilter)}
+            />
+          </Box>
 
-      {/* Collapsible Filter Bar */}
-      <Collapse in={showFilters}>
-        <CardContent
-          sx={{
-            bgcolor: 'var(--mui-palette-background-default)',
-            mb: 4
-          }}
-        >
-          <Grid container spacing={4} alignItems='flex-end' pt={4}>
-            {/* Status Filter */}
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <TextField
-                select
-                fullWidth
-                label={dictionary['module_2'].inspections['inspection-status']}
-                value={statusFilter}
-                onChange={e => onStatusFilterChange(e.target.value)}
-                size='small'
-              >
-                <MenuItem value=''>{dictionary['shared'].All || 'الكل'}</MenuItem>
-                <MenuItem value='Open'>مفتوح</MenuItem>
-                <MenuItem value='Closed'>مغلق</MenuItem>
-                <MenuItem value='Pending'>بانتظار التصحيحات</MenuItem>
-                <MenuItem value='InProgress'>قيد التنفيذ</MenuItem>
-              </TextField>
-            </Grid>
+          {/* Status */}
+          <Box sx={{ flex: '0 0 auto', minWidth: 120 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.filter?.status || 'Status'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={STATUS_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedStatus}
+              onChange={(_, v) => onStatusFilterChange(v?.value ?? '')}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={t?.table?.filter?.allStatuses || 'All Statuses'}
+                  sx={makeFieldSx(statusFilter !== '')}
+                />
+              )}
+            />
+          </Box>
 
-            {/* Inspector Filter */}
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <TextField
-                select
-                fullWidth
-                label={dictionary['module_2'].inspections['inspection-inspector']}
-                value={inspectorIdFilter}
-                onChange={e => onInspectorFilterChange(e.target.value)}
-                size='small'
-              >
-                <MenuItem value=''>كل المفتشين</MenuItem>
-                {inspectors.map(ins => (
-                  <MenuItem key={ins.id} value={ins.id}>
-                    {ins.fullNameAr}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
+          {/* Inspector */}
+          <Box sx={{ flex: '0 0 auto', minWidth: 130 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.filter?.inspector || 'Inspector'}
+            </Typography>
+            <Autocomplete
+              size='small'
+              options={INSPECTOR_OPTIONS}
+              getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
+              value={selectedInspector}
+              onChange={(_, v) => onInspectorFilterChange(v?.value ?? '')}
+              disableClearable
+              renderOption={(props, o) => {
+                const { key, ...r } = props
+                return (
+                  <Box
+                    key={key}
+                    component='li'
+                    {...r}
+                    sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                  >
+                    <Typography variant='body2' fontWeight={500}>
+                      {o.label}
+                    </Typography>
+                  </Box>
+                )
+              }}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={t?.table?.filter?.allInspectors || 'All Inspectors'}
+                  sx={makeFieldSx(inspectorIdFilter !== '')}
+                />
+              )}
+            />
+          </Box>
 
-            {/* From Date Filter */}
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <TextField
-                fullWidth
-                label={dictionary['module_2'].critical[42]}
-                type='date'
-                size='small'
-                value={fromDate}
-                onChange={e => onFromDateChange(e.target.value)}
-                slotProps={{
-                  inputLabel: {
-                    shrink: true
-                  }
-                }}
-              />
-            </Grid>
+          {/* From Date */}
+          <Box sx={{ flex: '0 0 auto', minWidth: 120 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.filter?.fromDate || 'From Date'}
+            </Typography>
+            <TextField
+              size='small'
+              type='date'
+              value={fromDate}
+              onChange={e => onFromDateChange(e.target.value)}
+              slotProps={{
+                inputLabel: {
+                  shrink: true
+                }
+              }}
+              sx={makeFieldSx(fromDate !== '')}
+            />
+          </Box>
 
-            {/* To Date Filter */}
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <TextField
-                fullWidth
-                label={dictionary['module_2'].critical[43]}
-                type='date'
-                size='small'
-                value={toDate}
-                onChange={e => onToDateChange(e.target.value)}
-                slotProps={{
-                  inputLabel: {
-                    shrink: true
-                  }
-                }}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Collapse>
-    </>
+          {/* To Date */}
+          <Box sx={{ flex: '0 0 auto', minWidth: 120 }}>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+            >
+              {t?.table?.filter?.toDate || 'To Date'}
+            </Typography>
+            <TextField
+              size='small'
+              type='date'
+              value={toDate}
+              onChange={e => onToDateChange(e.target.value)}
+              slotProps={{
+                inputLabel: {
+                  shrink: true
+                }
+              }}
+              sx={makeFieldSx(toDate !== '')}
+            />
+          </Box>
+        </Box>
+      )}
+
+      {/* Active filter chips */}
+      {activeFilterCount > 0 && (
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', px: 2.5, pb: 1.5, pt: 0 }}>
+          {globalFilter && (
+            <Chip
+              size='small'
+              label={`${t?.table?.search || 'Search'}: "${globalFilter}"`}
+              onDelete={() => onGlobalFilterChange('')}
+              color='primary'
+              variant='outlined'
+              sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+            />
+          )}
+          {statusFilter !== '' && (
+            <Chip
+              size='small'
+              label={`${t?.table?.filter?.status || 'Status'}: ${STATUS_OPTIONS.find(o => o.value === statusFilter)?.label}`}
+              onDelete={() => onStatusFilterChange('')}
+              color='primary'
+              variant='outlined'
+              sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+            />
+          )}
+          {inspectorIdFilter !== '' && (
+            <Chip
+              size='small'
+              label={`${t?.table?.filter?.inspector || 'Inspector'}: ${INSPECTOR_OPTIONS.find(o => o.value === inspectorIdFilter)?.label}`}
+              onDelete={() => onInspectorFilterChange('')}
+              color='primary'
+              variant='outlined'
+              sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+            />
+          )}
+          {fromDate && (
+            <Chip
+              size='small'
+              label={`${t?.table?.filter?.fromDate || 'From'}: ${fromDate}`}
+              onDelete={() => onFromDateChange('')}
+              color='primary'
+              variant='outlined'
+              sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+            />
+          )}
+          {toDate && (
+            <Chip
+              size='small'
+              label={`${t?.table?.filter?.toDate || 'To'}: ${toDate}`}
+              onDelete={() => onToDateChange('')}
+              color='primary'
+              variant='outlined'
+              sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+            />
+          )}
+        </Box>
+      )}
+    </Box>
   )
 }
 

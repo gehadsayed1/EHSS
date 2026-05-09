@@ -1,7 +1,7 @@
 /* eslint-disable */
 'use client'
 
-import { useEffect, useState } from 'react'
+import { forwardRef, useEffect, useState } from 'react'
 
 import {
   Dialog,
@@ -15,14 +15,16 @@ import {
   CardActions,
   Switch,
   FormControlLabel,
-  Autocomplete
+  Autocomplete,
+  Typography
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { Form } from 'lucide-react'
+import { Form, Settings } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import {
   addInspectionTemplate,
   getInspectionChecklists,
@@ -43,6 +45,64 @@ export const InspectionTemplateSchema = v.object({
 
 export type InspectionTemplateSchemaType = v.InferOutput<typeof InspectionTemplateSchema>
 
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '14px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.12)' }
+  },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
+
+const SectionHeader = ({
+  icon,
+  color,
+  title,
+  subtitle
+}: {
+  icon: React.ReactNode
+  color: string
+  title: string
+  subtitle: string
+}) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+      mb: 3
+    }}
+  >
+    <Box
+      sx={{
+        width: 40,
+        height: 40,
+        borderRadius: '10px',
+        background: `linear-gradient(135deg, ${color}, ${color}dd)`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0
+      }}
+    >
+      {icon}
+    </Box>
+    <Box>
+      <Typography variant='h6' fontWeight={600}>
+        {title}
+      </Typography>
+      <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+        {subtitle}
+      </Typography>
+    </Box>
+  </Box>
+)
+
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
@@ -51,6 +111,7 @@ type Props = {
 
 const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
   const dictionary = useDictionary()
+  const t = useInspectionTranslations()
 
   const [inspectionTypes, setInspectionTypes] = useState<InspectionTypesDataType[]>([])
   // Inspection Types API
@@ -129,25 +190,70 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
       onClose={handleClose}
       maxWidth='md'
       scroll='body'
-      sx={{ '& .MuiDialog-paper': { background: 'var(--c1-bg-color)' } }}
+      PaperProps={{
+        sx: {
+          borderRadius: '14px',
+          boxShadow: theme =>
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+              : '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)',
+          overflow: 'hidden',
+          bgcolor: 'background.paper'
+        }
+      }}
     >
-      <div className='[background:var(--c1-bg-linear)]'>
-        <DialogTitle
-          sx={{ paddingTop: '40px' }}
-          variant='h4'
-          className='flex gap-3 justify-center items-center sm:pbe-10 sm:pli-16'
+      <Box>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 2,
+            p: 4,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: theme =>
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel) / 0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel) / 0.6)'
+          }}
         >
-          <div className='flex items-start justify-center aspect-square w-14 p-3 bg-(--mui-palette-primary-main) rounded-full'>
-            <Form className='w-8 h-8 text-(--mui-palette-primary-contrastText)' />
-          </div>
-          <div className='max-sm:is-[80%] max-sm:text-center'>
-            {dictionary['module_2'].inspections['add-new-inspection-template']}
-          </div>
-        </DialogTitle>
+          <Box
+            sx={{
+              width: 52,
+              height: 52,
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
+            }}
+          >
+            <Settings className='w-7 h-7 text-white' />
+          </Box>
+          <Box sx={{ textAlign: 'center' }}>
+            <Typography variant='h4' fontWeight={700} sx={{ lineHeight: 1.2 }}>
+              {t?.form?.addTemplateTitle || 'Add New Inspection Template'}
+            </Typography>
+            <Typography variant='body1' color='text.secondary' sx={{ mt: 0.5 }}>
+              {t?.form?.addTemplateDescription || 'Create a new inspection template for recurring inspections'}
+            </Typography>
+          </Box>
+        </Box>
 
-        <DialogContent sx={{ boxShadow: 0, p: 6 }}>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Grid container spacing={5}>
+        <DialogContent sx={{ p: 0 }}>
+          <Box sx={{ p: 4 }}>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Box sx={{ mb: 4 }}>
+                <SectionHeader
+                  icon={<Form className='w-5 h-5 text-white' />}
+                  color='var(--mui-palette-info-main)'
+                  title={t?.form?.sections?.basicInfo || 'Basic Information'}
+                  subtitle={t?.form?.sections?.basicInfoDesc || 'Enter the template name and description'}
+                />
+                <Grid container spacing={3}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   name='nameAr'
@@ -156,8 +262,9 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                     <TextField
                       {...field}
                       fullWidth
+                      sx={fieldSx}
                       dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                      label={dictionary['module_2'].inspections['name-ar']}
+                      label={t?.form?.fields?.nameAr || 'Name (Arabic)'}
                       error={!!errors.nameAr}
                       helperText={errors.nameAr?.message}
                     />
@@ -173,8 +280,9 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                     <TextField
                       {...field}
                       fullWidth
+                      sx={fieldSx}
                       dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                      label={dictionary['module_2'].inspections['name-en']}
+                      label={t?.form?.fields?.name || 'Name (English)'}
                       error={!!errors.name}
                       helperText={errors.name?.message}
                     />
@@ -191,9 +299,10 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                       {...field}
                       fullWidth
                       multiline
-                      rows={2}
+                      rows={3}
+                      sx={fieldSx}
                       dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                      label={dictionary['module_2'].inspections['description-ar']}
+                      label={t?.form?.fields?.descriptionAr || 'Description (Arabic)'}
                       error={!!errors.descriptionAr}
                       helperText={errors.descriptionAr?.message}
                     />
@@ -210,16 +319,27 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                       {...field}
                       fullWidth
                       multiline
-                      rows={2}
+                      rows={3}
+                      sx={fieldSx}
                       dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                      label={dictionary['module_2'].inspections['description-en']}
+                      label={t?.form?.fields?.description || 'Description (English)'}
                       error={!!errors.description}
                       helperText={errors.description?.message}
                     />
                   )}
                 />
               </Grid>
+                </Grid>
+              </Box>
 
+              <Box sx={{ mb: 4 }}>
+                <SectionHeader
+                  icon={<Settings className='w-5 h-5 text-white' />}
+                  color='var(--mui-palette-warning-main)'
+                  title={t?.form?.sections?.configuration || 'Configuration'}
+                  subtitle={t?.form?.sections?.configurationDesc || 'Select inspection type and checklist'}
+                />
+                <Grid container spacing={3}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   name='inspectionTypeId'
@@ -236,7 +356,8 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                         <TextField
                           {...params}
                           fullWidth
-                          label={dictionary['module_2'].inspections['inspection-type']}
+                          sx={fieldSx}
+                          label={t?.form?.fields?.type || 'Inspection Type'}
                           error={!!errors.inspectionTypeId}
                           helperText={errors.inspectionTypeId?.message}
                         />
@@ -262,7 +383,8 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                         <TextField
                           {...params}
                           fullWidth
-                          label={dictionary['module_2'].inspections['inspection-checklist']}
+                          sx={fieldSx}
+                          label={t?.form?.fields?.checklist || 'Inspection Checklist'}
                           error={!!errors.checklistId}
                           helperText={errors.checklistId?.message}
                         />
@@ -271,24 +393,47 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                   )}
                 />
               </Grid>
-            </Grid>
+                </Grid>
+              </Box>
 
             <Box sx={{ mt: 6 }}>
               <Divider />
-              <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0 }}>
-                <Button type='submit' variant='contained' disabled={isSubmitting}>
+              <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0, gap: 2 }}>
+                <Button 
+                  type='submit' 
+                  variant='contained' 
+                  disabled={isSubmitting}
+                  sx={{
+                    borderRadius: '10px',
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    px: 4
+                  }}
+                >
                   {isSubmitting
-                    ? dictionary['module_2'].settings['inspection-types'].saving
-                    : dictionary['module_2'].settings['inspection-types'].save}{' '}
+                    ? t?.common?.saving || 'Saving...'
+                    : t?.common?.save || 'Save'}
                 </Button>
-                <Button type='button' variant='outlined' color='secondary' onClick={handleClose}>
-                  {dictionary['module_2'].settings['inspection-types'].cancel}
+                <Button 
+                  type='button' 
+                  variant='outlined' 
+                  color='secondary' 
+                  onClick={handleClose}
+                  sx={{
+                    borderRadius: '10px',
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    px: 4
+                  }}
+                >
+                  {t?.common?.cancel || 'Cancel'}
                 </Button>
               </CardActions>
             </Box>
           </form>
+          </Box>
         </DialogContent>
-      </div>
+      </Box>
     </Dialog>
   )
 }

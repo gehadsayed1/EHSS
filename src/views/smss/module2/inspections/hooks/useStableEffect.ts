@@ -20,7 +20,7 @@ export const useStableEffect = (
   }
 ) => {
   const hasRun = useRef(false)
-  const cleanupRef = useRef<(() => void) | undefined>()
+  const cleanupRef = useRef<(() => void) | undefined>(undefined)
 
   useEffect(() => {
     // Skip first run if requested
@@ -36,7 +36,7 @@ export const useStableEffect = (
 
     // Run effect and store cleanup
     const cleanup = effect()
-    cleanupRef.current = cleanup
+    cleanupRef.current = cleanup || undefined
 
     return () => {
       if (cleanup) {
@@ -56,7 +56,7 @@ export const useDebouncedEffect = (
   deps: React.DependencyList,
   delay: number = 300
 ) => {
-  const timeoutRef = useRef<NodeJS.Timeout>()
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   useEffect(() => {
     if (timeoutRef.current) {
@@ -90,7 +90,7 @@ export const useStableFetch = <T>(
   }
 ) => {
   const mountedRef = useRef(true)
-  const abortControllerRef = useRef<AbortController>()
+  const abortControllerRef = useRef<AbortController | undefined>(undefined)
 
   useEffect(() => {
     // Cleanup on unmount
@@ -115,7 +115,7 @@ export const useStableFetch = <T>(
         abortControllerRef.current.abort()
       }
 
-      abortControllerRef.current = new AbortController()
+      abortControllerRef.current = new (globalThis.AbortController || AbortController)()
 
       try {
         const result = await fetchFn()

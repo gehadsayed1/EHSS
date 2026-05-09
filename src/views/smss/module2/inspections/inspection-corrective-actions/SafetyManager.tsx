@@ -36,6 +36,7 @@ import {
   findingClose // افترضت وجود هذا الـ API
 } from '@/services/operations-safety-services/inspections'
 import { useToast } from '../../useToast'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import type { SafetyManagerEvents } from '../types/event-contracts'
 
 // أضفت inspectionData و onSuccess للـ Props
@@ -51,6 +52,7 @@ const SafetyManager = ({
   const { lang } = useParams()
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const isAr = langValue === 'ar'
+  const t = useInspectionTranslations()
 
   const { showToast, ToastElement } = useToast()
   const theme = useTheme()
@@ -134,26 +136,26 @@ const SafetyManager = ({
 
         // ✅ Event emission ONLY
         setDialogOpen(false)
-        onSuccess() // Emit event only
+        onSuccess?.() // Emit event only
         await loadData(true) // Local data refresh
       } else if (actionType === 'reject' && selectedFinding) {
         await findingCorrectReject(selectedFinding.id, reason)
 
         // ✅ Event emission ONLY
         setDialogOpen(false)
-        onSuccess() // Emit event only
+        onSuccess?.() // Emit event only
         await loadData(true) // Local data refresh
       } else if (actionType === 'final_close') {
         await findingClose(inspectionId, signature)
 
         // ⚠️ Event emission ONLY
-        await onSuccess() // Emit event only
+        await onSuccess?.() // Emit event only
         await loadData(false) // Local data refresh
         setDialogOpen(false)
       }
     } catch (err: any) {
       // في حال الفشل: يبقى الديالوج مفتوحاً ويظهر التنبيه
-      showToast(err?.response?.data?.message || (isAr ? 'فشلت العملية' : 'Operation Failed'), 'error')
+      showToast(t?.messages?.actionFailed || 'Operation failed, please try again', 'error')
     } finally {
       setSubmitting(false)
     }
@@ -185,18 +187,14 @@ const SafetyManager = ({
           variant='outlined'
           onClick={async () => {
             try {
-              onSuccess() // Event emission only
+              onSuccess?.() // Event emission only
               await loadData()
             } catch (updateErr) {
-              setFetchError(
-                isAr
-                  ? 'تعذر جلب بيانات المخالفات المحدثة. يرجى إعادة المحاولة.'
-                  : 'Failed To Fetch Updated Finding data. Please Try Again.'
-              )
+              showToast(t?.messages?.uploadError || 'Error occurred during upload', 'error')
             }
           }}
         >
-          {isAr ? 'إعادة محاولة الجلب' : 'Retry Fetching'}
+          {t?.common?.retry || 'Retry Fetching'}
         </Button>
       </Box>
     )
@@ -218,13 +216,11 @@ const SafetyManager = ({
           <ShieldCheck size={64} color={theme.palette.success.main} />
           <Box>
             <Typography variant='h5' sx={{ color: 'success.main', mb: 1 }}>
-              {isAr ? 'تم إغلاق هذا التفتيش بنجاح' : 'This Inspection Has Been Closed Successfully'}
+              {t?.messages?.closed || 'Inspection closed successfully'}
             </Typography>
 
             <Typography variant='body1' color='text.secondary'>
-              {isAr
-                ? 'تمت مراجعة جميع الإصلاحات واعتمادها نهائياً من قبل مدير السلامة.'
-                : 'All Corrections Have Been Reviewed And Finally Approved By The Safety Manager.'}
+              {t?.findings?.correctiveActions?.completed || 'All corrective actions have been reviewed and approved.'}
             </Typography>
           </Box>
         </Box>

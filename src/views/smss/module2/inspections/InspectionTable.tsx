@@ -1,16 +1,19 @@
 'use client'
 
-import { Box, Typography, IconButton, Tooltip, Skeleton, TablePagination } from '@mui/material'
-import classnames from 'classnames'
-import { useDictionary } from '@/contexts/DictionaryContext'
-import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
-import tableStyles from '@core/styles/table.module.css'
+import { useMemo } from 'react'
+import { Box, Typography, IconButton, Tooltip, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Card, Divider, TablePagination } from '@mui/material'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
+import type { InspectionListItemDTO } from '@/services/operations-safety-services/inspections'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { InspectionTemplateType } from '@/services/operations-safety-services/inspections'
 import Link from 'next/link'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import InspectionForm from './InspectionForm'
+import { useSSRSafeDate } from '@/utils/dateFormat'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 interface InspectionTableProps {
-  data: InspectionDataType[]
+  data: InspectionListItemDTO[]
   loading: boolean
   error: string | null
   pagination: {
@@ -19,13 +22,16 @@ interface InspectionTableProps {
   }
   totalCount: number
   langValue: string
-  dictionary: any
   tableRef: React.RefObject<HTMLDivElement | null>
   
+  // Lookup data for localization
+  templates?: InspectionTemplateType[]
+  departments?: Department[]
+  
   // Actions only - no internal state
-  onEdit: (inspection: InspectionDataType) => void
+  onEdit: (inspection: InspectionListItemDTO) => void
   onDelete: (id: string, number: string) => void
-  onView: (id: string) => void
+  onView: (inspection: InspectionListItemDTO) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
 }
@@ -37,233 +43,356 @@ const InspectionTable = ({
   pagination,
   totalCount,
   langValue,
-  dictionary,
   tableRef,
+  templates = [],
+  departments = [],
   onEdit,
   onDelete,
   onView,
   onPageChange,
   onPageSizeChange
 }: InspectionTableProps) => {
-  const EditButton = ({ onClick }: { onClick?: () => void }) => (
-    <IconButton onClick={onClick}>
-      <span className='ri-edit-line' style={{ fontSize: 20 }} className='text-blue-500 hover:text-blue-700' />
-    </IconButton>
-  )
+  const t = useInspectionTranslations()
+  const { formatDate, formatTime } = useSSRSafeDate()
+  const dictionary = useDictionary()
+  
+  // Build lookup maps for fast O(1) resolution
+  const templateMap = useMemo(() => new Map(templates.map(t => [t.id, t])), [templates])
+  const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
+  
+  const isAr = langValue === 'ar'
+  
+  // Simple localized name resolution since lookup data already contains proper Arabic names
+  const templateName = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (!id) return fallback || '—'
+    const tmpl = templateMap.get(id)
+    return tmpl ? (isAr ? tmpl.nameAr : tmpl.name) || fallback || '—' : fallback || '—'
+  }
+  
+  const deptName = (id: string | null | undefined, fallback: string | null | undefined) => {
+    if (!id) return fallback || '—'
+    const d = deptMap.get(id)
+    return d ? (isAr ? d.nameAr || d.name : d.name) || fallback || '—' : fallback || '—'
+  }
+  
 
   return (
-    <div className='overflow-x-auto' ref={tableRef}>
-      <table className={tableStyles.table}>
-        <thead>
-          <tr>
-            <th>
-              <Typography className='font-medium' color='primary.main' sx={{ fontSize: '0.85rem' }}>
-                {dictionary['module_2'].inspections['inspections-list']}
-              </Typography>
-            </th>
-            <th>
-              <Typography color='text.primary' variant='body2'>
-                {dictionary['module_2'].inspections['template-name']}
-              </Typography>
-            </th>
-            <th>
-              <Typography color='text.primary' variant='body2'>
-                {dictionary['module_2'].inspections['inspection-location']}
-              </Typography>
-            </th>
-            <th>
-              <Typography color='text.primary' variant='body2'>
-                {dictionary['module_2'].inspections['inspection-department']}
-              </Typography>
-            </th>
-            <th>
-              <Typography color='text.primary' variant='body2'>
-                {dictionary['module_2'].inspections['inspection-inspector']}
-              </Typography>
-            </th>
-            <th>
-              <Typography color='text.primary' variant='body2'>
-                {dictionary['module_2'].inspections['scheduled-date']}
-              </Typography>
-            </th>
-            <th>
-              <Typography color='text.primary' variant='body2'>
-                {dictionary['module_2'].inspections['inspection-status']}
-              </Typography>
-            </th>
-            <th>
-              <Typography color='text.primary' variant='body2'>
-                {dictionary['navigation'].actions}
-              </Typography>
-            </th>
-          </tr>
-        </thead>
-        {loading ? (
-          [...Array(pagination.pageSize)].map((_, index) => (
-            <tr key={`skeleton-${index}`}>
-              {[...Array(8)].map((_, colIndex) => (
-                <td key={`col-${colIndex}`}>
-                  <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
-                </td>
-              ))}
-            </tr>
-          ))
-        ) : error ? (
-          <tbody>
-            <tr>
-              <td colSpan={8} className='text-center py-4'>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                  <i className='ri-error-warning-line text-xl text-(--mui-palette-error-main)' />
-                  <Typography
-                    variant='body2'
-                    sx={{
-                      color: 'error.main',
-                      fontWeight: 500
-                    }}
-                  >
-                    {error}
-                  </Typography>
-                </Box>
-              </td>
-            </tr>
-          </tbody>
-        ) : data.length === 0 ? (
-          <tbody>
-            <tr>
-              <td colSpan={8} className='text-center py-4'>
-                {dictionary['shared'].No_data_available}
-              </td>
-            </tr>
-          </tbody>
-        ) : (
-          <tbody>
-            {data.map((inspection) => {
-              const date = new Date(inspection.scheduledDate)
-              const dateObj = new Date(date)
-              const currentLocale = langValue === 'ar' ? 'ar-EG' : 'en-US'
-
-              return (
-                <tr
-                  key={inspection.id}
-                  className={classnames('cursor-pointer transition-colors duration-200', 'hover:bg-white/8')}
-                  onClick={() => onView(inspection.id)}
+    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          overflowX: 'auto',
+          '&::-webkit-scrollbar': { height: 6 },
+          '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+          '&::-webkit-scrollbar-thumb': {
+            bgcolor: 'divider',
+            borderRadius: 3,
+            transition: 'background-color 0.2s'
+          },
+          '&:hover::-webkit-scrollbar-thumb': { bgcolor: 'text.disabled' },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'var(--mui-palette-divider) transparent'
+        }}
+      >
+        <Table sx={{ tableLayout: 'auto', minWidth: 1100 }}>
+          <TableHead>
+            <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+              {[
+                { key: 'number', label: t?.table?.columns?.number || 'Number' },
+                { key: 'type', label: t?.table?.columns?.type || 'Type' },
+                { key: 'location', label: t?.table?.columns?.location || 'Location' },
+                { key: 'department', label: t?.table?.columns?.department || 'Department' },
+                { key: 'inspector', label: t?.table?.columns?.inspector || 'Inspector' },
+                { key: 'date', label: t?.table?.columns?.date || 'Date' },
+                { key: 'status', label: t?.table?.columns?.status || 'Status' }
+              ].map((col, index) => (
+                <TableCell
+                  key={col.key}
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2,
+                    whiteSpace: 'nowrap',
+                    ...(index === 0 && {
+                      position: 'sticky',
+                      left: 0,
+                      zIndex: 1,
+                      bgcolor: 'customColors.tableHeaderBg',
+                      borderRight: '1px solid',
+                      borderColor: 'divider'
+                    })
+                  }}
                 >
-                  <td>
-                    <Typography className='font-medium' color='primary.main' sx={{ fontSize: '0.85rem' }}>
-                      {inspection.inspectionNumber}
-                    </Typography>
-                  </td>
-                  <td>
-                    <Typography color='text.primary' variant='body2'>
-                      {inspection.templateName}
-                    </Typography>
-                  </td>
-                  <td>
-                    <Typography color='text.primary' variant='body2'>
-                      {langValue === 'ar' ? inspection.locationAr : inspection.location}
-                    </Typography>
-                  </td>
-                  <td>
-                    <Typography color='text.primary' variant='body2'>
-                      {inspection.departmentName}
-                    </Typography>
-                  </td>
-                  <td>
-                    <Typography color='text.primary' variant='body2' sx={{ fontWeight: 500 }}>
-                      {inspection.inspectorName}
-                    </Typography>
-                  </td>
-                  <td>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                      <Typography variant='body2' sx={{ fontWeight: '600', color: 'text.primary' }}>
-                        {dateObj.toLocaleDateString(currentLocale, {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric'
-                        })}
-                      </Typography>
-                      <Typography
-                        variant='caption'
-                        sx={{
-                          color: 'text.secondary',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 0.25
-                        }}
-                      >
-                        <i className='ri-time-line' style={{ fontSize: 14, strokeWidth: 2.5 }} />
-                        {dateObj.toLocaleTimeString(currentLocale, {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: true
-                        })}
-                      </Typography>
-                    </Box>
-                  </td>
-                  <td>
-                    <Box
-                      component='span'
+                  {col.label}
+                </TableCell>
+              ))}
+              <TableCell
+                align='center'
+                sx={{
+                  fontWeight: 700,
+                  fontSize: '0.72rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.7,
+                  color: 'text.secondary',
+                  py: 1.5,
+                  px: 2,
+                  whiteSpace: 'nowrap',
+                  width: 120,
+                  position: 'sticky',
+                  right: 0,
+                  zIndex: 1,
+                  bgcolor: 'customColors.tableHeaderBg',
+                  borderLeft: '1px solid',
+                  borderColor: 'divider'
+                }}
+              >
+                {t?.table?.columns?.actions || 'Actions'}
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {loading ? (
+              [...Array(pagination.pageSize)].map((_, index) => (
+                <TableRow key={`skeleton-${index}`}>
+                  {[...Array(8)].map((_, colIndex) => (
+                    <TableCell key={`col-${colIndex}`}>
+                      <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : error ? (
+              <TableRow>
+                <TableCell colSpan={8}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, py: 4 }}>
+                    <i className='ri-error-warning-line' style={{ fontSize: 20, color: 'var(--mui-palette-error-main)' }} />
+                    <Typography
+                      variant='body2'
                       sx={{
-                        height: 28,
-                        px: 3,
-                        py: 0.5,
-                        borderRadius: 1,
-                        bgcolor: 'action.selected',
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        border: '1px solid',
+                        color: 'error.main',
+                        fontWeight: 500
+                      }}
+                    >
+                      {error}
+                    </Typography>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ) : data.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8}>
+                  <Box sx={{ textAlign: 'center', py: 4 }}>
+                    {t?.common?.noResults || 'No data available'}
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ) : (
+              data.map((inspection) => {
+                const date = new Date(inspection.scheduledDate)
+                const dateObj = new Date(date)
+                const currentLocale = langValue === 'ar' ? 'ar-EG' : 'en-US'
+
+                return (
+                  <TableRow
+                    key={inspection.id}
+                    hover
+                    sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
+                    onClick={() => onView(inspection)}
+                  >
+                    {/* Inspection number - sticky column */}
+                    <TableCell
+                      sx={{
+                        py: 2,
+                        px: 2,
+                        minWidth: 200,
+                        verticalAlign: 'top',
+                        position: 'sticky',
+                        left: 0,
+                        zIndex: 1,
+                        bgcolor: 'background.paper',
+                        borderRight: '1px solid',
                         borderColor: 'divider'
                       }}
                     >
-                      {inspection.statusColor} {langValue === 'ar' ? inspection.statusNameAr : inspection.statusName}
-                    </Box>
-                  </td>
-                  <td onClick={e => e.stopPropagation()}>
-                    <div className='flex items-center'>
-                      <Link href={`/${langValue}/operations-safety/inspections/${inspection.id}`} passHref>
-                        <IconButton component='a'>
-                          <span className='ri-eye-line' style={{ fontSize: 24 }} />
-                        </IconButton>
-                      </Link>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                        <i
+                          className='ri-file-search-line'
+                          style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }}
+                        />
+                        <Typography
+                          variant='caption'
+                          color='primary.main'
+                          fontWeight={700}
+                          sx={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}
+                        >
+                          {inspection.inspectionNumber}
+                        </Typography>
+                      </Box>
+                    </TableCell>
 
-                      <OpenDialogOnElementClick
-                        element={EditButton}
-                        elementProps={{}}
-                        dialog={InspectionForm}
-                        dialogProps={{ mode: 'edit', initialData: inspection, onSuccess: () => {} }}
-                      />
+                    {/* Type */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
+                      <Typography color='text.primary' variant='body2' sx={{ fontWeight: 600 }}>
+                        {templateName(inspection.templateId, inspection.templateName) || '—'}
+                      </Typography>
+                    </TableCell>
 
-                      <IconButton onClick={() => onDelete(inspection.id, inspection.inspectionNumber)}>
-                        <span className='ri-delete-bin-line' style={{ fontSize: 22 }} className='text-red-500' />
-                      </IconButton>
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        )}
-      </table>
+                    {/* Location */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
+                        <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
+                        <Typography color='text.primary' variant='body2'>
+                          {langValue === 'ar' ? inspection.locationAr : inspection.location}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Department */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
+                        <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
+                        <Typography color='text.primary' variant='body2'>
+                          {deptName(inspection.departmentId, inspection.departmentName) || '—'}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Inspector */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 180, verticalAlign: 'top' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
+                        <i className='ri-user-star-line' style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8, marginTop: 2 }} />
+                        <Typography color='text.primary' variant='body2' sx={{ fontWeight: 600 }}>
+                          {inspection.inspectorName}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Date */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
+                        <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                        <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                          {formatDate(dateObj, currentLocale, {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
+                        <i className='ri-time-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
+                        <Typography
+                          variant='caption'
+                          color='text.secondary'
+                          sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                        >
+                          {formatTime(dateObj, currentLocale, {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true
+                          })}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+
+                    {/* Status */}
+                    <TableCell sx={{ py: 2, px: 2, minWidth: 120, verticalAlign: 'top' }}>
+                      <Box
+                        component='span'
+                        sx={{
+                          height: 28,
+                          px: 3,
+                          py: 0.5,
+                          borderRadius: 1,
+                          bgcolor: 'action.selected',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          border: '1px solid',
+                          borderColor: 'divider'
+                        }}
+                      >
+                        {t?.enums?.status?.[inspection.status] || t?.status?.closed || 'Closed'}
+                      </Box>
+                    </TableCell>
+
+                    {/* Actions - sticky column */}
+                    <TableCell
+                      align='center'
+                      sx={{
+                        py: 2,
+                        px: 1,
+                        width: 120,
+                        verticalAlign: 'top',
+                        position: 'sticky',
+                        right: 0,
+                        zIndex: 1,
+                        bgcolor: 'background.paper',
+                        borderLeft: '1px solid',
+                        borderColor: 'divider'
+                      }}
+                      onClick={e => e.stopPropagation()}
+                    >
+                      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                        <Tooltip title={t?.table?.actions?.view || 'View'} arrow>
+                          <Link href={`/${langValue}/operations-safety/inspections/${inspection.id}`}>
+                            <IconButton size='small' sx={{ color: 'primary.main' }}>
+                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Link>
+                        </Tooltip>
+                        <Tooltip title={t?.table?.actions?.edit || 'Edit'} arrow>
+                          <OpenDialogOnElementClick
+                            element={IconButton}
+                            elementProps={{
+                              size: 'small',
+                              sx: { color: 'warning.main' },
+                              children: <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            }}
+                            dialog={InspectionForm}
+                            dialogProps={{ mode: 'edit', initialData: inspection, onSuccess: () => {} }}
+                          />
+                        </Tooltip>
+                        <Tooltip title={t?.table?.actions?.delete || 'Delete'} arrow>
+                          <IconButton
+                            size='small'
+                            onClick={() => onDelete(inspection.id, inspection.inspectionNumber)}
+                            sx={{ color: 'error.main' }}
+                          >
+                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                )
+              })
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      <Divider />
 
       <TablePagination
-        rowsPerPageOptions={[5, 7, 10, 25]}
         component='div'
-        className='border-t'
         count={totalCount}
-        rowsPerPage={pagination.pageSize}
         page={pagination.pageIndex}
-        onPageChange={(_, page) => {
-          onPageChange(page)
-        }}
-        onRowsPerPageChange={e => {
-          onPageSizeChange(Number(e.target.value))
-        }}
-        labelRowsPerPage={dictionary['shared']?.Rows_Per_Page}
-        labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of} ${count}`}
+        onPageChange={(_, page) => onPageChange(page)}
+        rowsPerPage={pagination.pageSize}
+        onRowsPerPageChange={e => onPageSizeChange(Number(e.target.value))}
+        rowsPerPageOptions={[5, 7, 10, 25]}
+        labelRowsPerPage={dictionary['shared']?.Rows_Per_Page || 'Rows per page'}
+        labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared']?.of || 'of'} ${count}`}
+        sx={{ borderTop: 0 }}
       />
-    </div>
+    </Card>
   )
 }
 

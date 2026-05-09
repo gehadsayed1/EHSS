@@ -1868,42 +1868,315 @@
   },
   "module_2": {
     "inspections": {
-      "inspections": "التفتيش",
-      "inspections-list": "قائمة التفتيش #",
-      "inspection-number": "رقم التفتيش",
-      "inspection-type": "نوع التفتيش",
-      "inspection-checklist": "قائمة التفتيش",
-      "inspection-location": "الموقع",
-      "inspection-inspector": "اسم المفتش",
-      "inspection-date": "التاريخ",
-      "inspection-status": "الحالة",
-      "add-new-inspection": "إضافة تفتيش جديد",
-      "edit-inspection": "تعديل تفتيش حالي",
-      "add-new-inspection-template": "إضافة نموذج تفتيش جديد",
-      "search-inspections": "ابحث عن التفتيشات",
-      "template-name": "اسم النموذج",
-      "scheduled-date": "موعد التفتيش",
-      "inspection-department": "القسم",
-      "inspection-statuses": {
-        "open": "مفتوح",
-        "in-progress": "قيد التنفيذ",
-        "pending": "بانتظار التصليحات",
-        "closed": "مغلق"
+      "common": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.",
+        "refresh": "تحديث",
+        "cancel": "إلغاء",
+        "delete": "حذف",
+        "edit": "تعديل",
+        "view": "عرض",
+        "save": "حفظ",
+        "add": "إضافة",
+        "create": "إنشاء",
+        "update": "تحديث",
+        "updated": "تم التحديث",
+        "close": "إغلاق",
+        "back": "رجوع",
+        "next": "التالي",
+        "print": "طباعة",
+        "export": "تصدير",
+        "loading": "جاري التحميل...",
+        "saving": "جاري الحفظ...",
+        "deleting": "جاري الحذف...",
+        "notSpecified": "غير محدد",
+        "unknown": "غير معروف",
+        "results": "نتيجة",
+        "resultsPlural": "النتائج",
+        "confirmDeleteTitle": "تأكيد الحذف",
+        "confirmDeleteMessage": "هل أنت متأكد من حذف هذا التفتيش؟ لا يمكن التراجع عن هذا الإجراء.",
+        "deleteSuccess": "تم حذف التفتيش بنجاح",
+        "deleteFailed": "فشل في حذف التفتيش",
+        "loadFailed": "فشل في تحميل التفتيشات",
+        "saveFailed": "فشل في حفظ التفتيش",
+        "notFound": "التفتيش غير موجود",
+        "yes": "نعم",
+        "no": "لا",
+        "inspection": "تفتيش",
+        "user": "مستخدم",
+        "department": "قسم",
+        "assign": "تعيين"
       },
-      "name-ar": "الاسم بالعربي",
-      "name-en": "الاسم بالانكليزي",
-      "description-ar": "الوصف بالعربي",
-      "description-en": "الوصف بالانكليزي",
-      "perform": "تنفيذ",
-      "inspection-perform": "بدء عملية التفتيش",
-      "items-closed": "تم إنجاز",
-      "from": "من",
-      "cancel": "خروج",
-      "saving": "جاري الحفظ...",
-      "ending-inspection": "إنهاء و حفظ",
-      "retry": "إعادة المحاولة",
-      "inspection-perform-error": "تعذر البدء ب تنفيذ عملية التفتيش",
-      "inspection-perform-loading": "جاري بدء جلسة تفتيش جديدة..."
+      "enums": {
+        "status": {
+          "1": "مفتوح",
+          "2": "قيد التنفيذ",
+          "3": "في الانتظار",
+          "4": "مغلق"
+        },
+        "type": {
+          "1": "روتيني",
+          "2": "متابعة",
+          "3": "خاص",
+          "4": "طارئ"
+        },
+        "priority": {
+          "1": "منخفض",
+          "2": "متوسط",
+          "3": "عالي",
+          "4": "حرج"
+        }
+      },
+      "table": {
+        "title": "التفتيشات",
+        "filters": "الفلاتر",
+        "search": "بحث",
+        "addNew": "إضافة تفتيش جديد",
+        "export": "تصدير",
+        "noInspections": "لا توجد تفتيشات متاحة",
+        "noInspectionsHint": "قم بإنشاء أول تفتيش للبدء",
+        "columns": {
+          "number": "الرقم",
+          "type": "النوع",
+          "location": "الموقع",
+          "inspector": "المفتش",
+          "date": "التاريخ",
+          "status": "الحالة",
+          "department": "القسم",
+          "actions": "الإجراءات"
+        },
+        "actions": {
+          "view": "عرض",
+          "edit": "تعديل",
+          "delete": "حذف",
+          "perform": "تنفيذ"
+        },
+        "filter": {
+          "label": "الفلاتر",
+          "searchLabel": "البحث عن التفتيشات...",
+          "clearAll": "مسح الكل",
+          "status": "الحالة",
+          "inspector": "المفتش",
+          "department": "القسم",
+          "type": "النوع",
+          "fromDate": "من تاريخ",
+          "toDate": "إلى تاريخ",
+          "allStatuses": "جميع الحالات",
+          "allInspectors": "جميع المفتشين",
+          "allDepartments": "جميع الأقسام",
+          "allTypes": "جميع الأنواع"
+        },
+        "delete": {
+          "title": "حذف التفتيش",
+          "message": "هل أنت متأكد من حذف هذا التفتيش؟ لا يمكن التراجع عن هذا الإجراء.",
+          "success": "تم حذف التفتيش بنجاح",
+          "failed": "فشل في حذف التفتيش"
+        },
+        "snackbar": {
+          "created": "تم إنشاء التفتيش بنجاح",
+          "updated": "تم تحديث التفتيش بنجاح",
+          "deleted": "تم حذف التفتيش بنجاح",
+          "loadFailed": "فشل في تحميل التفتيشات",
+          "statusUpdated": "تم تحديث حالة التفتيش بنجاح",
+          "statusUpdateFailed": "فشل في تحديث حالة التفتيش"
+        }
+      },
+      "detail": {
+        "tabs": {
+          "overview": "نظرة عامة",
+          "findings": "الملاحظات",
+          "attachments": "المرفقات",
+          "history": "السجل"
+        },
+        "breadcrumb": "تفاصيل التفتيش",
+        "print": "طباعة التفتيش",
+        "export": "تصدير التفتيش",
+        "loadFailed": "فشل في تحميل تفاصيل التفتيش",
+        "notFound": "التفتيش غير موجود"
+      },
+      "form": {
+        "addTitle": "إضافة تفتيش جديد",
+        "editTitle": "تعديل التفتيش",
+        "addDescription": "إنشاء سجل تفتيش جديد",
+        "editDescription": "تحديث معلومات التفتيش",
+        "addTemplateTitle": "إضافة قالب تفتيش جديد",
+        "addTemplateDescription": "إنشاء قالب تفتيش جديد للتفتيشات المتكررة",
+        "fields": {
+          "number": "رقم التفتيش",
+          "type": "نوع التفتيش",
+          "location": "الموقع",
+          "inspector": "المفتش",
+          "date": "تاريخ التفتيش",
+          "department": "القسم",
+          "status": "الحالة",
+          "notes": "ملاحظات",
+          "checklist": "قائمة التحقق",
+          "name": "الاسم (الإنجليزية)",
+          "nameAr": "الاسم (العربية)",
+          "description": "الوصف (الإنجليزية)",
+          "descriptionAr": "الوصف (العربية)"
+        },
+        "validation": {
+          "required": "هذا الحقل مطلوب",
+          "invalidDate": "تنسيق التاريخ غير صالح",
+          "invalidNumber": "تنسيق الرقم غير صالح"
+        },
+        "sections": {
+          "basic": "المعلومات الأساسية",
+          "basicInfo": "المعلومات الأساسية",
+          "basicInfoDesc": "أدخل اسم القالب والوصف",
+          "details": "تفاصيل التفتيش",
+          "assignment": "التعيين",
+          "scheduling": "الجدولة",
+          "configuration": "الإعدادات",
+          "configurationDesc": "اختر نوع التفتيش وقائمة التحقق"
+        }
+      },
+      "actions": {
+        "create": "إنشاء تفتيش",
+        "edit": "تعديل التفتيش",
+        "delete": "حذف التفتيش",
+        "view": "عرض التفتيش",
+        "perform": "تنفيذ التفتيش",
+        "close": "إغلاق التفتيش",
+        "reopen": "إعادة فتح التفتيش",
+        "approve": "موافقة",
+        "reject": "رفض",
+        "assign": "تعيين",
+        "export": "تصدير",
+        "print": "طباعة",
+        "addNewUser": "إضافة مستخدم جديد"
+      },
+      "messages": {
+        "created": "تم إنشاء التفتيش بنجاح",
+        "updated": "تم تحديث التفتيش بنجاح",
+        "deleted": "تم حذف التفتيش بنجاح",
+        "statusUpdated": "تم تحديث حالة التفتيش بنجاح",
+        "approved": "تمت موافقة التفتيش بنجاح",
+        "rejected": "تم رفض التفتيش بنجاح",
+        "assigned": "تم تعيين التفتيش بنجاح",
+        "closed": "تم إغلاق التفتيش بنجاح",
+        "reopened": "تم إعادة فتح التفتيش بنجاح",
+        "performStarted": "بدء عملية التفتيش",
+        "performError": "تعذر البدء في عملية التفتيش"
+      },
+      "status": {
+        "open": "مفتوح",
+        "inProgress": "قيد التنفيذ",
+        "pending": "في الانتظار",
+        "closed": "مغلق",
+        "draft": "مسودة",
+        "scheduled": "مجدول",
+        "completed": "مكتمل",
+        "cancelled": "ملغي"
+      },
+      "type": {
+        "routine": "روتيني",
+        "followUp": "متابعة",
+        "special": "خاص",
+        "emergency": "طارئ",
+        "audit": "تدقيق"
+      },
+      "priority": {
+        "low": "منخفض",
+        "medium": "متوسط",
+        "high": "عالي",
+        "critical": "حرج"
+      },
+      "findings": {
+        "title": "الملاحظات",
+        "addFinding": "إضافة ملاحظة",
+        "editFinding": "تعديل الملاحظة",
+        "deleteFinding": "حذف الملاحظة",
+        "noFindings": "لا توجد ملاحظات",
+        "noFindingsHint": "لم يتم تسجيل أي ملاحظات لهذا التفتيش",
+        "notes": "ملاحظات",
+        "resultDate": "تاريخ النتيجة",
+        "adoptingData": "بيانات اعتماد الملاحظة",
+        "status": {
+          "compliant": "متوافق",
+          "notCompliant": "غير متوافق",
+          "open": "مفتوح",
+          "inProgress": "قيد التنفيذ",
+          "resolved": "تم الحل",
+          "closed": "مغلق",
+          "adoptedFinding": "ملاحظة معتمدة",
+          "assigned": "معين",
+          "waitingForCorrector": "في انتظار تعيين المصحح"
+        },
+        "fields": {
+          "descriptionAr": "الوصف (عربي)",
+          "description": "الوصف (إنجليزي)",
+          "severity": "الخطورة"
+        },
+        "actions": {
+          "adoptAsFinding": "اعتماد كملاحظة",
+          "saveAndAdopt": "حفظ واعتماد",
+          "resolve": "حل",
+          "close": "إغلاق",
+          "reopen": "إعادة فتح"
+        },
+        "correctiveActions": {
+          "title": "الإجراءات التصحيحية",
+          "add": "إضافة إجراء تصحيحي",
+          "edit": "تعديل الإجراء التصحيحي",
+          "delete": "حذف الإجراء التصحيحي",
+          "status": "الحالة",
+          "assignedTo": "معين لـ",
+          "dueDate": "تاريخ الاستحقاق",
+          "completed": "مكتمل",
+          "correctiveActionAr": "الإجراء التصحيحي (عربي)",
+          "correctiveAction": "الإجراء التصحيحي (إنجليزي)",
+          "attachedPhotos": "الصور المرفقة للملاحظة"
+        }
+      },
+      "user": {
+        "fields": {
+          "fullNameAr": "الاسم الكامل (عربي)",
+          "fullName": "الاسم الكامل (إنجليزي)",
+          "email": "البريد الإلكتروني",
+          "password": "كلمة المرور",
+          "department": "القسم"
+        }
+      },
+      "attachments": {
+        "title": "المرفقات",
+        "addAttachment": "إضافة مرفق",
+        "removeAttachment": "إزالة المرفق",
+        "noAttachments": "لا توجد مرفقات",
+        "types": {
+          "image": "صورة",
+          "document": "مستند",
+          "video": "فيديو",
+          "other": "أخرى"
+        }
+      },
+      "statistics": {
+        "title": "إحصائيات التفتيش",
+        "subtitle": "نظرة عامة على أنشطة وأداء التفتيش",
+        "loadFailed": "فشل في تحميل الإحصائيات",
+        "noData": "لا توجد بيانات متاحة",
+        "cards": {
+          "totalInspections": "إجمالي التفتيشات",
+          "openInspections": "التفتيشات المفتوحة",
+          "closedInspections": "التفتيشات المغلقة",
+          "completionRate": "معدل الإنجاز",
+          "totalFindings": "إجمالي الملاحظات",
+          "openFindings": "الملاحظات المفتوحة"
+        },
+        "charts": {
+          "inspectionsByType": "التفتيش حسب النوع",
+          "inspectionsByStatus": "التفتيش حسب الحالة",
+          "inspectionsByDepartment": "التفتيش حسب القسم",
+          "findingsTrend": "اتجاه الملاحظات"
+        },
+        "filters": {
+          "dateRange": "نطاق التاريخ",
+          "department": "القسم",
+          "inspector": "المفتش",
+          "type": "النوع"
+        }
+      }
     },
     "critical": {
       "1": "لوحة إحصائيات التفتيش",
@@ -4894,6 +5167,382 @@
           "description": "تقرير تخصيص ميزانية السلامة والإنفاق"
         }
       }
+    }
+  },
+  "inspectionModule": {
+    "common": {
+      "noResults": "لا توجد نتائج",
+      "noResultsHint": "حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "view": "عرض",
+      "save": "حفظ",
+      "add": "إضافة",
+      "create": "إنشاء",
+      "update": "تحديث",
+      "updated": "تم التحديث",
+      "close": "إغلاق",
+      "back": "رجوع",
+      "next": "التالي",
+      "print": "طباعة",
+      "export": "تصدير",
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "notSpecified": "غير محدد",
+      "unknown": "غير معروف",
+      "results": "نتيجة",
+      "resultsPlural": "النتائج",
+      "user": "مستخدم",
+      "department": "قسم",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteMessage": "هل أنت متأكد من حذف هذا التفتيش؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleteSuccess": "تم حذف التفتيش بنجاح",
+      "deleteFailed": "فشل في حذف التفتيش",
+      "loadFailed": "فشل في تحميل التفتيشات",
+      "saveFailed": "فشل في حفظ التفتيش",
+      "notFound": "التفتيش غير موجود",
+      "endAndSave": "إنهاء و حفظ",
+      "inspection": "التفتيش",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "enums": {
+      "status": {
+        "1": "مفتوح",
+        "2": "قيد التنفيذ",
+        "3": "في الانتظار",
+        "4": "مغلق"
+      },
+      "type": {
+        "1": "روتيني",
+        "2": "متابعة",
+        "3": "خاص",
+        "4": "طارئ"
+      },
+      "priority": {
+        "1": "منخفض",
+        "2": "متوسط",
+        "3": "عالي",
+        "4": "حرج"
+      }
+    },
+    "table": {
+      "title": "التفتيشات",
+      "filters": "الفلاتر",
+      "search": "بحث",
+      "addNew": "إضافة تفتيش جديد",
+      "export": "تصدير",
+      "noInspections": "لا توجد تفتيشات متاحة",
+      "noInspectionsHint": "قم بإنشاء أول تفتيش للبدء",
+      "columns": {
+        "number": "الرقم",
+        "type": "النوع",
+        "location": "الموقع",
+        "inspector": "المفتش",
+        "date": "التاريخ",
+        "status": "الحالة",
+        "department": "القسم",
+        "actions": "الإجراءات"
+      },
+      "fields": {
+        "number": "الرقم",
+        "type": "النوع",
+        "location": "الموقع",
+        "inspector": "المفتش",
+        "date": "التاريخ",
+        "department": "القسم",
+        "status": "الحالة",
+        "notes": "ملاحظات",
+        "checklist": "قائمة التحقق",
+        "name": "الاسم (بالإنجليزية)",
+        "nameAr": "الاسم (بالعربية)",
+        "description": "الوصف (بالإنجليزية)",
+        "descriptionAr": "الوصف (بالعربي)"
+      },
+      "actions": {
+        "view": "عرض",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "perform": "تنفيذ"
+      },
+      "filter": {
+        "label": "الفلاتر",
+        "searchLabel": "البحث عن التفتيشات...",
+        "clearAll": "مسح الكل",
+        "status": "الحالة",
+        "inspector": "المفتش",
+        "department": "القسم",
+        "type": "النوع",
+        "fromDate": "من تاريخ",
+        "toDate": "إلى تاريخ",
+        "allStatuses": "جميع الحالات",
+        "allInspectors": "جميع المفتشين",
+        "allDepartments": "جميع الأقسام",
+        "allTypes": "جميع الأنواع"
+      },
+      "delete": {
+        "title": "حذف التفتيش",
+        "message": "هل أنت متأكد من حذف هذا التفتيش؟ لا يمكن التراجع عن هذا الإجراء.",
+        "success": "تم حذف التفتيش بنجاح",
+        "failed": "فشل في حذف التفتيش"
+      },
+      "pagination": {
+        "rowsPerPage": "صفوف لكل صفحة",
+        "of": "من"
+      },
+      "snackbar": {
+        "created": "تم إنشاء التفتيش بنجاح",
+        "updated": "تم تحديث التفتيش بنجاح",
+        "deleted": "تم حذف التفتيش بنجاح",
+        "loadFailed": "فشل في تحميل التفتيشات",
+        "statusUpdated": "تم تحديث حالة التفتيش بنجاح",
+        "statusUpdateFailed": "فشل في تحديث حالة التفتيش"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "findings": "الملاحظات",
+        "attachments": "المرفقات",
+        "history": "السجل"
+      },
+      "breadcrumb": "تفاصيل التفتيش",
+      "print": "طباعة التفتيش",
+      "export": "تصدير التفتيش",
+      "loadFailed": "فشل في تحميل تفاصيل التفتيش",
+      "notFound": "التفتيش غير موجود"
+    },
+    "form": {
+      "addTitle": "إضافة تفتيش جديد",
+      "editTitle": "تعديل التفتيش",
+      "addDescription": "إنشاء سجل تفتيش جديد",
+      "editDescription": "تحديث معلومات التفتيش",
+      "addTemplateTitle": "إضافة قالب تفتيش جديد",
+      "addTemplateDescription": "إنشاء قالب تفتيش جديد للتفتيشات المتكررة",
+      "fields": {
+        "number": "رقم التفتيش",
+        "type": "نوع التفتيش",
+        "location": "الموقع",
+        "inspector": "المفتش",
+        "date": "تاريخ التفتيش",
+        "department": "القسم",
+        "status": "الحالة",
+        "notes": "ملاحظات",
+        "checklist": "قائمة التحقق",
+        "name": "الاسم (بالإنجليزية)",
+        "nameAr": "الاسم (بالعربي)",
+        "description": "الوصف (بالإنجليزية)",
+        "descriptionAr": "الوصف (بالعربي)"
+      },
+      "validation": {
+        "required": "هذا الحقل مطلوب",
+        "invalidDate": "تنسيق التاريخ غير صالح",
+        "invalidNumber": "تنسيق الرقم غير صالح"
+      },
+      "sections": {
+        "basic": "المعلومات الأساسية",
+        "basicInfo": "المعلومات الأساسية",
+        "basicInfoDesc": "أدخل اسم القالب والوصف",
+        "details": "تفاصيل التفتيش",
+        "assignment": "التعيين",
+        "scheduling": "الجدولة",
+        "configuration": "الإعدادات",
+        "configurationDesc": "اختر نوع التفتيش وقائمة التحقق",
+        "checklist": "اختيار قائمة التفتيش",
+        "checklistSubtitle": "اختر قالب قائمة التفتيش",
+        "location": "الموقع والتعيين",
+        "locationSubtitle": "حدد مكان وزمان إجراء التفتيش"
+      },
+      "actions": {
+        "create": "إنشاء تفتيش",
+        "edit": "تعديل التفتيش",
+        "delete": "حذف التفتيش",
+        "view": "عرض التفتيش",
+        "perform": "تنفيذ التفتيش",
+        "close": "إغلاق التفتيش",
+        "reopen": "إعادة فتح التفتيش",
+        "approve": "موافقة",
+        "reject": "رفض",
+        "assign": "تعيين",
+        "export": "تصدير",
+        "print": "طباعة",
+        "editAnswer": "تعديل الإجابة",
+        "approveAnswer": "اعتماد الإجابة",
+        "addNewUser": "إضافة مستخدم جديد"
+      },
+      "messages": {
+        "created": "تم إنشاء التفتيش بنجاح",
+        "updated": "تم تحديث التفتيش بنجاح",
+        "deleted": "تم حذف التفتيش بنجاح",
+        "statusUpdated": "تم تحديث حالة التفتيش بنجاح",
+        "approved": "تمت موافقة التفتيش بنجاح",
+        "rejected": "تم رفض التفتيش بنجاح",
+        "assigned": "تم تعيين التفتيش بنجاح",
+        "closed": "تم إغلاق التفتيش بنجاح",
+        "reopened": "تم إعادة فتح التفتيش بنجاح",
+        "performStarted": "بدء عملية التفتيش",
+        "performError": "تعذر البدء في عملية التفتيش"
+      },
+      "perform": "تنفيذ التفتيش",
+      "close": "إغلاق التفتيش",
+      "reopen": "إعادة فتح التفتيش",
+      "approve": "موافقة",
+      "reject": "رفض",
+      "assign": "تعيين",
+      "export": "تصدير",
+      "print": "طباعة",
+      "editAnswer": "تعديل الإجابة",
+      "approveAnswer": "اعتماد الإجابة"
+    },
+    "messages": {
+      "created": "تم إنشاء التفتيش بنجاح",
+      "updated": "تم تحديث التفتيش بنجاح",
+      "deleted": "تم حذف التفتيش بنجاح",
+      "statusUpdated": "تم تحديث حالة التفتيش بنجاح",
+      "approved": "تمت موافقة التفتيش بنجاح",
+      "rejected": "تم رفض التفتيش بنجاح",
+      "assigned": "تم تعيين التفتيش بنجاح",
+      "closed": "تم إغلاق التفتيش بنجاح",
+      "reopened": "تم إعادة فتح التفتيش بنجاح",
+      "performStarted": "بدء عملية التفتيش",
+      "performError": "تعذر البدء في عملية التفتيش"
+    },
+    "status": {
+      "open": "مفتوح",
+      "inProgress": "قيد التنفيذ",
+      "pending": "في الانتظار",
+      "closed": "مغلق",
+      "draft": "مسودة",
+      "scheduled": "مجدول",
+      "completed": "مكتمل",
+      "cancelled": "ملغي"
+    },
+    "type": {
+      "routine": "روتيني",
+      "followUp": "متابعة",
+      "special": "خاص",
+      "emergency": "طارئ",
+      "audit": "تدقيق"
+    },
+    "priority": {
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "عالي",
+      "critical": "حرج"
+    },
+    "findings": {
+      "title": "الملاحظات",
+      "addFinding": "إضافة ملاحظة",
+      "editFinding": "تعديل الملاحظة",
+      "deleteFinding": "حذف الملاحظة",
+      "noFindings": "لا توجد ملاحظات",
+      "noFindingsHint": "لم يتم تسجيل أي ملاحظات لهذا التفتيش",
+      "status": {
+        "open": "مفتوح",
+        "inProgress": "قيد التنفيذ",
+        "resolved": "تم الحل",
+        "closed": "مغلق"
+      },
+      "actions": {
+        "resolve": "حل",
+        "close": "إغلاق",
+        "reopen": "إعادة فتح"
+      },
+      "correctiveActions": {
+        "title": "الإجراءات التصحيحية",
+        "add": "إضافة إجراء تصحيحي",
+        "edit": "تعديل الإجراء التصحيحي",
+        "delete": "حذف الإجراء التصحيحي",
+        "status": "الحالة",
+        "assignedTo": "معين لـ",
+        "dueDate": "تاريخ الاستحقاق",
+        "completed": "مكتمل"
+      }
+    },
+    "attachments": {
+      "title": "المرفقات",
+      "addAttachment": "إضافة مرفق",
+      "removeAttachment": "إزالة المرفق",
+      "noAttachments": "لا توجد مرفقات",
+      "types": {
+        "image": "صورة",
+        "document": "مستند",
+        "video": "فيديو",
+        "other": "أخرى"
+      }
+    },
+    "statistics": {
+      "title": "إحصائيات التفتيش",
+      "subtitle": "نظرة عامة على أنشطة وأداء التفتيش",
+      "loadFailed": "فشل في تحميل الإحصائيات",
+      "noData": "لا توجد بيانات متاحة",
+      "cards": {
+        "totalInspections": "إجمالي التفتيشات",
+        "openInspections": "التفتيشات المفتوحة",
+        "closedInspections": "التفتيشات المغلقة",
+        "completionRate": "معدل الإنجاز",
+        "totalFindings": "إجمالي الملاحظات",
+        "openFindings": "الملاحظات المفتوحة",
+        "today": "اليوم",
+        "inspections": "التفتيشات",
+        "compliant": "النتائج المتوافقة",
+        "results": "النتائج",
+        "total": "الإجمالي",
+        "closed": "التفتيشات المغلقة"
+      },
+      "charts": {
+        "inspectionsByType": "التفتيش حسب النوع",
+        "inspectionsByStatus": "التفتيش حسب الحالة",
+        "inspectionsByDepartment": "التفتيش حسب القسم",
+        "findingsTrend": "اتجاه الملاحظات"
+      },
+      "filters": {
+        "from": "من تاريخ",
+        "to": "إلى تاريخ"
+      },
+      "actions": {
+        "apply": "تطبيق الفلاتر"
+      },
+      "status": {
+        "inProgress": "قيد التنفيذ"
+      },
+      "findings": {
+        "title": "نظرة عامة على الملاحظات",
+        "approved": "معتمدة",
+        "approvedText": "الملاحظات المعتمدة",
+        "totalText": "من إجمالي",
+        "totalFindings": "إجمالي الملاحظات"
+      },
+      "monthly": {
+        "open": "مفتوح",
+        "inProgress": "قيد التنفيذ"
+      },
+      "findingsTable": {
+        "title": "الملاحظات حسب القسم",
+        "subtitle": "تفصيل الملاحظات عبر الأقسام المختلفة",
+        "department": "القسم",
+        "total": "الإجمالي",
+        "approved": "معتمد",
+        "pending": "معلق"
+      },
+      "severityDistribution": {
+        "title": "توزيع الخطورة",
+        "high": "عالي",
+        "medium": "متوسط",
+        "low": "منخفض"
+      },
+      "topInspectors": {
+        "title": "أفضل المفتشين",
+        "completed": "مكتمل",
+        "inspections": "التفتيشات",
+        "complianceRate": "معدل التوافق"
+      }
+    },
+    "template": {
+      "addNew": "إضافة نموذج تفتيش جديد"
     }
   }
 }

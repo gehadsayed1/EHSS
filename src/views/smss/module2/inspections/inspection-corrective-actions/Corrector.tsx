@@ -32,10 +32,12 @@ import {
   InspectionsUpload
 } from '@/services/operations-safety-services/inspections'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useToast } from '../../useToast'
 
 const Corrector = () => {
   const dictionary = useDictionary()
+  const t = useInspectionTranslations()
   const theme = useTheme()
   const [findings, setFindings] = useState<FindingType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
@@ -105,7 +107,7 @@ const Corrector = () => {
     if (!selectedFinding) return
 
     if (!signature) {
-      setError(`${dictionary['module_2'].critical[60]}`)
+      setError(`${t?.validation?.signatureRequired || 'Signature is required'}`)
 
       return
     }
@@ -138,7 +140,7 @@ const Corrector = () => {
       await loadData(true)
     } catch (err) {
       console.error('Action Error:', err)
-      showToast('فشلت العملية، يرجى المحاولة مرة أخرى', 'error')
+      showToast(t?.messages?.actionFailed || 'Operation failed, please try again', 'error')
     } finally {
       setSubmitting(false)
     }
@@ -157,7 +159,7 @@ const Corrector = () => {
         }}
       >
         <CircularProgress size={50} />
-        <Typography sx={{ mt: 2 }}>{dictionary['module_2'].critical[64]}</Typography>
+        <Typography sx={{ mt: 2 }}>{t?.common?.loading || 'Loading...'}</Typography>
       </Box>
     )
   }
@@ -172,7 +174,7 @@ const Corrector = () => {
           </div>
           <div>
             <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
-              {dictionary['navigation'].module2_services['corrective-lists']}
+              {t?.corrector?.title || 'Corrective Actions List'}
             </h1>
           </div>
         </div>
@@ -180,16 +182,16 @@ const Corrector = () => {
       <Box sx={{ p: 2, px: 4 }}>
         <Box sx={{ mb: 6 }}>
           <Typography variant='h5' color='primary' sx={{ fontWeight: 700 }}>
-            {dictionary['module_2'].critical[49]}
+            {t?.corrector?.subtitle || 'Findings Requiring Correction'}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            {dictionary['module_2'].critical[50]}
+            {t?.corrector?.description || 'Review and complete corrective actions for assigned findings'}
           </Typography>
         </Box>
 
         {findings.length === 0 ? (
           <Card sx={{ p: 10, textAlign: 'center', border: '1px dashed', borderColor: 'divider' }}>
-            <Typography color='text.secondary'>لا توجد مخالفات بانتظار الإكمال حالياً.</Typography>
+            <Typography color='text.secondary'>{t?.corrector?.noFindings || 'No findings awaiting completion at this time.'}</Typography>
           </Card>
         ) : (
           <Grid container spacing={4}>
@@ -232,11 +234,11 @@ const Corrector = () => {
                             </Typography>
 
                             <Typography variant='body2' sx={{ my: 3, color: 'text.secondary' }}>
-                              <strong> {dictionary['module_2'].critical[51]}:</strong> {finding.correctiveActionAr}
+                              <strong> {t?.corrector?.correctiveAction || 'Corrective Action'}:</strong> {finding.correctiveActionAr}
                             </Typography>
 
                             <Chip
-                              label={dictionary['module_2'].critical[52]}
+                              label={t?.corrector?.severity || 'Severity'}
                               size='small'
                               variant='filled'
                               sx={{
@@ -259,7 +261,7 @@ const Corrector = () => {
                               <Box sx={{ textAlign: 'center', color: 'success.main' }}>
                                 <CheckCircle size={32} />
                                 <Typography variant='caption' display='block' sx={{ fontWeight: 600 }}>
-                                  {dictionary['module_2'].critical[54]}{' '}
+                                  {t?.corrector?.completed || 'Completed'}{' '}
                                 </Typography>
                               </Box>
                             ) : (
@@ -271,7 +273,7 @@ const Corrector = () => {
                                 startIcon={<CheckCircle size={18} />}
                                 onClick={() => handleOpenDialog(finding)}
                               >
-                                {dictionary['module_2'].critical[53]}{' '}
+                                {t?.corrector?.markComplete || 'Mark Complete'}{' '}
                               </Button>
                             )}
                           </Box>
@@ -287,7 +289,7 @@ const Corrector = () => {
         {/* نافذة التوقيع والتأكيد */}
         <Dialog open={dialogOpen} onClose={handleCloseDialog} fullWidth maxWidth='md'>
           <DialogTitle sx={{ fontWeight: 'bold', bgcolor: alpha(theme.palette.success.main, 0.05) }}>
-            {dictionary['module_2'].critical[61]}{' '}
+            {t?.corrector?.dialogTitle || 'Complete Corrective Action'}{' '}
           </DialogTitle>
 
           <DialogContent dividers sx={{ py: 4 }}>
@@ -295,26 +297,26 @@ const Corrector = () => {
               {/* قسم الملاحظات */}
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1.5, fontWeight: 700 }}>
-                  {dictionary['module_2'].critical[55]}{' '}
+                  {t?.corrector?.notesAr || 'Notes (Arabic)'}{' '}
                 </Typography>
                 <TextField
                   fullWidth
                   multiline
                   rows={1.5}
-                  placeholder={dictionary['module_2'].critical[65]}
+                  placeholder={t?.corrector?.notesPlaceholder || 'Enter completion notes...'}
                   value={completionNoteAr}
                   onChange={e => setCompletionNoteAr(e.target.value)}
                 />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1.5, fontWeight: 700 }}>
-                  {dictionary['module_2'].critical[56]}{' '}
+                  {t?.corrector?.notes || 'Notes (English)'}{' '}
                 </Typography>
                 <TextField
                   fullWidth
                   multiline
                   rows={1.5}
-                  placeholder={dictionary['module_2'].critical[65]}
+                  placeholder={t?.corrector?.notesPlaceholder || 'Enter completion notes...'}
                   value={completionNote}
                   onChange={e => setCompletionNote(e.target.value)}
                   sx={{ '& .MuiInputBase-root': { direction: 'ltr' } }}
@@ -339,7 +341,7 @@ const Corrector = () => {
                       startIcon={<Upload size={18} />}
                       color={selectedFile ? 'success' : 'primary'}
                     >
-                      {selectedFile ? dictionary['module_2'].critical[58] : dictionary['module_2'].critical[57]}
+                      {selectedFile ? t?.corrector?.fileSelected || 'File Selected' : t?.corrector?.selectFile || 'Select File'}
                     </Button>
                   </label>
                   {selectedFile && (
@@ -354,7 +356,7 @@ const Corrector = () => {
                 {/* التوقيع */}
                 <Box textAlign='center'>
                   <Typography variant='body2' sx={{ mb: 2, fontWeight: 600 }}>
-                    {dictionary['module_2'].critical[59]}{' '}
+                    {t?.corrector?.signatureRequired || 'Digital Signature Required'}{' '}
                   </Typography>
                   <SignaturePadField
                     value={signature}
@@ -375,7 +377,7 @@ const Corrector = () => {
 
           <DialogActions sx={{ p: 3, gap: 1, mt: 2.5 }}>
             <Button onClick={handleCloseDialog} color='inherit' disabled={submitting}>
-              {dictionary['module_2'].critical[46]}{' '}
+              {t?.common?.cancel || 'Cancel'}{' '}
             </Button>
             <Button
               onClick={handleConfirmCompletion}
@@ -384,7 +386,7 @@ const Corrector = () => {
               disabled={submitting}
               sx={{ minWidth: 120 }}
             >
-              {dictionary['module_2'].critical[62]}{' '}
+              {t?.corrector?.confirmCompletion || 'Confirm Completion'}{' '}
               {submitting && <CircularProgress size={24} color='inherit' sx={{ ml: 2 }} />}
             </Button>
           </DialogActions>

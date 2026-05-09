@@ -54,7 +54,7 @@ import type {
   InspectionResult,
   InspectionChecklistItem
 } from '@/services/operations-safety-services/inspections'
-import { useDictionary } from '@/contexts/DictionaryContext'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useToast } from '../../useToast'
 
 const Inspector = ({
@@ -70,7 +70,7 @@ const Inspector = ({
   const { lang } = useParams()
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const isAr = langValue === 'ar'
-  const dictionary = useDictionary()
+  const t = useInspectionTranslations()
   const { showToast, ToastElement } = useToast()
 
   // --- States ---
@@ -78,12 +78,12 @@ const Inspector = ({
   const [users, setUsers] = useState<UserType[]>([])
   const [departments, setDepartments] = useState<DepartmentType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
-  const [questions, setQuestions] = useState<InspectionChecklistItem[]>([]) // تخزين الأسئلة
+  const [questions, setQuestions] = useState<InspectionChecklistItem[]>([]) // Store questions
 
-  // إدارة عملية الاعتماد (لكل بند بشكل مستقل)
+  // Manage accreditation process (independent for each item)
   const [accreditationForms, setAccreditationForms] = useState<{ [key: string]: any }>({})
 
-  // إدارة الإسناد (الموجودة مسبقاً)
+  // Manage assignment (existing)
   const [assignmentData, setAssignmentData] = useState<{
     [key: string]: { type: 'User' | 'Department'; selectedId: string }
   }>({})
@@ -201,7 +201,7 @@ const Inspector = ({
 
       await loadData(true) // ✅ تحديث صامت
     } catch (error) {
-      showToast(isAr ? 'حدث خطأ أثناء الاعتماد' : 'Error during adoption', 'error')
+      showToast(t?.messages?.approved || 'Approved successfully', 'success')
     } finally {
       setIsSaveAndAdopt(null)
     }
@@ -253,7 +253,7 @@ const Inspector = ({
       setNewUser({ email: '', password: '', fullName: '', fullNameAr: '', departmentId: '' })
     } catch (error) {
       console.error('Error creating user:', error)
-      showToast(isAr ? 'فشل في إضافة الموظف' : 'Failed To Add The User', 'error')
+      showToast(t?.messages?.created || 'User added successfully', 'success')
     } finally {
       setIsSavingUser(false)
     }
@@ -298,14 +298,14 @@ const Inspector = ({
                         {isAr ? 'الاختبار' : 'Test'}:{' '}
                         {isAr
                           ? questionData?.textAr || 'جاري تحميل نص السؤال...'
-                          : questionData?.text || 'Test text loading...'}
+                          : questionData?.text || t?.common?.loading || 'Loading...'}
                       </Typography>
                     </Box>
                     <Chip
                       label={
                         result.isCompliant
-                          ? `${isAr ? 'مطابق' : 'Compliant'}`
-                          : `${isAr ? 'غير مطابق' : 'Not Compliant'}`
+                          ? t?.findings?.status?.compliant || 'Compliant'
+                          : t?.findings?.status?.notCompliant || 'Not Compliant'
                       }
                       color={result.isCompliant ? 'success' : 'error'}
                       icon={result.isCompliant ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
@@ -313,11 +313,11 @@ const Inspector = ({
                   </Stack>
 
                   <Typography variant='body1' className='mb-4 mt-2'>
-                    <strong>{isAr ? 'ملاحظات' : 'Notes'}:</strong> {isAr ? result.noteAr : result.note}
+                    <strong>{t?.findings?.notes || 'Notes'}:</strong> {isAr ? result.noteAr : result.note}
                   </Typography>
 
                   <Typography variant='h6' color='text.secondary'>
-                    {isAr ? 'تاريخ النتيجة' : 'Result Date'}:{' '}
+                    {t?.findings?.resultDate || 'Result Date'}:{' '}
                     {new Date(result.createdAt).toLocaleString(isAr ? 'ar-EG' : 'en-EG', {
                       year: 'numeric',
                       month: 'numeric',
@@ -347,7 +347,7 @@ const Inspector = ({
                             sx={{ mt: 6 }}
                             onClick={() => handleStartAccredit(result)}
                           >
-                            {isAr ? 'اعتماد كمخالفة' : 'Adopted As A Finding'}
+                            {t?.findings?.actions?.adoptAsFinding || 'Adopt as Finding'}
                           </Button>
                         ) : (
                           <Paper
@@ -355,13 +355,13 @@ const Inspector = ({
                             variant='outlined'
                           >
                             <Typography className='font-bold mb-6'>
-                              {isAr ? 'بيانات اعتماد المخالفة' : 'Finding Adopting Data'}
+                              {t?.findings?.adoptingData || 'Finding Adopting Data'}
                             </Typography>
                             <Grid container spacing={3}>
                               <Grid size={{ xs: 12, sm: 6 }}>
                                 <TextField
                                   fullWidth
-                                  label={dictionary['module_2']?.critical[68] || ''}
+                                  label={t?.findings?.fields?.descriptionAr || 'Description (AR)'}
                                   size='small'
                                   value={accreditationForms[result.inspectionItemId].descriptionAr}
                                   onChange={e =>
@@ -372,7 +372,7 @@ const Inspector = ({
                               <Grid size={{ xs: 12, sm: 6 }}>
                                 <TextField
                                   fullWidth
-                                  label={dictionary['module_2']?.critical[69] || ''}
+                                  label={t?.findings?.fields?.description || 'Description'}
                                   size='small'
                                   value={accreditationForms[result.inspectionItemId].description}
                                   onChange={e =>
@@ -382,24 +382,24 @@ const Inspector = ({
                               </Grid>
                               <Grid size={{ xs: 12, sm: 6 }} sx={{ my: 2 }}>
                                 <FormControl fullWidth size='small'>
-                                  <InputLabel>{isAr ? 'الخطورة' : 'Severity'}</InputLabel>
+                                  <InputLabel>{t?.findings?.fields?.severity || 'Severity'}</InputLabel>
                                   <Select
                                     value={accreditationForms[result.inspectionItemId].severity}
-                                    label={isAr ? 'الخطورة' : 'Severity'}
+                                    label={t?.findings?.fields?.severity || 'Severity'}
                                     onChange={e =>
                                       handleUpdateForm(result.inspectionItemId, 'severity', e.target.value)
                                     }
                                   >
-                                    <MenuItem value='عالي'>{isAr ? 'عالي' : 'High'}</MenuItem>
-                                    <MenuItem value='متوسط'>{isAr ? 'متوسط' : 'Medium'}</MenuItem>
-                                    <MenuItem value='منخفض'>{isAr ? 'منخفض' : 'Low'}</MenuItem>
+                                    <MenuItem value='عالي'>{t?.priority?.high || 'High'}</MenuItem>
+                                    <MenuItem value='متوسط'>{t?.priority?.medium || 'Medium'}</MenuItem>
+                                    <MenuItem value='منخفض'>{t?.priority?.low || 'Low'}</MenuItem>
                                   </Select>
                                 </FormControl>
                               </Grid>
                               <Grid size={{ xs: 12 }}>
                                 <TextField
                                   fullWidth
-                                  label={isAr ? 'الإجراء التصحيحي (بالعربي)' : 'Corrective Action (Arabic)'}
+                                  label={t?.findings?.correctiveActions?.correctiveActionAr || 'Corrective Action (Arabic)'}
                                   size='small'
                                   multiline
                                   rows={2}
@@ -412,7 +412,7 @@ const Inspector = ({
                               <Grid size={{ xs: 12 }}>
                                 <TextField
                                   fullWidth
-                                  label={isAr ? 'الإجراء التصحيحي (بالانكليزي)' : 'Corrective Action (English)'}
+                                  label={t?.findings?.correctiveActions?.correctiveAction || 'Corrective Action (English)'}
                                   size='small'
                                   multiline
                                   rows={2}
@@ -426,7 +426,7 @@ const Inspector = ({
                                 <TextField
                                   fullWidth
                                   type='datetime-local'
-                                  label={isAr ? 'تاريخ و وقت الاستحقاق' : 'Due Date'}
+                                  label={t?.findings?.correctiveActions?.dueDate || 'Due Date'}
                                   size='small'
                                   InputLabelProps={{ shrink: true }}
                                   value={
@@ -448,7 +448,7 @@ const Inspector = ({
 
                               <Grid size={{ xs: 12 }} sx={{ mt: 2 }}>
                                 <Typography variant='caption'>
-                                  {isAr ? 'الصور المرفقة للمخالفة' : 'Attached Photos Of The Finding'}:
+                                  {t?.findings?.correctiveActions?.attachedPhotos || 'Attached Photos Of The Finding'}:
                                 </Typography>
                                 <Stack direction='row' spacing={5} mt={4}>
                                   {accreditationForms[result.inspectionItemId]?.imageUrls?.map(
@@ -512,7 +512,7 @@ const Inspector = ({
                                     component='label'
                                     startIcon={<Plus size={16} />}
                                   >
-                                    {isAr ? 'إضافة' : 'Add'}
+                                    {t?.common?.add || 'Add'}
                                     <input
                                       type='file'
                                       hidden
@@ -535,7 +535,7 @@ const Inspector = ({
                                     })
                                   }
                                 >
-                                  {isAr ? 'إالغاء' : 'Cancel'}{' '}
+                                  {t?.common?.cancel || 'Cancel'}{' '}
                                 </Button>
                                 <Button
                                   variant='contained'
@@ -543,7 +543,7 @@ const Inspector = ({
                                   disabled={isSaveAndAdopt === result.inspectionItemId}
                                   sx={{ display: 'flex', gap: 2 }}
                                 >
-                                  {isAr ? '   حفظ واعتماد ' : 'Save And Adopt'}
+                                  {t?.findings?.actions?.saveAndAdopt || 'Save And Adopt'}
                                   {isSaveAndAdopt === result.inspectionItemId && (
                                     <CircularProgress size={20} sx={{ ml: 2, color: 'inherit' }} />
                                   )}
@@ -556,7 +556,7 @@ const Inspector = ({
                         <Box className='py-5 bg-[#28243d] rounded-md mt-3'>
                           <Stack direction='row' alignItems='center' spacing={2} mb={4}>
                             <Chip
-                              label={isAr ? 'مخالفة معتمدة' : 'Adopted Finding'}
+                              label={t?.findings?.status?.adoptedFinding || 'Adopted Finding'}
                               size='small'
                               color='info'
                               variant='outlined'
@@ -573,14 +573,14 @@ const Inspector = ({
                             />
                             {finding.assignedToUserId || finding.assignedToDepartmentId ? (
                               <Chip
-                                label={isAr ? 'تم الإسناد' : 'Assigned'}
+                                label={t?.findings?.status?.assigned || 'Assigned'}
                                 size='small'
                                 color='success'
                                 icon={<UserCheck size={14} />}
                               />
                             ) : (
                               <Chip
-                                label={isAr ? 'بانتظار إسناد مصحح' : 'Waiting For Corrector Assigning'}
+                                label={t?.findings?.status?.waitingForCorrector || 'Waiting For Corrector Assigning'}
                                 size='small'
                                 color='warning'
                               />
@@ -596,7 +596,7 @@ const Inspector = ({
                               }}
                             />
                             <Chip
-                              label={`${isAr ? 'الخطورة' : 'Severity'}: ${finding.severity}`}
+                              label={`${t?.findings?.fields?.severity || 'Severity'}: ${finding.severity}`}
                               size='small'
                               variant='filled'
                               sx={{
@@ -629,8 +629,8 @@ const Inspector = ({
                                     }))
                                   }
                                 >
-                                  <MenuItem value='User'>{isAr ? 'موظف' : 'User'}</MenuItem>
-                                  <MenuItem value='Department'>{isAr ? 'قسم' : 'Department'}</MenuItem>
+                                  <MenuItem value='User'>{t?.common?.user || 'User'}</MenuItem>
+                                  <MenuItem value='Department'>{t?.common?.department || 'Department'}</MenuItem>
                                 </Select>
                               </Grid>
                               <Grid size={{ xs: 5 }}>
@@ -651,7 +651,7 @@ const Inspector = ({
                                 >
                                   {assignmentData[finding.id]?.type === 'User' && (
                                     <MenuItem value='ADD_NEW_USER' sx={{ color: 'primary.main', fontWeight: 'bold' }}>
-                                      <Plus size={16} /> {isAr ? 'إضافة موظف جديد' : 'Adding New User'}
+                                      <Plus size={16} /> {t?.actions?.addNewUser || 'Adding New User'}
                                     </MenuItem>
                                   )}
 
@@ -677,7 +677,7 @@ const Inspector = ({
                                   disabled={isAssigning === finding.id}
                                   sx={{ borderRadius: 4, display: 'flex', gap: 2 }}
                                 >
-                                  {isAr ? 'إسناد' : 'Assigning'}{' '}
+                                  {isAr ? (t?.common?.assign || 'Assigning') : 'Assign'}{' '}
                                   {isAssigning === finding.id && <CircularProgress size={24} color='inherit' />}
                                 </Button>
                               </Grid>
@@ -711,7 +711,7 @@ const Inspector = ({
       <Dialog open={openUserModal} onClose={() => setOpenUserModal(false)} fullWidth maxWidth='sm'>
         <DialogTitle className='font-bold flex items-center gap-2'>
           <User size={22} />
-          {isAr ? 'إضافة موظف جديد' : 'Add New User'}
+          {t?.actions?.addNewUser || 'Add New User'}
         </DialogTitle>
         <DialogContent>
           <Stack spacing={4} sx={{ mt: 2 }}>
@@ -719,7 +719,7 @@ const Inspector = ({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
-                  label={isAr ? 'الاسم الكامل (عربي)' : 'Full Name (Arabic)'}
+                  label={t?.user?.fields?.fullNameAr || 'Full Name (Arabic)'}
                   size='small'
                   value={newUser.fullNameAr}
                   onChange={e => setNewUser({ ...newUser, fullNameAr: e.target.value })}
@@ -728,7 +728,7 @@ const Inspector = ({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
-                  label={isAr ? 'الاسم الكامل (إنجليزي)' : 'Full Name (English)'}
+                  label={t?.user?.fields?.fullName || 'Full Name (English)'}
                   size='small'
                   value={newUser.fullName}
                   onChange={e => setNewUser({ ...newUser, fullName: e.target.value })}
@@ -737,7 +737,7 @@ const Inspector = ({
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
-                  label={isAr ? 'البريد الإلكتروني' : 'Email'}
+                  label={t?.user?.fields?.email || 'Email'}
                   size='small'
                   value={newUser.email}
                   onChange={e => setNewUser({ ...newUser, email: e.target.value })}
@@ -747,7 +747,7 @@ const Inspector = ({
                 <TextField
                   fullWidth
                   type='password'
-                  label={isAr ? 'كلمة المرور' : 'Password'}
+                  label={t?.user?.fields?.password || 'Password'}
                   size='small'
                   value={newUser.password}
                   onChange={e => setNewUser({ ...newUser, password: e.target.value })}
@@ -755,9 +755,9 @@ const Inspector = ({
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <FormControl fullWidth size='small'>
-                  <InputLabel>{isAr ? 'القسم' : 'Department'}</InputLabel>
+                  <InputLabel>{t?.user?.fields?.department || 'Department'}</InputLabel>
                   <Select
-                    label={isAr ? 'القسم' : 'Department'}
+                    label={t?.user?.fields?.department || 'Department'}
                     value={newUser.departmentId}
                     onChange={e => setNewUser({ ...newUser, departmentId: e.target.value })}
                   >
@@ -773,9 +773,9 @@ const Inspector = ({
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 4 }}>
-          <Button onClick={() => setOpenUserModal(false)}>{isAr ? 'إلغاء' : 'Cancel'}</Button>
+          <Button onClick={() => setOpenUserModal(false)}>{t?.common?.cancel || 'Cancel'}</Button>
           <Button variant='contained' onClick={handleCreateUserSubmit} disabled={isSavingUser}>
-            {isSavingUser ? (isAr ? 'جاري الحفظ...' : 'Saving...') : isAr ? 'حفظ' : 'Save'}{' '}
+            {isSavingUser ? (t?.common?.saving || 'Saving...') : (t?.common?.save || 'Save')}{' '}
             {isSavingUser && <CircularProgress size={24} color='inherit' />}
           </Button>
         </DialogActions>

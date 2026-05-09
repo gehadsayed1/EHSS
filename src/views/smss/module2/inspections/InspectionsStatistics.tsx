@@ -52,19 +52,19 @@ import type {
   InspectionStatsData
 } from '@/services/operations-safety-services/inspections'
 import { getInspectionsStatistics } from '@/services/operations-safety-services/inspections'
-import { useDictionary } from '@/contexts/DictionaryContext'
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 
 const InspectionStatistics = () => {
   const theme = useTheme()
-  const dictionary = useDictionary()
+  const t = useInspectionTranslations()
 
-  // State للفلاتر
+  // State for filters
   const [params, setParams] = useState<InspectionsStatisticsParams>({
     from: '',
     to: ''
   })
 
-  // State للبيانات والتحميل
+  // State for data and loading
   const [data, setData] = useState<InspectionStatsData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -111,7 +111,7 @@ const InspectionStatistics = () => {
           <div>
             <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
               {' '}
-              {dictionary['module_2'].critical[1]}
+              {t?.statistics?.title || 'Inspections Statistics'}
             </h1>
           </div>
         </div>
@@ -125,7 +125,7 @@ const InspectionStatistics = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, color: 'text.secondary' }}>
                 <Search size={20} />
                 <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-                  {dictionary['module_2'].critical[2]}
+                  {t?.statistics?.subtitle || 'Monitor and analyze inspection performance metrics'}
                 </Typography>
               </Box>
             </Grid>
@@ -133,11 +133,12 @@ const InspectionStatistics = () => {
               <TextField
                 fullWidth
                 type='date'
-                label={dictionary['module_2'].critical[3]}
+                label={t?.statistics?.filters?.from || 'From Date'}
                 size='small'
                 variant='outlined' // التأكد من نوع الـ Outlined
                 value={params.from}
                 onChange={e => setParams({ ...params, from: e.target.value })}
+                id="inspections-stats-from-date"
                 slotProps={{
                   inputLabel: {
                     shrink: true,
@@ -154,11 +155,12 @@ const InspectionStatistics = () => {
               <TextField
                 fullWidth
                 type='date'
-                label={dictionary['module_2'].critical[4]}
+                label={t?.statistics?.filters?.to || 'To Date'}
                 size='small'
                 variant='outlined' // التأكد من نوع الـ Outlined
                 value={params.to}
                 onChange={e => setParams({ ...params, to: e.target.value })}
+                id="inspections-stats-to-date"
                 slotProps={{
                   inputLabel: {
                     shrink: true,
@@ -179,7 +181,7 @@ const InspectionStatistics = () => {
                 startIcon={loading && <CircularProgress size={20} color='inherit' />}
                 sx={{ px: 8, height: 40 }}
               >
-                {dictionary['module_2'].critical[5]}
+                {t?.statistics?.actions?.apply || 'Apply Filters'}
               </Button>
             </Grid>
           </Grid>
@@ -193,36 +195,36 @@ const InspectionStatistics = () => {
           {/* 3. Main KPIs Cards */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <StatsCard
-              title={dictionary['module_2'].critical[6]}
+              title={t?.statistics?.cards?.today || 'Today'}
               value={data?.totalInspections}
-              subValue={`${data?.todayInspections} ${dictionary['module_2'].critical[7]}`}
+              subValue={`${data?.todayInspections} ${t?.statistics?.cards?.inspections || 'Inspections'}`}
               icon={<Clipboard />}
               color='primary'
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <StatsCard
-              title={dictionary['module_2'].critical[8]}
+              title={t?.statistics?.cards?.compliant || 'Compliant Results'}
               value={`${data?.complianceRate}%`}
-              subValue={`${data?.compliantResults}  ${dictionary['module_2'].critical[9]}`}
+              subValue={`${data?.compliantResults}  ${t?.statistics?.cards?.results || 'Results'}`}
               icon={<ShieldCheck />}
               color='success'
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <StatsCard
-              title={dictionary['module_2'].critical[10]}
+              title={t?.statistics?.cards?.totalFindings || 'Total Findings'}
               value={data?.openFindings}
-              subValue={`${dictionary['module_2'].critical[11]} ${data?.totalFindings}`}
+              subValue={`${t?.statistics?.cards?.total || 'Total'} ${data?.totalFindings}`}
               icon={<AlertCircle />}
               color='error'
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <StatsCard
-              title={dictionary['module_2'].critical[12]}
+              title={t?.statistics?.cards?.closed || 'Closed Inspections'}
               value={`${data?.completionRate}%`}
-              subValue={`${data?.closedInspections} ${dictionary['module_2'].critical[13]}`}
+              subValue={`${data?.closedInspections} ${t?.statistics?.cards?.inspections || 'Inspections'}`}
               icon={<CheckCircle2 />}
               color='info'
             />
@@ -240,7 +242,7 @@ const InspectionStatistics = () => {
                 }}
               >
                 <CardHeader
-                  title={dictionary['module_2'].critical[14]}
+                  title={t?.statistics?.title || 'Inspection Statistics'}
                   avatar={<Activity size={20} color={theme.palette.info.main} />}
                   slotProps={{ title: { variant: 'subtitle1', fontWeight: 700 } }}
                 />
@@ -248,11 +250,11 @@ const InspectionStatistics = () => {
                   sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', px: 6, pb: 8 }}
                 >
                   <Stack spacing={6}>
-                    {/* عمليات مفتوحة */}
+                    {/* Open Operations */}
                     <Box>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                         <Typography variant='body2' fontWeight={500}>
-                          {dictionary['module_2'].critical[15]}{' '}
+                          {t?.statistics?.cards?.openFindings || 'Open Findings'}{' '}
                         </Typography>
                         <Typography
                           variant='caption'
@@ -279,8 +281,8 @@ const InspectionStatistics = () => {
                     <Box>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                         <Typography variant='body2' fontWeight={500}>
-                          {dictionary['module_2'].critical[16]} ({data?.inProgressInspections ?? 0} {''}
-                          {dictionary['module_2'].critical[17]})
+                          {t?.statistics?.status?.inProgress || 'In Progress'} ({data?.inProgressInspections ?? 0} {''}
+                          {t?.statistics?.cards?.inspections || 'Inspections'})
                         </Typography>
                         <Typography
                           variant='caption'
@@ -316,7 +318,7 @@ const InspectionStatistics = () => {
             <Grid size={{ xs: 12, md: 6 }}>
               <Card sx={{ height: '100%', border: `1px solid ${theme.palette.divider}` }}>
                 <CardHeader
-                  title={dictionary['module_2'].critical[18]}
+                  title={t?.statistics?.findings?.title || 'Findings Overview'}
                   avatar={<Award size={20} color={theme.palette.success.main} />}
                   slotProps={{ title: { variant: 'subtitle1', fontWeight: 700 } }}
                 />
@@ -325,12 +327,12 @@ const InspectionStatistics = () => {
                     {/* النصوص - يسار */}
                     <Box sx={{ flex: 1 }}>
                       <Typography variant='subtitle1' sx={{ fontWeight: 700, mb: 1, color: 'text.primary' }}>
-                        {dictionary['module_2'].critical[19]}
+                        {t?.statistics?.findings?.approved || 'Approved'}
                       </Typography>
                       <Typography variant='caption' color='text.secondary' sx={{ lineHeight: 1.5, display: 'block' }}>
-                        {dictionary['module_2'].critical[20]} <strong>{data?.approvedFindings ?? 0}</strong>{' '}
-                        {dictionary['module_2'].critical[21]} <strong>{data?.totalFindings ?? 0}</strong>{' '}
-                        {dictionary['module_2'].critical[22]}
+                        {t?.statistics?.findings?.approvedText || 'Approved findings'} <strong>{data?.approvedFindings ?? 0}</strong>{' '}
+                        {t?.statistics?.findings?.totalText || 'out of'} <strong>{data?.totalFindings ?? 0}</strong>{' '}
+                        {t?.statistics?.findings?.totalFindings || 'total findings'}
                       </Typography>
                     </Box>
 
@@ -372,8 +374,8 @@ const InspectionStatistics = () => {
           <Grid size={{ xs: 12 }}>
             <Card sx={{ border: `1px solid ${theme.palette.divider}` }}>
               <CardHeader
-                title={dictionary['module_2'].critical[23]}
-                subheader={dictionary['module_2'].critical[24]}
+                title={t?.statistics?.charts?.inspectionsByStatus || 'Inspections by Status'}
+                subheader={t?.statistics?.subtitle || 'Distribution of inspections across different status categories'}
                 avatar={<TrendingUp color={theme.palette.primary.main} />}
               />
               <Divider />
@@ -415,7 +417,7 @@ const InspectionStatistics = () => {
                           <Stack spacing={1.5}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 4 }}>
                               <Typography variant='caption' color='text.secondary'>
-                                {dictionary['module_2'].critical[25]}{' '}
+                                {t?.statistics?.monthly?.open || 'Open'}{' '}
                               </Typography>
                               <Typography variant='caption' sx={{ fontWeight: 700 }}>
                                 {stat.total}
@@ -424,7 +426,7 @@ const InspectionStatistics = () => {
 
                             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                               <Typography variant='caption' color='text.secondary'>
-                                {dictionary['module_2'].critical[26]}{' '}
+                                {t?.statistics?.monthly?.inProgress || 'In Progress'}{' '}
                               </Typography>
                               <Typography variant='caption' sx={{ fontWeight: 700 }}>
                                 {stat.closed}
@@ -437,7 +439,7 @@ const InspectionStatistics = () => {
                               sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
                             >
                               <Typography variant='caption' color='text.secondary'>
-                                {dictionary['module_2'].critical[8]}{' '}
+                                {t?.statistics?.cards?.compliant || 'Compliant'}{' '}
                               </Typography>
                               <Chip
                                 label={`${stat.complianceRate}%`}
@@ -513,16 +515,16 @@ const InspectionStatistics = () => {
           {/* 4. Departments & Severity */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Card sx={{ height: '100%', border: `1px solid ${theme.palette.divider}` }}>
-              <CardHeader title={dictionary['module_2'].critical[27]} subheader={dictionary['module_2'].critical[28]} />
+              <CardHeader title={t?.statistics?.findingsTable?.title || 'Findings by Department'} subheader={t?.statistics?.findingsTable?.subtitle || 'Detailed breakdown of findings across departments'} />
               <Divider />
               <TableContainer>
                 <Table size='small'>
                   <TableHead sx={{ bgcolor: 'action.hover' }}>
                     <TableRow>
-                      <TableCell sx={{ py: 3 }}> {dictionary['module_2'].critical[29]}</TableCell>
-                      <TableCell align='center'> {dictionary['module_2'].critical[30]}</TableCell>
-                      <TableCell align='center'> {dictionary['module_2'].critical[31]}</TableCell>
-                      <TableCell align='center'> {dictionary['module_2'].critical[32]}</TableCell>
+                      <TableCell sx={{ py: 3 }}> {t?.statistics?.findingsTable?.department || 'Department'}</TableCell>
+                      <TableCell align='center'> {t?.statistics?.findingsTable?.total || 'Total'}</TableCell>
+                      <TableCell align='center'> {t?.statistics?.findingsTable?.approved || 'Approved'}</TableCell>
+                      <TableCell align='center'> {t?.statistics?.findingsTable?.pending || 'Pending'}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -560,7 +562,7 @@ const InspectionStatistics = () => {
           {/* Severity Chart (Manual Donut) */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Card sx={{ height: '100%', border: `1px solid ${theme.palette.divider}` }}>
-              <CardHeader title={dictionary['module_2'].critical[33]} />
+              <CardHeader title={t?.statistics.severityDistribution?.title || 'Severity Distribution'} />
               <Divider />
               <CardContent sx={{ textAlign: 'center', pt: 10 }}>
                 <Box sx={{ position: 'relative', display: 'inline-flex', mb: 8 }}>
@@ -595,15 +597,15 @@ const InspectionStatistics = () => {
                       {data?.totalFindings}
                     </Typography>
                     <Typography variant='caption' color='text.secondary'>
-                      {dictionary['module_2'].critical[34]}{' '}
+                      {t?.statistics?.severityDistribution?.high || 'High'}{' '}
                     </Typography>
                   </Box>
                 </Box>
                 <Stack spacing={3}>
                   {[
-                    dictionary['module_2'].critical[35],
-                    dictionary['module_2'].critical[36],
-                    dictionary['module_2'].critical[37]
+                    t?.statistics?.severityDistribution?.high || 'High',
+                    t?.statistics?.severityDistribution?.medium || 'Medium',
+                    t?.statistics?.severityDistribution?.low || 'Low'
                   ].map(sev => (
                     <Box key={sev} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -613,9 +615,9 @@ const InspectionStatistics = () => {
                             height: 10,
                             borderRadius: '50%',
                             bgcolor:
-                              sev === dictionary['module_2'].critical[35]
+                              sev === t?.statistics?.severityDistribution?.high || 'High'
                                 ? 'error.main'
-                                : sev === dictionary['module_2'].critical[36]
+                                : sev === t?.statistics?.severityDistribution?.medium || 'Medium'
                                   ? 'warning.main'
                                   : 'info.main'
                           }}
@@ -635,7 +637,7 @@ const InspectionStatistics = () => {
           <Grid size={{ xs: 12 }}>
             <Card sx={{ border: `1px solid ${theme.palette.divider}` }}>
               <CardHeader
-                title={dictionary['module_2'].critical[38]}
+                title={t?.statistics?.topInspectors?.title || 'Top Inspectors'}
                 avatar={<Award color={theme.palette.warning.main} />}
                 titleTypographyProps={{ sx: { fontWeight: 700 } }}
               />
@@ -685,7 +687,7 @@ const InspectionStatistics = () => {
                             {inspector.inspectionsCount}
                           </Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            {dictionary['module_2'].critical[39]}{' '}
+                            {t?.statistics?.topInspectors?.completed || 'Completed'}{' '}
                           </Typography>
                         </Box>
                         <Box sx={{ minWidth: 80 }}>
@@ -693,7 +695,7 @@ const InspectionStatistics = () => {
                             {inspector.closedCount}
                           </Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            {dictionary['module_2'].critical[40]}{' '}
+                            {t?.statistics?.topInspectors?.inspections || 'Inspections'}{' '}
                           </Typography>
                         </Box>
                         <Box sx={{ minWidth: 80 }}>
@@ -701,8 +703,7 @@ const InspectionStatistics = () => {
                             {inspector.averageComplianceRate}%
                           </Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            {dictionary['module_2'].critical[41]}
-                          </Typography>
+                            {t?.statistics?.topInspectors?.complianceRate || 'Compliance Rate'}{' '}                         </Typography>
                         </Box>
                       </Box>
                     </Box>
