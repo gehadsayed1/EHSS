@@ -54,7 +54,7 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
     console.log('Opening InspectionPerform with data:', data)
     if (!data || !data.id || !data.templateId) {
       console.error('Invalid inspection data:', data)
-      showToast('Invalid inspection data. Please refresh the page.', 'error')
+      showToast(t?.inspection?.execution?.errors?.invalidData || 'Invalid inspection data. Please refresh the page.', 'error')
       return
     }
     setIsPerformDialogOpen(true)
@@ -70,7 +70,7 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
       {data?.results && data.results.length > 0 && (
         <>
           <Typography color='text.secondary' mb={4}>
-            {t?.detail?.execution?.viewResultsDescription || 'View executed inspection results with compliance indicators and details'}
+            {t?.inspection?.execution?.descriptions?.viewResults || 'View executed inspection results with compliance indicators and details'}
           </Typography>
           
           {/* Executed Items Grid - 5 columns */}
@@ -107,14 +107,14 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
                         )}
                       </Box>
                       <Typography variant='body2' fontWeight={600} sx={{ mb: 1 }}>
-                        {isAr ? `${t?.detail?.execution?.item || 'Item'} ${index + 1}` : `${t?.detail?.execution?.item || 'Item'} ${index + 1}`}
+                        {t?.inspection?.execution?.item || 'Item'} {index + 1}
                       </Typography>
                       <Typography variant='caption' color='text.secondary'>
                         {result.isCompliant === true 
-                          ? (t?.detail?.execution?.compliant || 'Compliant')
+                          ? (t?.inspection?.execution?.status?.compliant || 'Compliant')
                           : result.isCompliant === false
-                            ? (t?.detail?.execution?.nonCompliant || 'Non-compliant')
-                            : (t?.detail?.execution?.notSpecified || 'Not specified')
+                            ? (t?.inspection?.execution?.status?.nonCompliant || 'Non-compliant')
+                            : (t?.inspection?.execution?.status?.notSpecified || 'Not specified')
                         }
                       </Typography>
                       {(result.note || result.noteAr) && (
@@ -134,8 +134,8 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
       {/* Always show execution button */}
       <Typography color='text.secondary' mb={4}>
         {data?.results && data.results.length > 0
-          ? (t?.detail?.execution?.continueDescription || 'Continue inspection execution or complete remaining items')
-          : (t?.detail?.executionDescription || 'Execute the inspection by answering checklist items and providing evidence.')
+          ? (t?.inspection?.execution?.descriptions?.continue || 'Continue inspection execution or complete remaining items')
+          : (t?.inspection?.execution?.descriptions?.start || 'Execute the inspection by answering checklist items and providing evidence.')
         }
       </Typography>
       <Button
@@ -147,8 +147,8 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
         sx={{ mb: 4 }}
       >
         {data?.results && data.results.length > 0
-          ? (t?.detail?.execution?.continueInspection || 'Continue Inspection')
-          : (t?.actions?.perform || 'Start Inspection Execution')
+          ? (t?.inspection?.execution?.actions?.continue || 'Continue Inspection')
+          : (t?.inspection?.execution?.actions?.start || 'Start Inspection Execution')
         }
       </Button>
 

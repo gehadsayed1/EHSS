@@ -1996,14 +1996,28 @@
           "history": "الجدول الزمني للتفتيش"
         },
         "execution": {
-          "viewResultsDescription": "عرض نتائج التفتيش المنفذة مع مؤشرات التوافق والتفاصيل",
-          "continueDescription": "تابع تنفيذ التفتيش أو أكمل البنود المتبقية",
-          "continueInspection": "متابعة التفتيش",
-          "item": "عنصر",
-          "compliant": "متوافق",
-          "nonCompliant": "غير متوافق",
-          "notSpecified": "غير محدد",
-          "itemsInspected": "عنصر تم فحصه"
+          "descriptions": {
+            "viewResults": "عرض نتائج التفتيش المنفذة مع مؤشرات التوافق والتفاصيل",
+            "continue": "تابع تنفيذ التفتيش أو أكمل البنود المتبقية",
+            "start": "نفذ التفتيش بالإجابة على بنود قائمة التحقق وتقديم الأدلة."
+          },
+          "actions": {
+            "start": "بدء تنفيذ التفتيش",
+            "continue": "متابعة التفتيش"
+          },
+          "status": {
+            "compliant": "متوافق",
+            "nonCompliant": "غير متوافق",
+            "notSpecified": "غير محدد"
+          },
+          "item": "بند",
+          "itemsInspected": "بنود تم فحصها",
+          "template": "قالب",
+          "unknown": "غير معروف",
+          "errors": {
+            "invalidData": "بيانات التفتيش غير صالحة. يرجى تحديث الصفحة.",
+            "consoleInfo": "يرجى مراجعة وحدة تحكم المتصفح للحصول على معلومات الخطأ التفصيلية والمحاولة مرة أخرى."
+          }
         },
         "resultsFindings": {
           "title": "إدارة نتائج التفتيش والمخالفات",
@@ -2044,7 +2058,12 @@
           "name": "الاسم (الإنجليزية)",
           "nameAr": "الاسم (العربية)",
           "description": "الوصف (الإنجليزية)",
-          "descriptionAr": "الوصف (العربية)"
+          "descriptionAr": "الوصف (العربية)",
+          "noteEnglish": "ملاحظة (الإنجليزية)",
+          "noteArabic": "ملاحظة (العربية)",
+          "documentaryImage": "الصورة الوثائقية",
+          "responsibleSignature": "توقيع المسؤول",
+          "signatureDescription": "يرجى تقديم توقيعك لتأكيد نتائج التفتيش"
         },
         "validation": {
           "required": "هذا الحقل مطلوب",
@@ -2075,7 +2094,9 @@
         "assign": "تعيين",
         "export": "تصدير",
         "print": "طباعة",
-        "addNewUser": "إضافة مستخدم جديد"
+        "addNewUser": "إضافة مستخدم جديد",
+        "approveAnswer": "موافقة على الإجابة",
+        "editAnswer": "تعديل الإجابة"
       },
       "messages": {
         "created": "تم إنشاء التفتيش بنجاح",
@@ -2089,7 +2110,10 @@
         "reopened": "تم إعادة فتح التفتيش بنجاح",
         "performStarted": "بدء عملية التفتيش",
         "performError": "تعذر البدء في عملية التفتيش",
-        "noQuestions": "لا توجد أسئلة متاحة لهذا التفتيش."
+        "noQuestions": "لا توجد أسئلة متاحة لهذا التفتيش.",
+        "loadFailed": "فشل في تحميل التفتيش",
+        "alreadySubmitted": "تم إرسال هذا البند بالفعل ولا يمكن تعديله.",
+        "finalizingUpload": "جاري الانتهاء من الرفع..."
       },
       "status": {
         "open": "مفتوح",
@@ -2100,6 +2124,9 @@
         "scheduled": "مجدول",
         "completed": "مكتمل",
         "cancelled": "ملغي"
+      },
+      "progress": {
+        "processing": "جاري المعالجة {current} من {total}"
       },
       "type": {
         "routine": "روتيني",

@@ -412,15 +412,18 @@ const InspectionTable = ({
                             dialogProps={{ mode: 'edit', initialData: inspection, onSuccess: () => {} }}
                           />
                         </Tooltip>
-                        <Tooltip title={t?.table?.actions?.delete || 'Delete'} arrow>
-                          <IconButton
-                            size='small'
-                            onClick={() => onDelete(inspection.id, inspection.inspectionNumber)}
-                            sx={{ color: 'error.main' }}
-                          >
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        {/* Hide delete for closed inspections */}
+                        {!(inspection.statusName?.toLowerCase() === 'closed' || inspection.statusName?.toLowerCase() === 'close') && (
+                          <Tooltip title={t?.table?.actions?.delete || 'Delete'} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => onDelete(inspection.id, inspection.inspectionNumber)}
+                              sx={{ color: 'error.main' }}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        )}
                       </Box>
                     </TableCell>
                   </TableRow>

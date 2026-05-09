@@ -20,6 +20,10 @@ interface Props {
 
 const n = (v: number | null | undefined) => v ?? 0
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0)
+const formatPercent = (value: number | null | undefined) => {
+  const num = n(value)
+  return num % 1 === 0 ? num.toString() : num.toFixed(2).replace(/\.?0+$/, '')
+}
 
 const STATUS_KEYS = ['healthy', 'warning', 'critical'] as const
 type StatusKey = (typeof STATUS_KEYS)[number]
@@ -40,7 +44,7 @@ const PBar = ({ label, value, total, color }: { label: string; value: number; to
         <Typography variant='caption' fontWeight={700} color={color}>
           {value}{' '}
           <Typography component='span' variant='caption' color='text.disabled'>
-            ({p}%)
+            ({formatPercent(p)}%)
           </Typography>
         </Typography>
       </Box>
@@ -730,7 +734,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                 },
                 {
                   label: tm.incidentManagement?.kpis?.investigationRate ?? 'Investigation Rate',
-                  value: `${n(s.incident?.investigationRate)}%`
+                  value: `${formatPercent(s.incident?.investigationRate)}%`
                 }
               ]}
               bars={[
@@ -950,7 +954,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                 },
                 {
                   label: tm.operationsSafety?.kpis?.completionRate ?? 'Completion Rate',
-                  value: `${n(s.inspection?.completionRate).toFixed(1)}%`,
+                  value: `${formatPercent(s.inspection?.completionRate)}%`,
                   color: '#00E396'
                 },
                 {
@@ -983,7 +987,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                 },
                 {
                   label: tm.operationsSafety?.kpis?.complianceRate ?? 'Compliance Rate',
-                  value: `${n(s.inspection?.complianceRate).toFixed(1)}%`,
+                  value: `${formatPercent(s.inspection?.complianceRate)}%`,
                   color: n(s.inspection?.complianceRate) >= 70 ? '#00E396' : '#FF4560'
                 },
                 {
@@ -1366,7 +1370,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                 },
                 {
                   label: tm.trainingManagement?.kpis?.attendanceRate ?? 'Attendance Rate',
-                  value: `${n(s.training?.attendanceRate)}%`,
+                  value: `${formatPercent(s.training?.attendanceRate)}%`,
                   color: '#00E396'
                 },
                 {

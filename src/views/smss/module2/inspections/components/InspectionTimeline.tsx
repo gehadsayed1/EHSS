@@ -4,15 +4,25 @@ import {
   Typography,
   Card,
   CardContent,
-  Avatar
+  Avatar,
+  Chip,
+  Paper,
+  Divider,
+  Fade,
+  useMediaQuery
 } from '@mui/material'
 import {
   PlayCircle,
   CheckCircle2,
   AlertTriangle,
-  Clock
+  Clock,
+  Calendar,
+  User,
+  FileText,
+  CheckCircle,
+  Activity
 } from 'lucide-react'
-import { useTheme } from '@mui/material/styles'
+import { useTheme, alpha } from '@mui/material/styles'
 import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
 
 interface InspectionTimelineProps {
@@ -27,235 +37,382 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
   t
 }) => {
   const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+
+  // Timeline event configuration
+  const timelineEvents = [
+    {
+      key: 'created',
+      icon: FileText,
+      color: 'primary',
+      title: t?.detail?.timeline?.created || 'Inspection Created',
+      timestamp: data?.createdAt,
+      condition: !!data?.createdAt,
+      content: {
+        description: isAr 
+          ? `تم إنشاء التفتيش ${data?.inspectionNumber || 'N/A'} بواسطة ${data?.inspectorName || 'N/A'}`
+          : `Inspection ${data?.inspectionNumber || 'N/A'} created by ${data?.inspectorName || 'N/A'}`,
+        user: {
+          name: data?.inspectorName || 'Inspector',
+          role: t?.detail?.timeline?.inspector || 'Inspector',
+          avatar: data?.inspectorName?.charAt(0) || 'I'
+        }
+      }
+    },
+    {
+      key: 'started',
+      icon: PlayCircle,
+      color: 'success',
+      title: t?.detail?.timeline?.executionStarted || 'Execution Started',
+      timestamp: data?.startTime,
+      condition: !!data?.startTime,
+      content: {
+        description: isAr 
+          ? 'تم بدء تنفيذ التفتيش وجمع البيانات'
+          : 'Inspection execution started and data collection began',
+        stats: {
+          icon: Activity,
+          value: data?.results?.length || 0,
+          label: t?.detail?.execution?.itemsInspected || 'items inspected'
+        }
+      }
+    },
+    {
+      key: 'completed',
+      icon: CheckCircle2,
+      color: 'info',
+      title: t?.detail?.timeline?.executionCompleted || 'Execution Completed',
+      timestamp: data?.endTime,
+      condition: !!data?.endTime,
+      content: {
+        description: isAr 
+          ? 'تم اكتمال تنفيذ التفتيش بنجاح'
+          : 'Inspection execution completed successfully',
+        stats: {
+          icon: CheckCircle,
+          value: `${data?.results?.filter(r => r.isCompliant === true).length || 0} / ${data?.results?.filter(r => r.isCompliant === false).length || 0}`,
+          label: `${t?.detail?.execution?.compliant || 'Compliant'} / ${t?.detail?.execution?.nonCompliant || 'Non-Compliant'}`
+        }
+      }
+    },
+    {
+      key: 'findings',
+      icon: AlertTriangle,
+      color: 'warning',
+      title: t?.detail?.timeline?.findingsIdentified || 'Findings Identified',
+      timestamp: data?.findings?.[0]?.createdAt,
+      condition: data?.findings && data.findings.length > 0,
+      content: {
+        description: isAr 
+          ? `تم اكتشاف ${data.findings.length} مخالفة تتطلب إجراءات تصحيحية`
+          : `${data.findings.length} findings identified requiring corrective actions`,
+        stats: {
+          icon: AlertTriangle,
+          value: `${data.findings.filter(f => f.correctiveStatusName === 'Open').length || 0} / ${data.findings.filter(f => f.correctiveStatusName === 'Closed').length || 0}`,
+          label: `${t?.detail?.timeline?.open || 'Open'} / ${t?.detail?.timeline?.closed || 'Closed'}`
+        }
+      }
+    }
+  ]
+
+  const formatTimestamp = (timestamp: string) => {
+    return new Date(timestamp).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
+
+  const TimelineEventCard = ({ event, index }: { event: typeof timelineEvents[0]; index: number }) => {
+    const Icon = event.icon
+    const isLast = index === timelineEvents.filter(e => e.condition).length - 1
+
+    return (
+      <Fade in timeout={300 + index * 100}>
+        <Box sx={{ position: 'relative', mb: isLast ? 0 : 4 }}>
+          {/* Timeline connector line with gradient */}
+          {!isLast && (
+            <Box sx={{
+              position: 'absolute',
+              left: { xs: 28, sm: 32 },
+              top: { xs: 56, sm: 64 },
+              bottom: -32,
+              width: 2,
+              background: `linear-gradient(to bottom, ${theme.palette[event.color as keyof typeof theme.palette].main}20, transparent)`,
+              zIndex: 0
+            }} />
+          )}
+
+          {/* Event node with enhanced styling */}
+          <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+            {/* Icon container with enhanced design */}
+            <Box
+              sx={{
+                position: 'relative',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: { xs: 56, sm: 64 },
+                height: { xs: 56, sm: 64 },
+                borderRadius: '16px',
+                background: `linear-gradient(135deg, ${theme.palette[event.color as keyof typeof theme.palette].main}15, ${theme.palette[event.color as keyof typeof theme.palette].main}05)`,
+                border: `2px solid ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.2)}`,
+                boxShadow: `0 4px 12px ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.15)}`,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'scale(1.05)',
+                  boxShadow: `0 6px 20px ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.25)}`
+                }
+              }}
+            >
+              <Icon 
+                size={24} 
+                style={{ 
+                  color: theme.palette[event.color as keyof typeof theme.palette].main,
+                  strokeWidth: 2
+                }} 
+              />
+              
+              {/* Pulsing dot for active status */}
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: -2,
+                  right: -2,
+                  width: 12,
+                  height: 12,
+                  borderRadius: '50%',
+                  bgcolor: theme.palette[event.color as keyof typeof theme.palette].main,
+                  border: '2px solid',
+                  borderColor: 'background.paper',
+                  animation: 'pulse 2s infinite'
+                }}
+              />
+            </Box>
+
+            {/* Enhanced content card */}
+            <Paper
+              elevation={0}
+              sx={{
+                flex: 1,
+                p: { xs: 3, sm: 4 },
+                borderRadius: '16px',
+                background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.02)})`,
+                border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+                position: 'relative',
+                overflow: 'hidden',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: `0 8px 24px ${alpha(theme.palette.common.black, 0.08)}`
+                },
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: '3px',
+                  background: `linear-gradient(90deg, ${theme.palette[event.color as keyof typeof theme.palette].main}, ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.6)})`
+                }
+              }}
+            >
+              {/* Header with timestamp */}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+                <Box>
+                  <Typography 
+                    variant='h6' 
+                    fontWeight={700}
+                    sx={{ 
+                      color: theme.palette[event.color as keyof typeof theme.palette].main,
+                      fontSize: { xs: '1.1rem', sm: '1.25rem' }
+                    }}
+                  >
+                    {event.title}
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+                    <Calendar size={14} style={{ color: theme.palette.text.secondary }} />
+                    <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 500 }}>
+                      {formatTimestamp(event.timestamp!)}
+                    </Typography>
+                  </Box>
+                </Box>
+                
+                {/* Status chip */}
+                <Chip
+                  size='small'
+                  label={event.color}
+                  sx={{
+                    bgcolor: alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.1),
+                    color: theme.palette[event.color as keyof typeof theme.palette].main,
+                    fontWeight: 600,
+                    fontSize: '0.75rem',
+                    height: 24,
+                    textTransform: 'capitalize'
+                  }}
+                />
+              </Box>
+
+              {/* Description */}
+              <Typography 
+                variant='body2' 
+                color='text.secondary' 
+                sx={{ 
+                  mb: 3,
+                  lineHeight: 1.6,
+                  fontSize: { xs: '0.875rem', sm: '0.9rem' }
+                }}
+              >
+                {event.content.description}
+              </Typography>
+
+              {/* User info or stats */}
+              {event.content.user ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Avatar 
+                    sx={{ 
+                      width: 40, 
+                      height: 40,
+                      bgcolor: alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.1),
+                      color: theme.palette[event.color as keyof typeof theme.palette].main,
+                      fontWeight: 600,
+                      fontSize: '0.9rem'
+                    }}
+                  >
+                    {event.content.user.avatar}
+                  </Avatar>
+                  <Box>
+                    <Typography variant='body2' fontWeight={600} sx={{ lineHeight: 1.2 }}>
+                      {event.content.user.name}
+                    </Typography>
+                    <Typography variant='caption' color='text.secondary' sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                      {event.content.user.role}
+                    </Typography>
+                  </Box>
+                </Box>
+              ) : event.content.stats ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 40,
+                      height: 40,
+                      borderRadius: '12px',
+                      bgcolor: alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.1),
+                      color: theme.palette[event.color as keyof typeof theme.palette].main
+                    }}
+                  >
+                    <event.content.stats.icon size={20} />
+                  </Box>
+                  <Box>
+                    <Typography variant='body2' fontWeight={600} sx={{ lineHeight: 1.2 }}>
+                      {event.content.stats.value}
+                    </Typography>
+                    <Typography variant='caption' color='text.secondary'>
+                      {event.content.stats.label}
+                    </Typography>
+                  </Box>
+                </Box>
+              ) : null}
+            </Paper>
+          </Box>
+        </Box>
+      </Fade>
+    )
+  }
 
   return (
-    <Box>
-      <Typography variant='h6' fontWeight={600} mb={3}>
-        {t?.detail?.timeline?.title || 'Inspection Timeline'}
-      </Typography>
-      
-      <Typography color='text.secondary' mb={4}>
-        {t?.detail?.timeline?.description || 'Track all actions performed on this inspection with dates and signatures.'}
-      </Typography>
-      
-      {/* Timeline Component */}
-      <Box sx={{ position: 'relative' }}>
-        {/* Timeline Line */}
-        <Box sx={{
-          position: 'absolute',
-          left: { xs: 20, sm: 24 },
-          top: 0,
-          bottom: 0,
-          width: 2,
-          bgcolor: 'divider'
-        }} />
-        
-        {/* Creation Event */}
-        <Box sx={{ position: 'relative', mb: 4 }}>
-          <Box sx={{
-            position: 'absolute',
-            left: { xs: 16, sm: 20 },
-            top: 24,
-            width: 12,
-            height: 12,
-            borderRadius: '50%',
-            bgcolor: 'primary.main',
-            border: '3px solid',
-            borderColor: 'background.paper'
-          }} />
-          <Card sx={{ ml: 2 }}>
-            <CardContent sx={{ p: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                <Typography variant='h6' fontWeight={600}>
-                  {t?.detail?.timeline?.created || 'Inspection Created'}
-                </Typography>
-                <Typography variant='caption' color='text.secondary'>
-                  {data?.createdAt ? new Date(data.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  }) : 'N/A'}
-                </Typography>
-              </Box>
-              <Typography variant='body2' color='text.secondary' mb={2}>
-                {isAr 
-                  ? `تم إنشاء التفتيش ${data?.inspectionNumber || 'N/A'} بواسطة ${data?.inspectorName || 'N/A'}`
-                  : `Inspection ${data?.inspectionNumber || 'N/A'} created by ${data?.inspectorName || 'N/A'}`
-                }
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Avatar sx={{ width: 32, height: 32, fontSize: '0.875rem' }}>
-                  {data?.inspectorName?.charAt(0) || 'I'}
-                </Avatar>
-                <Box>
-                  <Typography variant='body2' fontWeight={500}>
-                    {data?.inspectorName || 'Inspector'}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary'>
-                    {t?.detail?.timeline?.inspector || 'Inspector'}
-                  </Typography>
-                </Box>
-              </Box>
-            </CardContent>
-          </Card>
+    <Box sx={{ pb: 2 }}>
+      {/* Enhanced header section */}
+      <Box sx={{ mb: 6, textAlign: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, mb: 2 }}>
+          <Activity size={28} style={{ color: theme.palette.primary.main }} />
+          <Typography 
+            variant='h4' 
+            fontWeight={700}
+            sx={{ 
+              background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text'
+            }}
+          >
+            {t?.detail?.timeline?.title || 'Inspection Timeline'}
+          </Typography>
         </Box>
-        
-        {/* Execution Started Event */}
-        {data?.startTime && (
-          <Box sx={{ position: 'relative', mb: 4 }}>
-            <Box sx={{
-              position: 'absolute',
-              left: { xs: 16, sm: 20 },
-              top: 24,
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              bgcolor: 'success.main',
-              border: '3px solid',
-              borderColor: 'background.paper'
-            }} />
-            <Card sx={{ ml: 2 }}>
-              <CardContent sx={{ p: 3 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                  <Typography variant='h6' fontWeight={600}>
-                    {t?.detail?.timeline?.executionStarted || 'Execution Started'}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary'>
-                    {new Date(data.startTime).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </Typography>
-                </Box>
-                <Typography variant='body2' color='text.secondary' mb={2}>
-                  {isAr 
-                    ? 'تم بدء تنفيذ التفتيش وجمع البيانات'
-                    : 'Inspection execution started and data collection began'
-                  }
-                </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <PlayCircle size={20} style={{ color: theme.palette.success.main }} />
-                  <Typography variant='body2'>
-                    {data?.results?.length || 0} {t?.detail?.execution?.itemsInspected || 'items inspected'}
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Box>
-        )}
-        
-        {/* Completion Event */}
-        {data?.endTime && (
-          <Box sx={{ position: 'relative', mb: 4 }}>
-            <Box sx={{
-              position: 'absolute',
-              left: { xs: 16, sm: 20 },
-              top: 24,
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              bgcolor: 'info.main',
-              border: '3px solid',
-              borderColor: 'background.paper'
-            }} />
-            <Card sx={{ ml: 2 }}>
-              <CardContent sx={{ p: 3 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                  <Typography variant='h6' fontWeight={600}>
-                    {t?.detail?.timeline?.executionCompleted || 'Execution Completed'}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary'>
-                    {new Date(data.endTime).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </Typography>
-                </Box>
-                <Typography variant='body2' color='text.secondary' mb={2}>
-                  {isAr 
-                    ? 'تم اكتمال تنفيذ التفتيش بنجاح'
-                    : 'Inspection execution completed successfully'
-                  }
-                </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <CheckCircle2 size={20} style={{ color: theme.palette.info.main }} />
-                  <Typography variant='body2'>
-                    {data?.results?.filter(r => r.isCompliant === true).length || 0} {t?.detail?.execution?.compliant || 'Compliant'} / {data?.results?.filter(r => r.isCompliant === false).length || 0} {t?.detail?.execution?.nonCompliant || 'Non-Compliant'}
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Box>
-        )}
-        
-        {/* Findings Event */}
-        {data?.findings && data.findings.length > 0 && (
-          <Box sx={{ position: 'relative', mb: 4 }}>
-            <Box sx={{
-              position: 'absolute',
-              left: { xs: 16, sm: 20 },
-              top: 24,
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              bgcolor: 'warning.main',
-              border: '3px solid',
-              borderColor: 'background.paper'
-            }} />
-            <Card sx={{ ml: 2 }}>
-              <CardContent sx={{ p: 3 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                  <Typography variant='h6' fontWeight={600}>
-                    {t?.detail?.timeline?.findingsIdentified || 'Findings Identified'}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary'>
-                    {data.findings[0]?.createdAt ? new Date(data.findings[0].createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    }) : 'N/A'}
-                  </Typography>
-                </Box>
-                <Typography variant='body2' color='text.secondary' mb={2}>
-                  {isAr 
-                    ? `تم اكتشاف ${data.findings.length} مخالفة تتطلب إجراءات تصحيحية`
-                    : `${data.findings.length} findings identified requiring corrective actions`
-                  }
-                </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <AlertTriangle size={20} style={{ color: theme.palette.warning.main }} />
-                  <Typography variant='body2'>
-                    {data.findings.filter(f => f.correctiveStatusName === 'Open').length || 0} {t?.detail?.timeline?.open || 'Open'} / {data.findings.filter(f => f.correctiveStatusName === 'Closed').length || 0} {t?.detail?.timeline?.closed || 'Closed'}
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Box>
-        )}
-        
-        {/* No Events Message */}
-        {!data?.startTime && !data?.endTime && (!data?.findings || data.findings.length === 0) && (
-          <Box sx={{ textAlign: 'center', py: 8 }}>
-            <Clock size={48} style={{ color: theme.palette.text.disabled, marginBottom: 16 }} />
-            <Typography variant='h6' color='text.secondary' gutterBottom>
-              {t?.detail?.timeline?.noActivity || 'No activity yet'}
-            </Typography>
-            <Typography color='text.secondary' variant='body2' sx={{ mt: 1 }}>
-              {t?.detail?.timeline?.noActivityDescription || 'Inspection activity timeline will appear here'}
-            </Typography>
-          </Box>
-        )}
+        <Typography 
+          variant='body1' 
+          color='text.secondary' 
+          sx={{ 
+            maxWidth: 600, 
+            mx: 'auto',
+            lineHeight: 1.6
+          }}
+        >
+          {t?.detail?.timeline?.description || 'Track all actions performed on this inspection with dates and signatures.'}
+        </Typography>
       </Box>
+
+      {/* Timeline events */}
+      {timelineEvents.filter(e => e.condition).length > 0 ? (
+        <Box sx={{ position: 'relative' }}>
+          {timelineEvents.filter(e => e.condition).map((event, index) => (
+            <TimelineEventCard key={event.key} event={event} index={index} />
+          ))}
+        </Box>
+      ) : (
+        /* Enhanced empty state */
+        <Paper
+          elevation={0}
+          sx={{
+            p: 8,
+            textAlign: 'center',
+            borderRadius: '20px',
+            background: `linear-gradient(135deg, ${alpha(theme.palette.background.paper, 0.8)}, ${alpha(theme.palette.action.hover, 0.3)})`,
+            border: `2px dashed ${alpha(theme.palette.divider, 0.5)}`
+          }}
+        >
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 80,
+              height: 80,
+              borderRadius: '50%',
+              bgcolor: alpha(theme.palette.text.disabled, 0.1),
+              mb: 3,
+              mx: 'auto'
+            }}
+          >
+            <Clock size={40} style={{ color: theme.palette.text.disabled }} />
+          </Box>
+          <Typography 
+            variant='h6' 
+            color='text.secondary' 
+            fontWeight={600}
+            gutterBottom
+          >
+            {t?.detail?.timeline?.noActivity || 'No activity yet'}
+          </Typography>
+          <Typography 
+            color='text.secondary' 
+            variant='body2' 
+            sx={{ 
+              maxWidth: 400, 
+              mx: 'auto',
+              lineHeight: 1.6
+            }}
+          >
+            {t?.detail?.timeline?.noActivityDescription || 'Inspection activity timeline will appear here'}
+          </Typography>
+        </Paper>
+      )}
     </Box>
   )
 }

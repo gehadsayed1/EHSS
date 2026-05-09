@@ -36,7 +36,8 @@ const InfoItem = ({
 const InspectionDetailContent = () => {
   const { locale } = useParams()
   const { lang } = useParams()
-  const isAr = locale === 'ar'
+  const isAr = lang === 'ar'
+  
   const t = useInspectionTranslations()
 
   const { inspection, departments, templates, inspectionTypes } = useInspectionDetail()
@@ -53,7 +54,9 @@ const InspectionDetailContent = () => {
   ) => {
     if (id) {
       const entry = map.get(id)
-      if (entry) return isAr ? entry.nameAr || entry.name : entry.name
+      if (entry) {
+        return isAr ? entry.nameAr || entry.name : entry.name
+      }
     }
     return fallback ?? t?.common?.notSpecified ?? '—'
   }
@@ -93,20 +96,9 @@ const InspectionDetailContent = () => {
     <Card>
       <CardContent>
         <Stack spacing={4}>
-          <Stack direction='row' alignItems='center' justifyContent='space-between'>
-            <Typography variant='h6' fontWeight={600}>
-              {t?.detail?.tabs?.overview || 'Overview'}
-            </Typography>
-            <Button
-              variant='outlined'
-              startIcon={<i className='ri-download-line' />}
-              onClick={() => {
-                // PDF export functionality
-              }}
-            >
-              {isAr ? 'تصدير PDF' : 'Export PDF'}
-            </Button>
-          </Stack>
+          <Typography variant='h6' fontWeight={600}>
+            {t?.detail?.tabs?.overview || 'Overview'}
+          </Typography>
 
           <Box sx={{ px: 3, py: 5, bgcolor: 'background.paper' }}>
             <Grid container spacing={4}>
@@ -120,19 +112,44 @@ const InspectionDetailContent = () => {
                 label={t?.table?.fields?.location || 'Location'}
                 value={
                   (() => {
-                    const locationValue = isAr && inspection.locationAr ? inspection.locationAr : inspection.location
+                    // Prioritize Arabic name from API when in Arabic locale
+                    let locationValue = isAr ? inspection.locationAr || inspection.location : inspection.location
+                    
                     // Hide Arabic-only text on English locale (same as risk module)
                     if (!isAr && isArabicOnly(locationValue)) {
                       return t?.common?.notSpecified ?? '—'
                     }
-                    return locationValue
+                    return locationValue || (t?.common?.notSpecified ?? '—')
                   })()
                 }
               />
               <InfoItem
                 icon={<Building2 size={20} />}
                 label={t?.table?.fields?.department || 'Department'}
-                value={resolveName(inspection.departmentId, inspection.departmentName, deptMap)}
+                value={
+                  (() => {
+                    // First try to resolve from lookup maps
+                    if (inspection.departmentId) {
+                      const dept = deptMap.get(inspection.departmentId)
+                      if (dept) {
+                        return isAr ? (dept.nameAr || dept.name) : dept.name
+                      }
+                    }
+                    
+                    // Fallback to API data with proper locale handling
+                    if (isAr && inspection.departmentNameAr) {
+                      return inspection.departmentNameAr
+                    }
+                    
+                    // Use English API name, but hide Arabic-only text on English locale
+                    let fallbackName = inspection.departmentName
+                    if (!isAr && isArabicOnly(fallbackName)) {
+                      return t?.common?.notSpecified ?? '—'
+                    }
+                    
+                    return fallbackName || (t?.common?.notSpecified ?? '—')
+                  })()
+                }
               />
               <InfoItem
                 icon={<User size={20} />}

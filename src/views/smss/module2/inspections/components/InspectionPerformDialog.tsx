@@ -166,8 +166,8 @@ const InspectionPerformDialog = ({
       <DialogTitle>
         <Box display='flex' justifyContent='space-between' alignItems='center'>
           <div className='flex items-center gap-3'>
-            <div className='flex items-center justify-center aspect-square w-10 bg-[var(--mui-palette-primary-main)] rounded-full shadow-sm'>
-              <Play size={20} className='text-[var(--mui-palette-primary-contrastText)]' />
+            <div className='flex items-center justify-center aspect-square w-10 bg-(--mui-palette-primary-main) rounded-full shadow-sm'>
+              <Play size={20} className='text-(--mui-palette-primary-contrastText)' />
             </div>
             <Typography variant='h5' fontWeight='bold' sx={{ lineHeight: 1 }}>
               {t.inspection.actions.perform}
@@ -204,7 +204,7 @@ const InspectionPerformDialog = ({
               {t.inspection.messages.noQuestions}
             </Typography>
             <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
-              Template: {inspectionData.templateName || 'Unknown'}
+              {t?.inspection?.execution?.template || 'Template'}: {inspectionData.templateName || t?.inspection?.execution?.unknown || 'Unknown'}
             </Typography>
             <Button 
               variant='outlined' 

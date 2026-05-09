@@ -4,7 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import classnames from 'classnames'
-import type { Locale } from '@configs/i18n'
+import { i18n, type Locale } from '@configs/i18n'
 import { getLocalizedUrl } from '@/utils/i18n'
 import verticalMenuData from '@/data/navigation/verticalMenuData'
 import { getClientDictionary } from '@/utils/getClientDictionary'
@@ -21,17 +21,22 @@ type SuggestionSection = {
   items: SuggestionItem[]
 }
 
-type ModulePage = {
+type MenuNode = {
   label: string
-  href: string
+  label_en?: string
+  label_ar?: string
+  href?: string
   icon?: string
+  children?: MenuNode[]
+  permissionKey?: string
+  [key: string]: any
 }
 
 type ModuleItem = {
   id: string
   name: string
   icon?: string
-  pages: ModulePage[]
+  pages: SuggestionItem[]
 }
 
 // ✅ Safe helper for mixed dictionary values
@@ -39,9 +44,35 @@ const getNavLabel = (value: unknown, fallback: string): string => {
   return typeof value === 'string' ? value : fallback
 }
 
+/** Recursively extract every leaf node that has an href */
+const extractLeafPages = (nodes: any[], locale: Locale, hasPermission: (permissionName: string) => boolean): SuggestionItem[] => {
+  const results: SuggestionItem[] = []
+
+  const walk = (list: any[]) => {
+    for (const node of list) {
+      if (node.permissionKey && !hasPermission(node.permissionKey)) continue
+
+      if (node.href) {
+        results.push({
+          label: locale === 'ar' ? (node.label_ar ?? String(node.label)) : (node.label_en ?? String(node.label)),
+          href: node.href,
+          icon: node.icon
+        })
+      }
+
+      if (node.children && node.children.length > 0) {
+        walk(node.children)
+      }
+    }
+  }
+
+  walk(nodes)
+  return results
+}
+
 const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }): React.JSX.Element => {
   const { lang } = useParams()
-  const locale = lang as Locale
+  const locale = (lang as Locale) ?? i18n.defaultLocale
 
   const [expandedModules, setExpandedModules] = React.useState<Set<string>>(new Set())
 
@@ -54,54 +85,41 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
     'flex items-center gap-2 px-2 py-1.5 rounded-md text-[15px] leading-[1.4667] cursor-pointer text-textPrimary hover:bg-actionHover focus-visible:bg-actionHover focus-visible:outline-none transition-colors'
 
   // ==============================
-  // Extract modules safely
+  // Build menu data once
+  // ==============================
+  const menu = React.useMemo(() => {
+    try {
+      return verticalMenuData(dictionary)
+    } catch {
+      return []
+    }
+  }, [dictionary])
+
+  // ==============================
+  // Extract modules safely (with recursive leaf pages)
   // ==============================
   const modulesData = React.useMemo<ModuleItem[]>(() => {
     try {
-      const menu = verticalMenuData(dictionary)
-
       const modulesLabel = getNavLabel(dictionary.navigation?.modules, 'EHSS Modules')
-
-      const section = menu.find(s => s.label === modulesLabel)
+      const section = menu.find((s: any) => s.label === modulesLabel)
 
       if (!section || !('children' in section)) return []
 
-      return (section.children ?? []).map(mod => {
-        const module = mod as {
-          id?: string
-          label: string
-          label_en?: string
-          label_ar?: string
-          icon?: string
-          children?: unknown[]
-        }
+      return (section.children ?? []).map((mod: any) => {
+        const module = mod as MenuNode
 
         return {
-          id: module.id ?? `module-${module.label}`,
+          id: (module as any).id ?? `module-${module.label}`,
           name: locale === 'ar' ? (module.label_ar ?? module.label) : (module.label_en ?? module.label),
           icon: module.icon,
-          pages: (module.children ?? []).filter((child: any) => !child.permissionKey || hasPermission(child.permissionKey)).map(child => {
-            const c = child as {
-              label: string
-              label_en?: string
-              label_ar?: string
-              href: string
-              icon?: string
-            }
-
-            return {
-              label: locale === 'ar' ? (c.label_ar ?? c.label) : (c.label_en ?? c.label),
-              href: c.href,
-              icon: c.icon
-            }
-          })
+          pages: extractLeafPages(module.children ?? [], locale, hasPermission)
         }
       })
     } catch (error) {
       console.error('Modules parsing error:', error)
       return []
     }
-  }, [locale, dictionary, hasPermission])
+  }, [locale, dictionary, hasPermission, menu])
 
   const toggleModule = (id: string): void => {
     setExpandedModules(prev => {
@@ -112,108 +130,76 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
   }
 
   // ==============================
-  // Default Sections - Localized (reactive to locale changes)
+  // Build default sections from REAL menu items
   // ==============================
   const defaultSections: SuggestionSection[] = React.useMemo(() => {
-    const sections = [
+    // Gather every leaf page in the entire menu
+    const allPages = extractLeafPages(menu, locale, hasPermission)
+
+    // Helper: pick pages whose href starts with a given prefix
+    const pick = (prefixes: string[], limit = 4) =>
+      allPages
+        .filter(p => prefixes.some(pre => p.href.startsWith(pre)))
+        .slice(0, limit)
+
+    const sections: SuggestionSection[] = [
       {
         sectionLabel: dictionary.shared?.search?.popularSearches || 'Popular Searches',
-        items: [
-          {
-            label: dictionary.shared?.search?.analytics || 'Analytics',
-            href: '/dashboards/analytics',
-            icon: 'ri-bar-chart-line'
-          },
-          {
-            label: dictionary.shared?.search?.ecommerce || 'eCommerce',
-            href: '/dashboards/ecommerce',
-            icon: 'ri-shopping-bag-3-line'
-          },
-          {
-            label: dictionary.shared?.search?.userList || 'User List',
-            href: '/apps/user/list',
-            icon: 'ri-file-user-line'
-          }
-        ]
+        items:
+          pick(['/dashboards/landing', '/risk-management/risk-listing', '/incidents', '/training/'], 4).length > 0
+            ? pick(['/dashboards/landing', '/risk-management/risk-listing', '/incidents', '/training/'], 4)
+            : allPages.slice(0, 4)
       },
       {
         sectionLabel: dictionary.shared?.search?.apps || 'Apps',
-        items: [
-          {
-            label: dictionary.shared?.search?.calendar || 'Calendar',
-            href: '/apps/calendar',
-            icon: 'ri-calendar-line'
-          },
-          {
-            label: dictionary.shared?.search?.invoiceList || 'Invoice List',
-            href: '/apps/invoice/list',
-            icon: 'ri-file-list-3-line'
-          },
-          {
-            label: dictionary.shared?.search?.userList || 'User List',
-            href: '/apps/user/list',
-            icon: 'ri-file-user-line'
-          },
-          {
-            label: dictionary.shared?.search?.rolesPermissions || 'Roles & Permissions',
-            href: '/apps/roles',
-            icon: 'ri-lock-unlock-line'
-          }
-        ]
+        items: pick(
+          [
+            '/operations-safety/',
+            '/reports/',
+            '/first-aid/',
+            '/document-library',
+            '/lookups',
+            '/audit-logs/',
+            '/niosh'
+          ],
+          4
+        )
       },
       {
         sectionLabel: dictionary.shared?.search?.pages || 'Pages',
-        items: [
-          {
-            label: dictionary.shared?.search?.userProfile || 'User Profile',
-            href: '/pages/user-profile',
-            icon: 'ri-user-3-line'
-          },
-          {
-            label: dictionary.shared?.search?.accountSettings || 'Account Settings',
-            href: '/pages/account-settings',
-            icon: 'ri-settings-4-line'
-          },
-          {
-            label: dictionary.shared?.search?.pricing || 'Pricing',
-            href: '/pages/pricing',
-            icon: 'ri-money-dollar-circle-line'
-          },
-          { label: dictionary.shared?.search?.faq || 'FAQ', href: '/pages/faq', icon: 'ri-question-line' }
-        ]
+        items: pick(
+          [
+            '/pages/user-profile',
+            '/apps/roles',
+            '/master-data-compliance-management/company-info',
+            '/master-data-compliance-management/safety-policy',
+            '/master-data-compliance-management/safety-structure'
+          ],
+          4
+        )
       },
       {
         sectionLabel: dictionary.shared?.search?.formsAndCharts || 'Forms & Charts',
-        items: [
-          {
-            label: dictionary.shared?.search?.formLayouts || 'Form Layouts',
-            href: '/forms/form-layouts',
-            icon: 'ri-file-text-line'
-          },
-          {
-            label: dictionary.shared?.search?.formValidation || 'Form Validation',
-            href: '/forms/form-validation',
-            icon: 'ri-checkbox-multiple-line'
-          },
-          {
-            label: dictionary.shared?.search?.formWizard || 'Form Wizard',
-            href: '/forms/form-wizard',
-            icon: 'ri-equalizer-line'
-          },
-          {
-            label: dictionary.shared?.search?.apexCharts || 'Apex Charts',
-            href: '/charts/apex-charts',
-            icon: 'ri-line-chart-line'
-          }
-        ]
+        items: pick(
+          [
+            '/master-data-compliance-management/licenses',
+            '/master-data-compliance-management/contracts',
+            '/master-data-compliance-management/external-entities',
+            '/master-data-compliance-management/employees',
+            '/master-data-compliance-management/departments-sites',
+            '/master-data-compliance-management/users-permissions'
+          ],
+          4
+        )
       }
     ]
 
-    return sections
-  }, [dictionary, locale])
+    // Filter out empty sections
+    return sections.filter(s => s.items.length > 0)
+  }, [dictionary, locale, hasPermission, menu])
 
   // ==============================
-  // Modules Section (styled same) - Localized (reactive to locale changes)
+  // Modules Section (styled same)
   // ==============================
   const moduleSection: SuggestionSection = React.useMemo(
     () => ({
@@ -227,10 +213,14 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
     [dictionary, modulesData, locale]
   )
 
-  const sections: SuggestionSection[] = React.useMemo(
-    () => [defaultSections[0], moduleSection, ...defaultSections.slice(1)],
-    [defaultSections, moduleSection]
-  )
+  const sections: SuggestionSection[] = React.useMemo(() => {
+    const out: SuggestionSection[] = []
+
+    if (defaultSections.length > 0) out.push(defaultSections[0])
+    out.push(moduleSection)
+
+    return out
+  }, [defaultSections, moduleSection])
 
   // ==============================
   // Render

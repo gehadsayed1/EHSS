@@ -219,15 +219,15 @@ kbd {
    DEFAULT SUGGESTIONS — UI enhancements only (no logic change)
    ============================================================ */
 
-/* Outer grid: two equal columns with breathing room */
+/* Outer grid: two equal columns with tighter spacing */
 .ds-suggestions-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
-  padding-block: 16px;
-  padding-inline: 20px;
-  column-gap: 32px;
-  row-gap: 24px;
+  padding-block: 12px;
+  padding-inline: 12px;
+  column-gap: 16px;
+  row-gap: 16px;
   align-content: start;
 }
 
@@ -236,6 +236,7 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0; /* Allow shrinking below content size */
 }
 
 /* Section heading */
@@ -256,6 +257,7 @@ kbd {
   transition:
     border-color 0.15s,
     background 0.15s;
+  min-width: 0; /* Allow shrinking */
 }
 .ds-module-row:hover,
 .ds-module-row:focus-visible {
@@ -297,6 +299,7 @@ kbd {
   padding-inline-start: 12px;
   border-inline-start: 2px solid var(--border-color);
   margin-inline-start: 20px;
+  min-width: 0; /* Allow shrinking */
 }
 
 /* Sub-page link icon */
@@ -324,4 +327,14 @@ kbd {
 .ds-regular-item:focus-visible .ds-item-icon-wrap {
   background: var(--mui-palette-primary-lightOpacity);
   color: var(--primary-color);
+}
+
+/* Ensure text truncation for all item types to prevent overflow */
+.ds-module-row > div > span,
+.ds-subpage > span,
+.ds-regular-item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }

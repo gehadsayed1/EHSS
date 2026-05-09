@@ -16,7 +16,7 @@ const InspectionErrorState = ({
           {title}
         </Typography>
         <Typography variant='body2' sx={{ mt: 1 }}>
-          Please check the browser console for detailed error information and try again.
+          {t?.inspection?.execution?.errors?.consoleInfo || 'Please check the browser console for detailed error information and try again.'}
         </Typography>
       </Alert>
       <Button 
