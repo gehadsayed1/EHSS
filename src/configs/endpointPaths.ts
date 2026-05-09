@@ -13,6 +13,7 @@ export const ENDPOINT_PATHS = {
       paged: '/Training/plans/paged',
       byId: (id: string) => `/Training/plans/${id}`
     },
+
     /** GET — dropdown options for session list filters. */
     programLookup: '/Training/program-lookup',
     planLookup: '/Training/plan-lookup',
@@ -24,8 +25,10 @@ export const ENDPOINT_PATHS = {
       end: (id: string) => `/Training/sessions/${id}/end`,
       attachments: (id: string) => `/Training/sessions/${id}/attachments`,
       sessionEvaluations: (id: string) => `/Training/sessions/${id}/evaluations`,
+
       /** GET /Training/sessions/{id}/attendances */
       sessionAttendances: (id: string) => `/Training/sessions/${id}/attendances`,
+
       /** POST /Training/sessions/{id}/attendances/bulk */
       sessionAttendancesBulk: (id: string) => `/Training/sessions/${id}/attendances/bulk`
     },
@@ -51,22 +54,21 @@ export const ENDPOINT_PATHS = {
       upload: (id: string) => `/Training/certificates/${id}/upload`,
       download: (id: string) => `/Training/certificates/${id}/download`
     },
-    /** GET /Training/employees/{id}/record - employee training record (Screen 15). */
+
+    /** GET /Training/employees/{id}/record — employee training record (Screen 15). */
     employeeTrainingRecord: (employeeId: string) => `/Training/employees/${employeeId}/record`
   },
   auth: {
     register: '/Auth/register'
   },
   departments: '/Departments/paged',
-  /** GET /Departments — full list (training program targets per README). */
-  departmentsAll: '/Departments',
   sites: '/Sites/paged',
   employees: '/Employees/paged',
+
   /** Full list for training session lookups (per API contract). */
   employeesAll: '/Employees',
-  /** GET — employees with linked user id (attendance / session participant selects). */
-  employeesWithUserLookup: '/Employees/employee-with-user-lookup',
   externalEntities: '/ExternalEntities/entities/paged',
+
   /** Full list for external trainers lookup (per API contract). */
   externalEntitiesAll: '/ExternalEntities',
   roles: '/Roles',
@@ -114,8 +116,7 @@ export const ENDPOINT_PATHS = {
   },
   users: {
     users: '/Users',
-    paged: '/Users/paged',
-    trainingCoordinators: '/Users/get-training-coordinator-users'
+    paged: '/Users/paged'
   },
   Risk: {
     listing: '/Risk/paged',
