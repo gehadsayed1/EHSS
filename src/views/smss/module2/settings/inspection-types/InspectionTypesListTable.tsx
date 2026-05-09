@@ -571,15 +571,17 @@ const InspectionTypesListTable = () => {
             ))}
           </thead>
           {loading ? (
-            [...Array(pagination.pageSize)].map((_, index) => (
-              <tr key={`skeleton-${index}`}>
-                {columns.map((_, colIndex) => (
-                  <td key={`col-${colIndex}`}>
-                    <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
-                  </td>
-                ))}
-              </tr>
-            ))
+            <tbody>
+              {[...Array(pagination.pageSize)].map((_, index) => (
+                <tr key={`skeleton-${index}`}>
+                  {columns.map((_, colIndex) => (
+                    <td key={`col-${colIndex}`}>
+                      <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
           ) : error ? (
             <tbody>
               <tr>

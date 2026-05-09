@@ -580,6 +580,35 @@ export const inspectionResults = async (
   }
 }
 
+export const updateInspectionResult = async (
+  resultId: string,
+  payload: Partial<InspectionResultType>
+): Promise<InspectionResult> => {
+  try {
+    const response = await axiosInstance.put(ENDPOINT_PATHS.operationsSafety.inspectionResultUpdate(resultId), payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error updating inspection result:', error)
+    throw error
+  }
+}
+
+export const patchInspectionResult = async (
+  resultId: string,
+  payload: Partial<InspectionResultType>
+): Promise<InspectionResult> => {
+  try {
+    const response = await axiosInstance.patch(ENDPOINT_PATHS.operationsSafety.inspectionResultPatch(resultId), payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error patching inspection result:', error)
+    throw error
+  }
+}
+
+
 export const inspectionEnd = async (inspectionId: string, signature: string): Promise<InspectionDataType> => {
   try {
     const response = await axiosInstance.post(

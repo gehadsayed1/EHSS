@@ -1991,6 +1991,7 @@
         "tabs": {
           "overview": "Overview",
           "findings": "Findings",
+          "execution": "Execution",
           "attachments": "Attachments",
           "history": "History"
         },
@@ -1998,7 +1999,8 @@
         "print": "Print Inspection",
         "export": "Export Inspection",
         "loadFailed": "Failed to load inspection details",
-        "notFound": "Inspection not found"
+        "notFound": "Inspection not found",
+        "executionDescription": "Execute the inspection by answering checklist items and providing evidence."
       },
       "form": {
         "addTitle": "Add New Inspection",
@@ -2064,7 +2066,8 @@
         "closed": "Inspection closed successfully",
         "reopened": "Inspection reopened successfully",
         "performStarted": "Inspection process started",
-        "performError": "Unable to start the inspection process"
+        "performError": "Unable to start the inspection process",
+        "noQuestions": "No questions available for this inspection."
       },
       "status": {
         "open": "Open",
@@ -5484,6 +5487,42 @@
     },
     "template": {
       "addNew": "Add New Inspection Template"
+    }
+  },
+  "inspection": {
+    "actions": {
+      "perform": "Perform Inspection",
+      "approveAnswer": "Approve Answer",
+      "editAnswer": "Edit Answer"
+    },
+    "messages": {
+      "loadFailed": "Failed to load inspection data",
+      "uploading": "Uploading Answers And Images...",
+      "finalizing": "Finalizing inspection and signing...",
+      "completeAll": "Please approve all questions before finishing.",
+      "uploadError": "Error occurred during upload. Progress has been saved successfully.",
+      "finalizingUpload": "Finalizing Upload...",
+      "noQuestions": "No questions available for this inspection.",
+      "alreadySubmitted": "This answer has been successfully submitted previously.",
+      "validation": {
+        "signatureRequired": "E-Signature Is Required",
+        "required": "Please select an answer first"
+      }
+    },
+    "form": {
+      "noteEnglish": "Note (English)",
+      "noteArabic": "Note (Arabic)",
+      "documentaryImage": "Documentary Image",
+      "signature": "Signature",
+      "responsibleSignature": "Responsible Inspector Signature",
+      "signatureDescription": "By signing here, you confirm the inspection closing and the approving of all submitted answers."
+    },
+    "status": {
+      "completed": "Completed"
+    },
+    "progress": {
+      "processing": "Processing item {current} of {total}",
+      "finalizing": "Finalizing inspection..."
     }
   }
 }

@@ -145,6 +145,8 @@ export const ENDPOINT_PATHS = {
     inspectors: '/Users/get-inspector-users',
     inspectionStart: (inspectionId: string) => `/Inspections/${inspectionId}/start`,
     inspectionResults: (inspectionId: string) => `/Inspections/${inspectionId}/results`,
+    inspectionResultUpdate: (resultId: string) => `/Inspections/results/${resultId}`,
+    inspectionResultPatch: (resultId: string) => `/Inspections/results/${resultId}`,
     inspectionEnd: (inspectionId: string) => `/Inspections/${inspectionId}/end`,
     inspectionCreateFinding: (inspectionId: string) => `/Inspections/${inspectionId}/findings`,
     inspectionFindings: (inspectionId: string) => `/Inspections/findings/inspection/${inspectionId}`,

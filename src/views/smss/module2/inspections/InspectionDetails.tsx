@@ -1,7 +1,7 @@
 'use client'
 
 // React & Next Imports
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -18,7 +18,8 @@ import {
   Stack,
   CircularProgress,
   Button,
-  IconButton
+  IconButton,
+  Divider
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 
@@ -68,6 +69,7 @@ import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
 import InspectionDetailContent from './InspectionDetailContent'
 import Corrector from './inspection-corrective-actions/Corrector'
+import ExecutedInspectionsList from './components/ExecutedInspectionsList'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
 import type { RootState } from '@/redux-store'
@@ -82,6 +84,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
   const user = useSelector(selectCurrentUser)
   const isSafetyManager = user?.user?.roles?.includes('SafetyManager') ?? false
   const isAdmin = user?.user?.roles?.includes('Admin') ?? false
+  const isInspector = user?.user?.roles?.includes('Inspector') ?? false
   const { showToast, ToastElement } = useToast()
 
   const router = useRouter()
@@ -141,6 +144,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
   const [loading, setLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false)
   const [questions, setQuestions] = useState<InspectionChecklistItem[] | null>(null)
+  const [isPerformDialogOpen, setIsPerformDialogOpen] = useState(false)
 
   // مرجع لتصوير قسم الـ Overview
   const reportRef = useRef<HTMLDivElement>(null)
@@ -158,13 +162,24 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
     return []
   })
 
-  // داخل InspectionDetails
+  // Debounced localStorage save to prevent excessive updates
+  const debouncedSaveToLocalStorage = useCallback(
+    (answers: any[]) => {
+      if (inspectionId) {
+        localStorage.setItem(`inspection_draft_${inspectionId}`, JSON.stringify(answers))
+      }
+    },
+    [inspectionId]
+  )
+
   useEffect(() => {
-    // نحفظ دائماً طالما أن هناك ID تفتيش، حتى لو كانت المصفوفة فارغة (لمسح المسودة بعد الإرسال)
-    if (inspectionId) {
-      localStorage.setItem(`inspection_draft_${inspectionId}`, JSON.stringify(localAnswers))
-    }
-  }, [localAnswers, inspectionId])
+    // Use timeout to debounce localStorage saves
+    const timeoutId = setTimeout(() => {
+      debouncedSaveToLocalStorage(localAnswers)
+    }, 500) // 500ms debounce
+
+    return () => clearTimeout(timeoutId)
+  }, [localAnswers, debouncedSaveToLocalStorage])
 
   // --- Fetch Data ---
   const fetchData = async (id: string, isSilent = false) => {
@@ -194,11 +209,36 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
     setActiveTab(newValue)
   }
 
-  // Event handler for successful operations - emits event only
+  // Event handler for successful operations - refreshes data immediately
   const handleOperationSuccess = () => {
-    // Event emission ONLY - parent container decides refresh behavior
+    // Immediately refresh inspection data to show new results
+    if (inspectionId) {
+      fetchData(inspectionId, true) // true for silent refresh (no loading indicator)
+    }
+    // Also notify parent container for any additional updates
     onOperationSuccess?.()
   }
+
+  // Memoize inspection data to prevent infinite re-renders
+  const inspectionDataForPerform = useMemo(() => {
+    if (!data) return null
+    
+    return {
+      id: data.id,
+      templateId: data.templateId,
+      templateName: data.templateName,
+      results: data.results?.map(result => ({
+        inspectionItemId: result.inspectionItemId,
+        value: result.value,
+        isCompliant: result.isCompliant,
+        note: result.note || undefined,
+        noteAr: result.noteAr || undefined,
+        imageUrl: result.imageUrl || undefined,
+        isAcceptedLocally: false,
+        isSavedInDB: true
+      })) || []
+    }
+  }, [data?.id, data?.templateId, data?.templateName, data?.results])
 
   // Create a wrapper function that matches the expected signature for context
   const refreshInspection = () => {
@@ -371,6 +411,14 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                     label={t?.detail?.tabs?.findings || 'Findings'}
                     value='findings'
                   />
+                  {(isAdmin || isSafetyManager || isInspector) && (
+                    <Tab
+                      icon={<PlayCircle />}
+                      iconPosition='start'
+                      label={t?.detail?.tabs?.execution || 'Execution'}
+                      value='execution'
+                    />
+                  )}
                   <Tab
                     icon={<i className='ri-attachment-line' />}
                     iconPosition='start'
@@ -392,6 +440,77 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                 <TabPanel value='findings'>
                   <SafetyManager inspectionId={inspectionId} inspectionData={data} />
                 </TabPanel>
+
+                {(isAdmin || isSafetyManager || isInspector) && (
+                  <TabPanel value='execution'>
+                    <Box>
+                      <Typography variant='h6' fontWeight={600} mb={3}>
+                        {t?.detail?.tabs?.execution || 'Inspection Execution'}
+                      </Typography>
+                      
+                      {/* Show executed inspections list for admin, safety manager, and inspector */}
+                      {(isAdmin || isSafetyManager || isInspector) && data?.results && data.results.length > 0 && (
+                        <Box mb={4}>
+                          <ExecutedInspectionsList
+                            inspectionId={inspectionId}
+                            templateId={data.templateId}
+                            results={data.results}
+                            inspectionData={data}
+                            onInspectionUpdate={handleOperationSuccess}
+                          />
+                          <Divider sx={{ my: 4 }} />
+                        </Box>
+                      )}
+                      
+                      {/* Start new execution section */}
+                      <Typography color='text.secondary' mb={4}>
+                        {t?.detail?.executionDescription || 'Execute the inspection by answering checklist items and providing evidence.'}
+                      </Typography>
+                      <Button
+                        variant='contained'
+                        color='primary'
+                        size='large'
+                        startIcon={<PlayCircle />}
+                        onClick={() => {
+                        console.log('Opening InspectionPerform with data:', data)
+                        if (!data || !data.id || !data.templateId) {
+                          console.error('Invalid inspection data:', data)
+                          showToast('Invalid inspection data. Please refresh the page.', 'error')
+                          return
+                        }
+                        setIsPerformDialogOpen(true)
+                      }}
+                        sx={{ mb: 4 }}
+                      >
+                        {t?.actions?.perform || 'Start Inspection Execution'}
+                      </Button>
+
+                      {/* Inspector component for handling non-compliant items */}
+                      {data?.results && data.results.length > 0 && (
+                        <Box>
+                          <Typography variant='h6' fontWeight={600} mb={3}>
+                            {t?.findings?.title || 'Non-Compliant Items Management'}
+                          </Typography>
+                          <Inspector 
+                            inspectionId={inspectionId}
+                            templateId={data.templateId}
+                            results={data.results}
+                          />
+                        </Box>
+                      )}
+                      
+                      <InspectionPerform
+                        open={isPerformDialogOpen}
+                        setOpen={setIsPerformDialogOpen}
+                        inspectionData={inspectionDataForPerform}
+                        localAnswers={localAnswers}
+                        setLocalAnswers={setLocalAnswers}
+                        onSuccess={handleOperationSuccess}
+                        userRole={isAdmin ? 'admin' : isSafetyManager ? 'safetyManager' : 'inspector'}
+                      />
+                    </Box>
+                  </TabPanel>
+                )}
 
                 <TabPanel value='attachments'>
                   <Typography variant='h6' fontWeight={600} mb={3}>

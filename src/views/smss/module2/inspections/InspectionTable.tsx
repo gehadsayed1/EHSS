@@ -314,19 +314,63 @@ const InspectionTable = ({
                       <Box
                         component='span'
                         sx={{
-                          height: 28,
-                          px: 3,
+                          width: 100,
+                          height: 32,
+                          px: 2,
                           py: 0.5,
-                          borderRadius: 1,
-                          bgcolor: 'action.selected',
+                          borderRadius: '8px',
                           fontSize: '0.75rem',
                           fontWeight: 600,
                           display: 'inline-flex',
                           alignItems: 'center',
-                          border: '1px solid',
-                          borderColor: 'divider'
+                          justifyContent: 'center',
+                          gap: 1,
+                          whiteSpace: 'nowrap',
+                          textTransform: 'capitalize',
+                          ...(inspection.statusName?.toLowerCase() === 'completed' && {
+                            color: 'primary.main'
+                          }),
+                          ...(inspection.statusName?.toLowerCase() === 'pending' && {
+                            color: 'warning.main'
+                          }),
+                          ...(inspection.statusName?.toLowerCase() === 'in progress' && {
+                            color: 'info.main'
+                          }),
+                          ...(inspection.statusName?.toLowerCase() === 'cancelled' && {
+                            color: 'error.main'
+                          }),
+                          ...(inspection.statusName?.toLowerCase() === 'open' && {
+                            color: 'primary.main'
+                          }),
+                          ...((inspection.statusName?.toLowerCase() === 'closed' || inspection.statusName?.toLowerCase() === 'close') && {
+                            color: 'text.secondary'
+                          }),
+                          ...(!['completed', 'pending', 'in progress', 'cancelled', 'open', 'closed', 'close'].includes(inspection.statusName?.toLowerCase() || '') && {
+                            color: 'text.secondary'
+                          })
                         }}
                       >
+                        {inspection.statusName?.toLowerCase() === 'completed' && (
+                          <i className='ri-checkbox-circle-fill' style={{ fontSize: 14 }} />
+                        )}
+                        {inspection.statusName?.toLowerCase() === 'pending' && (
+                          <i className='ri-time-fill' style={{ fontSize: 14 }} />
+                        )}
+                        {inspection.statusName?.toLowerCase() === 'in progress' && (
+                          <i className='ri-loader-4-fill' style={{ fontSize: 14 }} />
+                        )}
+                        {inspection.statusName?.toLowerCase() === 'cancelled' && (
+                          <i className='ri-close-circle-fill' style={{ fontSize: 14 }} />
+                        )}
+                        {inspection.statusName?.toLowerCase() === 'open' && (
+                          <i className='ri-door-open-fill' style={{ fontSize: 14 }} />
+                        )}
+                        {(inspection.statusName?.toLowerCase() === 'closed' || inspection.statusName?.toLowerCase() === 'close') && (
+                          <i className='ri-lock-fill' style={{ fontSize: 14 }} />
+                        )}
+                        {!['completed', 'pending', 'in progress', 'cancelled', 'open', 'closed', 'close'].includes(inspection.statusName?.toLowerCase() || '') && (
+                          <i className='ri-question-fill' style={{ fontSize: 14 }} />
+                        )}
                         {locale === 'ar' && inspection.statusNameAr ? inspection.statusNameAr : inspection.statusName}
                       </Box>
                     </TableCell>
