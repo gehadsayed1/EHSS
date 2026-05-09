@@ -33,7 +33,7 @@ export async function fetchInspections(params: InspectionsParams = {}): Promise<
     to: params.to
   })
 
-  return serverFetch<InspectionsResponse>(`/Inspections/paged${query}`, {
+  return serverFetch<InspectionListResponse>(`/Inspections/paged${query}`, {
     next: { tags: [CACHE_TAGS.inspections] }
   })
 }

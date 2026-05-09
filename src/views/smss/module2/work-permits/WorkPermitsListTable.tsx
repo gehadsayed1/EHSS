@@ -87,9 +87,9 @@ import tableStyles from '@core/styles/table.module.css'
 
 // import SafetyPolicyFormTabs from './InspectionForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
-import { useDictionary } from '@/contexts/DictionaryContext'
+import { useLocaleMessages } from '@/hooks/useLocaleMessages'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import type { InspectionDataType, UserType } from '@/services/operations-safety-services/inspections'
+import type { InspectionListItemDTO, UserType } from '@/services/operations-safety-services/inspections'
 import { deleteInspection, getInspections, getInspectors } from '@/services/operations-safety-services/inspections'
 
 // import InspectionForm from './InspectionForm'
@@ -156,7 +156,9 @@ const WorkPermitsListTable = () => {
   const { lang } = params
   const langValue = Array.isArray(lang) ? lang[0] : lang
 
-  const dictionary = useDictionary()
+  const messages = useLocaleMessages()
+  const inspTable = messages.module_2.inspections.table
+  const crit = messages.module_2.critical
   const tableRef = useRef<HTMLDivElement>(null)
 
   const { showToast, ToastElement } = useToast()
@@ -177,7 +179,7 @@ const WorkPermitsListTable = () => {
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState<InspectionDataType[]>([])
+  const [data, setData] = useState<InspectionListItemDTO[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('')
   const [inspectorIdFilter, setInspectorIdFilter] = useState<string>('')
@@ -186,7 +188,7 @@ const WorkPermitsListTable = () => {
   const [inspectors, setInspectors] = useState<UserType[]>([])
   const [showFilters, setShowFilters] = useState(false)
 
-  const columnHelper = createColumnHelper<InspectionDataType>()
+  const columnHelper = createColumnHelper<InspectionListItemDTO>()
 
   const [pagination, setPagination] = useState({
     pageIndex: 0,
@@ -279,10 +281,10 @@ const WorkPermitsListTable = () => {
     </IconButton>
   )
 
-  const columns = useMemo<ColumnDef<InspectionDataType, any>[]>(
+  const columns = useMemo<ColumnDef<InspectionListItemDTO, any>[]>(
     () => [
       columnHelper.accessor('inspectionNumber', {
-        header: dictionary['module_2'].inspections['inspections-list'],
+        header: inspTable.columns.number,
         cell: ({ row }) => {
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -295,7 +297,7 @@ const WorkPermitsListTable = () => {
         }
       }),
       columnHelper.accessor('templateName', {
-        header: dictionary['module_2'].inspections['template-name'],
+        header: inspTable.columns.type,
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Form size={18} className='text-slate-400' strokeWidth={2} />
@@ -306,7 +308,7 @@ const WorkPermitsListTable = () => {
         )
       }),
       columnHelper.accessor('locationAr', {
-        header: dictionary['module_2'].inspections['inspection-location'],
+        header: inspTable.columns.location,
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <MapPin
@@ -321,7 +323,7 @@ const WorkPermitsListTable = () => {
         )
       }),
       columnHelper.accessor('departmentName', {
-        header: dictionary['module_2'].inspections['inspection-department'],
+        header: inspTable.columns.department,
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Building2 size={18} className='text-slate-400' strokeWidth={2.5} />
@@ -332,7 +334,7 @@ const WorkPermitsListTable = () => {
         )
       }),
       columnHelper.accessor('inspectorName', {
-        header: dictionary['module_2'].inspections['inspection-inspector'],
+        header: inspTable.columns.inspector,
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <User size={18} className='text-slate-400' strokeWidth={2.5} />
@@ -343,7 +345,7 @@ const WorkPermitsListTable = () => {
         )
       }),
       columnHelper.accessor('scheduledDate', {
-        header: dictionary['module_2'].inspections['scheduled-date'],
+        header: inspTable.columns.date,
         cell: ({ row }) => {
           const date = new Date(row.original.scheduledDate)
           const dateObj = new Date(date)
@@ -381,7 +383,7 @@ const WorkPermitsListTable = () => {
         }
       }),
       columnHelper.accessor('statusNameAr', {
-        header: dictionary['module_2'].inspections['inspection-status'],
+        header: inspTable.columns.status,
         cell: ({ row }) => (
           <Chip
             label={`${row.original.statusColor} ${langValue === 'ar' ? row.original.statusNameAr : row.original.statusName}`}
@@ -398,7 +400,7 @@ const WorkPermitsListTable = () => {
       }),
       columnHelper.display({
         id: 'action',
-        header: `${dictionary['navigation'].actions}`,
+        header: `${messages.navigation.actions}`,
         cell: ({ row }) => (
           <div className='flex items-center'>
             <Link href={`/${langValue}/operations-safety/inspections/${row.original.id}`} passHref>
@@ -422,7 +424,7 @@ const WorkPermitsListTable = () => {
         enableSorting: false
       })
     ],
-    []
+    [inspTable, langValue, messages.navigation.actions]
   )
 
   const table = useReactTable({
@@ -461,7 +463,7 @@ const WorkPermitsListTable = () => {
         {/* <OpenDialogOnElementClick
           element={Button}
           elementProps={{
-            ...buttonProps(dictionary['module_2'].inspections['add-new-inspection-template'], 'primary', 'contained'),
+            ...buttonProps(messages.module_2.inspections.form.addTemplateTitle, 'primary', 'contained'),
             className: 'h-full min-w-[140px]',
             startIcon: <Form size={16} />
           }}
@@ -480,7 +482,7 @@ const WorkPermitsListTable = () => {
         {/* <OpenDialogOnElementClick
           element={Button}
           elementProps={{
-            ...buttonProps(dictionary['module_2'].inspections['add-new-inspection'], 'primary', 'contained'),
+            ...buttonProps(messages.module_2.inspections.table.addNew, 'primary', 'contained'),
             className: 'h-full min-w-[140px]',
             startIcon: <Plus size={20} />
           }}
@@ -499,7 +501,7 @@ const WorkPermitsListTable = () => {
                 startIcon={<Filter size={18} />}
                 size='medium'
               >
-                {dictionary['risk'].table.filters}
+                {inspTable.filter.label}
               </Button>
             </Tooltip>
 
@@ -529,7 +531,7 @@ const WorkPermitsListTable = () => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder={dictionary['module_2'].inspections['search-inspections']}
+              placeholder={inspTable.filter.searchLabel}
               sx={{ width: { xs: 150, sm: 250 } }}
             />
 
@@ -537,7 +539,7 @@ const WorkPermitsListTable = () => {
             <OpenDialogOnElementClick
               element={Button}
               elementProps={{
-                ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                ...buttonProps(messages.shared.Export, 'secondary', 'outlined'),
                 startIcon: <i className='ri-upload-2-line text-xl' />,
 
                 className: 'h-full min-w-[100px]'
@@ -566,12 +568,12 @@ const WorkPermitsListTable = () => {
               <TextField
                 select
                 fullWidth
-                label={dictionary['module_2'].inspections['inspection-status']}
+                label={inspTable.filter.status}
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
                 size='small'
               >
-                <MenuItem value=''>{dictionary['shared'].All || 'الكل'}</MenuItem>
+                <MenuItem value=''>{messages.shared.All}</MenuItem>
                 <MenuItem value='Open'>مفتوح</MenuItem>
                 <MenuItem value='Closed'>مغلق</MenuItem>
                 <MenuItem value='Pending'>بانتظار التصحيحات</MenuItem>
@@ -584,7 +586,7 @@ const WorkPermitsListTable = () => {
               <TextField
                 select
                 fullWidth
-                label={dictionary['module_2'].inspections['inspection-inspector']}
+                label={inspTable.filter.inspector}
                 value={inspectorIdFilter}
                 onChange={e => setInspectorIdFilter(e.target.value)}
                 size='small'
@@ -602,7 +604,7 @@ const WorkPermitsListTable = () => {
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
-                label={dictionary['module_2'].critical[42]}
+                label={crit['42']}
                 type='date'
                 size='small'
                 value={fromDate}
@@ -619,7 +621,7 @@ const WorkPermitsListTable = () => {
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
-                label={dictionary['module_2'].critical[43]}
+                label={crit['43']}
                 type='date'
                 size='small'
                 value={toDate}
@@ -696,7 +698,7 @@ const WorkPermitsListTable = () => {
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-4'>
-                  {dictionary['shared'].No_data_available}
+                  {messages.shared.No_data_available}
                 </td>
               </tr>
             </tbody>
@@ -750,7 +752,7 @@ const WorkPermitsListTable = () => {
         }}
 
         // // التخصيص للعربية (اختياري)
-        // labelRowsPerPage={dictionary['shared']?.Rows_per_page || 'Rows per page:'}
+        // labelRowsPerPage={messages.shared?.Rows_per_page || 'Rows per page:'}
         // labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`}
       />
 
@@ -759,13 +761,13 @@ const WorkPermitsListTable = () => {
         onClose={() => !isDeleting && setOpenDeleteDialog(false)}
         aria-labelledby='delete-dialog-title'
       >
-        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
+        <DialogTitle id='delete-dialog-title'>{crit['44']}</DialogTitle>
         <DialogContent>
-          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
+          <DialogContentText>{crit['45']} </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
           <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {dictionary['module_2'].critical[46]}{' '}
+            {crit['46']}{' '}
           </Button>
           <Button
             onClick={handleDeleteInspection}
@@ -775,7 +777,7 @@ const WorkPermitsListTable = () => {
             autoFocus
             startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
           >
-            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
+            {isDeleting ? crit['48'] : crit['47']}
           </Button>
         </DialogActions>
       </Dialog>

@@ -9,7 +9,7 @@
  * - No cross-layer sharing allowed
  */
 
-import type { InspectionDataType, UserType } from '@/services/operations-safety-services/inspections'
+import type { InspectionListResponse, UserType } from '@/services/operations-safety-services/inspections'
 import { getInspections, getInspectors, deleteInspection } from '@/services/operations-safety-services/inspections'
 
 export interface InspectionListParams {
@@ -20,11 +20,6 @@ export interface InspectionListParams {
   inspectorId?: string
   fromDate?: string
   toDate?: string
-}
-
-export interface InspectionListResponse {
-  items: InspectionDataType[]
-  totalCount: number
 }
 
 /**

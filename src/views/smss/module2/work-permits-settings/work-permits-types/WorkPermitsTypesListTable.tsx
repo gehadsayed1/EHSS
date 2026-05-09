@@ -64,7 +64,7 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import tableStyles from '@core/styles/table.module.css'
 // import InspectionTypeForm from './InspectionTypeForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
-import { useDictionary } from '@/contexts/DictionaryContext'
+import { useLocaleMessages } from '@/hooks/useLocaleMessages'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import type { WorkPermitsType } from '@/services/operations-safety-services/workPermits'
 import { deleteWorkPermitsType, getWorkPermitsTypes } from '@/services/operations-safety-services/workPermits'
@@ -132,7 +132,7 @@ const WorkPermitsTypesListTable = () => {
   const { lang } = params
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const isAr = langValue === 'ar'
-  const dictionary = useDictionary()
+  const messages = useLocaleMessages()
   const tableRef = useRef<HTMLDivElement>(null)
 
   const { showToast, ToastElement } = useToast()
@@ -228,7 +228,7 @@ const WorkPermitsTypesListTable = () => {
   const columns = useMemo<ColumnDef<WorkPermitsType, any>[]>(
     () => [
       columnHelper.accessor('name', {
-        header: dictionary['module_2'].workPermits.settings['work-permits-types-list'],
+        header: messages['module_2'].workPermits.settings['work-permits-types-list'],
         cell: ({ row }) => (
           <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
             {langValue === 'ar' ? row.original.nameAr : row.original.name}
@@ -236,13 +236,13 @@ const WorkPermitsTypesListTable = () => {
         )
       }),
       columnHelper.accessor('isActive', {
-        header: dictionary['module_2'].settings['inspection-types']['inspection-type-status'],
+        header: messages['module_2'].settings['inspection-types']['inspection-type-status'],
         cell: ({ row }) => (
           <Chip
             label={
               row.original.isActive
-                ? dictionary['module_2'].settings['inspection-types'].active
-                : dictionary['module_2'].settings['inspection-types']['not-active']
+                ? messages['module_2'].settings['inspection-types'].active
+                : messages['module_2'].settings['inspection-types']['not-active']
             }
             size='small'
             variant='outlined'
@@ -252,7 +252,7 @@ const WorkPermitsTypesListTable = () => {
       }),
       columnHelper.display({
         id: 'action',
-        header: `${dictionary['navigation'].actions}`,
+        header: `${messages['navigation'].actions}`,
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OpenDialogOnElementClick
@@ -350,7 +350,7 @@ const WorkPermitsTypesListTable = () => {
           element={Button}
           elementProps={{
             ...buttonProps(
-              dictionary['module_2'].workPermits.settings['add-work-permits-type'],
+              messages['module_2'].workPermits.settings['add-work-permits-type'],
               'primary',
               'contained'
             ),
@@ -372,7 +372,7 @@ const WorkPermitsTypesListTable = () => {
                 startIcon={<Filter size={18} />}
                 size='medium'
               >
-                {dictionary['risk'].table.filters}
+                {messages.module_2.inspections.table.filter.label}
               </Button>
             </Tooltip>
 
@@ -398,7 +398,7 @@ const WorkPermitsTypesListTable = () => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder={dictionary['module_2'].workPermits.settings['search-placeholder']}
+              placeholder={messages['module_2'].workPermits.settings['search-placeholder']}
               className='min-w-[200px]'
             />
 
@@ -406,7 +406,7 @@ const WorkPermitsTypesListTable = () => {
               <OpenDialogOnElementClick
                 element={Button}
                 elementProps={{
-                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                  ...buttonProps(messages['shared'].Export, 'secondary', 'outlined'),
                   startIcon: <i className='ri-upload-2-line' />,
                   className: 'h-full min-w-[140px]'
                 }}
@@ -430,7 +430,7 @@ const WorkPermitsTypesListTable = () => {
               <TextField
                 select
                 fullWidth
-                label={dictionary['module_2'].inspections['inspection-status']}
+                label={messages.module_2.inspections.table.filter.status}
                 value={statusFilter}
                 onChange={e => {
                   setStatusFilter(e.target.value)
@@ -438,7 +438,7 @@ const WorkPermitsTypesListTable = () => {
                 }}
                 size='small'
               >
-                <MenuItem value=''>{dictionary['shared'].All || 'الكل'}</MenuItem>
+                <MenuItem value=''>{messages['shared'].All || 'الكل'}</MenuItem>
                 <MenuItem value='نشط'>{isAr ? 'نشط' : 'Active'}</MenuItem>
                 <MenuItem value='غير نشط'>{isAr ? 'غير نشط' : 'Not Active'}</MenuItem>
               </TextField>
@@ -508,7 +508,7 @@ const WorkPermitsTypesListTable = () => {
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  {dictionary['shared'].No_data_available}
+                  {messages['shared'].No_data_available}
                 </td>
               </tr>
             </tbody>
@@ -550,13 +550,13 @@ const WorkPermitsTypesListTable = () => {
         onClose={() => !isDeleting && setOpenDeleteDialog(false)}
         aria-labelledby='delete-dialog-title'
       >
-        <DialogTitle id='delete-dialog-title'>{dictionary['module_2'].critical[44]}</DialogTitle>
+        <DialogTitle id='delete-dialog-title'>{messages['module_2'].critical[44]}</DialogTitle>
         <DialogContent>
-          <DialogContentText>{dictionary['module_2'].critical[45]} </DialogContentText>
+          <DialogContentText>{messages['module_2'].critical[45]} </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
           <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {dictionary['module_2'].critical[46]}{' '}
+            {messages['module_2'].critical[46]}{' '}
           </Button>
           <Button
             onClick={handleDeleteInspectionType}
@@ -566,7 +566,7 @@ const WorkPermitsTypesListTable = () => {
             autoFocus
             startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
           >
-            {isDeleting ? dictionary['module_2'].critical[48] : dictionary['module_2'].critical[47]}
+            {isDeleting ? messages['module_2'].critical[48] : messages['module_2'].critical[47]}
           </Button>
         </DialogActions>
       </Dialog>

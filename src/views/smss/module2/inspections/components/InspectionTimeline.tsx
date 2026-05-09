@@ -31,6 +31,9 @@ interface InspectionTimelineProps {
   t: any
 }
 
+/** Palette keys used by timeline events; all have a `.main` color in MUI. */
+type TimelinePaletteColor = 'primary' | 'success' | 'info' | 'warning'
+
 const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
   data,
   isAr,
@@ -128,6 +131,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
   const TimelineEventCard = ({ event, index }: { event: typeof timelineEvents[0]; index: number }) => {
     const Icon = event.icon
     const isLast = index === timelineEvents.filter(e => e.condition).length - 1
+    const accentMain = theme.palette[event.color as TimelinePaletteColor].main
 
     return (
       <Fade in timeout={300 + index * 100}>
@@ -140,7 +144,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
               top: { xs: 56, sm: 64 },
               bottom: -32,
               width: 2,
-              background: `linear-gradient(to bottom, ${theme.palette[event.color as keyof typeof theme.palette].main}20, transparent)`,
+              background: `linear-gradient(to bottom, ${accentMain}20, transparent)`,
               zIndex: 0
             }} />
           )}
@@ -158,20 +162,20 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                 width: { xs: 56, sm: 64 },
                 height: { xs: 56, sm: 64 },
                 borderRadius: '16px',
-                background: `linear-gradient(135deg, ${theme.palette[event.color as keyof typeof theme.palette].main}15, ${theme.palette[event.color as keyof typeof theme.palette].main}05)`,
-                border: `2px solid ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.2)}`,
-                boxShadow: `0 4px 12px ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.15)}`,
+                background: `linear-gradient(135deg, ${accentMain}15, ${accentMain}05)`,
+                border: `2px solid ${alpha(accentMain, 0.2)}`,
+                boxShadow: `0 4px 12px ${alpha(accentMain, 0.15)}`,
                 transition: 'all 0.3s ease',
                 '&:hover': {
                   transform: 'scale(1.05)',
-                  boxShadow: `0 6px 20px ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.25)}`
+                  boxShadow: `0 6px 20px ${alpha(accentMain, 0.25)}`
                 }
               }}
             >
               <Icon 
                 size={24} 
                 style={{ 
-                  color: theme.palette[event.color as keyof typeof theme.palette].main,
+                  color: accentMain,
                   strokeWidth: 2
                 }} 
               />
@@ -185,7 +189,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                   width: 12,
                   height: 12,
                   borderRadius: '50%',
-                  bgcolor: theme.palette[event.color as keyof typeof theme.palette].main,
+                  bgcolor: accentMain,
                   border: '2px solid',
                   borderColor: 'background.paper',
                   animation: 'pulse 2s infinite'
@@ -200,7 +204,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                 flex: 1,
                 p: { xs: 3, sm: 4 },
                 borderRadius: '16px',
-                background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.02)})`,
+                background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${alpha(accentMain, 0.02)})`,
                 border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
                 position: 'relative',
                 overflow: 'hidden',
@@ -216,7 +220,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                   left: 0,
                   right: 0,
                   height: '3px',
-                  background: `linear-gradient(90deg, ${theme.palette[event.color as keyof typeof theme.palette].main}, ${alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.6)})`
+                  background: `linear-gradient(90deg, ${accentMain}, ${alpha(accentMain, 0.6)})`
                 }
               }}
             >
@@ -227,7 +231,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                     variant='h6' 
                     fontWeight={700}
                     sx={{ 
-                      color: theme.palette[event.color as keyof typeof theme.palette].main,
+                      color: accentMain,
                       fontSize: { xs: '1.1rem', sm: '1.25rem' }
                     }}
                   >
@@ -246,8 +250,8 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                   size='small'
                   label={event.color}
                   sx={{
-                    bgcolor: alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.1),
-                    color: theme.palette[event.color as keyof typeof theme.palette].main,
+                    bgcolor: alpha(accentMain, 0.1),
+                    color: accentMain,
                     fontWeight: 600,
                     fontSize: '0.75rem',
                     height: 24,
@@ -276,8 +280,8 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                     sx={{ 
                       width: 40, 
                       height: 40,
-                      bgcolor: alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.1),
-                      color: theme.palette[event.color as keyof typeof theme.palette].main,
+                      bgcolor: alpha(accentMain, 0.1),
+                      color: accentMain,
                       fontWeight: 600,
                       fontSize: '0.9rem'
                     }}
@@ -303,8 +307,8 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                       width: 40,
                       height: 40,
                       borderRadius: '12px',
-                      bgcolor: alpha(theme.palette[event.color as keyof typeof theme.palette].main, 0.1),
-                      color: theme.palette[event.color as keyof typeof theme.palette].main
+                      bgcolor: alpha(accentMain, 0.1),
+                      color: accentMain
                     }}
                   >
                     <event.content.stats.icon size={20} />
