@@ -1,7 +1,7 @@
 'use client'
 
 // React & Next Imports
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -18,7 +18,11 @@ import {
   Stack,
   CircularProgress,
   Button,
-  IconButton
+  IconButton,
+  Divider,
+  Avatar,
+  useTheme,
+  alpha
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 
@@ -37,7 +41,14 @@ import {
   ArrowLeft,
   ArrowRight,
   DownloadCloud,
-  HatGlasses
+  HatGlasses,
+  Trash2,
+  AlertTriangle,
+  CheckCircle2,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Clock
 } from 'lucide-react'
 
 // Context & Services
@@ -47,18 +58,30 @@ import jsPDF from 'jspdf'
 
 import html2canvas from 'html2canvas'
 
-import { result } from 'lodash'
-
-import { useDictionary } from '@/contexts/DictionaryContext'
-import type { InspectionChecklistItem, InspectionDataType } from '@/services/operations-safety-services/inspections'
-import {
-  getInspection,
-  getInspectionChecklistItems,
-  getInspectionTemplate
-} from '@/services/operations-safety-services/inspections'
+// Components
+import InspectionDetailContent from './InspectionDetailContent'
 import InspectionPerform from './InspectionPerform'
-import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import SafetyManager from './inspection-corrective-actions/SafetyManager'
+import InspectionHeader from './components/InspectionHeader'
+import InspectionExecution from './components/InspectionExecution'
+import InspectionResultsFindings from './components/InspectionResultsFindings'
+import InspectionTimeline from './components/InspectionTimeline'
+import InspectionOverview from './components/InspectionOverview'
+
+import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
+import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
+import type { InspectionChecklistItem, InspectionDataType } from '@/services/operations-safety-services/inspections'
+import { getDepartmentsCached } from '@/services/sharedCacheUtils'
+import { getInspectionTemplates, getInspectionTypes } from '@/services/operations-safety-services/inspections'
+import type { Department } from '@/server/queries/lookupQueries'
+import type { InspectionTemplateType, InspectionTypesDataType } from '@/services/operations-safety-services/inspections'
+import { InspectionDetailProvider, useInspectionDetail } from './InspectionDetailContext'
+import {
+  fetchInspectionDetails,
+  fetchInspectionChecklist,
+  fetchInspectionTemplateData
+} from './services/inspection-details.service'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
 import Corrector from './inspection-corrective-actions/Corrector'
@@ -67,18 +90,63 @@ import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
 import type { RootState } from '@/redux-store'
 import { useToast } from '../useToast'
 
-const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
+const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSuccess }: { 
+  id: string 
+  refreshTrigger?: number
+  onOperationSuccess?: () => void 
+}) => {
   // const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
   const user = useSelector(selectCurrentUser)
   const isSafetyManager = user?.user?.roles?.includes('SafetyManager') ?? false
   const isAdmin = user?.user?.roles?.includes('Admin') ?? false
+  const isInspector = user?.user?.roles?.includes('Inspector') ?? false
   const { showToast, ToastElement } = useToast()
 
   const router = useRouter()
   const { lang } = useParams()
-  const langValue = Array.isArray(lang) ? lang[0] : lang
-  const isAr = langValue === 'ar'
-  const dictionary = useDictionary()
+  const locale = useLocale()
+  const theme = useTheme()
+  const langValue = Array.isArray(lang) ? lang[0] : (lang ?? 'en')
+  const isAr = locale === 'ar'
+  const t = useInspectionTranslations()
+
+  // Lookup data for department and template name resolution
+  const [departments, setDepartments] = useState<Department[]>([])
+  const [templates, setTemplates] = useState<InspectionTemplateType[]>([])
+  const [inspectionTypes, setInspectionTypes] = useState<InspectionTypesDataType[]>([])
+
+  // Template name resolution function using inspection types
+  const resolveTemplateName = (templateId: string | null, fallbackName: string | null) => {
+    if (!templateId) return fallbackName ?? '—'
+    
+    // First try to find in templates
+    const template = templates.find(t => t.id === templateId)
+    if (template) {
+      return isAr ? (template.nameAr || template.name) : template.name
+    }
+    
+    // Fallback to inspection types if template not found
+    const inspectionType = inspectionTypes.find(type => type.id.toString() === templateId)
+    if (inspectionType) {
+      return isAr ? (inspectionType.nameAr || inspectionType.name) : inspectionType.name
+    }
+    
+    // Final fallback
+    return fallbackName ?? '—'
+  }
+
+  // Fetch lookup data once on mount
+  useEffect(() => {
+    getDepartmentsCached()
+      .then(setDepartments)
+      .catch(() => {})
+    getInspectionTemplates()
+      .then(setTemplates)
+      .catch(() => {})
+    getInspectionTypes()
+      .then(response => setInspectionTypes(response.items))
+      .catch(() => {})
+  }, [])
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -92,6 +160,8 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
   const [loading, setLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false)
   const [questions, setQuestions] = useState<InspectionChecklistItem[] | null>(null)
+  const [isPerformDialogOpen, setIsPerformDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
   // مرجع لتصوير قسم الـ Overview
   const reportRef = useRef<HTMLDivElement>(null)
@@ -109,21 +179,32 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
     return []
   })
 
-  // داخل InspectionDetails
+  // Debounced localStorage save to prevent excessive updates
+  const debouncedSaveToLocalStorage = useCallback(
+    (answers: any[]) => {
+      if (inspectionId) {
+        localStorage.setItem(`inspection_draft_${inspectionId}`, JSON.stringify(answers))
+      }
+    },
+    [inspectionId]
+  )
+
   useEffect(() => {
-    // نحفظ دائماً طالما أن هناك ID تفتيش، حتى لو كانت المصفوفة فارغة (لمسح المسودة بعد الإرسال)
-    if (inspectionId) {
-      localStorage.setItem(`inspection_draft_${inspectionId}`, JSON.stringify(localAnswers))
-    }
-  }, [localAnswers, inspectionId])
+    // Use timeout to debounce localStorage saves
+    const timeoutId = setTimeout(() => {
+      debouncedSaveToLocalStorage(localAnswers)
+    }, 500) // 500ms debounce
+
+    return () => clearTimeout(timeoutId)
+  }, [localAnswers, debouncedSaveToLocalStorage])
 
   // --- Fetch Data ---
   const fetchData = async (id: string, isSilent = false) => {
     try {
-      // ✅ لا تظهر اللودينج الكبير إذا كان التحديث صامتاً (خلفياً)
+      // ✅ لا تظهر اللودينغ الكبير إذا كان التحديث صامتاً (خلفياً)
       if (!isSilent) setLoading(true)
 
-      const res = await getInspection(id)
+      const res = await fetchInspectionDetails(id) // Use details service
 
       setData(res)
     } catch (error) {
@@ -131,7 +212,7 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
 
       if (!isSilent) {
         showToast(
-          isAr ? 'حدث خطأ أثناء جلب بيانات التفتيش' : 'An Error Occurred While Fetching Inspection Data',
+          t?.detail?.loadFailed || 'An error occurred while fetching inspection data',
           'error'
         )
       }
@@ -140,9 +221,52 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
     }
   }
 
+  // --- Handlers ---
+  const handleTabChange = (_: React.SyntheticEvent, newValue: string) => {
+    setActiveTab(newValue)
+  }
+
+  // Event handler for successful operations - refreshes data immediately
+  const handleOperationSuccess = () => {
+    // Immediately refresh inspection data to show new results
+    if (inspectionId) {
+      fetchData(inspectionId, true) // true for silent refresh (no loading indicator)
+    }
+    // Also notify parent container for any additional updates
+    onOperationSuccess?.()
+  }
+
+  // Memoize inspection data to prevent infinite re-renders
+  const inspectionDataForPerform = useMemo(() => {
+    if (!data) return null
+    
+    return {
+      id: data.id,
+      templateId: data.templateId,
+      templateName: data.templateName,
+      results: data.results?.map(result => ({
+        inspectionItemId: result.inspectionItemId,
+        value: result.value,
+        isCompliant: result.isCompliant,
+        note: result.note || undefined,
+        noteAr: result.noteAr || undefined,
+        imageUrl: result.imageUrl || undefined,
+        isAcceptedLocally: false,
+        isSavedInDB: true
+      })) || []
+    }
+  }, [data?.id, data?.templateId, data?.templateName, data?.results])
+
+  // Create a wrapper function that matches the expected signature for context
+  const refreshInspection = () => {
+    if (inspectionId) {
+      fetchData(inspectionId)
+    }
+  }
+
   useEffect(() => {
     if (typeof inspectionId === 'string') fetchData(inspectionId)
-  }, [inspectionId])
+  }, [inspectionId, refreshTrigger]) // Use refreshTrigger instead of refreshKey
 
   // دالة التصدير
   const handleExportPDF = async () => {
@@ -154,8 +278,8 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
 
     try {
       if (!questions) {
-        const { checklistId } = await getInspectionTemplate(data.templateId)
-        const questionsRes = await getInspectionChecklistItems(checklistId)
+        const { checklistId } = await fetchInspectionTemplateData(data.templateId) // Use details service
+        const questionsRes = await fetchInspectionChecklist(checklistId) // Use details service
 
         setQuestions(questionsRes)
       }
@@ -214,7 +338,7 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
       pdf.save(`Inspection-Report-${data?.inspectionNumber}.pdf`)
     } catch (error) {
       console.error('Export error:', error)
-      showToast(isAr ? 'عملية التصدير فشلت' : 'Export Failed', 'error')
+      showToast(t?.detail?.exportFailed || 'Export failed', 'error')
     } finally {
       setIsExporting(false)
     }
@@ -228,391 +352,122 @@ const InspectionDetails = ({ id: inspectionId }: { id: string }) => {
     )
   if (!data) return <Typography>No Data Found</Typography>
 
+  const handleRefreshInspection = () => {
+    fetchInspectionDetails(inspectionId)
+  }
+
   return (
-    <Grid container spacing={6}>
-      {/* ================= Header Section ================= */}
-      <Grid size={{ xs: 12 }}>
-        <Card sx={{ background: 'var(--c1-bg-linear)', border: '1px solid var(--mui-palette-divider)' }}>
-          <CardContent>
-            <Stack direction='row' justifyContent='space-between' alignItems='center' spacing={4}>
-              <Stack direction='row' alignItems='center' spacing={4}>
-                <IconButton
-                  onClick={() => router.back()}
-                  sx={{
-                    backgroundColor: 'rgba(var(--mui-palette-customColors-mainChannel), 0.04)',
-                    '&:hover': { backgroundColor: 'rgba(var(--mui-palette-customColors-mainChannel), 0.08)' },
-                    '& svg': {
-                      width: '32px',
-                      height: '32px'
-                    }
-                  }}
-                >
-                  {langValue === 'ar' ? <ArrowRight /> : <ArrowLeft />}
-                </IconButton>
+    <InspectionDetailProvider 
+      inspection={data}
+      refreshInspection={handleRefreshInspection}
+      departments={departments}
+      templates={templates}
+      inspectionTypes={inspectionTypes}
+    >
+      <Grid container spacing={6}>
+        {/* ================= Header Section ================= */}
+        <InspectionHeader
+          data={data}
+          langValue={langValue}
+          resolveTemplateName={resolveTemplateName}
+        />
 
-                <div className='flex items-center justify-center w-14 h-14 bg-[var(--mui-palette-primary-main)] rounded-full shadow-md text-white'>
-                  <InspectionPanel className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
-                </div>
-
-                <Box>
-                  <Typography variant='h4' className='font-bold mb-1'>
-                    {data.inspectionNumber}
-                  </Typography>
-                  <Typography variant='body1' color='text.secondary' className='flex items-center gap-1'>
-                    <Form size={16} /> {data.templateName}
-                  </Typography>
-                </Box>
-              </Stack>
-
-              <Chip
-                label={`${data.statusColor} ${langValue === 'ar' ? data.statusNameAr : data.statusName}`}
-                color={(data.statusColor as any) || 'primary'}
-                variant='tonal'
-                sx={{ fontWeight: 600, fontSize: '1rem', px: 2, height: 36 }}
-              />
-            </Stack>
-          </CardContent>
-        </Card>
-      </Grid>
-
-      {/* ================= Tabs Section ================= */}
-      <Grid size={{ xs: 12 }}>
-        <TabContext value={activeTab}>
-          <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 4 }}>
-            <TabList onChange={(_, val) => setActiveTab(val)} variant='scrollable' scrollButtons='auto'>
-              <Tab
-                value='overview'
-                label={isAr ? 'معلومات' : 'Information'}
-                icon={<FileText size={18} />}
-                iconPosition='start'
-              />
-              <Tab
-                value='execution'
-                label={isAr ? 'التنفيذ' : 'Execution'}
-                icon={<PlayCircle size={18} />}
-                iconPosition='start'
-              />
-              <Tab
-                value='corrective'
-                label={isAr ? 'الإجراءات التصحيحية' : 'Corrective actions'}
-                icon={<Settings2 size={18} />}
-                iconPosition='start'
-              />
-            </TabList>
-          </Box>
-
-          {/* --- Tab 1: Overview --- */}
-          <TabPanel value='overview' sx={{ p: 0 }}>
-            <Grid container spacing={6}>
-              <Grid size={12}>
-                {' '}
-                {/* تم تغيير العرض هنا ليأخذ المساحة كاملة */}
-                <Card sx={{ height: '100%' }}>
-                  <CardContent>
-                    <Stack direction='row' justifyContent='space-between' alignItems='center' sx={{ mb: 4, mt: -2 }}>
-                      <Typography variant='h6' sx={{ fontWeight: 600 }}>
-                        {langValue === 'ar' ? 'تفاصيل التفتيش' : 'Inspection Details'}
-                      </Typography>
-
-                      <Button
-                        variant='outlined'
-                        color='secondary'
-                        size='small'
-                        startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={18} />}
-                        onClick={handleExportPDF}
-                        disabled={isExporting}
-                      >
-                        {langValue === 'ar' ? 'تصدير PDF' : 'Export PDF'}
-                      </Button>
-                    </Stack>
-                    <Box ref={reportRef} sx={{ px: 3, py: 5, bgcolor: 'background.paper' }}>
-                      <Grid container spacing={4}>
-                        <InfoItem
-                          icon={<Form size={20} />}
-                          label={dictionary['module_2'].inspections['template-name']}
-                          value={data.templateName}
-                        />
-                        <InfoItem
-                          icon={<MapPin size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-location']}
-                          value={langValue === 'ar' ? data.locationAr : data.location}
-                        />
-                        <InfoItem
-                          icon={<Building2 size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-department']}
-                          value={data.departmentName}
-                        />
-                        <InfoItem
-                          icon={<User size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-inspector']}
-                          value={data.inspectorName}
-                        />
-                        <InfoItem
-                          icon={<Calendar size={20} />}
-                          label={dictionary['module_2'].inspections['scheduled-date']}
-                          value={new Date(data.scheduledDate).toLocaleString(langValue === 'ar' ? 'ar-EG' : 'en-EG', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            hour12: true
-                          })}
-                        />
-                        <InfoItem
-                          icon={<Info size={20} />}
-                          label={dictionary['module_2'].inspections['inspection-status']}
-                          value={langValue === 'ar' ? data.statusNameAr : data.statusName}
-                        />
-                        {/* <InfoItem icon={<Clock size={20} />} label='Start Time' value={data.startTime} /> */}
-                      </Grid>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            </Grid>
-          </TabPanel>
-
-          {/* --- قسم التصدير المخفي --- */}
-          <div
-            style={{
-              position: 'fixed', // ثابت لضمان عدم تأثره بالتمرير
-              top: 0,
-              left: 0,
-              width: '794px', // عرض ورقة A4 بالبكسل
-              zIndex: -1000,
-              opacity: 0,
-              pointerEvents: 'none'
-            }}
-          >
-            <div
-              ref={reportRef}
-              className='bg-white p-10 font-sans'
-              style={{
-                direction: 'rtl',
-                width: '794px', // تأكيد العرض هنا أيضاً
-                minHeight: '1123px', // طول A4 بالبكسل
-                display: 'block'
-              }}
-            >
-              {/* --- الهيدر الاحترافي  --- */}
-              <div className='flex justify-between items-center border-b-2 border-[#2092ec] pb-5 mb-8'>
-                <div className='flex items-center gap-5'>
-                  <img src={logoSrc} alt='EHSS Logo' className='h-[60px] w-auto object-contain' />
-                  <div className='text-right'>
-                    <h1 className='m-0 text-[#1a237e] text-2xl font-bold leading-tight'>تقرير تفتيش سلامة</h1>
-                    <p className='m-0 text-[#666] text-base whitespace-pre-wrap'>
-                      رقم التفتيش: <span className='inline-block'>{data.inspectionNumber}</span>
-                    </p>
-                  </div>
-                </div>
-                <div className='text-left'>
-                  <p className='m-0 text-sm font-bold text-[#1a237e]'>تاريخ التقرير</p>
-                  <p className='m-0 text-sm text-[#1a237e]'>{new Date().toLocaleDateString('ar-EG')}</p>
-                </div>
-              </div>
-
-              {/* --- الجدول الأول: المعلومات العامة --- */}
-              <h1 className='m-0 text-[#1a237e] text-2xl font-bold leading-tight'>معلومات التفتيش:</h1>
-              <table className='w-full border-collapse mt-5' style={{ tableLayout: 'fixed' }}>
-                <thead>
-                  <tr className='bg-[#1a237e] text-white' style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>البند</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>المعلومات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    { label: 'نموذج التفتيش', value: data.templateName },
-                    { label: 'موقع العمل', value: langValue === 'ar' ? data.locationAr : data.location },
-                    { label: 'القسم المسؤول', value: data.departmentName },
-                    { label: 'اسم المفتش', value: data.inspectorName },
-                    { label: 'حالة التفتيش', value: langValue === 'ar' ? data.statusNameAr : data.statusName }
-                  ].map((row, index) => (
-                    <tr key={index} className='bg-white' style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {row.label}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {row.value || '---'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {/* --- الجدول الثاني: نتائج التفتيش --- */}
-              <h1 className='mt-10 text-[#1a237e] text-2xl font-bold leading-tight'>نتائج التفتيش:</h1>
-              <table className='w-full border-collapse mt-5' style={{ tableLayout: 'fixed' }}>
-                <thead>
-                  <tr className='bg-[#1a237e] text-white' style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>النتيجة</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الاختبار</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الحالة</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الملاحظات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.results.map((result, index) => {
-                    const questionData = questions?.find(q => q.id === result.inspectionItemId)
-
-                    return (
-                      <tr
-                        key={result.id}
-                        className='bg-white'
-                        style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}
-                      >
-                        <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                          {index + 1}
-                        </td>
-                        <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                          {questionData?.textAr}
-                        </td>
-                        <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                          {result.isCompliant ? 'مطابق' : 'غير مطابق'}
-                        </td>
-                        <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                          {result.noteAr || 'لا يوجد'}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-
-              {/* --- الجدول الثالث: المخالفات والإجراءات التصحيحية --- */}
-              <h1 className='mt-10 text-[#1a237e] text-2xl font-bold leading-tight'>مخالفات التفتيش:</h1>
-              <table className='w-full border-collapse mt-5' style={{ tableLayout: 'fixed' }}>
-                <thead>
-                  <tr className='bg-[#1a237e] text-white' style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>المخالفة</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الوصف</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الخطورة</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>التصحيح المطلوب</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الجهة المسند إليها التصحيح</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الموعد المجدول</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>ملاحظات المصحح</th>
-                    <th className='p-3 text-right border border-[#2092ec] font-bold'>الحالة</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.findings.map((finding, index) => (
-                    <tr
-                      key={finding.id}
-                      className='bg-white'
-                      style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}
-                    >
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {index + 1}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {finding.descriptionAr}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {finding.severity}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {finding.correctiveActionAr}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {finding.assignedToUserName
-                          ? `الموظف: ${finding.assignedToUserName}`
-                          : finding.assignedToDepartmentName
-                            ? `قسم: ${finding.assignedToDepartmentName}`
-                            : ''}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {new Date(finding.dueDate).toLocaleString('ar-EG', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: true
-                        })}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {finding.completionNoteAr}
-                      </td>
-                      <td className='p-4 border border-[#dee2e6] font-bold text-[#292929] whitespace-pre-wrap wrap-break-word'>
-                        {finding.correctiveStatusNameAr}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {/* --- الفوتر --- */}
-              <div className='mt-4 pt-5 text-center text-[12px] text-[#777]'>
-                <p className='mb-1 leading-relaxed'>
-                  هذا المستند صادر عن نظام إدارة السلامة والصحة المهنية (EHSS Management System)
-                </p>
-                <p>© {new Date().getFullYear()} جميع الحقوق محفوظة </p>
-              </div>
-            </div>
-          </div>
-
-          {/* --- Tab 2: Execution (المكان الذي ستضع فيه كودك) --- */}
-          <TabPanel value='execution' sx={{ p: 0 }}>
-            <Card>
-              <CardContent>
-                {!data.isInspectorSigned && (
-                  <OpenDialogOnElementClick
-                    element={Button}
-                    elementProps={{
-                      ...buttonProps(dictionary['module_2'].inspections['inspection-perform'], 'primary', 'contained'),
-                      className: 'h-full min-w-[60px] mx-2'
-                    }}
-                    dialog={InspectionPerform}
-                    dialogProps={{
-                      inspectionData: data,
-                      localAnswers,
-                      setLocalAnswers,
-                      onSuccess: () => fetchData(inspectionId) // إعادة جلب البيانات بعد الإغلاق بنجاح
-                    }}
+        {/* ================= Tabs Section ================= */}
+        <Grid size={{ xs: 12 }}>
+          <Card sx={{ border: '1px solid var(--mui-palette-divider)' }}>
+            <CardContent>
+              <TabContext value={activeTab}>
+                <TabList onChange={handleTabChange} variant='scrollable' scrollButtons='auto'>
+                  <Tab
+                    icon={<i className='ri-file-info-line' />}
+                    iconPosition='start'
+                    label={t?.detail?.tabs?.overview || 'Overview'}
+                    value='overview'
                   />
-                )}
-                {data.isInspectorSigned && (
-                  <Inspector inspectionId={data.id} templateId={data.templateId} results={data.results} />
-                )}
-              </CardContent>
-            </Card>
-          </TabPanel>
+                  <Tab
+                    icon={<i className='ri-search-eye-line' />}
+                    iconPosition='start'
+                    label={t?.detail?.tabs?.findings || 'Findings'}
+                    value='findings'
+                  />
+                  {(isAdmin || isSafetyManager || isInspector) && (
+                    <Tab
+                      icon={<PlayCircle />}
+                      iconPosition='start'
+                      label={t?.detail?.tabs?.execution || 'Execution'}
+                      value='execution'
+                    />
+                  )}
+                  {(isAdmin || isSafetyManager || isInspector) && (
+                    <Tab
+                      icon={<Settings2 />}
+                      iconPosition='start'
+                      label={isAr ? 'إدارة النتائج والمخالفات' : 'Inspection Results & Findings Management'}
+                      value='results-findings'
+                    />
+                  )}
+                                    <Tab
+                    icon={<i className='ri-history-line' />}
+                    iconPosition='start'
+                    label={t?.detail?.tabs?.history || 'History'}
+                    value='history'
+                  />
+                </TabList>
 
-          {/* --- Tab 3: Corrective Actions --- */}
-          <TabPanel value='corrective' sx={{ p: 0 }}>
-            <Card>
-              <CardContent>
-                <SafetyManager
-                  inspectionId={inspectionId}
-                  inspectionData={data}
-                  onSuccess={id => fetchData(id, true)}
-                />
-              </CardContent>
-            </Card>
-          </TabPanel>
-        </TabContext>
+                <TabPanel value='overview'>
+                  <InspectionDetailContent />
+                </TabPanel>
+
+                <TabPanel value='findings'>
+                  <SafetyManager inspectionId={inspectionId} inspectionData={data} />
+                </TabPanel>
+
+                {(isAdmin || isSafetyManager || isInspector) && (
+                  <TabPanel value='execution'>
+                  <InspectionExecution
+                    data={data}
+                    isAr={isAr}
+                    t={t}
+                    isPerformDialogOpen={isPerformDialogOpen}
+                    setIsPerformDialogOpen={setIsPerformDialogOpen}
+                    inspectionDataForPerform={inspectionDataForPerform}
+                    localAnswers={localAnswers}
+                    setLocalAnswers={setLocalAnswers}
+                    handleOperationSuccess={handleOperationSuccess}
+                    isAdmin={isAdmin}
+                    isSafetyManager={isSafetyManager}
+                    isInspector={isInspector}
+                    showToast={showToast}
+                  />
+                </TabPanel>
+                )}
+
+                {(isAdmin || isSafetyManager || isInspector) && (
+                  <TabPanel value='results-findings'>
+                  <InspectionResultsFindings
+                    data={data}
+                    inspectionId={inspectionId}
+                    t={t}
+                  />
+                </TabPanel>
+                )}
+
+                
+                <TabPanel value='history'>
+                  <InspectionTimeline
+                    data={data}
+                    isAr={isAr}
+                    t={t}
+                  />
+                </TabPanel>
+              </TabContext>
+            </CardContent>
+          </Card>
+        </Grid>
       </Grid>
       {ToastElement}
-    </Grid>
+    </InspectionDetailProvider>
   )
 }
-
-// --- مكون فرعي لعرض بنود المعلومات بشكل مرتب ---
-const InfoItem = ({ icon, label, value }: { icon: any; label: string; value: string }) => (
-  <Grid size={{ xs: 12, sm: 6 }}>
-    <Stack direction='row' spacing={3} alignItems='center'>
-      <Box sx={{ color: 'text.secondary' }}>{icon}</Box>
-      <Box>
-        <Typography variant='caption' color='text.disabled' sx={{ display: 'block', textTransform: 'uppercase' }}>
-          {label}
-        </Typography>
-        <Typography variant='body1' className='font-medium'>
-          {value || 'N/A'}
-        </Typography>
-      </Box>
-    </Stack>
-  </Grid>
-)
 
 export default InspectionDetails

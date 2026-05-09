@@ -4,13 +4,13 @@ import { FileKey, InspectionPanel } from 'lucide-react'
 
 import classNames from 'classnames'
 
-import { useDictionary } from '@/contexts/DictionaryContext'
+import { useLocaleMessages } from '@/hooks/useLocaleMessages'
 import { useSettings } from '@/@core/hooks/useSettings'
 
 import WorkPermitsListTable from './WorkPermitsListTable'
 
 export default function WorkPermits() {
-  const dictionary = useDictionary()
+  const messages = useLocaleMessages()
   const { settings } = useSettings()
 
   return (
@@ -32,7 +32,7 @@ export default function WorkPermits() {
               </div>
               <div>
                 <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
-                  {dictionary['module_2'].workPermits.title}
+                  {messages.module_2.workPermits.title}
                 </h1>
               </div>
             </div>

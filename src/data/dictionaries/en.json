@@ -817,6 +817,13 @@
     "nameAr": "Arabic Name",
     "nameEn": "English Name",
     "order": "Order",
+    "sections": "Sections",
+    "checklist": "Checklist",
+    "checklistSubtitle": "Checklist Subtitle",
+    "location": "Location",
+    "locationSubtitle": "Location Subtitle",
+    "noteEnglish": "English Note",
+    "noteArabic": "Arabic Note",
     "actions": "Actions",
     "edit": "Edit",
     "delete": "Delete",
@@ -1867,42 +1874,388 @@
   },
   "module_2": {
     "inspections": {
-      "inspections": "Inspections",
-      "inspections-list": "Inspections List #",
-      "inspection-number": "Number",
-      "inspection-type": "Inspection Type",
-      "inspection-checklist": "Inspection Checklist",
-      "inspection-location": "Location",
-      "inspection-inspector": "Inspector",
-      "inspection-date": "Date",
-      "inspection-status": "Status",
-      "add-new-inspection": "Add new inspection",
-      "edit-inspection": "Edit Inspection",
-      "add-new-inspection-template": "Add new inspection template",
-      "search-inspections": "Search for inspections",
-      "template-name": "Template Name",
-      "scheduled-date": "Scheduled Date",
-      "inspection-department": "Inspection Department",
-      "inspection-statuses": {
-        "open": "Open",
-        "in-progress": "In Progress",
-        "pending": "Pending",
-        "closed": "Closed"
+      "common": {
+        "noResults": "No Results Found",
+        "noResultsHint": "Try adjusting your search or filter to find what you're looking for.",
+        "refresh": "Refresh",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "edit": "Edit",
+        "view": "View",
+        "save": "Save",
+        "add": "Add",
+        "create": "Create",
+        "update": "Update",
+        "updated": "Updated",
+        "close": "Close",
+        "back": "Back",
+        "next": "Next",
+        "print": "Print",
+        "export": "Export",
+        "loading": "Loading...",
+        "saving": "Saving...",
+        "deleting": "Deleting...",
+        "notSpecified": "Not Specified",
+        "unknown": "Unknown",
+        "results": "Result",
+        "resultsPlural": "Results",
+        "confirmDeleteTitle": "Confirm Delete",
+        "confirmDeleteMessage": "Are you sure you want to delete this inspection? This action cannot be undone.",
+        "deleteSuccess": "Inspection deleted successfully",
+        "deleteFailed": "Failed to delete inspection",
+        "loadFailed": "Failed to load inspections",
+        "saveFailed": "Failed to save inspection",
+        "notFound": "Inspection not found",
+        "yes": "Yes",
+        "no": "No",
+        "inspection": "Inspection",
+        "user": "User",
+        "department": "Department",
+        "assign": "Assign"
       },
-      "name-ar": "Name Arabic",
-      "name-en": "Name English",
-      "description-ar": "Description Arabic",
-      "description-en": "Description English",
-      "perform": "Perform",
-      "inspection-perform": "Start The Inspection Process",
-      "items-closed": "Completed",
-      "from": "from",
-      "cancel": "Cancel",
-      "saving": "Saving...",
-      "ending-inspection": "End and Save",
-      "retry": "Retry",
-      "inspection-perform-error": "Unable to start the inspection process",
-      "inspection-perform-loading": "Initiating a new inspection session..."
+      "enums": {
+        "status": {
+          "1": "Open",
+          "2": "In Progress",
+          "3": "Pending",
+          "4": "Closed"
+        },
+        "type": {
+          "1": "Routine",
+          "2": "Follow-up",
+          "3": "Special",
+          "4": "Emergency"
+        },
+        "priority": {
+          "1": "Low",
+          "2": "Medium",
+          "3": "High",
+          "4": "Critical"
+        }
+      },
+      "table": {
+        "title": "Inspections",
+        "filters": "Filters",
+        "search": "Search",
+        "addNew": "Add New Inspection",
+        "export": "Export",
+        "noInspections": "No Inspections Available",
+        "noInspectionsHint": "Create your first inspection to get started",
+        "columns": {
+          "number": "Number",
+          "type": "Type",
+          "location": "Location",
+          "inspector": "Inspector",
+          "date": "Date",
+          "status": "Status",
+          "department": "Department",
+          "actions": "Actions"
+        },
+        "actions": {
+          "view": "View",
+          "edit": "Edit",
+          "delete": "Delete",
+          "perform": "Perform"
+        },
+        "filter": {
+          "label": "Filters",
+          "searchLabel": "Search inspections...",
+          "clearAll": "Clear All",
+          "status": "Status",
+          "inspector": "Inspector",
+          "department": "Department",
+          "type": "Type",
+          "fromDate": "From Date",
+          "toDate": "To Date",
+          "allStatuses": "All Statuses",
+          "allInspectors": "All Inspectors",
+          "allDepartments": "All Departments",
+          "allTypes": "All Types"
+        },
+        "delete": {
+          "title": "Delete Inspection",
+          "message": "Are you sure you want to delete this inspection? This action cannot be undone.",
+          "success": "Inspection deleted successfully",
+          "failed": "Failed to delete inspection"
+        },
+        "snackbar": {
+          "created": "Inspection created successfully",
+          "updated": "Inspection updated successfully",
+          "deleted": "Inspection deleted successfully",
+          "loadFailed": "Failed to load inspections",
+          "statusUpdated": "Inspection status updated successfully",
+          "statusUpdateFailed": "Failed to update inspection status"
+        }
+      },
+      "detail": {
+        "tabs": {
+          "overview": "Overview",
+          "findings": "Findings",
+          "execution": "Execution",
+          "attachments": "Attachments",
+          "history": "History"
+        },
+        "breadcrumb": "Inspection Details",
+        "print": "Print Inspection",
+        "export": "Export Inspection",
+        "loadFailed": "Failed to load inspection details",
+        "notFound": "Inspection not found",
+        "executionDescription": "Execute the inspection by answering checklist items and providing evidence.",
+        "tabs": {
+          "overview": "Overview",
+          "findings": "Findings",
+          "execution": "Inspection Execution",
+          "resultsFindings": "Inspection Results & Findings Management",
+          "history": "Inspection Timeline"
+        },
+        "execution": {
+          "descriptions": {
+            "viewResults": "View executed inspection results with compliance indicators and details",
+            "continue": "Continue inspection execution or complete remaining items",
+            "start": "Execute the inspection by answering checklist items and providing evidence."
+          },
+          "actions": {
+            "start": "Start Inspection Execution",
+            "continue": "Continue Inspection"
+          },
+          "status": {
+            "compliant": "Compliant",
+            "nonCompliant": "Non-compliant",
+            "notSpecified": "Not specified"
+          },
+          "item": "Item",
+          "itemsInspected": "items inspected",
+          "template": "Template",
+          "unknown": "Unknown",
+          "errors": {
+            "invalidData": "Invalid inspection data. Please refresh the page.",
+            "consoleInfo": "Please check the browser console for detailed error information and try again."
+          }
+        },
+        "resultsFindings": {
+          "title": "Inspection Results & Findings Management",
+          "noResults": "No inspection results available",
+          "executeFirst": "Execute the inspection first to manage results and findings"
+        },
+        "timeline": {
+          "title": "Inspection Timeline",
+          "description": "Track all actions performed on this inspection with dates and signatures.",
+          "created": "Inspection Created",
+          "executionStarted": "Execution Started",
+          "executionCompleted": "Execution Completed",
+          "findingsIdentified": "Findings Identified",
+          "inspector": "Inspector",
+          "open": "Open",
+          "closed": "Closed",
+          "noActivity": "No activity yet",
+          "noActivityDescription": "Inspection activity timeline will appear here"
+        }
+      },
+      "form": {
+        "addTitle": "Add New Inspection",
+        "editTitle": "Edit Inspection",
+        "addDescription": "Create a new inspection record",
+        "editDescription": "Update inspection information",
+        "addTemplateTitle": "Add New Inspection Template",
+        "addTemplateDescription": "Create a new inspection template for recurring inspections",
+        "fields": {
+          "number": "Inspection Number",
+          "type": "Inspection Type",
+          "location": "Location",
+          "inspector": "Inspector",
+          "date": "Inspection Date",
+          "department": "Department",
+          "status": "Status",
+          "notes": "Notes",
+          "checklist": "Inspection Checklist",
+          "name": "Name (English)",
+          "nameAr": "Name (Arabic)",
+          "description": "Description (English)",
+          "descriptionAr": "Description (Arabic)",
+          "noteEnglish": "Note (English)",
+          "noteArabic": "Note (Arabic)",
+          "documentaryImage": "Documentary Image",
+          "responsibleSignature": "Responsible Signature",
+          "signatureDescription": "Please provide your signature to confirm the inspection results"
+        },
+        "validation": {
+          "required": "This field is required",
+          "invalidDate": "Invalid date format",
+          "invalidNumber": "Invalid number format"
+        },
+        "sections": {
+          "basic": "Basic Information",
+          "basicInfo": "Basic Information",
+          "basicInfoDesc": "Enter the template name and description",
+          "details": "Inspection Details",
+          "assignment": "Assignment",
+          "scheduling": "Scheduling",
+          "configuration": "Configuration",
+          "configurationDesc": "Select inspection type and checklist"
+        }
+      },
+      "actions": {
+        "create": "Create Inspection",
+        "edit": "Edit Inspection",
+        "delete": "Delete Inspection",
+        "view": "View Inspection",
+        "perform": "Perform Inspection",
+        "close": "Close Inspection",
+        "reopen": "Reopen Inspection",
+        "approve": "Approve",
+        "reject": "Reject",
+        "assign": "Assign",
+        "export": "Export",
+        "print": "Print",
+        "addNewUser": "Add New User",
+        "approveAnswer": "Approve Answer",
+        "editAnswer": "Edit Answer"
+      },
+      "messages": {
+        "created": "Inspection created successfully",
+        "updated": "Inspection updated successfully",
+        "deleted": "Inspection deleted successfully",
+        "statusUpdated": "Inspection status updated successfully",
+        "approved": "Inspection approved successfully",
+        "rejected": "Inspection rejected successfully",
+        "assigned": "Inspection assigned successfully",
+        "closed": "Inspection closed successfully",
+        "reopened": "Inspection reopened successfully",
+        "performStarted": "Inspection process started",
+        "performError": "Unable to start the inspection process",
+        "noQuestions": "No questions available for this inspection.",
+        "loadFailed": "Failed to load inspection",
+        "alreadySubmitted": "This item has already been submitted and cannot be modified.",
+        "finalizingUpload": "Finalizing upload..."
+      },
+      "status": {
+        "open": "Open",
+        "inProgress": "In Progress",
+        "pending": "Pending",
+        "closed": "Closed",
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "progress": {
+        "processing": "Processing {current} of {total}"
+      },
+      "type": {
+        "routine": "Routine",
+        "followUp": "Follow-up",
+        "special": "Special",
+        "emergency": "Emergency",
+        "audit": "Audit"
+      },
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "findings": {
+        "title": "Findings",
+        "addFinding": "Add Finding",
+        "editFinding": "Edit Finding",
+        "deleteFinding": "Delete Finding",
+        "noFindings": "No Findings",
+        "noFindingsHint": "No findings have been recorded for this inspection",
+        "notes": "Notes",
+        "resultDate": "Result Date",
+        "adoptingData": "Finding Adopting Data",
+        "status": {
+          "compliant": "Compliant",
+          "notCompliant": "Not Compliant",
+          "open": "Open",
+          "inProgress": "In Progress",
+          "resolved": "Resolved",
+          "closed": "Closed",
+          "adoptedFinding": "Adopted Finding",
+          "assigned": "Assigned",
+          "waitingForCorrector": "Waiting For Corrector Assigning"
+        },
+        "fields": {
+          "descriptionAr": "Description (AR)",
+          "description": "Description",
+          "severity": "Severity"
+        },
+        "actions": {
+          "adoptAsFinding": "Adopt as Finding",
+          "saveAndAdopt": "Save And Adopt",
+          "resolve": "Resolve",
+          "close": "Close",
+          "reopen": "Reopen"
+        },
+        "imagePreview": {
+          "title": "Inspection Image",
+          "fileType": "Image File",
+          "description": "Description",
+          "descriptionText": "Attached image for inspection result showing the condition of the inspected item",
+          "openImage": "Open Image",
+          "image": "Image"
+        },
+        "correctiveActions": {
+          "title": "Corrective Actions",
+          "add": "Add Corrective Action",
+          "edit": "Edit Corrective Action",
+          "delete": "Delete Corrective Action",
+          "status": "Status",
+          "assignedTo": "Assigned To",
+          "dueDate": "Due Date",
+          "completed": "Completed",
+          "correctiveActionAr": "Corrective Action (Arabic)",
+          "correctiveAction": "Corrective Action (English)",
+          "attachedPhotos": "Attached Photos Of The Finding"
+        }
+      },
+      "user": {
+        "fields": {
+          "fullNameAr": "Full Name (Arabic)",
+          "fullName": "Full Name (English)",
+          "email": "Email",
+          "password": "Password",
+          "department": "Department"
+        }
+      },
+      "attachments": {
+        "title": "Attachments",
+        "addAttachment": "Add Attachment",
+        "removeAttachment": "Remove Attachment",
+        "noAttachments": "No Attachments",
+        "types": {
+          "image": "Image",
+          "document": "Document",
+          "video": "Video",
+          "other": "Other"
+        }
+      },
+      "statistics": {
+        "title": "Inspection Statistics",
+        "subtitle": "Overview of inspection activities and performance",
+        "loadFailed": "Failed to load statistics",
+        "noData": "No data available",
+        "cards": {
+          "totalInspections": "Total Inspections",
+          "openInspections": "Open Inspections",
+          "closedInspections": "Closed Inspections",
+          "completionRate": "Completion Rate",
+          "totalFindings": "Total Findings",
+          "openFindings": "Open Findings"
+        },
+        "charts": {
+          "inspectionsByType": "Inspections by Type",
+          "inspectionsByStatus": "Inspections by Status",
+          "inspectionsByDepartment": "Inspections by Department",
+          "findingsTrend": "Findings Trend"
+        },
+        "filters": {
+          "dateRange": "Date Range",
+          "department": "Department",
+          "inspector": "Inspector",
+          "type": "Type"
+        }
+      }
     },
     "critical": {
       "1": "Inspection Statistics Dashboard",
@@ -4855,6 +5208,391 @@
           "description": "Safety budget allocation and expenditure report"
         }
       }
+    }
+  },
+  "inspectionModule": {
+    "common": {
+      "noResults": "No Results Found",
+      "noResultsHint": "Try adjusting your search or filter to find what you're looking for.",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "view": "View",
+      "save": "Save",
+      "add": "Add",
+      "create": "Create",
+      "update": "Update",
+      "updated": "Updated",
+      "close": "Close",
+      "back": "Back",
+      "next": "Next",
+      "print": "Print",
+      "export": "Export",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "notSpecified": "Not Specified",
+      "unknown": "Unknown",
+      "results": "Result",
+      "resultsPlural": "Results",
+      "user": "User",
+      "department": "Department",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this inspection? This action cannot be undone.",
+      "deleteSuccess": "Inspection deleted successfully",
+      "deleteFailed": "Failed to delete inspection",
+      "loadFailed": "Failed to load inspections",
+      "saveFailed": "Failed to save inspection",
+      "notFound": "Inspection not found",
+      "endAndSave": "End and Save",
+      "inspection": "Inspection",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "enums": {
+      "status": {
+        "1": "Open",
+        "2": "In Progress",
+        "3": "Pending",
+        "4": "Closed"
+      },
+      "type": {
+        "1": "Routine",
+        "2": "Follow-up",
+        "3": "Special",
+        "4": "Emergency"
+      },
+      "priority": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High",
+        "4": "Critical"
+      }
+    },
+    "table": {
+      "title": "Inspections",
+      "filters": "Filters",
+      "search": "Search",
+      "addNew": "Add New Inspection",
+      "export": "Export",
+      "noInspections": "No Inspections Available",
+      "noInspectionsHint": "Create your first inspection to get started",
+      "columns": {
+        "number": "Number",
+        "type": "Type",
+        "location": "Location",
+        "inspector": "Inspector",
+        "date": "Date",
+        "status": "Status",
+        "department": "Department",
+        "actions": "Actions"
+      },
+      "fields": {
+        "number": "Number",
+        "type": "Type",
+        "location": "Location",
+        "inspector": "Inspector",
+        "date": "Date",
+        "department": "Department",
+        "status": "Status",
+        "notes": "Notes",
+        "checklist": "Checklist",
+        "name": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "description": "Description (English)",
+        "descriptionAr": "Description (Arabic)"
+      },
+      "actions": {
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "perform": "Perform"
+      },
+      "filter": {
+        "label": "Filters",
+        "searchLabel": "Search inspections...",
+        "clearAll": "Clear All",
+        "status": "Status",
+        "inspector": "Inspector",
+        "department": "Department",
+        "type": "Type",
+        "fromDate": "From Date",
+        "toDate": "To Date",
+        "allStatuses": "All Statuses",
+        "allInspectors": "All Inspectors",
+        "allDepartments": "All Departments",
+        "allTypes": "All Types"
+      },
+      "delete": {
+        "title": "Delete Inspection",
+        "message": "Are you sure you want to delete this inspection? This action cannot be undone.",
+        "success": "Inspection deleted successfully",
+        "failed": "Failed to delete inspection"
+      },
+      "pagination": {
+        "rowsPerPage": "Rows per page",
+        "of": "of"
+      },
+      "snackbar": {
+        "created": "Inspection created successfully",
+        "updated": "Inspection updated successfully",
+        "deleted": "Inspection deleted successfully",
+        "loadFailed": "Failed to load inspections",
+        "statusUpdated": "Inspection status updated successfully",
+        "statusUpdateFailed": "Failed to update inspection status"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "findings": "Findings",
+        "attachments": "Attachments",
+        "history": "History"
+      },
+      "breadcrumb": "Inspection Details",
+      "print": "Print Inspection",
+      "export": "Export Inspection",
+      "loadFailed": "Failed to load inspection details",
+      "notFound": "Inspection not found"
+    },
+    "form": {
+      "addTitle": "Add New Inspection",
+      "editTitle": "Edit Inspection",
+      "addDescription": "Create a new inspection record",
+      "editDescription": "Update inspection information",
+      "addTemplateTitle": "Add New Inspection Template",
+      "addTemplateDescription": "Create a new inspection template for recurring inspections",
+      "fields": {
+        "number": "Inspection Number",
+        "type": "Inspection Type",
+        "location": "Location",
+        "inspector": "Inspector",
+        "date": "Inspection Date",
+        "department": "Department",
+        "status": "Status",
+        "notes": "Notes",
+        "checklist": "Inspection Checklist",
+        "name": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "description": "Description (English)",
+        "descriptionAr": "Description (Arabic)"
+      },
+      "validation": {
+        "required": "This field is required",
+        "invalidDate": "Invalid date format",
+        "invalidNumber": "Invalid number format"
+      },
+      "sections": {
+        "basic": "Basic Information",
+        "basicInfo": "Basic Information",
+        "basicInfoDesc": "Enter the template name and description",
+        "details": "Inspection Details",
+        "assignment": "Assignment",
+        "scheduling": "Scheduling",
+        "configuration": "Configuration",
+        "configurationDesc": "Select inspection type and checklist"
+      }
+    },
+    "actions": {
+      "create": "Create Inspection",
+      "edit": "Edit Inspection",
+      "delete": "Delete Inspection",
+      "view": "View Inspection",
+      "perform": "Perform Inspection",
+      "close": "Close Inspection",
+      "reopen": "Reopen Inspection",
+      "approve": "Approve",
+      "reject": "Reject",
+      "assign": "Assign",
+      "export": "Export",
+      "print": "Print",
+      "editAnswer": "Edit Answer",
+      "approveAnswer": "Approve Answer",
+      "addNewUser": "Add New User"
+    },
+    "messages": {
+      "created": "Inspection created successfully",
+      "updated": "Inspection updated successfully",
+      "deleted": "Inspection deleted successfully",
+      "statusUpdated": "Inspection status updated successfully",
+      "approved": "Inspection approved successfully",
+      "rejected": "Inspection rejected successfully",
+      "assigned": "Inspection assigned successfully",
+      "closed": "Inspection closed successfully",
+      "reopened": "Inspection reopened successfully",
+      "performStarted": "Inspection process started",
+      "performError": "Unable to start the inspection process"
+    },
+    "status": {
+      "open": "Open",
+      "inProgress": "In Progress",
+      "pending": "Pending",
+      "closed": "Closed",
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "type": {
+      "routine": "Routine",
+      "followUp": "Follow-up",
+      "special": "Special",
+      "emergency": "Emergency",
+      "audit": "Audit"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "findings": {
+      "title": "Findings",
+      "addFinding": "Add Finding",
+      "editFinding": "Edit Finding",
+      "deleteFinding": "Delete Finding",
+      "noFindings": "No Findings",
+      "noFindingsHint": "No findings have been recorded for this inspection",
+      "status": {
+        "open": "Open",
+        "inProgress": "In Progress",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "actions": {
+        "resolve": "Resolve",
+        "close": "Close",
+        "reopen": "Reopen"
+      },
+      "correctiveActions": {
+        "title": "Corrective Actions",
+        "add": "Add Corrective Action",
+        "edit": "Edit Corrective Action",
+        "delete": "Delete Corrective Action",
+        "status": "Status",
+        "assignedTo": "Assigned To",
+        "dueDate": "Due Date",
+        "completed": "Completed"
+      }
+    },
+    "attachments": {
+      "title": "Attachments",
+      "addAttachment": "Add Attachment",
+      "removeAttachment": "Remove Attachment",
+      "noAttachments": "No Attachments",
+      "types": {
+        "image": "Image",
+        "document": "Document",
+        "video": "Video",
+        "other": "Other"
+      }
+    },
+    "statistics": {
+      "title": "Inspection Statistics",
+      "subtitle": "Overview of inspection activities and performance",
+      "loadFailed": "Failed to load statistics",
+      "noData": "No data available",
+      "cards": {
+        "totalInspections": "Total Inspections",
+        "openInspections": "Open Inspections",
+        "closedInspections": "Closed Inspections",
+        "completionRate": "Completion Rate",
+        "totalFindings": "Total Findings",
+        "openFindings": "Open Findings",
+        "today": "Today",
+        "inspections": "Inspections",
+        "compliant": "Compliant Results",
+        "results": "Results",
+        "total": "Total",
+        "closed": "Closed Inspections"
+      },
+      "charts": {
+        "inspectionsByType": "Inspections by Type",
+        "inspectionsByStatus": "Inspections by Status",
+        "inspectionsByDepartment": "Inspections by Department",
+        "findingsTrend": "Findings Trend"
+      },
+      "filters": {
+        "from": "From Date",
+        "to": "To Date"
+      },
+      "actions": {
+        "apply": "Apply Filters"
+      },
+      "status": {
+        "inProgress": "In Progress"
+      },
+      "findings": {
+        "title": "Findings Overview",
+        "approved": "Approved",
+        "approvedText": "Approved findings",
+        "totalText": "out of",
+        "totalFindings": "total findings"
+      },
+      "monthly": {
+        "open": "Open",
+        "inProgress": "In Progress"
+      },
+      "findingsTable": {
+        "title": "Findings by Department",
+        "subtitle": "Detailed breakdown of findings across departments",
+        "department": "Department",
+        "total": "Total",
+        "approved": "Approved",
+        "pending": "Pending"
+      },
+      "severityDistribution": {
+        "title": "Severity Distribution",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "topInspectors": {
+        "title": "Top Inspectors",
+        "completed": "Completed",
+        "inspections": "Inspections",
+        "complianceRate": "Compliance Rate"
+      }
+    },
+    "template": {
+      "addNew": "Add New Inspection Template"
+    }
+  },
+  "inspection": {
+    "actions": {
+      "perform": "Perform Inspection",
+      "approveAnswer": "Approve Answer",
+      "editAnswer": "Edit Answer"
+    },
+    "messages": {
+      "loadFailed": "Failed to load inspection data",
+      "uploading": "Uploading Answers And Images...",
+      "finalizing": "Finalizing inspection and signing...",
+      "completeAll": "Please approve all questions before finishing.",
+      "uploadError": "Error occurred during upload. Progress has been saved successfully.",
+      "finalizingUpload": "Finalizing Upload...",
+      "noQuestions": "No questions available for this inspection.",
+      "alreadySubmitted": "This answer has been successfully submitted previously.",
+      "validation": {
+        "signatureRequired": "E-Signature Is Required",
+        "required": "Please select an answer first"
+      }
+    },
+    "form": {
+      "noteEnglish": "Note (English)",
+      "noteArabic": "Note (Arabic)",
+      "documentaryImage": "Documentary Image",
+      "signature": "Signature",
+      "responsibleSignature": "Responsible Inspector Signature",
+      "signatureDescription": "By signing here, you confirm the inspection closing and the approving of all submitted answers."
+    },
+    "status": {
+      "completed": "Completed"
+    },
+    "progress": {
+      "processing": "Processing item {current} of {total}",
+      "finalizing": "Finalizing inspection..."
     }
   }
 }

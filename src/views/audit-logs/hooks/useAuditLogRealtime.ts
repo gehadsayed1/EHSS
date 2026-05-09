@@ -93,7 +93,18 @@ export function useAuditLogRealtime(): UseAuditLogRealtimeResult {
   // Rebuilds the connection object if the token rotates (silent refresh).
   useEffect(() => {
     const token = session?.accessToken
-    if (!token) return
+    
+    // Enhanced validation: ensure session exists, is not expired, and has valid token
+    if (!session || !token || session.error) {
+      if (process.env.NODE_ENV === 'development' && (!session || session.error)) {
+        console.warn('[AuditLogRealtime] ❌ Invalid session - skipping connection', { 
+          hasSession: !!session, 
+          hasToken: !!token, 
+          error: session?.error 
+        })
+      }
+      return
+    }
 
     // Clear dedup set — fresh connection, fresh session.
     seenIdsRef.current.clear()

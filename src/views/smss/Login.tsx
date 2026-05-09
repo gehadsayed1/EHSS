@@ -131,11 +131,11 @@ const Login = ({ mode }: { mode: Mode }) => {
         // Valid custom redirect URL
         redirectURL = redirectTo
       } else if (localeValue && (localeValue === 'en' || localeValue === 'ar')) {
-        // Fallback to dashboard with validated locale
-        redirectURL = `/${localeValue}/dashboards/dashboard`
+        // Fallback to landing page with validated locale
+        redirectURL = `/${localeValue}/dashboards/landing`
       } else {
-        // Ultimate fallback to English dashboard
-        redirectURL = '/en/dashboards/dashboard'
+        // Ultimate fallback to English landing page
+        redirectURL = '/en/dashboards/landing'
       }
 
       console.log('Final redirect URL:', redirectURL)

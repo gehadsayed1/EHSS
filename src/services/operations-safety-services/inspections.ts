@@ -11,15 +11,6 @@ export interface InspectionsParams {
   to?: string
 }
 
-export interface InspectionsResponse {
-  items: InspectionDataType[]
-  totalCount: number
-  page: number
-  pageSize: number
-  totalPages: number
-  hasPreviousPage: boolean
-  hasNextPage: boolean
-}
 
 export interface InspectionResult {
   id: string
@@ -32,17 +23,71 @@ export interface InspectionResult {
   createdAt: string
 }
 
+// ─── DTO Split ────────────────────────────────────────────────────────────────
+//
+// InspectionListItemDTO — lean shape for list pages, tables, and dropdowns.
+// Contains only the fields needed to render a row or option.
+// Does NOT include nested results, findings arrays, or heavy relational data.
+//
+// InspectionDataType — full detail shape. Used for detail pages, forms, and edit views.
+// InspectionDataType remains the canonical type; InspectionListItemDTO is a strict subset.
+//
+// Migration rule:
+//   List queries  → return InspectionListItemDTO[]
+//   Detail queries → return InspectionDataType
+//   Dropdowns / lookups → use InspectionListItemDTO (id + title + inspectionNumber only)
+
+export interface InspectionListItemDTO {
+  id: string
+  inspectionNumber: string
+  templateId: string
+  templateName: string
+  templateNameAr: string
+  location: string
+  locationAr: string
+  departmentId: string
+  departmentName: string
+  departmentNameAr: string
+  inspectorId: string
+  inspectorName: string
+  inspectorNameAr: string
+  scheduledDate: string
+  status: number
+  statusName: string
+  statusNameAr: string
+  statusColor: string
+  isInspectorSigned: boolean
+  createdAt: string
+}
+
+export interface InspectionListResponse {
+  items: InspectionListItemDTO[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
+// InspectionResponse is kept as an alias for backward compatibility.
+// New code should use InspectionListResponse directly.
+export type InspectionsResponse = InspectionListResponse
+
 export interface InspectionDataType {
   id: string
   inspectionNumber: string
   templateId: string
   templateName: string
+  templateNameAr: string
   location: string
   locationAr: string
   departmentId: string
   departmentName: string
+  departmentNameAr: string
   inspectorId: string
   inspectorName: string
+  inspectorNameAr: string
   scheduledDate: string
   startTime: string
   endTime: string | null
@@ -386,6 +431,17 @@ export const getInspections = async (params: InspectionsParams = {}): Promise<In
   }
 }
 
+export const getInspectionById = async (inspectionId: string): Promise<InspectionDataType> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspections}/${inspectionId}`)
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching inspection details:', error)
+    throw error
+  }
+}
+
 export const getInspection = async (inspectionId: string): Promise<InspectionDataType> => {
   try {
     const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspections}/${inspectionId}`)
@@ -523,6 +579,35 @@ export const inspectionResults = async (
     throw error
   }
 }
+
+export const updateInspectionResult = async (
+  resultId: string,
+  payload: Partial<InspectionResultType>
+): Promise<InspectionResult> => {
+  try {
+    const response = await axiosInstance.put(ENDPOINT_PATHS.operationsSafety.inspectionResultUpdate(resultId), payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error updating inspection result:', error)
+    throw error
+  }
+}
+
+export const patchInspectionResult = async (
+  resultId: string,
+  payload: Partial<InspectionResultType>
+): Promise<InspectionResult> => {
+  try {
+    const response = await axiosInstance.patch(ENDPOINT_PATHS.operationsSafety.inspectionResultPatch(resultId), payload)
+
+    return response.data
+  } catch (error) {
+    console.error('Error patching inspection result:', error)
+    throw error
+  }
+}
+
 
 export const inspectionEnd = async (inspectionId: string, signature: string): Promise<InspectionDataType> => {
   try {
