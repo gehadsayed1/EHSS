@@ -28,6 +28,7 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
+  Modal,
   Accordion,
   AccordionSummary,
   AccordionDetails,
@@ -82,6 +83,9 @@ import type {
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useToast } from '../../useToast'
 
+// Import attachment service utilities
+import { isImageFile, getFileIcon, formatFileSize } from '@/services/attachmentService'
+
 const Inspector = ({
   inspectionId,
   templateId,
@@ -130,6 +134,58 @@ const Inspector = ({
 
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [expandedAccordions, setExpandedAccordions] = useState<Set<string>>(new Set())
+  const [hoveredImage, setHoveredImage] = useState<string | null>(null)
+
+  // ─── colour map (mirrors AttachmentList) ─────────────────────────────────────
+  const FILE_COLORS: Record<string, { bg: string; icon: string; gradient: string }> = {
+    'ri-file-pdf-line': {
+      bg: 'rgba(239,68,68,0.10)',
+      icon: '#ef4444',
+      gradient: 'linear-gradient(135deg,#fca5a5,#ef4444)'
+    },
+    'ri-file-word-line': {
+      bg: 'rgba(59,130,246,0.10)',
+      icon: '#3b82f6',
+      gradient: 'linear-gradient(135deg,#93c5fd,#3b82f6)'
+    },
+    'ri-file-excel-line': {
+      bg: 'rgba(34,197,94,0.10)',
+      icon: '#22c55e',
+      gradient: 'linear-gradient(135deg,#86efac,#22c55e)'
+    },
+    'ri-image-line': {
+      bg: 'rgba(168,85,247,0.10)',
+      icon: '#a855f7',
+      gradient: 'linear-gradient(135deg,#d8b4fe,#a855f7)'
+    },
+    'ri-file-line': { bg: 'rgba(100,116,139,0.10)', icon: '#64748b', gradient: 'linear-gradient(135deg,#cbd5e1,#64748b)' }
+  }
+
+  function fileColors(icon: string) {
+    return FILE_COLORS[icon] ?? FILE_COLORS['ri-file-line']
+  }
+
+  // ─── Metadata pill ────────────────────────────────────────────────────────────
+  const MetaPill = ({ icon, label }: { icon: string; label: string }) => (
+    <Box
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 0.5,
+        px: 1.25,
+        py: 0.4,
+        borderRadius: '20px',
+        bgcolor: 'action.hover',
+        border: '1px solid',
+        borderColor: 'divider'
+      }}
+    >
+      <i className={icon} style={{ fontSize: 12, opacity: 0.55 }} />
+      <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 500, lineHeight: 1 }}>
+        {label}
+      </Typography>
+    </Box>
+  )
 
   const loadData = useCallback(
     async (isSilent = false) => {
@@ -138,17 +194,25 @@ const Inspector = ({
       try {
         const templateData = await getInspectionTemplate(templateId)
 
-        const [findingsRes, usersRes, departmentsRes, questionsRes] = await Promise.all([
+        // Load essential data first
+        const [findingsRes, usersRes, questionsRes] = await Promise.all([
           getInspectionFindings(inspectionId),
           getUsers(),
-          getDepartments(),
           getInspectionChecklistItems(templateData.checklistId)
         ])
 
         setFindings(findingsRes)
         setUsers(usersRes)
-        setDepartments(departmentsRes)
         setQuestions(questionsRes)
+
+        // Try to load departments separately with error handling
+        try {
+          const departmentsRes = await getDepartments()
+          setDepartments(departmentsRes)
+        } catch (deptError) {
+          console.warn('Failed to load departments, continuing without department assignment:', deptError)
+          setDepartments([]) // Set empty array to prevent UI errors
+        }
 
         const initialAssignments: { [key: string]: { type: 'User' | 'Department'; selectedId: string } } = {}
 
@@ -161,7 +225,7 @@ const Inspector = ({
       } catch (error) {
         console.error('Fetch Error:', error)
       } finally {
-        if (!isSilent) setLoading(false)
+        setLoading(false)
       }
     },
     [inspectionId, templateId]
@@ -313,22 +377,25 @@ const Inspector = ({
     })
   }
 
-  // Initialize expanded accordions for non-compliant items
+  // Initialize with only critical items expanded (high severity findings)
   React.useEffect(() => {
-    const nonCompliantPanelIds = results
-      .filter(result => !result.isCompliant)
+    const criticalPanelIds = results
+      .filter(result => {
+        const finding = findings.find(f => f.inspectionItemId === result.inspectionItemId)
+        return !result.isCompliant && finding?.severity === 'عالي'
+      })
       .map(result => `panel-${result.id}`)
     
     setExpandedAccordions(prev => {
       const newSet = new Set(prev)
-      nonCompliantPanelIds.forEach(panelId => {
+      criticalPanelIds.forEach(panelId => {
         if (!newSet.has(panelId)) {
           newSet.add(panelId)
         }
       })
       return newSet
     })
-  }, [results])
+  }, [results, findings])
 
   if (loading)
     return (
@@ -435,12 +502,35 @@ const Inspector = ({
         </Grid>
       </Box>
 
-      {/* Inspection Items Accordion */}
+      {/* Inspections and Finding index */}
       <Box sx={{ mb: 4 }}>
-        <Typography variant='h6' fontWeight={700} mb={3} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <List style={{ color: theme.palette.primary.main }} />
-          {isAr ? 'عناصر التفتيش' : 'Inspection Items'}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+          <Typography variant='h6' fontWeight={700} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <List style={{ color: theme.palette.primary.main }} />
+            {isAr ? 'التفتيش والمخالفات - مؤشر' : 'Inspections and Finding index'}
+          </Typography>
+          <Stack direction='row' spacing={2}>
+            <Button
+              variant='outlined'
+              size='small'
+              onClick={() => setExpandedAccordions(new Set())}
+              sx={{ borderRadius: '8px', textTransform: 'none' }}
+            >
+              {isAr ? 'طول الكل' : 'Collapse All'}
+            </Button>
+            <Button
+              variant='outlined'
+              size='small'
+              onClick={() => {
+                const allPanelIds = results.map(r => `panel-${r.id}`)
+                setExpandedAccordions(new Set(allPanelIds))
+              }}
+              sx={{ borderRadius: '8px', textTransform: 'none' }}
+            >
+              {isAr ? 'توسيع الكل' : 'Expand All'}
+            </Button>
+          </Stack>
+        </Box>
         
         {results.map((result, index) => {
           const finding = findings.find(f => f.inspectionItemId === result.inspectionItemId)
@@ -455,14 +545,20 @@ const Inspector = ({
               onChange={handleAccordionChange(panelId)}
               elevation={0}
               sx={{
-                border: `1px solid ${result.isCompliant ? alpha(theme.palette.success.main, 0.3) : alpha(theme.palette.error.main, 0.3)}`,
-                borderRadius: '12px !important',
-                mb: 2,
+                border: `2px solid ${result.isCompliant ? alpha(theme.palette.success.main, 0.2) : alpha(theme.palette.error.main, 0.2)}`,
+                borderRadius: '16px !important',
+                mb: 2.5,
                 overflow: 'hidden',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 '&:before': { display: 'none' },
                 '&.Mui-expanded': {
                   borderColor: result.isCompliant ? theme.palette.success.main : theme.palette.error.main,
-                  boxShadow: theme.shadows[2]
+                  boxShadow: `0 8px 24px ${result.isCompliant ? alpha(theme.palette.success.main, 0.15) : alpha(theme.palette.error.main, 0.15)}`,
+                  transform: 'translateY(-2px)'
+                },
+                '&:hover': {
+                  borderColor: result.isCompliant ? theme.palette.success.main : theme.palette.error.main,
+                  boxShadow: `0 4px 16px ${result.isCompliant ? alpha(theme.palette.success.main, 0.1) : alpha(theme.palette.error.main, 0.1)}`
                 }
               }}
             >
@@ -538,7 +634,7 @@ const Inspector = ({
                   )}
                 </Stack>
               </AccordionSummary>
-
+              
               <AccordionDetails sx={{ px: 3, py: 0 }}>
                 <Box sx={{ py: 3 }}>
                   {/* Notes Section */}
@@ -563,8 +659,8 @@ const Inspector = ({
 
                   {/* Image Section */}
                   {result.imageUrl && (
-                    <Box sx={{ mb: 3 }}>
-                      <Typography variant='subtitle2' fontWeight={600} mb={1} color='text.secondary'>
+                    <Box sx={{ mb: 3, position: 'relative' }}>
+                      <Typography variant='subtitle2' fontWeight={600} mb={2} color='text.secondary'>
                         <Calendar size={16} className='inline mr-1' />
                         {isAr ? 'الصورة المرفقة' : 'Attached Image'}
                       </Typography>
@@ -572,21 +668,59 @@ const Inspector = ({
                         component='img'
                         src={result.imageUrl}
                         alt='Inspection evidence'
+                        onMouseEnter={() => setHoveredImage(result.imageUrl)}
+                        onMouseLeave={() => setHoveredImage(null)}
                         sx={{
-                          width: 200,
-                          height: 150,
+                          width: 280,
+                          height: 200,
                           objectFit: 'cover',
-                          borderRadius: '8px',
-                          border: `1px solid ${alpha(theme.palette.divider, 0.2)}`,
+                          borderRadius: '12px',
+                          border: `2px solid ${alpha(theme.palette.divider, 0.2)}`,
                           cursor: 'pointer',
-                          transition: 'all 0.2s ease',
+                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                          position: 'relative',
                           '&:hover': {
-                            transform: 'scale(1.02)',
-                            boxShadow: theme.shadows[4]
+                            transform: 'scale(1.03) rotate(0.5deg)',
+                            boxShadow: '0 12px 28px rgba(0,0,0,0.15)',
+                            borderColor: theme.palette.primary.main
+                          },
+                          '&::after': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            background: hoveredImage === result.imageUrl 
+                              ? 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)'
+                              : 'transparent',
+                            borderRadius: '12px',
+                            pointerEvents: 'none',
+                            transition: 'all 0.3s ease'
                           }
                         }}
                         onClick={() => result.imageUrl && handleOpenPreview(result.imageUrl)}
                       />
+                      {hoveredImage === result.imageUrl && (
+                        <Box sx={{
+                          position: 'absolute',
+                          bottom: 16,
+                          right: 16,
+                          bgcolor: 'rgba(0,0,0,0.8)',
+                          color: 'white',
+                          px: 2,
+                          py: 1,
+                          borderRadius: '8px',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          pointerEvents: 'none',
+                          backdropFilter: 'blur(8px)',
+                          border: '1px solid rgba(255,255,255,0.2)'
+                        }}>
+                          {isAr ? 'انقر للتوسيع' : 'Click to expand'}
+                        </Box>
+                      )}
                     </Box>
                   )}
 
@@ -841,13 +975,24 @@ const Inspector = ({
                                             <Box
                                               component='img'
                                               src={url}
+                                              onMouseEnter={() => setHoveredImage(url)}
+                                              onMouseLeave={() => setHoveredImage(null)}
+                                              onClick={() => handleOpenPreview(url)}
                                               sx={{
-                                                width: 80,
-                                                height: 80,
+                                                width: 100,
+                                                height: 100,
                                                 objectFit: 'cover',
-                                                borderRadius: '8px',
+                                                borderRadius: '12px',
                                                 border: '2px solid',
-                                                borderColor: 'divider'
+                                                borderColor: 'divider',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                                                '&:hover': {
+                                                  transform: 'scale(1.05) rotate(1deg)',
+                                                  boxShadow: '0 8px 20px rgba(0,0,0,0.15)',
+                                                  borderColor: 'primary.main'
+                                                }
                                               }}
                                             />
                                           </Badge>
@@ -883,13 +1028,25 @@ const Inspector = ({
                                             <Box
                                               component='img'
                                               src={URL.createObjectURL(file)}
+                                              onMouseEnter={() => setHoveredImage(`local-${index}`)}
+                                              onMouseLeave={() => setHoveredImage(null)}
+                                              onClick={() => handleOpenPreview(URL.createObjectURL(file))}
                                               sx={{
-                                                width: 80,
-                                                height: 80,
+                                                width: 100,
+                                                height: 100,
                                                 objectFit: 'cover',
-                                                borderRadius: '8px',
+                                                borderRadius: '12px',
                                                 border: '2px dashed',
-                                                borderColor: 'primary.main'
+                                                borderColor: 'primary.main',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                                                '&:hover': {
+                                                  transform: 'scale(1.05) rotate(-1deg)',
+                                                  boxShadow: '0 8px 20px rgba(0,0,0,0.15)',
+                                                  borderColor: 'primary.dark',
+                                                  borderStyle: 'solid'
+                                                }
                                               }}
                                             />
                                           </Badge>
@@ -900,22 +1057,25 @@ const Inspector = ({
                                         variant='outlined'
                                         component='label'
                                         sx={{
-                                          width: 80,
-                                          height: 80,
-                                          borderRadius: '8px',
+                                          width: 100,
+                                          height: 100,
+                                          borderRadius: '12px',
                                           border: '2px dashed',
                                           borderColor: 'primary.main',
                                           color: 'primary.main',
                                           flexDirection: 'column',
                                           gap: 0.5,
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           '&:hover': {
                                             bgcolor: alpha(theme.palette.primary.main, 0.04),
-                                            borderColor: 'primary.dark'
+                                            borderColor: 'primary.dark',
+                                            transform: 'scale(1.02)',
+                                            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
                                           }
                                         }}
                                       >
-                                        <Plus size={20} />
-                                        <Typography variant='caption' sx={{ fontSize: '0.65rem' }}>
+                                        <Plus size={24} />
+                                        <Typography variant='caption' sx={{ fontSize: '0.7rem', fontWeight: 600 }}>
                                           {isAr ? 'إضافة' : 'Add'}
                                         </Typography>
                                         <input
@@ -1111,10 +1271,15 @@ const Inspector = ({
                                           {t?.common?.user || 'User'}
                                         </Box>
                                       </MenuItem>
-                                      <MenuItem value='Department'>
+                                      <MenuItem value='Department' disabled={departments.length === 0}>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                          <Building style={{ fontSize: 18, color: theme.palette.primary.main }} />
+                                          <Building style={{ fontSize: 18, color: departments.length === 0 ? theme.palette.text.disabled : theme.palette.primary.main }} />
                                           {t?.common?.department || 'Department'}
+                                          {departments.length === 0 && (
+                                            <Typography variant='caption' color='text.secondary'>
+                                              ({isAr ? 'غير متاح' : 'Unavailable'})
+                                            </Typography>
+                                          )}
                                         </Box>
                                       </MenuItem>
                                     </Select>
@@ -1162,14 +1327,23 @@ const Inspector = ({
                                             </Box>
                                           </MenuItem>
                                         ))
-                                      : departments.map(d => (
-                                          <MenuItem key={d.id} value={d.id}>
+                                      : departments.length > 0
+                                        ? departments.map(d => (
+                                            <MenuItem key={d.id} value={d.id}>
+                                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <Building style={{ fontSize: 16, color: theme.palette.primary.main }} />
+                                                {isAr ? d.nameAr : d.name}
+                                              </Box>
+                                            </MenuItem>
+                                          ))
+                                        : (
+                                          <MenuItem disabled>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                              <Building style={{ fontSize: 16, color: theme.palette.primary.main }} />
-                                              {isAr ? d.nameAr : d.name}
+                                              <AlertTriangle size={16} style={{ color: theme.palette.warning.main }} />
+                                              {isAr ? 'الإدارات غير متاحة' : 'Departments unavailable'}
                                             </Box>
                                           </MenuItem>
-                                        ))}
+                                        )}
                                   </Select>
                                 </Grid>
                                 <Grid size={{ xs: 12, sm: 3 }}>
@@ -1210,18 +1384,223 @@ const Inspector = ({
         })}
       </Box>
 
-      {/* Preview Image Modal */}
-      <Dialog open={!!previewImage} onClose={handleClosePreview} maxWidth='lg'>
-        <DialogContent sx={{ p: 0, position: 'relative' }}>
-          <IconButton
-            onClick={handleClosePreview}
-            sx={{ position: 'absolute', right: 8, top: 8, bgcolor: 'rgba(0,0,0,0.5)', color: 'white' }}
+      {/* Preview Image Modal - Exact Risk Management Style */}
+      <Modal open={!!previewImage} onClose={handleClosePreview}>
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: { xs: '96%', sm: '82%', md: '68%', lg: '56%' },
+            maxWidth: 860,
+            maxHeight: '92vh',
+            bgcolor: 'background.paper',
+            borderRadius: '16px',
+            boxShadow:
+              theme.palette.mode === 'dark'
+                ? '0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.07)'
+                : '0 32px 80px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.05)',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column'
+          }}
+        >
+          {/* ── Header ── */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              px: 2.5,
+              py: 1.75,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.015)'
+            }}
           >
-            <X size={20} />
-          </IconButton>
-          {previewImage && <img src={previewImage} alt='Preview' style={{ maxWidth: '100%', display: 'block' }} />}
-        </DialogContent>
-      </Dialog>
+            {/* File type badge */}
+            <Box
+              sx={{
+                width: 38,
+                height: 38,
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg,#d8b4fe,#a855f7)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                gap: 0.2,
+                boxShadow: '0 3px 10px rgba(168,85,247,0.10)'
+              }}
+            >
+              <i className='ri-image-line' style={{ fontSize: 16, color: '#fff' }} />
+              <Typography
+                component='span'
+                sx={{
+                  fontSize: '0.48rem',
+                  fontWeight: 800,
+                  color: 'rgba(255,255,255,0.9)',
+                  letterSpacing: '0.04em',
+                  lineHeight: 1
+                }}
+              >
+                IMG
+              </Typography>
+            </Box>
+
+            {/* Name + size */}
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography variant='subtitle2' fontWeight={700} noWrap sx={{ lineHeight: 1.3 }}>
+                {t?.findings?.imagePreview?.title}
+              </Typography>
+              <Typography variant='caption' color='text.disabled' sx={{ fontWeight: 500 }}>
+                {t?.findings?.imagePreview?.fileType}
+              </Typography>
+            </Box>
+
+            {/* Close */}
+            <IconButton
+              onClick={handleClosePreview}
+              size='small'
+              sx={{
+                flexShrink: 0,
+                bgcolor: 'action.hover',
+                '&:hover': { bgcolor: 'action.selected' }
+              }}
+            >
+              <i className='ri-close-line' style={{ fontSize: 16 }} />
+            </IconButton>
+          </Box>
+
+          {/* ── Body ── */}
+          <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+            {/* Preview area */}
+            <Box
+              sx={{
+                // Checkerboard pattern signals transparency support
+                backgroundImage:
+                  theme.palette.mode === 'dark'
+                    ? 'repeating-conic-gradient(rgba(255,255,255,0.04) 0% 25%, transparent 0% 50%)'
+                    : 'repeating-conic-gradient(rgba(0,0,0,0.04) 0% 25%, transparent 0% 50%)',
+                backgroundSize: '20px 20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 280,
+                maxHeight: '55vh',
+                overflow: 'hidden',
+                p: 2
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewImage || ''}
+                alt={isAr ? 'صورة التفتيش' : 'Inspection Image'}
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '52vh',
+                  objectFit: 'contain',
+                  borderRadius: 6,
+                  boxShadow: '0 4px 24px rgba(0,0,0,0.18)',
+                  display: 'block'
+                }}
+              />
+            </Box>
+
+            {/* ── Metadata + description strip ── */}
+            <Box sx={{ px: 2.5, pt: 2, pb: 2.5 }}>
+              {/* Meta pills */}
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 2 }}>
+                <MetaPill icon='ri-hard-drive-2-line' label={t?.findings?.imagePreview?.image} />
+                <MetaPill 
+                  icon='ri-calendar-line' 
+                  label={new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                  })} 
+                />
+              </Box>
+
+              {/* Descriptions */}
+              <Box
+                sx={{
+                  borderRadius: '10px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
+                  overflow: 'hidden'
+                }}
+              >
+                <Box sx={{ px: 2, py: 1.5 }}>
+                  <Typography
+                    variant='caption'
+                    sx={{
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.06em',
+                      color: 'text.disabled',
+                      display: 'block',
+                      mb: 0.5
+                    }}
+                  >
+                    {t?.findings?.imagePreview?.description}
+                  </Typography>
+                  <Typography variant='body2' color='text.primary' sx={{ lineHeight: 1.6 }}>
+                    {t?.findings?.imagePreview?.descriptionText}
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+
+          {/* ── Footer ── */}
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+              gap: 1.25,
+              px: 2.5,
+              py: 1.75,
+              borderTop: '1px solid',
+              borderColor: 'divider',
+              bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.015)'
+            }}
+          >
+            <Button
+              variant='outlined'
+              color='secondary'
+              size='small'
+              onClick={handleClosePreview}
+              sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}
+            >
+              {t?.common?.close || (isAr ? 'إغلاق' : 'Close')}
+            </Button>
+            <Button
+              variant='contained'
+              size='small'
+              startIcon={<i className='ri-external-link-line' style={{ fontSize: 14 }} />}
+              component='a'
+              href={previewImage || ''}
+              target='_blank'
+              rel='noopener noreferrer'
+              sx={{
+                borderRadius: '8px',
+                textTransform: 'none',
+                fontWeight: 600,
+                background: 'linear-gradient(135deg,#d8b4fe,#a855f7)',
+                boxShadow: '0 4px 14px rgba(168,85,247,0.10)',
+                '&:hover': { boxShadow: '0 6px 18px rgba(168,85,247,0.10)', filter: 'brightness(1.08)' }
+              }}
+            >
+              {t?.findings?.imagePreview?.openImage}
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
 
       {/* Add User Modal */}
       <Dialog open={openUserModal} onClose={() => setOpenUserModal(false)} maxWidth='md' fullWidth>

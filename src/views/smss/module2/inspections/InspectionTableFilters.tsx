@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { 
   Box, 
   TextField, 
@@ -53,6 +53,11 @@ const DebouncedInput = ({
 } & React.ComponentProps<typeof TextField>) => {
   const [value, setValue] = useState(initialValue)
 
+  // Generate stable ID to prevent hydration mismatches
+  const stableId = useMemo(() => {
+    return props.id || `debounced-input-${props.placeholder?.replace(/\s+/g, '-').toLowerCase() || 'input'}`
+  }, [props.id, props.placeholder])
+
   // Stable effect for initial value sync
   useEffect(() => {
     setValue(initialValue)
@@ -63,7 +68,16 @@ const DebouncedInput = ({
     onChange(value)
   }, [value], debounce)
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+  return (
+    <TextField 
+      {...props} 
+      value={value} 
+      onChange={e => setValue(e.target.value)} 
+      size='small'
+      id={stableId}
+      suppressHydrationWarning
+    />
+  )
 }
 
 interface InspectionTableFiltersProps {
@@ -124,7 +138,7 @@ const InspectionTableFilters = ({
     { value: '', label: t?.table?.filter?.allInspectors || 'All Inspectors' },
     ...(Array.isArray(inspectors) ? inspectors.map(ins => ({ 
       value: ins.id, 
-      label: langValue === 'ar' ? ins.fullNameAr : ins.fullNameEn 
+      label: langValue === 'ar' ? ins.fullNameAr : ins.fullName 
     })) : [])
   ]
 
@@ -271,6 +285,8 @@ const InspectionTableFilters = ({
               value={selectedStatus}
               onChange={(_, v) => onStatusFilterChange(v?.value ?? '')}
               disableClearable
+              id="status-filter-autocomplete"
+              suppressHydrationWarning
               renderOption={(props, o) => {
                 const { key, ...r } = props
                 return (
@@ -314,6 +330,8 @@ const InspectionTableFilters = ({
               value={selectedInspector}
               onChange={(_, v) => onInspectorFilterChange(v?.value ?? '')}
               disableClearable
+              id="inspector-filter-autocomplete"
+              suppressHydrationWarning
               renderOption={(props, o) => {
                 const { key, ...r } = props
                 return (

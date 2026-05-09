@@ -19,7 +19,10 @@ import {
   CircularProgress,
   Button,
   IconButton,
-  Divider
+  Divider,
+  Avatar,
+  useTheme,
+  alpha
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 
@@ -38,7 +41,14 @@ import {
   ArrowLeft,
   ArrowRight,
   DownloadCloud,
-  HatGlasses
+  HatGlasses,
+  Trash2,
+  AlertTriangle,
+  CheckCircle2,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Clock
 } from 'lucide-react'
 
 // Context & Services
@@ -48,6 +58,15 @@ import jsPDF from 'jspdf'
 
 import html2canvas from 'html2canvas'
 
+// Components
+import InspectionDetailContent from './InspectionDetailContent'
+import InspectionPerform from './InspectionPerform'
+import SafetyManager from './inspection-corrective-actions/SafetyManager'
+import InspectionHeader from './components/InspectionHeader'
+import InspectionExecution from './components/InspectionExecution'
+import InspectionResultsFindings from './components/InspectionResultsFindings'
+import InspectionTimeline from './components/InspectionTimeline'
+import InspectionOverview from './components/InspectionOverview'
 
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
@@ -62,14 +81,10 @@ import {
   fetchInspectionChecklist,
   fetchInspectionTemplateData
 } from './services/inspection-details.service'
-import InspectionPerform from './InspectionPerform'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
-import SafetyManager from './inspection-corrective-actions/SafetyManager'
 import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
-import InspectionDetailContent from './InspectionDetailContent'
 import Corrector from './inspection-corrective-actions/Corrector'
-import ExecutedInspectionsList from './components/ExecutedInspectionsList'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
 import type { RootState } from '@/redux-store'
@@ -90,7 +105,8 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
   const router = useRouter()
   const { lang } = useParams()
   const locale = useLocale()
-  const langValue = Array.isArray(lang) ? lang[0] : lang
+  const theme = useTheme()
+  const langValue = Array.isArray(lang) ? lang[0] : (lang ?? 'en')
   const isAr = locale === 'ar'
   const t = useInspectionTranslations()
 
@@ -145,6 +161,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
   const [isExporting, setIsExporting] = useState(false)
   const [questions, setQuestions] = useState<InspectionChecklistItem[] | null>(null)
   const [isPerformDialogOpen, setIsPerformDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
   // مرجع لتصوير قسم الـ Overview
   const reportRef = useRef<HTMLDivElement>(null)
@@ -349,49 +366,11 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
     >
       <Grid container spacing={6}>
         {/* ================= Header Section ================= */}
-        <Grid size={{ xs: 12 }}>
-          <Card sx={{ border: '1px solid var(--mui-palette-divider)' }}>
-            <CardContent>
-              <Stack direction='row' justifyContent='space-between' alignItems='center' spacing={4}>
-                <Stack direction='row' alignItems='center' spacing={4}>
-                  <IconButton
-                    onClick={() => router.back()}
-                    sx={{
-                      backgroundColor: 'rgba(var(--mui-palette-customColors-mainChannel), 0.04)',
-                      '&:hover': { backgroundColor: 'rgba(var(--mui-palette-customColors-mainChannel), 0.08)' },
-                      '& svg': {
-                        width: '32px',
-                        height: '32px'
-                      }
-                    }}
-                  >
-                    {langValue === 'ar' ? <ArrowRight /> : <ArrowLeft />}
-                  </IconButton>
-
-                  <div className='flex items-center justify-center w-14 h-14 bg-(--mui-palette-primary-main) rounded-full shadow-md text-white'>
-                    <InspectionPanel className='w-8 h-8 text-(--mui-palette-primary-contrastText)' />
-                  </div>
-
-                  <Box>
-                    <Typography variant='h4' className='font-bold mb-1'>
-                      {data.inspectionNumber}
-                    </Typography>
-                    <Typography variant='body1' color='text.secondary' className='flex items-center gap-1'>
-                      <Form size={16} /> {resolveTemplateName(data.templateId, data.templateName)}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                <Chip
-                  label={`${data.statusColor} ${locale === 'ar' && data.statusNameAr ? data.statusNameAr : data.statusName}`}
-                  color={(data.statusColor as any) || 'primary'}
-                  variant='tonal'
-                  sx={{ fontWeight: 600, fontSize: '1rem', px: 2, height: 36 }}
-                />
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
+        <InspectionHeader
+          data={data}
+          langValue={langValue}
+          resolveTemplateName={resolveTemplateName}
+        />
 
         {/* ================= Tabs Section ================= */}
         <Grid size={{ xs: 12 }}>
@@ -419,13 +398,15 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                       value='execution'
                     />
                   )}
-                  <Tab
-                    icon={<i className='ri-attachment-line' />}
-                    iconPosition='start'
-                    label={t?.detail?.tabs?.attachments || 'Attachments'}
-                    value='attachments'
-                  />
-                  <Tab
+                  {(isAdmin || isSafetyManager || isInspector) && (
+                    <Tab
+                      icon={<Settings2 />}
+                      iconPosition='start'
+                      label={isAr ? 'إدارة النتائج والمخالفات' : 'Inspection Results & Findings Management'}
+                      value='results-findings'
+                    />
+                  )}
+                                    <Tab
                     icon={<i className='ri-history-line' />}
                     iconPosition='start'
                     label={t?.detail?.tabs?.history || 'History'}
@@ -443,91 +424,41 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
 
                 {(isAdmin || isSafetyManager || isInspector) && (
                   <TabPanel value='execution'>
-                    <Box>
-                      <Typography variant='h6' fontWeight={600} mb={3}>
-                        {t?.detail?.tabs?.execution || 'Inspection Execution'}
-                      </Typography>
-                      
-                      {/* Show executed inspections list for admin, safety manager, and inspector */}
-                      {(isAdmin || isSafetyManager || isInspector) && data?.results && data.results.length > 0 && (
-                        <Box mb={4}>
-                          <ExecutedInspectionsList
-                            inspectionId={inspectionId}
-                            templateId={data.templateId}
-                            results={data.results}
-                            inspectionData={data}
-                            onInspectionUpdate={handleOperationSuccess}
-                          />
-                          <Divider sx={{ my: 4 }} />
-                        </Box>
-                      )}
-                      
-                      {/* Start new execution section */}
-                      <Typography color='text.secondary' mb={4}>
-                        {t?.detail?.executionDescription || 'Execute the inspection by answering checklist items and providing evidence.'}
-                      </Typography>
-                      <Button
-                        variant='contained'
-                        color='primary'
-                        size='large'
-                        startIcon={<PlayCircle />}
-                        onClick={() => {
-                        console.log('Opening InspectionPerform with data:', data)
-                        if (!data || !data.id || !data.templateId) {
-                          console.error('Invalid inspection data:', data)
-                          showToast('Invalid inspection data. Please refresh the page.', 'error')
-                          return
-                        }
-                        setIsPerformDialogOpen(true)
-                      }}
-                        sx={{ mb: 4 }}
-                      >
-                        {t?.actions?.perform || 'Start Inspection Execution'}
-                      </Button>
-
-                      {/* Inspector component for handling non-compliant items */}
-                      {data?.results && data.results.length > 0 && (
-                        <Box>
-                          <Typography variant='h6' fontWeight={600} mb={3}>
-                            {t?.findings?.title || 'Non-Compliant Items Management'}
-                          </Typography>
-                          <Inspector 
-                            inspectionId={inspectionId}
-                            templateId={data.templateId}
-                            results={data.results}
-                          />
-                        </Box>
-                      )}
-                      
-                      <InspectionPerform
-                        open={isPerformDialogOpen}
-                        setOpen={setIsPerformDialogOpen}
-                        inspectionData={inspectionDataForPerform}
-                        localAnswers={localAnswers}
-                        setLocalAnswers={setLocalAnswers}
-                        onSuccess={handleOperationSuccess}
-                        userRole={isAdmin ? 'admin' : isSafetyManager ? 'safetyManager' : 'inspector'}
-                      />
-                    </Box>
-                  </TabPanel>
+                  <InspectionExecution
+                    data={data}
+                    isAr={isAr}
+                    t={t}
+                    isPerformDialogOpen={isPerformDialogOpen}
+                    setIsPerformDialogOpen={setIsPerformDialogOpen}
+                    inspectionDataForPerform={inspectionDataForPerform}
+                    localAnswers={localAnswers}
+                    setLocalAnswers={setLocalAnswers}
+                    handleOperationSuccess={handleOperationSuccess}
+                    isAdmin={isAdmin}
+                    isSafetyManager={isSafetyManager}
+                    isInspector={isInspector}
+                    showToast={showToast}
+                  />
+                </TabPanel>
                 )}
 
-                <TabPanel value='attachments'>
-                  <Typography variant='h6' fontWeight={600} mb={3}>
-                    {t?.detail?.tabs?.attachments || 'Attachments'}
-                  </Typography>
-                  <Typography color='text.secondary'>
-                    No attachments available yet.
-                  </Typography>
+                {(isAdmin || isSafetyManager || isInspector) && (
+                  <TabPanel value='results-findings'>
+                  <InspectionResultsFindings
+                    data={data}
+                    inspectionId={inspectionId}
+                    t={t}
+                  />
                 </TabPanel>
+                )}
 
+                
                 <TabPanel value='history'>
-                  <Typography variant='h6' fontWeight={600} mb={3}>
-                    {t?.detail?.tabs?.history || 'History'}
-                  </Typography>
-                  <Typography color='text.secondary'>
-                    No history available yet.
-                  </Typography>
+                  <InspectionTimeline
+                    data={data}
+                    isAr={isAr}
+                    t={t}
+                  />
                 </TabPanel>
               </TabContext>
             </CardContent>

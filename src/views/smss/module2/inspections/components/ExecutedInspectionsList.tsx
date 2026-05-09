@@ -38,7 +38,6 @@ import {
   Calendar,
   Shield,
   ShieldOff,
-  Image as ImageIcon,
   X,
   AlertTriangle,
   MoreVertical,
@@ -86,7 +85,6 @@ const ExecutedInspectionsList = ({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [editingResult, setEditingResult] = useState<string | null>(null)
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
-  const [selectedImage, setSelectedImage] = useState<string | null>(null)
   const [isUpdating, setIsUpdating] = useState(false)
 
   // Fetch questions and template data
@@ -128,11 +126,12 @@ const ExecutedInspectionsList = ({
   // Calculate statistics
   const stats = {
     total: results.length,
-    compliant: results.filter(r => r.isCompliant).length,
-    nonCompliant: results.filter(r => !r.isCompliant).length,
+    compliant: results.filter(r => r.isCompliant === true).length,
+    nonCompliant: results.filter(r => r.isCompliant === false).length,
     withNotes: results.filter(r => r.note || r.noteAr).length,
-    withImages: results.filter(r => r.imageUrl).length,
-    complianceRate: results.length > 0 ? Math.round((results.filter(r => r.isCompliant).length / results.length) * 100) : 0
+    complianceRate: results.length > 0 
+      ? Math.round((results.filter(r => r.isCompliant === true).length / results.filter(r => r.isCompliant !== null).length) * 100) 
+      : 0
   }
 
   // Handle status toggle
@@ -141,20 +140,23 @@ const ExecutedInspectionsList = ({
       setIsUpdating(true)
       setEditingResult(result.id)
       
-      // Update the result with new compliance status using PUT endpoint
+      // If null, set to true (Compliant). Otherwise, toggle the current value.
+      const newCompliantStatus = result.isCompliant === null ? true : !result.isCompliant
+      
       await updateInspectionResult(result.id, {
-        value: result.isCompliant ? 'No' : 'Yes',
-        isCompliant: !result.isCompliant
+        isCompliant: newCompliantStatus
       })
       
       showToast(
-        isAr ? 'تم تحديث الحالة بنجاح' : 'Status updated successfully',
+        newCompliantStatus 
+          ? (isAr ? 'تم تحديث الحالة إلى متوافق' : 'Status updated to Compliant')
+          : (isAr ? 'تم تحديث الحالة إلى غير متوافق' : 'Status updated to Non-Compliant'),
         'success'
       )
       
       onInspectionUpdate?.()
     } catch (error) {
-      console.error('Error updating status:', error)
+      console.error('Error toggling status:', error)
       showToast(
         isAr ? 'فشل تحديث الحالة' : 'Failed to update status',
         'error'
@@ -169,8 +171,11 @@ const ExecutedInspectionsList = ({
   const handleDeleteInspection = async () => {
     try {
       setIsUpdating(true)
+      console.log('Attempting to delete inspection:', inspectionId)
+      
       await deleteInspection(inspectionId)
       
+      console.log('Delete successful, showing success message')
       showToast(
         isAr ? 'تم حذف التفتيش بنجاح' : 'Inspection deleted successfully',
         'success'
@@ -178,14 +183,34 @@ const ExecutedInspectionsList = ({
       
       setDeleteDialogOpen(false)
       
-      // Redirect or refresh would be handled by parent
-      window.location.href = `/${langValue}/operations-safety/inspections`
+      // Call parent update function if available
+      if (onInspectionUpdate) {
+        onInspectionUpdate()
+      }
+      
+      // Redirect after a short delay to allow toast to show
+      setTimeout(() => {
+        window.location.href = `/${langValue}/operations-safety/inspections`
+      }, 1500)
     } catch (error) {
       console.error('Error deleting inspection:', error)
-      showToast(
-        isAr ? 'فشل حذف التفتيش' : 'Failed to delete inspection',
-        'error'
-      )
+      
+      let errorMessage = isAr ? 'فشل حذف التفتيش' : 'Failed to delete inspection'
+      
+      if (error && typeof error === 'object') {
+        const err = error as any
+        console.error('Error details:', err.response?.data || err.message)
+        
+        errorMessage = err.response?.data?.message || 
+                      err.response?.data?.title || 
+                      err.message ||
+                      errorMessage
+      } else if (typeof error === 'string') {
+        console.error('Error details:', error)
+        errorMessage = error
+      }
+      
+      showToast(errorMessage, 'error')
     } finally {
       setIsUpdating(false)
     }
@@ -353,57 +378,80 @@ const ExecutedInspectionsList = ({
       {/* Executed Items Grid */}
       <Typography variant='h5' fontWeight='bold' mb={3}>
         <Eye size={24} className='inline mr-2' />
-        {isAr ? 'عناصر التفتيش المنفذة' : 'Inspection Items'}
+        {isAr ? 'التفتيش المنفذ - مؤشر التوافق' : 'Inspection Performed - Compliance index'}
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         {results.map((result, index) => {
           const questionText = getQuestionText(result.inspectionItemId)
           const hasNotes = result.note || result.noteAr
-          const hasImage = result.imageUrl
           
           return (
-            <Grid size={{ xs: 12, md: 6, lg: 4 }} key={result.id}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4, xl: 2.4 }} key={result.id}>
               <Card 
                 sx={{
                   height: '100%',
                   position: 'relative',
                   transition: 'all 0.3s ease',
+                  borderLeft: `4px solid ${
+                    result.isCompliant === true 
+                      ? theme.palette.success.main 
+                      : result.isCompliant === false
+                        ? theme.palette.error.main
+                        : theme.palette.grey[400]
+                  }`,
                   '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: theme.shadows[8]
-                  },
-                  borderLeft: `4px solid ${result.isCompliant ? theme.palette.success.main : theme.palette.error.main}`
+                    elevation: 3,
+                    transform: 'translateY(-2px)'
+                  }
                 }}
               >
                 {/* Status Badge */}
                 <Box
                   sx={{
                     position: 'absolute',
-                    top: 16,
-                    right: 16,
+                    top: 12,
+                    right: 12,
                     zIndex: 1
                   }}
                 >
                   <Chip
-                    icon={result.isCompliant ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-                    label={result.isCompliant ? (isAr ? 'متوافق' : 'Compliant') : (isAr ? 'غير متوافق' : 'Non-Compliant')}
-                    color={result.isCompliant ? 'success' : 'error'}
+                    icon={
+                      result.isCompliant === true 
+                        ? <CheckCircle2 size={14} /> 
+                        : result.isCompliant === false 
+                          ? <AlertCircle size={14} />
+                          : <Clock size={14} />
+                    }
+                    label={
+                      result.isCompliant === true 
+                        ? (isAr ? 'متوافق' : 'Compliant')
+                        : result.isCompliant === false
+                          ? (isAr ? 'غير متوافق' : 'Non-Compliant')
+                          : (isAr ? 'غير منفذ' : 'Not Executed')
+                    }
+                    color={
+                      result.isCompliant === true 
+                        ? 'success' 
+                        : result.isCompliant === false
+                          ? 'error'
+                          : 'default'
+                    }
                     variant='filled'
                     size='small'
-                    sx={{ fontWeight: 'bold' }}
+                    sx={{ fontSize: '0.7rem', height: 20, fontWeight: 600 }}
                   />
                 </Box>
 
-                <CardContent sx={{ pb: 2 }}>
+                <CardContent sx={{ pb: 2, pt: 2, px: 2 }}>
                   {/* Item Number */}
                   <Avatar 
                     sx={{ 
-                      width: 40, 
-                      height: 40, 
-                      mb: 2,
+                      width: 32, 
+                      height: 32, 
+                      mb: 1.5,
                       bgcolor: result.isCompliant ? theme.palette.success.main : theme.palette.error.main,
-                      fontSize: '1.2rem',
+                      fontSize: '1rem',
                       fontWeight: 'bold'
                     }}
                   >
@@ -412,37 +460,29 @@ const ExecutedInspectionsList = ({
 
                   {/* Question Text */}
                   <Typography 
-                    variant='body1' 
+                    variant='body2' 
                     fontWeight={600} 
                     sx={{ 
-                      mb: 2,
-                      lineHeight: 1.4,
-                      minHeight: 48,
+                      mb: 1.5,
+                      lineHeight: 1.3,
+                      minHeight: 36,
+                      fontSize: '0.85rem',
                       display: 'flex',
                       alignItems: 'center'
                     }}
                   >
-                    {questionText}
+                    {questionText?.length > 60 ? `${questionText.substring(0, 60)}...` : questionText}
                   </Typography>
 
                   {/* Metadata */}
-                  <Stack direction='row' spacing={1} sx={{ mb: 2 }}>
+                  <Stack direction='row' spacing={0.5} sx={{ mb: 1.5 }}>
                     {hasNotes && (
                       <Chip
-                        icon={<FileText size={14} />}
+                        icon={<FileText size={12} />}
                         label={isAr ? 'ملاحظات' : 'Notes'}
                         variant='outlined'
                         size='small'
-                        sx={{ fontSize: '0.75rem' }}
-                      />
-                    )}
-                    {hasImage && (
-                      <Chip
-                        icon={<ImageIcon size={14} />}
-                        label={isAr ? 'صورة' : 'Image'}
-                        variant='outlined'
-                        size='small'
-                        sx={{ fontSize: '0.75rem' }}
+                        sx={{ fontSize: '0.7rem', height: 20 }}
                       />
                     )}
                   </Stack>
@@ -451,84 +491,85 @@ const ExecutedInspectionsList = ({
                   {hasNotes && (
                     <Paper 
                       sx={{ 
-                        p: 2, 
-                        mb: 2, 
+                        p: 1.5, 
+                        mb: 1.5, 
                         bgcolor: alpha(theme.palette.info.main, 0.05),
                         border: `1px solid ${alpha(theme.palette.info.main, 0.2)}`
                       }}
                     >
                       <Typography variant='caption' color='text.secondary' display='block' gutterBottom>
-                        <FileText size={12} className='inline mr-1' />
+                        <FileText size={10} className='inline mr-1' />
                         {isAr ? 'الملاحظات' : 'Notes'}
                       </Typography>
-                      <Typography variant='body2' color='text.secondary'>
+                      <Typography variant='caption' color='text.secondary' sx={{ lineHeight: 1.3 }}>
                         {isAr ? (result.noteAr || result.note) : (result.note || result.noteAr)}
                       </Typography>
                     </Paper>
                   )}
 
-                  {/* Image Display */}
-                  {hasImage && (
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant='caption' color='text.secondary' display='block' gutterBottom>
-                        <ImageIcon size={12} className='inline mr-1' />
-                        {isAr ? 'الصورة المرفقة' : 'Attached Image'}
-                      </Typography>
-                      <Box 
-                        component='img'
-                        src={result.imageUrl ?? ''}
-                        alt='Inspection evidence'
-                        sx={{
-                          width: '100%',
-                          height: 120,
-                          objectFit: 'cover',
-                          borderRadius: 2,
-                          border: `1px solid ${alpha(theme.palette.divider, 0.2)}`,
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            transform: 'scale(1.02)',
-                            boxShadow: theme.shadows[4]
-                          }
-                        }}
-                        onClick={() => setSelectedImage(result.imageUrl)}
-                      />
-                    </Box>
-                  )}
-
                   {/* Date */}
-                  <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 2 }}>
-                    <Calendar size={12} className='inline mr-1' />
+                  <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 1.5 }}>
+                    <Calendar size={10} className='inline mr-1' />
                     {new Date(result.createdAt).toLocaleDateString(langValue === 'ar' ? 'ar-SA' : 'en-US', {
-                      year: 'numeric',
                       month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
+                      day: 'numeric'
                     })}
                   </Typography>
 
                   {/* Action Buttons */}
-                  <Stack direction='row' spacing={1}>
-                    <Tooltip title={result.isCompliant ? (isAr ? 'تعيين كغير متوافق' : 'Mark as Non-Compliant') : (isAr ? 'تعيين كمتوافق' : 'Mark as Compliant')}>
+                  <Stack direction='row' spacing={0.5}>
+                    <Tooltip title={
+                      result.isCompliant === true 
+                        ? (isAr ? 'تعيين كغير متوافق' : 'Mark as Non-Compliant')
+                        : result.isCompliant === false
+                          ? (isAr ? 'تعيين كمتوافق' : 'Mark as Compliant')
+                          : (isAr ? 'تعيين كمتوافق' : 'Mark as Compliant')
+                    }>
                       <Button
                         variant='outlined'
                         size='small'
-                        startIcon={result.isCompliant ? <ShieldOff size={14} /> : <Shield size={14} />}
+                        startIcon={
+                          result.isCompliant === true 
+                            ? <ShieldOff size={12} /> 
+                            : <Shield size={12} />
+                        }
                         onClick={() => handleStatusToggle(result)}
                         disabled={isUpdating && editingResult === result.id}
                         sx={{ 
-                          flex: 1,
-                          borderColor: result.isCompliant ? theme.palette.error.main : theme.palette.success.main,
-                          color: result.isCompliant ? theme.palette.error.main : theme.palette.success.main,
+                          fontSize: '0.75rem',
+                          py: 0.5,
+                          px: 1,
+                          borderColor: 
+                            result.isCompliant === true 
+                              ? theme.palette.error.main 
+                              : result.isCompliant === false
+                                ? theme.palette.success.main
+                                : theme.palette.primary.main,
+                          color: 
+                            result.isCompliant === true 
+                              ? theme.palette.error.main 
+                              : result.isCompliant === false
+                                ? theme.palette.success.main
+                                : theme.palette.primary.main,
                           '&:hover': {
-                            bgcolor: result.isCompliant ? alpha(theme.palette.error.main, 0.1) : alpha(theme.palette.success.main, 0.1)
+                            bgcolor: 
+                              result.isCompliant === true 
+                                ? alpha(theme.palette.error.main, 0.1) 
+                                : result.isCompliant === false
+                                  ? alpha(theme.palette.success.main, 0.1)
+                                  : alpha(theme.palette.primary.main, 0.1)
                           }
                         }}
                       >
                         {isUpdating && editingResult === result.id 
-                          ? (isAr ? 'جاري التحديث...' : 'Updating...')
-                          : (result.isCompliant ? (isAr ? 'تعيين غير متوافق' : 'Mark Non-Compliant') : (isAr ? 'تعيين متوافق' : 'Mark Compliant'))
+                          ? (isAr ? '...' : '...')
+                          : (
+                            result.isCompliant === true 
+                              ? (isAr ? 'غير متوافق' : 'Non-Compliant')
+                              : result.isCompliant === false
+                                ? (isAr ? 'متوافق' : 'Compliant')
+                                : (isAr ? 'متوافق' : 'Compliant')
+                          )
                         }
                       </Button>
                     </Tooltip>
@@ -595,48 +636,6 @@ const ExecutedInspectionsList = ({
             }
           </Button>
         </DialogActions>
-      </Dialog>
-
-      {/* Image Preview Dialog */}
-      <Dialog 
-        open={!!selectedImage} 
-        onClose={() => setSelectedImage(null)}
-        maxWidth='lg'
-        fullWidth
-        PaperProps={{
-          sx: { bgcolor: 'transparent', boxShadow: 'none' }
-        }}
-      >
-        <DialogContent sx={{ p: 0, textAlign: 'center' }}>
-          {selectedImage && (
-            <Box sx={{ position: 'relative' }}>
-              <IconButton
-                onClick={() => setSelectedImage(null)}
-                sx={{
-                  position: 'absolute',
-                  top: 16,
-                  right: 16,
-                  bgcolor: 'rgba(0,0,0,0.5)',
-                  color: 'white',
-                  zIndex: 1,
-                  '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' }
-                }}
-              >
-                <X />
-              </IconButton>
-              <Box
-                component='img'
-                src={selectedImage}
-                alt='Inspection evidence'
-                sx={{
-                  maxWidth: '100%',
-                  maxHeight: '80vh',
-                  borderRadius: 2
-                }}
-              />
-            </Box>
-          )}
-        </DialogContent>
       </Dialog>
 
       {ToastElement}

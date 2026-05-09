@@ -1982,19 +1982,47 @@
         }
       },
       "detail": {
-        "tabs": {
-          "overview": "نظرة عامة",
-          "findings": "الملاحظات",
-          "execution": "التنفيذ",
-          "attachments": "المرفقات",
-          "history": "السجل"
-        },
         "breadcrumb": "تفاصيل التفتيش",
         "print": "طباعة التفتيش",
         "export": "تصدير التفتيش",
         "loadFailed": "فشل في تحميل تفاصيل التفتيش",
         "notFound": "التفتيش غير موجود",
-        "executionDescription": "نفذ التفتيش بالإجابة على بنود قائمة التحقق وتقديم الأدلة."
+        "executionDescription": "نفذ التفتيش بالإجابة على بنود قائمة التحقق وتقديم الأدلة.",
+        "tabs": {
+          "overview": "نظرة عامة",
+          "findings": "المخالفات",
+          "execution": "تنفيذ التفتيش",
+          "resultsFindings": "إدارة النتائج والمخالفات",
+          "history": "الجدول الزمني للتفتيش"
+        },
+        "execution": {
+          "viewResultsDescription": "عرض نتائج التفتيش المنفذة مع مؤشرات التوافق والتفاصيل",
+          "continueDescription": "تابع تنفيذ التفتيش أو أكمل البنود المتبقية",
+          "continueInspection": "متابعة التفتيش",
+          "item": "عنصر",
+          "compliant": "متوافق",
+          "nonCompliant": "غير متوافق",
+          "notSpecified": "غير محدد",
+          "itemsInspected": "عنصر تم فحصه"
+        },
+        "resultsFindings": {
+          "title": "إدارة نتائج التفتيش والمخالفات",
+          "noResults": "لا توجد نتائج تفتيش متاحة",
+          "executeFirst": "قم بتنفيذ التفتيش أولاً لإدارة النتائج والمخالفات"
+        },
+        "timeline": {
+          "title": "الجدول الزمني للتفتيش",
+          "description": "تتبع جميع الإجراءات التي تم اتخاذها على هذا التفتيش مع التواريخ والتوقيعات.",
+          "created": "إنشاء التفتيش",
+          "executionStarted": "بدء التنفيذ",
+          "executionCompleted": "اكتمل التنفيذ",
+          "findingsIdentified": "المخالفات المكتشفة",
+          "inspector": "مفتش التفتيش",
+          "open": "مفتوح",
+          "closed": "مغلق",
+          "noActivity": "لا يوجد نشاط حتى الآن",
+          "noActivityDescription": "سيظهر هنا الجدول الزمني لأنشطة التفتيش"
+        }
       },
       "form": {
         "addTitle": "إضافة تفتيش جديد",
@@ -2118,6 +2146,14 @@
           "resolve": "حل",
           "close": "إغلاق",
           "reopen": "إعادة فتح"
+        },
+        "imagePreview": {
+          "title": "صورة التفتيش",
+          "fileType": "ملف صورة",
+          "description": "الوصف",
+          "descriptionText": "صورة مرفقة لنتيجة التفتيش توضح حالة العنصر المفتش",
+          "openImage": "فتح الصورة",
+          "image": "صورة"
         },
         "correctiveActions": {
           "title": "الإجراءات التصحيحية",

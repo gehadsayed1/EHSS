@@ -2000,7 +2000,42 @@
         "export": "Export Inspection",
         "loadFailed": "Failed to load inspection details",
         "notFound": "Inspection not found",
-        "executionDescription": "Execute the inspection by answering checklist items and providing evidence."
+        "executionDescription": "Execute the inspection by answering checklist items and providing evidence.",
+        "tabs": {
+          "overview": "Overview",
+          "findings": "Findings",
+          "execution": "Inspection Execution",
+          "resultsFindings": "Inspection Results & Findings Management",
+          "history": "Inspection Timeline"
+        },
+        "execution": {
+          "viewResultsDescription": "View executed inspection results with compliance indicators and details",
+          "continueDescription": "Continue inspection execution or complete remaining items",
+          "continueInspection": "Continue Inspection",
+          "item": "Item",
+          "compliant": "Compliant",
+          "nonCompliant": "Non-compliant",
+          "notSpecified": "Not specified",
+          "itemsInspected": "items inspected"
+        },
+        "resultsFindings": {
+          "title": "Inspection Results & Findings Management",
+          "noResults": "No inspection results available",
+          "executeFirst": "Execute the inspection first to manage results and findings"
+        },
+        "timeline": {
+          "title": "Inspection Timeline",
+          "description": "Track all actions performed on this inspection with dates and signatures.",
+          "created": "Inspection Created",
+          "executionStarted": "Execution Started",
+          "executionCompleted": "Execution Completed",
+          "findingsIdentified": "Findings Identified",
+          "inspector": "Inspector",
+          "open": "Open",
+          "closed": "Closed",
+          "noActivity": "No activity yet",
+          "noActivityDescription": "Inspection activity timeline will appear here"
+        }
       },
       "form": {
         "addTitle": "Add New Inspection",
@@ -2124,6 +2159,14 @@
           "resolve": "Resolve",
           "close": "Close",
           "reopen": "Reopen"
+        },
+        "imagePreview": {
+          "title": "Inspection Image",
+          "fileType": "Image File",
+          "description": "Description",
+          "descriptionText": "Attached image for inspection result showing the condition of the inspected item",
+          "openImage": "Open Image",
+          "image": "Image"
         },
         "correctiveActions": {
           "title": "Corrective Actions",
