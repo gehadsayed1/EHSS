@@ -48,6 +48,7 @@ const CATEGORY_LABEL_KEY: Record<(typeof PROGRAM_CATEGORY_API)[number], '0' | '1
   Specialized: '2',
   Workshops: '5'
 }
+
 const ENGLISH_TEXT_REGEX = /^[A-Za-z0-9\s.,'()\-&/:]+$/
 const ARABIC_TEXT_REGEX = /^[\u0600-\u06FF0-9\s.,،'()\-&/:]+$/
 
@@ -132,6 +133,7 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
     try {
       setLookupsLoading(true)
       const [deps, ents] = await Promise.all([fetchDepartmentsForPrograms(), fetchExternalEntitiesForPrograms()])
+
       setDepartments(deps)
       setExternalEntities(ents)
     } catch (e) {
@@ -149,7 +151,8 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
   const lookupLabel = useCallback(
     (row: ProgramLookupItem) => {
       if (locale === 'ar' && row.nameAr) return row.nameAr
-      return row.name || row.label
+      
+return row.name || row.label
     },
     [locale]
   )
@@ -176,7 +179,9 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
     (code: (typeof PROGRAM_CATEGORY_API)[number]) => {
       const key = CATEGORY_LABEL_KEY[code]
       const fromDict = t.categories?.[key]
-      return fromDict || code
+
+      
+return fromDict || code
     },
     [t]
   )
@@ -201,7 +206,13 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
 
     try {
       if (program?.id) {
-        const updateBody: UpdateProgramRequest = { ...payload, status: program.status }
+        const updateBody: UpdateProgramRequest = {
+          ...payload,
+          id: program.id,
+          programNumber: program.programNumber,
+          status: program.status
+        }
+
         await updateProgram(program.id, updateBody)
         toast.success(shared.messages?.success || 'Program updated successfully')
       } else {
@@ -298,9 +309,13 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
                 displayEmpty: true,
                 renderValue: (v: unknown) => {
                   const id = String(v ?? '')
+
                   if (!id) return '—'
+                  if (lookupsLoading) return shared.Loading || '...'
                   const row = departments.find(d => d.id === id)
-                  return row ? lookupLabel(row) : id
+
+                  
+return row ? lookupLabel(row) : id
                 }
               }
             }}
@@ -335,9 +350,13 @@ const ProgramForm = ({ program, onSuccess, onCancel }: ProgramFormProps) => {
                 displayEmpty: true,
                 renderValue: (v: unknown) => {
                   const id = String(v ?? '')
+
                   if (!id) return t.providerNone || 'None (internal)'
+                  if (lookupsLoading) return shared.Loading || '...'
                   const row = externalEntities.find(e => e.id === id)
-                  return row ? lookupLabel(row) : id
+
+                  
+return row ? lookupLabel(row) : id
                 }
               }
             }}

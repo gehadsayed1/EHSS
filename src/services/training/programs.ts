@@ -91,6 +91,8 @@ function buildCreateProgramBody(data: CreateProgramRequest): Record<string, unkn
 
 function buildUpdateProgramBody(data: UpdateProgramRequest): Record<string, unknown> {
   const m: Record<string, unknown> = {}
+  if (data.id !== undefined) m.id = data.id
+  if (data.programNumber !== undefined) m.programNumber = data.programNumber
   if (data.name !== undefined) m.name = data.name
   if (data.nameAr !== undefined) m.nameAr = data.nameAr
   if (data.category !== undefined) m.category = programCategoryToApiNumber(data.category)
