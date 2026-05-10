@@ -69,7 +69,7 @@ const NavbarContent = () => {
         <HomeButton />
         <LanguageDropdown />
         <ModeDropdown />
-        <ShortcutsDropdown shortcuts={shortcuts} />
+        {/* <ShortcutsDropdown shortcuts={shortcuts} /> */}
         <AccidentRateWidget />
         <NotificationsDropdown />
         <UserDropdown />

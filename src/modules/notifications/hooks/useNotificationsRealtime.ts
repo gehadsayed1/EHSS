@@ -112,7 +112,18 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
   // ── Effect 1: build connection when token becomes available ───────────────
   useEffect(() => {
     const token = session?.accessToken
-    if (!token) return
+    
+    // Enhanced validation: ensure session exists, is not expired, and has valid token
+    if (!session || !token || session.error) {
+      if (process.env.NODE_ENV === 'development' && (!session || session.error)) {
+        console.warn('[NotificationsRealtime] ❌ Invalid session - skipping connection', { 
+          hasSession: !!session, 
+          hasToken: !!token, 
+          error: session?.error 
+        })
+      }
+      return
+    }
 
     seenIdsRef.current.clear()
 
@@ -120,13 +131,17 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
       .withUrl(NOTIFICATION_HUB_URL, {
         accessTokenFactory: () => tokenRef.current,
         withCredentials: true,
-        transport: signalR.HttpTransportType.LongPolling
+        transport: signalR.HttpTransportType.LongPolling,
+        // Add timeout to prevent hanging negotiations
+        timeout: 15000 // 15 seconds
       })
       .withAutomaticReconnect({
         nextRetryDelayInMilliseconds: retryContext => {
           if (retryContext.previousRetryCount === 0) return 0
           if (retryContext.previousRetryCount === 1) return 2_000
           if (retryContext.previousRetryCount === 2) return 10_000
+          // Limit retry attempts to prevent infinite loops
+          if (retryContext.previousRetryCount >= 5) return null // Stop retrying
           return 30_000
         }
       })

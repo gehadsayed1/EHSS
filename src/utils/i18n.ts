@@ -11,7 +11,8 @@ export const isUrlMissingLocale = (url: string) => {
 
 // Get the localized url
 export const getLocalizedUrl = (url: string, languageCode: string): string => {
-  if (!url || !languageCode) throw new Error("URL or Language Code can't be empty")
+  if (!url) return '/'
+  if (!languageCode) return url
 
   return isUrlMissingLocale(url) ? `/${languageCode}${ensurePrefix(url, '/')}` : url
 }

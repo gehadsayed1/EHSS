@@ -50,7 +50,9 @@ export function buildAuditLogHubConnection(getToken: () => string): HubConnectio
       withCredentials: true,
       // LongPolling only — WebSockets not supported on this server.
       // Matches the transport used by the working notificationHub.
-      transport: signalR.HttpTransportType.LongPolling
+      transport: signalR.HttpTransportType.LongPolling,
+      // Add timeout to prevent hanging negotiations
+      timeout: 15000 // 15 seconds
     })
     .withAutomaticReconnect({
       nextRetryDelayInMilliseconds: retryContext => {
@@ -58,6 +60,8 @@ export function buildAuditLogHubConnection(getToken: () => string): HubConnectio
         if (retryContext.previousRetryCount === 0) return 0
         if (retryContext.previousRetryCount === 1) return 2_000
         if (retryContext.previousRetryCount === 2) return 10_000
+        // Limit retry attempts to prevent infinite loops
+        if (retryContext.previousRetryCount >= 5) return null // Stop retrying
         return 30_000
       }
     })

@@ -9,11 +9,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       icon: 'ri-home-smile-line',
       children: [
         {
-          label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
-          href: '/dashboards/dashboard',
-          icon: 'ri-dashboard-3-line'
-        },
-        {
           label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',
           href: '/dashboards/landing',
           icon: 'ri-line-chart-line'
@@ -31,8 +26,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           children: [
             {
               label: (dictionary['navigation'] as any)?.module1_services.company_info || 'Company Info',
-              href: '/master-data-compliance-management/company-info',
-              icon: 'ri-building-line'
+              icon: 'ri-building-line',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
+                  href: '/dashboards/dashboard',
+                  icon: 'ri-dashboard-3-line'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.safety_policy || 'Safety Policy',
@@ -119,7 +120,10 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['inspections-list'] || 'Inspection List',
                   href: '/operations-safety/inspections',
-                  icon: 'ri-search-line'
+                  icon: 'ri-search-line',
+                  // Active on list page AND on inspection detail pages (/operations-safety/inspections/[id])
+                  exactMatch: false,
+                  activeUrls: ['/operations-safety/inspections']
                 },
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['corrective-lists'] || 'Corrective Lists',
