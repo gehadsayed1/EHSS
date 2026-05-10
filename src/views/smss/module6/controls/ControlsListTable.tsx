@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
+
 import { useSession } from 'next-auth/react'
 import { debounce } from 'lodash'
 import {
@@ -48,9 +50,10 @@ const fieldSx = {
   '& .MuiInputLabel-root': { fontSize: '0.875rem' },
   '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
 }
+
 import { getUsersCached, getDepartmentsCached } from '@/services/sharedCacheUtils'
-import { getControls } from '@/services/controlService'
-import { invalidateControlsCache } from '@/services/controlService'
+import { getControls , invalidateControlsCache } from '@/services/controlService'
+
 import type { ControlItem, ControlPagedResponse } from '@/services/controlService'
 import { deleteControlAction, verifyControlAction } from '@/server/actions/controlActions'
 import type { User } from '@/services/usersService'
@@ -68,6 +71,7 @@ import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
+
 const makeFieldSx = (active: boolean) => ({
   '& .MuiOutlinedInput-root': {
     height: INPUT_HEIGHT,
@@ -176,11 +180,13 @@ const ControlsListTable = ({
   useEffect(() => {
     if (ssrUsers.length > 0) setUsers(ssrUsers)
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
+
     if (ssrUsers.length === 0) {
       getUsersCached().then(u => {
         if (u.length > 0) setUsers(u)
       })
     }
+
     if (ssrDepartments.length === 0) {
       getDepartmentsCached().then(d => {
         if (d.length > 0) setDepartments(d)
@@ -196,16 +202,23 @@ const ControlsListTable = ({
   const resolveUser = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const u = userMap.get(id)
+
       if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
     }
-    return fallback ?? null
+
+
+return fallback ?? null
   }
+
   const resolveDept = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const d = deptMap.get(id)
+
       if (d) return isAr ? (d as any).nameAr || d.name : d.name
     }
-    return fallback ?? null
+
+
+return fallback ?? null
   }
 
   // Create translated control types based on current locale
@@ -256,32 +269,46 @@ const ControlsListTable = ({
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
   const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+
   const [controlTypeFilter, setControlTypeFilter] = useState<number | ''>(() => {
     const ct = searchParams.get('controlType')
-    return ct !== null ? Number(ct) : ''
+
+
+return ct !== null ? Number(ct) : ''
   })
+
   const [verificationFilter, setVerificationFilter] = useState<number | ''>(() => {
     const vs = searchParams.get('verificationStatus')
-    return vs !== null ? Number(vs) : ''
+
+
+return vs !== null ? Number(vs) : ''
   })
+
   const [responsibleUserFilter, setResponsibleUserFilter] = useState(() => searchParams.get('responsibleUserId') || '')
+
   const [responsibleDepartmentFilter, setResponsibleDepartmentFilter] = useState(
     () => searchParams.get('responsibleDepartmentId') || ''
   )
+
   const [modalOpen, setModalOpen] = useState(false)
 
   const selectedControlType =
     CONTROL_TYPE_OPTIONS.find(o => String(o.value) === String(controlTypeFilter)) ?? CONTROL_TYPE_OPTIONS[0]
+
   const selectedVerification =
     VERIFICATION_OPTIONS.find(o => String(o.value) === String(verificationFilter)) ?? VERIFICATION_OPTIONS[0]
+
   const selectedUser = USER_OPTIONS.find(o => o.value === responsibleUserFilter) ?? USER_OPTIONS[0]
+
   const selectedDepartment =
     DEPARTMENT_OPTIONS.find(o => o.value === responsibleDepartmentFilter) ?? DEPARTMENT_OPTIONS[0]
+
   const [editTarget, setEditTarget] = useState<ControlItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ControlItem | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [linkTarget, setLinkTarget] = useState<ControlItem | null>(null)
   const [verifyingId, setVerifyingId] = useState<string | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -338,9 +365,11 @@ const ControlsListTable = ({
 
   const fetchData = useCallback(async () => {
     const requestId = ++requestIdRef.current
+
     currentRequestIdRef.current = requestId
 
     setLoading(true)
+
     try {
       const res = await getControls({
         Page: toUrlPage(page),
@@ -355,6 +384,7 @@ const ControlsListTable = ({
 
       if (currentRequestIdRef.current === requestId) {
         const hasData = res.items && res.items.length > 0
+
         const hasFilters =
           search ||
           controlTypeFilter !== '' ||
@@ -392,13 +422,15 @@ const ControlsListTable = ({
     // Skip fetch if we have valid SSR data and this is the initial render
     if (hasValidSSRData && hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+
+return
     }
 
     // Skip fetch during hydration guard
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+
+return
     }
 
     fetchData()
@@ -417,6 +449,7 @@ const ControlsListTable = ({
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
+
     if (search) params.set('SearchTerm', search)
     if (controlTypeFilter !== '') params.set('controlType', String(controlTypeFilter))
     if (verificationFilter !== '') params.set('verificationStatus', String(verificationFilter))
@@ -438,8 +471,10 @@ const ControlsListTable = ({
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteControlAction(deleteTarget.id)
+
       if (!result.success) throw new Error(result.error ?? 'Failed to delete control')
       invalidateControlsCache()
       setSnackbar({ open: true, message: c?.snackbar?.deleted ?? 'Control deleted successfully.', severity: 'success' })
@@ -460,6 +495,7 @@ const ControlsListTable = ({
   const handleVerify = async (ctrl: ControlItem) => {
     const currentStatus = ctrl.verificationStatus ?? 0
     const nextStatus = NEXT_VERIFY_STATUS[currentStatus]
+
     if (nextStatus === undefined) return // already Verified — no further transition
 
     // Guard: cannot start verification without a method defined
@@ -469,18 +505,23 @@ const ControlsListTable = ({
         message: vt?.noMethod ?? 'No verification method set. Please edit the control first.',
         severity: 'error'
       })
-      return
+
+return
     }
 
     if (!session?.user?.id) {
       setSnackbar({ open: true, message: 'No active session. Please log in again.', severity: 'error' })
-      return
+
+return
     }
 
     setVerifyingId(ctrl.id)
+
     try {
       const result = await verifyControlAction(ctrl.id, nextStatus, session.user.id, ctrl.riskRegisterId)
+
       if (!result.success) throw new Error(result.error)
+
       // Optimistically update the row in state
       setItems(prev =>
         prev.map(item =>
@@ -720,12 +761,15 @@ const ControlsListTable = ({
               value={selectedControlType}
               onChange={(_, v) => {
                 const val = v?.value
+
                 debouncedSetControlTypeFilter(val === '' ? '' : Number(val))
               }}
               disableClearable
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+
+return (
                   <Box
                     key={key}
                     component='li'
@@ -766,12 +810,15 @@ const ControlsListTable = ({
               value={selectedVerification}
               onChange={(_, v) => {
                 const val = v?.value
+
                 debouncedSetVerificationFilter(val === '' ? '' : Number(val))
               }}
               disableClearable
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+
+return (
                   <Box
                     key={key}
                     component='li'
@@ -816,7 +863,9 @@ const ControlsListTable = ({
               disableClearable
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+
+return (
                   <Box
                     key={key}
                     component='li'
@@ -861,7 +910,9 @@ const ControlsListTable = ({
               disableClearable
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+
+return (
                   <Box
                     key={key}
                     component='li'
@@ -1514,7 +1565,9 @@ const ControlsListTable = ({
           })
           setItems(prev => {
             const exists = prev.find(i => i.id === saved.id)
-            return exists ? prev.map(i => (i.id === saved.id ? saved : i)) : [saved, ...prev]
+
+
+return exists ? prev.map(i => (i.id === saved.id ? saved : i)) : [saved, ...prev]
           })
           setTotalCount(ct => (editTarget ? ct : ct + 1))
         }}
