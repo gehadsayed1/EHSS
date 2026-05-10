@@ -12,14 +12,16 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['300', '400', '500', '600', '700', '800'],
   display: 'swap',
-  variable: '--font-plus-jakarta-sans'
+  variable: '--font-plus-jakarta-sans',
+  preload: false
 })
 
 const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic'],
   weight: ['300', '400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-ibm-plex-sans-arabic'
+  variable: '--font-ibm-plex-sans-arabic',
+  preload: false
 })
 
 // Type Imports
