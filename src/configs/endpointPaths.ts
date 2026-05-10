@@ -62,11 +62,17 @@ export const ENDPOINT_PATHS = {
     register: '/Auth/register'
   },
   departments: '/Departments/paged',
+
+  /** GET /Departments — full list for training program lookups. */
+  departmentsAll: '/Departments',
   sites: '/Sites/paged',
   employees: '/Employees/paged',
 
   /** Full list for training session lookups (per API contract). */
   employeesAll: '/Employees',
+
+  /** GET /Employees/employee-with-user-lookup — `{ id, name, nameAr, userId }[]` */
+  employeesWithUserLookup: '/Employees/employee-with-user-lookup',
   externalEntities: '/ExternalEntities/entities/paged',
 
   /** Full list for external trainers lookup (per API contract). */
@@ -116,7 +122,10 @@ export const ENDPOINT_PATHS = {
   },
   users: {
     users: '/Users',
-    paged: '/Users/paged'
+    paged: '/Users/paged',
+
+    /** GET — users with Training Coordinator role (see SessionFormDrawer). */
+    trainingCoordinators: '/Users/get-training-coordinator-users'
   },
   Risk: {
     listing: '/Risk/paged',
