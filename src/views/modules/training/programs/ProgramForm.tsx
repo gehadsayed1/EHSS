@@ -12,7 +12,8 @@ import {
   FormControlLabel,
   Checkbox,
   MenuItem,
-  CircularProgress
+  CircularProgress,
+  Autocomplete
 } from '@mui/material'
 import * as v from 'valibot'
 import { toast } from 'react-hot-toast'
@@ -294,82 +295,68 @@ return fromDict || code
         name='targetDepartmentId'
         control={control}
         render={({ field }) => (
-          <TextField
-            {...field}
-            value={field.value ?? ''}
-            select
+          <Autocomplete
             fullWidth
-            variant='filled'
-            label={t.targetDepartment || 'Target department'}
             disabled={lookupsLoading}
-            error={Boolean(errors.targetDepartmentId)}
-            helperText={errors.targetDepartmentId?.message}
-            slotProps={{
-              select: {
-                displayEmpty: true,
-                renderValue: (v: unknown) => {
-                  const id = String(v ?? '')
-
-                  if (!id) return '—'
-                  if (lookupsLoading) return shared.Loading || '...'
-                  const row = departments.find(d => d.id === id)
-
-                  
-return row ? lookupLabel(row) : id
-                }
-              }
-            }}
-          >
-            <MenuItem value=''>
-              <em>—</em>
-            </MenuItem>
-            {departments.map(d => (
-              <MenuItem key={d.id} value={d.id}>
-                {lookupLabel(d)}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={departments}
+            getOptionLabel={opt => lookupLabel(opt)}
+            isOptionEqualToValue={(opt, val) => opt.id === val.id}
+            value={departments.find(d => d.id === field.value) ?? null}
+            onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+            noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+            renderInput={params => (
+              <TextField
+                {...params}
+                variant='filled'
+                label={t.targetDepartment || 'Target department'}
+                error={Boolean(errors.targetDepartmentId)}
+                helperText={errors.targetDepartmentId?.message}
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <>
+                      {lookupsLoading ? <CircularProgress color='inherit' size={20} /> : null}
+                      {params.InputProps.endAdornment}
+                    </>
+                  )
+                }}
+              />
+            )}
+          />
         )}
       />
       <Controller
         name='providerId'
         control={control}
         render={({ field }) => (
-          <TextField
-            {...field}
-            value={field.value ?? ''}
-            select
+          <Autocomplete
             fullWidth
-            variant='filled'
-            label={t.externalProvider || 'External provider'}
             disabled={lookupsLoading}
-            error={Boolean(errors.providerId)}
-            helperText={errors.providerId?.message}
-            slotProps={{
-              select: {
-                displayEmpty: true,
-                renderValue: (v: unknown) => {
-                  const id = String(v ?? '')
-
-                  if (!id) return t.providerNone || 'None (internal)'
-                  if (lookupsLoading) return shared.Loading || '...'
-                  const row = externalEntities.find(e => e.id === id)
-
-                  
-return row ? lookupLabel(row) : id
-                }
-              }
-            }}
-          >
-            <MenuItem value=''>
-              <em>{t.providerNone || 'None (internal)'}</em>
-            </MenuItem>
-            {externalEntities.map(e => (
-              <MenuItem key={e.id} value={e.id}>
-                {lookupLabel(e)}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={externalEntities}
+            getOptionLabel={opt => lookupLabel(opt)}
+            isOptionEqualToValue={(opt, val) => opt.id === val.id}
+            value={externalEntities.find(e => e.id === field.value) ?? null}
+            onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+            noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+            renderInput={params => (
+              <TextField
+                {...params}
+                variant='filled'
+                label={t.externalProvider || 'External provider'}
+                error={Boolean(errors.providerId)}
+                helperText={errors.providerId?.message}
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <>
+                      {lookupsLoading ? <CircularProgress color='inherit' size={20} /> : null}
+                      {params.InputProps.endAdornment}
+                    </>
+                  )
+                }}
+              />
+            )}
+          />
         )}
       />
       <Controller

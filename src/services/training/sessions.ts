@@ -3,10 +3,11 @@ import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { TrainingSession, CreateSessionRequest } from '@/types/training'
 import type { GetProgramsParams, PagedResult } from './programs'
 
-export type GetSessionsParams = GetProgramsParams & { 
+export type GetSessionsParams = GetProgramsParams & {
   planId?: string
   status?: string
   programId?: string
+  employeeId?: string
 }
 
 export const getSessionsPaged = async (params: GetSessionsParams): Promise<PagedResult<TrainingSession>> => {
@@ -21,6 +22,7 @@ export const getSessionsPaged = async (params: GetSessionsParams): Promise<Paged
     }
     if (params.programId) query.programId = params.programId
     if (params.planId) query.planId = params.planId
+    if (params.employeeId) query.employeeId = params.employeeId
 
     const response = await axiosInstance.get(ENDPOINT_PATHS.training.sessions.paged, {
       params: query

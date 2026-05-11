@@ -19,7 +19,8 @@ import {
   OutlinedInput,
   Select,
   FormControl,
-  InputLabel
+  InputLabel,
+  Autocomplete
 } from '@mui/material'
 import { toast } from 'react-hot-toast'
 
@@ -333,30 +334,28 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               control={control}
               rules={{ required: t.validationProgramRequired || 'Program is required' }}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
+                <Autocomplete
                   fullWidth
-                  label={t.program || 'Training Program'}
-                  error={!!errors.programId}
-                  helperText={errors.programId?.message as string}
-                  sx={fieldSx}
-                  suppressHydrationWarning
-                >
-                  <MenuItem value=''>{t.selectProgramPlaceholder || '-- Select program --'}</MenuItem>
-                  {programs.map(p => {
-                    const label =
-                      (locale === 'ar' ? p.nameAr?.trim() || p.name?.trim() : p.name?.trim() || p.nameAr?.trim()) ||
-                      p.programNumber ||
-                      '—'
-
-                    return (
-                      <MenuItem key={p.id} value={p.id}>
-                        {label}
-                      </MenuItem>
-                    )
-                  })}
-                </TextField>
+                  options={programs}
+                  getOptionLabel={p =>
+                    (locale === 'ar' ? p.nameAr?.trim() || p.name?.trim() : p.name?.trim() || p.nameAr?.trim()) ||
+                    p.programNumber ||
+                    '—'
+                  }
+                  isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                  value={programs.find(p => p.id === field.value) ?? null}
+                  onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+                  noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label={t.program || 'Training Program'}
+                      error={!!errors.programId}
+                      helperText={errors.programId?.message as string}
+                      sx={fieldSx}
+                    />
+                  )}
+                />
               )}
             />
 
@@ -364,21 +363,22 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               name='planId'
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
+                <Autocomplete
                   fullWidth
-                  label={t.plan || 'Training Plan'}
-                  sx={fieldSx}
-                  suppressHydrationWarning
-                >
-                  <MenuItem value=''>{t.selectPlanPlaceholder || '-- No plan --'}</MenuItem>
-                  {plans.map(p => (
-                    <MenuItem key={p.id} value={p.id}>
-                      {locale === 'ar' ? p.titleAr || p.title || p.year : p.title || p.year}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  options={plans}
+                  getOptionLabel={p => (locale === 'ar' ? p.titleAr || p.title || p.year : p.title || p.year)}
+                  isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                  value={plans.find(p => p.id === field.value) ?? null}
+                  onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+                  noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label={t.plan || 'Training Plan'}
+                      sx={fieldSx}
+                    />
+                  )}
+                />
               )}
             />
           </Box>
@@ -476,56 +476,53 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               name='trainerId'
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
+                <Autocomplete
                   fullWidth
-                  label={t.trainerWithRoleLabel || 'Trainer (Training Coordinator)'}
-                  sx={fieldSx}
-                  suppressHydrationWarning
-                >
-                  <MenuItem value=''>{t.selectTrainerPlaceholder || '-- Select trainer --'}</MenuItem>
-                  {coordinatorUsers.map(u => (
-                    <MenuItem key={u.id} value={u.id}>
-                      {locale === 'ar' ? u.fullNameAr || u.fullName : u.fullName || u.fullNameAr}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  options={coordinatorUsers}
+                  getOptionLabel={u => (locale === 'ar' ? u.fullNameAr || u.fullName : u.fullName || u.fullNameAr)}
+                  isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                  value={coordinatorUsers.find(u => u.id === field.value) ?? null}
+                  onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+                  noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label={t.trainerWithRoleLabel || 'Trainer (Training Coordinator)'}
+                      sx={fieldSx}
+                    />
+                  )}
+                />
               )}
             />
 
             {externalEntities.length > 0 && (
-              <TextField
-                select
+              <Autocomplete
                 fullWidth
-                value={selectedExternalEntityId}
-                label={t.externalProviderLabel || 'External training provider (optional)'}
-                sx={fieldSx}
-                suppressHydrationWarning
-                onChange={e => {
-                  const id = e.target.value
-                  const ent = externalEntities.find((x: any) => String(x.id) === id)
+                options={externalEntities}
+                getOptionLabel={ent =>
+                  (locale === 'ar'
+                    ? ent.nameAr ?? ent.name ?? ent.titleAr ?? ent.title
+                    : ent.name ?? ent.nameEn ?? ent.title ?? ent.nameAr) || String(ent.id)
+                }
+                isOptionEqualToValue={(opt, val) => String(opt.id) === val.id}
+                value={externalEntities.find(ent => String(ent.id) === selectedExternalEntityId) ?? null}
+                onChange={(_, newVal) => {
+                  const ent = newVal
                   const name = ent ? (ent.name ?? ent.nameEn ?? ent.title ?? '') : ''
                   const nameAr = ent ? (ent.nameAr ?? ent.titleAr ?? '') : ''
 
                   setValue('externalTrainerName', name, { shouldDirty: true })
                   setValue('externalTrainerNameAr', nameAr, { shouldDirty: true })
                 }}
-              >
-                <MenuItem value=''>{t.selectExternalEntityPlaceholder || '-- Pick from list --'}</MenuItem>
-                {externalEntities.map((ent: any) => {
-                  const label =
-                    (locale === 'ar'
-                      ? ent.nameAr ?? ent.name ?? ent.titleAr ?? ent.title
-                      : ent.name ?? ent.nameEn ?? ent.title ?? ent.nameAr) || String(ent.id)
-
-                  return (
-                    <MenuItem key={ent.id} value={String(ent.id)}>
-                      {label}
-                    </MenuItem>
-                  )
-                })}
-              </TextField>
+                noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={t.externalProviderLabel || 'External training provider (optional)'}
+                    sx={fieldSx}
+                  />
+                )}
+              />
             )}
           </Box>
         </Box>
@@ -539,37 +536,41 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
               name='employeeIds'
               control={control}
               render={({ field }) => (
-                <FormControl fullWidth>
-                  <InputLabel>{t.selectParticipantsLabel || 'Select participants'}</InputLabel>
-                  <Select
-                    {...field}
-                    multiple
-                    input={<OutlinedInput label={t.selectParticipantsLabel || 'Select participants'} />}
-                    renderValue={(selected: string[]) => (
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {selected.map(id => {
-                          const u = allUsers.find(x => x.id === id)
-
-                          const label = u
-                            ? locale === 'ar'
-                              ? u.fullNameAr || u.fullName || u.email
-                              : u.fullName || u.fullNameAr || u.email
-                            : id
-
-                          return <Chip key={id} label={label} size='small' />
-                        })}
-                      </Box>
-                    )}
-                    sx={{ borderRadius: '8px' }}
-                    suppressHydrationWarning
-                  >
-                    {allUsers.map(u => (
-                      <MenuItem key={u.id} value={u.id}>
-                        {locale === 'ar' ? u.fullNameAr || u.fullName || u.email : u.fullName || u.fullNameAr || u.email}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                <Autocomplete
+                  multiple
+                  fullWidth
+                  options={allUsers}
+                  getOptionLabel={u =>
+                    locale === 'ar'
+                      ? u.fullNameAr || u.fullName || u.email
+                      : u.fullName || u.fullNameAr || u.email
+                  }
+                  isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                  value={allUsers.filter(u => (field.value || []).includes(u.id))}
+                  onChange={(_, newVal) => field.onChange(newVal.map(u => u.id))}
+                  noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label={t.selectParticipantsLabel || 'Select participants'}
+                      sx={fieldSx}
+                    />
+                  )}
+                  renderTags={(tagValue, getTagProps) =>
+                    tagValue.map((option, index) => (
+                      <Chip
+                        label={
+                          locale === 'ar'
+                            ? option.fullNameAr || option.fullName || option.email
+                            : option.fullName || option.fullNameAr || option.email
+                        }
+                        size='small'
+                        {...getTagProps({ index })}
+                        key={option.id}
+                      />
+                    ))
+                  }
+                />
               )}
             />
 

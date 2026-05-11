@@ -14,7 +14,8 @@ import {
   TextField,
   InputAdornment,
   MenuItem,
-  Tooltip
+  Tooltip,
+  Autocomplete
 } from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
 import { createColumnHelper, getCoreRowModel, useReactTable, getFilteredRowModel } from '@tanstack/react-table'
@@ -32,6 +33,7 @@ import { useTrainingSessions } from '@/hooks/useTrainingSessions'
 import {
   fetchPlanLookupForSessions,
   fetchProgramLookupForSessions,
+  fetchEmployeeLookupForSessions,
   type ProgramLookupItem
 } from '@/services/training/sessionLookups'
 import { deleteSession } from '@/services/training/sessions'
@@ -140,11 +142,13 @@ const SessionsList = () => {
     searchTerm: '',
     status: '',
     programId: undefined,
-    planId: undefined
+    planId: undefined,
+    employeeId: undefined
   })
 
   const [programOptions, setProgramOptions] = useState<ProgramLookupItem[]>([])
   const [planOptions, setPlanOptions] = useState<ProgramLookupItem[]>([])
+  const [employeeOptions, setEmployeeOptions] = useState<ProgramLookupItem[]>([])
   const [lookupsLoading, setLookupsLoading] = useState(true)
 
   useEffect(() => {
@@ -152,13 +156,15 @@ const SessionsList = () => {
     ;(async () => {
       try {
         setLookupsLoading(true)
-        const [progs, plans] = await Promise.all([
+        const [progs, plans, emps] = await Promise.all([
           fetchProgramLookupForSessions(),
-          fetchPlanLookupForSessions()
+          fetchPlanLookupForSessions(),
+          fetchEmployeeLookupForSessions()
         ])
         if (!cancelled) {
           setProgramOptions(progs)
           setPlanOptions(plans)
+          setEmployeeOptions(emps)
         }
       } catch (e) {
         console.error(e)
@@ -408,9 +414,9 @@ return (
             )
           }}
           sx={{
-            flex: '1 1 180px',
-            minWidth: 180,
-            maxWidth: 280,
+            flex: '1 1 250px',
+            minWidth: 250,
+            maxWidth: 350,
             '& .MuiOutlinedInput-root': {
               borderRadius: '8px',
               bgcolor: 'action.hover'
@@ -418,106 +424,123 @@ return (
           }}
         />
 
-        <TextField
-          select
+        {/* ── Program Autocomplete ── */}
+        <Autocomplete
           size='small'
-          label={t.filterLabelProgram || t.program || 'Program'}
-          value={params.programId || ''}
-          onChange={e =>
-            setParams(prev => ({
-              ...prev,
-              programId: e.target.value || undefined,
-              page: 1
-            }))
-          }
           disabled={lookupsLoading}
-          SelectProps={{
-            displayEmpty: true,
-            renderValue: selected => {
-              const id = String(selected ?? '')
-              if (!id) return t.filterAllPrograms || ''
-              const row = programOptions.find(p => p.id === id)
-              return row ? lookupOptionLabel(row) : (t.lookupNoName || '')
-            }
-          }}
+          options={programOptions}
+          getOptionLabel={opt => lookupOptionLabel(opt)}
+          isOptionEqualToValue={(opt, val) => opt.id === val.id}
+          value={programOptions.find(p => p.id === params.programId) ?? null}
+          onChange={(_, newVal) =>
+            setParams(prev => ({ ...prev, programId: newVal?.id || undefined, page: 1 }))
+          }
           sx={{
             flex: '0 0 auto',
-            minWidth: 168,
+            minWidth: 250,
             '& .MuiOutlinedInput-root': {
               borderRadius: '8px',
               bgcolor: 'action.hover',
               '& fieldset': { border: 'none' }
             }
           }}
-          suppressHydrationWarning
-        >
-          <MenuItem value=''>{t.filterAllPrograms || 'All programs'}</MenuItem>
-          {programOptions.map(p => (
-            <MenuItem key={p.id} value={p.id}>
-              {lookupOptionLabel(p)}
-            </MenuItem>
-          ))}
-        </TextField>
+          renderInput={inputParams => (
+            <TextField
+              {...inputParams}
+              label={t.filterLabelProgram || t.program || (locale === 'ar' ? 'البرنامج' : 'Program')}
+              suppressHydrationWarning
+            />
+          )}
+          noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+          clearText={locale === 'ar' ? 'مسح' : 'Clear'}
+          openText={locale === 'ar' ? 'فتح' : 'Open'}
+          closeText={locale === 'ar' ? 'إغلاق' : 'Close'}
+        />
 
-        <TextField
-          select
+        {/* ── Plan Autocomplete ── */}
+        <Autocomplete
           size='small'
-          label={t.filterLabelPlan || t.plan || 'Plan'}
-          value={params.planId || ''}
-          onChange={e =>
-            setParams(prev => ({
-              ...prev,
-              planId: e.target.value || undefined,
-              page: 1
-            }))
-          }
           disabled={lookupsLoading}
-          SelectProps={{
-            displayEmpty: true,
-            renderValue: selected => {
-              const id = String(selected ?? '')
-              if (!id) return t.filterAllPlans || ''
-              const row = planOptions.find(p => p.id === id)
-              return row ? lookupOptionLabel(row) : (t.lookupNoName || '')
-            }
-          }}
+          options={planOptions}
+          getOptionLabel={opt => lookupOptionLabel(opt)}
+          isOptionEqualToValue={(opt, val) => opt.id === val.id}
+          value={planOptions.find(p => p.id === params.planId) ?? null}
+          onChange={(_, newVal) =>
+            setParams(prev => ({ ...prev, planId: newVal?.id || undefined, page: 1 }))
+          }
           sx={{
             flex: '0 0 auto',
-            minWidth: 168,
+            minWidth: 250,
             '& .MuiOutlinedInput-root': {
               borderRadius: '8px',
               bgcolor: 'action.hover',
               '& fieldset': { border: 'none' }
             }
           }}
-          suppressHydrationWarning
-        >
-          <MenuItem value=''>{t.filterAllPlans || 'All plans'}</MenuItem>
-          {planOptions.map(p => (
-            <MenuItem key={p.id} value={p.id}>
-              {lookupOptionLabel(p)}
-            </MenuItem>
-          ))}
-        </TextField>
+          renderInput={inputParams => (
+            <TextField
+              {...inputParams}
+              label={t.filterLabelPlan || t.plan || (locale === 'ar' ? 'الخطة' : 'Plan')}
+              suppressHydrationWarning
+            />
+          )}
+          noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+          clearText={locale === 'ar' ? 'مسح' : 'Clear'}
+          openText={locale === 'ar' ? 'فتح' : 'Open'}
+          closeText={locale === 'ar' ? 'إغلاق' : 'Close'}
+        />
+
+        {/* ── Employee Autocomplete ── */}
+        <Autocomplete
+          size='small'
+          disabled={lookupsLoading}
+          options={employeeOptions}
+          getOptionLabel={opt => lookupOptionLabel(opt)}
+          isOptionEqualToValue={(opt, val) => opt.id === val.id}
+          value={employeeOptions.find(e => e.id === params.employeeId) ?? null}
+          onChange={(_, newVal) =>
+            setParams(prev => ({ ...prev, employeeId: newVal?.id || undefined, page: 1 }))
+          }
+          sx={{
+            flex: '0 0 auto',
+            minWidth: 250,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+              bgcolor: 'action.hover',
+              '& fieldset': { border: 'none' }
+            }
+          }}
+          renderInput={inputParams => (
+            <TextField
+              {...inputParams}
+              label={t.filterLabelEmployee || (locale === 'ar' ? 'الموظف' : 'Employee')}
+              suppressHydrationWarning
+            />
+          )}
+          noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+          clearText={locale === 'ar' ? 'مسح' : 'Clear'}
+          openText={locale === 'ar' ? 'فتح' : 'Open'}
+          closeText={locale === 'ar' ? 'إغلاق' : 'Close'}
+        />
 
         <TextField
           select
           size='small'
-          label={t.filterLabelStatus || t.filterStatus || t.status || 'Status'}
+          label={t.filterLabelStatus || t.filterStatus || t.status || (locale === 'ar' ? 'الحالة' : 'Status')}
           value={params.status || ''}
           onChange={e => setParams(prev => ({ ...prev, status: e.target.value as string, page: 1 }))}
           SelectProps={{
             displayEmpty: true,
             renderValue: selected => {
               const v = String(selected ?? '')
-              if (!v) return t.statusAll || ''
+              if (!v) return t.statusAll || (locale === 'ar' ? 'كل الحالات' : 'All statuses')
               const d = statusChipDisplay(v)
               return `${d.icon} ${d.label}`
             }
           }}
           sx={{
             flex: '0 0 auto',
-            minWidth: 168,
+            minWidth: 220,
             '& .MuiOutlinedInput-root': {
               borderRadius: '8px',
               bgcolor: 'action.hover',

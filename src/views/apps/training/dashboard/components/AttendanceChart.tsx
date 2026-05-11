@@ -31,6 +31,10 @@ const AttendanceChart = ({ statistics, dictionary }: Props) => {
     <Card
       elevation={0}
       sx={{
+        height: '100%',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
         border: '1px solid',
         borderColor: 'divider',
         position: 'relative',
@@ -81,7 +85,7 @@ const AttendanceChart = ({ statistics, dictionary }: Props) => {
           }}
         >
           <Typography variant='h3' fontWeight={900} color={color} lineHeight={1}>
-            {statistics.attendanceRate}%
+            {Math.round(statistics.attendanceRate)}%
           </Typography>
           <Typography variant='body2' color='text.secondary' fontWeight={500}>
             {t.attendanceRate ?? 'Attendance Rate'}
