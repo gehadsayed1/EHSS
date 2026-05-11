@@ -177,6 +177,63 @@ export const ENDPOINT_PATHS = {
     workPermits: {
       workPermitsTypesSettings: '/Permits/types',
       workPermitsTemplatesSettings: '/Permits/templates'
+    },
+
+    // ── EHS Environmental Cases ──────────────────────────────────────────────
+    // SOURCE OF TRUTH for all /Environmental/* endpoints.
+    // ALL services and server actions MUST import from here.
+    // NO raw string URLs allowed anywhere else in the EHS domain.
+    environmental: {
+      cases: {
+        /** GET /Environmental/cases/paged — paginated list */
+        list: '/Environmental/cases/paged',
+        /** GET /Environmental/cases/{id} — full detail */
+        detail: (id: string) => `/Environmental/cases/${id}`,
+        /** POST /Environmental/cases — template-based creation */
+        create: '/Environmental/cases',
+        /** PUT /Environmental/cases/{id} — update metadata */
+        update: (id: string) => `/Environmental/cases/${id}`,
+        /** DELETE /Environmental/cases/{id} */
+        delete: (id: string) => `/Environmental/cases/${id}`,
+        /** POST /Environmental/cases/{id}/close — fails if any requirement not approved */
+        close: (id: string) => `/Environmental/cases/${id}/close`
+      },
+      requirements: {
+        /** GET /Environmental/cases/{caseId}/requirements — all requirements for a case */
+        listByCase: (caseId: string) => `/Environmental/cases/${caseId}/requirements`,
+        /** GET /Environmental/requirements/{id} — single requirement detail */
+        detail: (id: string) => `/Environmental/requirements/${id}`,
+        /** PUT /Environmental/requirements/{id} — update assignment / due date */
+        update: (id: string) => `/Environmental/requirements/${id}`,
+        /** POST /Environmental/requirements/{id}/complete — employee execution */
+        complete: (id: string) => `/Environmental/requirements/${id}/complete`,
+        /** POST /Environmental/requirements/{id}/approve — manager approval */
+        approve: (id: string) => `/Environmental/requirements/${id}/approve`,
+        /** POST /Environmental/requirements/{id}/reject — manager rejection */
+        reject: (id: string) => `/Environmental/requirements/${id}/reject`
+      },
+      templates: {
+        /** GET /Environmental/templates — all active templates for case creation */
+        list: '/Environmental/templates',
+        /** GET /Environmental/templates/{id} — single template with predefined requirements */
+        detail: (id: string) => `/Environmental/templates/${id}`,
+        /** POST /Environmental/templates — create new template */
+        create: '/Environmental/templates'
+      },
+      types: {
+        /** GET /Environmental/case-types — lookup list for form dropdowns */
+        caseTypes: '/Environmental/case-types'
+      },
+      statistics: {
+        /** GET /Environmental/statistics — aggregate case + requirement counts */
+        overview: '/Environmental/statistics',
+        /** GET /Environmental/overdue — overdue requirements list */
+        overdue: '/Environmental/overdue'
+      },
+      upload: {
+        /** POST /Environmental/upload — file upload for requirement completion attachments */
+        file: '/Environmental/upload'
+      }
     }
   },
 

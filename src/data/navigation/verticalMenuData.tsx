@@ -151,8 +151,18 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',
-              href: '/operations-safety/ehs-management',
-              icon: 'ri-plant-line'
+              icon: 'ri-plant-line',
+              children: [
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['environmental-cases-list'] ||
+                    'Environmental Cases',
+                  href: '/operations-safety/environmental-cases',
+                  icon: 'ri-leaf-line',
+                  exactMatch: false,
+                  activeUrls: ['/operations-safety/environmental-cases']
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',

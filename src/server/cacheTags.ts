@@ -120,5 +120,33 @@ export const CACHE_TAGS = {
   /** Invalidate: update of a specific KPI */
   reportKpiById: (id: string) => `report-kpi-${id}`,
   /** Invalidate: any mutation that changes report aggregate counts */
-  reportStatistics: 'report-statistics'
+  reportStatistics: 'report-statistics',
+
+  // ── EHS Environmental Cases domain ────────────────────────────────────────
+  //
+  // Invalidation rules:
+  //   envCases              → create, delete, status change (list-level)
+  //   envCaseById(id)       → update, close of a specific case (detail-level)
+  //   envRequirements       → cross-case requirement list (global view)
+  //   envRequirementsByCase → complete, approve, reject scoped to one case
+  //   envTemplates          → create, update, delete of templates
+  //   envStatistics         → any mutation that changes aggregate counts
+  //
+  // Usage contract:
+  //   server/queries/environmentalQueries.ts  → tags: [CACHE_TAGS.envCases]
+  //   server/actions/environmentalActions.ts  → updateTag(CACHE_TAGS.envCases)
+  //   NO inline tag strings anywhere else.
+
+  /** Invalidate: create, delete, status change — busts the paginated list */
+  envCases: 'env-cases',
+  /** Invalidate: update or close of a specific case — busts the detail page */
+  envCaseById: (id: string) => `env-case-${id}`,
+  /** Invalidate: any requirement mutation visible in a cross-case view */
+  envRequirements: 'env-requirements',
+  /** Invalidate: complete, approve, reject of requirements scoped to one case */
+  envRequirementsByCase: (caseId: string) => `env-requirements-case-${caseId}`,
+  /** Invalidate: create, update, delete, toggle of EHS templates */
+  envTemplates: 'env-templates',
+  /** Invalidate: any mutation that changes EHS aggregate counts */
+  envStatistics: 'env-statistics'
 } as const

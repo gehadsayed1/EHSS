@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
@@ -20,9 +20,8 @@ export async function createInspectionAction(data: Partial<InspectionDataType>) 
       body: JSON.stringify(data)
     })
 
-    // Invalidate inspections list and inspectors cache
-    revalidateTag(CACHE_TAGS.inspections, 'force')
-    revalidateTag(CACHE_TAGS.inspectors, 'force')
+    updateTag(CACHE_TAGS.inspections)
+    updateTag(CACHE_TAGS.inspectors)
 
     return { success: true, data: result }
   } catch (error) {
@@ -40,9 +39,8 @@ export async function deleteInspectionAction(id: string) {
       method: 'DELETE'
     })
 
-    // Invalidate inspections list cache
-    revalidateTag(CACHE_TAGS.inspections, 'force')
-    revalidateTag(CACHE_TAGS.inspectionById(id), 'force')
+    updateTag(CACHE_TAGS.inspections)
+    updateTag(CACHE_TAGS.inspectionById(id))
 
     return { success: true }
   } catch (error) {
@@ -68,15 +66,14 @@ export async function updateInspectionAction(id: string, data: Partial<Inspectio
         status: typeof data.status === 'string' ? data.status : String(data.status || '')
       }
     }
-    
+
     const result = await serverFetch<InspectionDataType>(`/Inspections/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload)
     })
 
-    // Invalidate specific inspection and list cache
-    revalidateTag(CACHE_TAGS.inspections, 'force')
-    revalidateTag(CACHE_TAGS.inspectionById(id), 'force')
+    updateTag(CACHE_TAGS.inspections)
+    updateTag(CACHE_TAGS.inspectionById(id))
 
     return { success: true, data: result }
   } catch (error) {
@@ -94,9 +91,8 @@ export async function inspectionStartAction(inspectionId: string) {
       method: 'POST'
     })
 
-    // Invalidate specific inspection and list cache
-    revalidateTag(CACHE_TAGS.inspections, 'force')
-    revalidateTag(CACHE_TAGS.inspectionById(inspectionId), 'force')
+    updateTag(CACHE_TAGS.inspections)
+    updateTag(CACHE_TAGS.inspectionById(inspectionId))
 
     return { success: true, data: result }
   } catch (error) {
