@@ -125,7 +125,7 @@ const StatsCards = ({ statistics, dictionary }: Props) => {
     },
     {
       title: t.attendanceRate ?? 'Attendance Rate',
-      value: `${statistics.attendanceRate}%`,
+      value: `${Math.round(statistics.attendanceRate)}%`,
       icon: 'ri-user-follow-line',
       color: '#00E396',
       gradient: 'linear-gradient(135deg,#00E396,#34D399)',

@@ -77,10 +77,10 @@ const TrainingDashboard = ({ statistics, dictionary }: Props) => {
           color='#008FFB'
         />
         <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
             <SessionsChart statistics={statistics} dictionary={dictionary} />
           </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
             <ProgramsChart statistics={statistics} dictionary={dictionary} />
           </Grid>
         </Grid>
@@ -95,10 +95,10 @@ const TrainingDashboard = ({ statistics, dictionary }: Props) => {
           color='#FEB019'
         />
         <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
             <CertificatesChart statistics={statistics} dictionary={dictionary} />
           </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
             <AttendanceChart statistics={statistics} dictionary={dictionary} />
           </Grid>
         </Grid>

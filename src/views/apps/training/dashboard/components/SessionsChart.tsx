@@ -33,6 +33,10 @@ const SessionsChart = ({ statistics, dictionary }: Props) => {
     <Card
       elevation={0}
       sx={{
+        height: '100%',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
         border: '1px solid',
         borderColor: 'divider',
         position: 'relative',

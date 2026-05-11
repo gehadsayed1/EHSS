@@ -354,7 +354,7 @@ const PlansList = () => {
                 }}
                 SelectProps={{ displayEmpty: true }}
                 sx={{
-                  minWidth: 160,
+                  minWidth: 220,
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '8px',
                     bgcolor: 'action.hover',

@@ -14,7 +14,8 @@ import {
   TextField,
   Typography,
   Divider,
-  IconButton
+  IconButton,
+  Autocomplete
 } from '@mui/material'
 import { toast } from 'react-hot-toast'
 
@@ -238,24 +239,29 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh, initialData }: Props)
             control={control}
             rules={{ required: locale === 'ar' ? 'الموظف مطلوب' : 'Employee is required' }}
             render={({ field }) => (
-              <TextField
-                {...field}
-                select
+              <Autocomplete
                 fullWidth
                 disabled={loadingLookups}
-                label={t.employee || (locale === 'ar' ? 'الموظف' : 'Employee')}
-                error={!!errors.employeeId}
-                helperText={
-                  errors.employeeId?.message ||
-                  (!loadingLookups && employees.length === 0
-                    ? (locale === 'ar' ? 'لا يوجد موظفون' : 'No employees available')
-                    : undefined)
-                }
-              >
-                {employees.map(e => (
-                  <MenuItem key={e.id} value={e.id}>{e.label}</MenuItem>
-                ))}
-              </TextField>
+                options={employees}
+                getOptionLabel={opt => opt.label}
+                isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                value={employees.find(e => e.id === field.value) ?? null}
+                onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+                noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={t.employee || (locale === 'ar' ? 'الموظف' : 'Employee')}
+                    error={!!errors.employeeId}
+                    helperText={
+                      errors.employeeId?.message ||
+                      (!loadingLookups && employees.length === 0
+                        ? (locale === 'ar' ? 'لا يوجد موظفون' : 'No employees available')
+                        : undefined)
+                    }
+                  />
+                )}
+              />
             )}
           />
 
@@ -265,34 +271,33 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh, initialData }: Props)
             control={control}
             rules={{ required: locale === 'ar' ? 'البرنامج مطلوب' : 'Program is required' }}
             render={({ field }) => (
-              <TextField
-                {...field}
-                select
+              <Autocomplete
                 fullWidth
                 disabled={loadingLookups}
-                label={t.program || (locale === 'ar' ? 'البرنامج التدريبي' : 'Training Program')}
-                error={!!errors.programId}
-                helperText={
-                  errors.programId?.message ||
-                  (!loadingLookups && programs.length === 0
-                    ? (locale === 'ar' ? 'لا توجد برامج' : 'No programs available')
-                    : undefined)
+                options={programs}
+                getOptionLabel={p =>
+                  (locale === 'ar' ? (p.nameAr?.trim() || p.name?.trim()) : (p.name?.trim() || p.nameAr?.trim())) ||
+                  p.programNumber ||
+                  '—'
                 }
-              >
-                {programs.map(p => {
-                  const label =
-                    (locale === 'ar' ? (p.nameAr?.trim() || p.name?.trim()) : (p.name?.trim() || p.nameAr?.trim())) ||
-                    p.programNumber ||
-                    '—'
-
-                  
-return (
-                    <MenuItem key={p.id} value={p.id}>
-                      {label}
-                    </MenuItem>
-                  )
-                })}
-              </TextField>
+                isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                value={programs.find(p => p.id === field.value) ?? null}
+                onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+                noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={t.program || (locale === 'ar' ? 'البرنامج التدريبي' : 'Training Program')}
+                    error={!!errors.programId}
+                    helperText={
+                      errors.programId?.message ||
+                      (!loadingLookups && programs.length === 0
+                        ? (locale === 'ar' ? 'لا توجد برامج' : 'No programs available')
+                        : undefined)
+                    }
+                  />
+                )}
+              />
             )}
           />
 
@@ -301,23 +306,27 @@ return (
             name='sessionId'
             control={control}
             render={({ field }) => (
-              <TextField
-                {...field}
-                select
+              <Autocomplete
                 fullWidth
                 disabled={loadingLookups}
-                label={t.session || (locale === 'ar' ? 'الدورة التدريبية (اختياري)' : 'Training Session (optional)')}
-                helperText={
-                  !loadingLookups && sessions.length === 0
-                    ? (locale === 'ar' ? 'لا توجد جلسات' : 'No sessions available')
-                    : undefined
-                }
-              >
-                <MenuItem value=''><em>{locale === 'ar' ? 'بدون' : 'None'}</em></MenuItem>
-                {sessions.map(s => (
-                  <MenuItem key={s.id} value={s.id}>{s.label}</MenuItem>
-                ))}
-              </TextField>
+                options={sessions}
+                getOptionLabel={opt => opt.label}
+                isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                value={sessions.find(s => s.id === field.value) ?? null}
+                onChange={(_, newVal) => field.onChange(newVal?.id || '')}
+                noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={t.session || (locale === 'ar' ? 'الدورة التدريبية (اختياري)' : 'Training Session (optional)')}
+                    helperText={
+                      !loadingLookups && sessions.length === 0
+                        ? (locale === 'ar' ? 'لا توجد جلسات' : 'No sessions available')
+                        : undefined
+                    }
+                  />
+                )}
+              />
             )}
           />
 

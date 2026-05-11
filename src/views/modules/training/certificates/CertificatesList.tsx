@@ -22,7 +22,8 @@ import {
   TableRow,
   TextField,
   Tooltip,
-  Typography
+  Typography,
+  Autocomplete
 } from '@mui/material'
 import type { TextFieldProps } from '@mui/material/TextField'
 import { toast } from 'react-hot-toast'
@@ -372,7 +373,7 @@ const CertificatesList = () => {
               )
             }}
             sx={{
-              minWidth: { xs: '100%', sm: 220 },
+              minWidth: { xs: '100%', sm: 250 },
               flex: { xs: '1 1 100%', sm: '0 1 auto' },
               '& .MuiOutlinedInput-root': {
                 borderRadius: '8px',
@@ -381,55 +382,61 @@ const CertificatesList = () => {
             }}
           />
 
-          <TextField
-            select
+          <Autocomplete
             size='small'
-            label={filterEmployeeLabel}
-            InputLabelProps={{ shrink: true }}
-            value={listParams.employeeId || ''}
-            onChange={e => setListParams(prev => ({ ...prev, employeeId: e.target.value, page: 1 }))}
             disabled={lookupsLoading}
-            SelectProps={{ displayEmpty: true }}
+            options={employeeOptions}
+            getOptionLabel={opt => opt.label}
+            isOptionEqualToValue={(opt, val) => opt.id === val.id}
+            value={employeeOptions.find(e => e.id === listParams.employeeId) ?? null}
+            onChange={(_, newVal) => setListParams(prev => ({ ...prev, employeeId: newVal?.id || '', page: 1 }))}
             sx={{
-              minWidth: { xs: '100%', sm: 200 },
+              minWidth: { xs: '100%', sm: 250 },
+              flex: { xs: '1 1 100%', sm: '0 1 auto' },
               '& .MuiOutlinedInput-root': {
                 borderRadius: '8px',
-                bgcolor: 'action.hover'
+                bgcolor: 'action.hover',
+                '& fieldset': { border: 'none' }
               }
             }}
-          >
-            <MenuItem value=''>{allLabel}</MenuItem>
-            {employeeOptions.map(e => (
-              <MenuItem key={e.id} value={e.id}>
-                {e.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            renderInput={inputParams => (
+              <TextField
+                {...inputParams}
+                label={filterEmployeeLabel}
+                InputLabelProps={{ shrink: true }}
+                suppressHydrationWarning
+              />
+            )}
+            noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+          />
 
-          <TextField
-            select
+          <Autocomplete
             size='small'
-            label={filterProgramLabel}
-            InputLabelProps={{ shrink: true }}
-            value={listParams.programId || ''}
-            onChange={e => setListParams(prev => ({ ...prev, programId: e.target.value, page: 1 }))}
             disabled={lookupsLoading}
-            SelectProps={{ displayEmpty: true }}
+            options={sortedPrograms}
+            getOptionLabel={opt => programLabel(opt)}
+            isOptionEqualToValue={(opt, val) => opt.id === val.id}
+            value={sortedPrograms.find(p => p.id === listParams.programId) ?? null}
+            onChange={(_, newVal) => setListParams(prev => ({ ...prev, programId: newVal?.id || '', page: 1 }))}
             sx={{
-              minWidth: { xs: '100%', sm: 200 },
+              minWidth: { xs: '100%', sm: 250 },
+              flex: { xs: '1 1 100%', sm: '0 1 auto' },
               '& .MuiOutlinedInput-root': {
                 borderRadius: '8px',
-                bgcolor: 'action.hover'
+                bgcolor: 'action.hover',
+                '& fieldset': { border: 'none' }
               }
             }}
-          >
-            <MenuItem value=''>{allLabel}</MenuItem>
-            {sortedPrograms.map(p => (
-              <MenuItem key={p.id} value={p.id}>
-                {programLabel(p)}
-              </MenuItem>
-            ))}
-          </TextField>
+            renderInput={inputParams => (
+              <TextField
+                {...inputParams}
+                label={filterProgramLabel}
+                InputLabelProps={{ shrink: true }}
+                suppressHydrationWarning
+              />
+            )}
+            noOptionsText={locale === 'ar' ? 'لا توجد نتائج' : 'No options'}
+          />
         </Box>
 
         <Button

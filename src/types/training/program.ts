@@ -51,7 +51,12 @@ export interface CreateProgramRequest {
   passingScore: number
 }
 
-export type UpdateProgramRequest = Partial<CreateProgramRequest> & { status?: ProgramStatus }
+export type UpdateProgramRequest = Partial<CreateProgramRequest> & {
+  id?: string
+  programNumber?: string
+  status?: ProgramStatus
+}
+
 
 /** Map legacy numeric enums from older responses to API strings. */
 export function programCategoryToApi(value: number | string | undefined): ProgramCategoryApi {
