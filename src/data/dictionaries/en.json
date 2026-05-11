@@ -5892,15 +5892,23 @@
     "common": {
       "loading": "Loading...",
       "saving": "Saving...",
+      "deleting": "Deleting...",
       "cancel": "Cancel",
       "save": "Save",
       "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
       "view": "View",
+      "refresh": "Refresh",
       "noResults": "No Results Found",
       "unexpectedError": "An unexpected error occurred",
       "approved": "approved",
+      "active": "Active",
+      "inactive": "Inactive",
       "rowsPerPage": "Rows per page",
-      "of": "of"
+      "of": "of",
+      "yes": "Yes",
+      "no": "No"
     },
     "list": {
       "title": "Environmental Cases",
@@ -6073,6 +6081,221 @@
         "rejectFailed": "Failed to reject requirement",
         "unexpectedError": "An unexpected error occurred"
       }
+    },
+    "caseTypes": {
+      "page": {
+        "title": "Case Types",
+        "subtitle": "Manage environmental case type categories"
+      },
+      "list": {
+        "title": "Case Types",
+        "subtitle": "Define the categories used to classify environmental cases",
+        "addNew": "Add Case Type",
+        "noItems": "No case types found",
+        "noItemsHint": "Start by creating your first case type",
+        "columns": {
+          "name": "Name",
+          "status": "Status",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        },
+        "filter": {
+          "searchLabel": "Search case types...",
+          "allStatuses": "All Statuses",
+          "label": "Filters",
+          "clearAll": "Clear all"
+        },
+        "delete": {
+          "title": "Delete Case Type",
+          "message": "Are you sure you want to delete this case type? Templates linked to it may be affected.",
+          "success": "Case type deleted successfully",
+          "failed": "Failed to delete case type"
+        },
+        "snackbar": {
+          "created": "Case type created successfully",
+          "updated": "Case type updated successfully",
+          "loadFailed": "Failed to load case types"
+        }
+      },
+      "form": {
+        "addTitle": "Add Case Type",
+        "editTitle": "Edit Case Type",
+        "subtitle": "Fill in the case type details in both languages",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Case type name in English and Arabic",
+        "descriptionSection": "Description",
+        "descriptionSectionSubtitle": "Optional description in both languages"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "Environmental Templates",
+        "subtitle": "Manage case generation blueprints for EHS environmental cases"
+      },
+      "list": {
+        "title": "Environmental Templates",
+        "subtitle": "Define templates that auto-generate requirements when a case is created",
+        "addNew": "Add Template",
+        "noItems": "No templates found",
+        "noItemsHint": "Start by creating your first environmental template",
+        "columns": {
+          "name": "Name",
+          "caseType": "Case Type",
+          "requirements": "Requirements",
+          "status": "Status",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        },
+        "filter": {
+          "searchLabel": "Search templates...",
+          "allStatuses": "All Statuses",
+          "allCaseTypes": "All Case Types",
+          "label": "Filters",
+          "clearAll": "Clear all"
+        },
+        "delete": {
+          "title": "Delete Template",
+          "message": "Are you sure you want to delete this template? Existing cases will not be affected.",
+          "success": "Template deleted successfully",
+          "failed": "Failed to delete template"
+        },
+        "snackbar": {
+          "created": "Template created successfully",
+          "updated": "Template updated successfully",
+          "loadFailed": "Failed to load templates"
+        }
+      },
+      "form": {
+        "addTitle": "Add Template",
+        "editTitle": "Edit Template",
+        "subtitle": "Fill in the template details in both languages",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "caseType": "Case Type",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Template name and linked case type",
+        "descriptionSection": "Description",
+        "descriptionSectionSubtitle": "Optional description in English and Arabic",
+        "requirementsSection": "Requirements",
+        "requirementsSectionSubtitle": "Define requirements auto-generated when a case is created from this template",
+        "addRequirement": "Add Requirement",
+        "requirement": "Requirement (EN)",
+        "requirementAr": "Requirement (AR)",
+        "correctiveAction": "Corrective Action (EN)",
+        "correctiveActionAr": "Corrective Action (AR)",
+        "noRequirements": "No requirements added yet",
+        "requirementNumber": "Requirement #"
+      }
+    },
+    "validation": {
+      "required": "This field is required",
+      "nameRequired": "Name (EN) is required",
+      "nameArRequired": "Name (AR) is required",
+      "caseTypeRequired": "Case type is required",
+      "templateRequired": "Template is required",
+      "locationRequired": "Location (EN) is required",
+      "locationArRequired": "Location (AR) is required",
+      "descriptionRequired": "Description (EN) is required",
+      "descriptionArRequired": "Description (AR) is required"
+    }
+  },
+  "envTemplates": {
+    "common": {
+      "noResults": "No results found",
+      "noResultsHint": "Try adjusting your filters",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save",
+      "add": "Add",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "results": "results",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this item?",
+      "deleteSuccess": "Deleted successfully",
+      "deleteFailed": "Delete failed",
+      "loadFailed": "Failed to load data",
+      "saveFailed": "Failed to save",
+      "active": "Active",
+      "inactive": "Inactive",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "page": {
+      "title": "Environmental Templates",
+      "subtitle": "Manage case generation blueprints for EHS environmental cases"
+    },
+    "list": {
+      "title": "Environmental Templates",
+      "subtitle": "Define templates that auto-generate requirements when a case is created",
+      "addNew": "Add Template",
+      "noItems": "No templates found",
+      "noItemsHint": "Start by creating your first environmental template",
+      "columns": {
+        "name": "Name",
+        "caseType": "Case Type",
+        "requirements": "Requirements",
+        "status": "Status",
+        "createdAt": "Created At",
+        "actions": "Actions"
+      },
+      "filter": {
+        "searchLabel": "Search templates...",
+        "status": "Status",
+        "allStatuses": "All Statuses",
+        "caseType": "Case Type",
+        "allCaseTypes": "All Case Types",
+        "label": "Filters",
+        "clearAll": "Clear all"
+      },
+      "delete": {
+        "title": "Delete Template",
+        "message": "Are you sure you want to delete this template? Existing cases will not be affected.",
+        "success": "Template deleted successfully",
+        "failed": "Failed to delete template"
+      },
+      "snackbar": {
+        "created": "Template created successfully",
+        "updated": "Template updated successfully",
+        "loadFailed": "Failed to load templates"
+      }
+    },
+    "form": {
+      "addTitle": "Add Template",
+      "editTitle": "Edit Template",
+      "subtitle": "Fill in the template details in both languages",
+      "name": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "description": "Description (EN)",
+      "descriptionAr": "Description (AR)",
+      "caseType": "Case Type",
+      "isActive": "Active",
+      "identitySection": "Identity",
+      "identitySectionSubtitle": "Template name and linked case type",
+      "nameSection": "Name",
+      "nameSectionSubtitle": "Template name in English and Arabic",
+      "descriptionSection": "Description",
+      "descriptionSectionSubtitle": "Optional description in English and Arabic",
+      "requirementsSection": "Requirements",
+      "requirementsSectionSubtitle": "Define requirements auto-generated when a case is created from this template",
+      "addRequirement": "Add Requirement",
+      "requirement": "Requirement (EN)",
+      "requirementAr": "Requirement (AR)",
+      "correctiveAction": "Corrective Action (EN)",
+      "correctiveActionAr": "Corrective Action (AR)",
+      "noRequirements": "No requirements added yet",
+      "requirementNumber": "Requirement #"
     }
   }
 }

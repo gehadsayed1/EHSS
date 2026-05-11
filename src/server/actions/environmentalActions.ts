@@ -10,6 +10,13 @@
  *   ✔ Returns { success: true, data } | { success: false, error: string }
  *   ✔ Client components call these actions — they NEVER call axios for mutations
  *
+ * API contract (from endpointslist.md):
+ *   PUT  /cases/{id}                    → { location, locationAr, description, descriptionAr }
+ *   PUT  /requirements/{id}             → { correctiveAction?, correctiveActionAr?, assignedToUserId?, assignedToDepartmentId?, dueDate }
+ *   POST /requirements/{id}/complete    → { executorSignature, notes }
+ *   POST /requirements/{id}/approve     → { approverSignature, isApproved, rejectionReason? }
+ *   NOTE: There is NO /reject endpoint. Rejection uses /approve with isApproved=false.
+ *
  * Invalidation map:
  *   createCaseAction          → envCases
  *   updateCaseAction          → envCases, envCaseById(id)
@@ -33,7 +40,6 @@ import type {
   AssignRequirementPayload,
   CompleteRequirementPayload,
   ApproveRequirementPayload,
-  RejectRequirementPayload,
   CloseCasePayload
 } from '@/services/operations-safety-services/environmental'
 
@@ -62,7 +68,8 @@ export async function createCaseAction(payload: CreateCasePayload) {
 }
 
 /**
- * Update EHS case metadata (location, description, specialist).
+ * Update EHS case metadata (location, description).
+ * API contract: { location, locationAr, description, descriptionAr } — no specialist field.
  */
 export async function updateCaseAction(id: string, payload: UpdateCasePayload) {
   try {
@@ -101,7 +108,6 @@ export async function deleteCaseAction(id: string) {
 /**
  * Close an EHS case.
  * Backend enforces: fails if any requirement is not approved.
- * The error message from the backend is surfaced directly to the UI via Snackbar.
  */
 export async function closeCaseAction(id: string, payload: CloseCasePayload) {
   try {
@@ -124,7 +130,9 @@ export async function closeCaseAction(id: string, payload: CloseCasePayload) {
 // ─── Requirement Actions ──────────────────────────────────────────────────────
 
 /**
- * Assign a requirement to a user or department and set due date.
+ * Assign a requirement to a user or department, set due date, and optionally
+ * update corrective action text.
+ * API contract: { correctiveAction?, correctiveActionAr?, assignedToUserId?, assignedToDepartmentId?, dueDate }
  */
 export async function assignRequirementAction(id: string, caseId: string, payload: AssignRequirementPayload) {
   try {
@@ -145,7 +153,7 @@ export async function assignRequirementAction(id: string, caseId: string, payloa
 
 /**
  * Mark a requirement as completed (employee action).
- * Requires executor signature + notes + optional attachment.
+ * API contract: { executorSignature, notes }
  */
 export async function completeRequirementAction(id: string, caseId: string, payload: CompleteRequirementPayload) {
   try {
@@ -166,8 +174,7 @@ export async function completeRequirementAction(id: string, caseId: string, payl
 
 /**
  * Approve a completed requirement (manager action).
- * Requires approver signature.
- * When all requirements are approved, the case becomes eligible for closure.
+ * API contract: { approverSignature, isApproved: true }
  */
 export async function approveRequirementAction(id: string, caseId: string, payload: ApproveRequirementPayload) {
   try {
@@ -189,18 +196,24 @@ export async function approveRequirementAction(id: string, caseId: string, paylo
 
 /**
  * Reject a completed requirement (manager action).
- * Requires rejection reason text.
- * Requirement status returns to Open for re-execution.
  *
- * NOTE: Uses dedicated /reject endpoint — NOT a fallback through /approve.
- * If backend returns 404 on this endpoint, report to backend team.
- * Do NOT silently reroute to approve with isApproved=false.
+ * IMPORTANT: The API has NO dedicated /reject endpoint.
+ * Rejection uses the same /approve endpoint with isApproved=false + rejectionReason.
+ * API contract: { approverSignature, isApproved: false, rejectionReason }
  */
-export async function rejectRequirementAction(id: string, caseId: string, payload: RejectRequirementPayload) {
+export async function rejectRequirementAction(
+  id: string,
+  caseId: string,
+  payload: { approverSignature: string; rejectionReason: string }
+) {
   try {
-    const result = await serverFetch<RequirementType>(EP.requirements.reject(id), {
+    const result = await serverFetch<RequirementType>(EP.requirements.approve(id), {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        approverSignature: payload.approverSignature,
+        isApproved: false,
+        rejectionReason: payload.rejectionReason
+      })
     })
 
     updateTag(CACHE_TAGS.envCaseById(caseId))

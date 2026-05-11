@@ -12,15 +12,23 @@ export interface EnvironmentalTranslations {
   common: {
     loading: string
     saving: string
+    deleting: string
     cancel: string
     save: string
     delete: string
+    edit: string
+    add: string
     view: string
+    refresh: string
     noResults: string
     unexpectedError: string
     approved: string
+    active: string
+    inactive: string
     rowsPerPage: string
     of: string
+    yes: string
+    no: string
   }
 
   list: {
@@ -201,5 +209,132 @@ export interface EnvironmentalTranslations {
       rejectFailed: string
       unexpectedError: string
     }
+  }
+
+  caseTypes: {
+    page: {
+      title: string
+      subtitle: string
+    }
+    list: {
+      title: string
+      subtitle: string
+      addNew: string
+      noItems: string
+      noItemsHint: string
+      columns: {
+        name: string
+        status: string
+        createdAt: string
+        actions: string
+      }
+      filter: {
+        searchLabel: string
+        allStatuses: string
+        label: string
+        clearAll: string
+      }
+      delete: {
+        title: string
+        message: string
+        success: string
+        failed: string
+      }
+      snackbar: {
+        created: string
+        updated: string
+        loadFailed: string
+      }
+    }
+    form: {
+      addTitle: string
+      editTitle: string
+      subtitle: string
+      name: string
+      nameAr: string
+      description: string
+      descriptionAr: string
+      isActive: string
+      identitySection: string
+      identitySectionSubtitle: string
+      descriptionSection: string
+      descriptionSectionSubtitle: string
+    }
+  }
+
+  templates: {
+    page: {
+      title: string
+      subtitle: string
+    }
+    list: {
+      title: string
+      subtitle: string
+      addNew: string
+      noItems: string
+      noItemsHint: string
+      columns: {
+        name: string
+        caseType: string
+        requirements: string
+        status: string
+        createdAt: string
+        actions: string
+      }
+      filter: {
+        searchLabel: string
+        allStatuses: string
+        allCaseTypes: string
+        label: string
+        clearAll: string
+      }
+      delete: {
+        title: string
+        message: string
+        success: string
+        failed: string
+      }
+      snackbar: {
+        created: string
+        updated: string
+        loadFailed: string
+      }
+    }
+    form: {
+      addTitle: string
+      editTitle: string
+      subtitle: string
+      name: string
+      nameAr: string
+      description: string
+      descriptionAr: string
+      caseType: string
+      isActive: string
+      identitySection: string
+      identitySectionSubtitle: string
+      descriptionSection: string
+      descriptionSectionSubtitle: string
+      requirementsSection: string
+      requirementsSectionSubtitle: string
+      addRequirement: string
+      requirement: string
+      requirementAr: string
+      correctiveAction: string
+      correctiveActionAr: string
+      noRequirements: string
+      requirementNumber: string
+    }
+  }
+
+  validation: {
+    required: string
+    nameRequired: string
+    nameArRequired: string
+    caseTypeRequired: string
+    templateRequired: string
+    locationRequired: string
+    locationArRequired: string
+    descriptionRequired: string
+    descriptionArRequired: string
   }
 }

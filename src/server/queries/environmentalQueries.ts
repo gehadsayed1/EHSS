@@ -21,14 +21,25 @@ import type {
   CaseListResponse,
   CaseDetailType,
   EnvironmentalTemplateListItemDTO,
+  EnvironmentalTemplateDetailType,
   EnvironmentalCasesParams,
-  EnvironmentalCaseStatistics
+  EnvironmentalCaseStatistics,
+  CaseTypeDetailType,
+  CaseTypeListResponse
 } from '@/services/operations-safety-services/environmental'
 
 const EP = ENDPOINT_PATHS.operationsSafety.environmental
 
 // Re-export types consumed by page.tsx files so they don't need a second import
-export type { CaseListResponse, CaseDetailType, EnvironmentalTemplateListItemDTO, EnvironmentalCasesParams }
+export type {
+  CaseListResponse,
+  CaseDetailType,
+  EnvironmentalTemplateListItemDTO,
+  EnvironmentalTemplateDetailType,
+  EnvironmentalCasesParams,
+  CaseTypeDetailType,
+  CaseTypeListResponse
+}
 
 /**
  * Fetch a paginated, filtered list of EHS cases — returns CaseListResponse.
@@ -71,6 +82,16 @@ export async function fetchEnvironmentalTemplates(): Promise<EnvironmentalTempla
 }
 
 /**
+ * Fetch a single EHS template by ID — returns full detail with requirements.
+ * Tagged with CACHE_TAGS.envTemplates — invalidated by template mutations.
+ */
+export async function fetchEnvironmentalTemplateById(id: string): Promise<EnvironmentalTemplateDetailType> {
+  return serverFetch<EnvironmentalTemplateDetailType>(EP.templates.detail(id), {
+    next: { tags: [CACHE_TAGS.envTemplates] }
+  })
+}
+
+/**
  * Fetch EHS aggregate statistics for the statistics page.
  * Tagged with CACHE_TAGS.envStatistics — invalidated by case/requirement mutations.
  */
@@ -78,4 +99,32 @@ export async function fetchEnvironmentalStatistics(): Promise<EnvironmentalCaseS
   return serverFetch<EnvironmentalCaseStatistics>(EP.statistics.overview, {
     next: { tags: [CACHE_TAGS.envStatistics] }
   })
+}
+
+/**
+ * Fetch paginated EHS case types for the admin list.
+ * Tagged with CACHE_TAGS.envCaseTypes — invalidated by case type mutations.
+ */
+export async function fetchCaseTypesPaged(params?: {
+  Page?: number
+  PageSize?: number
+  SearchTerm?: string
+  isActive?: boolean
+}): Promise<CaseTypeListResponse> {
+  const query = buildQuery(params ?? {})
+  const raw = await serverFetch<CaseTypeListResponse | CaseTypeDetailType[]>(`${EP.caseTypes.listPaged}${query}`, {
+    next: { tags: [CACHE_TAGS.envCaseTypes] }
+  })
+  if (Array.isArray(raw)) {
+    return {
+      items: raw,
+      totalCount: raw.length,
+      page: 1,
+      pageSize: raw.length || 10,
+      totalPages: 1,
+      hasPreviousPage: false,
+      hasNextPage: false
+    }
+  }
+  return raw
 }

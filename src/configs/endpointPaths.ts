@@ -187,6 +187,8 @@ export const ENDPOINT_PATHS = {
       cases: {
         /** GET /Environmental/cases/paged — paginated list */
         list: '/Environmental/cases/paged',
+        /** GET /Environmental/cases — flat list */
+        listFlat: '/Environmental/cases',
         /** GET /Environmental/cases/{id} — full detail */
         detail: (id: string) => `/Environmental/cases/${id}`,
         /** POST /Environmental/cases — template-based creation */
@@ -196,9 +198,13 @@ export const ENDPOINT_PATHS = {
         /** DELETE /Environmental/cases/{id} */
         delete: (id: string) => `/Environmental/cases/${id}`,
         /** POST /Environmental/cases/{id}/close — fails if any requirement not approved */
-        close: (id: string) => `/Environmental/cases/${id}/close`
+        close: (id: string) => `/Environmental/cases/${id}/close`,
+        /** GET /Environmental/cases/generate-number — auto-generate case number */
+        generateNumber: '/Environmental/cases/generate-number'
       },
       requirements: {
+        /** GET /Environmental/cases/{caseId}/requirements/paged — paginated requirements */
+        listByCasePaged: (caseId: string) => `/Environmental/cases/${caseId}/requirements/paged`,
         /** GET /Environmental/cases/{caseId}/requirements — all requirements for a case */
         listByCase: (caseId: string) => `/Environmental/cases/${caseId}/requirements`,
         /** GET /Environmental/requirements/{id} — single requirement detail */
@@ -213,15 +219,35 @@ export const ENDPOINT_PATHS = {
         reject: (id: string) => `/Environmental/requirements/${id}/reject`
       },
       templates: {
+        /** GET /Environmental/templates/paged — paginated admin list */
+        listPaged: '/Environmental/templates/paged',
         /** GET /Environmental/templates — all active templates for case creation */
         list: '/Environmental/templates',
         /** GET /Environmental/templates/{id} — single template with predefined requirements */
         detail: (id: string) => `/Environmental/templates/${id}`,
         /** POST /Environmental/templates — create new template */
-        create: '/Environmental/templates'
+        create: '/Environmental/templates',
+        /** PUT /Environmental/templates/{id} — update template */
+        update: (id: string) => `/Environmental/templates/${id}`,
+        /** DELETE /Environmental/templates/{id} — delete template */
+        delete: (id: string) => `/Environmental/templates/${id}`
+      },
+      caseTypes: {
+        /** GET /Environmental/case-types/paged — paginated admin list */
+        listPaged: '/Environmental/case-types/paged',
+        /** GET /Environmental/case-types — flat lookup list */
+        list: '/Environmental/case-types',
+        /** GET /Environmental/case-types/{id} */
+        detail: (id: string) => `/Environmental/case-types/${id}`,
+        /** POST /Environmental/case-types */
+        create: '/Environmental/case-types',
+        /** PUT /Environmental/case-types/{id} */
+        update: (id: string) => `/Environmental/case-types/${id}`,
+        /** DELETE /Environmental/case-types/{id} */
+        delete: (id: string) => `/Environmental/case-types/${id}`
       },
       types: {
-        /** GET /Environmental/case-types — lookup list for form dropdowns */
+        /** GET /Environmental/case-types — lookup list for form dropdowns (alias for caseTypes.list) */
         caseTypes: '/Environmental/case-types'
       },
       statistics: {

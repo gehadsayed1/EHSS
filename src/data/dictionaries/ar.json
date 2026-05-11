@@ -5849,15 +5849,23 @@
     "common": {
       "loading": "جاري التحميل...",
       "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
       "cancel": "إلغاء",
       "save": "حفظ",
       "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
       "view": "عرض",
+      "refresh": "تحديث",
       "noResults": "لا توجد نتائج",
       "unexpectedError": "حدث خطأ غير متوقع",
       "approved": "معتمد",
+      "active": "نشط",
+      "inactive": "غير نشط",
       "rowsPerPage": "صفوف لكل صفحة",
-      "of": "من"
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا"
     },
     "list": {
       "title": "الحالات البيئية والمهنية",
@@ -6030,6 +6038,221 @@
         "rejectFailed": "فشل الرفض",
         "unexpectedError": "حدث خطأ غير متوقع"
       }
+    },
+    "caseTypes": {
+      "page": {
+        "title": "أنواع الحالات",
+        "subtitle": "إدارة تصنيفات الحالات البيئية"
+      },
+      "list": {
+        "title": "أنواع الحالات",
+        "subtitle": "تحديد الفئات المستخدمة لتصنيف الحالات البيئية",
+        "addNew": "إضافة نوع حالة",
+        "noItems": "لا توجد أنواع حالات",
+        "noItemsHint": "ابدأ بإنشاء أول نوع حالة",
+        "columns": {
+          "name": "الاسم",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "filter": {
+          "searchLabel": "البحث في أنواع الحالات...",
+          "allStatuses": "جميع الحالات",
+          "label": "الفلاتر",
+          "clearAll": "مسح الكل"
+        },
+        "delete": {
+          "title": "حذف نوع الحالة",
+          "message": "هل أنت متأكد من حذف هذا النوع؟ القوالب المرتبطة به قد تتأثر.",
+          "success": "تم حذف نوع الحالة بنجاح",
+          "failed": "فشل حذف نوع الحالة"
+        },
+        "snackbar": {
+          "created": "تم إنشاء نوع الحالة بنجاح",
+          "updated": "تم تحديث نوع الحالة بنجاح",
+          "loadFailed": "فشل تحميل أنواع الحالات"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة نوع حالة",
+        "editTitle": "تعديل نوع الحالة",
+        "subtitle": "أدخل تفاصيل نوع الحالة باللغتين",
+        "name": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "اسم نوع الحالة بالإنجليزية والعربية",
+        "descriptionSection": "الوصف",
+        "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "قوالب البيئة",
+        "subtitle": "إدارة قوالب إنشاء الحالات البيئية"
+      },
+      "list": {
+        "title": "قوالب البيئة",
+        "subtitle": "تحديد القوالب التي تُنشئ المتطلبات تلقائياً عند إنشاء حالة",
+        "addNew": "إضافة قالب",
+        "noItems": "لا توجد قوالب",
+        "noItemsHint": "ابدأ بإنشاء أول قالب بيئي",
+        "columns": {
+          "name": "الاسم",
+          "caseType": "نوع الحالة",
+          "requirements": "المتطلبات",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "filter": {
+          "searchLabel": "البحث في القوالب...",
+          "allStatuses": "جميع الحالات",
+          "allCaseTypes": "جميع الأنواع",
+          "label": "الفلاتر",
+          "clearAll": "مسح الكل"
+        },
+        "delete": {
+          "title": "حذف القالب",
+          "message": "هل أنت متأكد من حذف هذا القالب؟ لن تتأثر الحالات الموجودة.",
+          "success": "تم حذف القالب بنجاح",
+          "failed": "فشل حذف القالب"
+        },
+        "snackbar": {
+          "created": "تم إنشاء القالب بنجاح",
+          "updated": "تم تحديث القالب بنجاح",
+          "loadFailed": "فشل تحميل القوالب"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة قالب",
+        "editTitle": "تعديل القالب",
+        "subtitle": "أدخل تفاصيل القالب باللغتين",
+        "name": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "caseType": "نوع الحالة",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "اسم القالب ونوع الحالة المرتبط",
+        "descriptionSection": "الوصف",
+        "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية",
+        "requirementsSection": "المتطلبات",
+        "requirementsSectionSubtitle": "تحديد المتطلبات التي تُنشأ تلقائياً عند إنشاء حالة من هذا القالب",
+        "addRequirement": "إضافة متطلب",
+        "requirement": "المتطلب (إنجليزي)",
+        "requirementAr": "المتطلب (عربي)",
+        "correctiveAction": "الإجراء التصحيحي (إنجليزي)",
+        "correctiveActionAr": "الإجراء التصحيحي (عربي)",
+        "noRequirements": "لم تتم إضافة أي متطلبات بعد",
+        "requirementNumber": "متطلب #"
+      }
+    },
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "nameRequired": "الاسم (إنجليزي) مطلوب",
+      "nameArRequired": "الاسم (عربي) مطلوب",
+      "caseTypeRequired": "نوع الحالة مطلوب",
+      "templateRequired": "القالب مطلوب",
+      "locationRequired": "الموقع (إنجليزي) مطلوب",
+      "locationArRequired": "الموقع (عربي) مطلوب",
+      "descriptionRequired": "الوصف (إنجليزي) مطلوب",
+      "descriptionArRequired": "الوصف (عربي) مطلوب"
+    }
+  },
+  "envTemplates": {
+    "common": {
+      "noResults": "لا توجد نتائج",
+      "noResultsHint": "حاول تعديل الفلاتر",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "add": "إضافة",
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "results": "نتيجة",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteMessage": "هل أنت متأكد من حذف هذا العنصر؟",
+      "deleteSuccess": "تم الحذف بنجاح",
+      "deleteFailed": "فشل الحذف",
+      "loadFailed": "فشل تحميل البيانات",
+      "saveFailed": "فشل الحفظ",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "page": {
+      "title": "قوالب البيئة",
+      "subtitle": "إدارة قوالب إنشاء الحالات البيئية"
+    },
+    "list": {
+      "title": "قوالب البيئة",
+      "subtitle": "تحديد القوالب التي تُنشئ المتطلبات تلقائياً عند إنشاء حالة",
+      "addNew": "إضافة قالب",
+      "noItems": "لا توجد قوالب",
+      "noItemsHint": "ابدأ بإنشاء أول قالب بيئي",
+      "columns": {
+        "name": "الاسم",
+        "caseType": "نوع الحالة",
+        "requirements": "المتطلبات",
+        "status": "الحالة",
+        "createdAt": "تاريخ الإنشاء",
+        "actions": "الإجراءات"
+      },
+      "filter": {
+        "searchLabel": "البحث في القوالب...",
+        "status": "الحالة",
+        "allStatuses": "جميع الحالات",
+        "caseType": "نوع الحالة",
+        "allCaseTypes": "جميع الأنواع",
+        "label": "الفلاتر",
+        "clearAll": "مسح الكل"
+      },
+      "delete": {
+        "title": "حذف القالب",
+        "message": "هل أنت متأكد من حذف هذا القالب؟ لن تتأثر الحالات الموجودة.",
+        "success": "تم حذف القالب بنجاح",
+        "failed": "فشل حذف القالب"
+      },
+      "snackbar": {
+        "created": "تم إنشاء القالب بنجاح",
+        "updated": "تم تحديث القالب بنجاح",
+        "loadFailed": "فشل تحميل القوالب"
+      }
+    },
+    "form": {
+      "addTitle": "إضافة قالب",
+      "editTitle": "تعديل القالب",
+      "subtitle": "أدخل تفاصيل القالب باللغتين",
+      "name": "الاسم (إنجليزي)",
+      "nameAr": "الاسم (عربي)",
+      "description": "الوصف (إنجليزي)",
+      "descriptionAr": "الوصف (عربي)",
+      "caseType": "نوع الحالة",
+      "isActive": "نشط",
+      "identitySection": "الهوية",
+      "identitySectionSubtitle": "اسم القالب ونوع الحالة المرتبط",
+      "nameSection": "الاسم",
+      "nameSectionSubtitle": "اسم القالب بالإنجليزية والعربية",
+      "descriptionSection": "الوصف",
+      "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية",
+      "requirementsSection": "المتطلبات",
+      "requirementsSectionSubtitle": "تحديد المتطلبات التي تُنشأ تلقائياً عند إنشاء حالة من هذا القالب",
+      "addRequirement": "إضافة متطلب",
+      "requirement": "المتطلب (إنجليزي)",
+      "requirementAr": "المتطلب (عربي)",
+      "correctiveAction": "الإجراء التصحيحي (إنجليزي)",
+      "correctiveActionAr": "الإجراء التصحيحي (عربي)",
+      "noRequirements": "لم تتم إضافة أي متطلبات بعد",
+      "requirementNumber": "متطلب #"
     }
   }
 }

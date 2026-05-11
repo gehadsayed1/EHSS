@@ -27,17 +27,16 @@ import type { EnvironmentalTemplateListItemDTO } from '@/services/operations-saf
 import type { CaseFormEvents } from '../types/event-contracts'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
-// ─── Validation Schema ────────────────────────────────────────────────────────
+// ─── Static type (shape never changes, only messages change) ─────────────────
+type CreateCaseFormValues = {
+  templateId: string
+  location: string
+  locationAr: string
+  description: string
+  descriptionAr: string
+}
 
-const CreateCaseSchema = v.object({
-  templateId: v.pipe(v.string(), v.minLength(1, 'Template is required')),
-  location: v.pipe(v.string(), v.minLength(1, 'Location (EN) is required')),
-  locationAr: v.pipe(v.string(), v.minLength(1, 'Location (AR) is required')),
-  description: v.pipe(v.string(), v.minLength(1, 'Description (EN) is required')),
-  descriptionAr: v.pipe(v.string(), v.minLength(1, 'Description (AR) is required'))
-})
-
-type CreateCaseFormValues = v.InferOutput<typeof CreateCaseSchema>
+// ─── Field style ──────────────────────────────────────────────────────────────
 
 const fieldSx = {
   '& .MuiOutlinedInput-root': {
@@ -101,6 +100,16 @@ const CreateCaseForm = ({ open, setOpen, ssrTemplates = [], onSuccess }: Props) 
   const { lang } = useParams() as { lang: 'ar' | 'en' }
   const isAr = lang === 'ar'
   const t = useEnvironmentalTranslations()
+  const val = t?.validation
+
+  // Build schema with translated messages — recreated when t changes
+  const CreateCaseSchema = v.object({
+    templateId: v.pipe(v.string(), v.minLength(1, val?.templateRequired ?? 'Template is required')),
+    location: v.pipe(v.string(), v.minLength(1, val?.locationRequired ?? 'Location (EN) is required')),
+    locationAr: v.pipe(v.string(), v.minLength(1, val?.locationArRequired ?? 'Location (AR) is required')),
+    description: v.pipe(v.string(), v.minLength(1, val?.descriptionRequired ?? 'Description (EN) is required')),
+    descriptionAr: v.pipe(v.string(), v.minLength(1, val?.descriptionArRequired ?? 'Description (AR) is required'))
+  })
 
   const [templates, setTemplates] = useState<EnvironmentalTemplateListItemDTO[]>(ssrTemplates)
   const [selectedTemplate, setSelectedTemplate] = useState<EnvironmentalTemplateListItemDTO | null>(null)

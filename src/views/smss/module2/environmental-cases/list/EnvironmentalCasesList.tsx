@@ -109,9 +109,14 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
   })
 
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
+  // Keep a stable ref to router so syncUrl never needs to re-create itself
+  const routerRef = useRef(router)
+  routerRef.current = router
 
-  const showSnackbar = (message: string, severity: 'success' | 'error') =>
-    setSnackbar({ open: true, message, severity })
+  const showSnackbar = useCallback(
+    (message: string, severity: 'success' | 'error') => setSnackbar({ open: true, message, severity }),
+    []
+  )
 
   const syncUrl = useCallback(
     (newFilters: CaseFilters, newPage: number, newPageSize: number) => {
@@ -125,9 +130,9 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
       if (newPage > 0) p.set('page', String(toUrlPage(newPage)))
       if (newPageSize !== DEFAULT_PAGE_SIZE) p.set('pageSize', String(newPageSize))
       const newUrl = `?${p.toString()}`
-      if (newUrl !== window.location.search) router.replace(newUrl, { scroll: false })
+      if (newUrl !== window.location.search) routerRef.current.replace(newUrl, { scroll: false })
     },
-    [router]
+    [] // stable — reads router via ref, no deps needed
   )
 
   const handleFiltersChange = useCallback(
@@ -164,7 +169,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     [filters, syncUrl]
   )
 
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = useCallback(async () => {
     if (!caseToDelete) return
     setDeleting(true)
     try {
@@ -180,11 +185,11 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
       setDeleting(false)
       setCaseToDelete(null)
     }
-  }
+  }, [caseToDelete, showSnackbar, t.list.snackbar])
 
-  const handleCreateSuccess = () => {
+  const handleCreateSuccess = useCallback(() => {
     showSnackbar(t.list.snackbar.createSuccess, 'success')
-  }
+  }, [showSnackbar, t.list.snackbar])
 
   const hasFilters = !!(filters.searchTerm || filters.status || filters.caseTypeId || filters.from || filters.to)
 

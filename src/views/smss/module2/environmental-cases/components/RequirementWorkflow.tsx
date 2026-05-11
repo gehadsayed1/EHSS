@@ -17,7 +17,7 @@ import {
   FormHelperText
 } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
-import { CheckCircle, XCircle, User, Calendar, Upload, FileText, X, ShieldCheck } from 'lucide-react'
+import { CheckCircle, XCircle, User, Calendar, ShieldCheck } from 'lucide-react'
 import { useParams } from 'next/navigation'
 
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
@@ -27,7 +27,6 @@ import {
   approveRequirementAction,
   rejectRequirementAction
 } from '@/server/actions/environmentalActions'
-import { uploadRequirementFile } from '@/services/operations-safety-services/environmental'
 import type { RequirementType } from '@/services/operations-safety-services/environmental'
 import { useToast } from '../../useToast'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
@@ -57,11 +56,11 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
   // Complete form state
   const [signature, setSignature] = useState<string | null>(null)
   const [notes, setNotes] = useState('')
-  const [notesAr, setNotesAr] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   // Reject form state
   const [rejectionReason, setRejectionReason] = useState('')
+  const [rejectSignature, setRejectSignature] = useState<string | null>(null)
 
   const isOpen = req.status === 1
   const isCompleted = req.status === 2
@@ -73,18 +72,14 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
     setDialogMode(mode)
     setSignature(null)
     setNotes('')
-    setNotesAr('')
     setSelectedFile(null)
     setRejectionReason('')
+    setRejectSignature(null)
     setError('')
   }
 
   const closeDialog = () => {
     if (!submitting) setDialogMode(null)
-  }
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) setSelectedFile(e.target.files[0])
   }
 
   const handleConfirm = async () => {
@@ -97,21 +92,9 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
       }
       setSubmitting(true)
       try {
-        let attachment = undefined
-        if (selectedFile) {
-          const uploaded = await uploadRequirementFile(selectedFile)
-          attachment = {
-            fileName: uploaded.fileName,
-            fileUrl: uploaded.fileUrl,
-            fileType: selectedFile.type,
-            fileSize: selectedFile.size
-          }
-        }
         const result = await completeRequirementAction(req.id, caseId, {
           executorSignature: signature,
-          notes,
-          notesAr,
-          attachment
+          notes
         })
         if (!result.success) {
           showToast(result.error || errors.completeFailed, 'error')
@@ -133,7 +116,10 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
       }
       setSubmitting(true)
       try {
-        const result = await approveRequirementAction(req.id, caseId, { approverSignature: signature })
+        const result = await approveRequirementAction(req.id, caseId, {
+          approverSignature: signature,
+          isApproved: true
+        })
         if (!result.success) {
           showToast(result.error || errors.approveFailed, 'error')
           return
@@ -152,9 +138,16 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
         setError(labels.rejectionRequired)
         return
       }
+      if (!rejectSignature) {
+        setError(labels.signatureRequired)
+        return
+      }
       setSubmitting(true)
       try {
-        const result = await rejectRequirementAction(req.id, caseId, { rejectionReason })
+        const result = await rejectRequirementAction(req.id, caseId, {
+          approverSignature: rejectSignature,
+          rejectionReason
+        })
         if (!result.success) {
           showToast(result.error || errors.rejectFailed, 'error')
           return
@@ -314,60 +307,19 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
         <DialogContent dividers sx={{ py: 3 }}>
           {dialogMode === 'complete' && (
             <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant='subtitle2' sx={{ mb: 1, fontWeight: 700 }}>
-                  {d.notesAr}
-                </Typography>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={2}
-                  value={notesAr}
-                  onChange={e => setNotesAr(e.target.value)}
-                  placeholder={d.notesPlaceholder}
-                  sx={{ '& .MuiOutlinedInput-input': { direction: 'rtl' } }}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1, fontWeight: 700 }}>
                   {d.notesEn}
                 </Typography>
                 <TextField
                   fullWidth
                   multiline
-                  rows={2}
+                  rows={3}
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   placeholder={d.notesPlaceholder}
                   sx={{ '& .MuiOutlinedInput-input': { direction: 'ltr' } }}
                 />
-              </Grid>
-              <Grid size={{ xs: 12 }}>
-                <input
-                  accept='image/*,application/pdf'
-                  style={{ display: 'none' }}
-                  id='req-file-upload'
-                  type='file'
-                  onChange={handleFileChange}
-                />
-                <label htmlFor='req-file-upload'>
-                  <Button
-                    variant='outlined'
-                    component='span'
-                    startIcon={<Upload size={16} />}
-                    color={selectedFile ? 'success' : 'primary'}
-                    size='small'
-                  >
-                    {selectedFile ? d.fileSelected : d.attachFile}
-                  </Button>
-                </label>
-                {selectedFile && (
-                  <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <FileText size={14} color={theme.palette.success.main} />
-                    <Typography variant='caption'>{selectedFile.name}</Typography>
-                    <X size={13} style={{ cursor: 'pointer', color: 'red' }} onClick={() => setSelectedFile(null)} />
-                  </Box>
-                )}
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1.5, fontWeight: 700, textAlign: 'center' }}>
@@ -424,9 +376,25 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                   setRejectionReason(e.target.value)
                   setError('')
                 }}
-                error={!!error}
-                helperText={error}
+                error={!!error && !rejectionReason.trim()}
+                helperText={!rejectionReason.trim() ? error : undefined}
+                sx={{ mb: 3 }}
               />
+              <Typography variant='subtitle2' sx={{ mb: 1.5, fontWeight: 700, textAlign: 'center' }}>
+                {d.signatureLabel}
+              </Typography>
+              <SignaturePadField
+                value={rejectSignature}
+                onChange={val => {
+                  setRejectSignature(val)
+                  setError('')
+                }}
+              />
+              {error && rejectionReason.trim() && (
+                <FormHelperText error sx={{ textAlign: 'center', mt: 1 }}>
+                  {error}
+                </FormHelperText>
+              )}
             </Box>
           )}
         </DialogContent>

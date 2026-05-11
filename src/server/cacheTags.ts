@@ -147,6 +147,8 @@ export const CACHE_TAGS = {
   envRequirementsByCase: (caseId: string) => `env-requirements-case-${caseId}`,
   /** Invalidate: create, update, delete, toggle of EHS templates */
   envTemplates: 'env-templates',
+  /** Invalidate: create, update, delete of EHS case types */
+  envCaseTypes: 'env-case-types',
   /** Invalidate: any mutation that changes EHS aggregate counts */
   envStatistics: 'env-statistics'
 } as const

@@ -73,6 +73,41 @@ export interface CaseTypeDTO {
   nameAr: string
 }
 
+export interface CaseTypeDetailType extends CaseTypeDTO {
+  description: string | null
+  descriptionAr: string | null
+  isActive: boolean
+  createdAt: string
+}
+
+export interface CaseTypeListResponse {
+  items: CaseTypeDetailType[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
+export interface CreateCaseTypePayload {
+  name: string
+  nameAr: string
+  description?: string
+  descriptionAr?: string
+  displayOrder?: number
+}
+
+export interface UpdateCaseTypePayload {
+  id: number
+  name: string
+  nameAr: string
+  description?: string
+  descriptionAr?: string
+  displayOrder?: number
+  isActive: boolean
+}
+
 // ─── Case DTOs (strict List vs Detail separation) ────────────────────────────
 //
 // CaseListItemDTO  → lean shape for table rows and dropdowns.
@@ -196,14 +231,21 @@ export interface RequirementAttachment {
 export interface EnvironmentalCaseStatistics {
   totalCases: number
   openCases: number
+  inProgressCases: number
+  completedCases: number
   closedCases: number
   totalRequirements: number
   openRequirements: number
+  inProgressRequirements: number
   completedRequirements: number
   approvedRequirements: number
   overdueRequirements: number
-  completionRate: number
-  approvalRate: number
+  casesByType: Record<string, number>
+  completionPercentage: number
+  requirementsCompletionPercentage: number
+  /** Legacy aliases kept for backward compat */
+  completionRate?: number
+  approvalRate?: number
   [key: string]: unknown
 }
 
@@ -236,10 +278,11 @@ export interface UpdateCasePayload {
   locationAr: string
   description: string
   descriptionAr: string
-  safetySpecialistId: string
 }
 
 export interface AssignRequirementPayload {
+  correctiveAction?: string
+  correctiveActionAr?: string
   assignedToUserId?: string
   assignedToDepartmentId?: string
   dueDate: string
@@ -248,20 +291,52 @@ export interface AssignRequirementPayload {
 export interface CompleteRequirementPayload {
   executorSignature: string
   notes: string
-  notesAr: string
-  attachment?: RequirementAttachment
 }
 
+/**
+ * Unified approve/reject payload.
+ * The API uses a single /approve endpoint for both operations:
+ *   - Approve: { approverSignature, isApproved: true }
+ *   - Reject:  { approverSignature, isApproved: false, rejectionReason }
+ */
 export interface ApproveRequirementPayload {
   approverSignature: string
+  isApproved: boolean
+  rejectionReason?: string
 }
 
+/** @deprecated Use ApproveRequirementPayload with isApproved: false instead.
+ *  The /reject endpoint does not exist — use /approve with isApproved=false.
+ */
 export interface RejectRequirementPayload {
   rejectionReason: string
 }
 
 export interface CloseCasePayload {
   signature: string
+}
+
+// ─── Template Mutation Payloads ───────────────────────────────────────────────
+
+export interface CreateTemplateRequirementPayload {
+  requirement: string
+  requirementAr: string
+  correctiveAction: string
+  correctiveActionAr: string
+}
+
+export interface CreateTemplatePayload {
+  name: string
+  nameAr: string
+  description: string
+  descriptionAr: string
+  caseTypeId: number
+  requirements: CreateTemplateRequirementPayload[]
+}
+
+export interface UpdateTemplatePayload extends CreateTemplatePayload {
+  id: string
+  isActive: boolean
 }
 
 // ─── API Functions ────────────────────────────────────────────────────────────
@@ -325,6 +400,44 @@ export const getTemplateById = async (id: string): Promise<EnvironmentalTemplate
   }
 }
 
+export const getTemplatesPaged = async (params?: {
+  Page?: number
+  PageSize?: number
+  SortBy?: string
+  SortOrder?: string
+  SearchTerm?: string
+  isActive?: boolean
+  caseTypeId?: string
+}): Promise<{
+  items: EnvironmentalTemplateListItemDTO[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}> => {
+  try {
+    const response = await axiosInstance.get(EP.templates.listPaged, { params })
+    // Support both paginated and flat array responses
+    if (Array.isArray(response.data)) {
+      return {
+        items: response.data,
+        totalCount: response.data.length,
+        page: 1,
+        pageSize: response.data.length,
+        totalPages: 1,
+        hasPreviousPage: false,
+        hasNextPage: false
+      }
+    }
+    return response.data
+  } catch (error) {
+    console.error('[environmental] getTemplatesPaged error:', error)
+    throw error
+  }
+}
+
 // Case Types
 
 export const getCaseTypes = async (): Promise<CaseTypeDTO[]> => {
@@ -333,6 +446,44 @@ export const getCaseTypes = async (): Promise<CaseTypeDTO[]> => {
     return response.data
   } catch (error) {
     console.error('[environmental] getCaseTypes error:', error)
+    throw error
+  }
+}
+
+export const getCaseTypesPaged = async (params?: {
+  Page?: number
+  PageSize?: number
+  SortBy?: string
+  SortOrder?: string
+  SearchTerm?: string
+  isActive?: boolean
+}): Promise<CaseTypeListResponse> => {
+  try {
+    const response = await axiosInstance.get(EP.caseTypes.listPaged, { params })
+    if (Array.isArray(response.data)) {
+      return {
+        items: response.data,
+        totalCount: response.data.length,
+        page: 1,
+        pageSize: response.data.length || 10,
+        totalPages: 1,
+        hasPreviousPage: false,
+        hasNextPage: false
+      }
+    }
+    return response.data
+  } catch (error) {
+    console.error('[environmental] getCaseTypesPaged error:', error)
+    throw error
+  }
+}
+
+export const getCaseTypeById = async (id: string): Promise<CaseTypeDetailType> => {
+  try {
+    const response = await axiosInstance.get(EP.caseTypes.detail(id))
+    return response.data
+  } catch (error) {
+    console.error('[environmental] getCaseTypeById error:', error)
     throw error
   }
 }
