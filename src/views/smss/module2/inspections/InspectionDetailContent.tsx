@@ -37,7 +37,7 @@ const InspectionDetailContent = () => {
   const { locale } = useParams()
   const { lang } = useParams()
   const isAr = lang === 'ar'
-  
+
   const t = useInspectionTranslations()
 
   const { inspection, departments, templates, inspectionTypes } = useInspectionDetail()
@@ -67,19 +67,19 @@ const InspectionDetailContent = () => {
   // Template name resolution using both templates and inspection types
   const resolveTemplateName = (templateId: string | null, fallbackName: string | null) => {
     if (!templateId) return fallbackName ?? '—'
-    
+
     // First try to find in templates
     const template = templateMap.get(templateId)
     if (template) {
-      return isAr ? (template.nameAr || template.name) : template.name
+      return isAr ? template.nameAr || template.name : template.name
     }
-    
+
     // Fallback to inspection types if template not found
     const inspectionType = inspectionTypeMap.get(templateId)
     if (inspectionType) {
-      return isAr ? (inspectionType.nameAr || inspectionType.name) : inspectionType.name
+      return isAr ? inspectionType.nameAr || inspectionType.name : inspectionType.name
     }
-    
+
     // Final fallback
     return fallbackName ?? '—'
   }
@@ -87,7 +87,7 @@ const InspectionDetailContent = () => {
   if (!inspection) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <Typography>Loading...</Typography>
+        <Typography>{t?.detail?.loading ?? 'Loading...'}</Typography>
       </Box>
     )
   }
@@ -110,46 +110,42 @@ const InspectionDetailContent = () => {
               <InfoItem
                 icon={<MapPin size={20} />}
                 label={t?.table?.fields?.location || 'Location'}
-                value={
-                  (() => {
-                    // Prioritize Arabic name from API when in Arabic locale
-                    let locationValue = isAr ? inspection.locationAr || inspection.location : inspection.location
-                    
-                    // Hide Arabic-only text on English locale (same as risk module)
-                    if (!isAr && isArabicOnly(locationValue)) {
-                      return t?.common?.notSpecified ?? '—'
-                    }
-                    return locationValue || (t?.common?.notSpecified ?? '—')
-                  })()
-                }
+                value={(() => {
+                  // Prioritize Arabic name from API when in Arabic locale
+                  let locationValue = isAr ? inspection.locationAr || inspection.location : inspection.location
+
+                  // Hide Arabic-only text on English locale (same as risk module)
+                  if (!isAr && isArabicOnly(locationValue)) {
+                    return t?.common?.notSpecified ?? '—'
+                  }
+                  return locationValue || (t?.common?.notSpecified ?? '—')
+                })()}
               />
               <InfoItem
                 icon={<Building2 size={20} />}
                 label={t?.table?.fields?.department || 'Department'}
-                value={
-                  (() => {
-                    // First try to resolve from lookup maps
-                    if (inspection.departmentId) {
-                      const dept = deptMap.get(inspection.departmentId)
-                      if (dept) {
-                        return isAr ? (dept.nameAr || dept.name) : dept.name
-                      }
+                value={(() => {
+                  // First try to resolve from lookup maps
+                  if (inspection.departmentId) {
+                    const dept = deptMap.get(inspection.departmentId)
+                    if (dept) {
+                      return isAr ? dept.nameAr || dept.name : dept.name
                     }
-                    
-                    // Fallback to API data with proper locale handling
-                    if (isAr && inspection.departmentNameAr) {
-                      return inspection.departmentNameAr
-                    }
-                    
-                    // Use English API name, but hide Arabic-only text on English locale
-                    let fallbackName = inspection.departmentName
-                    if (!isAr && isArabicOnly(fallbackName)) {
-                      return t?.common?.notSpecified ?? '—'
-                    }
-                    
-                    return fallbackName || (t?.common?.notSpecified ?? '—')
-                  })()
-                }
+                  }
+
+                  // Fallback to API data with proper locale handling
+                  if (isAr && inspection.departmentNameAr) {
+                    return inspection.departmentNameAr
+                  }
+
+                  // Use English API name, but hide Arabic-only text on English locale
+                  let fallbackName = inspection.departmentName
+                  if (!isAr && isArabicOnly(fallbackName)) {
+                    return t?.common?.notSpecified ?? '—'
+                  }
+
+                  return fallbackName || (t?.common?.notSpecified ?? '—')
+                })()}
               />
               <InfoItem
                 icon={<User size={20} />}

@@ -20,9 +20,9 @@ import {
   LinearProgress
 } from '@mui/material'
 import { useParams } from 'next/navigation'
-import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CaseListItemDTO } from '@/services/operations-safety-services/environmental'
 import CaseStatusBadge from './CaseStatusBadge'
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 interface CaseTableProps {
   data: CaseListItemDTO[]
@@ -49,30 +49,20 @@ const CaseTable = ({
 }: CaseTableProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
-  const dictionary = useDictionary()
+  const t = useEnvironmentalTranslations()
 
   const columns = [
-    { key: 'number', label: isAr ? 'رقم الحالة' : 'Case #' },
-    { key: 'type', label: isAr ? 'النوع' : 'Type' },
-    { key: 'location', label: isAr ? 'الموقع' : 'Location' },
-    { key: 'specialist', label: isAr ? 'المختص' : 'Specialist' },
-    { key: 'requirements', label: isAr ? 'المتطلبات' : 'Requirements' },
-    { key: 'status', label: isAr ? 'الحالة' : 'Status' }
+    { key: 'caseNumber', label: t.table.columns.caseNumber },
+    { key: 'type', label: t.table.columns.type },
+    { key: 'location', label: t.table.columns.location },
+    { key: 'specialist', label: t.table.columns.specialist },
+    { key: 'requirements', label: t.table.columns.requirements },
+    { key: 'status', label: t.table.columns.status }
   ]
 
   return (
     <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
-      <TableContainer
-        component={Paper}
-        elevation={0}
-        sx={{
-          overflowX: 'auto',
-          '&::-webkit-scrollbar': { height: 6 },
-          '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
-          '&::-webkit-scrollbar-thumb': { bgcolor: 'divider', borderRadius: 3 },
-          scrollbarWidth: 'thin'
-        }}
-      >
+      <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto', scrollbarWidth: 'thin' }}>
         <Table sx={{ tableLayout: 'auto', minWidth: 900 }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
@@ -121,7 +111,7 @@ const CaseTable = ({
                   borderColor: 'divider'
                 }}
               >
-                {isAr ? 'الإجراءات' : 'Actions'}
+                {t.table.columns.actions}
               </TableCell>
             </TableRow>
           </TableHead>
@@ -157,7 +147,7 @@ const CaseTable = ({
                   <Box sx={{ textAlign: 'center', py: 6 }}>
                     <i className='ri-leaf-line' style={{ fontSize: 40, opacity: 0.2 }} />
                     <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
-                      {isAr ? 'لا توجد حالات بيئية' : 'No environmental cases found'}
+                      {t.table.empty}
                     </Typography>
                   </Box>
                 </TableCell>
@@ -168,11 +158,7 @@ const CaseTable = ({
                   c.totalRequirements > 0 ? Math.round((c.approvedRequirements / c.totalRequirements) * 100) : 0
 
                 return (
-                  <TableRow
-                    key={c.id}
-                    hover
-                    sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
-                  >
+                  <TableRow key={c.id} hover sx={{ cursor: 'pointer', '&:last-child td': { border: 0 } }}>
                     {/* Case number — sticky */}
                     <TableCell
                       sx={{
@@ -204,7 +190,7 @@ const CaseTable = ({
                       </Box>
                     </TableCell>
 
-                    {/* Type */}
+                    {/* Type — data localization: select correct field by locale */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
                       <Typography variant='body2' fontWeight={600} color='text.primary'>
                         {isAr ? c.caseTypeNameAr : c.caseTypeName}
@@ -214,7 +200,7 @@ const CaseTable = ({
                       </Typography>
                     </TableCell>
 
-                    {/* Location */}
+                    {/* Location — data localization */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}>
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
@@ -224,7 +210,7 @@ const CaseTable = ({
                       </Box>
                     </TableCell>
 
-                    {/* Specialist */}
+                    {/* Specialist — data localization */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i
@@ -244,7 +230,7 @@ const CaseTable = ({
                           {c.approvedRequirements}/{c.totalRequirements}
                         </Typography>
                         <Typography variant='caption' color='text.disabled'>
-                          {isAr ? 'معتمد' : 'approved'}
+                          {t.common.approved}
                         </Typography>
                       </Box>
                       <LinearProgress
@@ -262,14 +248,9 @@ const CaseTable = ({
                       />
                     </TableCell>
 
-                    {/* Status */}
+                    {/* Status — resolved from translation system via numeric status */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 110, verticalAlign: 'top' }}>
-                      <CaseStatusBadge
-                        status={c.status}
-                        statusName={c.statusName}
-                        statusNameAr={c.statusNameAr}
-                        size='small'
-                      />
+                      <CaseStatusBadge status={c.status} size='small' />
                     </TableCell>
 
                     {/* Actions — sticky */}
@@ -290,7 +271,7 @@ const CaseTable = ({
                       onClick={e => e.stopPropagation()}
                     >
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title={isAr ? 'عرض' : 'View'} arrow>
+                        <Tooltip title={t.common.view} arrow>
                           <Link href={`/${langValue}/operations-safety/environmental-cases/${c.id}`}>
                             <IconButton size='small' sx={{ color: 'primary.main' }}>
                               <i className='ri-eye-line' style={{ fontSize: 16 }} />
@@ -298,7 +279,7 @@ const CaseTable = ({
                           </Link>
                         </Tooltip>
                         {c.status !== 2 && (
-                          <Tooltip title={isAr ? 'حذف' : 'Delete'} arrow>
+                          <Tooltip title={t.common.delete} arrow>
                             <IconButton
                               size='small'
                               onClick={() => onDelete(c.id, c.caseNumber)}
@@ -328,10 +309,8 @@ const CaseTable = ({
         rowsPerPage={pagination.pageSize}
         onRowsPerPageChange={e => onPageSizeChange(Number(e.target.value))}
         rowsPerPageOptions={[5, 10, 25]}
-        labelRowsPerPage={(dictionary as any)?.shared?.Rows_Per_Page || 'Rows per page'}
-        labelDisplayedRows={({ from, to, count }) =>
-          `${from}-${to} ${(dictionary as any)?.shared?.of || 'of'} ${count}`
-        }
+        labelRowsPerPage={t.common.rowsPerPage}
+        labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${t.common.of} ${count}`}
         sx={{ borderTop: 0 }}
       />
     </Card>

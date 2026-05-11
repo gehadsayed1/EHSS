@@ -90,10 +90,14 @@ import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
 import type { RootState } from '@/redux-store'
 import { useToast } from '../useToast'
 
-const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSuccess }: { 
-  id: string 
+const InspectionDetails = ({
+  id: inspectionId,
+  refreshTrigger,
+  onOperationSuccess
+}: {
+  id: string
   refreshTrigger?: number
-  onOperationSuccess?: () => void 
+  onOperationSuccess?: () => void
 }) => {
   // const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
   const user = useSelector(selectCurrentUser)
@@ -118,19 +122,19 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
   // Template name resolution function using inspection types
   const resolveTemplateName = (templateId: string | null, fallbackName: string | null) => {
     if (!templateId) return fallbackName ?? '—'
-    
+
     // First try to find in templates
     const template = templates.find(t => t.id === templateId)
     if (template) {
-      return isAr ? (template.nameAr || template.name) : template.name
+      return isAr ? template.nameAr || template.name : template.name
     }
-    
+
     // Fallback to inspection types if template not found
     const inspectionType = inspectionTypes.find(type => type.id.toString() === templateId)
     if (inspectionType) {
-      return isAr ? (inspectionType.nameAr || inspectionType.name) : inspectionType.name
+      return isAr ? inspectionType.nameAr || inspectionType.name : inspectionType.name
     }
-    
+
     // Final fallback
     return fallbackName ?? '—'
   }
@@ -211,10 +215,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
       console.error(error)
 
       if (!isSilent) {
-        showToast(
-          t?.detail?.loadFailed || 'An error occurred while fetching inspection data',
-          'error'
-        )
+        showToast(t?.detail?.loadFailed || 'An error occurred while fetching inspection data', 'error')
       }
     } finally {
       if (!isSilent) setLoading(false)
@@ -239,21 +240,22 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
   // Memoize inspection data to prevent infinite re-renders
   const inspectionDataForPerform = useMemo(() => {
     if (!data) return null
-    
+
     return {
       id: data.id,
       templateId: data.templateId,
       templateName: data.templateName,
-      results: data.results?.map(result => ({
-        inspectionItemId: result.inspectionItemId,
-        value: result.value,
-        isCompliant: result.isCompliant,
-        note: result.note || undefined,
-        noteAr: result.noteAr || undefined,
-        imageUrl: result.imageUrl || undefined,
-        isAcceptedLocally: false,
-        isSavedInDB: true
-      })) || []
+      results:
+        data.results?.map(result => ({
+          inspectionItemId: result.inspectionItemId,
+          value: result.value,
+          isCompliant: result.isCompliant,
+          note: result.note || undefined,
+          noteAr: result.noteAr || undefined,
+          imageUrl: result.imageUrl || undefined,
+          isAcceptedLocally: false,
+          isSavedInDB: true
+        })) || []
     }
   }, [data?.id, data?.templateId, data?.templateName, data?.results])
 
@@ -350,14 +352,14 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
         <CircularProgress />
       </Box>
     )
-  if (!data) return <Typography>No Data Found</Typography>
+  if (!data) return <Typography>{t?.detail?.notFound ?? 'No Data Found'}</Typography>
 
   const handleRefreshInspection = () => {
     fetchInspectionDetails(inspectionId)
   }
 
   return (
-    <InspectionDetailProvider 
+    <InspectionDetailProvider
       inspection={data}
       refreshInspection={handleRefreshInspection}
       departments={departments}
@@ -366,11 +368,7 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
     >
       <Grid container spacing={6}>
         {/* ================= Header Section ================= */}
-        <InspectionHeader
-          data={data}
-          langValue={langValue}
-          resolveTemplateName={resolveTemplateName}
-        />
+        <InspectionHeader data={data} langValue={langValue} resolveTemplateName={resolveTemplateName} />
 
         {/* ================= Tabs Section ================= */}
         <Grid size={{ xs: 12 }}>
@@ -402,11 +400,11 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
                     <Tab
                       icon={<Settings2 />}
                       iconPosition='start'
-                      label={isAr ? 'إدارة النتائج والمخالفات' : 'Inspection Results & Findings Management'}
+                      label={t?.detail?.tabs?.resultsFindings || 'Inspection Results & Findings Management'}
                       value='results-findings'
                     />
                   )}
-                                    <Tab
+                  <Tab
                     icon={<i className='ri-history-line' />}
                     iconPosition='start'
                     label={t?.detail?.tabs?.history || 'History'}
@@ -424,41 +422,32 @@ const InspectionDetails = ({ id: inspectionId, refreshTrigger, onOperationSucces
 
                 {(isAdmin || isSafetyManager || isInspector) && (
                   <TabPanel value='execution'>
-                  <InspectionExecution
-                    data={data}
-                    isAr={isAr}
-                    t={t}
-                    isPerformDialogOpen={isPerformDialogOpen}
-                    setIsPerformDialogOpen={setIsPerformDialogOpen}
-                    inspectionDataForPerform={inspectionDataForPerform}
-                    localAnswers={localAnswers}
-                    setLocalAnswers={setLocalAnswers}
-                    handleOperationSuccess={handleOperationSuccess}
-                    isAdmin={isAdmin}
-                    isSafetyManager={isSafetyManager}
-                    isInspector={isInspector}
-                    showToast={showToast}
-                  />
-                </TabPanel>
+                    <InspectionExecution
+                      data={data}
+                      isAr={isAr}
+                      t={t}
+                      isPerformDialogOpen={isPerformDialogOpen}
+                      setIsPerformDialogOpen={setIsPerformDialogOpen}
+                      inspectionDataForPerform={inspectionDataForPerform}
+                      localAnswers={localAnswers}
+                      setLocalAnswers={setLocalAnswers}
+                      handleOperationSuccess={handleOperationSuccess}
+                      isAdmin={isAdmin}
+                      isSafetyManager={isSafetyManager}
+                      isInspector={isInspector}
+                      showToast={showToast}
+                    />
+                  </TabPanel>
                 )}
 
                 {(isAdmin || isSafetyManager || isInspector) && (
                   <TabPanel value='results-findings'>
-                  <InspectionResultsFindings
-                    data={data}
-                    inspectionId={inspectionId}
-                    t={t}
-                  />
-                </TabPanel>
+                    <InspectionResultsFindings data={data} inspectionId={inspectionId} t={t} />
+                  </TabPanel>
                 )}
 
-                
                 <TabPanel value='history'>
-                  <InspectionTimeline
-                    data={data}
-                    isAr={isAr}
-                    t={t}
-                  />
+                  <InspectionTimeline data={data} isAr={isAr} t={t} />
                 </TabPanel>
               </TabContext>
             </CardContent>

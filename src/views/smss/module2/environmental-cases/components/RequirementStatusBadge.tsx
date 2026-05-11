@@ -1,24 +1,32 @@
 'use client'
 
 import { Box } from '@mui/material'
-import { useParams } from 'next/navigation'
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 interface RequirementStatusBadgeProps {
+  /** 1 = Open, 2 = Completed, 3 = Overdue, 4 = Approved */
   status: number
-  statusName: string
-  statusNameAr: string
   size?: 'small' | 'medium'
 }
 
-const RequirementStatusBadge = ({ status, statusName, statusNameAr, size = 'medium' }: RequirementStatusBadgeProps) => {
-  const { lang } = useParams()
-  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
-  const label = isAr ? statusNameAr : statusName
+const RequirementStatusBadge = ({ status, size = 'medium' }: RequirementStatusBadgeProps) => {
+  const t = useEnvironmentalTranslations()
 
-  // 1 = Open, 2 = Completed, 3 = Overdue
   const isOpen = status === 1
   const isCompleted = status === 2
   const isOverdue = status === 3
+  const isApproved = status === 4
+
+  // Resolve label from translation system — never from API string
+  const label = isOpen
+    ? t.requirements.status.open
+    : isCompleted
+      ? t.requirements.status.completed
+      : isOverdue
+        ? t.requirements.status.overdue
+        : isApproved
+          ? t.requirements.status.approved
+          : ''
 
   return (
     <Box
@@ -36,12 +44,17 @@ const RequirementStatusBadge = ({ status, statusName, statusNameAr, size = 'medi
         ...(isOpen && { color: 'info.dark', bgcolor: 'info.lighter' }),
         ...(isCompleted && { color: 'success.dark', bgcolor: 'success.lighter' }),
         ...(isOverdue && { color: 'error.dark', bgcolor: 'error.lighter' }),
-        ...(!isOpen && !isCompleted && !isOverdue && { color: 'text.secondary', bgcolor: 'action.hover' })
+        ...(isApproved && { color: 'success.dark', bgcolor: 'success.lighter' }),
+        ...(!isOpen &&
+          !isCompleted &&
+          !isOverdue &&
+          !isApproved && { color: 'text.secondary', bgcolor: 'action.hover' })
       }}
     >
       {isOpen && <i className='ri-time-line' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
       {isCompleted && <i className='ri-checkbox-circle-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
       {isOverdue && <i className='ri-alarm-warning-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
+      {isApproved && <i className='ri-shield-check-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
       {label}
     </Box>
   )

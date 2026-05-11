@@ -83,12 +83,8 @@ const SafetyManager = ({
 
         setAllFindings(findingsRes)
       } catch (error) {
-        // في حال فشل الجلب "الصامت"، نفضل إظهار الخطأ للمستخدم
-        setFetchError(
-          isAr
-            ? 'تعذر جلب بيانات المخالفات المحدثة. يرجى إعادة المحاولة.'
-            : 'Failed To Fetch Updated Finding data. Please Try Again.'
-        )
+        // Surface fetch error to the user
+        setFetchError(t?.safetyManager?.fetchError ?? 'Failed To Fetch Updated Finding data. Please Try Again.')
       } finally {
         if (!isSilent) setLoading(false)
       }
@@ -169,8 +165,7 @@ const SafetyManager = ({
       <Box sx={{ p: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <CircularProgress size={50} />
         <Typography sx={{ mt: 2 }}>
-          {' '}
-          {isAr ? 'جاري التحقق من حالة المخالفات...' : 'Checking The Status Of Findings...'}
+          {t?.safetyManager?.loadingFindings ?? 'Checking The Status Of Findings...'}
         </Typography>
       </Box>
     )
@@ -187,14 +182,14 @@ const SafetyManager = ({
           variant='outlined'
           onClick={async () => {
             try {
-              onSuccess?.() // Event emission only
+              onSuccess?.()
               await loadData()
             } catch (updateErr) {
-              showToast(t?.messages?.uploadError || 'Error occurred during upload', 'error')
+              showToast(t?.messages?.uploadError ?? 'Error occurred during upload', 'error')
             }
           }}
         >
-          {t?.common?.retry || 'Retry Fetching'}
+          {t?.common?.retry ?? 'Retry Fetching'}
         </Button>
       </Box>
     )
@@ -233,42 +228,40 @@ const SafetyManager = ({
       <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: -3 }}>
         <Box>
           <Typography variant='h5' color='primary' sx={{ fontWeight: 700 }}>
-            {isAr ? 'مراجعة واعتماد التصحيحات ' : 'Review And Approve Findings'}
+            {t?.safetyManager?.sectionTitle ?? 'Review And Approve Findings'}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            {isAr
-              ? 'إدارة المخالفات المنجزة وإغلاق ملف التفتيش.'
-              : 'Managing Completed Findings And Closing The Inspection file.'}
+            {t?.safetyManager?.sectionSubtitle ?? 'Managing Completed Findings And Closing The Inspection file.'}
           </Typography>
         </Box>
       </Box>
 
-      {/* --- قسم الإحصائيات (إضافة جديدة) --- */}
+      {/* Stats section */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
           {
-            label: `${isAr ? 'إجمالي المخالفات' : 'Total Findings'}`,
+            label: t?.safetyManager?.stats?.totalFindings ?? 'Total Findings',
             count: totalCount,
             icon: <Users size={28} />,
             color: theme.palette.primary.main,
             bgColor: alpha(theme.palette.primary.main, 0.08)
           },
           {
-            label: `${isAr ? 'المعتمدة' : 'Approved'}`,
+            label: t?.safetyManager?.stats?.approved ?? 'Approved',
             count: approvedCount,
             icon: <CheckCircle size={28} />,
             color: theme.palette.success.main,
             bgColor: alpha(theme.palette.success.main, 0.08)
           },
           {
-            label: `${isAr ? 'بانتظار المراجعة' : 'Waiting For Review'}`,
+            label: t?.safetyManager?.stats?.waitingReview ?? 'Waiting For Review',
             count: pendingCount,
             icon: <ClipboardCheck size={28} />,
             color: theme.palette.info.main,
             bgColor: alpha(theme.palette.info.main, 0.08)
           },
           {
-            label: `${isAr ? 'نسبة الإنجاز' : 'completionRate'}`,
+            label: t?.safetyManager?.stats?.completionRate ?? 'Completion Rate',
             count: `${completionRate}%`,
             icon: <ShieldCheck size={28} />,
             color: theme.palette.warning.main,
@@ -330,7 +323,7 @@ const SafetyManager = ({
         ))}
       </Grid>
 
-      {/* --- سيناريو 2: جميع المخالفات معتمدة لكن التفتيش لم يغلق بعد --- */}
+      {/* Ready to close / empty / findings list */}
       {isAllApproved ? (
         <Card
           sx={{
@@ -345,12 +338,11 @@ const SafetyManager = ({
             <ClipboardCheck size={50} color={theme.palette.primary.main} />
             <Box>
               <Typography variant='h6' sx={{ fontWeight: 700, mb: 1 }}>
-                {isAr ? 'جاهز للإغلاق النهائي' : 'Ready For Final Closing'}
+                {t?.safetyManager?.readyToClose ?? 'Ready For Final Closing'}
               </Typography>
               <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
-                {isAr
-                  ? 'تم اعتماد جميع المخالفات الفردية. يرجى الضغط على الزر أدناه لإغلاق ملف التفتيش بالكامل.'
-                  : 'All Individual Findings Were Approved. Please Click The Button Below To Close The Entire Inspection File.'}
+                {t?.safetyManager?.readyToCloseDesc ??
+                  'All Individual Findings Were Approved. Please Click The Button Below To Close The Entire Inspection File.'}
               </Typography>
               <Button
                 variant='contained'
@@ -359,18 +351,15 @@ const SafetyManager = ({
                 onClick={() => handleOpenDialog(null, 'final_close')}
                 sx={{ px: 10 }}
               >
-                {isAr ? 'إغلاق التفتيش نهائياً' : 'Closing The Inspection permanently'}{' '}
+                {t?.safetyManager?.closeButton ?? 'Close Inspection Permanently'}
               </Button>
             </Box>
           </Box>
         </Card>
       ) : displayFindings.length === 0 ? (
-        // حالة انتظار قيام الفني بالإصلاح أصلاً (Status 1 or 2)
         <Card sx={{ p: 10, textAlign: 'center', border: '1px dashed', borderColor: 'divider' }}>
           <Typography color='text.secondary'>
-            {isAr
-              ? 'لا توجد مخالفات منجزة بانتظار مراجعتك حاليا '
-              : 'There Are No Completed Findings Currently Awaiting Your Review'}
+            {t?.safetyManager?.noFindingsAwaiting ?? 'There Are No Completed Findings Currently Awaiting Your Review'}
           </Typography>
         </Card>
       ) : (
@@ -401,7 +390,7 @@ const SafetyManager = ({
                           </Typography>
                           {isApproved && (
                             <Chip
-                              label={isAr ? 'معتمدة' : 'Approved'}
+                              label={t?.safetyManager?.approvedChip ?? 'Approved'}
                               size='small'
                               color='success'
                               icon={<CheckCircle size={14} />}
@@ -409,12 +398,12 @@ const SafetyManager = ({
                           )}
                         </Box>
                         <Typography variant='body2' sx={{ mb: 2 }}>
-                          <strong>{isAr ? 'التصحيح المطلوب' : 'Required Correction'}:</strong>{' '}
+                          <strong>{t?.safetyManager?.requiredCorrection ?? 'Required Correction'}:</strong>{' '}
                           {isAr ? finding.correctiveActionAr : finding.correctiveAction}
                         </Typography>
 
                         <Typography variant='body2' sx={{ mb: 2 }}>
-                          <strong>{isAr ? 'ملاحظات التصحيح' : 'Correction Notes'}:</strong>{' '}
+                          <strong>{t?.safetyManager?.correctionNotes ?? 'Correction Notes'}:</strong>{' '}
                           {isAr ? finding.completionNoteAr : finding.completionNote}
                         </Typography>
 
@@ -481,7 +470,7 @@ const SafetyManager = ({
                           >
                             <ShieldCheck size={32} />
                             <Typography variant='caption' sx={{ mt: 1, fontWeight: 'bold' }}>
-                              تم الاعتماد
+                              {t?.safetyManager?.approvedLabel ?? 'Approved'}
                             </Typography>
                           </Box>
                         ) : (
@@ -492,7 +481,7 @@ const SafetyManager = ({
                               startIcon={<CheckCircle size={18} />}
                               onClick={() => handleOpenDialog(finding, 'approve')}
                             >
-                              {isAr ? 'اعتماد' : 'Approve'}{' '}
+                              {t?.safetyManager?.approveButton ?? 'Approve'}
                             </Button>
                             <Button
                               variant='outlined'
@@ -500,7 +489,7 @@ const SafetyManager = ({
                               startIcon={<XCircle size={18} />}
                               onClick={() => handleOpenDialog(finding, 'reject')}
                             >
-                              {isAr ? 'رفض' : 'Reject'}{' '}
+                              {t?.safetyManager?.rejectButton ?? 'Reject'}
                             </Button>
                           </>
                         )}
@@ -526,7 +515,7 @@ const SafetyManager = ({
         </Grid>
       )}
 
-      {/* Dialog الموحد للإجراءات */}
+      {/* Unified action dialog */}
       <Dialog open={dialogOpen} onClose={() => !submitting && setDialogOpen(false)} fullWidth maxWidth='sm'>
         <DialogTitle
           sx={{
@@ -536,16 +525,10 @@ const SafetyManager = ({
           }}
         >
           {actionType === 'approve'
-            ? isAr
-              ? 'اعتماد تصحيح المخالفة'
-              : 'Approve Finding Correction'
+            ? (t?.safetyManager?.dialogApproveTitle ?? 'Approve Finding Correction')
             : actionType === 'reject'
-              ? isAr
-                ? 'رفض التصحيح'
-                : 'Reject Correction'
-              : isAr
-                ? 'الإغلاق النهائي للتفتيش'
-                : 'Final Inspection Closing'}
+              ? (t?.safetyManager?.dialogRejectTitle ?? 'Reject Correction')
+              : (t?.safetyManager?.dialogCloseTitle ?? 'Final Inspection Closing')}
         </DialogTitle>
         <DialogContent dividers sx={{ py: 4 }}>
           {actionType === 'reject' ? (
@@ -553,7 +536,7 @@ const SafetyManager = ({
               fullWidth
               multiline
               rows={4}
-              label={isAr ? 'سبب الرفض' : 'Reject Reason'}
+              label={t?.safetyManager?.rejectReasonLabel ?? 'Reject Reason'}
               value={reason}
               onChange={e => {
                 setReason(e.target.value)
@@ -561,16 +544,13 @@ const SafetyManager = ({
               }}
               error={!!error}
               helperText={error}
-              // التعديل القوي هنا
               sx={{
                 '& .MuiOutlinedInput-root': {
-                  borderRadius: '0px !important', // لإلغاء الانحناء من الحاوية
+                  borderRadius: '0px !important',
                   '& fieldset': {
-                    borderRadius: '0px !important' // لإلغاء الانحناء من الخط المحيط (المهم جداً)
+                    borderRadius: '0px !important'
                   }
                 },
-
-                // احتياطاً في حال كنت تستخدم الـ filled variant
                 '& .MuiFilledInput-root': {
                   borderRadius: '3px !important'
                 }
@@ -580,12 +560,10 @@ const SafetyManager = ({
             <Box textAlign='center'>
               <Typography variant='body2' sx={{ mb: 3 }}>
                 {actionType === 'final_close'
-                  ? isAr
-                    ? 'يرجى التوقيع أدناه لتأكيد إغلاق ملف التفتيش بالكامل وأنه مطابق للمواصفات.'
-                    : 'Please Sign Below To Confirm The Final Inspection Closing And Compliance.'
-                  : isAr
-                    ? 'بوضع توقيعك، أنت تقر بأن الإصلاح تم تنفيذه بشكل صحيح و تم اعتماده.'
-                    : 'By Providing Your Signature, You Acknowledge That The Correction Was Correctly Implemented And Approved.'}
+                  ? (t?.safetyManager?.signatureConfirmClose ??
+                    'Please Sign Below To Confirm The Final Inspection Closing And Compliance.')
+                  : (t?.safetyManager?.signatureConfirmApprove ??
+                    'By Providing Your Signature, You Acknowledge That The Correction Was Correctly Implemented And Approved.')}
               </Typography>
               <SignaturePadField
                 value={signature}
@@ -604,7 +582,7 @@ const SafetyManager = ({
         </DialogContent>
         <DialogActions sx={{ p: 3, mt: 2.7 }}>
           <Button onClick={() => setDialogOpen(false)} disabled={submitting}>
-            {isAr ? 'إلغاء' : 'Cancel'}
+            {t?.safetyManager?.cancel ?? 'Cancel'}
           </Button>
           <Button
             onClick={handleConfirmAction}
@@ -613,7 +591,7 @@ const SafetyManager = ({
             disabled={submitting}
             sx={{ display: 'flex', gap: 2 }}
           >
-            {submitting ? (isAr ? 'جاري الحفظ...' : 'Saving...') : isAr ? 'حفظ' : 'Save'}{' '}
+            {submitting ? (t?.safetyManager?.saving ?? 'Saving...') : (t?.safetyManager?.save ?? 'Save')}
             {submitting && <CircularProgress size={24} color='inherit' />}
           </Button>
         </DialogActions>

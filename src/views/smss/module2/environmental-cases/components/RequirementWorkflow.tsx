@@ -1,22 +1,6 @@
 'use client'
 
-/**
- * RequirementWorkflow — Single requirement card with all workflow actions.
- *
- * ACTION MAP (all via server actions — no direct axios):
- *   assign    → assignRequirementAction  (admin/specialist)
- *   complete  → completeRequirementAction (assigned employee / admin)
- *   approve   → approveRequirementAction  (manager / admin)
- *   reject    → rejectRequirementAction   (manager / admin)
- *
- * RULES:
- *   - NO direct axios calls
- *   - NO hardcoded endpoints
- *   - All mutations use environmentalActions.ts
- *   - onSuccess is a pure signal () => void
- */
-
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import {
   Card,
   CardContent,
@@ -30,10 +14,7 @@ import {
   TextField,
   Grid,
   CircularProgress,
-  FormHelperText,
-  Chip,
-  Divider,
-  IconButton
+  FormHelperText
 } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
 import { CheckCircle, XCircle, User, Calendar, Upload, FileText, X, ShieldCheck } from 'lucide-react'
@@ -48,8 +29,8 @@ import {
 } from '@/server/actions/environmentalActions'
 import { uploadRequirementFile } from '@/services/operations-safety-services/environmental'
 import type { RequirementType } from '@/services/operations-safety-services/environmental'
-import type { RequirementCompleteEvents, RequirementApproveEvents } from '../types/event-contracts'
 import { useToast } from '../../useToast'
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 type DialogMode = 'complete' | 'approve' | 'reject' | null
 
@@ -64,6 +45,10 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const theme = useTheme()
   const { showToast, ToastElement } = useToast()
+  const t = useEnvironmentalTranslations()
+  const d = t.requirements.dialogs
+  const labels = t.requirements.labels
+  const errors = t.requirements.errors
 
   const [dialogMode, setDialogMode] = useState<DialogMode>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -107,7 +92,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
 
     if (dialogMode === 'complete') {
       if (!signature) {
-        setError(isAr ? 'التوقيع مطلوب' : 'Signature is required')
+        setError(labels.signatureRequired)
         return
       }
       setSubmitting(true)
@@ -129,13 +114,13 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
           attachment
         })
         if (!result.success) {
-          showToast(result.error || (isAr ? 'فشل إكمال المتطلب' : 'Failed to complete requirement'), 'error')
+          showToast(result.error || errors.completeFailed, 'error')
           return
         }
         closeDialog()
         onSuccess?.()
       } catch {
-        showToast(isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred', 'error')
+        showToast(errors.unexpectedError, 'error')
       } finally {
         setSubmitting(false)
       }
@@ -143,20 +128,20 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
 
     if (dialogMode === 'approve') {
       if (!signature) {
-        setError(isAr ? 'التوقيع مطلوب' : 'Signature is required')
+        setError(labels.signatureRequired)
         return
       }
       setSubmitting(true)
       try {
         const result = await approveRequirementAction(req.id, caseId, { approverSignature: signature })
         if (!result.success) {
-          showToast(result.error || (isAr ? 'فشل الاعتماد' : 'Failed to approve requirement'), 'error')
+          showToast(result.error || errors.approveFailed, 'error')
           return
         }
         closeDialog()
         onSuccess?.()
       } catch {
-        showToast(isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred', 'error')
+        showToast(errors.unexpectedError, 'error')
       } finally {
         setSubmitting(false)
       }
@@ -164,20 +149,20 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
 
     if (dialogMode === 'reject') {
       if (!rejectionReason.trim()) {
-        setError(isAr ? 'سبب الرفض مطلوب' : 'Rejection reason is required')
+        setError(labels.rejectionRequired)
         return
       }
       setSubmitting(true)
       try {
         const result = await rejectRequirementAction(req.id, caseId, { rejectionReason })
         if (!result.success) {
-          showToast(result.error || (isAr ? 'فشل الرفض' : 'Failed to reject requirement'), 'error')
+          showToast(result.error || errors.rejectFailed, 'error')
           return
         }
         closeDialog()
         onSuccess?.()
       } catch {
-        showToast(isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred', 'error')
+        showToast(errors.unexpectedError, 'error')
       } finally {
         setSubmitting(false)
       }
@@ -204,7 +189,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
             <Box sx={{ flex: 1 }}>
-              {/* Description */}
+              {/* Description — data localization */}
               <Typography variant='subtitle1' fontWeight={700} sx={{ mb: 1 }}>
                 {isAr ? req.descriptionAr : req.description}
               </Typography>
@@ -215,6 +200,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <User size={13} style={{ opacity: 0.5 }} />
                     <Typography variant='caption' color='text.secondary' fontWeight={600}>
+                      {/* Data localization — select correct name field by locale */}
                       {isAr
                         ? req.assignedToUserNameAr ||
                           req.assignedToDepartmentNameAr ||
@@ -238,25 +224,19 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                 )}
               </Box>
 
-              {/* Status */}
-              <RequirementStatusBadge
-                status={req.status}
-                statusName={req.statusName}
-                statusNameAr={req.statusNameAr}
-                size='small'
-              />
+              {/* Status — resolved from translation system via numeric status */}
+              <RequirementStatusBadge status={req.status} size='small' />
 
               {/* Rejection reason */}
               {req.rejectionReason && (
                 <Box sx={{ mt: 1.5, p: 1.5, bgcolor: 'error.lighter', borderRadius: '8px' }}>
                   <Typography variant='caption' color='error.dark' fontWeight={600}>
-                    {isAr ? 'سبب الرفض: ' : 'Rejection reason: '}
-                    {req.rejectionReason}
+                    {labels.rejectionReason} {req.rejectionReason}
                   </Typography>
                 </Box>
               )}
 
-              {/* Completion notes */}
+              {/* Completion notes — data localization */}
               {req.notes && isCompleted && (
                 <Box sx={{ mt: 1.5, p: 1.5, bgcolor: 'success.lighter', borderRadius: '8px' }}>
                   <Typography variant='caption' color='success.dark'>
@@ -277,7 +257,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                   onClick={() => openDialog('complete')}
                   sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.78rem' }}
                 >
-                  {isAr ? 'إكمال' : 'Complete'}
+                  {t.requirements.actions.complete}
                 </Button>
               )}
               {canApproveReject && (
@@ -290,7 +270,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                     onClick={() => openDialog('approve')}
                     sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.78rem' }}
                   >
-                    {isAr ? 'اعتماد' : 'Approve'}
+                    {t.requirements.actions.approve}
                   </Button>
                   <Button
                     variant='outlined'
@@ -300,7 +280,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                     onClick={() => openDialog('reject')}
                     sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.78rem' }}
                   >
-                    {isAr ? 'رفض' : 'Reject'}
+                    {t.requirements.actions.reject}
                   </Button>
                 </>
               )}
@@ -308,7 +288,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                 <Box sx={{ textAlign: 'center', color: 'success.main' }}>
                   <ShieldCheck size={28} />
                   <Typography variant='caption' display='block' fontWeight={700}>
-                    {isAr ? 'معتمد' : 'Approved'}
+                    {t.requirements.status.approved}
                   </Typography>
                 </Box>
               )}
@@ -326,9 +306,9 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
               dialogMode === 'reject' ? alpha(theme.palette.error.main, 0.05) : alpha(theme.palette.success.main, 0.05)
           }}
         >
-          {dialogMode === 'complete' && (isAr ? 'إكمال المتطلب' : 'Complete Requirement')}
-          {dialogMode === 'approve' && (isAr ? 'اعتماد المتطلب' : 'Approve Requirement')}
-          {dialogMode === 'reject' && (isAr ? 'رفض المتطلب' : 'Reject Requirement')}
+          {dialogMode === 'complete' && d.completeTitle}
+          {dialogMode === 'approve' && d.approveTitle}
+          {dialogMode === 'reject' && d.rejectTitle}
         </DialogTitle>
 
         <DialogContent dividers sx={{ py: 3 }}>
@@ -336,7 +316,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1, fontWeight: 700 }}>
-                  {isAr ? 'ملاحظات (عربي)' : 'Notes (Arabic)'}
+                  {d.notesAr}
                 </Typography>
                 <TextField
                   fullWidth
@@ -344,13 +324,13 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                   rows={2}
                   value={notesAr}
                   onChange={e => setNotesAr(e.target.value)}
-                  placeholder={isAr ? 'أدخل ملاحظاتك...' : 'Enter notes...'}
+                  placeholder={d.notesPlaceholder}
                   sx={{ '& .MuiOutlinedInput-input': { direction: 'rtl' } }}
                 />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1, fontWeight: 700 }}>
-                  {isAr ? 'ملاحظات (إنجليزي)' : 'Notes (English)'}
+                  {d.notesEn}
                 </Typography>
                 <TextField
                   fullWidth
@@ -358,7 +338,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                   rows={2}
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
-                  placeholder={isAr ? 'أدخل ملاحظاتك...' : 'Enter notes...'}
+                  placeholder={d.notesPlaceholder}
                   sx={{ '& .MuiOutlinedInput-input': { direction: 'ltr' } }}
                 />
               </Grid>
@@ -378,7 +358,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
                     color={selectedFile ? 'success' : 'primary'}
                     size='small'
                   >
-                    {selectedFile ? (isAr ? 'تم اختيار الملف' : 'File Selected') : isAr ? 'إرفاق ملف' : 'Attach File'}
+                    {selectedFile ? d.fileSelected : d.attachFile}
                   </Button>
                 </label>
                 {selectedFile && (
@@ -391,7 +371,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <Typography variant='subtitle2' sx={{ mb: 1.5, fontWeight: 700, textAlign: 'center' }}>
-                  {isAr ? 'التوقيع الرقمي (مطلوب)' : 'Digital Signature (Required)'}
+                  {d.signatureLabel}
                 </Typography>
                 <SignaturePadField
                   value={signature}
@@ -412,9 +392,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
           {dialogMode === 'approve' && (
             <Box textAlign='center'>
               <Typography variant='body2' sx={{ mb: 3 }}>
-                {isAr
-                  ? 'بوضع توقيعك، تقر بأن المتطلب تم تنفيذه بشكل صحيح.'
-                  : 'By signing, you confirm that this requirement was correctly executed.'}
+                {d.approvePrompt}
               </Typography>
               <SignaturePadField
                 value={signature}
@@ -434,15 +412,13 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
           {dialogMode === 'reject' && (
             <Box>
               <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
-                {isAr
-                  ? 'يرجى توضيح سبب الرفض حتى يتمكن المنفذ من إعادة التنفيذ.'
-                  : 'Please provide a reason so the executor can re-execute the requirement.'}
+                {d.rejectPrompt}
               </Typography>
               <TextField
                 fullWidth
                 multiline
                 rows={4}
-                label={isAr ? 'سبب الرفض' : 'Rejection Reason'}
+                label={d.rejectionReason}
                 value={rejectionReason}
                 onChange={e => {
                   setRejectionReason(e.target.value)
@@ -457,7 +433,7 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
 
         <DialogActions sx={{ p: 3, gap: 1 }}>
           <Button onClick={closeDialog} disabled={submitting} color='inherit'>
-            {isAr ? 'إلغاء' : 'Cancel'}
+            {d.cancel}
           </Button>
           <Button
             onClick={handleConfirm}
@@ -467,20 +443,12 @@ const RequirementWorkflow = ({ requirement: req, caseId, onSuccess }: Requiremen
             startIcon={submitting ? <CircularProgress size={16} color='inherit' /> : undefined}
           >
             {submitting
-              ? isAr
-                ? 'جاري الحفظ...'
-                : 'Saving...'
+              ? d.saving
               : dialogMode === 'complete'
-                ? isAr
-                  ? 'تأكيد الإكمال'
-                  : 'Confirm Completion'
+                ? d.confirmComplete
                 : dialogMode === 'approve'
-                  ? isAr
-                    ? 'اعتماد'
-                    : 'Approve'
-                  : isAr
-                    ? 'رفض'
-                    : 'Reject'}
+                  ? t.requirements.actions.approve
+                  : t.requirements.actions.reject}
           </Button>
         </DialogActions>
       </Dialog>

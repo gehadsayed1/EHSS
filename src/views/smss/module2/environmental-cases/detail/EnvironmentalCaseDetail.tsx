@@ -1,23 +1,5 @@
 'use client'
 
-/**
- * EnvironmentalCaseDetail — Client detail shell.
- *
- * SSR CONTRACT:
- *   - initialCase comes from SSR (Server Component) — full CaseDetailType
- *   - Silent refresh after mutations via getCaseById (client-side, detail only)
- *   - List data is NEVER re-fetched here
- *
- * TABS:
- *   1. Overview  — CaseOverviewContent
- *   2. Requirements — RequirementWorkflow per requirement
- *   3. Timeline  — activity log
- *
- * MUTATIONS (all via server actions):
- *   - closeCaseAction
- *   - requirement actions delegated to RequirementWorkflow
- */
-
 import { useState, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import {
@@ -42,7 +24,7 @@ import {
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useTheme, alpha } from '@mui/material/styles'
-import { ArrowLeft, ArrowRight, Leaf, Lock, CheckCircle, Clock, Activity } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Leaf, Lock, Activity } from 'lucide-react'
 
 import { CaseDetailProvider } from './EnvironmentalCaseDetailContext'
 import CaseOverviewContent from './CaseOverviewContent'
@@ -54,21 +36,36 @@ import { closeCaseAction } from '@/server/actions/environmentalActions'
 import { getCaseById } from '@/services/operations-safety-services/environmental'
 import type { CaseDetailType } from '@/services/operations-safety-services/environmental'
 import { useToast } from '../../useToast'
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
-// ─── Timeline (inline — no separate file needed for this scope) ───────────────
+// ─── Timeline ─────────────────────────────────────────────────────────────────
 
-const CaseTimeline = ({ caseData, isAr }: { caseData: CaseDetailType; isAr: boolean }) => {
+const CaseTimeline = ({
+  caseData,
+  isAr,
+  t
+}: {
+  caseData: CaseDetailType
+  isAr: boolean
+  t: ReturnType<typeof useEnvironmentalTranslations>
+}) => {
   const theme = useTheme()
+  const tl = t.detail.timeline
+
   const events = [
     {
       key: 'created',
       icon: Leaf,
       color: 'success' as const,
-      title: isAr ? 'إنشاء الحالة' : 'Case Created',
+      title: tl.caseCreated,
       timestamp: caseData.createdAt,
-      description: isAr
-        ? `تم إنشاء الحالة ${caseData.caseNumber} بواسطة ${caseData.safetySpecialistName}`
-        : `Case ${caseData.caseNumber} created by ${caseData.safetySpecialistName}`
+      // Interpolate data values into translated template string
+      description: tl.caseCreatedDesc
+        .replace('{number}', caseData.caseNumber)
+        .replace(
+          '{name}',
+          isAr ? caseData.safetySpecialistNameAr || caseData.safetySpecialistName : caseData.safetySpecialistName
+        )
     },
     ...(caseData.status === 2 && caseData.closedAt
       ? [
@@ -76,11 +73,12 @@ const CaseTimeline = ({ caseData, isAr }: { caseData: CaseDetailType; isAr: bool
             key: 'closed',
             icon: Lock,
             color: 'info' as const,
-            title: isAr ? 'إغلاق الحالة' : 'Case Closed',
+            title: tl.caseClosed,
             timestamp: caseData.closedAt,
-            description: isAr
-              ? `تم إغلاق الحالة بواسطة ${caseData.closedByNameAr || caseData.closedByName || '—'}`
-              : `Case closed by ${caseData.closedByName || '—'}`
+            description: tl.caseClosedDesc.replace(
+              '{name}',
+              isAr ? caseData.closedByNameAr || caseData.closedByName || '—' : caseData.closedByName || '—'
+            )
           }
         ]
       : [])
@@ -92,11 +90,11 @@ const CaseTimeline = ({ caseData, isAr }: { caseData: CaseDetailType; isAr: bool
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, mb: 1 }}>
           <Activity size={22} style={{ color: theme.palette.success.main }} />
           <Typography variant='h6' fontWeight={700} color='success.dark'>
-            {isAr ? 'سجل النشاط' : 'Activity Timeline'}
+            {tl.title}
           </Typography>
         </Box>
         <Typography variant='body2' color='text.secondary'>
-          {isAr ? 'تتبع جميع الإجراءات المنفذة على هذه الحالة' : 'Track all actions performed on this case'}
+          {tl.subtitle}
         </Typography>
       </Box>
 
@@ -144,6 +142,8 @@ const CaseTimeline = ({ caseData, isAr }: { caseData: CaseDetailType; isAr: bool
                   border: '1px solid',
                   borderColor: 'divider',
                   bgcolor: 'background.paper',
+                  position: 'relative',
+                  overflow: 'hidden',
                   '&::before': {
                     content: '""',
                     position: 'absolute',
@@ -152,9 +152,7 @@ const CaseTimeline = ({ caseData, isAr }: { caseData: CaseDetailType; isAr: bool
                     right: 0,
                     height: '3px',
                     background: `linear-gradient(90deg, ${accentMain}, ${alpha(accentMain, 0.4)})`
-                  },
-                  position: 'relative',
-                  overflow: 'hidden'
+                  }
                 }}
               >
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
@@ -185,9 +183,7 @@ const CaseTimeline = ({ caseData, isAr }: { caseData: CaseDetailType; isAr: bool
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-type Props = {
-  initialCase: CaseDetailType
-}
+type Props = { initialCase: CaseDetailType }
 
 const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
   const { lang } = useParams()
@@ -196,11 +192,11 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
   const router = useRouter()
   const theme = useTheme()
   const { showToast, ToastElement } = useToast()
+  const t = useEnvironmentalTranslations()
 
   const [caseData, setCaseData] = useState<CaseDetailType>(initialCase)
   const [activeTab, setActiveTab] = useState('overview')
 
-  // Close case dialog state
   const [closeDialogOpen, setCloseDialogOpen] = useState(false)
   const [closeSignature, setCloseSignature] = useState<string | null>(null)
   const [closingCase, setClosingCase] = useState(false)
@@ -215,13 +211,12 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
 
-  // Silent refresh after requirement mutations
   const refreshCase = useCallback(async () => {
     try {
       const updated = await getCaseById(caseData.id)
       setCaseData(updated)
     } catch {
-      // Silent — don't show error for background refresh
+      // Silent background refresh — no error shown
     }
   }, [caseData.id])
 
@@ -230,21 +225,21 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
 
   const handleCloseCase = async () => {
     if (!closeSignature) {
-      setCloseError(isAr ? 'التوقيع مطلوب' : 'Signature is required')
+      setCloseError(t.closeCase.signatureRequired)
       return
     }
     setClosingCase(true)
     try {
       const result = await closeCaseAction(caseData.id, { signature: closeSignature })
       if (!result.success) {
-        setCloseError(result.error || (isAr ? 'فشل إغلاق الحالة' : 'Failed to close case'))
+        setCloseError(result.error || t.closeCase.failed)
         return
       }
       setCloseDialogOpen(false)
-      showSnackbar(isAr ? 'تم إغلاق الحالة بنجاح' : 'Case closed successfully', 'success')
+      showSnackbar(t.closeCase.success, 'success')
       await refreshCase()
     } catch {
-      setCloseError(isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred')
+      setCloseError(t.closeCase.unexpectedError)
     } finally {
       setClosingCase(false)
     }
@@ -252,6 +247,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
 
   const approvedCount = caseData.requirements.filter(r => r.approverSignature || r.status === 4).length
   const totalCount = caseData.requirements.length
+  const stats = t.detail.requirementsStats
 
   return (
     <CaseDetailProvider caseData={caseData} refreshCase={refreshCase}>
@@ -264,14 +260,10 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                 <Stack direction='row' alignItems='center' spacing={2}>
                   <IconButton
                     onClick={() => router.back()}
-                    sx={{
-                      bgcolor: 'action.hover',
-                      '&:hover': { bgcolor: 'action.selected' }
-                    }}
+                    sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
                   >
                     {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
                   </IconButton>
-
                   <Box
                     sx={{
                       width: 48,
@@ -285,26 +277,20 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                   >
                     <Leaf size={24} color='white' />
                   </Box>
-
                   <Box>
                     <Typography variant='h5' fontWeight={700}>
                       {caseData.caseNumber}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                      {/* Data localization — select correct field by locale */}
                       <Typography variant='body2' color='text.secondary'>
                         {isAr ? caseData.caseTypeNameAr : caseData.caseTypeName}
                       </Typography>
-                      <CaseStatusBadge
-                        status={caseData.status}
-                        statusName={caseData.statusName}
-                        statusNameAr={caseData.statusNameAr}
-                        size='small'
-                      />
+                      <CaseStatusBadge status={caseData.status} size='small' />
                     </Box>
                   </Box>
                 </Stack>
 
-                {/* Close case button — always visible, backend enforces rule */}
                 {caseData.status === 1 && (
                   <Button
                     variant='contained'
@@ -317,7 +303,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                     }}
                     sx={{ borderRadius: '10px', fontWeight: 600 }}
                   >
-                    {isAr ? 'إغلاق الحالة' : 'Close Case'}
+                    {t.closeCase.button}
                   </Button>
                 )}
               </Stack>
@@ -334,7 +320,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                   <Tab
                     icon={<i className='ri-file-info-line' />}
                     iconPosition='start'
-                    label={isAr ? 'نظرة عامة' : 'Overview'}
+                    label={t.detail.tabs.overview}
                     value='overview'
                   />
                   <Tab
@@ -342,7 +328,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                     iconPosition='start'
                     label={
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        {isAr ? 'المتطلبات' : 'Requirements'}
+                        {t.detail.tabs.requirements}
                         <Chip
                           size='small'
                           label={`${approvedCount}/${totalCount}`}
@@ -363,17 +349,15 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                   <Tab
                     icon={<i className='ri-history-line' />}
                     iconPosition='start'
-                    label={isAr ? 'السجل' : 'Timeline'}
+                    label={t.detail.tabs.timeline}
                     value='timeline'
                   />
                 </TabList>
 
-                {/* Overview tab */}
                 <TabPanel value='overview' sx={{ px: 0 }}>
                   <CaseOverviewContent />
                 </TabPanel>
 
-                {/* Requirements tab */}
                 <TabPanel value='requirements' sx={{ px: 0 }}>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {/* Stats bar */}
@@ -388,19 +372,15 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                       }}
                     >
                       {[
-                        { label: isAr ? 'الإجمالي' : 'Total', value: totalCount, color: 'text.primary' },
+                        { label: stats.total, value: totalCount, color: 'text.primary' },
                         {
-                          label: isAr ? 'مكتمل' : 'Completed',
+                          label: stats.completed,
                           value: caseData.requirements.filter(r => r.status === 2).length,
                           color: 'info.main'
                         },
+                        { label: stats.approved, value: approvedCount, color: 'success.main' },
                         {
-                          label: isAr ? 'معتمد' : 'Approved',
-                          value: approvedCount,
-                          color: 'success.main'
-                        },
-                        {
-                          label: isAr ? 'متأخر' : 'Overdue',
+                          label: stats.overdue,
                           value: caseData.requirements.filter(r => r.status === 3).length,
                           color: 'error.main'
                         }
@@ -427,9 +407,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                           borderRadius: '10px'
                         }}
                       >
-                        <Typography color='text.secondary'>
-                          {isAr ? 'لا توجد متطلبات لهذه الحالة' : 'No requirements for this case'}
-                        </Typography>
+                        <Typography color='text.secondary'>{t.detail.noRequirements}</Typography>
                       </Box>
                     ) : (
                       caseData.requirements.map(req => (
@@ -444,9 +422,8 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                   </Box>
                 </TabPanel>
 
-                {/* Timeline tab */}
                 <TabPanel value='timeline' sx={{ px: 0 }}>
-                  <CaseTimeline caseData={caseData} isAr={isAr} />
+                  <CaseTimeline caseData={caseData} isAr={isAr} t={t} />
                 </TabPanel>
               </TabContext>
             </CardContent>
@@ -457,20 +434,16 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
       {/* Close case dialog */}
       <Dialog open={closeDialogOpen} onClose={() => !closingCase && setCloseDialogOpen(false)} fullWidth maxWidth='sm'>
         <DialogTitle sx={{ fontWeight: 700, bgcolor: alpha(theme.palette.error.main, 0.05) }}>
-          {isAr ? 'إغلاق الحالة نهائياً' : 'Close Case'}
+          {t.closeCase.dialogTitle}
         </DialogTitle>
         <DialogContent dividers sx={{ py: 3 }}>
           {!allApproved && (
             <Alert severity='warning' sx={{ mb: 3, borderRadius: '10px' }}>
-              {isAr
-                ? `تحذير: ${totalCount - approvedCount} متطلبات لم تُعتمد بعد. سيرفض الخادم الإغلاق.`
-                : `Warning: ${totalCount - approvedCount} requirement(s) not yet approved. The server will reject closure.`}
+              {t.closeCase.warning.replace('{count}', String(totalCount - approvedCount))}
             </Alert>
           )}
           <Typography variant='body2' color='text.secondary' sx={{ mb: 3, textAlign: 'center' }}>
-            {isAr
-              ? 'بوضع توقيعك، تؤكد إغلاق هذه الحالة نهائياً.'
-              : 'By signing, you confirm the final closure of this case.'}
+            {t.closeCase.signaturePrompt}
           </Typography>
           <SignaturePadField
             value={closeSignature}
@@ -487,7 +460,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
         </DialogContent>
         <DialogActions sx={{ p: 3, gap: 1 }}>
           <Button onClick={() => setCloseDialogOpen(false)} disabled={closingCase} color='inherit'>
-            {isAr ? 'إلغاء' : 'Cancel'}
+            {t.closeCase.cancel}
           </Button>
           <Button
             onClick={handleCloseCase}
@@ -496,7 +469,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
             disabled={closingCase}
             startIcon={closingCase ? <CircularProgress size={16} color='inherit' /> : <Lock size={16} />}
           >
-            {closingCase ? (isAr ? 'جاري الإغلاق...' : 'Closing...') : isAr ? 'إغلاق الحالة' : 'Close Case'}
+            {closingCase ? t.closeCase.closing : t.closeCase.button}
           </Button>
         </DialogActions>
       </Dialog>

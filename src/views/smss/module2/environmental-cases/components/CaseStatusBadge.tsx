@@ -1,22 +1,22 @@
 'use client'
 
 import { Box } from '@mui/material'
-import { useParams } from 'next/navigation'
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 interface CaseStatusBadgeProps {
+  /** 1 = Open, 2 = Closed */
   status: number
-  statusName: string
-  statusNameAr: string
   size?: 'small' | 'medium'
 }
 
-const CaseStatusBadge = ({ status, statusName, statusNameAr, size = 'medium' }: CaseStatusBadgeProps) => {
-  const { lang } = useParams()
-  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
-  const label = isAr ? statusNameAr : statusName
+const CaseStatusBadge = ({ status, size = 'medium' }: CaseStatusBadgeProps) => {
+  const t = useEnvironmentalTranslations()
 
   const isOpen = status === 1
   const isClosed = status === 2
+
+  // Resolve label from translation system — never from API string
+  const label = isOpen ? t.status.open : isClosed ? t.status.closed : ''
 
   return (
     <Box
@@ -31,19 +31,9 @@ const CaseStatusBadge = ({ status, statusName, statusNameAr, size = 'medium' }: 
         fontSize: size === 'small' ? '0.72rem' : '0.78rem',
         fontWeight: 700,
         whiteSpace: 'nowrap',
-        ...(isOpen && {
-          color: 'success.dark',
-          bgcolor: 'success.lighter'
-        }),
-        ...(isClosed && {
-          color: 'text.secondary',
-          bgcolor: 'action.hover'
-        }),
-        ...(!isOpen &&
-          !isClosed && {
-            color: 'warning.dark',
-            bgcolor: 'warning.lighter'
-          })
+        ...(isOpen && { color: 'success.dark', bgcolor: 'success.lighter' }),
+        ...(isClosed && { color: 'text.secondary', bgcolor: 'action.hover' }),
+        ...(!isOpen && !isClosed && { color: 'warning.dark', bgcolor: 'warning.lighter' })
       }}
     >
       {isOpen && <i className='ri-door-open-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}

@@ -1,23 +1,8 @@
 'use client'
 
-/**
- * EnvironmentalCasesList — Client Container (list page)
- *
- * SSR CONTRACT:
- *   - initialCases comes from SSR (Server Component) — NEVER re-fetched
- *   - initialTemplates comes from SSR — used for form + filter dropdowns
- *   - URL drives all filter/pagination state
- *   - Mutations go through server actions only
- *
- * FORBIDDEN:
- *   - Fetching cases client-side
- *   - React Query
- *   - Direct axios for mutations
- */
-
 import { useState, useCallback, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Box, Typography, Button, Alert, Snackbar, CircularProgress } from '@mui/material'
+import { Box, Typography, Button, Alert, Snackbar } from '@mui/material'
 import { Leaf } from 'lucide-react'
 
 import CaseTableFilters from '../components/CaseTableFilters'
@@ -34,28 +19,20 @@ import type {
 } from '@/services/operations-safety-services/environmental'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { CaseFilters } from '../components/CaseTableFilters'
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 const EmptyState = ({
   hasFilters,
-  isAr,
-  ssrTemplates
+  ssrTemplates,
+  t
 }: {
   hasFilters: boolean
-  isAr: boolean
   ssrTemplates: EnvironmentalTemplateListItemDTO[]
+  t: ReturnType<typeof useEnvironmentalTranslations>
 }) => (
-  <Box
-    sx={{
-      border: '2px dashed',
-      borderColor: 'divider',
-      borderRadius: '14px',
-      textAlign: 'center',
-      py: 10,
-      px: 3
-    }}
-  >
+  <Box sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: '14px', textAlign: 'center', py: 10, px: 3 }}>
     <Box
       sx={{
         width: 64,
@@ -71,22 +48,10 @@ const EmptyState = ({
       <i className='ri-leaf-line' style={{ fontSize: 32, color: 'var(--mui-palette-success-main)', opacity: 0.6 }} />
     </Box>
     <Typography variant='h6' fontWeight={600} color='text.secondary' sx={{ mb: 1 }}>
-      {hasFilters
-        ? isAr
-          ? 'لا توجد نتائج'
-          : 'No Results Found'
-        : isAr
-          ? 'لا توجد حالات بيئية'
-          : 'No Environmental Cases'}
+      {hasFilters ? t.list.empty.noResults : t.list.empty.noCases}
     </Typography>
     <Typography variant='body2' color='text.disabled' sx={{ mb: 3, maxWidth: 340, mx: 'auto' }}>
-      {hasFilters
-        ? isAr
-          ? 'جرب تعديل الفلاتر للعثور على ما تبحث عنه'
-          : 'Try adjusting your filters'
-        : isAr
-          ? 'أنشئ أول حالة بيئية للبدء'
-          : 'Create your first environmental case to get started'}
+      {hasFilters ? t.list.empty.noResultsHint : t.list.empty.noCasesHint}
     </Typography>
     {!hasFilters && (
       <OpenDialogOnElementClick
@@ -95,7 +60,7 @@ const EmptyState = ({
           variant: 'contained',
           color: 'success',
           startIcon: <i className='ri-add-line' />,
-          children: isAr ? 'إنشاء حالة جديدة' : 'Create New Case'
+          children: t.list.empty.createFirst
         }}
         dialog={CreateCaseForm}
         dialogProps={{ ssrTemplates, onSuccess: () => {} }}
@@ -115,17 +80,14 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
   const router = useRouter()
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
-  const isAr = langValue === 'ar'
+  const t = useEnvironmentalTranslations()
 
-  // ── DATA STATE — SSR ONLY, NEVER RE-FETCHED ──────────────────────────────
   const data: CaseListItemDTO[] = initialCases?.items ?? []
   const totalRows = initialCases?.totalCount ?? 0
 
-  // ── PAGINATION STATE ─────────────────────────────────────────────────────
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
 
-  // ── FILTER STATE — URL-driven ────────────────────────────────────────────
   const [filters, setFilters] = useState<CaseFilters>(() => {
     if (typeof window === 'undefined') return { searchTerm: '', status: '', caseTypeId: '', from: '', to: '' }
     const p = new URLSearchParams(window.location.search)
@@ -138,7 +100,6 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     }
   })
 
-  // ── UI STATE ─────────────────────────────────────────────────────────────
   const [caseToDelete, setCaseToDelete] = useState<{ id: string; number: string } | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -151,8 +112,6 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
-
-  // ── URL SYNC ─────────────────────────────────────────────────────────────
 
   const syncUrl = useCallback(
     (newFilters: CaseFilters, newPage: number, newPageSize: number) => {
@@ -171,8 +130,6 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     [router]
   )
 
-  // ── FILTER HANDLERS ───────────────────────────────────────────────────────
-
   const handleFiltersChange = useCallback(
     (newFilters: CaseFilters) => {
       setFilters(newFilters)
@@ -189,8 +146,6 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     setPage(0)
     syncUrl(empty, 0, pageSize)
   }, [pageSize, syncUrl])
-
-  // ── PAGINATION HANDLERS ───────────────────────────────────────────────────
 
   const handlePageChange = useCallback(
     (newPage: number) => {
@@ -209,21 +164,18 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     [filters, syncUrl]
   )
 
-  // ── DELETE HANDLER ────────────────────────────────────────────────────────
-
   const handleDeleteConfirm = async () => {
     if (!caseToDelete) return
     setDeleting(true)
     try {
       const result = await deleteCaseAction(caseToDelete.id)
       if (!result.success) {
-        showSnackbar(result.error || (isAr ? 'فشل الحذف' : 'Failed to delete case'), 'error')
+        showSnackbar(result.error || t.list.snackbar.deleteFailed, 'error')
         return
       }
-      showSnackbar(isAr ? 'تم حذف الحالة بنجاح' : 'Case deleted successfully', 'success')
-      // No manual refetch — SSR revalidation via updateTag handles data refresh
+      showSnackbar(t.list.snackbar.deleteSuccess, 'success')
     } catch {
-      showSnackbar(isAr ? 'حدث خطأ أثناء الحذف' : 'An error occurred while deleting', 'error')
+      showSnackbar(t.list.snackbar.deleteError, 'error')
     } finally {
       setDeleting(false)
       setCaseToDelete(null)
@@ -231,7 +183,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
   }
 
   const handleCreateSuccess = () => {
-    showSnackbar(isAr ? 'تم إنشاء الحالة بنجاح' : 'Case created successfully', 'success')
+    showSnackbar(t.list.snackbar.createSuccess, 'success')
   }
 
   const hasFilters = !!(filters.searchTerm || filters.status || filters.caseTypeId || filters.from || filters.to)
@@ -259,13 +211,11 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
               <Leaf style={{ width: 18, height: 18, color: 'var(--mui-palette-success-main)' }} />
             </Box>
             <Typography variant='h5' fontWeight={700}>
-              {isAr ? 'الحالات البيئية والمهنية' : 'Environmental Cases'}
+              {t.list.title}
             </Typography>
           </Box>
           <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
-            {isAr
-              ? 'إدارة حالات عدم الامتثال البيئي والصحة المهنية'
-              : 'Manage environmental and occupational health non-compliance cases'}
+            {t.list.subtitle}
           </Typography>
         </Box>
 
@@ -276,7 +226,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
             color: 'success',
             startIcon: <i className='ri-add-line' />,
             sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-            children: isAr ? 'إنشاء حالة جديدة' : 'New Case'
+            children: t.list.newCase
           }}
           dialog={CreateCaseForm}
           dialogProps={{ ssrTemplates: initialTemplates, onSuccess: handleCreateSuccess }}
@@ -294,7 +244,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
 
       {/* Table / Empty */}
       {data.length === 0 ? (
-        <EmptyState hasFilters={hasFilters} isAr={isAr} ssrTemplates={initialTemplates} />
+        <EmptyState hasFilters={hasFilters} ssrTemplates={initialTemplates} t={t} />
       ) : (
         <CaseTable
           data={data}

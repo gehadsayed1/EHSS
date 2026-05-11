@@ -1,18 +1,9 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import {
-  Box,
-  TextField,
-  Button,
-  IconButton,
-  Typography,
-  Chip,
-  Autocomplete,
-  InputAdornment,
-  Tooltip
-} from '@mui/material'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { Box, TextField, Button, IconButton, Typography, Chip, Autocomplete, InputAdornment } from '@mui/material'
 import type { EnvironmentalTemplateListItemDTO } from '@/services/operations-safety-services/environmental'
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 const INPUT_HEIGHT = 40
 
@@ -35,7 +26,7 @@ const makeFieldSx = (active: boolean) => ({
   '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
 })
 
-// Debounced search input — mirrors InspectionTableFilters pattern
+// Debounced search input — fires onChange only after user interaction, not on mount
 const DebouncedInput = ({
   value: initialValue,
   onChange,
@@ -47,12 +38,17 @@ const DebouncedInput = ({
   debounce?: number
 } & Omit<React.ComponentProps<typeof TextField>, 'onChange'>) => {
   const [value, setValue] = useState(initialValue)
+  const isMounted = useRef(false)
 
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
 
   useEffect(() => {
+    if (!isMounted.current) {
+      isMounted.current = true
+      return
+    }
     const timer = setTimeout(() => onChange(value), debounce)
     return () => clearTimeout(timer)
   }, [value, debounce, onChange])
@@ -91,29 +87,31 @@ const CaseTableFilters = ({
   onFiltersChange,
   onClearFilters
 }: CaseTableFiltersProps) => {
+  const t = useEnvironmentalTranslations()
   const isAr = langValue === 'ar'
 
   const STATUS_OPTIONS = [
-    { value: '', label: isAr ? 'جميع الحالات' : 'All Statuses' },
-    { value: '1', label: isAr ? 'مفتوح' : 'Open' },
-    { value: '2', label: isAr ? 'مغلق' : 'Closed' }
+    { value: '', label: t.filter.allStatuses },
+    { value: '1', label: t.status.open },
+    { value: '2', label: t.status.closed }
   ]
 
   // Build case type options from templates (unique caseTypeId)
   const CASE_TYPE_OPTIONS = useMemo(() => {
     const seen = new Set<string>()
-    const opts: { value: string; label: string }[] = [{ value: '', label: isAr ? 'جميع الأنواع' : 'All Types' }]
-    templates.forEach(t => {
-      if (!seen.has(t.caseTypeId)) {
-        seen.add(t.caseTypeId)
+    const opts: { value: string; label: string }[] = [{ value: '', label: t.filter.allTypes }]
+    templates.forEach(tmpl => {
+      if (!seen.has(tmpl.caseTypeId)) {
+        seen.add(tmpl.caseTypeId)
         opts.push({
-          value: t.caseTypeId,
-          label: isAr ? t.caseTypeNameAr : t.caseTypeName
+          value: tmpl.caseTypeId,
+          // Data localization — select correct field by locale
+          label: isAr ? tmpl.caseTypeNameAr : tmpl.caseTypeName
         })
       }
     })
     return opts
-  }, [templates, isAr])
+  }, [templates, isAr, t.filter.allTypes])
 
   const selectedStatus = STATUS_OPTIONS.find(o => o.value === filters.status) ?? STATUS_OPTIONS[0]
   const selectedType = CASE_TYPE_OPTIONS.find(o => o.value === filters.caseTypeId) ?? CASE_TYPE_OPTIONS[0]
@@ -158,7 +156,7 @@ const CaseTableFilters = ({
             color='text.secondary'
             sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}
           >
-            {isAr ? 'الفلاتر' : 'Filters'}
+            {t.filter.label}
           </Typography>
           {activeCount > 0 && (
             <Chip
@@ -184,7 +182,7 @@ const CaseTableFilters = ({
               '&:hover': { bgcolor: 'error.lighter' }
             }}
           >
-            {isAr ? 'مسح الكل' : 'Clear All'}
+            {t.filter.clearAll}
           </Button>
         )}
       </Box>
@@ -199,11 +197,11 @@ const CaseTableFilters = ({
             color='text.secondary'
             sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
           >
-            {isAr ? 'بحث' : 'Search'}
+            {t.filter.search}
           </Typography>
           <DebouncedInput
             fullWidth
-            placeholder={isAr ? 'ابحث في الحالات...' : 'Search cases…'}
+            placeholder={t.filter.searchPlaceholder}
             value={filters.searchTerm}
             onChange={v => onFiltersChange({ ...filters, searchTerm: v })}
             InputProps={{
@@ -237,7 +235,7 @@ const CaseTableFilters = ({
             color='text.secondary'
             sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
           >
-            {isAr ? 'الحالة' : 'Status'}
+            {t.filter.status}
           </Typography>
           <Autocomplete
             size='small'
@@ -248,11 +246,7 @@ const CaseTableFilters = ({
             onChange={(_, v) => onFiltersChange({ ...filters, status: v?.value ?? '' })}
             disableClearable
             renderInput={params => (
-              <TextField
-                {...params}
-                placeholder={isAr ? 'جميع الحالات' : 'All Statuses'}
-                sx={makeFieldSx(!!filters.status)}
-              />
+              <TextField {...params} placeholder={t.filter.allStatuses} sx={makeFieldSx(!!filters.status)} />
             )}
           />
         </Box>
@@ -265,7 +259,7 @@ const CaseTableFilters = ({
             color='text.secondary'
             sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
           >
-            {isAr ? 'نوع الحالة' : 'Case Type'}
+            {t.filter.caseType}
           </Typography>
           <Autocomplete
             size='small'
@@ -276,11 +270,7 @@ const CaseTableFilters = ({
             onChange={(_, v) => onFiltersChange({ ...filters, caseTypeId: v?.value ?? '' })}
             disableClearable
             renderInput={params => (
-              <TextField
-                {...params}
-                placeholder={isAr ? 'جميع الأنواع' : 'All Types'}
-                sx={makeFieldSx(!!filters.caseTypeId)}
-              />
+              <TextField {...params} placeholder={t.filter.allTypes} sx={makeFieldSx(!!filters.caseTypeId)} />
             )}
           />
         </Box>
@@ -293,7 +283,7 @@ const CaseTableFilters = ({
             color='text.secondary'
             sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
           >
-            {isAr ? 'من تاريخ' : 'From Date'}
+            {t.filter.fromDate}
           </Typography>
           <TextField
             size='small'
@@ -313,7 +303,7 @@ const CaseTableFilters = ({
             color='text.secondary'
             sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
           >
-            {isAr ? 'إلى تاريخ' : 'To Date'}
+            {t.filter.toDate}
           </Typography>
           <TextField
             size='small'
@@ -332,7 +322,7 @@ const CaseTableFilters = ({
           {filters.searchTerm && (
             <Chip
               size='small'
-              label={`${isAr ? 'بحث' : 'Search'}: "${filters.searchTerm}"`}
+              label={`${t.filter.chips.search}: "${filters.searchTerm}"`}
               onDelete={() => onFiltersChange({ ...filters, searchTerm: '' })}
               color='primary'
               variant='outlined'
@@ -342,7 +332,7 @@ const CaseTableFilters = ({
           {filters.status && (
             <Chip
               size='small'
-              label={`${isAr ? 'الحالة' : 'Status'}: ${STATUS_OPTIONS.find(o => o.value === filters.status)?.label}`}
+              label={`${t.filter.chips.status}: ${STATUS_OPTIONS.find(o => o.value === filters.status)?.label}`}
               onDelete={() => onFiltersChange({ ...filters, status: '' })}
               color='primary'
               variant='outlined'
@@ -352,7 +342,7 @@ const CaseTableFilters = ({
           {filters.caseTypeId && (
             <Chip
               size='small'
-              label={`${isAr ? 'النوع' : 'Type'}: ${CASE_TYPE_OPTIONS.find(o => o.value === filters.caseTypeId)?.label}`}
+              label={`${t.filter.chips.type}: ${CASE_TYPE_OPTIONS.find(o => o.value === filters.caseTypeId)?.label}`}
               onDelete={() => onFiltersChange({ ...filters, caseTypeId: '' })}
               color='primary'
               variant='outlined'
@@ -362,7 +352,7 @@ const CaseTableFilters = ({
           {filters.from && (
             <Chip
               size='small'
-              label={`${isAr ? 'من' : 'From'}: ${filters.from}`}
+              label={`${t.filter.chips.from}: ${filters.from}`}
               onDelete={() => onFiltersChange({ ...filters, from: '' })}
               color='primary'
               variant='outlined'
@@ -372,7 +362,7 @@ const CaseTableFilters = ({
           {filters.to && (
             <Chip
               size='small'
-              label={`${isAr ? 'إلى' : 'To'}: ${filters.to}`}
+              label={`${t.filter.chips.to}: ${filters.to}`}
               onDelete={() => onFiltersChange({ ...filters, to: '' })}
               color='primary'
               variant='outlined'

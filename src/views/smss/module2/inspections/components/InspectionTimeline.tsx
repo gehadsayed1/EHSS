@@ -1,16 +1,5 @@
 import React from 'react'
-import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  Avatar,
-  Chip,
-  Paper,
-  Divider,
-  Fade,
-  useMediaQuery
-} from '@mui/material'
+import { Box, Typography, Card, CardContent, Avatar, Chip, Paper, Divider, Fade, useMediaQuery } from '@mui/material'
 import {
   PlayCircle,
   CheckCircle2,
@@ -34,11 +23,7 @@ interface InspectionTimelineProps {
 /** Palette keys used by timeline events; all have a `.main` color in MUI. */
 type TimelinePaletteColor = 'primary' | 'success' | 'info' | 'warning'
 
-const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
-  data,
-  isAr,
-  t
-}) => {
+const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }) => {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
@@ -48,17 +33,19 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
       key: 'created',
       icon: FileText,
       color: 'primary',
-      title: t?.detail?.timeline?.created || 'Inspection Created',
+      title: t?.detail?.timeline?.created ?? 'Inspection Created',
+      // Chip label uses the translated title — never the palette key
+      chipLabel: t?.detail?.timeline?.created ?? 'Created',
       timestamp: data?.createdAt,
       condition: !!data?.createdAt,
       content: {
-        description: isAr 
-          ? `تم إنشاء التفتيش ${data?.inspectionNumber || 'N/A'} بواسطة ${data?.inspectorName || 'N/A'}`
-          : `Inspection ${data?.inspectionNumber || 'N/A'} created by ${data?.inspectorName || 'N/A'}`,
+        description: (t?.detail?.timeline?.createdDescription ?? 'Inspection {number} created by {name}')
+          .replace('{number}', data?.inspectionNumber ?? 'N/A')
+          .replace('{name}', data?.inspectorName ?? 'N/A'),
         user: {
-          name: data?.inspectorName || 'Inspector',
-          role: t?.detail?.timeline?.inspector || 'Inspector',
-          avatar: data?.inspectorName?.charAt(0) || 'I'
+          name: data?.inspectorName ?? t?.detail?.timeline?.inspector ?? 'Inspector',
+          role: t?.detail?.timeline?.inspector ?? 'Inspector',
+          avatar: data?.inspectorName?.charAt(0) ?? 'I'
         }
       }
     },
@@ -66,17 +53,17 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
       key: 'started',
       icon: PlayCircle,
       color: 'success',
-      title: t?.detail?.timeline?.executionStarted || 'Execution Started',
+      title: t?.detail?.timeline?.executionStarted ?? 'Execution Started',
+      chipLabel: t?.detail?.timeline?.executionStarted ?? 'Started',
       timestamp: data?.startTime,
       condition: !!data?.startTime,
       content: {
-        description: isAr 
-          ? 'تم بدء تنفيذ التفتيش وجمع البيانات'
-          : 'Inspection execution started and data collection began',
+        description:
+          t?.detail?.timeline?.startedDescription ?? 'Inspection execution started and data collection began',
         stats: {
           icon: Activity,
-          value: data?.results?.length || 0,
-          label: t?.detail?.execution?.itemsInspected || 'items inspected'
+          value: data?.results?.length ?? 0,
+          label: t?.detail?.execution?.itemsInspected ?? 'items inspected'
         }
       }
     },
@@ -84,17 +71,16 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
       key: 'completed',
       icon: CheckCircle2,
       color: 'info',
-      title: t?.detail?.timeline?.executionCompleted || 'Execution Completed',
+      title: t?.detail?.timeline?.executionCompleted ?? 'Execution Completed',
+      chipLabel: t?.detail?.timeline?.executionCompleted ?? 'Completed',
       timestamp: data?.endTime,
       condition: !!data?.endTime,
       content: {
-        description: isAr 
-          ? 'تم اكتمال تنفيذ التفتيش بنجاح'
-          : 'Inspection execution completed successfully',
+        description: t?.detail?.timeline?.completedDescription ?? 'Inspection execution completed successfully',
         stats: {
           icon: CheckCircle,
-          value: `${data?.results?.filter(r => r.isCompliant === true).length || 0} / ${data?.results?.filter(r => r.isCompliant === false).length || 0}`,
-          label: `${t?.detail?.execution?.compliant || 'Compliant'} / ${t?.detail?.execution?.nonCompliant || 'Non-Compliant'}`
+          value: `${data?.results?.filter(r => r.isCompliant === true).length ?? 0} / ${data?.results?.filter(r => r.isCompliant === false).length ?? 0}`,
+          label: `${t?.detail?.execution?.compliant ?? 'Compliant'} / ${t?.detail?.execution?.nonCompliant ?? 'Non-Compliant'}`
         }
       }
     },
@@ -102,17 +88,18 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
       key: 'findings',
       icon: AlertTriangle,
       color: 'warning',
-      title: t?.detail?.timeline?.findingsIdentified || 'Findings Identified',
+      title: t?.detail?.timeline?.findingsIdentified ?? 'Findings Identified',
+      chipLabel: t?.detail?.timeline?.findingsIdentified ?? 'Findings',
       timestamp: data?.findings?.[0]?.createdAt,
       condition: data?.findings && data.findings.length > 0,
       content: {
-        description: isAr 
-          ? `تم اكتشاف ${data.findings.length} مخالفة تتطلب إجراءات تصحيحية`
-          : `${data.findings.length} findings identified requiring corrective actions`,
+        description: (
+          t?.detail?.timeline?.findingsDescription ?? '{count} findings identified requiring corrective actions'
+        ).replace('{count}', String(data?.findings?.length ?? 0)),
         stats: {
           icon: AlertTriangle,
-          value: `${data.findings.filter(f => f.correctiveStatusName === 'Open').length || 0} / ${data.findings.filter(f => f.correctiveStatusName === 'Closed').length || 0}`,
-          label: `${t?.detail?.timeline?.open || 'Open'} / ${t?.detail?.timeline?.closed || 'Closed'}`
+          value: `${data?.findings?.filter(f => f.correctiveStatusName === 'Open').length ?? 0} / ${data?.findings?.filter(f => f.correctiveStatusName === 'Closed').length ?? 0}`,
+          label: `${t?.detail?.timeline?.open ?? 'Open'} / ${t?.detail?.timeline?.closed ?? 'Closed'}`
         }
       }
     }
@@ -128,7 +115,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
     })
   }
 
-  const TimelineEventCard = ({ event, index }: { event: typeof timelineEvents[0]; index: number }) => {
+  const TimelineEventCard = ({ event, index }: { event: (typeof timelineEvents)[0]; index: number }) => {
     const Icon = event.icon
     const isLast = index === timelineEvents.filter(e => e.condition).length - 1
     const accentMain = theme.palette[event.color as TimelinePaletteColor].main
@@ -138,15 +125,17 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
         <Box sx={{ position: 'relative', mb: isLast ? 0 : 4 }}>
           {/* Timeline connector line with gradient */}
           {!isLast && (
-            <Box sx={{
-              position: 'absolute',
-              left: { xs: 28, sm: 32 },
-              top: { xs: 56, sm: 64 },
-              bottom: -32,
-              width: 2,
-              background: `linear-gradient(to bottom, ${accentMain}20, transparent)`,
-              zIndex: 0
-            }} />
+            <Box
+              sx={{
+                position: 'absolute',
+                left: { xs: 28, sm: 32 },
+                top: { xs: 56, sm: 64 },
+                bottom: -32,
+                width: 2,
+                background: `linear-gradient(to bottom, ${accentMain}20, transparent)`,
+                zIndex: 0
+              }}
+            />
           )}
 
           {/* Event node with enhanced styling */}
@@ -172,14 +161,14 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                 }
               }}
             >
-              <Icon 
-                size={24} 
-                style={{ 
+              <Icon
+                size={24}
+                style={{
                   color: accentMain,
                   strokeWidth: 2
-                }} 
+                }}
               />
-              
+
               {/* Pulsing dot for active status */}
               <Box
                 sx={{
@@ -227,10 +216,10 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
               {/* Header with timestamp */}
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
                 <Box>
-                  <Typography 
-                    variant='h6' 
+                  <Typography
+                    variant='h6'
                     fontWeight={700}
-                    sx={{ 
+                    sx={{
                       color: accentMain,
                       fontSize: { xs: '1.1rem', sm: '1.25rem' }
                     }}
@@ -244,11 +233,11 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                     </Typography>
                   </Box>
                 </Box>
-                
-                {/* Status chip */}
+
+                {/* Status chip — uses translated label, never the palette key */}
                 <Chip
                   size='small'
-                  label={event.color}
+                  label={event.chipLabel}
                   sx={{
                     bgcolor: alpha(accentMain, 0.1),
                     color: accentMain,
@@ -261,10 +250,10 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
               </Box>
 
               {/* Description */}
-              <Typography 
-                variant='body2' 
-                color='text.secondary' 
-                sx={{ 
+              <Typography
+                variant='body2'
+                color='text.secondary'
+                sx={{
                   mb: 3,
                   lineHeight: 1.6,
                   fontSize: { xs: '0.875rem', sm: '0.9rem' }
@@ -276,9 +265,9 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
               {/* User info or stats */}
               {event.content.user ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar 
-                    sx={{ 
-                      width: 40, 
+                  <Avatar
+                    sx={{
+                      width: 40,
                       height: 40,
                       bgcolor: alpha(accentMain, 0.1),
                       color: accentMain,
@@ -292,7 +281,11 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
                     <Typography variant='body2' fontWeight={600} sx={{ lineHeight: 1.2 }}>
                       {event.content.user.name}
                     </Typography>
-                    <Typography variant='caption' color='text.secondary' sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                    <Typography
+                      variant='caption'
+                      color='text.secondary'
+                      sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+                    >
                       {event.content.user.role}
                     </Typography>
                   </Box>
@@ -336,10 +329,10 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
       <Box sx={{ mb: 6, textAlign: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, mb: 2 }}>
           <Activity size={28} style={{ color: theme.palette.primary.main }} />
-          <Typography 
-            variant='h4' 
+          <Typography
+            variant='h4'
             fontWeight={700}
-            sx={{ 
+            sx={{
               background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
@@ -349,25 +342,28 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
             {t?.detail?.timeline?.title || 'Inspection Timeline'}
           </Typography>
         </Box>
-        <Typography 
-          variant='body1' 
-          color='text.secondary' 
-          sx={{ 
-            maxWidth: 600, 
+        <Typography
+          variant='body1'
+          color='text.secondary'
+          sx={{
+            maxWidth: 600,
             mx: 'auto',
             lineHeight: 1.6
           }}
         >
-          {t?.detail?.timeline?.description || 'Track all actions performed on this inspection with dates and signatures.'}
+          {t?.detail?.timeline?.description ||
+            'Track all actions performed on this inspection with dates and signatures.'}
         </Typography>
       </Box>
 
       {/* Timeline events */}
       {timelineEvents.filter(e => e.condition).length > 0 ? (
         <Box sx={{ position: 'relative' }}>
-          {timelineEvents.filter(e => e.condition).map((event, index) => (
-            <TimelineEventCard key={event.key} event={event} index={index} />
-          ))}
+          {timelineEvents
+            .filter(e => e.condition)
+            .map((event, index) => (
+              <TimelineEventCard key={event.key} event={event} index={index} />
+            ))}
         </Box>
       ) : (
         /* Enhanced empty state */
@@ -396,19 +392,14 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({
           >
             <Clock size={40} style={{ color: theme.palette.text.disabled }} />
           </Box>
-          <Typography 
-            variant='h6' 
-            color='text.secondary' 
-            fontWeight={600}
-            gutterBottom
-          >
+          <Typography variant='h6' color='text.secondary' fontWeight={600} gutterBottom>
             {t?.detail?.timeline?.noActivity || 'No activity yet'}
           </Typography>
-          <Typography 
-            color='text.secondary' 
-            variant='body2' 
-            sx={{ 
-              maxWidth: 400, 
+          <Typography
+            color='text.secondary'
+            variant='body2'
+            sx={{
+              maxWidth: 400,
               mx: 'auto',
               lineHeight: 1.6
             }}
