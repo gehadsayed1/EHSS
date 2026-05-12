@@ -1,6 +1,6 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import type { TrainingSession, CreateSessionRequest } from '@/types/training'
+import type { TrainingSession, CreateSessionRequest, UpdateSessionRequest } from '@/types/training'
 import type { GetProgramsParams, PagedResult } from './programs'
 
 export type GetSessionsParams = GetProgramsParams & {
@@ -90,7 +90,7 @@ export const endSession = async (id: string): Promise<void> => {
   }
 }
 
-export const updateSession = async (id: string, data: Partial<CreateSessionRequest>): Promise<TrainingSession> => {
+export const updateSession = async (id: string, data: UpdateSessionRequest): Promise<TrainingSession> => {
   try {
     const response = await axiosInstance.put(ENDPOINT_PATHS.training.sessions.byId(id), data)
 

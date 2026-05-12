@@ -458,6 +458,7 @@
     "TotalCases": "Total cases",
     "Actions": "Actions",
     "Delete": "Delete",
+    "Deleting": "Deleting...",
     "deleteConfirmTitle": "Confirm Delete",
     "deleteConfirmMessage": "You are about to permanently delete <strong>{itemName}</strong>. This action cannot be undone.",
     "AddEntity": "Add {entity}",

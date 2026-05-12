@@ -13,6 +13,8 @@ interface BilingualFieldProps {
   control: Control<any>
   enError?: string
   arError?: string
+  enRules?: any
+  arRules?: any
   multiline?: boolean
   rows?: number
   defaultLang?: 'ar' | 'en'
@@ -27,6 +29,8 @@ const BilingualField = ({
   control,
   enError,
   arError,
+  enRules,
+  arRules,
   multiline = false,
   rows = 1,
   defaultLang = 'en',
@@ -105,6 +109,7 @@ const BilingualField = ({
         <Controller
           name={enName}
           control={control}
+          rules={enRules}
           render={({ field: { ref, value, onChange, onBlur, name } }) => (
             <TextField
               inputRef={ref}
@@ -129,6 +134,7 @@ const BilingualField = ({
         <Controller
           name={arName}
           control={control}
+          rules={arRules}
           render={({ field: { ref, value, onChange, onBlur, name } }) => (
             <TextField
               inputRef={ref}

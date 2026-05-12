@@ -43,6 +43,7 @@ export interface TrainingSession {
   plannedParticipants?: number
   actualParticipants?: number
   employeeIds?: string[]
+  recordingUrl?: string
   /** Detail endpoint returns attendees as nested attendance records. */
   attendances?: SessionAttendance[]
 }
@@ -63,6 +64,24 @@ export interface CreateSessionRequest {
   externalTrainerNameAr?: string | null
   plannedParticipants: number
   employeeIds: string[]
+}
+
+/** Matches PUT /Training/sessions/{id} contract. */
+export interface UpdateSessionRequest {
+  id: string
+  startDate: string
+  endDate: string
+  startTime: string
+  endTime: string
+  location: string
+  locationAr: string
+  onlineLink: string
+  trainerId: string | null
+  externalTrainerName: string
+  externalTrainerNameAr: string
+  plannedParticipants: number
+  status: number
+  recordingUrl: string
 }
 
 /** Prefer internal trainer name; fall back to external trainer (API returns nulls for the unused path). */

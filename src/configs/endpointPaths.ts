@@ -45,6 +45,7 @@ export const ENDPOINT_PATHS = {
     evaluations: {
       base: '/Training/evaluations',
       paged: '/Training/evaluations/paged',
+      byId: (id: string) => `/Training/evaluations/${id}`,
       summary: (sessionId: string) => `/Training/evaluations/session/${sessionId}/summary`
     },
     certificates: {

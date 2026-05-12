@@ -33,7 +33,7 @@ import { getPlansList } from '@/services/training/plans'
 import { getTrainingCoordinatorUsers, getUsers } from '@/services/usersService'
 import type { User } from '@/services/usersService'
 import { getExternalEntitiesAll } from '@/services/externalEntitesServices'
-import type { CreateSessionRequest, TrainingSession } from '@/types/training'
+import type { CreateSessionRequest, TrainingSession, UpdateSessionRequest } from '@/types/training'
 
 const DEFAULT_SESSION_FORM = {
   programId: '',
@@ -47,7 +47,9 @@ const DEFAULT_SESSION_FORM = {
   externalTrainerName: '',
   externalTrainerNameAr: '',
   plannedParticipants: 0,
-  employeeIds: [] as string[]
+  employeeIds: [] as string[],
+  status: 0,
+  recordingUrl: ''
 }
 
 const isoToDate = (value: string | undefined): Date | null => {
@@ -77,7 +79,9 @@ const sessionToFormValues = (s: TrainingSession) => {
     externalTrainerName: s.externalTrainerName ?? '',
     externalTrainerNameAr: s.externalTrainerNameAr ?? '',
     plannedParticipants: s.plannedParticipants ?? s.capacity ?? 0,
-    employeeIds
+    employeeIds,
+    status: typeof s.status === 'number' ? s.status : Number(s.status) || 0,
+    recordingUrl: s.recordingUrl ?? ''
   }
 }
 
@@ -229,27 +233,44 @@ const SessionFormDrawer = ({ open, onClose, onRefresh, editingSessionId = null }
         return s === '' ? null : s
       }
 
-      const model: CreateSessionRequest = {
-        planId: guidOrNull(data.planId),
-        programId: data.programId,
-        startDate: fmtIso(data.startDate),
-        endDate: fmtIso(data.endDate),
-        startTime: fmtIso(data.startDate),
-        endTime: fmtIso(data.endDate),
-        location: trimOrString(data.location),
-        locationAr: trimOrString(data.locationAr),
-        onlineLink: trimOrString(data.onlineLink),
-        trainerId: guidOrNull(data.trainerId),
-        externalTrainerName: trimOrString(data.externalTrainerName),
-        externalTrainerNameAr: trimOrString(data.externalTrainerNameAr),
-        plannedParticipants: Number(data.plannedParticipants),
-        employeeIds: Array.isArray(data.employeeIds) ? data.employeeIds : []
-      }
-
       if (editingSessionId) {
-        await updateSession(editingSessionId, model)
+        const updateModel: UpdateSessionRequest = {
+          id: editingSessionId,
+          startDate: fmtIso(data.startDate),
+          endDate: fmtIso(data.endDate),
+          startTime: fmtIso(data.startDate),
+          endTime: fmtIso(data.endDate),
+          location: trimOrString(data.location),
+          locationAr: trimOrString(data.locationAr),
+          onlineLink: trimOrString(data.onlineLink),
+          trainerId: guidOrNull(data.trainerId),
+          externalTrainerName: trimOrString(data.externalTrainerName),
+          externalTrainerNameAr: trimOrString(data.externalTrainerNameAr),
+          plannedParticipants: Number(data.plannedParticipants),
+          status: Number(data.status) || 0,
+          recordingUrl: String(data.recordingUrl ?? '')
+        }
+
+        await updateSession(editingSessionId, updateModel)
         toast.success(t.updateSuccess || 'Session updated successfully')
       } else {
+        const model: CreateSessionRequest = {
+          planId: guidOrNull(data.planId),
+          programId: data.programId,
+          startDate: fmtIso(data.startDate),
+          endDate: fmtIso(data.endDate),
+          startTime: fmtIso(data.startDate),
+          endTime: fmtIso(data.endDate),
+          location: trimOrString(data.location),
+          locationAr: trimOrString(data.locationAr),
+          onlineLink: trimOrString(data.onlineLink),
+          trainerId: guidOrNull(data.trainerId),
+          externalTrainerName: trimOrString(data.externalTrainerName),
+          externalTrainerNameAr: trimOrString(data.externalTrainerNameAr),
+          plannedParticipants: Number(data.plannedParticipants),
+          employeeIds: Array.isArray(data.employeeIds) ? data.employeeIds : []
+        }
+
         await createSession(model)
         toast.success(t.createSuccess || 'Session created successfully')
       }

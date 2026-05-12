@@ -25,7 +25,7 @@ import { toast } from 'react-hot-toast'
 import Link from '@/components/Link'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getAttendancesBySession } from '@/services/training/attendance'
-import { getUsers } from '@/services/usersService'
+import { getEmployeesWithUserLookup } from '@/services/employeesService'
 import { buildTraineeRatingMeta, traineeRatingFromApi, type TrainingAttendance } from '@/types/training'
 
 import AttendanceBulkAddDialog from './AttendanceBulkAddDialog'
@@ -124,7 +124,7 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
     void (async () => {
       try {
-        const list = await getUsers()
+        const list = await getEmployeesWithUserLookup()
 
         if (cancelled) return
 
@@ -132,18 +132,19 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         const opts: AttendanceParticipantOption[] = []
 
         for (const row of list) {
-          if (!row?.isActive) continue
-          const employeeId = (row.employeeId && String(row.employeeId).trim()) || String(row.id)
+          const employeeId = String(row.id).trim()
           if (!employeeId || seen.has(employeeId)) continue
           seen.add(employeeId)
 
-          const nameAr = row.fullNameAr?.trim()
-          const name = row.fullName?.trim() || row.userName?.trim() || row.email?.trim()
+          const nameAr = row.nameAr?.trim()
+          const name = row.name?.trim()
           const label =
-            locale === 'ar' ? nameAr || name || row.id : name || nameAr || row.id
+            locale === 'ar' ? nameAr || name : name || nameAr
+
+          if (!label) continue
 
           opts.push({
-            userId: row.id,
+            userId: row.userId,
             employeeId,
             label
           })

@@ -58,12 +58,14 @@ export const createEvaluation = async (body: CreateEvaluationRequest) => {
 return data
 }
 
-/** Root `{ model }` required by backend binder for PUT. Inner shape matches create (no `id` in body — id is route param). */
 export const updateEvaluation = async (id: string, body: CreateEvaluationRequest) => {
-  const { data } = await axiosInstance.put(`${ENDPOINT_PATHS.training.evaluations.base}/${id}`, {
-    model: toWireEvaluationPayload(body)
-  })
+  const { data } = await axiosInstance.put(ENDPOINT_PATHS.training.evaluations.byId(id), toWireEvaluationPayload(body))
 
+return data
+}
+
+export const deleteEvaluation = async (id: string) => {
+  const { data } = await axiosInstance.delete(ENDPOINT_PATHS.training.evaluations.byId(id))
 
 return data
 }

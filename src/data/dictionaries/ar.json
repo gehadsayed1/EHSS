@@ -458,6 +458,7 @@
     "TotalCases": "إجمالي الحالات",
     "Actions": "الإجراءات",
     "Delete": "حذف",
+    "Deleting": "جاري الحذف...",
     "deleteConfirmTitle": "تأكيد الحذف",
     "deleteConfirmMessage": "أنت على وشك حذف <strong>{itemName}</strong> نهائياً. لا يمكن التراجع عن هذا الإجراء.",
     "AddEntity": "إضافة {entity}",

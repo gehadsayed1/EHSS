@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 import { toast } from 'react-hot-toast'
 
+import BilingualField from '@/components/form/BilingualField'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { updateAttendance } from '@/services/training/attendance'
 import {
@@ -252,60 +253,36 @@ const AttendanceEvaluationDialog = ({
             )}
           />
 
-          <Controller
-            name='notes'
+          <BilingualField
+            label={tAtt.notes || (locale === 'ar' ? 'ملاحظات' : 'Notes')}
+            enName='notes'
+            arName='notesAr'
             control={control}
-            rules={{
+            enError={errors.notes?.message as string | undefined}
+            arError={errors.notesAr?.message as string | undefined}
+            enRules={{
               maxLength: { value: NOTES_MAX_LEN, message: notesMaxMsg },
-              validate: v => {
+              validate: (v: string) => {
                 const s = (v ?? '').trim()
                 if (!s) return true
                 if (ARABIC_LETTER_RE.test(s)) return notesEnNoArabicMsg
-
                 return true
               }
             }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                multiline
-                rows={3}
-                fullWidth
-                label={tAtt.notesEn || (locale === 'ar' ? 'ملاحظات (بالإنجليزية)' : 'Notes (English)')}
-                error={!!errors.notes}
-                helperText={errors.notes?.message || tAtt.notesEnHint}
-                inputProps={{ maxLength: NOTES_MAX_LEN }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }}
-              />
-            )}
-          />
-
-          <Controller
-            name='notesAr'
-            control={control}
-            rules={{
+            arRules={{
               maxLength: { value: NOTES_MAX_LEN, message: notesMaxMsg },
-              validate: v => {
+              validate: (v: string) => {
                 const s = (v ?? '').trim()
                 if (!s) return true
                 if (!ARABIC_LETTER_RE.test(s)) return notesArNeedsArabicMsg
-
                 return true
               }
             }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                multiline
-                rows={3}
-                fullWidth
-                label={tAtt.notesAr || (locale === 'ar' ? 'ملاحظات (بالعربية)' : 'Notes (Arabic)')}
-                error={!!errors.notesAr}
-                helperText={errors.notesAr?.message || tAtt.notesArHint}
-                inputProps={{ maxLength: NOTES_MAX_LEN }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }}
-              />
-            )}
+            multiline
+            rows={3}
+            defaultLang={(locale === 'ar' ? 'ar' : 'en') as 'ar' | 'en'}
+            variant='outlined'
+            fieldSx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }}
           />
 
         </DialogContent>

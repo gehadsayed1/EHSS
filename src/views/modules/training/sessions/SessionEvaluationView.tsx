@@ -21,14 +21,17 @@ import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
+import BilingualField from '@/components/form/BilingualField'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { createEvaluation, getEvaluationsForSession, updateEvaluation } from '@/services/training/evaluation'
+import { createEvaluation, deleteEvaluation, getEvaluationsForSession, updateEvaluation } from '@/services/training/evaluation'
 import {
   evaluationRatingFromApi,
   evaluationDisplayName,
   type TrainingEvaluation,
   type EvaluationRatingUi
 } from '@/types/training'
+import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
 const RATINGS: EvaluationRatingUi[] = ['Poor', 'Fair', 'Good', 'VeryGood', 'Excellent']
 
@@ -112,6 +115,7 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
   const [listLoading, setListLoading] = useState(true)
   const [evaluations, setEvaluations] = useState<TrainingEvaluation[]>([])
   const [editingEvaluationId, setEditingEvaluationId] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<TrainingEvaluation | null>(null)
 
   const loadEvaluations = useCallback(async () => {
     if (!sessionId) return
@@ -134,7 +138,12 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
     loadEvaluations()
   }, [loadEvaluations])
 
-  const { control, handleSubmit, reset } = useForm<EvalForm>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm<EvalForm>({
     defaultValues: DEFAULT_EVAL_FORM
   })
 
@@ -196,13 +205,31 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
     }
   }
 
-  const hasEvaluation = evaluations.length > 0
+  const handleDelete = async () => {
+    if (!deleteTarget) return
 
-  /**
-   * While list is loading, `evaluations` is still [] so do not show the add form (avoids flash).
-   * Keep the edit form visible if `editingEvaluationId` is set during a refresh.
-   */
+    try {
+      setSubmitting(true)
+      await deleteEvaluation(deleteTarget.id)
+      toast.success(shared.messages?.success || 'Evaluation deleted')
+      setDeleteTarget(null)
+      await loadEvaluations()
+    } catch (error) {
+      console.error(error)
+      toast.error(shared.messages?.error || 'Failed to delete evaluation')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const hasEvaluation = evaluations.length > 0
   const showEvaluationForm = (!listLoading && !hasEvaluation) || editingEvaluationId !== null
+
+  const onePerSessionHint =
+    t.evaluationOnePerSessionHint ||
+    (locale === 'ar'
+      ? 'يمكنك تقديم تقييم واحد لهذه الدورة. استخدم «تعديل» لتحديث التقييم.'
+      : 'You can submit one evaluation for this session. Use Edit to update it.')
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, width: onEmbeddedClose ? '100%' : undefined }}>
@@ -279,6 +306,16 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
                       onClick={() => startEdit(ev)}
                     >
                       {t.editEvaluation || (locale === 'ar' ? 'تعديل' : 'Edit')}
+                    </Button>
+                    <Button
+                      type='button'
+                      size='small'
+                      variant='outlined'
+                      color='error'
+                      disabled={submitting}
+                      onClick={() => setDeleteTarget(ev)}
+                    >
+                      {t.deleteEvaluation || (locale === 'ar' ? 'حذف' : 'Delete')}
                     </Button>
                   </Box>
                 </Box>
@@ -430,36 +467,34 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
                 </Grid>
               ))}
 
-              <Grid size={{ xs: 6 }}>
-                <Controller
-                  name='notes'
+              <Grid size={{ xs: 12 }}>
+                <BilingualField
+                  label={t.notes || (locale === 'ar' ? 'ملاحظات' : 'Notes')}
+                  enName='notes'
+                  arName='notesAr'
                   control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
-                      size='small'
-                      multiline
-                      minRows={3}
-                      label={locale === 'ar' ? 'ملاحظات (إنجليزي)' : t.notes || 'Notes (English)'}
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid size={{ xs: 6 }}>
-                <Controller
-                  name='notesAr'
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
-                      size='small'
-                      multiline
-                      minRows={3}
-                      label={locale === 'ar' ? 'ملاحظات (عربي)' : t.notesAr || 'Notes (Arabic)'}
-                    />
-                  )}
+                  enError={errors.notes?.message as string | undefined}
+                  arError={errors.notesAr?.message as string | undefined}
+                  enRules={{
+                    validate: (v: string) => {
+                      const s = (v ?? '').trim()
+                      if (!s) return true
+                      if (!ENGLISH_REGEX.test(s)) return locale === 'ar' ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only'
+                      return true
+                    }
+                  }}
+                  arRules={{
+                    validate: (v: string) => {
+                      const s = (v ?? '').trim()
+                      if (!s) return true
+                      if (!ARABIC_REGEX.test(s)) return locale === 'ar' ? 'يجب الإكمال بالعربية فقط' : 'Must be in Arabic characters only'
+                      return true
+                    }
+                  }}
+                  multiline
+                  rows={3}
+                  defaultLang={(locale === 'ar' ? 'ar' : 'en') as 'ar' | 'en'}
+                  variant='outlined'
                 />
               </Grid>
 
@@ -491,12 +526,17 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         </>
       ) : hasEvaluation ? (
         <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
-          {t.evaluationOnePerSessionHint ||
-            (locale === 'ar'
-              ? 'يمكنك تقديم تقييم واحد لهذه الدورة. استخدم «تعديل» لتحديث التقييم.'
-              : 'You can submit one evaluation for this session. Use Edit to update it.')}
+          {onePerSessionHint}
         </Typography>
       ) : null}
+
+      <DeleteConfirmDialog
+        open={deleteTarget !== null}
+        itemName={t.evaluation || 'Evaluation'}
+        deleting={submitting}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
     </Box>
   )
 }
