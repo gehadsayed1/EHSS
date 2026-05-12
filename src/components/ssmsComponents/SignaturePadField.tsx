@@ -14,6 +14,28 @@ type Props = {
   label?: string
 }
 
+/**
+ * Export the signature as a PNG with a solid white background baked in.
+ *
+ * react-signature-canvas's toDataURL() exports a transparent-background PNG.
+ * When the stroke color is white (dark mode) or when the image is displayed
+ * against a white container, the signature becomes invisible.
+ *
+ * Fix: composite the canvas onto a white 2D context before exporting so the
+ * saved data URL always has an opaque white background regardless of theme.
+ */
+function exportWithWhiteBackground(sigCanvas: SignatureCanvas): string {
+  const canvas = sigCanvas.getCanvas()
+  const offscreen = document.createElement('canvas')
+  offscreen.width = canvas.width
+  offscreen.height = canvas.height
+  const ctx = offscreen.getContext('2d')!
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, offscreen.width, offscreen.height)
+  ctx.drawImage(canvas, 0, 0)
+  return offscreen.toDataURL('image/png')
+}
+
 const SignaturePadField = ({ value, onChange, disabled, label }: Props) => {
   const dictionary = useDictionary()
   const theme = useTheme()
@@ -23,9 +45,7 @@ const SignaturePadField = ({ value, onChange, disabled, label }: Props) => {
 
   const handleEnd = () => {
     if (!sigRef.current) return
-    const dataUrl = sigRef.current.toDataURL()
-
-    onChange(dataUrl)
+    onChange(exportWithWhiteBackground(sigRef.current))
   }
 
   const clear = () => {
@@ -45,28 +65,26 @@ const SignaturePadField = ({ value, onChange, disabled, label }: Props) => {
 
   return (
     <div className='flex flex-col gap-2'>
-      {label && (
-        <label className='text-sm font-semibold text-[var(--mui-palette-text-secondary)]'>
-          {label}
-        </label>
-      )}
+      {label && <label className='text-sm font-semibold text-[var(--mui-palette-text-secondary)]'>{label}</label>}
       <div className='border rounded-md p-2'>
         <SignatureCanvas
           ref={sigRef}
-        penColor={mode !== 'dark' ? 'black' : 'white'}
-        canvasProps={{
-          className: 'w-full h-[200px] bg-[var(--c1-bg-color)]'
-        }}
-        onEnd={handleEnd}
-      />
+          // Always use black ink — the canvas background is white (via CSS),
+          // and the exported PNG always gets a white background baked in.
+          penColor='black'
+          canvasProps={{
+            className: 'w-full h-[200px] bg-white'
+          }}
+          onEnd={handleEnd}
+        />
 
-      {!disabled && (
-        <Button onClick={clear} sx={{ borderRadius: '50px' }} size='small'>
-          {dictionary['shared'].clear}
-        </Button>
-      )}
+        {!disabled && (
+          <Button onClick={clear} sx={{ borderRadius: '50px' }} size='small'>
+            {dictionary['shared'].clear}
+          </Button>
+        )}
+      </div>
     </div>
-  </div>
   )
 }
 

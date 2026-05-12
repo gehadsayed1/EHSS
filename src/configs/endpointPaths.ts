@@ -335,13 +335,13 @@ export const ENDPOINT_PATHS = {
     schedules: {
       list: '/Reports/schedules',
       byId: (id: string) => `/Reports/schedules/${id}`,
-      toggle: (id: string) => `/Reports/schedules/${id}/toggle`,
+      toggle: (id: string, isActive: boolean) => `/Reports/schedules/${id}/toggle?isActive=${isActive}`,
       run: (id: string) => `/Reports/schedules/${id}/run`
     },
     kpis: {
       list: '/Reports/kpis',
       byId: (id: string) => `/Reports/kpis/${id}`,
-      toggle: (id: string) => `/Reports/kpis/${id}/toggle`,
+      toggle: (id: string, isActive: boolean) => `/Reports/kpis/${id}/toggle?isActive=${isActive}`,
       values: (id: string) => `/Reports/kpis/${id}/values`
     },
     prebuilt: {

@@ -168,12 +168,12 @@ export async function deleteScheduleAction(id: string): Promise<ActionResult> {
   }
 }
 
-export async function toggleScheduleAction(id: string): Promise<ActionResult> {
+export async function toggleScheduleAction(id: string, isActive: boolean): Promise<ActionResult<ReportSchedule>> {
   try {
-    await serverFetch(R.schedules.toggle(id), { method: 'PATCH' })
+    const data = await serverFetch<ReportSchedule>(R.schedules.toggle(id, isActive), { method: 'PATCH' })
     updateTag(CACHE_TAGS.reportSchedules)
     updateTag(CACHE_TAGS.reportScheduleById(id))
-    return { success: true }
+    return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to toggle schedule'
     console.error('[toggleScheduleAction]', message)
@@ -242,9 +242,9 @@ export async function deleteKpiAction(id: string): Promise<ActionResult> {
   }
 }
 
-export async function toggleKpiAction(id: string): Promise<ActionResult> {
+export async function toggleKpiAction(id: string, isActive: boolean): Promise<ActionResult> {
   try {
-    await serverFetch(R.kpis.toggle(id), { method: 'PATCH' })
+    await serverFetch(R.kpis.toggle(id, isActive), { method: 'PATCH' })
     updateTag(CACHE_TAGS.reportKpis)
     updateTag(CACHE_TAGS.reportKpiById(id))
     return { success: true }

@@ -117,11 +117,11 @@ const ReportKpisView = ({ initialData }: Props) => {
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [search, page, pageSize, categoryFilter])
 
-  const handleToggle = async (id: string) => {
+  const handleToggle = async (id: string, currentIsActive: boolean) => {
     setTogglingId(id)
-    const result = await toggleKpiAction(id)
+    const result = await toggleKpiAction(id, !currentIsActive)
     if (result.success) {
-      setData(prev => prev.map(k => (k.id === id ? { ...k, isActive: !k.isActive } : k)))
+      await fetchData()
       showSnackbar(t?.kpis?.snackbar?.toggleSuccess ?? 'KPI updated', 'success')
     } else {
       showSnackbar(result.error ?? t?.kpis?.snackbar?.toggleFailed ?? 'Failed to toggle KPI', 'error')
@@ -307,7 +307,7 @@ const ReportKpisView = ({ initialData }: Props) => {
                       <TableCell>
                         <Switch
                           checked={row.isActive}
-                          onChange={() => handleToggle(row.id)}
+                          onChange={() => handleToggle(row.id, row.isActive)}
                           disabled={togglingId === row.id}
                           size='small'
                           color='success'
