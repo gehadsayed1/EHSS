@@ -22,6 +22,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import Tooltip from '@mui/material/Tooltip'
 import InputAdornment from '@mui/material/InputAdornment'
+import Autocomplete from '@mui/material/Autocomplete'
 import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
@@ -33,6 +34,7 @@ import NioshResultCard from './NioshResultCard'
 import { calculateNioshAction, calculateAndSaveNioshAction } from '@/server/actions/nioshActions'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
 
 // ─── Inline guidance panel (avoids cross-file import resolution issue) ────────
 
@@ -47,10 +49,44 @@ const GuidancePanel = ({ t }: { t: Record<string, unknown> | undefined }) => {
   const tips: string[] = tg?.tips ?? ['Keep load close', 'Bend knees', 'No twisting', 'Smooth motion']
 
   return (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden', bgcolor: 'background.paper' }}>
+    <Box
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: '14px',
+        overflow: 'hidden',
+        bgcolor: 'background.paper'
+      }}
+    >
       {/* Header */}
-      <Box sx={{ px: 2, py: 1.25, display: 'flex', alignItems: 'center', gap: 1, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(var(--mui-palette-primary-mainChannel)/0.12)' : 'primary.lighter', borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Box sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <Box
+        sx={{
+          px: 2,
+          py: 1.25,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          bgcolor: theme =>
+            theme.palette.mode === 'dark' ? 'rgba(var(--mui-palette-primary-mainChannel)/0.12)' : 'primary.lighter',
+          borderBottom: '1px solid',
+          borderColor: 'divider'
+        }}
+      >
+        <Box
+          sx={{
+            width: 28,
+            height: 28,
+            borderRadius: '8px',
+            bgcolor: 'primary.main',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          }}
+        >
           <i className='ri-body-scan-line' style={{ fontSize: 14, color: '#fff' }} />
         </Box>
         <Box>
@@ -63,19 +99,53 @@ const GuidancePanel = ({ t }: { t: Record<string, unknown> | undefined }) => {
         </Box>
       </Box>
       {/* Image */}
-      <Box sx={{ flex: 1, minHeight: 0, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'grey.50', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', p: 1 }}>
-        <Box component='img' src='/images/NIOSH/Proper%20vs%20improper%20lifting%20techniques.png' alt={tg?.imageAlt ?? 'Proper vs Improper Lifting Techniques'} sx={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', maxHeight: 320 }} />
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'grey.50'),
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+          p: 1
+        }}
+      >
+        <Box
+          component='img'
+          src='/images/NIOSH/Proper%20vs%20improper%20lifting%20techniques.png'
+          alt={tg?.imageAlt ?? 'Proper vs Improper Lifting Techniques'}
+          sx={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', maxHeight: 320 }}
+        />
       </Box>
       {/* LI Legend */}
       <Box sx={{ px: 2, py: 1.25, borderTop: '1px solid', borderColor: 'divider' }}>
-        <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ textTransform: 'uppercase', letterSpacing: 0.7, display: 'block', mb: 0.75, fontSize: '0.68rem' }}>
+        <Typography
+          variant='caption'
+          fontWeight={700}
+          color='text.secondary'
+          sx={{ textTransform: 'uppercase', letterSpacing: 0.7, display: 'block', mb: 0.75, fontSize: '0.68rem' }}
+        >
           {tg?.riskLegendTitle ?? 'Lifting Index Guide'}
         </Typography>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
           {LI_LEVELS.map(({ color, label, icon }) => (
-            <Box key={color} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, px: 1, py: 0.4, borderRadius: '6px', bgcolor: `${color}.lighter` }}>
+            <Box
+              key={color}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.75,
+                px: 1,
+                py: 0.4,
+                borderRadius: '6px',
+                bgcolor: `${color}.lighter`
+              }}
+            >
               <i className={icon} style={{ fontSize: 12, color: `var(--mui-palette-${color}-main)`, flexShrink: 0 }} />
-              <Typography variant='caption' fontWeight={600} color={`${color}.main`} sx={{ fontSize: '0.75rem' }}>{label}</Typography>
+              <Typography variant='caption' fontWeight={600} color={`${color}.main`} sx={{ fontSize: '0.75rem' }}>
+                {label}
+              </Typography>
             </Box>
           ))}
         </Box>
@@ -85,8 +155,13 @@ const GuidancePanel = ({ t }: { t: Record<string, unknown> | undefined }) => {
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           {tips.map((tip, i) => (
             <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
-              <i className='ri-check-line' style={{ fontSize: 11, color: 'var(--mui-palette-success-main)', flexShrink: 0 }} />
-              <Typography variant='caption' color='text.secondary' sx={{ fontSize: '0.7rem' }}>{tip}</Typography>
+              <i
+                className='ri-check-line'
+                style={{ fontSize: 11, color: 'var(--mui-palette-success-main)', flexShrink: 0 }}
+              />
+              <Typography variant='caption' color='text.secondary' sx={{ fontSize: '0.7rem' }}>
+                {tip}
+              </Typography>
             </Box>
           ))}
         </Box>
@@ -103,6 +178,7 @@ interface AddNioshModalProps {
   onSuccess: () => void
   departments?: Department[]
   users?: User[]
+  sites?: Site[]
 }
 
 // ─── Shared: compact field label with icon ────────────────────────────────────
@@ -122,7 +198,11 @@ const FL = ({
     <i className={icon} style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }} />
     <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ fontSize: '0.77rem' }}>
       {label}
-      {required && <Typography component='span' color='error.main' sx={{ ml: 0.25 }}>{'*'}</Typography>}
+      {required && (
+        <Typography component='span' color='error.main' sx={{ ml: 0.25 }}>
+          {'*'}
+        </Typography>
+      )}
     </Typography>
     {tooltip && (
       <Tooltip title={tooltip} arrow placement='top'>
@@ -152,7 +232,12 @@ const SL = ({ icon, label }: { icon: string; label: string }) => (
     >
       <i className={icon} style={{ fontSize: 12, color: 'var(--mui-palette-primary-main)' }} />
     </Box>
-    <Typography variant='caption' fontWeight={700} color='text.primary' sx={{ textTransform: 'uppercase', letterSpacing: 0.7, fontSize: '0.72rem' }}>
+    <Typography
+      variant='caption'
+      fontWeight={700}
+      color='text.primary'
+      sx={{ textTransform: 'uppercase', letterSpacing: 0.7, fontSize: '0.72rem' }}
+    >
       {label}
     </Typography>
     <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
@@ -169,24 +254,38 @@ const fieldSx = {
 // ─── Step 0: Task Information ─────────────────────────────────────────────────
 
 const StepTaskInfo = ({
-  formData, errors, isLoading, departments, users, handleInputChange, t
+  formData,
+  errors,
+  isLoading,
+  departments,
+  users,
+  sites,
+  handleInputChange,
+  t
 }: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  formData: any; errors: any; isLoading: boolean
-  departments: Department[]; users: User[]
+  formData: any
+  errors: any
+  isLoading: boolean
+  departments: Department[]
+  users: User[]
+  sites: Site[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  handleInputChange: (f: keyof import('./hooks/useNioshForm').NioshFormData) => (e: any) => void; t: any
+  handleInputChange: (f: keyof import('./hooks/useNioshForm').NioshFormData) => (e: any) => void
+  t: any
 }) => (
   <Grid container spacing={1.5}>
     {/* Task Name */}
     <Grid size={{ xs: 12 }}>
       <FL icon='ri-task-line' label={t?.form?.fields?.taskName ?? 'Task Name'} required />
       <TextField
-        fullWidth size='small'
+        fullWidth
+        size='small'
         placeholder={t?.form?.placeholders?.taskName ?? 'e.g. Warehouse box lifting'}
         value={formData.taskName}
         onChange={handleInputChange('taskName')}
-        error={!!errors.taskName} helperText={errors.taskName}
+        error={!!errors.taskName}
+        helperText={errors.taskName}
         disabled={isLoading}
         InputProps={{
           startAdornment: (
@@ -203,7 +302,10 @@ const StepTaskInfo = ({
     <Grid size={{ xs: 12 }}>
       <FL icon='ri-file-text-line' label={t?.form?.fields?.taskDescription ?? 'Description'} />
       <TextField
-        fullWidth size='small' multiline rows={1}
+        fullWidth
+        size='small'
+        multiline
+        rows={1}
         placeholder={t?.form?.placeholders?.taskDescription ?? 'Brief description of the lifting task...'}
         value={formData.taskDescription}
         onChange={handleInputChange('taskDescription')}
@@ -212,36 +314,78 @@ const StepTaskInfo = ({
       />
     </Grid>
 
-    {/* Location + Department */}
+    {/* Location — Sites dropdown */}
     <Grid size={{ xs: 12, sm: 6 }}>
       <FL icon='ri-map-pin-2-line' label={t?.form?.fields?.locationName ?? 'Location'} />
-      <TextField
-        fullWidth size='small'
-        placeholder={t?.form?.placeholders?.locationName ?? 'e.g. Warehouse A'}
-        value={formData.locationName}
-        onChange={handleInputChange('locationName')}
-        disabled={isLoading}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position='start'>
-              <i className='ri-building-4-line' style={{ fontSize: 14, opacity: 0.4 }} />
-            </InputAdornment>
+      <Autocomplete
+        size='small'
+        options={sites}
+        getOptionLabel={s => s.name}
+        value={sites.find(s => s.name === formData.locationName) ?? null}
+        onChange={(_, val) => handleInputChange('locationName')({ target: { value: val?.name ?? '' } })}
+        renderOption={(props, s) => {
+          const { key, ...rest } = props
+          return (
+            <Box component='li' key={s.id} {...rest}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                <Box>
+                  <Typography variant='body2' fontWeight={600}>
+                    {s.name}
+                  </Typography>
+                  {s.nameAr && (
+                    <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                      {s.nameAr}
+                    </Typography>
+                  )}
+                </Box>
+              </Box>
+            </Box>
           )
         }}
-        sx={fieldSx}
+        renderInput={params => (
+          <TextField
+            {...params}
+            placeholder={t?.form?.placeholders?.locationName ?? 'Select location...'}
+            InputProps={{
+              ...params.InputProps,
+              startAdornment: (
+                <>
+                  <InputAdornment position='start'>
+                    <i className='ri-building-4-line' style={{ fontSize: 14, opacity: 0.4 }} />
+                  </InputAdornment>
+                  {params.InputProps.startAdornment}
+                </>
+              )
+            }}
+            sx={fieldSx}
+          />
+        )}
+        disabled={isLoading}
+        clearOnEscape
       />
     </Grid>
     <Grid size={{ xs: 12, sm: 6 }}>
       <FL icon='ri-building-line' label={t?.form?.fields?.department ?? 'Department'} />
       <TextField
-        select fullWidth size='small'
+        select
+        fullWidth
+        size='small'
         value={formData.departmentId}
         onChange={handleInputChange('departmentId')}
         disabled={isLoading}
         sx={fieldSx}
       >
-        <MenuItem value=''><Typography variant='body2' color='text.disabled'>{t?.form?.placeholders?.selectDepartment ?? 'Select department'}</Typography></MenuItem>
-        {departments.map(d => <MenuItem key={d.id} value={d.id}>{d.name}</MenuItem>)}
+        <MenuItem value=''>
+          <Typography variant='body2' color='text.disabled'>
+            {t?.form?.placeholders?.selectDepartment ?? 'Select department'}
+          </Typography>
+        </MenuItem>
+        {departments.map(d => (
+          <MenuItem key={d.id} value={d.id}>
+            {d.name}
+          </MenuItem>
+        ))}
       </TextField>
     </Grid>
 
@@ -249,28 +393,49 @@ const StepTaskInfo = ({
     <Grid size={{ xs: 12, sm: 6 }}>
       <FL icon='ri-user-line' label={t?.form?.fields?.employee ?? 'Employee'} />
       <TextField
-        select fullWidth size='small'
+        select
+        fullWidth
+        size='small'
         value={formData.employeeId}
         onChange={handleInputChange('employeeId')}
         disabled={isLoading}
         sx={fieldSx}
       >
-        <MenuItem value=''><Typography variant='body2' color='text.disabled'>{t?.form?.placeholders?.selectEmployee ?? 'Select employee'}</Typography></MenuItem>
-        {users.map(u => <MenuItem key={u.id} value={u.id}>{u.fullName}</MenuItem>)}
+        <MenuItem value=''>
+          <Typography variant='body2' color='text.disabled'>
+            {t?.form?.placeholders?.selectEmployee ?? 'Select employee'}
+          </Typography>
+        </MenuItem>
+        {users.map(u => (
+          <MenuItem key={u.id} value={u.id}>
+            {u.fullName}
+          </MenuItem>
+        ))}
       </TextField>
     </Grid>
     <Grid size={{ xs: 12, sm: 6 }}>
       <FL icon='ri-user-star-line' label={t?.form?.fields?.analyst ?? 'Analyst'} required />
       <TextField
-        select fullWidth size='small'
+        select
+        fullWidth
+        size='small'
         value={formData.analystUserId}
         onChange={handleInputChange('analystUserId')}
         disabled={isLoading}
-        error={!!errors.analystUserId} helperText={errors.analystUserId}
+        error={!!errors.analystUserId}
+        helperText={errors.analystUserId}
         sx={fieldSx}
       >
-        <MenuItem value=''><Typography variant='body2' color='text.disabled'>{t?.form?.placeholders?.selectAnalyst ?? 'Select analyst'}</Typography></MenuItem>
-        {users.map(u => <MenuItem key={u.id} value={u.id}>{u.fullName}</MenuItem>)}
+        <MenuItem value=''>
+          <Typography variant='body2' color='text.disabled'>
+            {t?.form?.placeholders?.selectAnalyst ?? 'Select analyst'}
+          </Typography>
+        </MenuItem>
+        {users.map(u => (
+          <MenuItem key={u.id} value={u.id}>
+            {u.fullName}
+          </MenuItem>
+        ))}
       </TextField>
     </Grid>
 
@@ -278,7 +443,10 @@ const StepTaskInfo = ({
     <Grid size={{ xs: 12 }}>
       <FL icon='ri-sticky-note-line' label={t?.form?.fields?.notes ?? 'Notes'} />
       <TextField
-        fullWidth size='small' multiline rows={1}
+        fullWidth
+        size='small'
+        multiline
+        rows={1}
         placeholder={t?.form?.placeholders?.notes ?? 'Optional notes...'}
         value={formData.notes}
         onChange={handleInputChange('notes')}
@@ -302,12 +470,19 @@ const PARAM_META = [
 ] as const
 
 const StepLiftingParams = ({
-  formData, errors, isLoading, handleInputChange, t
+  formData,
+  errors,
+  isLoading,
+  handleInputChange,
+  t
 }: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  formData: any; errors: any; isLoading: boolean
+  formData: any
+  errors: any
+  isLoading: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  handleInputChange: (f: keyof import('./hooks/useNioshForm').NioshFormData) => (e: any) => void; t: any
+  handleInputChange: (f: keyof import('./hooks/useNioshForm').NioshFormData) => (e: any) => void
+  t: any
 }) => {
   const isMetric = formData.unitSystem === '0'
   const distUnit = isMetric ? 'cm' : 'in'
@@ -336,7 +511,10 @@ const StepLiftingParams = ({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
           <FL icon='ri-ruler-2-line' label={t?.form?.fields?.unitSystem ?? 'Unit System'} />
           <Box sx={{ display: 'flex', gap: 0.75, ml: 'auto' }}>
-            {[{ v: '0', label: 'Metric (cm/kg)' }, { v: '1', label: 'Imperial (in/lb)' }].map(opt => (
+            {[
+              { v: '0', label: 'Metric (cm/kg)' },
+              { v: '1', label: 'Imperial (in/lb)' }
+            ].map(opt => (
               <Chip
                 key={opt.v}
                 label={opt.label}
@@ -385,7 +563,12 @@ const StepLiftingParams = ({
                 >
                   <i className={icon} style={{ fontSize: 11, color }} />
                 </Box>
-                <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ fontSize: '0.7rem', lineHeight: 1.2 }}>
+                <Typography
+                  variant='caption'
+                  fontWeight={700}
+                  color='text.secondary'
+                  sx={{ fontSize: '0.7rem', lineHeight: 1.2 }}
+                >
                   {labelMap[key]}
                 </Typography>
                 {t?.form?.tooltips?.[tooltipKey] && (
@@ -398,7 +581,9 @@ const StepLiftingParams = ({
               </Box>
               {/* Input */}
               <TextField
-                fullWidth size='small' type='number'
+                fullWidth
+                size='small'
+                type='number'
                 placeholder='0'
                 value={formData[key]}
                 onChange={handleInputChange(key)}
@@ -407,7 +592,11 @@ const StepLiftingParams = ({
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position='end'>
-                      <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
+                      <Typography
+                        variant='caption'
+                        color='text.disabled'
+                        sx={{ fontSize: '0.7rem', whiteSpace: 'nowrap' }}
+                      >
                         {unitMap[unitKey]}
                       </Typography>
                     </InputAdornment>
@@ -420,7 +609,11 @@ const StepLiftingParams = ({
                 }}
               />
               {errors[key] && (
-                <Typography variant='caption' color='error.main' sx={{ fontSize: '0.68rem', mt: 0.25, display: 'block' }}>
+                <Typography
+                  variant='caption'
+                  color='error.main'
+                  sx={{ fontSize: '0.68rem', mt: 0.25, display: 'block' }}
+                >
                   {errors[key]}
                 </Typography>
               )}
@@ -465,8 +658,23 @@ const StepLiftingParams = ({
                     transition: 'all 0.15s'
                   }}
                 >
-                  <i className={opt.icon} style={{ fontSize: 12, color: formData.duration === opt.v ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-text-disabled)', flexShrink: 0 }} />
-                  <Typography variant='caption' fontWeight={700} color={formData.duration === opt.v ? 'primary.main' : 'text.secondary'} sx={{ fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
+                  <i
+                    className={opt.icon}
+                    style={{
+                      fontSize: 12,
+                      color:
+                        formData.duration === opt.v
+                          ? 'var(--mui-palette-primary-main)'
+                          : 'var(--mui-palette-text-disabled)',
+                      flexShrink: 0
+                    }}
+                  />
+                  <Typography
+                    variant='caption'
+                    fontWeight={700}
+                    color={formData.duration === opt.v ? 'primary.main' : 'text.secondary'}
+                    sx={{ fontSize: '0.7rem', whiteSpace: 'nowrap' }}
+                  >
                     {opt.label}
                   </Typography>
                 </Box>
@@ -506,9 +714,21 @@ const StepLiftingParams = ({
                 >
                   <i
                     className='ri-hand-coin-line'
-                    style={{ fontSize: 12, color: formData.coupling === opt.v ? opt.color : 'var(--mui-palette-text-disabled)', flexShrink: 0 }}
+                    style={{
+                      fontSize: 12,
+                      color: formData.coupling === opt.v ? opt.color : 'var(--mui-palette-text-disabled)',
+                      flexShrink: 0
+                    }}
                   />
-                  <Typography variant='caption' fontWeight={700} sx={{ fontSize: '0.7rem', whiteSpace: 'nowrap', color: formData.coupling === opt.v ? opt.color : 'text.secondary' }}>
+                  <Typography
+                    variant='caption'
+                    fontWeight={700}
+                    sx={{
+                      fontSize: '0.7rem',
+                      whiteSpace: 'nowrap',
+                      color: formData.coupling === opt.v ? opt.color : 'text.secondary'
+                    }}
+                  >
                     {opt.label}
                   </Typography>
                 </Box>
@@ -524,9 +744,12 @@ const StepLiftingParams = ({
 // ─── Main component ───────────────────────────────────────────────────────────
 
 const AddNioshModal = ({
-  open, onClose, onSuccess,
+  open,
+  onClose,
+  onSuccess,
   departments: ssrDepartments = [],
-  users: ssrUsers = []
+  users: ssrUsers = [],
+  sites: ssrSites = []
 }: AddNioshModalProps) => {
   const dict = useDictionary()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -538,19 +761,47 @@ const AddNioshModal = ({
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [departments, setDepartments] = useState<Department[]>(ssrDepartments)
   const [users, setUsers] = useState<User[]>(ssrUsers)
+  const [sites, setSites] = useState<Site[]>(ssrSites)
 
   // Ref to scroll body back to top on every step change
   const bodyRef = useRef<HTMLDivElement | null>(null)
 
-  const { formData, errors, result, hasCalculated, handleInputChange, validate, getFinalPayload, setCalculationResult, resetForm } = useNioshForm()
+  const {
+    formData,
+    errors,
+    result,
+    hasCalculated,
+    handleInputChange,
+    validate,
+    getFinalPayload,
+    setCalculationResult,
+    resetForm
+  } = useNioshForm()
 
   useEffect(() => {
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
     if (ssrUsers.length > 0) setUsers(ssrUsers)
-  }, [ssrDepartments, ssrUsers])
+    if (ssrSites.length > 0) setSites(ssrSites)
+    else {
+      // CSR fallback — fetch sites if SSR didn't provide them
+      import('@/libs/axios').then(({ default: axiosInstance }) =>
+        axiosInstance
+          .get('/Sites/paged', { params: { Page: 1, PageSize: 500 } })
+          .then(r => {
+            const data = r.data
+            setSites(Array.isArray(data) ? data : (data?.items ?? data?.data ?? []))
+          })
+          .catch(() => {})
+      )
+    }
+  }, [ssrDepartments, ssrUsers, ssrSites])
 
   useEffect(() => {
-    if (open) { resetForm(); setCurrentStep(0); setSubmitError(null) }
+    if (open) {
+      resetForm()
+      setCurrentStep(0)
+      setSubmitError(null)
+    }
   }, [open, resetForm])
 
   // Scroll body to top whenever the step changes
@@ -569,34 +820,47 @@ const AddNioshModal = ({
   ]
 
   const isStep0Valid = () => formData.taskName.trim().length > 0 && formData.analystUserId.trim().length > 0
-  const isStep1Valid = () => (['h', 'v', 'd', 'a', 'f', 'loadWeight'] as const).every(k => formData[k] !== '' && !isNaN(parseFloat(formData[k])))
-  const isCurrentStepValid = () => currentStep === 0 ? isStep0Valid() : currentStep === 1 ? isStep1Valid() : hasCalculated
+  const isStep1Valid = () =>
+    (['h', 'v', 'd', 'a', 'f', 'loadWeight'] as const).every(k => formData[k] !== '' && !isNaN(parseFloat(formData[k])))
+  const isCurrentStepValid = () =>
+    currentStep === 0 ? isStep0Valid() : currentStep === 1 ? isStep1Valid() : hasCalculated
 
   const handleNext = () => {
-    if (currentStep === 1 && !isStep1Valid()) { validate(); return }
+    if (currentStep === 1 && !isStep1Valid()) {
+      validate()
+      return
+    }
     setSubmitError(null)
     setCurrentStep(s => s + 1)
   }
 
-  const handleBack = () => { setSubmitError(null); setCurrentStep(s => s - 1) }
+  const handleBack = () => {
+    setSubmitError(null)
+    setCurrentStep(s => s - 1)
+  }
 
   const handleCalculate = async () => {
-    setCalculating(true); setSubmitError(null)
+    setCalculating(true)
+    setSubmitError(null)
     try {
       const payload = getFinalPayload()
       const res = await calculateNioshAction(payload)
       if (!res.success || !res.data) throw new Error(res.error ?? t?.form?.calculateFailed ?? 'Calculation failed')
       setCalculationResult(res.data)
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.message
-        || (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.title
-        || (err instanceof Error ? err.message : 'An unexpected error occurred')
+      const msg =
+        (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.message ||
+        (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.title ||
+        (err instanceof Error ? err.message : 'An unexpected error occurred')
       setSubmitError(msg)
-    } finally { setCalculating(false) }
+    } finally {
+      setCalculating(false)
+    }
   }
 
   const handleSave = async () => {
-    setSaving(true); setSubmitError(null)
+    setSaving(true)
+    setSubmitError(null)
     try {
       const payload = getFinalPayload()
       const res = await calculateAndSaveNioshAction(payload)
@@ -605,13 +869,17 @@ const AddNioshModal = ({
         setSubmitError(t?.form?.saveNotPersisted ?? 'Analysis was calculated but could not be saved. Please try again.')
         return
       }
-      onSuccess(); onClose()
+      onSuccess()
+      onClose()
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.message
-        || (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.title
-        || (err instanceof Error ? err.message : 'An unexpected error occurred')
+      const msg =
+        (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.message ||
+        (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.title ||
+        (err instanceof Error ? err.message : 'An unexpected error occurred')
       setSubmitError(msg)
-    } finally { setSaving(false) }
+    } finally {
+      setSaving(false)
+    }
   }
 
   const isLastStep = currentStep === STEPS.length - 1
@@ -637,7 +905,9 @@ const AddNioshModal = ({
     <Modal open={open} onClose={isLoading ? undefined : onClose}>
       <Box
         sx={{
-          position: 'absolute', top: '50%', left: '50%',
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
           transform: 'translate(-50%, -50%)',
           width: { xs: '96%', sm: '92%', md: '88%', lg: '82%' },
           maxWidth: '1080px',
@@ -645,9 +915,10 @@ const AddNioshModal = ({
           maxHeight: '90vh',
           bgcolor: 'background.paper',
           borderRadius: '16px',
-          boxShadow: theme => theme.palette.mode === 'dark'
-            ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
-            : '0 24px 64px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.04)',
+          boxShadow: theme =>
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+              : '0 24px 64px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.04)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column'
@@ -656,20 +927,32 @@ const AddNioshModal = ({
         {/* ── Header ── */}
         <Box
           sx={{
-            px: 2.5, py: 1.5,
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0,
-            background: theme => theme.palette.mode === 'dark'
-              ? 'linear-gradient(135deg, rgba(var(--mui-palette-primary-mainChannel)/0.15) 0%, rgba(var(--mui-palette-background-paperChannel)/1) 60%)'
-              : 'linear-gradient(135deg, rgba(var(--mui-palette-primary-mainChannel)/0.08) 0%, rgba(var(--mui-palette-background-paperChannel)/1) 60%)'
+            px: 2.5,
+            py: 1.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            flexShrink: 0,
+            background: theme =>
+              theme.palette.mode === 'dark'
+                ? 'linear-gradient(135deg, rgba(var(--mui-palette-primary-mainChannel)/0.15) 0%, rgba(var(--mui-palette-background-paperChannel)/1) 60%)'
+                : 'linear-gradient(135deg, rgba(var(--mui-palette-primary-mainChannel)/0.08) 0%, rgba(var(--mui-palette-background-paperChannel)/1) 60%)'
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box
               sx={{
-                width: 38, height: 38, borderRadius: '10px', flexShrink: 0,
-                background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 38,
+                height: 38,
+                borderRadius: '10px',
+                flexShrink: 0,
+                background:
+                  'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel)/0.35)'
               }}
             >
@@ -684,9 +967,18 @@ const AddNioshModal = ({
               </Typography>
             </Box>
           </Box>
-          <IconButton onClick={onClose} disabled={isLoading} size='small'
-            sx={{ color: 'text.secondary', borderRadius: '8px', border: '1px solid', borderColor: 'divider',
-              '&:hover': { color: 'error.main', borderColor: 'error.light', bgcolor: 'error.lighter' } }}>
+          <IconButton
+            onClick={onClose}
+            disabled={isLoading}
+            size='small'
+            sx={{
+              color: 'text.secondary',
+              borderRadius: '8px',
+              border: '1px solid',
+              borderColor: 'divider',
+              '&:hover': { color: 'error.main', borderColor: 'error.light', bgcolor: 'error.lighter' }
+            }}
+          >
             <i className='ri-close-line' style={{ fontSize: 18 }} />
           </IconButton>
         </Box>
@@ -694,31 +986,46 @@ const AddNioshModal = ({
         {/* ── Stepper ── */}
         <Box
           sx={{
-            px: 3, py: 1,
-            borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0,
-            bgcolor: theme => theme.palette.mode === 'dark'
-              ? 'rgba(var(--mui-palette-background-defaultChannel)/0.4)'
-              : 'rgba(var(--mui-palette-background-defaultChannel)/0.6)'
+            px: 3,
+            py: 1,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            flexShrink: 0,
+            bgcolor: theme =>
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel)/0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel)/0.6)'
           }}
         >
-          <Stepper activeStep={currentStep} alternativeLabel sx={{
-            '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.78rem', mt: 0.5 },
-            '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, color: 'primary.main' },
-            '& .MuiStepConnector-line': { borderTopWidth: 2 },
-            '& .MuiStepIcon-root': { fontSize: '1.3rem' },
-            '& .MuiStepIcon-root.Mui-active': { color: 'primary.main' },
-            '& .MuiStepIcon-root.Mui-completed': { color: 'success.main' }
-          }}>
-            {STEPS.map(label => <Step key={label}><StepLabel>{label}</StepLabel></Step>)}
+          <Stepper
+            activeStep={currentStep}
+            alternativeLabel
+            sx={{
+              '& .MuiStepLabel-label': { fontWeight: 600, fontSize: '0.78rem', mt: 0.5 },
+              '& .MuiStepLabel-label.Mui-active': { fontWeight: 700, color: 'primary.main' },
+              '& .MuiStepConnector-line': { borderTopWidth: 2 },
+              '& .MuiStepIcon-root': { fontSize: '1.3rem' },
+              '& .MuiStepIcon-root.Mui-active': { color: 'primary.main' },
+              '& .MuiStepIcon-root.Mui-completed': { color: 'success.main' }
+            }}
+          >
+            {STEPS.map(label => (
+              <Step key={label}>
+                <StepLabel>{label}</StepLabel>
+              </Step>
+            ))}
           </Stepper>
         </Box>
 
         {/* ── Body ── */}
         <Box ref={bodyRef} sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
           {submitError && (
-            <Alert severity='error' onClose={() => setSubmitError(null)}
+            <Alert
+              severity='error'
+              onClose={() => setSubmitError(null)}
               sx={{ mb: 2, borderRadius: '8px', py: 0.5 }}
-              icon={<i className='ri-error-warning-line' style={{ fontSize: 16 }} />}>
+              icon={<i className='ri-error-warning-line' style={{ fontSize: 16 }} />}
+            >
               {submitError}
             </Alert>
           )}
@@ -727,13 +1034,26 @@ const AddNioshModal = ({
             {/* ── Left: step content ── */}
             <Grid size={{ xs: 12, md: 7 }}>
               {currentStep === 0 && (
-                <StepTaskInfo formData={formData} errors={errors} isLoading={isLoading}
-                  departments={departments} users={users} handleInputChange={handleInputChange} t={t} />
+                <StepTaskInfo
+                  formData={formData}
+                  errors={errors}
+                  isLoading={isLoading}
+                  departments={departments}
+                  users={users}
+                  sites={sites}
+                  handleInputChange={handleInputChange}
+                  t={t}
+                />
               )}
 
               {currentStep === 1 && (
-                <StepLiftingParams formData={formData} errors={errors} isLoading={isLoading}
-                  handleInputChange={handleInputChange} t={t} />
+                <StepLiftingParams
+                  formData={formData}
+                  errors={errors}
+                  isLoading={isLoading}
+                  handleInputChange={handleInputChange}
+                  t={t}
+                />
               )}
 
               {currentStep === 2 && (
@@ -742,40 +1062,105 @@ const AddNioshModal = ({
                   <Box sx={{ mb: 2 }}>
                     {/* Section label */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                      <Box sx={{ width: 24, height: 24, borderRadius: '6px', bgcolor: 'primary.lighter', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Box
+                        sx={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: '6px',
+                          bgcolor: 'primary.lighter',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0
+                        }}
+                      >
                         <i className='ri-eye-line' style={{ fontSize: 12, color: 'var(--mui-palette-primary-main)' }} />
                       </Box>
-                      <Typography variant='caption' fontWeight={700} color='text.primary' sx={{ textTransform: 'uppercase', letterSpacing: 0.7, fontSize: '0.72rem' }}>
+                      <Typography
+                        variant='caption'
+                        fontWeight={700}
+                        color='text.primary'
+                        sx={{ textTransform: 'uppercase', letterSpacing: 0.7, fontSize: '0.72rem' }}
+                      >
                         {t?.form?.sections?.inputSummary ?? 'Review Before Calculating'}
                       </Typography>
                       <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
                     </Box>
 
                     {/* Task info card */}
-                    <Box sx={{ p: 1.5, mb: 1.25, borderRadius: '10px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+                    <Box
+                      sx={{
+                        p: 1.5,
+                        mb: 1.25,
+                        borderRadius: '10px',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: 'background.paper'
+                      }}
+                    >
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.25 }}>
-                        <i className='ri-task-line' style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)' }} />
-                        <Typography variant='caption' fontWeight={700} color='primary.main' sx={{ textTransform: 'uppercase', letterSpacing: 0.6, fontSize: '0.68rem' }}>
+                        <i
+                          className='ri-task-line'
+                          style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)' }}
+                        />
+                        <Typography
+                          variant='caption'
+                          fontWeight={700}
+                          color='primary.main'
+                          sx={{ textTransform: 'uppercase', letterSpacing: 0.6, fontSize: '0.68rem' }}
+                        >
                           Task Information
                         </Typography>
                       </Box>
                       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
                         {[
                           { icon: 'ri-clipboard-line', label: 'Task', value: formData.taskName, full: true },
-                          { icon: 'ri-user-star-line', label: 'Analyst', value: users.find(u => u.id === formData.analystUserId)?.fullName || formData.analystUserId || '—' },
-                          { icon: 'ri-building-line', label: 'Department', value: departments.find(d => d.id === formData.departmentId)?.name || '—' },
-                          { icon: 'ri-user-line', label: 'Employee', value: users.find(u => u.id === formData.employeeId)?.fullName || '—' },
+                          {
+                            icon: 'ri-user-star-line',
+                            label: 'Analyst',
+                            value:
+                              users.find(u => u.id === formData.analystUserId)?.fullName ||
+                              formData.analystUserId ||
+                              '—'
+                          },
+                          {
+                            icon: 'ri-building-line',
+                            label: 'Department',
+                            value: departments.find(d => d.id === formData.departmentId)?.name || '—'
+                          },
+                          {
+                            icon: 'ri-user-line',
+                            label: 'Employee',
+                            value: users.find(u => u.id === formData.employeeId)?.fullName || '—'
+                          },
                           { icon: 'ri-map-pin-2-line', label: 'Location', value: formData.locationName || '—' },
                           { icon: 'ri-sticky-note-line', label: 'Notes', value: formData.notes || '—' }
                         ].map(({ icon, label, value, full }) => (
                           <Box key={label} sx={{ gridColumn: full ? '1 / -1' : 'auto' }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.6 }}>
-                              <i className={icon} style={{ fontSize: 12, color: 'var(--mui-palette-text-secondary)', marginTop: 1, flexShrink: 0, opacity: 0.6 }} />
+                              <i
+                                className={icon}
+                                style={{
+                                  fontSize: 12,
+                                  color: 'var(--mui-palette-text-secondary)',
+                                  marginTop: 1,
+                                  flexShrink: 0,
+                                  opacity: 0.6
+                                }}
+                              />
                               <Box>
-                                <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.67rem', display: 'block', lineHeight: 1.2 }}>
+                                <Typography
+                                  variant='caption'
+                                  color='text.disabled'
+                                  sx={{ fontSize: '0.67rem', display: 'block', lineHeight: 1.2 }}
+                                >
                                   {label}
                                 </Typography>
-                                <Typography variant='body2' fontWeight={600} sx={{ fontSize: '0.82rem', lineHeight: 1.3, wordBreak: 'break-word' }}>
+                                <Typography
+                                  variant='body2'
+                                  fontWeight={600}
+                                  sx={{ fontSize: '0.82rem', lineHeight: 1.3, wordBreak: 'break-word' }}
+                                >
                                   {value}
                                 </Typography>
                               </Box>
@@ -786,38 +1171,140 @@ const AddNioshModal = ({
                     </Box>
 
                     {/* Parameters card */}
-                    <Box sx={{ p: 1.5, borderRadius: '10px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+                    <Box
+                      sx={{
+                        p: 1.5,
+                        borderRadius: '10px',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: 'background.paper'
+                      }}
+                    >
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.25 }}>
-                        <i className='ri-ruler-line' style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)' }} />
-                        <Typography variant='caption' fontWeight={700} color='primary.main' sx={{ textTransform: 'uppercase', letterSpacing: 0.6, fontSize: '0.68rem' }}>
+                        <i
+                          className='ri-ruler-line'
+                          style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)' }}
+                        />
+                        <Typography
+                          variant='caption'
+                          fontWeight={700}
+                          color='primary.main'
+                          sx={{ textTransform: 'uppercase', letterSpacing: 0.6, fontSize: '0.68rem' }}
+                        >
                           Lifting Parameters
                         </Typography>
-                        <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: '20px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
+                        <Box
+                          sx={{
+                            ml: 'auto',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            px: 1,
+                            py: 0.25,
+                            borderRadius: '20px',
+                            bgcolor: 'action.hover',
+                            border: '1px solid',
+                            borderColor: 'divider'
+                          }}
+                        >
                           <i className='ri-ruler-2-line' style={{ fontSize: 10, opacity: 0.5 }} />
-                          <Typography variant='caption' color='text.secondary' sx={{ fontSize: '0.68rem', fontWeight: 600 }}>
+                          <Typography
+                            variant='caption'
+                            color='text.secondary'
+                            sx={{ fontSize: '0.68rem', fontWeight: 600 }}
+                          >
                             {isMetric ? 'Metric' : 'Imperial'}
                           </Typography>
                         </Box>
                       </Box>
                       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
                         {[
-                          { icon: 'ri-arrow-left-right-line', color: '#6366f1', label: 'Horizontal (H)', value: formData.h, unit: isMetric ? 'cm' : 'in' },
-                          { icon: 'ri-arrow-up-down-line', color: '#8b5cf6', label: 'Vertical (V)', value: formData.v, unit: isMetric ? 'cm' : 'in' },
-                          { icon: 'ri-route-line', color: '#06b6d4', label: 'Travel (D)', value: formData.d, unit: isMetric ? 'cm' : 'in' },
-                          { icon: 'ri-rotate-lock-line', color: '#f59e0b', label: 'Angle (A)', value: formData.a, unit: '°' },
-                          { icon: 'ri-repeat-line', color: '#10b981', label: 'Frequency (F)', value: formData.f, unit: '/min' },
-                          { icon: 'ri-scales-3-line', color: '#ef4444', label: 'Load Weight', value: formData.loadWeight, unit: isMetric ? 'kg' : 'lb' }
+                          {
+                            icon: 'ri-arrow-left-right-line',
+                            color: '#6366f1',
+                            label: 'Horizontal (H)',
+                            value: formData.h,
+                            unit: isMetric ? 'cm' : 'in'
+                          },
+                          {
+                            icon: 'ri-arrow-up-down-line',
+                            color: '#8b5cf6',
+                            label: 'Vertical (V)',
+                            value: formData.v,
+                            unit: isMetric ? 'cm' : 'in'
+                          },
+                          {
+                            icon: 'ri-route-line',
+                            color: '#06b6d4',
+                            label: 'Travel (D)',
+                            value: formData.d,
+                            unit: isMetric ? 'cm' : 'in'
+                          },
+                          {
+                            icon: 'ri-rotate-lock-line',
+                            color: '#f59e0b',
+                            label: 'Angle (A)',
+                            value: formData.a,
+                            unit: '°'
+                          },
+                          {
+                            icon: 'ri-repeat-line',
+                            color: '#10b981',
+                            label: 'Frequency (F)',
+                            value: formData.f,
+                            unit: '/min'
+                          },
+                          {
+                            icon: 'ri-scales-3-line',
+                            color: '#ef4444',
+                            label: 'Load Weight',
+                            value: formData.loadWeight,
+                            unit: isMetric ? 'kg' : 'lb'
+                          }
                         ].map(({ icon, color, label, value, unit }) => (
-                          <Box key={label} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, p: 0.75, borderRadius: '8px', bgcolor: 'action.hover' }}>
-                            <Box sx={{ width: 22, height: 22, borderRadius: '6px', bgcolor: `${color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <Box
+                            key={label}
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 0.75,
+                              p: 0.75,
+                              borderRadius: '8px',
+                              bgcolor: 'action.hover'
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 22,
+                                height: 22,
+                                borderRadius: '6px',
+                                bgcolor: `${color}18`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0
+                              }}
+                            >
                               <i className={icon} style={{ fontSize: 11, color }} />
                             </Box>
                             <Box sx={{ minWidth: 0 }}>
-                              <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.65rem', display: 'block', lineHeight: 1.1 }}>
+                              <Typography
+                                variant='caption'
+                                color='text.disabled'
+                                sx={{ fontSize: '0.65rem', display: 'block', lineHeight: 1.1 }}
+                              >
                                 {label}
                               </Typography>
                               <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.3 }}>
-                                <Typography variant='body2' fontWeight={800} sx={{ fontSize: '0.88rem', lineHeight: 1.2, color: value !== '' ? 'text.primary' : 'text.disabled' }}>
+                                <Typography
+                                  variant='body2'
+                                  fontWeight={800}
+                                  sx={{
+                                    fontSize: '0.88rem',
+                                    lineHeight: 1.2,
+                                    color: value !== '' ? 'text.primary' : 'text.disabled'
+                                  }}
+                                >
                                   {value !== '' && value !== undefined ? value : '—'}
                                 </Typography>
                                 <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.65rem' }}>
@@ -832,19 +1319,62 @@ const AddNioshModal = ({
                       <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
                         {[
                           {
-                            icon: 'ri-time-line', label: 'Duration',
-                            value: formData.duration === '1' ? (t?.form?.durationOptions?.short ?? '≤ 1 hour') : formData.duration === '2' ? (t?.form?.durationOptions?.medium ?? '1–2 hours') : (t?.form?.durationOptions?.long ?? '2–8 hours')
+                            icon: 'ri-time-line',
+                            label: 'Duration',
+                            value:
+                              formData.duration === '1'
+                                ? (t?.form?.durationOptions?.short ?? '≤ 1 hour')
+                                : formData.duration === '2'
+                                  ? (t?.form?.durationOptions?.medium ?? '1–2 hours')
+                                  : (t?.form?.durationOptions?.long ?? '2–8 hours')
                           },
                           {
-                            icon: 'ri-hand-coin-line', label: 'Coupling',
-                            value: formData.coupling === '1' ? (t?.form?.couplingOptions?.good ?? 'Good') : formData.coupling === '2' ? (t?.form?.couplingOptions?.fair ?? 'Fair') : (t?.form?.couplingOptions?.poor ?? 'Poor')
+                            icon: 'ri-hand-coin-line',
+                            label: 'Coupling',
+                            value:
+                              formData.coupling === '1'
+                                ? (t?.form?.couplingOptions?.good ?? 'Good')
+                                : formData.coupling === '2'
+                                  ? (t?.form?.couplingOptions?.fair ?? 'Fair')
+                                  : (t?.form?.couplingOptions?.poor ?? 'Poor')
                           }
                         ].map(({ icon, label, value }) => (
-                          <Box key={label} sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 0.75, p: 0.75, borderRadius: '8px', bgcolor: 'action.hover' }}>
-                            <i className={icon} style={{ fontSize: 13, color: 'var(--mui-palette-text-secondary)', opacity: 0.6, flexShrink: 0 }} />
+                          <Box
+                            key={label}
+                            sx={{
+                              flex: 1,
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 0.75,
+                              p: 0.75,
+                              borderRadius: '8px',
+                              bgcolor: 'action.hover'
+                            }}
+                          >
+                            <i
+                              className={icon}
+                              style={{
+                                fontSize: 13,
+                                color: 'var(--mui-palette-text-secondary)',
+                                opacity: 0.6,
+                                flexShrink: 0
+                              }}
+                            />
                             <Box>
-                              <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.65rem', display: 'block', lineHeight: 1.1 }}>{label}</Typography>
-                              <Typography variant='body2' fontWeight={700} sx={{ fontSize: '0.82rem', lineHeight: 1.2 }}>{value}</Typography>
+                              <Typography
+                                variant='caption'
+                                color='text.disabled'
+                                sx={{ fontSize: '0.65rem', display: 'block', lineHeight: 1.1 }}
+                              >
+                                {label}
+                              </Typography>
+                              <Typography
+                                variant='body2'
+                                fontWeight={700}
+                                sx={{ fontSize: '0.82rem', lineHeight: 1.2 }}
+                              >
+                                {value}
+                              </Typography>
                             </Box>
                           </Box>
                         ))}
@@ -855,19 +1385,33 @@ const AddNioshModal = ({
                   {/* Calculate button */}
                   {!hasCalculated && (
                     <Button
-                      variant='contained' fullWidth size='large'
-                      onClick={handleCalculate} disabled={calculating}
-                      startIcon={calculating
-                        ? <CircularProgress size={16} color='inherit' />
-                        : <i className='ri-calculator-line' />}
+                      variant='contained'
+                      fullWidth
+                      size='large'
+                      onClick={handleCalculate}
+                      disabled={calculating}
+                      startIcon={
+                        calculating ? (
+                          <CircularProgress size={16} color='inherit' />
+                        ) : (
+                          <i className='ri-calculator-line' />
+                        )
+                      }
                       sx={{
-                        borderRadius: '10px', textTransform: 'none', fontWeight: 700,
-                        py: 1.25, mb: 1.5, fontSize: '0.95rem',
-                        background: 'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
+                        borderRadius: '10px',
+                        textTransform: 'none',
+                        fontWeight: 700,
+                        py: 1.25,
+                        mb: 1.5,
+                        fontSize: '0.95rem',
+                        background:
+                          'linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))',
                         boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel)/0.4)'
                       }}
                     >
-                      {calculating ? (t?.form?.calculating ?? 'Calculating...') : (t?.form?.calculate ?? 'Calculate Lifting Index')}
+                      {calculating
+                        ? (t?.form?.calculating ?? 'Calculating...')
+                        : (t?.form?.calculate ?? 'Calculate Lifting Index')}
                     </Button>
                   )}
 
@@ -876,9 +1420,14 @@ const AddNioshModal = ({
                     <>
                       <NioshResultCard result={result} />
                       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
-                        <Button variant='text' size='small' onClick={handleCalculate} disabled={calculating}
+                        <Button
+                          variant='text'
+                          size='small'
+                          onClick={handleCalculate}
+                          disabled={calculating}
                           startIcon={<i className='ri-refresh-line' />}
-                          sx={{ color: 'text.secondary', textTransform: 'none', fontSize: '0.78rem' }}>
+                          sx={{ color: 'text.secondary', textTransform: 'none', fontSize: '0.78rem' }}
+                        >
                           {t?.form?.recalculate ?? 'Recalculate'}
                         </Button>
                       </Box>
@@ -900,35 +1449,54 @@ const AddNioshModal = ({
         {/* ── Footer ── */}
         <Box
           sx={{
-            px: 2.5, py: 1.5,
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            borderTop: '1px solid', borderColor: 'divider', flexShrink: 0, flexWrap: 'wrap', gap: 1,
-            bgcolor: theme => theme.palette.mode === 'dark'
-              ? 'rgba(var(--mui-palette-background-defaultChannel)/0.4)'
-              : 'rgba(var(--mui-palette-background-defaultChannel)/0.6)'
+            px: 2.5,
+            py: 1.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            flexShrink: 0,
+            flexWrap: 'wrap',
+            gap: 1,
+            bgcolor: theme =>
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel)/0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel)/0.6)'
           }}
         >
           {/* Left: Cancel/Back + step dots */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Button
-              variant='outlined' color='secondary' size='small'
+              variant='outlined'
+              color='secondary'
+              size='small'
               onClick={currentStep === 0 ? onClose : handleBack}
               disabled={isLoading}
-              startIcon={currentStep === 0
-                ? <i className='ri-close-line' style={{ fontSize: 14 }} />
-                : <i className={backArrow} style={{ fontSize: 14 }} />}
+              startIcon={
+                currentStep === 0 ? (
+                  <i className='ri-close-line' style={{ fontSize: 14 }} />
+                ) : (
+                  <i className={backArrow} style={{ fontSize: 14 }} />
+                )
+              }
               sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600, px: 2 }}
             >
               {currentStep === 0 ? (t?.form?.cancel ?? 'Cancel') : (t?.form?.back ?? 'Back')}
             </Button>
             <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
               {STEPS.map((_, i) => (
-                <Box key={i} sx={{
-                  width: i === currentStep ? 18 : 6, height: 6, borderRadius: '10px',
-                  transition: 'all 0.3s ease',
-                  bgcolor: i === currentStep ? 'primary.main' : i < currentStep ? 'primary.light' : 'divider',
-                  opacity: i < currentStep ? 0.6 : 1
-                }} />
+                <Box
+                  key={i}
+                  sx={{
+                    width: i === currentStep ? 18 : 6,
+                    height: 6,
+                    borderRadius: '10px',
+                    transition: 'all 0.3s ease',
+                    bgcolor: i === currentStep ? 'primary.main' : i < currentStep ? 'primary.light' : 'divider',
+                    opacity: i < currentStep ? 0.6 : 1
+                  }}
+                />
               ))}
             </Box>
           </Box>
@@ -940,12 +1508,16 @@ const AddNioshModal = ({
             </Typography>
             {!isLastStep ? (
               <Button
-                variant='contained' size='small'
+                variant='contained'
+                size='small'
                 onClick={handleNext}
                 disabled={isLoading || !isCurrentStepValid()}
                 endIcon={<i className={nextArrow} style={{ fontSize: 14 }} />}
                 sx={{
-                  borderRadius: '8px', textTransform: 'none', fontWeight: 700, px: 2.5,
+                  borderRadius: '8px',
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  px: 2.5,
                   boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel)/0.35)'
                 }}
               >
@@ -953,15 +1525,24 @@ const AddNioshModal = ({
               </Button>
             ) : (
               <Button
-                variant='contained' size='small'
+                variant='contained'
+                size='small'
                 onClick={handleSave}
                 disabled={isLoading || !hasCalculated}
-                startIcon={saving
-                  ? <CircularProgress size={13} color='inherit' />
-                  : <i className='ri-save-3-line' style={{ fontSize: 14 }} />}
+                startIcon={
+                  saving ? (
+                    <CircularProgress size={13} color='inherit' />
+                  ) : (
+                    <i className='ri-save-3-line' style={{ fontSize: 14 }} />
+                  )
+                }
                 sx={{
-                  borderRadius: '8px', textTransform: 'none', fontWeight: 700, px: 2.5,
-                  background: 'linear-gradient(135deg, var(--mui-palette-success-main), var(--mui-palette-success-dark))',
+                  borderRadius: '8px',
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  px: 2.5,
+                  background:
+                    'linear-gradient(135deg, var(--mui-palette-success-main), var(--mui-palette-success-dark))',
                   boxShadow: '0 4px 12px rgba(var(--mui-palette-success-mainChannel)/0.35)'
                 }}
               >
