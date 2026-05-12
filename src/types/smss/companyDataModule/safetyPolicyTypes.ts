@@ -196,6 +196,8 @@ export const SafetyPolicySchemaFn = (t: any) =>
       )
     ),
 
+    attachments: v.optional(v.record(v.string(), v.union([v.string(), v.instance(File), v.null_(), v.undefined_()]))),
+
     policyPdf: v.optional(v.string())
   })
 export type SafetyPolicySchema = v.InferInput<ReturnType<typeof SafetyPolicySchemaFn>>
