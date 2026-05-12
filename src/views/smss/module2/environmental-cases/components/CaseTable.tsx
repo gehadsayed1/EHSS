@@ -31,7 +31,6 @@ interface CaseTableProps {
   pagination: { pageIndex: number; pageSize: number }
   totalCount: number
   langValue: string
-  onDelete: (id: string, caseNumber: string) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
 }
@@ -43,7 +42,6 @@ const CaseTable = ({
   pagination,
   totalCount,
   langValue,
-  onDelete,
   onPageChange,
   onPageSizeChange
 }: CaseTableProps) => {
@@ -154,9 +152,6 @@ const CaseTable = ({
               </TableRow>
             ) : (
               data.map(c => {
-                const approvalPct =
-                  c.totalRequirements > 0 ? Math.round((c.approvedRequirements / c.totalRequirements) * 100) : 0
-
                 return (
                   <TableRow key={c.id} hover sx={{ cursor: 'pointer', '&:last-child td': { border: 0 } }}>
                     {/* Case number — sticky */}
@@ -210,7 +205,7 @@ const CaseTable = ({
                       </Box>
                     </TableCell>
 
-                    {/* Specialist — data localization */}
+                    {/* Specialist — shows the case creator (createdByName from API) */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                         <i
@@ -218,7 +213,7 @@ const CaseTable = ({
                           style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8, marginTop: 2 }}
                         />
                         <Typography variant='body2' fontWeight={600} color='text.primary'>
-                          {isAr ? c.safetySpecialistNameAr : c.safetySpecialistName}
+                          {c.createdByName ?? '—'}
                         </Typography>
                       </Box>
                     </TableCell>
@@ -227,7 +222,7 @@ const CaseTable = ({
                     <TableCell sx={{ py: 2, px: 2, minWidth: 160, verticalAlign: 'top' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                         <Typography variant='caption' color='text.secondary'>
-                          {c.approvedRequirements}/{c.totalRequirements}
+                          {c.completedRequirements}/{c.totalRequirements}
                         </Typography>
                         <Typography variant='caption' color='text.disabled'>
                           {t.common.approved}
@@ -235,22 +230,22 @@ const CaseTable = ({
                       </Box>
                       <LinearProgress
                         variant='determinate'
-                        value={approvalPct}
+                        value={c.completionPercentage ?? 0}
                         sx={{
                           height: 6,
                           borderRadius: 3,
                           bgcolor: 'action.hover',
                           '& .MuiLinearProgress-bar': {
                             borderRadius: 3,
-                            bgcolor: approvalPct === 100 ? 'success.main' : 'primary.main'
+                            bgcolor: c.completionPercentage === 100 ? 'success.main' : 'primary.main'
                           }
                         }}
                       />
                     </TableCell>
 
-                    {/* Status — resolved from translation system via numeric status */}
+                    {/* Status */}
                     <TableCell sx={{ py: 2, px: 2, minWidth: 110, verticalAlign: 'top' }}>
-                      <CaseStatusBadge status={c.status} size='small' />
+                      <CaseStatusBadge status={c.status} statusName={c.statusName} size='small' />
                     </TableCell>
 
                     {/* Actions — sticky */}
@@ -278,17 +273,6 @@ const CaseTable = ({
                             </IconButton>
                           </Link>
                         </Tooltip>
-                        {c.status !== 2 && (
-                          <Tooltip title={t.common.delete} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => onDelete(c.id, c.caseNumber)}
-                              sx={{ color: 'error.main' }}
-                            >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                        )}
                       </Box>
                     </TableCell>
                   </TableRow>

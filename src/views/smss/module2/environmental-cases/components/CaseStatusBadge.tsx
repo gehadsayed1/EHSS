@@ -4,19 +4,25 @@ import { Box } from '@mui/material'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 interface CaseStatusBadgeProps {
-  /** 1 = Open, 2 = Closed */
+  /** 0 = Open, 1 = Closed (confirmed from API response) */
   status: number
+  /** statusName from the API response — used as fallback when translations unavailable */
+  statusName?: string | null
   size?: 'small' | 'medium'
 }
 
-const CaseStatusBadge = ({ status, size = 'medium' }: CaseStatusBadgeProps) => {
+const CaseStatusBadge = ({ status, statusName, size = 'medium' }: CaseStatusBadgeProps) => {
   const t = useEnvironmentalTranslations()
 
-  const isOpen = status === 1
-  const isClosed = status === 2
+  const isOpen = status === 0
+  const isClosed = status === 1
 
-  // Resolve label from translation system — never from API string
-  const label = isOpen ? t.status.open : isClosed ? t.status.closed : ''
+  // Priority: translated label → API statusName → numeric fallback
+  const label = isOpen
+    ? (t?.status?.open ?? statusName ?? 'Open')
+    : isClosed
+      ? (t?.status?.closed ?? statusName ?? 'Closed')
+      : (statusName ?? String(status))
 
   return (
     <Box

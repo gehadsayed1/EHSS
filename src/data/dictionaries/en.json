@@ -136,6 +136,9 @@
       "audit_review": "Audit & Review",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
       "environmental-cases-list": "Environmental Cases",
+      "environmental-templates": "Case Templates",
+      "environmental-case-types": "Case Types",
+      "environmental-dashboard": "EHS Dashboard",
       "confined_spaces": "Confined Spaces Management",
       "emergency_evacuation": "Emergency & Evacuation Management",
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
@@ -6046,7 +6049,8 @@
         "open": "Open",
         "completed": "Completed",
         "overdue": "Overdue",
-        "approved": "Approved"
+        "approved": "Approved",
+        "rejected": "Rejected"
       },
       "actions": {
         "complete": "Complete",
@@ -6073,7 +6077,8 @@
       "labels": {
         "rejectionReason": "Rejection reason:",
         "signatureRequired": "Signature is required",
-        "rejectionRequired": "Rejection reason is required"
+        "rejectionRequired": "Rejection reason is required",
+        "dueDateRequired": "Due date is required"
       },
       "errors": {
         "completeFailed": "Failed to complete requirement",
@@ -6205,6 +6210,46 @@
       "locationArRequired": "Location (AR) is required",
       "descriptionRequired": "Description (EN) is required",
       "descriptionArRequired": "Description (AR) is required"
+    },
+    "statistics": {
+      "page": {
+        "title": "Environmental Statistics",
+        "subtitle": "Aggregate overview of environmental cases and requirements"
+      },
+      "cards": {
+        "totalCases": "Total Cases",
+        "openCases": "Open Cases",
+        "inProgressCases": "In Progress",
+        "completedCases": "Completed Cases",
+        "closedCases": "Closed Cases",
+        "totalRequirements": "Total Requirements",
+        "openRequirements": "Open Requirements",
+        "inProgressRequirements": "In Progress",
+        "completedRequirements": "Completed",
+        "approvedRequirements": "Approved",
+        "overdueRequirements": "Overdue",
+        "completionPercentage": "Completion %",
+        "requirementsCompletionPercentage": "Requirements Completion %"
+      },
+      "charts": {
+        "casesByType": "Cases by Type",
+        "noData": "No data available"
+      }
+    },
+    "reports": {
+      "overdue": {
+        "title": "Overdue Requirements",
+        "subtitle": "Requirements that have passed their due date without approval",
+        "empty": "No overdue requirements",
+        "emptyHint": "All requirements are on track",
+        "columns": {
+          "requirement": "Requirement",
+          "case": "Case",
+          "assignee": "Assignee",
+          "dueDate": "Due Date",
+          "status": "Status"
+        }
+      }
     }
   },
   "envTemplates": {

@@ -12,10 +12,12 @@
  *   - CACHE_TAGS.envTemplates → invalidated by template mutations
  */
 
+import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import EnvironmentalCasesList from '@/views/smss/module2/environmental-cases/list/EnvironmentalCasesList'
 import { fetchEnvironmentalCases, fetchEnvironmentalTemplates } from '@/server/queries/environmentalQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
+import { getDictionary } from '@/utils/getDictionary'
 import type { EnvironmentalCasesParams } from '@/server/queries/environmentalQueries'
 
 type Props = {
@@ -37,7 +39,8 @@ export default async function EnvironmentalCasesPage({ searchParams, params }: P
     to: typeof sp.to === 'string' ? sp.to : undefined
   }
 
-  const [casesResult, templatesResult] = await Promise.allSettled([
+  const [dictionaryResult, casesResult, templatesResult] = await Promise.allSettled([
+    getDictionary(lang as 'ar' | 'en'),
     fetchEnvironmentalCases(queryParams),
     fetchEnvironmentalTemplates()
   ])
@@ -55,8 +58,10 @@ export default async function EnvironmentalCasesPage({ searchParams, params }: P
   }
 
   return (
-    <LocaleProvider locale={lang as 'ar' | 'en'}>
-      <EnvironmentalCasesList initialCases={initialCases} initialTemplates={initialTemplates} />
-    </LocaleProvider>
+    <DictionaryProvider dictionary={dictionaryResult.status === 'fulfilled' ? dictionaryResult.value : {}}>
+      <LocaleProvider locale={lang as 'ar' | 'en'}>
+        <EnvironmentalCasesList initialCases={initialCases} initialTemplates={initialTemplates} />
+      </LocaleProvider>
+    </DictionaryProvider>
   )
 }

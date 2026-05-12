@@ -28,10 +28,8 @@ import {
 } from '@mui/material'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import { createTemplateAction, updateTemplateAction } from '@/server/actions/environmentalTemplateActions'
-import { getTemplateById } from '@/services/operations-safety-services/environmental'
 import type {
   EnvironmentalTemplateListItemDTO,
-  EnvironmentalTemplateDetailType,
   CaseTypeDTO,
   CreateTemplateRequirementPayload
 } from '@/services/operations-safety-services/environmental'
@@ -136,48 +134,33 @@ const AddEnvTemplateModal = ({ open, item, caseTypes, onClose, onSuccess }: Prop
   const [form, setForm] = useState(emptyForm)
   const [requirements, setRequirements] = useState<CreateTemplateRequirementPayload[]>([emptyRequirement()])
   const [saving, setSaving] = useState(false)
-  const [loadingDetail, setLoadingDetail] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  // Load full detail (with requirements) when editing
+  // Populate form when editing — item already contains full requirements array
+  // No need to call getTemplateById since both /templates and /templates/paged
+  // return the complete requirements array in the list response
   useEffect(() => {
     if (!open) return
 
     if (item) {
-      setLoadingDetail(true)
-      getTemplateById(item.id)
-        .then((detail: EnvironmentalTemplateDetailType) => {
-          setForm({
-            name: detail.name,
-            nameAr: detail.nameAr,
-            description: detail.description ?? '',
-            descriptionAr: detail.descriptionAr ?? '',
-            caseTypeId: detail.caseTypeId,
-            isActive: detail.isActive
-          })
-          setRequirements(
-            detail.requirements.length > 0
-              ? detail.requirements.map(r => ({
-                  requirement: r.description,
-                  requirementAr: r.descriptionAr,
-                  correctiveAction: '',
-                  correctiveActionAr: ''
-                }))
-              : [emptyRequirement()]
-          )
-        })
-        .catch(() => {
-          setForm({
-            name: item.name,
-            nameAr: item.nameAr,
-            description: '',
-            descriptionAr: '',
-            caseTypeId: item.caseTypeId,
-            isActive: item.isActive
-          })
-          setRequirements([emptyRequirement()])
-        })
-        .finally(() => setLoadingDetail(false))
+      setForm({
+        name: item.name,
+        nameAr: item.nameAr,
+        description: item.description ?? '',
+        descriptionAr: item.descriptionAr ?? '',
+        caseTypeId: String(item.caseTypeId),
+        isActive: item.isActive
+      })
+      setRequirements(
+        item.requirements && item.requirements.length > 0
+          ? item.requirements.map(r => ({
+              requirement: r.requirement,
+              requirementAr: r.requirementAr,
+              correctiveAction: r.correctiveAction ?? '',
+              correctiveActionAr: r.correctiveActionAr ?? ''
+            }))
+          : [emptyRequirement()]
+      )
     } else {
       setForm(emptyForm)
       setRequirements([emptyRequirement()])
@@ -254,295 +237,289 @@ const AddEnvTemplateModal = ({ open, item, caseTypes, onClose, onSuccess }: Prop
         }}
       >
         <i className='ri-file-list-3-line' style={{ fontSize: 20, color: 'var(--mui-palette-success-main)' }} />
-        <Typography variant='h6' fontWeight={700}>
+        <Typography variant='h6' fontWeight={700} component='span'>
           {isEdit ? (f?.editTitle ?? 'Edit Template') : (f?.addTitle ?? 'Add Template')}
         </Typography>
       </DialogTitle>
 
       {/* ── Content ── */}
       <DialogContent sx={{ px: 3, py: 3 }}>
-        {loadingDetail ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-            <CircularProgress />
+        <>
+          {/* Step heading */}
+          <Box sx={{ textAlign: 'center', mb: 3 }}>
+            <Box
+              sx={{
+                width: 52,
+                height: 52,
+                borderRadius: '16px',
+                background:
+                  'linear-gradient(135deg, var(--mui-palette-success-light), var(--mui-palette-success-dark))',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mx: 'auto',
+                mb: 1.5,
+                boxShadow: '0 8px 24px rgba(var(--mui-palette-success-mainChannel) / 0.35)'
+              }}
+            >
+              <i className='ri-file-list-3-line' style={{ fontSize: 24, color: 'white' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700} color='text.primary'>
+              {isEdit ? (f?.editTitle ?? 'Edit Template') : (f?.addTitle ?? 'Add Template')}
+            </Typography>
+            <Typography variant='body1' color='text.secondary' sx={{ mt: 0.5 }}>
+              {f?.subtitle ?? 'Fill in the template details in both languages'}
+            </Typography>
           </Box>
-        ) : (
-          <>
-            {/* Step heading */}
-            <Box sx={{ textAlign: 'center', mb: 3 }}>
-              <Box
-                sx={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: '16px',
-                  background:
-                    'linear-gradient(135deg, var(--mui-palette-success-light), var(--mui-palette-success-dark))',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  mx: 'auto',
-                  mb: 1.5,
-                  boxShadow: '0 8px 24px rgba(var(--mui-palette-success-mainChannel) / 0.35)'
-                }}
-              >
-                <i className='ri-file-list-3-line' style={{ fontSize: 24, color: 'white' }} />
-              </Box>
-              <Typography variant='h5' fontWeight={700} color='text.primary'>
-                {isEdit ? (f?.editTitle ?? 'Edit Template') : (f?.addTitle ?? 'Add Template')}
-              </Typography>
-              <Typography variant='body1' color='text.secondary' sx={{ mt: 0.5 }}>
-                {f?.subtitle ?? 'Fill in the template details in both languages'}
+
+          {errors._global && (
+            <Box
+              sx={{
+                mb: 2,
+                p: 1.5,
+                borderRadius: '10px',
+                bgcolor: 'error.lighter',
+                border: '1px solid',
+                borderColor: 'error.light'
+              }}
+            >
+              <Typography variant='body2' color='error.main'>
+                {errors._global}
               </Typography>
             </Box>
+          )}
 
-            {errors._global && (
-              <Box
-                sx={{
-                  mb: 2,
-                  p: 1.5,
-                  borderRadius: '10px',
-                  bgcolor: 'error.lighter',
-                  border: '1px solid',
-                  borderColor: 'error.light'
-                }}
-              >
-                <Typography variant='body2' color='error.main'>
-                  {errors._global}
-                </Typography>
-              </Box>
+          {/* ── Identity section ── */}
+          <Box sx={{ mb: 3 }}>
+            <SectionHeader
+              icon='ri-information-line'
+              color='primary'
+              title={f?.identitySection ?? 'Identity'}
+              subtitle={f?.identitySectionSubtitle ?? 'Template name and case type'}
+            />
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size='small'
+                  label={f?.name ?? 'Name (EN)'}
+                  value={form.name}
+                  onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
+                  error={!!errors.name}
+                  helperText={errors.name}
+                  sx={fieldSx}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size='small'
+                  label={f?.nameAr ?? 'Name (AR)'}
+                  value={form.nameAr}
+                  onChange={e => setForm(p => ({ ...p, nameAr: e.target.value }))}
+                  error={!!errors.nameAr}
+                  helperText={errors.nameAr}
+                  slotProps={{ htmlInput: { dir: 'rtl' } }}
+                  sx={fieldSx}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size='small'
+                  select
+                  label={f?.caseType ?? 'Case Type'}
+                  value={form.caseTypeId}
+                  onChange={e => setForm(p => ({ ...p, caseTypeId: e.target.value }))}
+                  error={!!errors.caseTypeId}
+                  helperText={errors.caseTypeId}
+                  sx={fieldSx}
+                >
+                  {caseTypes.map(ct => (
+                    <MenuItem key={ct.id} value={ct.id}>
+                      {ct.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+              {isEdit && (
+                <Grid size={{ xs: 12, sm: 6 }} sx={{ display: 'flex', alignItems: 'center' }}>
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={form.isActive}
+                        onChange={e => setForm(p => ({ ...p, isActive: e.target.checked }))}
+                        color='success'
+                      />
+                    }
+                    label={
+                      <Typography variant='body2' fontWeight={600}>
+                        {form.isActive ? (t?.common?.active ?? 'Active') : (t?.common?.inactive ?? 'Inactive')}
+                      </Typography>
+                    }
+                  />
+                </Grid>
+              )}
+            </Grid>
+          </Box>
+
+          <Divider sx={{ my: 2 }} />
+
+          {/* ── Description section ── */}
+          <Box sx={{ mb: 3 }}>
+            <SectionHeader
+              icon='ri-file-text-line'
+              color='info'
+              title={f?.descriptionSection ?? 'Description'}
+              subtitle={f?.descriptionSectionSubtitle ?? 'Optional description in both languages'}
+            />
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size='small'
+                  multiline
+                  rows={3}
+                  label={f?.description ?? 'Description (EN)'}
+                  value={form.description}
+                  onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
+                  sx={fieldSx}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size='small'
+                  multiline
+                  rows={3}
+                  label={f?.descriptionAr ?? 'Description (AR)'}
+                  value={form.descriptionAr}
+                  onChange={e => setForm(p => ({ ...p, descriptionAr: e.target.value }))}
+                  slotProps={{ htmlInput: { dir: 'rtl' } }}
+                  sx={fieldSx}
+                />
+              </Grid>
+            </Grid>
+          </Box>
+
+          <Divider sx={{ my: 2 }} />
+
+          {/* ── Requirements section ── */}
+          <Box>
+            <SectionHeader
+              icon='ri-task-line'
+              color='warning'
+              title={f?.requirementsSection ?? 'Requirements'}
+              subtitle={f?.requirementsSectionSubtitle ?? 'Define requirements auto-generated when a case is created'}
+            />
+
+            {requirements.length === 0 && (
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 2, fontStyle: 'italic' }}>
+                {f?.noRequirements ?? 'No requirements added yet'}
+              </Typography>
             )}
 
-            {/* ── Identity section ── */}
-            <Box sx={{ mb: 3 }}>
-              <SectionHeader
-                icon='ri-information-line'
-                color='primary'
-                title={f?.identitySection ?? 'Identity'}
-                subtitle={f?.identitySectionSubtitle ?? 'Template name and case type'}
-              />
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    fullWidth
-                    size='small'
-                    label={f?.name ?? 'Name (EN)'}
-                    value={form.name}
-                    onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                    error={!!errors.name}
-                    helperText={errors.name}
-                    sx={fieldSx}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    fullWidth
-                    size='small'
-                    label={f?.nameAr ?? 'Name (AR)'}
-                    value={form.nameAr}
-                    onChange={e => setForm(p => ({ ...p, nameAr: e.target.value }))}
-                    error={!!errors.nameAr}
-                    helperText={errors.nameAr}
-                    slotProps={{ htmlInput: { dir: 'rtl' } }}
-                    sx={fieldSx}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    fullWidth
-                    size='small'
-                    select
-                    label={f?.caseType ?? 'Case Type'}
-                    value={form.caseTypeId}
-                    onChange={e => setForm(p => ({ ...p, caseTypeId: e.target.value }))}
-                    error={!!errors.caseTypeId}
-                    helperText={errors.caseTypeId}
-                    sx={fieldSx}
+            {requirements.map((req, index) => (
+              <Paper
+                key={index}
+                elevation={0}
+                sx={{
+                  border: '1.5px solid',
+                  borderColor: 'divider',
+                  borderRadius: '14px',
+                  p: 2,
+                  mb: 2,
+                  bgcolor: 'action.hover'
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+                  <Typography
+                    variant='caption'
+                    fontWeight={700}
+                    color='text.secondary'
+                    sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
                   >
-                    {caseTypes.map(ct => (
-                      <MenuItem key={ct.id} value={ct.id}>
-                        {ct.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-                {isEdit && (
-                  <Grid size={{ xs: 12, sm: 6 }} sx={{ display: 'flex', alignItems: 'center' }}>
-                    <FormControlLabel
-                      control={
-                        <Switch
-                          checked={form.isActive}
-                          onChange={e => setForm(p => ({ ...p, isActive: e.target.checked }))}
-                          color='success'
-                        />
-                      }
-                      label={
-                        <Typography variant='body2' fontWeight={600}>
-                          {form.isActive ? (t?.common?.active ?? 'Active') : (t?.common?.inactive ?? 'Inactive')}
-                        </Typography>
-                      }
+                    {f?.requirementNumber ?? 'Requirement #'} {index + 1}
+                  </Typography>
+                  {requirements.length > 1 && (
+                    <Tooltip title={t?.common?.delete ?? 'Remove'}>
+                      <IconButton size='small' color='error' onClick={() => removeRequirement(index)}>
+                        <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </Box>
+
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      fullWidth
+                      size='small'
+                      multiline
+                      rows={2}
+                      label={f?.requirement ?? 'Requirement (EN)'}
+                      value={req.requirement}
+                      onChange={e => updateRequirement(index, 'requirement', e.target.value)}
+                      error={!!errors[`req_${index}_requirement`]}
+                      helperText={errors[`req_${index}_requirement`]}
+                      sx={fieldSx}
                     />
                   </Grid>
-                )}
-              </Grid>
-            </Box>
-
-            <Divider sx={{ my: 2 }} />
-
-            {/* ── Description section ── */}
-            <Box sx={{ mb: 3 }}>
-              <SectionHeader
-                icon='ri-file-text-line'
-                color='info'
-                title={f?.descriptionSection ?? 'Description'}
-                subtitle={f?.descriptionSectionSubtitle ?? 'Optional description in both languages'}
-              />
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    fullWidth
-                    size='small'
-                    multiline
-                    rows={3}
-                    label={f?.description ?? 'Description (EN)'}
-                    value={form.description}
-                    onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
-                    sx={fieldSx}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    fullWidth
-                    size='small'
-                    multiline
-                    rows={3}
-                    label={f?.descriptionAr ?? 'Description (AR)'}
-                    value={form.descriptionAr}
-                    onChange={e => setForm(p => ({ ...p, descriptionAr: e.target.value }))}
-                    slotProps={{ htmlInput: { dir: 'rtl' } }}
-                    sx={fieldSx}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Divider sx={{ my: 2 }} />
-
-            {/* ── Requirements section ── */}
-            <Box>
-              <SectionHeader
-                icon='ri-task-line'
-                color='warning'
-                title={f?.requirementsSection ?? 'Requirements'}
-                subtitle={f?.requirementsSectionSubtitle ?? 'Define requirements auto-generated when a case is created'}
-              />
-
-              {requirements.length === 0 && (
-                <Typography variant='body2' color='text.secondary' sx={{ mb: 2, fontStyle: 'italic' }}>
-                  {f?.noRequirements ?? 'No requirements added yet'}
-                </Typography>
-              )}
-
-              {requirements.map((req, index) => (
-                <Paper
-                  key={index}
-                  elevation={0}
-                  sx={{
-                    border: '1.5px solid',
-                    borderColor: 'divider',
-                    borderRadius: '14px',
-                    p: 2,
-                    mb: 2,
-                    bgcolor: 'action.hover'
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-                    <Typography
-                      variant='caption'
-                      fontWeight={700}
-                      color='text.secondary'
-                      sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
-                    >
-                      {f?.requirementNumber ?? 'Requirement #'} {index + 1}
-                    </Typography>
-                    {requirements.length > 1 && (
-                      <Tooltip title={t?.common?.delete ?? 'Remove'}>
-                        <IconButton size='small' color='error' onClick={() => removeRequirement(index)}>
-                          <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-                  </Box>
-
-                  <Grid container spacing={2}>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        fullWidth
-                        size='small'
-                        multiline
-                        rows={2}
-                        label={f?.requirement ?? 'Requirement (EN)'}
-                        value={req.requirement}
-                        onChange={e => updateRequirement(index, 'requirement', e.target.value)}
-                        error={!!errors[`req_${index}_requirement`]}
-                        helperText={errors[`req_${index}_requirement`]}
-                        sx={fieldSx}
-                      />
-                    </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        fullWidth
-                        size='small'
-                        multiline
-                        rows={2}
-                        label={f?.requirementAr ?? 'Requirement (AR)'}
-                        value={req.requirementAr}
-                        onChange={e => updateRequirement(index, 'requirementAr', e.target.value)}
-                        error={!!errors[`req_${index}_requirementAr`]}
-                        helperText={errors[`req_${index}_requirementAr`]}
-                        slotProps={{ htmlInput: { dir: 'rtl' } }}
-                        sx={fieldSx}
-                      />
-                    </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        fullWidth
-                        size='small'
-                        multiline
-                        rows={2}
-                        label={f?.correctiveAction ?? 'Corrective Action (EN)'}
-                        value={req.correctiveAction}
-                        onChange={e => updateRequirement(index, 'correctiveAction', e.target.value)}
-                        sx={fieldSx}
-                      />
-                    </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        fullWidth
-                        size='small'
-                        multiline
-                        rows={2}
-                        label={f?.correctiveActionAr ?? 'Corrective Action (AR)'}
-                        value={req.correctiveActionAr}
-                        onChange={e => updateRequirement(index, 'correctiveActionAr', e.target.value)}
-                        slotProps={{ htmlInput: { dir: 'rtl' } }}
-                        sx={fieldSx}
-                      />
-                    </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      fullWidth
+                      size='small'
+                      multiline
+                      rows={2}
+                      label={f?.requirementAr ?? 'Requirement (AR)'}
+                      value={req.requirementAr}
+                      onChange={e => updateRequirement(index, 'requirementAr', e.target.value)}
+                      error={!!errors[`req_${index}_requirementAr`]}
+                      helperText={errors[`req_${index}_requirementAr`]}
+                      slotProps={{ htmlInput: { dir: 'rtl' } }}
+                      sx={fieldSx}
+                    />
                   </Grid>
-                </Paper>
-              ))}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      fullWidth
+                      size='small'
+                      multiline
+                      rows={2}
+                      label={f?.correctiveAction ?? 'Corrective Action (EN)'}
+                      value={req.correctiveAction}
+                      onChange={e => updateRequirement(index, 'correctiveAction', e.target.value)}
+                      sx={fieldSx}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      fullWidth
+                      size='small'
+                      multiline
+                      rows={2}
+                      label={f?.correctiveActionAr ?? 'Corrective Action (AR)'}
+                      value={req.correctiveActionAr}
+                      onChange={e => updateRequirement(index, 'correctiveActionAr', e.target.value)}
+                      slotProps={{ htmlInput: { dir: 'rtl' } }}
+                      sx={fieldSx}
+                    />
+                  </Grid>
+                </Grid>
+              </Paper>
+            ))}
 
-              <Button
-                variant='outlined'
-                size='small'
-                startIcon={<i className='ri-add-line' />}
-                onClick={addRequirement}
-                sx={{ borderRadius: '10px', borderStyle: 'dashed' }}
-              >
-                {f?.addRequirement ?? 'Add Requirement'}
-              </Button>
-            </Box>
-          </>
-        )}
+            <Button
+              variant='outlined'
+              size='small'
+              startIcon={<i className='ri-add-line' />}
+              onClick={addRequirement}
+              sx={{ borderRadius: '10px', borderStyle: 'dashed' }}
+            >
+              {f?.addRequirement ?? 'Add Requirement'}
+            </Button>
+          </Box>
+        </>
       </DialogContent>
 
       {/* ── Actions ── */}
@@ -553,7 +530,7 @@ const AddEnvTemplateModal = ({ open, item, caseTypes, onClose, onSuccess }: Prop
         <Button
           variant='contained'
           onClick={handleSave}
-          disabled={saving || loadingDetail}
+          disabled={saving}
           startIcon={saving ? <CircularProgress size={14} color='inherit' /> : undefined}
           sx={{
             borderRadius: '10px',

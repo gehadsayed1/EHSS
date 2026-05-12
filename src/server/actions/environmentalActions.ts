@@ -20,7 +20,6 @@
  * Invalidation map:
  *   createCaseAction          → envCases
  *   updateCaseAction          → envCases, envCaseById(id)
- *   deleteCaseAction          → envCases, envCaseById(id)
  *   closeCaseAction           → envCases, envCaseById(id), envStatistics
  *   assignRequirementAction   → envCaseById(caseId), envRequirementsByCase(caseId)
  *   completeRequirementAction → envCaseById(caseId), envRequirementsByCase(caseId)
@@ -89,23 +88,6 @@ export async function updateCaseAction(id: string, payload: UpdateCasePayload) {
 }
 
 /**
- * Delete an EHS case.
- */
-export async function deleteCaseAction(id: string) {
-  try {
-    await serverFetch<void>(EP.cases.delete(id), { method: 'DELETE' })
-
-    updateTag(CACHE_TAGS.envCases)
-    updateTag(CACHE_TAGS.envCaseById(id))
-
-    return { success: true }
-  } catch (error) {
-    console.error('[environmentalActions] deleteCaseAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
-  }
-}
-
-/**
  * Close an EHS case.
  * Backend enforces: fails if any requirement is not approved.
  */
@@ -130,9 +112,9 @@ export async function closeCaseAction(id: string, payload: CloseCasePayload) {
 // ─── Requirement Actions ──────────────────────────────────────────────────────
 
 /**
- * Assign a requirement to a user or department, set due date, and optionally
- * update corrective action text.
- * API contract: { correctiveAction?, correctiveActionAr?, assignedToUserId?, assignedToDepartmentId?, dueDate }
+ * Assign a requirement to a user or department, optionally set due date and corrective action.
+ * Schema: UpdateEnvironmentalRequirementDto — all fields nullable/optional.
+ * API contract: { correctiveAction?, correctiveActionAr?, assignedToUserId?, assignedToDepartmentId?, dueDate? }
  */
 export async function assignRequirementAction(id: string, caseId: string, payload: AssignRequirementPayload) {
   try {
@@ -154,6 +136,7 @@ export async function assignRequirementAction(id: string, caseId: string, payloa
 /**
  * Mark a requirement as completed (employee action).
  * API contract: { executorSignature, notes }
+ * Backend enforces: only the assigned user can complete. Returns 400 if not assigned.
  */
 export async function completeRequirementAction(id: string, caseId: string, payload: CompleteRequirementPayload) {
   try {
@@ -167,8 +150,13 @@ export async function completeRequirementAction(id: string, caseId: string, payl
 
     return { success: true, data: result }
   } catch (error) {
-    console.error('[environmentalActions] completeRequirementAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    // Surface the backend's assignment error as a clean user-facing message
+    const userMessage = message.includes('not assigned')
+      ? 'You are not assigned to this requirement. Only the assigned user can complete it.'
+      : message
+    console.error('[environmentalActions] completeRequirementAction failed:', message)
+    return { success: false, error: userMessage }
   }
 }
 

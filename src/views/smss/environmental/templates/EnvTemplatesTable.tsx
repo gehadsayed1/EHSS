@@ -127,7 +127,7 @@ const EnvTemplatesTable = ({
                   </TableCell>
                   <TableCell sx={{ py: 1.5 }} align='center'>
                     <Chip
-                      label={row.requirementsCount}
+                      label={row.requirements?.length ?? 0}
                       size='small'
                       variant='outlined'
                       color='info'

@@ -175,6 +175,7 @@ export interface EnvironmentalTranslations {
       completed: string
       overdue: string
       approved: string
+      rejected?: string
     }
     actions: {
       complete: string
@@ -202,6 +203,7 @@ export interface EnvironmentalTranslations {
       rejectionReason: string
       signatureRequired: string
       rejectionRequired: string
+      dueDateRequired?: string
     }
     errors: {
       completeFailed: string

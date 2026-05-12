@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { Box, TextField, Button, IconButton, Typography, Chip, Autocomplete, InputAdornment } from '@mui/material'
 import type { EnvironmentalTemplateListItemDTO } from '@/services/operations-safety-services/environmental'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
@@ -39,6 +39,9 @@ const DebouncedInput = ({
 } & Omit<React.ComponentProps<typeof TextField>, 'onChange'>) => {
   const [value, setValue] = useState(initialValue)
   const isMounted = useRef(false)
+  // Keep onChange stable via ref — never put it in effect deps
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
 
   useEffect(() => {
     setValue(initialValue)
@@ -49,9 +52,9 @@ const DebouncedInput = ({
       isMounted.current = true
       return
     }
-    const timer = setTimeout(() => onChange(value), debounce)
+    const timer = setTimeout(() => onChangeRef.current(value), debounce)
     return () => clearTimeout(timer)
-  }, [value, debounce, onChange])
+  }, [value, debounce]) // ← onChange intentionally excluded via ref
 
   return (
     <TextField
@@ -124,6 +127,33 @@ const CaseTableFilters = ({
     (filters.to ? 1 : 0)
 
   const hasActive = activeCount > 0
+
+  // Stable callbacks — prevent DebouncedInput's useEffect from firing on every render
+  const handleSearchChange = useCallback(
+    (v: string) => onFiltersChange({ ...filters, searchTerm: v }),
+    [filters, onFiltersChange]
+  )
+  const handleSearchClear = useCallback(
+    () => onFiltersChange({ ...filters, searchTerm: '' }),
+    [filters, onFiltersChange]
+  )
+  const handleStatusChange = useCallback(
+    (_: unknown, v: { value: string; label: string } | null) => onFiltersChange({ ...filters, status: v?.value ?? '' }),
+    [filters, onFiltersChange]
+  )
+  const handleCaseTypeChange = useCallback(
+    (_: unknown, v: { value: string; label: string } | null) =>
+      onFiltersChange({ ...filters, caseTypeId: v?.value ?? '' }),
+    [filters, onFiltersChange]
+  )
+  const handleFromChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => onFiltersChange({ ...filters, from: e.target.value }),
+    [filters, onFiltersChange]
+  )
+  const handleToChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => onFiltersChange({ ...filters, to: e.target.value }),
+    [filters, onFiltersChange]
+  )
 
   return (
     <Box
@@ -203,7 +233,7 @@ const CaseTableFilters = ({
             fullWidth
             placeholder={t.filter.searchPlaceholder}
             value={filters.searchTerm}
-            onChange={v => onFiltersChange({ ...filters, searchTerm: v })}
+            onChange={handleSearchChange}
             InputProps={{
               startAdornment: (
                 <InputAdornment position='start'>
@@ -212,12 +242,7 @@ const CaseTableFilters = ({
               ),
               endAdornment: filters.searchTerm ? (
                 <InputAdornment position='end'>
-                  <IconButton
-                    size='small'
-                    onClick={() => onFiltersChange({ ...filters, searchTerm: '' })}
-                    edge='end'
-                    sx={{ p: 0.25 }}
-                  >
+                  <IconButton size='small' onClick={handleSearchClear} edge='end' sx={{ p: 0.25 }}>
                     <i className='ri-close-line' style={{ fontSize: 14 }} />
                   </IconButton>
                 </InputAdornment>
@@ -243,7 +268,7 @@ const CaseTableFilters = ({
             getOptionLabel={o => o.label}
             isOptionEqualToValue={(o, v) => o.value === v.value}
             value={selectedStatus}
-            onChange={(_, v) => onFiltersChange({ ...filters, status: v?.value ?? '' })}
+            onChange={handleStatusChange}
             disableClearable
             renderInput={params => (
               <TextField {...params} placeholder={t.filter.allStatuses} sx={makeFieldSx(!!filters.status)} />
@@ -267,7 +292,7 @@ const CaseTableFilters = ({
             getOptionLabel={o => o.label}
             isOptionEqualToValue={(o, v) => o.value === v.value}
             value={selectedType}
-            onChange={(_, v) => onFiltersChange({ ...filters, caseTypeId: v?.value ?? '' })}
+            onChange={handleCaseTypeChange}
             disableClearable
             renderInput={params => (
               <TextField {...params} placeholder={t.filter.allTypes} sx={makeFieldSx(!!filters.caseTypeId)} />
@@ -289,7 +314,7 @@ const CaseTableFilters = ({
             size='small'
             type='date'
             value={filters.from}
-            onChange={e => onFiltersChange({ ...filters, from: e.target.value })}
+            onChange={handleFromChange}
             slotProps={{ inputLabel: { shrink: true } }}
             sx={makeFieldSx(!!filters.from)}
           />
@@ -309,7 +334,7 @@ const CaseTableFilters = ({
             size='small'
             type='date'
             value={filters.to}
-            onChange={e => onFiltersChange({ ...filters, to: e.target.value })}
+            onChange={handleToChange}
             slotProps={{ inputLabel: { shrink: true } }}
             sx={makeFieldSx(!!filters.to)}
           />
@@ -323,7 +348,7 @@ const CaseTableFilters = ({
             <Chip
               size='small'
               label={`${t.filter.chips.search}: "${filters.searchTerm}"`}
-              onDelete={() => onFiltersChange({ ...filters, searchTerm: '' })}
+              onDelete={handleSearchClear}
               color='primary'
               variant='outlined'
               sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}

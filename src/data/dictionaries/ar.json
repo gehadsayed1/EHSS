@@ -136,6 +136,9 @@
       "audit_review": "المراجعة والتدقيق",
       "ehs_management": "السلامة البيئية والصحة المهنية",
       "environmental-cases-list": "الحالات البيئية والمهنية",
+      "environmental-templates": "قوالب الحالات",
+      "environmental-case-types": "أنواع الحالات",
+      "environmental-dashboard": "لوحة تحكم البيئة",
       "confined_spaces": "إدارة الأماكن المغلقة",
       "emergency_evacuation": "الطوارئ والإخلاء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
@@ -6003,7 +6006,8 @@
         "open": "مفتوح",
         "completed": "مكتمل",
         "overdue": "متأخر",
-        "approved": "معتمد"
+        "approved": "معتمد",
+        "rejected": "مرفوض"
       },
       "actions": {
         "complete": "إكمال",
@@ -6030,7 +6034,8 @@
       "labels": {
         "rejectionReason": "سبب الرفض:",
         "signatureRequired": "التوقيع مطلوب",
-        "rejectionRequired": "سبب الرفض مطلوب"
+        "rejectionRequired": "سبب الرفض مطلوب",
+        "dueDateRequired": "تاريخ الاستحقاق مطلوب"
       },
       "errors": {
         "completeFailed": "فشل إكمال المتطلب",
@@ -6162,6 +6167,46 @@
       "locationArRequired": "الموقع (عربي) مطلوب",
       "descriptionRequired": "الوصف (إنجليزي) مطلوب",
       "descriptionArRequired": "الوصف (عربي) مطلوب"
+    },
+    "statistics": {
+      "page": {
+        "title": "إحصائيات البيئة",
+        "subtitle": "نظرة إجمالية على الحالات البيئية والمتطلبات"
+      },
+      "cards": {
+        "totalCases": "إجمالي الحالات",
+        "openCases": "الحالات المفتوحة",
+        "inProgressCases": "قيد التنفيذ",
+        "completedCases": "الحالات المكتملة",
+        "closedCases": "الحالات المغلقة",
+        "totalRequirements": "إجمالي المتطلبات",
+        "openRequirements": "المتطلبات المفتوحة",
+        "inProgressRequirements": "قيد التنفيذ",
+        "completedRequirements": "مكتملة",
+        "approvedRequirements": "معتمدة",
+        "overdueRequirements": "متأخرة",
+        "completionPercentage": "نسبة الإنجاز",
+        "requirementsCompletionPercentage": "نسبة إنجاز المتطلبات"
+      },
+      "charts": {
+        "casesByType": "الحالات حسب النوع",
+        "noData": "لا توجد بيانات"
+      }
+    },
+    "reports": {
+      "overdue": {
+        "title": "المتطلبات المتأخرة",
+        "subtitle": "المتطلبات التي تجاوزت تاريخ الاستحقاق دون اعتماد",
+        "empty": "لا توجد متطلبات متأخرة",
+        "emptyHint": "جميع المتطلبات في موعدها",
+        "columns": {
+          "requirement": "المتطلب",
+          "case": "الحالة",
+          "assignee": "المسؤول",
+          "dueDate": "تاريخ الاستحقاق",
+          "status": "الحالة"
+        }
+      }
     }
   },
   "envTemplates": {

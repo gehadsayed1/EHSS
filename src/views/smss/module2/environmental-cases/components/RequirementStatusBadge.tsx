@@ -4,7 +4,13 @@ import { Box } from '@mui/material'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
 interface RequirementStatusBadgeProps {
-  /** 1 = Open, 2 = Completed, 3 = Overdue, 4 = Approved */
+  /**
+   * 1 = Open
+   * 2 = Completed
+   * 3 = Overdue
+   * 4 = Approved
+   * 5 = Rejected  ← confirmed from API response
+   */
   status: number
   size?: 'small' | 'medium'
 }
@@ -16,8 +22,8 @@ const RequirementStatusBadge = ({ status, size = 'medium' }: RequirementStatusBa
   const isCompleted = status === 2
   const isOverdue = status === 3
   const isApproved = status === 4
+  const isRejected = status === 5
 
-  // Resolve label from translation system — never from API string
   const label = isOpen
     ? t.requirements.status.open
     : isCompleted
@@ -26,7 +32,9 @@ const RequirementStatusBadge = ({ status, size = 'medium' }: RequirementStatusBa
         ? t.requirements.status.overdue
         : isApproved
           ? t.requirements.status.approved
-          : ''
+          : isRejected
+            ? (t.requirements.status.rejected ?? 'Rejected')
+            : ''
 
   return (
     <Box
@@ -42,19 +50,25 @@ const RequirementStatusBadge = ({ status, size = 'medium' }: RequirementStatusBa
         fontWeight: 700,
         whiteSpace: 'nowrap',
         ...(isOpen && { color: 'info.dark', bgcolor: 'info.lighter' }),
-        ...(isCompleted && { color: 'success.dark', bgcolor: 'success.lighter' }),
+        ...(isCompleted && { color: 'primary.dark', bgcolor: 'primary.lighter' }),
         ...(isOverdue && { color: 'error.dark', bgcolor: 'error.lighter' }),
         ...(isApproved && { color: 'success.dark', bgcolor: 'success.lighter' }),
+        ...(isRejected && { color: 'error.dark', bgcolor: 'error.lighter' }),
         ...(!isOpen &&
           !isCompleted &&
           !isOverdue &&
-          !isApproved && { color: 'text.secondary', bgcolor: 'action.hover' })
+          !isApproved &&
+          !isRejected && {
+            color: 'text.secondary',
+            bgcolor: 'action.hover'
+          })
       }}
     >
       {isOpen && <i className='ri-time-line' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
       {isCompleted && <i className='ri-checkbox-circle-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
       {isOverdue && <i className='ri-alarm-warning-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
       {isApproved && <i className='ri-shield-check-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
+      {isRejected && <i className='ri-close-circle-fill' style={{ fontSize: size === 'small' ? 12 : 14 }} />}
       {label}
     </Box>
   )

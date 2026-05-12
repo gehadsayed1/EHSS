@@ -23,9 +23,13 @@ import type {
   EnvironmentalTemplateListItemDTO,
   EnvironmentalTemplateDetailType,
   EnvironmentalCasesParams,
+  EnvironmentalRequirementsParams,
+  EnvironmentalTemplatesParams,
+  EnvironmentalCaseTypesParams,
   EnvironmentalCaseStatistics,
   CaseTypeDetailType,
-  CaseTypeListResponse
+  CaseTypeListResponse,
+  RequirementType
 } from '@/services/operations-safety-services/environmental'
 
 const EP = ENDPOINT_PATHS.operationsSafety.environmental
@@ -37,8 +41,12 @@ export type {
   EnvironmentalTemplateListItemDTO,
   EnvironmentalTemplateDetailType,
   EnvironmentalCasesParams,
+  EnvironmentalRequirementsParams,
+  EnvironmentalTemplatesParams,
+  EnvironmentalCaseTypesParams,
   CaseTypeDetailType,
-  CaseTypeListResponse
+  CaseTypeListResponse,
+  RequirementType
 }
 
 /**
@@ -49,6 +57,8 @@ export async function fetchEnvironmentalCases(params: EnvironmentalCasesParams =
   const query = buildQuery({
     Page: params.Page,
     PageSize: params.PageSize,
+    SortBy: params.SortBy,
+    SortOrder: params.SortOrder,
     SearchTerm: params.SearchTerm,
     status: params.status,
     caseTypeId: params.caseTypeId,
@@ -82,6 +92,48 @@ export async function fetchEnvironmentalTemplates(): Promise<EnvironmentalTempla
 }
 
 /**
+ * Fetch paginated EHS templates for the admin list.
+ * Tagged with CACHE_TAGS.envTemplates — invalidated by template mutations.
+ */
+export async function fetchEnvironmentalTemplatesPaged(params: EnvironmentalTemplatesParams = {}): Promise<{
+  items: EnvironmentalTemplateListItemDTO[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}> {
+  const query = buildQuery(params)
+  const raw = await serverFetch<
+    | {
+        items: EnvironmentalTemplateListItemDTO[]
+        totalCount: number
+        page: number
+        pageSize: number
+        totalPages: number
+        hasPreviousPage: boolean
+        hasNextPage: boolean
+      }
+    | EnvironmentalTemplateListItemDTO[]
+  >(`${EP.templates.listPaged}${query}`, {
+    next: { tags: [CACHE_TAGS.envTemplates] }
+  })
+  if (Array.isArray(raw)) {
+    return {
+      items: raw,
+      totalCount: raw.length,
+      page: 1,
+      pageSize: raw.length || 10,
+      totalPages: 1,
+      hasPreviousPage: false,
+      hasNextPage: false
+    }
+  }
+  return raw
+}
+
+/**
  * Fetch a single EHS template by ID — returns full detail with requirements.
  * Tagged with CACHE_TAGS.envTemplates — invalidated by template mutations.
  */
@@ -102,16 +154,76 @@ export async function fetchEnvironmentalStatistics(): Promise<EnvironmentalCaseS
 }
 
 /**
+ * Fetch overdue requirements report.
+ * Tagged with CACHE_TAGS.envStatistics — invalidated by requirement mutations.
+ */
+export async function fetchOverdueReport(): Promise<RequirementType[]> {
+  return serverFetch<RequirementType[]>(EP.statistics.overdue, {
+    next: { tags: [CACHE_TAGS.envStatistics] }
+  })
+}
+
+/**
+ * Fetch paginated requirements for a specific case.
+ * Tagged with CACHE_TAGS.envRequirementsByCase(caseId).
+ */
+export async function fetchRequirementsByCasePaged(
+  caseId: string,
+  params: EnvironmentalRequirementsParams = {}
+): Promise<{
+  items: RequirementType[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}> {
+  const query = buildQuery(params)
+  const raw = await serverFetch<
+    | {
+        items: RequirementType[]
+        totalCount: number
+        page: number
+        pageSize: number
+        totalPages: number
+        hasPreviousPage: boolean
+        hasNextPage: boolean
+      }
+    | RequirementType[]
+  >(`${EP.requirements.listByCasePaged(caseId)}${query}`, {
+    next: { tags: [CACHE_TAGS.envRequirementsByCase(caseId)] }
+  })
+  if (Array.isArray(raw)) {
+    return {
+      items: raw,
+      totalCount: raw.length,
+      page: 1,
+      pageSize: raw.length || 10,
+      totalPages: 1,
+      hasPreviousPage: false,
+      hasNextPage: false
+    }
+  }
+  return raw
+}
+
+/**
+ * Fetch a single requirement by ID.
+ * Tagged with CACHE_TAGS.envRequirements — invalidated by requirement mutations.
+ */
+export async function fetchRequirementById(requirementId: string): Promise<RequirementType> {
+  return serverFetch<RequirementType>(EP.requirements.detail(requirementId), {
+    next: { tags: [CACHE_TAGS.envRequirements] }
+  })
+}
+
+/**
  * Fetch paginated EHS case types for the admin list.
  * Tagged with CACHE_TAGS.envCaseTypes — invalidated by case type mutations.
  */
-export async function fetchCaseTypesPaged(params?: {
-  Page?: number
-  PageSize?: number
-  SearchTerm?: string
-  isActive?: boolean
-}): Promise<CaseTypeListResponse> {
-  const query = buildQuery(params ?? {})
+export async function fetchCaseTypesPaged(params: EnvironmentalCaseTypesParams = {}): Promise<CaseTypeListResponse> {
+  const query = buildQuery(params)
   const raw = await serverFetch<CaseTypeListResponse | CaseTypeDetailType[]>(`${EP.caseTypes.listPaged}${query}`, {
     next: { tags: [CACHE_TAGS.envCaseTypes] }
   })
@@ -127,4 +239,14 @@ export async function fetchCaseTypesPaged(params?: {
     }
   }
   return raw
+}
+
+/**
+ * Fetch a single EHS case type by ID.
+ * Tagged with CACHE_TAGS.envCaseTypes — invalidated by case type mutations.
+ */
+export async function fetchCaseTypeById(id: string): Promise<CaseTypeDetailType> {
+  return serverFetch<CaseTypeDetailType>(EP.caseTypes.detail(id), {
+    next: { tags: [CACHE_TAGS.envCaseTypes] }
+  })
 }

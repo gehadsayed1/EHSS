@@ -24,7 +24,17 @@ import {
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useTheme, alpha } from '@mui/material/styles'
-import { ArrowLeft, ArrowRight, Leaf, Lock, Activity } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Leaf,
+  Lock,
+  Activity,
+  CheckCircle2,
+  ShieldCheck,
+  XCircle,
+  UserCheck
+} from 'lucide-react'
 
 import { CaseDetailProvider } from './EnvironmentalCaseDetailContext'
 import CaseOverviewContent from './CaseOverviewContent'
@@ -37,6 +47,8 @@ import { getCaseById } from '@/services/operations-safety-services/environmental
 import type { CaseDetailType } from '@/services/operations-safety-services/environmental'
 import { useToast } from '../../useToast'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
+import type { User } from '@/services/usersService'
+import type { Department } from '@/server/queries/lookupQueries'
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 
@@ -52,38 +64,124 @@ const CaseTimeline = ({
   const theme = useTheme()
   const tl = t.detail.timeline
 
-  const events = [
-    {
-      key: 'created',
-      icon: Leaf,
-      color: 'success' as const,
-      title: tl.caseCreated,
-      timestamp: caseData.createdAt,
-      // Interpolate data values into translated template string
-      description: tl.caseCreatedDesc
-        .replace('{number}', caseData.caseNumber)
-        .replace(
-          '{name}',
-          isAr ? caseData.safetySpecialistNameAr || caseData.safetySpecialistName : caseData.safetySpecialistName
-        )
-    },
-    ...(caseData.status === 2 && caseData.closedAt
-      ? [
-          {
-            key: 'closed',
-            icon: Lock,
-            color: 'info' as const,
-            title: tl.caseClosed,
-            timestamp: caseData.closedAt,
-            description: tl.caseClosedDesc.replace(
-              '{name}',
-              isAr ? caseData.closedByNameAr || caseData.closedByName || '—' : caseData.closedByName || '—'
-            )
-          }
-        ]
-      : [])
-  ]
+  // ── Build event list ───────────────────────────────────────────────────────
+  type TimelineEvent = {
+    key: string
+    icon: React.ElementType
+    color: 'success' | 'info' | 'warning' | 'error' | 'primary'
+    title: string
+    subtitle?: string
+    timestamp: string
+    description: string
+    signature?: string | null
+  }
 
+  const events: TimelineEvent[] = []
+
+  // 1. Case created
+  events.push({
+    key: 'created',
+    icon: Leaf,
+    color: 'success',
+    title: tl.caseCreated,
+    timestamp: caseData.createdAt,
+    description: tl.caseCreatedDesc
+      .replace('{number}', caseData.caseNumber)
+      .replace('{name}', caseData.createdByName ?? '—')
+  })
+
+  // 2. Per-requirement lifecycle events (sorted by timestamp)
+  const reqEvents: TimelineEvent[] = []
+
+  for (const req of caseData.requirements ?? []) {
+    const reqLabel = isAr ? req.requirementAr || req.requirement : req.requirement
+
+    // Assigned event — infer from assignedToUserId/Dept being set
+    if (req.assignedToUserId || req.assignedToDepartmentId) {
+      const assignee = isAr
+        ? req.assignedToUserNameAr ||
+          req.assignedToDepartmentNameAr ||
+          req.assignedToUserName ||
+          req.assignedToDepartmentName
+        : req.assignedToUserName || req.assignedToDepartmentName
+      reqEvents.push({
+        key: `req-assigned-${req.id}`,
+        icon: UserCheck,
+        color: 'primary',
+        title: isAr ? 'تم إسناد المتطلب' : 'Requirement Assigned',
+        subtitle: reqLabel,
+        timestamp: req.updatedAt ?? req.createdAt,
+        description: isAr ? `تم إسناد المتطلب إلى: ${assignee ?? '—'}` : `Assigned to: ${assignee ?? '—'}`
+      })
+    }
+
+    // Completed event
+    if (req.completedAt && req.executorSignature) {
+      reqEvents.push({
+        key: `req-completed-${req.id}`,
+        icon: CheckCircle2,
+        color: 'info',
+        title: isAr ? 'تم تنفيذ المتطلب' : 'Requirement Completed',
+        subtitle: reqLabel,
+        timestamp: req.completedAt,
+        description: req.notes
+          ? isAr
+            ? req.notesAr || req.notes
+            : req.notes
+          : isAr
+            ? 'تم التنفيذ بتوقيع المنفذ'
+            : 'Completed with executor signature',
+        signature: req.executorSignature
+      })
+    }
+
+    // Rejected event — status=5 confirmed from API
+    if (req.status === 5 && req.rejectionReason) {
+      reqEvents.push({
+        key: `req-rejected-${req.id}`,
+        icon: XCircle,
+        color: 'error',
+        title: isAr ? 'تم رفض المتطلب' : 'Requirement Rejected',
+        subtitle: reqLabel,
+        timestamp: req.updatedAt ?? req.completedAt ?? req.createdAt,
+        description: `${isAr ? 'سبب الرفض: ' : 'Rejection reason: '}${req.rejectionReason}`,
+        signature: req.approverSignature ?? undefined
+      })
+    }
+
+    // Approved event — status=4
+    if (req.status === 4 && req.approverSignature) {
+      reqEvents.push({
+        key: `req-approved-${req.id}`,
+        icon: ShieldCheck,
+        color: 'success',
+        title: isAr ? 'تم اعتماد المتطلب' : 'Requirement Approved',
+        subtitle: reqLabel,
+        timestamp: req.updatedAt ?? req.completedAt ?? req.createdAt,
+        description: isAr ? 'تم الاعتماد بتوقيع المدير' : 'Approved with manager signature',
+        signature: req.approverSignature
+      })
+    }
+  }
+
+  // Sort requirement events by timestamp ascending
+  reqEvents.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+  events.push(...reqEvents)
+
+  // 3. Case closed
+  if (caseData.status === 1 && caseData.signedAt) {
+    events.push({
+      key: 'closed',
+      icon: Lock,
+      color: 'info',
+      title: tl.caseClosed,
+      timestamp: caseData.signedAt,
+      description: tl.caseClosedDesc.replace('{name}', caseData.createdByName ?? '—'),
+      signature: caseData.signature ?? null
+    })
+  }
+
+  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <Box sx={{ pb: 2 }}>
       <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -102,22 +200,26 @@ const CaseTimeline = ({
         const Icon = ev.icon
         const accentMain = theme.palette[ev.color].main
         const isLast = idx === events.length - 1
+
         return (
           <Box key={ev.key} sx={{ position: 'relative', mb: isLast ? 0 : 4 }}>
+            {/* Connector line */}
             {!isLast && (
               <Box
                 sx={{
                   position: 'absolute',
-                  left: 28,
+                  left: 27,
                   top: 56,
                   bottom: -32,
                   width: 2,
-                  background: `linear-gradient(to bottom, ${accentMain}30, transparent)`,
+                  background: `linear-gradient(to bottom, ${accentMain}40, transparent)`,
                   zIndex: 0
                 }}
               />
             )}
+
             <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+              {/* Icon node */}
               <Box
                 sx={{
                   flexShrink: 0,
@@ -127,17 +229,19 @@ const CaseTimeline = ({
                   width: 56,
                   height: 56,
                   borderRadius: '14px',
-                  background: `linear-gradient(135deg, ${accentMain}15, ${accentMain}05)`,
-                  border: `2px solid ${alpha(accentMain, 0.2)}`,
+                  background: `linear-gradient(135deg, ${accentMain}18, ${accentMain}06)`,
+                  border: `2px solid ${alpha(accentMain, 0.25)}`,
                   boxShadow: `0 4px 12px ${alpha(accentMain, 0.15)}`
                 }}
               >
                 <Icon size={22} style={{ color: accentMain }} />
               </Box>
+
+              {/* Event card */}
               <Box
                 sx={{
                   flex: 1,
-                  p: 3,
+                  p: 2.5,
                   borderRadius: '14px',
                   border: '1px solid',
                   borderColor: 'divider',
@@ -151,15 +255,27 @@ const CaseTimeline = ({
                     left: 0,
                     right: 0,
                     height: '3px',
-                    background: `linear-gradient(90deg, ${accentMain}, ${alpha(accentMain, 0.4)})`
+                    background: `linear-gradient(90deg, ${accentMain}, ${alpha(accentMain, 0.3)})`
                   }
                 }}
               >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                  <Typography variant='subtitle1' fontWeight={700} color={`${ev.color}.dark`}>
-                    {ev.title}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary'>
+                {/* Header row */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.75 }}>
+                  <Box>
+                    <Typography variant='subtitle2' fontWeight={700} color={`${ev.color}.dark`}>
+                      {ev.title}
+                    </Typography>
+                    {ev.subtitle && (
+                      <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>
+                        {ev.subtitle}
+                      </Typography>
+                    )}
+                  </Box>
+                  <Typography
+                    variant='caption'
+                    color='text.disabled'
+                    sx={{ whiteSpace: 'nowrap', ml: 2, flexShrink: 0 }}
+                  >
                     {new Date(ev.timestamp).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
                       year: 'numeric',
                       month: 'short',
@@ -169,9 +285,73 @@ const CaseTimeline = ({
                     })}
                   </Typography>
                 </Box>
+
+                {/* Description */}
                 <Typography variant='body2' color='text.secondary'>
                   {ev.description}
                 </Typography>
+
+                {/* Signature image */}
+                {ev.signature && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 1.5,
+                      mt: 2,
+                      pt: 2,
+                      borderTop: `1px solid ${alpha(accentMain, 0.15)}`
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '50%',
+                        bgcolor: alpha(accentMain, 0.1),
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}
+                    >
+                      <i className='ri-pen-nib-line' style={{ fontSize: 13, color: accentMain }} />
+                    </Box>
+                    <Box>
+                      <Typography
+                        variant='caption'
+                        sx={{
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.5px',
+                          fontSize: '0.6rem',
+                          color: 'text.disabled',
+                          display: 'block',
+                          mb: 0.5
+                        }}
+                      >
+                        {isAr ? 'التوقيع' : 'Signature'}
+                      </Typography>
+                      <Box
+                        sx={{
+                          display: 'inline-block',
+                          p: 1,
+                          borderRadius: 1.5,
+                          bgcolor: '#fff',
+                          border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                          lineHeight: 0
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={ev.signature}
+                          alt='signature'
+                          style={{ maxHeight: 56, maxWidth: 180, display: 'block', objectFit: 'contain' }}
+                        />
+                      </Box>
+                    </Box>
+                  </Box>
+                )}
               </Box>
             </Box>
           </Box>
@@ -183,9 +363,13 @@ const CaseTimeline = ({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-type Props = { initialCase: CaseDetailType }
+type Props = {
+  initialCase: CaseDetailType
+  ssrUsers?: User[]
+  ssrDepartments?: Department[]
+}
 
-const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
+const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = [] }: Props) => {
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
@@ -220,8 +404,9 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
     }
   }, [caseData.id])
 
-  const allApproved =
-    caseData.requirements.length > 0 && caseData.requirements.every(r => r.status === 4 || r.approverSignature)
+  // All requirements must be status=4 (Approved) for the case to be closeable.
+  // Status=5 (Rejected) blocks closure — admin must force-approve or re-assign first.
+  const allApproved = caseData.requirements.length > 0 && caseData.requirements.every(r => r.status === 4)
 
   const handleCloseCase = async () => {
     if (!closeSignature) {
@@ -245,7 +430,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
     }
   }
 
-  const approvedCount = caseData.requirements.filter(r => r.approverSignature || r.status === 4).length
+  const approvedCount = caseData.requirements.filter(r => r.status === 4).length
   const totalCount = caseData.requirements.length
   const stats = t.detail.requirementsStats
 
@@ -286,12 +471,13 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                       <Typography variant='body2' color='text.secondary'>
                         {isAr ? caseData.caseTypeNameAr : caseData.caseTypeName}
                       </Typography>
-                      <CaseStatusBadge status={caseData.status} size='small' />
+                      <CaseStatusBadge status={caseData.status} statusName={caseData.statusName} size='small' />
                     </Box>
                   </Box>
                 </Stack>
 
-                {caseData.status === 1 && (
+                {/* status 0 = Open per API — only show close button when open */}
+                {caseData.status === 0 && (
                   <Button
                     variant='contained'
                     color='error'
@@ -376,12 +562,17 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                         {
                           label: stats.completed,
                           value: caseData.requirements.filter(r => r.status === 2).length,
-                          color: 'info.main'
+                          color: 'primary.main'
                         },
                         { label: stats.approved, value: approvedCount, color: 'success.main' },
                         {
                           label: stats.overdue,
                           value: caseData.requirements.filter(r => r.status === 3).length,
+                          color: 'warning.main'
+                        },
+                        {
+                          label: isAr ? 'مرفوض' : 'Rejected',
+                          value: caseData.requirements.filter(r => r.status === 5).length,
                           color: 'error.main'
                         }
                       ].map(stat => (
@@ -415,6 +606,8 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
                           key={req.id}
                           requirement={req}
                           caseId={caseData.id}
+                          ssrUsers={ssrUsers}
+                          ssrDepartments={ssrDepartments}
                           onSuccess={refreshCase}
                         />
                       ))
@@ -438,24 +631,35 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
         </DialogTitle>
         <DialogContent dividers sx={{ py: 3 }}>
           {!allApproved && (
-            <Alert severity='warning' sx={{ mb: 3, borderRadius: '10px' }}>
-              {t.closeCase.warning.replace('{count}', String(totalCount - approvedCount))}
+            <Alert severity='error' sx={{ mb: 3, borderRadius: '10px' }}>
+              <Typography variant='body2' fontWeight={700} sx={{ mb: 0.5 }}>
+                {isAr ? 'لا يمكن إغلاق الحالة' : 'Cannot close case'}
+              </Typography>
+              <Typography variant='body2'>
+                {isAr
+                  ? `${totalCount - approvedCount} متطلب لم يُعتمد بعد. يجب اعتماد جميع المتطلبات قبل الإغلاق.`
+                  : `${totalCount - approvedCount} requirement(s) not yet approved. All requirements must be approved before closing.`}
+              </Typography>
             </Alert>
           )}
-          <Typography variant='body2' color='text.secondary' sx={{ mb: 3, textAlign: 'center' }}>
-            {t.closeCase.signaturePrompt}
-          </Typography>
-          <SignaturePadField
-            value={closeSignature}
-            onChange={val => {
-              setCloseSignature(val)
-              setCloseError('')
-            }}
-          />
-          {closeError && (
-            <FormHelperText error sx={{ textAlign: 'center', mt: 1 }}>
-              {closeError}
-            </FormHelperText>
+          {allApproved && (
+            <>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 3, textAlign: 'center' }}>
+                {t.closeCase.signaturePrompt}
+              </Typography>
+              <SignaturePadField
+                value={closeSignature}
+                onChange={val => {
+                  setCloseSignature(val)
+                  setCloseError('')
+                }}
+              />
+              {closeError && (
+                <FormHelperText error sx={{ textAlign: 'center', mt: 1 }}>
+                  {closeError}
+                </FormHelperText>
+              )}
+            </>
           )}
         </DialogContent>
         <DialogActions sx={{ p: 3, gap: 1 }}>
@@ -466,7 +670,7 @@ const EnvironmentalCaseDetail = ({ initialCase }: Props) => {
             onClick={handleCloseCase}
             variant='contained'
             color='error'
-            disabled={closingCase}
+            disabled={closingCase || !allApproved}
             startIcon={closingCase ? <CircularProgress size={16} color='inherit' /> : <Lock size={16} />}
           >
             {closingCase ? t.closeCase.closing : t.closeCase.button}

@@ -43,25 +43,31 @@ export interface EnvironmentalTemplateListItemDTO {
   id: string
   name: string
   nameAr: string
-  caseTypeId: string
+  description: string | null
+  descriptionAr: string | null
+  caseTypeId: string | number
   caseTypeName: string
   caseTypeNameAr: string
-  /** Number of requirements auto-generated when a case is created from this template */
-  requirementsCount: number
+  /** API returns the full requirements array (no separate requirementsCount field) */
+  requirements: EnvironmentalTemplateRequirement[]
   isActive: boolean
+  createdById: string
+  createdByName: string | null
   createdAt: string
 }
 
 export interface EnvironmentalTemplateDetailType extends EnvironmentalTemplateListItemDTO {
-  description: string | null
-  descriptionAr: string | null
-  requirements: EnvironmentalTemplateRequirement[]
+  // All fields including requirements[] are already in EnvironmentalTemplateListItemDTO
+  // Both GET /templates and GET /templates/paged return the full requirements array
 }
 
 export interface EnvironmentalTemplateRequirement {
   id: string
-  description: string
-  descriptionAr: string
+  /** API field name: "requirement" (not "description") */
+  requirement: string
+  requirementAr: string
+  correctiveAction: string
+  correctiveActionAr: string
   displayOrder: number
 }
 
@@ -99,7 +105,7 @@ export interface CreateCaseTypePayload {
 }
 
 export interface UpdateCaseTypePayload {
-  id: number
+  id: string | number
   name: string
   nameAr: string
   description?: string
@@ -117,37 +123,43 @@ export interface UpdateCaseTypePayload {
 // CaseDetailType   → full shape for detail page, edit form, and workflow tabs.
 //                    Includes requirements array and all relational data.
 //
-// Migration rule:
-//   List queries   → return CaseListItemDTO[]
-//   Detail queries → return CaseDetailType
-//   Dropdowns      → use CaseListItemDTO (id + caseNumber + status only)
+// API STATUS VALUES (confirmed from Swagger response):
+//   Case:        0 = Open,  1 = Closed
+//   Requirement: 1 = Open,  2 = Completed,  3 = Overdue,  4 = Approved,  5 = Rejected
 
 export interface CaseListItemDTO {
   id: string
   caseNumber: string
-  caseTypeId: string
+  /** API returns number (e.g. 2), not string */
+  caseTypeId: number | string
   caseTypeName: string
   caseTypeNameAr: string
   templateId: string
   templateName: string
-  templateNameAr: string
+  templateNameAr?: string | null
   location: string
   locationAr: string
   description: string
   descriptionAr: string
-  safetySpecialistId: string
-  safetySpecialistName: string
-  safetySpecialistNameAr: string
-  /** 1 = Open, 2 = Closed */
+  /** API field: createdById — the user who created the case */
+  createdById: string
+  /** API field: createdByName — may be null */
+  createdByName: string | null
+  /** 0 = Open, 1 = Closed */
   status: number
   statusName: string
-  statusNameAr: string
   statusColor: string
-  isSpecialistSigned: boolean
   totalRequirements: number
   completedRequirements: number
-  approvedRequirements: number
+  /** Percentage 0–100 */
+  completionPercentage: number
+  /** Closure signature (field name: "signature" in API) */
+  signature: string | null
+  signedAt: string | null
   createdAt: string
+  updatedAt: string | null
+  /** Inline requirements array (present in paged list response) */
+  requirements?: RequirementType[]
 }
 
 export interface CaseListResponse {
@@ -160,70 +172,56 @@ export interface CaseListResponse {
   hasNextPage: boolean
 }
 
-export interface CaseDetailType {
-  id: string
-  caseNumber: string
-  caseTypeId: string
-  caseTypeName: string
-  caseTypeNameAr: string
-  templateId: string
-  templateName: string
-  templateNameAr: string
-  location: string
-  locationAr: string
-  description: string
-  descriptionAr: string
-  safetySpecialistId: string
-  safetySpecialistName: string
-  safetySpecialistNameAr: string
-  specialistSignature: string | null
-  isSpecialistSigned: boolean
-  /** 1 = Open, 2 = Closed */
-  status: number
-  statusName: string
-  statusNameAr: string
-  statusColor: string
+export interface CaseDetailType extends CaseListItemDTO {
   requirements: RequirementType[]
-  closedAt: string | null
-  closedByName: string | null
-  closedByNameAr: string | null
-  createdAt: string
 }
 
 // ─── Requirement Types ────────────────────────────────────────────────────────
+//
+// API field names confirmed from Swagger response:
+//   - "requirement" / "requirementAr"  (NOT description/descriptionAr)
+//   - "correctiveAction" / "correctiveActionAr"
+//   - "assignmentType": "User" | "Department"
+//   - status: 1=Open, 2=Completed, 3=Overdue, 4=Approved, 5=Rejected
+//   - "completedAt" (not completionDate)
+//   - "isOverdue" / "daysRemaining"
 
 export interface RequirementType {
   id: string
   caseId: string
-  description: string
-  descriptionAr: string
+  /** API field: "requirement" (not "description") */
+  requirement: string
+  requirementAr: string
+  correctiveAction: string | null
+  correctiveActionAr: string | null
   assignedToUserId: string | null
   assignedToUserName: string | null
-  assignedToUserNameAr: string | null
   assignedToDepartmentId: string | null
   assignedToDepartmentName: string | null
-  assignedToDepartmentNameAr: string | null
+  /** "User" | "Department" */
+  assignmentType: string | null
+  assignmentTypeName: string | null
   dueDate: string | null
-  /** 1 = Open, 2 = Completed, 3 = Overdue */
+  /**
+   * 1 = Open
+   * 2 = Completed
+   * 3 = Overdue
+   * 4 = Approved
+   * 5 = Rejected  ← confirmed from API response (not 1 as previously assumed)
+   */
   status: number
   statusName: string
-  statusNameAr: string
   statusColor: string
+  completedAt: string | null
   executorSignature: string | null
   approverSignature: string | null
   rejectionReason: string | null
-  completionDate: string | null
   notes: string | null
   notesAr: string | null
-  attachments: RequirementAttachment[]
+  isOverdue: boolean
+  daysRemaining: number | null
   createdAt: string
-}
-
-export interface RequirementAttachment {
-  fileName: string
-  fileUrl: string
-  fileType: string
-  fileSize: number
+  updatedAt: string | null
 }
 
 // ─── Statistics Type ──────────────────────────────────────────────────────────
@@ -254,12 +252,44 @@ export interface EnvironmentalCaseStatistics {
 export interface EnvironmentalCasesParams {
   Page?: number
   PageSize?: number
+  SortBy?: string
+  SortOrder?: string
   SearchTerm?: string
   /** 'Open' | 'Closed' */
   status?: string
   caseTypeId?: string
   from?: string
   to?: string
+}
+
+export interface EnvironmentalRequirementsParams {
+  Page?: number
+  PageSize?: number
+  SortBy?: string
+  SortOrder?: string
+  SearchTerm?: string
+  /** Requirement status filter */
+  status?: string
+  assigneeId?: string
+}
+
+export interface EnvironmentalTemplatesParams {
+  Page?: number
+  PageSize?: number
+  SortBy?: string
+  SortOrder?: string
+  SearchTerm?: string
+  isActive?: boolean
+  caseTypeId?: string
+}
+
+export interface EnvironmentalCaseTypesParams {
+  Page?: number
+  PageSize?: number
+  SortBy?: string
+  SortOrder?: string
+  SearchTerm?: string
+  isActive?: boolean
 }
 
 // ─── Mutation Payloads ────────────────────────────────────────────────────────
@@ -280,36 +310,39 @@ export interface UpdateCasePayload {
   descriptionAr: string
 }
 
+/**
+ * PUT /Environmental/requirements/{id}
+ * Schema: UpdateEnvironmentalRequirementDto — all fields nullable/optional
+ */
 export interface AssignRequirementPayload {
-  correctiveAction?: string
-  correctiveActionAr?: string
-  assignedToUserId?: string
-  assignedToDepartmentId?: string
-  dueDate: string
-}
-
-export interface CompleteRequirementPayload {
-  executorSignature: string
-  notes: string
+  correctiveAction?: string | null
+  correctiveActionAr?: string | null
+  assignedToUserId?: string | null
+  assignedToDepartmentId?: string | null
+  /** nullable — due date is optional when assigning */
+  dueDate?: string | null
 }
 
 /**
- * Unified approve/reject payload.
- * The API uses a single /approve endpoint for both operations:
+ * POST /Environmental/requirements/{id}/complete
+ * Schema: CompleteEnvironmentalRequirementDto — both fields nullable
+ */
+export interface CompleteRequirementPayload {
+  executorSignature?: string | null
+  notes?: string | null
+}
+
+/**
+ * POST /Environmental/requirements/{id}/approve
+ * Schema: ApproveEnvironmentalRequirementDto
+ * Single endpoint handles both approve and reject:
  *   - Approve: { approverSignature, isApproved: true }
  *   - Reject:  { approverSignature, isApproved: false, rejectionReason }
  */
 export interface ApproveRequirementPayload {
-  approverSignature: string
+  approverSignature?: string | null
   isApproved: boolean
-  rejectionReason?: string
-}
-
-/** @deprecated Use ApproveRequirementPayload with isApproved: false instead.
- *  The /reject endpoint does not exist — use /approve with isApproved=false.
- */
-export interface RejectRequirementPayload {
-  rejectionReason: string
+  rejectionReason?: string | null
 }
 
 export interface CloseCasePayload {
@@ -319,6 +352,7 @@ export interface CloseCasePayload {
 // ─── Template Mutation Payloads ───────────────────────────────────────────────
 
 export interface CreateTemplateRequirementPayload {
+  /** API field name: "requirement" (matches GET /templates/{id} response) */
   requirement: string
   requirementAr: string
   correctiveAction: string
@@ -374,6 +408,48 @@ export const getRequirementsByCase = async (caseId: string): Promise<Requirement
     return response.data
   } catch (error) {
     console.error('[environmental] getRequirementsByCase error:', error)
+    throw error
+  }
+}
+
+export const getRequirementsByCasePaged = async (
+  caseId: string,
+  params?: EnvironmentalRequirementsParams
+): Promise<{
+  items: RequirementType[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}> => {
+  try {
+    const response = await axiosInstance.get(EP.requirements.listByCasePaged(caseId), { params })
+    if (Array.isArray(response.data)) {
+      return {
+        items: response.data,
+        totalCount: response.data.length,
+        page: 1,
+        pageSize: response.data.length || 10,
+        totalPages: 1,
+        hasPreviousPage: false,
+        hasNextPage: false
+      }
+    }
+    return response.data
+  } catch (error) {
+    console.error('[environmental] getRequirementsByCasePaged error:', error)
+    throw error
+  }
+}
+
+export const getRequirementById = async (requirementId: string): Promise<RequirementType> => {
+  try {
+    const response = await axiosInstance.get(EP.requirements.detail(requirementId))
+    return response.data
+  } catch (error) {
+    console.error('[environmental] getRequirementById error:', error)
     throw error
   }
 }
@@ -496,6 +572,28 @@ export const getStatistics = async (): Promise<EnvironmentalCaseStatistics> => {
     return response.data
   } catch (error) {
     console.error('[environmental] getStatistics error:', error)
+    throw error
+  }
+}
+
+export const getOverdueReport = async (): Promise<RequirementType[]> => {
+  try {
+    const response = await axiosInstance.get(EP.statistics.overdue)
+    return response.data
+  } catch (error) {
+    console.error('[environmental] getOverdueReport error:', error)
+    throw error
+  }
+}
+
+// Case number generation
+
+export const generateCaseNumber = async (): Promise<{ number: string }> => {
+  try {
+    const response = await axiosInstance.get(EP.cases.generateNumber)
+    return response.data
+  } catch (error) {
+    console.error('[environmental] generateCaseNumber error:', error)
     throw error
   }
 }

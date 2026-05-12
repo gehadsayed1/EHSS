@@ -191,7 +191,7 @@ const CaseTypeModal = ({ open, item, onClose, onSuccess }: Props) => {
         }}
       >
         <i className='ri-price-tag-3-line' style={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }} />
-        <Typography variant='h6' fontWeight={700}>
+        <Typography variant='h6' fontWeight={700} component='span'>
           {isEdit ? (f?.editTitle ?? 'Edit Case Type') : (f?.addTitle ?? 'Add Case Type')}
         </Typography>
       </DialogTitle>

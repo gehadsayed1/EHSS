@@ -160,7 +160,18 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   href: '/operations-safety/environmental-cases',
                   icon: 'ri-leaf-line',
                   exactMatch: false,
-                  activeUrls: ['/operations-safety/environmental-cases']
+                  activeUrls: [
+                    '/operations-safety/environmental-cases',
+                    '/environmental/templates',
+                    '/environmental/case-types',
+                    '/environmental/dashboard'
+                  ]
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['environmental-dashboard'] || 'EHS Dashboard',
+                  href: '/environmental/dashboard',
+                  icon: 'ri-dashboard-line'
                 }
               ]
             },

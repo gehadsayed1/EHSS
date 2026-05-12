@@ -195,8 +195,6 @@ export const ENDPOINT_PATHS = {
         create: '/Environmental/cases',
         /** PUT /Environmental/cases/{id} — update metadata */
         update: (id: string) => `/Environmental/cases/${id}`,
-        /** DELETE /Environmental/cases/{id} */
-        delete: (id: string) => `/Environmental/cases/${id}`,
         /** POST /Environmental/cases/{id}/close — fails if any requirement not approved */
         close: (id: string) => `/Environmental/cases/${id}/close`,
         /** GET /Environmental/cases/generate-number — auto-generate case number */
@@ -213,10 +211,11 @@ export const ENDPOINT_PATHS = {
         update: (id: string) => `/Environmental/requirements/${id}`,
         /** POST /Environmental/requirements/{id}/complete — employee execution */
         complete: (id: string) => `/Environmental/requirements/${id}/complete`,
-        /** POST /Environmental/requirements/{id}/approve — manager approval */
-        approve: (id: string) => `/Environmental/requirements/${id}/approve`,
-        /** POST /Environmental/requirements/{id}/reject — manager rejection */
-        reject: (id: string) => `/Environmental/requirements/${id}/reject`
+        /** POST /Environmental/requirements/{id}/approve — manager approval OR rejection.
+         *  Use isApproved: true for approval, isApproved: false + rejectionReason for rejection.
+         *  There is NO separate /reject endpoint.
+         */
+        approve: (id: string) => `/Environmental/requirements/${id}/approve`
       },
       templates: {
         /** GET /Environmental/templates/paged — paginated admin list */
@@ -253,8 +252,8 @@ export const ENDPOINT_PATHS = {
       statistics: {
         /** GET /Environmental/statistics — aggregate case + requirement counts */
         overview: '/Environmental/statistics',
-        /** GET /Environmental/overdue — overdue requirements list */
-        overdue: '/Environmental/overdue'
+        /** GET /Environmental/reports/overdue — overdue requirements report */
+        overdue: '/Environmental/reports/overdue'
       },
       upload: {
         /** POST /Environmental/upload — file upload for requirement completion attachments */

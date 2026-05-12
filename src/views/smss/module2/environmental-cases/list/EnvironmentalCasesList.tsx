@@ -2,16 +2,14 @@
 
 import { useState, useCallback, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Box, Typography, Button, Alert, Snackbar } from '@mui/material'
+import { Box, Typography, Button, Alert, Snackbar, Tooltip } from '@mui/material'
 import { Leaf } from 'lucide-react'
 
 import CaseTableFilters from '../components/CaseTableFilters'
 import CaseTable from '../components/CaseTable'
 import CreateCaseForm from '../create/CreateCaseForm'
-import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 
-import { deleteCaseAction } from '@/server/actions/environmentalActions'
 import type {
   CaseListItemDTO,
   CaseListResponse,
@@ -26,11 +24,13 @@ import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslatio
 const EmptyState = ({
   hasFilters,
   ssrTemplates,
-  t
+  t,
+  onCreateSuccess
 }: {
   hasFilters: boolean
   ssrTemplates: EnvironmentalTemplateListItemDTO[]
   t: ReturnType<typeof useEnvironmentalTranslations>
+  onCreateSuccess: () => void
 }) => (
   <Box sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: '14px', textAlign: 'center', py: 10, px: 3 }}>
     <Box
@@ -63,7 +63,7 @@ const EmptyState = ({
           children: t.list.empty.createFirst
         }}
         dialog={CreateCaseForm}
-        dialogProps={{ ssrTemplates, onSuccess: () => {} }}
+        dialogProps={{ ssrTemplates, onSuccess: onCreateSuccess }}
       />
     )}
   </Box>
@@ -100,8 +100,6 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     }
   })
 
-  const [caseToDelete, setCaseToDelete] = useState<{ id: string; number: string } | null>(null)
-  const [deleting, setDeleting] = useState(false)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -169,26 +167,10 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     [filters, syncUrl]
   )
 
-  const handleDeleteConfirm = useCallback(async () => {
-    if (!caseToDelete) return
-    setDeleting(true)
-    try {
-      const result = await deleteCaseAction(caseToDelete.id)
-      if (!result.success) {
-        showSnackbar(result.error || t.list.snackbar.deleteFailed, 'error')
-        return
-      }
-      showSnackbar(t.list.snackbar.deleteSuccess, 'success')
-    } catch {
-      showSnackbar(t.list.snackbar.deleteError, 'error')
-    } finally {
-      setDeleting(false)
-      setCaseToDelete(null)
-    }
-  }, [caseToDelete, showSnackbar, t.list.snackbar])
-
   const handleCreateSuccess = useCallback(() => {
     showSnackbar(t.list.snackbar.createSuccess, 'success')
+    // Trigger SSR re-run to pick up the newly created case
+    routerRef.current.refresh()
   }, [showSnackbar, t.list.snackbar])
 
   const hasFilters = !!(filters.searchTerm || filters.status || filters.caseTypeId || filters.from || filters.to)
@@ -224,18 +206,72 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
           </Typography>
         </Box>
 
-        <OpenDialogOnElementClick
-          element={Button}
-          elementProps={{
-            variant: 'contained',
-            color: 'success',
-            startIcon: <i className='ri-add-line' />,
-            sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-            children: t.list.newCase
-          }}
-          dialog={CreateCaseForm}
-          dialogProps={{ ssrTemplates: initialTemplates, onSuccess: handleCreateSuccess }}
-        />
+        {/* Right-side actions: admin shortcuts + create */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          {/* Admin shortcut buttons */}
+          <Tooltip title={t.templates?.page?.title ?? 'Case Templates'}>
+            <Button
+              component='a'
+              href={`/${langValue}/environmental/templates`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-file-list-3-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'success.main', color: 'success.main', bgcolor: 'success.lighter' }
+              }}
+            >
+              {t.templates?.page?.title ?? 'Templates'}
+            </Button>
+          </Tooltip>
+
+          <Tooltip title={t.caseTypes?.page?.title ?? 'Case Types'}>
+            <Button
+              component='a'
+              href={`/${langValue}/environmental/case-types`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-price-tag-3-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'success.main', color: 'success.main', bgcolor: 'success.lighter' }
+              }}
+            >
+              {t.caseTypes?.page?.title ?? 'Case Types'}
+            </Button>
+          </Tooltip>
+
+          {/* Divider */}
+          <Box sx={{ width: 1, height: 28, bgcolor: 'divider' }} />
+
+          {/* Create case */}
+          <OpenDialogOnElementClick
+            element={Button}
+            elementProps={{
+              variant: 'contained',
+              color: 'success',
+              startIcon: <i className='ri-add-line' />,
+              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+              children: t.list.newCase
+            }}
+            dialog={CreateCaseForm}
+            dialogProps={{ ssrTemplates: initialTemplates, onSuccess: handleCreateSuccess }}
+          />
+        </Box>
       </Box>
 
       {/* Filters */}
@@ -249,7 +285,12 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
 
       {/* Table / Empty */}
       {data.length === 0 ? (
-        <EmptyState hasFilters={hasFilters} ssrTemplates={initialTemplates} t={t} />
+        <EmptyState
+          hasFilters={hasFilters}
+          ssrTemplates={initialTemplates}
+          t={t}
+          onCreateSuccess={handleCreateSuccess}
+        />
       ) : (
         <CaseTable
           data={data}
@@ -258,20 +299,10 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
           pagination={{ pageIndex: page, pageSize }}
           totalCount={totalRows}
           langValue={langValue}
-          onDelete={(id, number) => setCaseToDelete({ id, number })}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
         />
       )}
-
-      {/* Delete dialog */}
-      <DeleteConfirmDialog
-        open={!!caseToDelete}
-        itemName={caseToDelete?.number || ''}
-        deleting={deleting}
-        onClose={() => setCaseToDelete(null)}
-        onConfirm={handleDeleteConfirm}
-      />
 
       {/* Snackbar */}
       <Snackbar

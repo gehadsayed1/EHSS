@@ -265,7 +265,7 @@ const EnvTemplatesListTable = ({ initialData }: Props) => {
                 ⚠ {deleteDialog.item.name}
               </Typography>
               <Typography variant='caption' color='text.secondary'>
-                {deleteDialog.item.requirementsCount} {tl?.columns?.requirements ?? 'requirements'} ·{' '}
+                {deleteDialog.item.requirements?.length ?? 0} {tl?.columns?.requirements ?? 'requirements'} ·{' '}
                 {deleteDialog.item.caseTypeName}
               </Typography>
             </Box>
