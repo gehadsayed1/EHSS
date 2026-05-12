@@ -84,15 +84,23 @@ const SafetyPolicyFormTabs = ({
   // Library Picker state
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerTarget, setPickerTarget] = useState<string>('')
-  const [attachedFiles, setAttachedFiles] = useState<Record<string, LibraryDocument>>({})
+  const [attachedFiles, setAttachedFiles] = useState<any>({})
+  const [attachments, setAttachments] = useState<any>({})
 
   const openPickerFor = (fieldKey: string) => {
     setPickerTarget(fieldKey)
     setPickerOpen(true)
   }
 
-  const handlePickerSelect = (item: LibraryDocument) => {
-    setAttachedFiles(prev => ({ ...prev, [pickerTarget]: item }))
+  const handlePickerSelect = (item: LibraryDocument | any) => {
+    setAttachedFiles((prev: any) => ({ ...prev, [pickerTarget]: item }))
+
+    /* setValue(`attachments.${pickerTarget}` as any, null) */
+    setValue(`attachments.${pickerTarget}` as any, item.fileUrl, {
+      shouldValidate: true,
+      shouldDirty: true
+    })
+    console.log(attachments)
   }
 
   const handleClose = () => {
@@ -159,6 +167,54 @@ const SafetyPolicyFormTabs = ({
     }
   })
 
+  const sectionMapping: Record<number, string> = {
+    2: 'introduction',
+    3: 'vision',
+    4: 'objectives',
+    5: 'values',
+    6: 'managementCommitments',
+    7: 'rightsAndDuties',
+    8: 'riskManagementPlans',
+    9: 'riskMatrix',
+    10: 'controlSystems',
+    11: 'auditSchedules',
+    12: 'safetyRecords',
+    13: 'contractRequirements',
+    14: 'performanceCriteria',
+    15: 'trainingSystem',
+    16: 'communicationMethods',
+    17: 'reportingSystem',
+    18: 'firstAidTeam'
+  }
+
+  const toCamelCase = (str: string) => {
+    return str
+      .toLowerCase()
+      .replace(/[^a-zA-Z0-9 ]/g, '')
+      .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => (index === 0 ? word.toLowerCase() : word.toUpperCase()))
+      .replace(/\s+/g, '')
+  }
+
+  const formatAttachmentUrl = (path: any) => {
+    if (!path) return ''
+
+    if (typeof path === 'string' && path.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(path)
+
+        return Array.isArray(parsed) ? parsed[0] : path
+      } catch (e) {
+        console.error('Error parsing attachment path:', e)
+
+        return path
+      }
+    }
+
+    return path
+  }
+
+  let sectionsData: any = {}
+
   useEffect(() => {
     const fetchPolicy = async (id: string) => {
       try {
@@ -169,45 +225,26 @@ const SafetyPolicyFormTabs = ({
           const incomingDataSections = policyResponse.data.sections
           const currentValues = getValues() as any
 
-          const sectionMapping: Record<number, string> = {
-            2: 'introduction',
-            3: 'vision',
-            4: 'objectives',
-            5: 'values',
-            6: 'managementCommitments',
-            7: 'rightsAndDuties',
-            8: 'riskManagementPlans',
-            9: 'riskMatrix',
-            10: 'controlSystems',
-            11: 'auditSchedules',
-            12: 'safetyRecords',
-            13: 'contractRequirements',
-            14: 'performanceCriteria',
-            15: 'trainingSystem',
-            16: 'communicationMethods',
-            17: 'reportingSystem',
-            18: 'firstAidTeam'
-          }
-
-          const sectionsData: any = {}
-
           if (Array.isArray(incomingDataSections)) {
             incomingDataSections.forEach((section: any) => {
-              const key = sectionMapping[section.sectionNumber]
+              const dynamicKey = toCamelCase(section.title)
 
-              if (key) {
-                sectionsData[key] = section.content || ''
-                sectionsData[`${key}Ar`] = section.contentAr || ''
+              if (section.sectionNumber) {
+                sectionsData[dynamicKey] = section.content || ''
+                sectionsData[`${dynamicKey}Ar`] = section.contentAr || ''
+                sectionsData[`attachments.${dynamicKey}`] =
+                  `${process.env.NEXT_PUBLIC_DATABASE_URL}${formatAttachmentUrl(section.attachments)}` || ''
+                sectionsData[`${dynamicKey}.id`] = section.id || ''
+                console.log(`attachments.${dynamicKey}`, section.attachments)
               }
 
-              // معالجة التاريخ (سكشن 19 مثلاً)
               if (section.sectionNumber === 19) {
                 sectionsData['effectiveDate'] = section.content
                   ? new Date(section.content).toISOString().split('T')[0]
                   : ''
               }
             })
-            console.log(sectionsData)
+            console.log('Processed Sections Data:', sectionsData)
           }
 
           setPolicy(policyResponse.data)
@@ -225,7 +262,7 @@ const SafetyPolicyFormTabs = ({
             }))
           }
 
-          const serverApprovals = incomingData.approvals || [] // تأكد من مكانها في الـ response
+          const serverApprovals = incomingData.approvals || []
 
           let formattedApprovals = []
 
@@ -472,6 +509,57 @@ const SafetyPolicyFormTabs = ({
           console.log(Object.fromEntries(PolicyFormData.entries()))
           await safetyPolicyService.uploadPolicyPdf(policyIdToSent, PolicyFormData)
           console.log('Policy created and Pdf uploaded successfully!')
+        }
+
+        /** UPLOAD FILE ATTACHMENTS **/
+        if (finalPayload?.attachments) {
+          console.log('attachment')
+
+          const uploadPromises = Object.entries(finalPayload.attachments).map(async ([sectionName, value]) => {
+            const sectionId = getValues(`${sectionName}.id` as any)
+
+            if (!sectionId) return { sectionName, status: 'skipped' }
+
+            try {
+              if (value instanceof File) {
+                const formData = new FormData()
+
+                formData.append('file', value)
+                await safetyPolicyService.uploadSectionFile(sectionId, formData)
+              } else if (typeof value === 'string' && value.trim() !== '') {
+                await safetyPolicyService.updateSection(sectionId, { sectionId: sectionId, attachments: value })
+              }
+
+              return { sectionName, status: 'fulfilled' }
+            } catch (error) {
+              return { sectionName, status: 'rejected', error }
+            }
+          })
+
+          try {
+            const results = await Promise.all(uploadPromises)
+
+            const failedSections = results.filter(res => res.status === 'rejected').map(res => res.sectionName)
+
+            if (failedSections.length > 0) {
+              const sectionNamesStr = failedSections.join(', ')
+
+              const errorMessage =
+                locale === 'ar'
+                  ? `خطأ في رفع ملفات: ${sectionNamesStr}`
+                  : `Error uploading files for: ${sectionNamesStr}`
+
+              toast.error(errorMessage)
+              console.error(
+                'Failed sections details:',
+                results.filter(res => res.status === 'rejected')
+              )
+            } else {
+              toast.success(locale === 'ar' ? 'تم رفع كل الملفات بنجاح' : 'All Files Uploaded Successfully')
+            }
+          } catch (globalErr) {
+            console.error('Unexpected error:', globalErr)
+          }
         }
 
         toast.success(dictionary.shared.messages.success)
@@ -834,11 +922,35 @@ const SafetyPolicyFormTabs = ({
                             )}
                           />
                           <div className='md:col-span-2'>
-                            <div className='flex items-center gap-2 mt-2'>
+                            <div className='flex items-center  gap-2 mt-2'>
                               <div className='flex-1'>
-                                <FileUploader
-                                  label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
-                                  acceptType='all'
+                                <Controller
+                                  name={`attachments.${baseName}` as any}
+                                  control={control}
+                                  render={({ field }) => (
+                                    <GlobalFileUploader
+                                      value={
+                                        attachedFiles[baseName]
+                                          ? `${process.env.NEXT_PUBLIC_DATABASE_URL + attachedFiles[baseName].fileUrl}`
+                                          : field.value
+                                      }
+                                      onChange={newFile => {
+                                        field.onChange(newFile)
+
+                                        if (attachedFiles[baseName]) {
+                                          setAttachedFiles((prev: any) => {
+                                            const next = { ...prev }
+
+                                            delete next[baseName]
+
+                                            return next
+                                          })
+                                        }
+                                      }}
+                                      label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
+                                      acceptType='all'
+                                    />
+                                  )}
                                 />
                               </div>
                               <Button
@@ -851,8 +963,9 @@ const SafetyPolicyFormTabs = ({
                                 من المكتبة
                               </Button>
                             </div>
+
                             {attachedFiles[baseName] && (
-                              <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)]'>
+                              <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)] border'>
                                 <i className='ri-file-line text-primary' />
                                 <Typography variant='caption' className='flex-1 truncate'>
                                   {attachedFiles[baseName].fileName}
@@ -860,7 +973,7 @@ const SafetyPolicyFormTabs = ({
                                 <i
                                   className='ri-close-line text-error cursor-pointer'
                                   onClick={() =>
-                                    setAttachedFiles(prev => {
+                                    setAttachedFiles((prev: any) => {
                                       const next = { ...prev }
 
                                       delete next[baseName]
@@ -940,12 +1053,24 @@ const SafetyPolicyFormTabs = ({
                           <div className='flex items-center  gap-2 mt-2'>
                             <div className='flex-1'>
                               <Controller
-                                name={`${baseName}File` as any}
+                                name={`attachments.${baseName}` as any}
                                 control={control}
                                 render={({ field }) => (
-                                  <FileUploader
-                                    value={field.value}
-                                    onChange={field.onChange}
+                                  <GlobalFileUploader
+                                    value={attachedFiles[baseName] ? attachedFiles[baseName].fileUrl : field.value}
+                                    onChange={newFile => {
+                                      field.onChange(newFile)
+
+                                      if (attachedFiles[baseName]) {
+                                        setAttachedFiles((prev: any) => {
+                                          const next = { ...prev }
+
+                                          delete next[baseName]
+
+                                          return next
+                                        })
+                                      }
+                                    }}
                                     label={dictionary['module_1'].safetyPolicy.fields.uploadFile}
                                     acceptType='all'
                                   />
@@ -972,7 +1097,7 @@ const SafetyPolicyFormTabs = ({
                               <i
                                 className='ri-close-line text-error cursor-pointer'
                                 onClick={() =>
-                                  setAttachedFiles(prev => {
+                                  setAttachedFiles((prev: any) => {
                                     const next = { ...prev }
 
                                     delete next[baseName]

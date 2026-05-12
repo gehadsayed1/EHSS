@@ -105,7 +105,8 @@ const GlobalFileUploader = ({
 
   useEffect(() => {
     setFiles(initialFiles)
-    console.log(initialFiles)
+
+    //console.log(initialFiles)
   }, [initialFiles])
 
   const acceptedFormats = useMemo((): Accept | undefined => {

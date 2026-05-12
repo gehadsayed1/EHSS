@@ -78,6 +78,30 @@ const safetyPolicyService = {
     } catch (error) {
       throw error
     }
+  },
+  updateSection: (id: any, data: any) => {
+    return axiosInstance.put(`${API_BASE_URL}/section/${id}`, data)
+  },
+  deleteSection: (id: any) => {
+    return axiosInstance.delete(`${API_BASE_URL}/section/${id}`)
+  },
+  uploadSectionFile: async (id: string, formData: FormData): Promise<any> => {
+    try {
+      const response = await axiosInstance.post(`${API_BASE_URL}/section/${id}/upload`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      console.log(response.data)
+
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  },
+  deleteSectionAttachment: (id: any, attachmentUrl: any) => {
+    return axiosInstance.delete(`${API_BASE_URL}/section/${id}/attachment?attachmentUrl=${attachmentUrl}`)
   }
 }
 
