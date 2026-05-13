@@ -26,6 +26,7 @@ import Link from '@/components/Link'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getAttendancesBySession } from '@/services/training/attendance'
 import { getEmployeesWithUserLookup } from '@/services/employeesService'
+import { getUsers } from '@/services/usersService'
 import { buildTraineeRatingMeta, traineeRatingFromApi, type TrainingAttendance } from '@/types/training'
 
 import AttendanceBulkAddDialog from './AttendanceBulkAddDialog'
@@ -92,7 +93,8 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
   const [rows, setRows] = useState<TrainingAttendance[]>([])
   const [loading, setLoading] = useState(true)
-  const [participants, setParticipants] = useState<AttendanceParticipantOption[]>([])
+  const [formParticipants, setFormParticipants] = useState<AttendanceParticipantOption[]>([])
+  const [bulkParticipants, setBulkParticipants] = useState<AttendanceParticipantOption[]>([])
 
   const [formOpen, setFormOpen] = useState(false)
   const [bulkOpen, setBulkOpen] = useState(false)
@@ -124,34 +126,53 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
     void (async () => {
       try {
-        const list = await getEmployeesWithUserLookup()
+        const [usersList, employeesList] = await Promise.all([getUsers(), getEmployeesWithUserLookup()])
 
         if (cancelled) return
 
-        const seen = new Set<string>()
-        const opts: AttendanceParticipantOption[] = []
+        // 1. Form Participants (from /Users)
+        const fSeen = new Set<string>()
+        const fOpts: AttendanceParticipantOption[] = []
 
-        for (const row of list) {
-          const employeeId = String(row.id).trim()
-          if (!employeeId || seen.has(employeeId)) continue
-          seen.add(employeeId)
+        for (const row of usersList) {
+          const employeeId = (row.employeeId || row.id).trim()
 
-          const nameAr = row.nameAr?.trim()
-          const name = row.name?.trim()
-          const label =
-            locale === 'ar' ? nameAr || name : name || nameAr
+          if (!employeeId || fSeen.has(employeeId)) continue
+          fSeen.add(employeeId)
+
+          const nAr = row.fullNameAr?.trim()
+          const nEn = row.fullName?.trim()
+          const label = locale === 'ar' ? nAr || nEn : nEn || nAr
 
           if (!label) continue
 
-          opts.push({
-            userId: row.userId,
-            employeeId,
-            label
-          })
+          fOpts.push({ userId: row.id, employeeId, label })
         }
 
-        opts.sort((a, b) => a.label.localeCompare(b.label, locale === 'ar' ? 'ar' : 'en', { sensitivity: 'base' }))
-        setParticipants(opts)
+        fOpts.sort((a, b) => a.label.localeCompare(b.label, locale === 'ar' ? 'ar' : 'en', { sensitivity: 'base' }))
+        setFormParticipants(fOpts)
+
+        // 2. Bulk Participants (from Employees Lookup)
+        const bSeen = new Set<string>()
+        const bOpts: AttendanceParticipantOption[] = []
+
+        for (const row of employeesList) {
+          const employeeId = String(row.id).trim()
+
+          if (!employeeId || bSeen.has(employeeId)) continue
+          bSeen.add(employeeId)
+
+          const nAr = row.nameAr?.trim()
+          const nEn = row.name?.trim()
+          const label = locale === 'ar' ? nAr || nEn : nEn || nAr
+
+          if (!label) continue
+
+          bOpts.push({ userId: row.userId, employeeId, label })
+        }
+
+        bOpts.sort((a, b) => a.label.localeCompare(b.label, locale === 'ar' ? 'ar' : 'en', { sensitivity: 'base' }))
+        setBulkParticipants(bOpts)
       } catch (e) {
         console.error(e)
       }
@@ -174,6 +195,7 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
     try {
       const d = new Date(isoString)
+
       if (Number.isNaN(d.getTime())) return String(isoString)
 
       return d.toLocaleString(locale === 'ar' ? 'ar-EG' : undefined, {
@@ -198,11 +220,14 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
   const statusMetaForRow = (row: TrainingAttendance) => {
     const n = Number(row.status)
+
     const byNum =
       n === 0 ? attendanceStatusMeta.Present : n === 1 ? attendanceStatusMeta.Absent : n === 2 ? attendanceStatusMeta.Excused : null
+
     if (byNum) return byNum
 
     const key = String(row.status ?? '') as keyof typeof attendanceStatusMeta
+
     if (key in attendanceStatusMeta) return attendanceStatusMeta[key]
 
     return { label: String(row.status ?? '—'), color: 'default' as const, desc: '' }
@@ -312,11 +337,13 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
             <TableBody>
               {rows.map(row => {
                 const statusData = statusMetaForRow(row)
+
                 const chipLabel = [row.statusColor?.trim(), row.statusName?.trim() || statusData.label]
                   .filter(Boolean)
                   .join(' ')
 
                 const ratingCode = traineeRatingFromApi(row.rating)
+
                 const ratingLabel =
                   ratingCode && traineeRatingMeta[ratingCode] ? traineeRatingMeta[ratingCode].label : null
 
@@ -443,7 +470,7 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         onClose={() => setFormOpen(false)}
         onRefresh={load}
         sessionId={sessionId}
-        participants={participants}
+        participants={formParticipants}
         existingEmployeeIds={existingEmployeeIds}
       />
 
@@ -452,7 +479,7 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
         onClose={() => setBulkOpen(false)}
         onRefresh={load}
         sessionId={sessionId}
-        participants={participants}
+        participants={bulkParticipants}
         existingEmployeeIds={existingEmployeeIds}
       />
 

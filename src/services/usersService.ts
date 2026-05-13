@@ -26,7 +26,9 @@ export interface User {
 export const getUsers = async (): Promise<User[]> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.users.users)
-    return response.data?.data || response.data || []
+
+
+return response.data?.data || response.data || []
   } catch (error) {
     console.error('Error fetching users:', error)
     throw error
@@ -36,6 +38,8 @@ export const getUsers = async (): Promise<User[]> => {
 export const getTrainingCoordinatorUsers = async (): Promise<User[]> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.users.trainingCoordinators)
+
+
     // Response shape: { role, count, users: [...] } or plain array
     return response.data?.users || response.data?.data || response.data || []
   } catch (error) {
