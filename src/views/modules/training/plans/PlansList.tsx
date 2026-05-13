@@ -147,21 +147,37 @@ const PlansList = () => {
   const [planYear, setPlanYear] = useState<number>(new Date().getFullYear() + 1)
   const [saving, setSaving] = useState(false)
 
+  const getErrorMessage = (error: any, defaultMsg: string) => {
+    const errObj = error.response?.data?.errors
+
+    if (errObj) {
+      return Object.values(errObj).flat().join(' | ')
+    }
+
+    return error.response?.data?.message || error.response?.data?.title || error.message || defaultMsg
+  }
+
   const handleSavePlan = async () => {
     try {
       setSaving(true)
+      let msg = ''
+
       if (editingPlan) {
-        await updatePlan(editingPlan.id, { id: editingPlan.id, year: planYear })
-        toast.success(shared.success || 'Plan updated successfully')
+        const response = await updatePlan(editingPlan.id, { id: editingPlan.id, year: planYear })
+
+        msg = (response as any)?.message || shared.success || 'Plan updated successfully'
       } else {
-        await createPlan({ year: planYear })
-        toast.success(shared.success || 'Plan created successfully')
+        const response = await createPlan({ year: planYear })
+
+        msg = (response as any)?.message || shared.success || 'Plan created successfully'
       }
+
+      toast.success(msg)
       setDialogOpen(false)
       fetchData()
     } catch (error) {
       console.error(error)
-      toast.error(shared.error || 'Failed to save plan')
+      toast.error(getErrorMessage(error, shared.error || 'Failed to save plan'))
     } finally {
       setSaving(false)
     }
@@ -177,6 +193,7 @@ const PlansList = () => {
       setTotalCount(response.totalCount)
     } catch (error) {
       console.error('Error fetching plans:', error)
+      toast.error(getErrorMessage(error, shared.loadFailed || 'Failed to load plans'))
     } finally {
       setLoading(false)
     }
@@ -203,7 +220,7 @@ const PlansList = () => {
       fetchData()
     } catch (error) {
       console.error(error)
-      toast.error(shared.deleteFailed || 'Failed to delete plan')
+      toast.error(getErrorMessage(error, shared.deleteFailed || 'Failed to delete plan'))
     } finally {
       setDeleting(false)
     }
@@ -232,7 +249,9 @@ const PlansList = () => {
       cell: info => {
         const row = info.row.original
         const count = row.sessionCount ?? row.sessions?.length ?? 0
-        return (
+
+
+return (
           <Chip
             label={locale === 'ar' ? `${count} جلسة` : `${count} Session${count !== 1 ? 's' : ''}`}
             size='small'
@@ -349,6 +368,7 @@ const PlansList = () => {
                 value={year}
                 onChange={e => {
                   const val = e.target.value
+
                   setYear(val)
                   setParams(prev => ({ ...prev, year: val, page: 1 }))
                 }}
