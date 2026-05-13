@@ -1,15 +1,43 @@
-'use client'
+import AuditsListTable from '@/views/smss/module2/audits/AuditsListTable'
+import { fetchAudits, fetchAuditors } from '@/server/queries/auditQueries'
+import { parsePage, parsePageSize } from '@/lib/pagination'
+import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
+import type { AuditsParams } from '@/server/queries/auditQueries'
 
-import React from 'react'
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+  params: Promise<{ lang: string }>
+}
 
-const AuditsPage = () => {
+const AuditsPage = async ({ searchParams, params }: Props) => {
+  const searchParamsResolved = await searchParams
+  const { lang } = await params
+
+  const serverParams: AuditsParams = {
+    Page: parsePage(searchParamsResolved),
+    PageSize: parsePageSize(searchParamsResolved),
+    SearchTerm: typeof searchParamsResolved.SearchTerm === 'string' ? searchParamsResolved.SearchTerm : undefined,
+    status: typeof searchParamsResolved.status === 'string' ? searchParamsResolved.status : undefined,
+    executorId: typeof searchParamsResolved.auditorId === 'string' ? searchParamsResolved.auditorId : undefined,
+    from: typeof searchParamsResolved.from === 'string' ? searchParamsResolved.from : undefined,
+    to: typeof searchParamsResolved.to === 'string' ? searchParamsResolved.to : undefined
+  }
+
+  const [initialDataResult, auditorsResult] = await Promise.allSettled([
+    fetchAudits(serverParams),
+    fetchAuditors()
+  ])
+
+  const initialData = initialDataResult.status === 'fulfilled' ? initialDataResult.value : undefined
+  const auditors = auditorsResult.status === 'fulfilled' ? auditorsResult.value : []
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Audits List</h1>
-      <p className="text-gray-600">
-        This is the main Audits management page. Implementation of the list and filters will follow.
-      </p>
-    </div>
+    <LocaleProvider locale={lang as 'ar' | 'en'}>
+      <AuditsListTable 
+        initialData={initialData}
+        auditors={auditors}
+      />
+    </LocaleProvider>
   )
 }
 

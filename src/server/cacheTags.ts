@@ -17,42 +17,51 @@ export const CACHE_TAGS = {
   // ── Risk domain ────────────────────────────────────────────────────────────
   /** Invalidate: create, delete, status change */
   risks: 'risks',
+
   /** Invalidate: update of a specific risk record */
   riskById: (id: string) => `risk-${id}`,
 
   // ── Controls domain ────────────────────────────────────────────────────────
   /** Invalidate: create, delete (standalone controls list) */
   controls: 'controls',
+
   /** Invalidate: create, delete (standalone controls list) - locale specific */
   controlsByLocale: (locale: string) => `controls-${locale}`,
+
   /** Invalidate: update/verify of a specific control */
   controlById: (id: string) => `control-${id}`,
+
   /** Invalidate: create/delete of controls scoped to a risk (detail tab) */
   controlsByRisk: (riskId: string) => `controls-risk-${riskId}`,
+
   /** Invalidate: create/delete of controls scoped to a risk and locale */
   controlsByRiskAndLocale: (riskId: string, locale: string) => `controls-risk-${riskId}-${locale}`,
 
   // ── Assessments domain ─────────────────────────────────────────────────────
   /** Invalidate: any assessment change */
   assessments: 'assessments',
+
   /** Invalidate: create/update/delete of assessments for a specific risk */
   assessmentsByRisk: (riskId: string) => `assessments-${riskId}`,
 
   // ── Reviews domain ─────────────────────────────────────────────────────────
   /** Invalidate: create/delete in the cross-risk monitoring view */
   reviews: 'reviews',
+
   /** Invalidate: create/delete of reviews for a specific risk */
   reviewsByRisk: (riskId: string) => `reviews-${riskId}`,
 
   // ── JSA domain ─────────────────────────────────────────────────────────────
   /** Invalidate: create, delete, approve */
   jsas: 'jsas',
+
   /** Invalidate: update of a specific JSA */
   jsaById: (id: string) => `jsa-${id}`,
 
   // ── Hazards domain ─────────────────────────────────────────────────────────
   /** Invalidate: create, delete */
   hazards: 'hazards',
+
   /** Invalidate: update of a specific hazard */
   hazardById: (id: string) => `hazard-${id}`,
 
@@ -63,62 +72,94 @@ export const CACHE_TAGS = {
   // ── Lookup / reference data ────────────────────────────────────────────────
   /** Departments list — rarely changes; revalidate on department mutations */
   departments: 'departments',
+
   /** Users list — revalidate on user mutations */
   users: 'users',
+
   /** Sites/locations list — revalidate on site mutations */
   sites: 'sites',
+
   /** Activities lookup — revalidate on activity mutations */
   activities: 'activities',
+
   /** Invalidate: update of a specific activity record */
   activityById: (id: string) => `activity-${id}`,
+
   /** Regions lookup — revalidate on region mutations */
   regions: 'regions',
+
   /** Invalidate: update of a specific region record */
   regionById: (id: string) => `region-${id}`,
+
   /** Cities lookup — revalidate on city mutations */
   cities: 'cities',
+
   /** Invalidate: update of a specific city record */
   cityById: (id: string) => `city-${id}`,
+
   /** Lookup module aggregate statistics */
   lookupStatistics: 'lookup-statistics',
 
   // ── Audit Logs domain ──────────────────────────────────────────────────────
   /** Audit log list — append-only, never invalidated by mutations in this app */
   auditLogs: 'audit-logs',
+
   /** Audit log statistics — revalidate when new logs arrive */
   auditLogStats: 'audit-log-stats',
 
   // ── NIOSH Lifting Analysis domain ──────────────────────────────────────────
   /** Invalidate: calculate-and-save, delete */
   niosh: 'niosh',
+
   /** Invalidate: update of a specific NIOSH analysis record */
   nioshById: (id: string) => `niosh-${id}`,
 
   // ── Inspection domain ────────────────────────────────────────────────────────
   /** Invalidate: create, delete, status change */
   inspections: 'inspections',
+
   /** Invalidate: update of a specific inspection record */
   inspectionById: (id: string) => `inspection-${id}`,
+
   /** Invalidate: user management changes affecting inspectors */
   inspectors: 'inspectors',
 
   // ── Reports domain ─────────────────────────────────────────────────────────
   /** Invalidate: generate, delete */
   reports: 'reports',
+
   /** Invalidate: update of a specific report record */
   reportById: (id: string) => `report-${id}`,
+
   /** Invalidate: create, update, delete, toggle of templates */
   reportTemplates: 'report-templates',
+
   /** Invalidate: update of a specific template */
   reportTemplateById: (id: string) => `report-template-${id}`,
+
   /** Invalidate: create, update, delete, toggle of schedules */
   reportSchedules: 'report-schedules',
+
   /** Invalidate: update of a specific schedule */
   reportScheduleById: (id: string) => `report-schedule-${id}`,
+
   /** Invalidate: create, update, delete, toggle of KPIs */
   reportKpis: 'report-kpis',
+
   /** Invalidate: update of a specific KPI */
   reportKpiById: (id: string) => `report-kpi-${id}`,
+
   /** Invalidate: any mutation that changes report aggregate counts */
-  reportStatistics: 'report-statistics'
+  reportStatistics: 'report-statistics',
+
+  // ── Audit domain ────────────────────────────────────────────────────────────
+
+  /** Invalidate: create, delete, status change */
+  audits: 'audits',
+
+  /** Invalidate: update of a specific audit record */
+  auditById: (id: string) => `audit-${id}`,
+
+  /** Invalidate: user management changes affecting auditors */
+  auditors: 'auditors'
 } as const

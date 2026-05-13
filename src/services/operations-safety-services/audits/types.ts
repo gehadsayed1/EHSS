@@ -8,6 +8,13 @@ export interface AuditsParams {
   to?: string
 }
 
+export interface UserType {
+  id: string
+  fullName: string
+  fullNameAr: string
+  email?: string
+}
+
 export interface AuditListItemDTO {
   id: string
   auditNumber: string
@@ -131,6 +138,28 @@ export interface CreateAuditTypeModel {
 export interface UpdateAuditTypeModel extends CreateAuditTypeModel {
   id: number
   isActive: boolean
+}
+
+export interface AuditTemplateListItemDTO {
+  id: string
+  name: string
+  nameAr: string
+  description: string
+  descriptionAr: string
+  auditTypeId: number
+  auditTypeName: string
+  auditTypeNameAr: string
+  isActive: boolean
+  createdByName: string
+  createdAt: string
+}
+
+export interface AuditTemplatesResponse {
+  items: AuditTemplateListItemDTO[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
 }
 
 export interface CreateAuditFindingModel {

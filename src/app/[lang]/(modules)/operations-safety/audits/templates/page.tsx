@@ -1,14 +1,29 @@
-'use client'
-
 import React from 'react'
 
-const AuditTemplatesPage = () => {
+import { fetchAuditTemplates } from '@/server/queries/auditQueries'
+import AuditTemplatesListTable from '@/views/smss/module2/audits/AuditTemplatesListTable'
+
+interface PageProps {
+  searchParams: {
+    Page?: string
+    PageSize?: string
+    SearchTerm?: string
+  }
+}
+
+const AuditTemplatesPage = async ({ searchParams }: PageProps) => {
+  const page = searchParams.Page ? parseInt(searchParams.Page) - 1 : 0
+  const pageSize = searchParams.PageSize ? parseInt(searchParams.PageSize) : 10
+
+  const initialData = await fetchAuditTemplates({
+    Page: page,
+    PageSize: pageSize,
+    SearchTerm: searchParams.SearchTerm || ''
+  })
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Audit Templates</h1>
-      <p className="text-gray-600">
-        Create and manage audit checklists and templates here.
-      </p>
+    <div className='p-6'>
+      <AuditTemplatesListTable initialData={initialData} />
     </div>
   )
 }

@@ -5598,5 +5598,122 @@
       "processing": "Processing item {current} of {total}",
       "finalizing": "Finalizing inspection..."
     }
+  },
+  "auditModule": {
+    "common": {
+      "noResults": "No Results Found",
+      "noResultsHint": "Try adjusting your search or filter to find what you're looking for.",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "view": "View",
+      "save": "Save",
+      "add": "Add",
+      "create": "Create",
+      "update": "Update",
+      "close": "Close",
+      "back": "Back",
+      "print": "Print",
+      "export": "Export",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this audit? This action cannot be undone.",
+      "deleteSuccess": "Audit deleted successfully",
+      "deleteFailed": "Failed to delete audit",
+      "loadFailed": "Failed to load audits",
+      "notFound": "Audit not found",
+      "audit": "Audit"
+    },
+    "enums": {
+      "status": {
+        "1": "Draft",
+        "2": "Scheduled",
+        "3": "In Progress",
+        "4": "Pending Review",
+        "5": "Closed",
+        "6": "Cancelled"
+      }
+    },
+    "table": {
+      "title": "Audits",
+      "filters": "Filters",
+      "search": "Search",
+      "addNew": "Add New Audit",
+      "noAudits": "No Audits Available",
+      "noAuditsHint": "Create your first audit to get started",
+      "columns": {
+        "number": "Number",
+        "type": "Type",
+        "location": "Location",
+        "auditor": "Auditor",
+        "date": "Date",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "filter": {
+        "label": "Filters",
+        "searchLabel": "Search audits...",
+        "clearAll": "Clear All",
+        "status": "Status",
+        "auditor": "Auditor",
+        "type": "Type",
+        "fromDate": "From Date",
+        "toDate": "To Date",
+        "allStatuses": "All Statuses",
+        "allAuditors": "All Auditors",
+        "allTypes": "All Types"
+      },
+      "snackbar": {
+        "created": "Audit created successfully",
+        "updated": "Audit updated successfully",
+        "deleted": "Audit deleted successfully",
+        "loadFailed": "Failed to load audits"
+      }
+    },
+    "form": {
+      "addTitle": "Add New Audit",
+      "editTitle": "Edit Audit",
+      "fields": {
+        "number": "Audit Number",
+        "type": "Audit Type",
+        "location": "Location",
+        "auditor": "Auditor",
+        "date": "Audit Date",
+        "status": "Status",
+        "notes": "Notes",
+        "template": "Audit Template"
+    }
+  },
+  "templates": {
+    "title": "Audit Templates",
+    "add-new": "Add New Template",
+    "search": "Search templates...",
+    "name": "Template Name",
+    "type": "Audit Type",
+    "source": "Source",
+    "created-by": "Created By",
+    "created-at": "Created At",
+    "status": "Status",
+    "active": "Active",
+    "not-active": "Not Active",
+    "actions": "Actions",
+    "delete-confirm-title": "Delete Template",
+    "delete-confirm-message": "Are you sure you want to delete template \"{name}\"?"
+  }
+},
+  "audit": {
+    "actions": {
+      "perform": "Perform Audit",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "messages": {
+      "loadFailed": "Failed to load audit data",
+      "uploading": "Uploading Answers...",
+      "finalizing": "Finalizing audit..."
+    }
   }
 }
