@@ -135,6 +135,10 @@
       "corrective-lists": "قوائم التصحيح",
       "audit_review": "المراجعة والتدقيق",
       "ehs_management": "السلامة البيئية والصحة المهنية",
+      "environmental-cases-list": "الحالات البيئية والمهنية",
+      "environmental-templates": "قوالب الحالات",
+      "environmental-case-types": "أنواع الحالات",
+      "environmental-dashboard": "لوحة تحكم البيئة",
       "confined_spaces": "إدارة الأماكن المغلقة",
       "emergency_evacuation": "الطوارئ والإخلاء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
@@ -5369,102 +5373,6 @@
         "statusUpdateFailed": "فشل في تحديث حالة التفتيش"
       }
     },
-    "detail": {
-      "tabs": {
-        "overview": "نظرة عامة",
-        "findings": "الملاحظات",
-        "attachments": "المرفقات",
-        "history": "السجل"
-      },
-      "breadcrumb": "تفاصيل التفتيش",
-      "print": "طباعة التفتيش",
-      "export": "تصدير التفتيش",
-      "loadFailed": "فشل في تحميل تفاصيل التفتيش",
-      "notFound": "التفتيش غير موجود"
-    },
-    "form": {
-      "addTitle": "إضافة تفتيش جديد",
-      "editTitle": "تعديل التفتيش",
-      "addDescription": "إنشاء سجل تفتيش جديد",
-      "editDescription": "تحديث معلومات التفتيش",
-      "addTemplateTitle": "إضافة قالب تفتيش جديد",
-      "addTemplateDescription": "إنشاء قالب تفتيش جديد للتفتيشات المتكررة",
-      "fields": {
-        "number": "رقم التفتيش",
-        "type": "نوع التفتيش",
-        "location": "الموقع",
-        "inspector": "المفتش",
-        "date": "تاريخ التفتيش",
-        "department": "القسم",
-        "status": "الحالة",
-        "notes": "ملاحظات",
-        "checklist": "قائمة التحقق",
-        "name": "الاسم (بالإنجليزية)",
-        "nameAr": "الاسم (بالعربي)",
-        "description": "الوصف (بالإنجليزية)",
-        "descriptionAr": "الوصف (بالعربي)"
-      },
-      "validation": {
-        "required": "هذا الحقل مطلوب",
-        "invalidDate": "تنسيق التاريخ غير صالح",
-        "invalidNumber": "تنسيق الرقم غير صالح"
-      },
-      "sections": {
-        "basic": "المعلومات الأساسية",
-        "basicInfo": "المعلومات الأساسية",
-        "basicInfoDesc": "أدخل اسم القالب والوصف",
-        "details": "تفاصيل التفتيش",
-        "assignment": "التعيين",
-        "scheduling": "الجدولة",
-        "configuration": "الإعدادات",
-        "configurationDesc": "اختر نوع التفتيش وقائمة التحقق",
-        "checklist": "اختيار قائمة التفتيش",
-        "checklistSubtitle": "اختر قالب قائمة التفتيش",
-        "location": "الموقع والتعيين",
-        "locationSubtitle": "حدد مكان وزمان إجراء التفتيش"
-      },
-      "actions": {
-        "create": "إنشاء تفتيش",
-        "edit": "تعديل التفتيش",
-        "delete": "حذف التفتيش",
-        "view": "عرض التفتيش",
-        "perform": "تنفيذ التفتيش",
-        "close": "إغلاق التفتيش",
-        "reopen": "إعادة فتح التفتيش",
-        "approve": "موافقة",
-        "reject": "رفض",
-        "assign": "تعيين",
-        "export": "تصدير",
-        "print": "طباعة",
-        "editAnswer": "تعديل الإجابة",
-        "approveAnswer": "اعتماد الإجابة",
-        "addNewUser": "إضافة مستخدم جديد"
-      },
-      "messages": {
-        "created": "تم إنشاء التفتيش بنجاح",
-        "updated": "تم تحديث التفتيش بنجاح",
-        "deleted": "تم حذف التفتيش بنجاح",
-        "statusUpdated": "تم تحديث حالة التفتيش بنجاح",
-        "approved": "تمت موافقة التفتيش بنجاح",
-        "rejected": "تم رفض التفتيش بنجاح",
-        "assigned": "تم تعيين التفتيش بنجاح",
-        "closed": "تم إغلاق التفتيش بنجاح",
-        "reopened": "تم إعادة فتح التفتيش بنجاح",
-        "performStarted": "بدء عملية التفتيش",
-        "performError": "تعذر البدء في عملية التفتيش",
-        "noQuestions": "لا توجد أسئلة متاحة لهذا التفتيش."
-      },
-      "perform": "تنفيذ التفتيش",
-      "close": "إغلاق التفتيش",
-      "reopen": "إعادة فتح التفتيش",
-      "approve": "موافقة",
-      "reject": "رفض",
-      "assign": "تعيين",
-      "export": "تصدير",
-      "print": "طباعة",
-      "editAnswer": "تعديل الإجابة",
-      "approveAnswer": "اعتماد الإجابة"
-    },
     "messages": {
       "created": "تم إنشاء التفتيش بنجاح",
       "updated": "تم تحديث التفتيش بنجاح",
@@ -5611,6 +5519,184 @@
     },
     "template": {
       "addNew": "إضافة نموذج تفتيش جديد"
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "findings": "المخالفات",
+        "execution": "التنفيذ",
+        "resultsFindings": "إدارة النتائج والمخالفات",
+        "history": "السجل"
+      },
+      "timeline": {
+        "title": "سجل التفتيش",
+        "description": "تتبع جميع الإجراءات المنفذة على هذا التفتيش مع التواريخ والتوقيعات.",
+        "created": "تم إنشاء التفتيش",
+        "executionStarted": "بدأ التنفيذ",
+        "executionCompleted": "اكتمل التنفيذ",
+        "findingsIdentified": "تم اكتشاف مخالفات",
+        "inspector": "المفتش",
+        "open": "مفتوح",
+        "closed": "مغلق",
+        "noActivity": "لا يوجد نشاط بعد",
+        "noActivityDescription": "سيظهر سجل نشاط التفتيش هنا",
+        "createdDescription": "تم إنشاء التفتيش {number} بواسطة {name}",
+        "startedDescription": "تم بدء تنفيذ التفتيش وجمع البيانات",
+        "completedDescription": "تم اكتمال تنفيذ التفتيش بنجاح",
+        "findingsDescription": "تم اكتشاف {count} مخالفة تتطلب إجراءات تصحيحية"
+      },
+      "execution": {
+        "itemsInspected": "عنصر تم فحصه",
+        "compliant": "مطابق",
+        "nonCompliant": "غير مطابق"
+      },
+      "resultsFindings": {
+        "title": "إدارة نتائج التفتيش والمخالفات",
+        "noResults": "لا توجد نتائج تفتيش متاحة",
+        "executeFirst": "نفّذ التفتيش أولاً لإدارة النتائج والمخالفات"
+      },
+      "loadFailed": "حدث خطأ أثناء جلب بيانات التفتيش",
+      "exportFailed": "فشل التصدير",
+      "notFound": "لا توجد بيانات",
+      "loading": "جاري التحميل..."
+    },
+    "safetyManager": {
+      "loadingFindings": "جاري التحقق من حالة المخالفات...",
+      "fetchError": "تعذر جلب بيانات المخالفات المحدثة. يرجى إعادة المحاولة.",
+      "sectionTitle": "مراجعة واعتماد التصحيحات",
+      "sectionSubtitle": "إدارة المخالفات المنجزة وإغلاق ملف التفتيش.",
+      "stats": {
+        "totalFindings": "إجمالي المخالفات",
+        "approved": "المعتمدة",
+        "waitingReview": "بانتظار المراجعة",
+        "completionRate": "نسبة الإنجاز"
+      },
+      "readyToClose": "جاهز للإغلاق النهائي",
+      "readyToCloseDesc": "تم اعتماد جميع المخالفات الفردية. يرجى الضغط على الزر أدناه لإغلاق ملف التفتيش بالكامل.",
+      "closeButton": "إغلاق التفتيش نهائياً",
+      "noFindingsAwaiting": "لا توجد مخالفات منجزة بانتظار مراجعتك حالياً",
+      "approvedChip": "معتمدة",
+      "approvedLabel": "تم الاعتماد",
+      "requiredCorrection": "التصحيح المطلوب",
+      "correctionNotes": "ملاحظات التصحيح",
+      "approveButton": "اعتماد",
+      "rejectButton": "رفض",
+      "dialogApproveTitle": "اعتماد تصحيح المخالفة",
+      "dialogRejectTitle": "رفض التصحيح",
+      "dialogCloseTitle": "الإغلاق النهائي للتفتيش",
+      "signatureConfirmClose": "يرجى التوقيع أدناه لتأكيد إغلاق ملف التفتيش بالكامل وأنه مطابق للمواصفات.",
+      "signatureConfirmApprove": "بوضع توقيعك، أنت تقر بأن الإصلاح تم تنفيذه بشكل صحيح وتم اعتماده.",
+      "rejectReasonLabel": "سبب الرفض",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جاري الحفظ..."
+    },
+    "corrector": {
+      "title": "قائمة الإجراءات التصحيحية",
+      "subtitle": "المخالفات التي تتطلب تصحيحاً",
+      "description": "مراجعة وإتمام الإجراءات التصحيحية للمخالفات المسندة إليك",
+      "noFindings": "لا توجد مخالفات بانتظار الإتمام في الوقت الحالي.",
+      "correctiveAction": "الإجراء التصحيحي",
+      "severity": "الخطورة",
+      "completed": "مكتمل",
+      "markComplete": "تعيين كمكتمل",
+      "dialogTitle": "إتمام الإجراء التصحيحي",
+      "notesAr": "الملاحظات (عربي)",
+      "notes": "الملاحظات (إنجليزي)",
+      "notesPlaceholder": "أدخل ملاحظات الإتمام...",
+      "fileSelected": "تم اختيار الملف",
+      "selectFile": "اختيار ملف",
+      "signatureRequired": "التوقيع الرقمي مطلوب",
+      "confirmCompletion": "تأكيد الإتمام"
+    },
+    "inspector": {
+      "loading": "جاري جلب نتائج التفتيش...",
+      "header": {
+        "title": "نتائج التفتيش وإدارة المخالفات",
+        "subtitle": "مراجعة النتائج غير المتوافقة واتخاذ الإجراءات التصحيحية"
+      },
+      "stats": {
+        "totalItems": "إجمالي العناصر",
+        "nonCompliant": "غير متوافق",
+        "adoptedFindings": "المخالفات المعتمدة",
+        "pendingAssignment": "في انتظار الإسناد"
+      },
+      "index": {
+        "title": "التفتيش والمخالفات - مؤشر",
+        "collapseAll": "طي الكل",
+        "expandAll": "توسيع الكل"
+      },
+      "image": {
+        "attachedImage": "الصورة المرفقة",
+        "clickToExpand": "انقر للتوسيع",
+        "alt": "صورة التفتيش"
+      },
+      "assign": {
+        "title": "إسناد المخالفة",
+        "description": "اختر مستخدمًا أو قسمًا مسؤولاً عن معالجة هذه المخالفة",
+        "assigning": "جاري الإسناد...",
+        "assign": "إسناد",
+        "unavailable": "غير متاح",
+        "deptsUnavailable": "الإدارات غير متاحة"
+      },
+      "saving": "جاري الحفظ...",
+      "to": "إلى",
+      "addPhoto": "إضافة",
+      "requiredCorrection": "التصحيح المطلوب",
+      "adoptionForm": {
+        "subtitle": "يرجى ملء التفاصيل أدناه لتحويل هذا البند غير المتوافق إلى مخالفة رسمية"
+      },
+      "addUser": {
+        "title": "إضافة مستخدم جديد",
+        "adding": "جاري الإضافة...",
+        "formSubtitle": "املأ النموذج أدناه لإضافة مستخدم جديد إلى النظام",
+        "fields": {
+          "fullName": "الاسم الكامل",
+          "fullNameAr": "الاسم الكامل (عربي)",
+          "email": "البريد الإلكتروني",
+          "username": "اسم المستخدم",
+          "department": "القسم"
+        }
+      }
+    },
+    "executedList": {
+      "loading": "جاري تحميل بيانات التنفيذ...",
+      "noExecutions": "لا توجد عمليات تنفيذ مسجلة",
+      "noExecutionsHint": "لم يتم تنفيذ هذا التفتيش بعد. ابدأ التنفيذ لرؤية النتائج هنا.",
+      "executionReport": "تقرير التنفيذ",
+      "options": "خيارات",
+      "stats": {
+        "totalItems": "إجمالي العناصر",
+        "compliant": "متوافق",
+        "nonCompliant": "غير متوافق",
+        "complianceRate": "معدل التوافق"
+      },
+      "complianceIndex": "التفتيش المنفذ - مؤشر التوافق",
+      "status": {
+        "compliant": "متوافق",
+        "nonCompliant": "غير متوافق",
+        "notExecuted": "غير منفذ"
+      },
+      "notes": "ملاحظات",
+      "actions": {
+        "markCompliant": "تعيين كمتوافق",
+        "markNonCompliant": "تعيين كغير متوافق",
+        "delete": "حذف التفتيش"
+      },
+      "delete": {
+        "title": "تأكيد الحذف",
+        "message": "هل أنت متأكد من أنك تريد حذف هذا التفتيش؟ هذا الإجراء لا يمكن التراجع عنه وسيؤدي إلى حذف جميع البيانات المرتبطة به.",
+        "confirm": "حذف التفتيش",
+        "deleting": "جاري الحذف...",
+        "cancel": "إلغاء"
+      },
+      "toast": {
+        "updatedCompliant": "تم تحديث الحالة إلى متوافق",
+        "updatedNonCompliant": "تم تحديث الحالة إلى غير متوافق",
+        "updateFailed": "فشل تحديث الحالة",
+        "deleteSuccess": "تم حذف التفتيش بنجاح",
+        "deleteFailed": "فشل حذف التفتيش"
+      }
     }
   },
   "inspection": {
@@ -5628,6 +5714,8 @@
       "finalizingUpload": "جاري إنهاء الرفع...",
       "noQuestions": "لا توجد أسئلة متاحة لهذا التفتيش.",
       "alreadySubmitted": "تم تقديم هذه الإجابة بنجاح مسبقاً.",
+      "actionFailed": "فشلت العملية، يرجى المحاولة مرة أخرى",
+      "uploadError2": "حدث خطأ أثناء الرفع",
       "validation": {
         "signatureRequired": "التوقيع الإلكتروني مطلوب",
         "required": "يرجى اختيار إجابة أولاً"
@@ -5647,6 +5735,569 @@
     "progress": {
       "processing": "جاري معالجة العنصر {current} من {total}",
       "finalizing": "جاري إنهاء التفتيش..."
+    },
+    "execution": {
+      "errors": {
+        "invalidData": "بيانات التفتيش غير صالحة. يرجى تحديث الصفحة."
+      },
+      "descriptions": {
+        "viewResults": "عرض نتائج التفتيش المنفذ مع مؤشرات التوافق والتفاصيل",
+        "continue": "متابعة تنفيذ التفتيش أو إكمال العناصر المتبقية",
+        "start": "نفّذ التفتيش بالإجابة على عناصر قائمة التحقق وتقديم الأدلة."
+      },
+      "actions": {
+        "continue": "متابعة التفتيش",
+        "start": "بدء تنفيذ التفتيش"
+      },
+      "item": "عنصر",
+      "template": "القالب",
+      "unknown": "غير معروف",
+      "status": {
+        "compliant": "متوافق",
+        "nonCompliant": "غير متوافق",
+        "notSpecified": "غير محدد"
+      },
+      "loading": "جاري جلب نتائج التفتيش...",
+      "header": {
+        "title": "نتائج التفتيش وإدارة المخالفات",
+        "subtitle": "مراجعة النتائج غير المتوافقة واتخاذ الإجراءات التصحيحية"
+      },
+      "stats": {
+        "totalItems": "إجمالي العناصر",
+        "nonCompliant": "غير متوافق",
+        "adoptedFindings": "المخالفات المعتمدة",
+        "pendingAssignment": "في انتظار الإسناد"
+      },
+      "index": {
+        "title": "التفتيش والمخالفات - مؤشر",
+        "collapseAll": "طي الكل",
+        "expandAll": "توسيع الكل"
+      },
+      "image": {
+        "attachedImage": "الصورة المرفقة",
+        "clickToExpand": "انقر للتوسيع",
+        "alt": "صورة التفتيش"
+      },
+      "assign": {
+        "title": "إسناد المخالفة",
+        "description": "اختر مستخدمًا أو قسمًا مسؤولاً عن معالجة هذه المخالفة",
+        "assigning": "جاري الإسناد...",
+        "assign": "إسناد",
+        "unavailable": "غير متاح",
+        "deptsUnavailable": "الإدارات غير متاحة"
+      },
+      "saving": "جاري الحفظ...",
+      "to": "إلى",
+      "addPhoto": "إضافة"
+    },
+    "corrector": {
+      "title": "قائمة الإجراءات التصحيحية",
+      "subtitle": "المخالفات التي تتطلب تصحيحاً",
+      "description": "مراجعة وإتمام الإجراءات التصحيحية للمخالفات المسندة إليك",
+      "noFindings": "لا توجد مخالفات بانتظار الإتمام في الوقت الحالي.",
+      "correctiveAction": "الإجراء التصحيحي",
+      "severity": "الخطورة",
+      "completed": "مكتمل",
+      "markComplete": "تعيين كمكتمل",
+      "dialogTitle": "إتمام الإجراء التصحيحي",
+      "notesAr": "الملاحظات (عربي)",
+      "notes": "الملاحظات (إنجليزي)",
+      "notesPlaceholder": "أدخل ملاحظات الإتمام...",
+      "fileSelected": "تم اختيار الملف",
+      "selectFile": "اختيار ملف",
+      "signatureRequired": "التوقيع الرقمي مطلوب",
+      "confirmCompletion": "تأكيد الإتمام"
+    },
+    "executedList": {
+      "loading": "جاري تحميل بيانات التنفيذ...",
+      "noExecutions": "لا توجد عمليات تنفيذ مسجلة",
+      "noExecutionsHint": "لم يتم تنفيذ هذا التفتيش بعد. ابدأ التنفيذ لرؤية النتائج هنا.",
+      "executionReport": "تقرير التنفيذ",
+      "options": "خيارات",
+      "stats": {
+        "totalItems": "إجمالي العناصر",
+        "compliant": "متوافق",
+        "nonCompliant": "غير متوافق",
+        "complianceRate": "معدل التوافق"
+      },
+      "complianceIndex": "التفتيش المنفذ - مؤشر التوافق",
+      "status": {
+        "compliant": "متوافق",
+        "nonCompliant": "غير متوافق",
+        "notExecuted": "غير منفذ"
+      },
+      "notes": "ملاحظات",
+      "actions": {
+        "markCompliant": "تعيين كمتوافق",
+        "markNonCompliant": "تعيين كغير متوافق",
+        "delete": "حذف التفتيش"
+      },
+      "delete": {
+        "title": "تأكيد الحذف",
+        "message": "هل أنت متأكد من أنك تريد حذف هذا التفتيش؟ هذا الإجراء لا يمكن التراجع عنه وسيؤدي إلى حذف جميع البيانات المرتبطة به.",
+        "confirm": "حذف التفتيش",
+        "deleting": "جاري الحذف...",
+        "cancel": "إلغاء"
+      },
+      "toast": {
+        "updatedCompliant": "تم تحديث الحالة إلى متوافق",
+        "updatedNonCompliant": "تم تحديث الحالة إلى غير متوافق",
+        "updateFailed": "فشل تحديث الحالة",
+        "deleteSuccess": "تم حذف التفتيش بنجاح",
+        "deleteFailed": "فشل حذف التفتيش"
+      }
+    }
+  },
+  "environmentalModule": {
+    "common": {
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
+      "view": "عرض",
+      "refresh": "تحديث",
+      "noResults": "لا توجد نتائج",
+      "unexpectedError": "حدث خطأ غير متوقع",
+      "approved": "معتمد",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "rowsPerPage": "صفوف لكل صفحة",
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "list": {
+      "title": "الحالات البيئية والمهنية",
+      "subtitle": "إدارة حالات عدم الامتثال البيئي والصحة المهنية",
+      "newCase": "إنشاء حالة جديدة",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "جرب تعديل الفلاتر للعثور على ما تبحث عنه",
+        "noCases": "لا توجد حالات بيئية",
+        "noCasesHint": "أنشئ أول حالة بيئية للبدء",
+        "createFirst": "إنشاء حالة جديدة"
+      },
+      "snackbar": {
+        "deleteSuccess": "تم حذف الحالة بنجاح",
+        "deleteFailed": "فشل الحذف",
+        "deleteError": "حدث خطأ أثناء الحذف",
+        "createSuccess": "تم إنشاء الحالة بنجاح"
+      }
+    },
+    "table": {
+      "columns": {
+        "caseNumber": "رقم الحالة",
+        "type": "النوع",
+        "location": "الموقع",
+        "specialist": "المختص",
+        "requirements": "المتطلبات",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد حالات بيئية"
+    },
+    "filter": {
+      "label": "الفلاتر",
+      "clearAll": "مسح الكل",
+      "search": "بحث",
+      "searchPlaceholder": "ابحث في الحالات...",
+      "status": "الحالة",
+      "allStatuses": "جميع الحالات",
+      "caseType": "نوع الحالة",
+      "allTypes": "جميع الأنواع",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "chips": {
+        "search": "بحث",
+        "status": "الحالة",
+        "type": "النوع",
+        "from": "من",
+        "to": "إلى"
+      }
+    },
+    "status": {
+      "open": "مفتوح",
+      "closed": "مغلق",
+      "all": "جميع الحالات"
+    },
+    "form": {
+      "createTitle": "إنشاء حالة بيئية جديدة",
+      "createSubtitle": "اختر القالب وأدخل تفاصيل الحالة",
+      "sections": {
+        "templateTitle": "اختيار القالب",
+        "templateSubtitle": "القالب يحدد نوع الحالة والمتطلبات التلقائية",
+        "locationTitle": "الموقع والوصف",
+        "locationSubtitle": "أدخل تفاصيل الحالة باللغتين"
+      },
+      "fields": {
+        "template": "القالب",
+        "locationEn": "الموقع (إنجليزي)",
+        "locationAr": "الموقع (عربي)",
+        "descriptionEn": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)"
+      },
+      "templatePreview": {
+        "autoRequirements": "متطلبات تلقائية"
+      },
+      "actions": {
+        "create": "إنشاء الحالة",
+        "creating": "جاري الإنشاء...",
+        "cancel": "إلغاء"
+      },
+      "errors": {
+        "createFailed": "فشل إنشاء الحالة",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "requirements": "المتطلبات",
+        "timeline": "السجل"
+      },
+      "overview": {
+        "title": "نظرة عامة",
+        "fields": {
+          "caseType": "نوع الحالة",
+          "template": "القالب",
+          "location": "الموقع",
+          "specialist": "المختص",
+          "created": "تاريخ الإنشاء",
+          "status": "الحالة",
+          "description": "الوصف"
+        },
+        "closedOn": "أُغلقت في:",
+        "closedBy": "بواسطة:"
+      },
+      "timeline": {
+        "title": "سجل النشاط",
+        "subtitle": "تتبع جميع الإجراءات المنفذة على هذه الحالة",
+        "caseCreated": "إنشاء الحالة",
+        "caseCreatedDesc": "تم إنشاء الحالة {number} بواسطة {name}",
+        "caseClosed": "إغلاق الحالة",
+        "caseClosedDesc": "تم إغلاق الحالة بواسطة {name}"
+      },
+      "requirementsStats": {
+        "total": "الإجمالي",
+        "completed": "مكتمل",
+        "approved": "معتمد",
+        "overdue": "متأخر"
+      },
+      "noRequirements": "لا توجد متطلبات لهذه الحالة"
+    },
+    "closeCase": {
+      "button": "إغلاق الحالة",
+      "dialogTitle": "إغلاق الحالة نهائياً",
+      "warning": "تحذير: {count} متطلبات لم تُعتمد بعد. سيرفض الخادم الإغلاق.",
+      "signaturePrompt": "بوضع توقيعك، تؤكد إغلاق هذه الحالة نهائياً.",
+      "signatureRequired": "التوقيع مطلوب",
+      "closing": "جاري الإغلاق...",
+      "cancel": "إلغاء",
+      "success": "تم إغلاق الحالة بنجاح",
+      "failed": "فشل إغلاق الحالة",
+      "unexpectedError": "حدث خطأ غير متوقع"
+    },
+    "requirements": {
+      "status": {
+        "open": "مفتوح",
+        "completed": "مكتمل",
+        "overdue": "متأخر",
+        "approved": "معتمد",
+        "rejected": "مرفوض"
+      },
+      "actions": {
+        "complete": "إكمال",
+        "approve": "اعتماد",
+        "reject": "رفض"
+      },
+      "dialogs": {
+        "completeTitle": "إكمال المتطلب",
+        "approveTitle": "اعتماد المتطلب",
+        "rejectTitle": "رفض المتطلب",
+        "notesAr": "ملاحظات (عربي)",
+        "notesEn": "ملاحظات (إنجليزي)",
+        "notesPlaceholder": "أدخل ملاحظاتك...",
+        "attachFile": "إرفاق ملف",
+        "fileSelected": "تم اختيار الملف",
+        "signatureLabel": "التوقيع الرقمي (مطلوب)",
+        "approvePrompt": "بوضع توقيعك، تقر بأن المتطلب تم تنفيذه بشكل صحيح.",
+        "rejectPrompt": "يرجى توضيح سبب الرفض حتى يتمكن المنفذ من إعادة التنفيذ.",
+        "rejectionReason": "سبب الرفض",
+        "confirmComplete": "تأكيد الإكمال",
+        "saving": "جاري الحفظ...",
+        "cancel": "إلغاء"
+      },
+      "labels": {
+        "rejectionReason": "سبب الرفض:",
+        "signatureRequired": "التوقيع مطلوب",
+        "rejectionRequired": "سبب الرفض مطلوب",
+        "dueDateRequired": "تاريخ الاستحقاق مطلوب"
+      },
+      "errors": {
+        "completeFailed": "فشل إكمال المتطلب",
+        "approveFailed": "فشل الاعتماد",
+        "rejectFailed": "فشل الرفض",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "caseTypes": {
+      "page": {
+        "title": "أنواع الحالات",
+        "subtitle": "إدارة تصنيفات الحالات البيئية"
+      },
+      "list": {
+        "title": "أنواع الحالات",
+        "subtitle": "تحديد الفئات المستخدمة لتصنيف الحالات البيئية",
+        "addNew": "إضافة نوع حالة",
+        "noItems": "لا توجد أنواع حالات",
+        "noItemsHint": "ابدأ بإنشاء أول نوع حالة",
+        "columns": {
+          "name": "الاسم",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "filter": {
+          "searchLabel": "البحث في أنواع الحالات...",
+          "allStatuses": "جميع الحالات",
+          "label": "الفلاتر",
+          "clearAll": "مسح الكل"
+        },
+        "delete": {
+          "title": "حذف نوع الحالة",
+          "message": "هل أنت متأكد من حذف هذا النوع؟ القوالب المرتبطة به قد تتأثر.",
+          "success": "تم حذف نوع الحالة بنجاح",
+          "failed": "فشل حذف نوع الحالة"
+        },
+        "snackbar": {
+          "created": "تم إنشاء نوع الحالة بنجاح",
+          "updated": "تم تحديث نوع الحالة بنجاح",
+          "loadFailed": "فشل تحميل أنواع الحالات"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة نوع حالة",
+        "editTitle": "تعديل نوع الحالة",
+        "subtitle": "أدخل تفاصيل نوع الحالة باللغتين",
+        "name": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "اسم نوع الحالة بالإنجليزية والعربية",
+        "descriptionSection": "الوصف",
+        "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "قوالب البيئة",
+        "subtitle": "إدارة قوالب إنشاء الحالات البيئية"
+      },
+      "list": {
+        "title": "قوالب البيئة",
+        "subtitle": "تحديد القوالب التي تُنشئ المتطلبات تلقائياً عند إنشاء حالة",
+        "addNew": "إضافة قالب",
+        "noItems": "لا توجد قوالب",
+        "noItemsHint": "ابدأ بإنشاء أول قالب بيئي",
+        "columns": {
+          "name": "الاسم",
+          "caseType": "نوع الحالة",
+          "requirements": "المتطلبات",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "filter": {
+          "searchLabel": "البحث في القوالب...",
+          "allStatuses": "جميع الحالات",
+          "allCaseTypes": "جميع الأنواع",
+          "label": "الفلاتر",
+          "clearAll": "مسح الكل"
+        },
+        "delete": {
+          "title": "حذف القالب",
+          "message": "هل أنت متأكد من حذف هذا القالب؟ لن تتأثر الحالات الموجودة.",
+          "success": "تم حذف القالب بنجاح",
+          "failed": "فشل حذف القالب"
+        },
+        "snackbar": {
+          "created": "تم إنشاء القالب بنجاح",
+          "updated": "تم تحديث القالب بنجاح",
+          "loadFailed": "فشل تحميل القوالب"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة قالب",
+        "editTitle": "تعديل القالب",
+        "subtitle": "أدخل تفاصيل القالب باللغتين",
+        "name": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "caseType": "نوع الحالة",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "اسم القالب ونوع الحالة المرتبط",
+        "descriptionSection": "الوصف",
+        "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية",
+        "requirementsSection": "المتطلبات",
+        "requirementsSectionSubtitle": "تحديد المتطلبات التي تُنشأ تلقائياً عند إنشاء حالة من هذا القالب",
+        "addRequirement": "إضافة متطلب",
+        "requirement": "المتطلب (إنجليزي)",
+        "requirementAr": "المتطلب (عربي)",
+        "correctiveAction": "الإجراء التصحيحي (إنجليزي)",
+        "correctiveActionAr": "الإجراء التصحيحي (عربي)",
+        "noRequirements": "لم تتم إضافة أي متطلبات بعد",
+        "requirementNumber": "متطلب #"
+      }
+    },
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "nameRequired": "الاسم (إنجليزي) مطلوب",
+      "nameArRequired": "الاسم (عربي) مطلوب",
+      "caseTypeRequired": "نوع الحالة مطلوب",
+      "templateRequired": "القالب مطلوب",
+      "locationRequired": "الموقع (إنجليزي) مطلوب",
+      "locationArRequired": "الموقع (عربي) مطلوب",
+      "descriptionRequired": "الوصف (إنجليزي) مطلوب",
+      "descriptionArRequired": "الوصف (عربي) مطلوب"
+    },
+    "statistics": {
+      "page": {
+        "title": "إحصائيات البيئة",
+        "subtitle": "نظرة إجمالية على الحالات البيئية والمتطلبات"
+      },
+      "cards": {
+        "totalCases": "إجمالي الحالات",
+        "openCases": "الحالات المفتوحة",
+        "inProgressCases": "قيد التنفيذ",
+        "completedCases": "الحالات المكتملة",
+        "closedCases": "الحالات المغلقة",
+        "totalRequirements": "إجمالي المتطلبات",
+        "openRequirements": "المتطلبات المفتوحة",
+        "inProgressRequirements": "قيد التنفيذ",
+        "completedRequirements": "مكتملة",
+        "approvedRequirements": "معتمدة",
+        "overdueRequirements": "متأخرة",
+        "completionPercentage": "نسبة الإنجاز",
+        "requirementsCompletionPercentage": "نسبة إنجاز المتطلبات"
+      },
+      "charts": {
+        "casesByType": "الحالات حسب النوع",
+        "noData": "لا توجد بيانات"
+      }
+    },
+    "reports": {
+      "overdue": {
+        "title": "المتطلبات المتأخرة",
+        "subtitle": "المتطلبات التي تجاوزت تاريخ الاستحقاق دون اعتماد",
+        "empty": "لا توجد متطلبات متأخرة",
+        "emptyHint": "جميع المتطلبات في موعدها",
+        "columns": {
+          "requirement": "المتطلب",
+          "case": "الحالة",
+          "assignee": "المسؤول",
+          "dueDate": "تاريخ الاستحقاق",
+          "status": "الحالة"
+        }
+      }
+    }
+  },
+  "envTemplates": {
+    "common": {
+      "noResults": "لا توجد نتائج",
+      "noResultsHint": "حاول تعديل الفلاتر",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "add": "إضافة",
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "results": "نتيجة",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteMessage": "هل أنت متأكد من حذف هذا العنصر؟",
+      "deleteSuccess": "تم الحذف بنجاح",
+      "deleteFailed": "فشل الحذف",
+      "loadFailed": "فشل تحميل البيانات",
+      "saveFailed": "فشل الحفظ",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "page": {
+      "title": "قوالب البيئة",
+      "subtitle": "إدارة قوالب إنشاء الحالات البيئية"
+    },
+    "list": {
+      "title": "قوالب البيئة",
+      "subtitle": "تحديد القوالب التي تُنشئ المتطلبات تلقائياً عند إنشاء حالة",
+      "addNew": "إضافة قالب",
+      "noItems": "لا توجد قوالب",
+      "noItemsHint": "ابدأ بإنشاء أول قالب بيئي",
+      "columns": {
+        "name": "الاسم",
+        "caseType": "نوع الحالة",
+        "requirements": "المتطلبات",
+        "status": "الحالة",
+        "createdAt": "تاريخ الإنشاء",
+        "actions": "الإجراءات"
+      },
+      "filter": {
+        "searchLabel": "البحث في القوالب...",
+        "status": "الحالة",
+        "allStatuses": "جميع الحالات",
+        "caseType": "نوع الحالة",
+        "allCaseTypes": "جميع الأنواع",
+        "label": "الفلاتر",
+        "clearAll": "مسح الكل"
+      },
+      "delete": {
+        "title": "حذف القالب",
+        "message": "هل أنت متأكد من حذف هذا القالب؟ لن تتأثر الحالات الموجودة.",
+        "success": "تم حذف القالب بنجاح",
+        "failed": "فشل حذف القالب"
+      },
+      "snackbar": {
+        "created": "تم إنشاء القالب بنجاح",
+        "updated": "تم تحديث القالب بنجاح",
+        "loadFailed": "فشل تحميل القوالب"
+      }
+    },
+    "form": {
+      "addTitle": "إضافة قالب",
+      "editTitle": "تعديل القالب",
+      "subtitle": "أدخل تفاصيل القالب باللغتين",
+      "name": "الاسم (إنجليزي)",
+      "nameAr": "الاسم (عربي)",
+      "description": "الوصف (إنجليزي)",
+      "descriptionAr": "الوصف (عربي)",
+      "caseType": "نوع الحالة",
+      "isActive": "نشط",
+      "identitySection": "الهوية",
+      "identitySectionSubtitle": "اسم القالب ونوع الحالة المرتبط",
+      "nameSection": "الاسم",
+      "nameSectionSubtitle": "اسم القالب بالإنجليزية والعربية",
+      "descriptionSection": "الوصف",
+      "descriptionSectionSubtitle": "وصف اختياري بالإنجليزية والعربية",
+      "requirementsSection": "المتطلبات",
+      "requirementsSectionSubtitle": "تحديد المتطلبات التي تُنشأ تلقائياً عند إنشاء حالة من هذا القالب",
+      "addRequirement": "إضافة متطلب",
+      "requirement": "المتطلب (إنجليزي)",
+      "requirementAr": "المتطلب (عربي)",
+      "correctiveAction": "الإجراء التصحيحي (إنجليزي)",
+      "correctiveActionAr": "الإجراء التصحيحي (عربي)",
+      "noRequirements": "لم تتم إضافة أي متطلبات بعد",
+      "requirementNumber": "متطلب #"
     }
   }
 }

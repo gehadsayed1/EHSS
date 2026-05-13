@@ -177,6 +177,88 @@ export const ENDPOINT_PATHS = {
     workPermits: {
       workPermitsTypesSettings: '/Permits/types',
       workPermitsTemplatesSettings: '/Permits/templates'
+    },
+
+    // ── EHS Environmental Cases ──────────────────────────────────────────────
+    // SOURCE OF TRUTH for all /Environmental/* endpoints.
+    // ALL services and server actions MUST import from here.
+    // NO raw string URLs allowed anywhere else in the EHS domain.
+    environmental: {
+      cases: {
+        /** GET /Environmental/cases/paged — paginated list */
+        list: '/Environmental/cases/paged',
+        /** GET /Environmental/cases — flat list */
+        listFlat: '/Environmental/cases',
+        /** GET /Environmental/cases/{id} — full detail */
+        detail: (id: string) => `/Environmental/cases/${id}`,
+        /** POST /Environmental/cases — template-based creation */
+        create: '/Environmental/cases',
+        /** PUT /Environmental/cases/{id} — update metadata */
+        update: (id: string) => `/Environmental/cases/${id}`,
+        /** POST /Environmental/cases/{id}/close — fails if any requirement not approved */
+        close: (id: string) => `/Environmental/cases/${id}/close`,
+        /** GET /Environmental/cases/generate-number — auto-generate case number */
+        generateNumber: '/Environmental/cases/generate-number'
+      },
+      requirements: {
+        /** GET /Environmental/cases/{caseId}/requirements/paged — paginated requirements */
+        listByCasePaged: (caseId: string) => `/Environmental/cases/${caseId}/requirements/paged`,
+        /** GET /Environmental/cases/{caseId}/requirements — all requirements for a case */
+        listByCase: (caseId: string) => `/Environmental/cases/${caseId}/requirements`,
+        /** GET /Environmental/requirements/{id} — single requirement detail */
+        detail: (id: string) => `/Environmental/requirements/${id}`,
+        /** PUT /Environmental/requirements/{id} — update assignment / due date */
+        update: (id: string) => `/Environmental/requirements/${id}`,
+        /** POST /Environmental/requirements/{id}/complete — employee execution */
+        complete: (id: string) => `/Environmental/requirements/${id}/complete`,
+        /** POST /Environmental/requirements/{id}/approve — manager approval OR rejection.
+         *  Use isApproved: true for approval, isApproved: false + rejectionReason for rejection.
+         *  There is NO separate /reject endpoint.
+         */
+        approve: (id: string) => `/Environmental/requirements/${id}/approve`
+      },
+      templates: {
+        /** GET /Environmental/templates/paged — paginated admin list */
+        listPaged: '/Environmental/templates/paged',
+        /** GET /Environmental/templates — all active templates for case creation */
+        list: '/Environmental/templates',
+        /** GET /Environmental/templates/{id} — single template with predefined requirements */
+        detail: (id: string) => `/Environmental/templates/${id}`,
+        /** POST /Environmental/templates — create new template */
+        create: '/Environmental/templates',
+        /** PUT /Environmental/templates/{id} — update template */
+        update: (id: string) => `/Environmental/templates/${id}`,
+        /** DELETE /Environmental/templates/{id} — delete template */
+        delete: (id: string) => `/Environmental/templates/${id}`
+      },
+      caseTypes: {
+        /** GET /Environmental/case-types/paged — paginated admin list */
+        listPaged: '/Environmental/case-types/paged',
+        /** GET /Environmental/case-types — flat lookup list */
+        list: '/Environmental/case-types',
+        /** GET /Environmental/case-types/{id} */
+        detail: (id: string) => `/Environmental/case-types/${id}`,
+        /** POST /Environmental/case-types */
+        create: '/Environmental/case-types',
+        /** PUT /Environmental/case-types/{id} */
+        update: (id: string) => `/Environmental/case-types/${id}`,
+        /** DELETE /Environmental/case-types/{id} */
+        delete: (id: string) => `/Environmental/case-types/${id}`
+      },
+      types: {
+        /** GET /Environmental/case-types — lookup list for form dropdowns (alias for caseTypes.list) */
+        caseTypes: '/Environmental/case-types'
+      },
+      statistics: {
+        /** GET /Environmental/statistics — aggregate case + requirement counts */
+        overview: '/Environmental/statistics',
+        /** GET /Environmental/reports/overdue — overdue requirements report */
+        overdue: '/Environmental/reports/overdue'
+      },
+      upload: {
+        /** POST /Environmental/upload — file upload for requirement completion attachments */
+        file: '/Environmental/upload'
+      }
     }
   },
 
@@ -253,13 +335,13 @@ export const ENDPOINT_PATHS = {
     schedules: {
       list: '/Reports/schedules',
       byId: (id: string) => `/Reports/schedules/${id}`,
-      toggle: (id: string) => `/Reports/schedules/${id}/toggle`,
+      toggle: (id: string, isActive: boolean) => `/Reports/schedules/${id}/toggle?isActive=${isActive}`,
       run: (id: string) => `/Reports/schedules/${id}/run`
     },
     kpis: {
       list: '/Reports/kpis',
       byId: (id: string) => `/Reports/kpis/${id}`,
-      toggle: (id: string) => `/Reports/kpis/${id}/toggle`,
+      toggle: (id: string, isActive: boolean) => `/Reports/kpis/${id}/toggle?isActive=${isActive}`,
       values: (id: string) => `/Reports/kpis/${id}/values`
     },
     prebuilt: {

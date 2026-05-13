@@ -126,20 +126,14 @@ const ReportSchedulesView = ({ initialData }: Props) => {
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [search, page, pageSize])
 
-  const handleToggle = async (id: string) => {
+  const handleToggle = async (id: string, currentStatus: number) => {
     setTogglingId(id)
-    const result = await toggleScheduleAction(id)
+    // Pass the desired target state: true = activate, false = pause
+    const isActive = currentStatus !== ScheduleStatus.Active
+    const result = await toggleScheduleAction(id, isActive)
     if (result.success) {
-      setData(prev =>
-        prev.map(s =>
-          s.id === id
-            ? {
-                ...s,
-                status: s.status === ScheduleStatus.Active ? ScheduleStatus.Paused : ScheduleStatus.Active
-              }
-            : s
-        )
-      )
+      // Always re-fetch to get the real status/statusName from the server
+      await fetchData()
       showSnackbar(t?.schedules?.snackbar?.toggleSuccess ?? 'Schedule updated', 'success')
     } else {
       showSnackbar(result.error ?? t?.schedules?.snackbar?.toggleFailed ?? 'Failed to toggle schedule', 'error')
@@ -302,7 +296,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
                       <TableCell>
                         <Switch
                           checked={row.status === ScheduleStatus.Active}
-                          onChange={() => handleToggle(row.id)}
+                          onChange={() => handleToggle(row.id, row.status)}
                           disabled={togglingId === row.id}
                           size='small'
                           color='success'

@@ -40,8 +40,9 @@ export type FetchOptions = Omit<RequestInit, 'headers'> & {
 export async function serverFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
   const session = await getServerSession(authOptions)
 
+  const hasBody = options.body !== undefined && options.body !== null
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers ?? {})
   }
 
@@ -72,7 +73,7 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
     }
 
     const errorMessage = `Fetch failed: ${response.status} ${response.statusText} - ${errorBody}`
-    
+
     // Enhanced error logging in development
     if (process.env.NODE_ENV === 'development') {
       console.error(`[serverFetch] Error:`, {

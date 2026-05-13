@@ -40,20 +40,20 @@ import {
 // Lucide React Icons - consistent with codebase
 
 // Icons
-import { 
-  Trash2, 
-  Plus, 
-  CheckCircle2, 
-  AlertCircle, 
-  UserCheck, 
-  Building, 
+import {
+  Trash2,
+  Plus,
+  CheckCircle2,
+  AlertCircle,
+  UserCheck,
+  Building,
   BriefcaseBusiness,
-  User, 
-  X, 
-  Shield, 
-  AlertTriangle, 
-  Clock, 
-  Calendar, 
+  User,
+  X,
+  Shield,
+  AlertTriangle,
+  Clock,
+  Calendar,
   FileText,
   ChevronDown,
   List,
@@ -86,6 +86,13 @@ import { useToast } from '../../useToast'
 // Import attachment service utilities
 import { isImageFile, getFileIcon, formatFileSize } from '@/services/attachmentService'
 
+// Severity value → translation key mapping (backend stores Arabic strings)
+const SEVERITY_KEY_MAP: Record<string, 'high' | 'medium' | 'low'> = {
+  عالي: 'high',
+  متوسط: 'medium',
+  منخفض: 'low'
+}
+
 const Inspector = ({
   inspectionId,
   templateId,
@@ -101,6 +108,13 @@ const Inspector = ({
   const isAr = langValue === 'ar'
   const t = useInspectionTranslations()
   const { showToast, ToastElement } = useToast()
+
+  // Resolve severity label from backend Arabic enum value
+  const resolveSeverityLabel = (severity: string): string => {
+    const key = SEVERITY_KEY_MAP[severity]
+    if (key) return t?.priority?.[key] ?? severity
+    return severity
+  }
 
   // --- States ---
   const [findings, setFindings] = useState<FindingType[]>([])
@@ -158,7 +172,11 @@ const Inspector = ({
       icon: '#a855f7',
       gradient: 'linear-gradient(135deg,#d8b4fe,#a855f7)'
     },
-    'ri-file-line': { bg: 'rgba(100,116,139,0.10)', icon: '#64748b', gradient: 'linear-gradient(135deg,#cbd5e1,#64748b)' }
+    'ri-file-line': {
+      bg: 'rgba(100,116,139,0.10)',
+      icon: '#64748b',
+      gradient: 'linear-gradient(135deg,#cbd5e1,#64748b)'
+    }
   }
 
   function fileColors(icon: string) {
@@ -385,7 +403,7 @@ const Inspector = ({
         return !result.isCompliant && finding?.severity === 'عالي'
       })
       .map(result => `panel-${result.id}`)
-    
+
     setExpandedAccordions(prev => {
       const newSet = new Set(prev)
       criticalPanelIds.forEach(panelId => {
@@ -401,7 +419,7 @@ const Inspector = ({
     return (
       <Box className='flex flex-col items-center justify-center p-10'>
         <CircularProgress />
-        <Typography sx={{ mt: 2 }}>{isAr ? 'جاري جلب نتائج التفتيش... ' : 'Fetching Inspection Results...'}</Typography>
+        <Typography sx={{ mt: 2 }}>{t?.inspector?.loading ?? 'Fetching Inspection Results...'}</Typography>
       </Box>
     )
 
@@ -422,40 +440,37 @@ const Inspector = ({
           </Avatar>
           <Box>
             <Typography variant='h4' fontWeight={800} color='primary.main'>
-              {isAr ? 'نتائج التفتيش وإدارة المخالفات' : 'Inspection Results & Findings Management'}
+              {t?.inspector?.header?.title ?? 'Inspection Results & Findings Management'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {isAr 
-                ? 'مراجعة النتائج غير المتوافقة واتخاذ الإجراءات التصحيحية'
-                : 'Review non-compliant results and take corrective actions'
-              }
+              {t?.inspector?.header?.subtitle ?? 'Review non-compliant results and take corrective actions'}
             </Typography>
           </Box>
         </Box>
-        
+
         {/* Statistics Cards */}
         <Grid container spacing={3}>
           {[
             {
-              label: isAr ? 'إجمالي العناصر' : 'Total Items',
+              label: t?.inspector?.stats?.totalItems ?? 'Total Items',
               value: results.length,
               icon: <ClipboardList style={{ fontSize: 20 }} />,
               color: theme.palette.primary.main
             },
             {
-              label: isAr ? 'غير متوافق' : 'Non-Compliant',
+              label: t?.inspector?.stats?.nonCompliant ?? 'Non-Compliant',
               value: results.filter(r => !r.isCompliant).length,
               icon: <AlertTriangle />,
               color: theme.palette.error.main
             },
             {
-              label: isAr ? 'المخالفات المعتمدة' : 'Adopted Findings',
+              label: t?.inspector?.stats?.adoptedFindings ?? 'Adopted Findings',
               value: findings.length,
               icon: <Shield />,
               color: theme.palette.success.main
             },
             {
-              label: isAr ? 'في انتظار الإسناد' : 'Pending Assignment',
+              label: t?.inspector?.stats?.pendingAssignment ?? 'Pending Assignment',
               value: findings.filter(f => !f.assignedToUserId && !f.assignedToDepartmentId).length,
               icon: <Clock />,
               color: theme.palette.warning.main
@@ -507,7 +522,7 @@ const Inspector = ({
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
           <Typography variant='h6' fontWeight={700} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <List style={{ color: theme.palette.primary.main }} />
-            {isAr ? 'التفتيش والمخالفات - مؤشر' : 'Inspections and Finding index'}
+            {t?.inspector?.index?.title ?? 'Inspections and Finding Index'}
           </Typography>
           <Stack direction='row' spacing={2}>
             <Button
@@ -516,7 +531,7 @@ const Inspector = ({
               onClick={() => setExpandedAccordions(new Set())}
               sx={{ borderRadius: '8px', textTransform: 'none' }}
             >
-              {isAr ? 'طول الكل' : 'Collapse All'}
+              {t?.inspector?.index?.collapseAll ?? 'Collapse All'}
             </Button>
             <Button
               variant='outlined'
@@ -527,11 +542,11 @@ const Inspector = ({
               }}
               sx={{ borderRadius: '8px', textTransform: 'none' }}
             >
-              {isAr ? 'توسيع الكل' : 'Expand All'}
+              {t?.inspector?.index?.expandAll ?? 'Expand All'}
             </Button>
           </Stack>
         </Box>
-        
+
         {results.map((result, index) => {
           const finding = findings.find(f => f.inspectionItemId === result.inspectionItemId)
           const isAccrediting = !!accreditationForms[result.inspectionItemId]
@@ -567,8 +582,8 @@ const Inspector = ({
                 sx={{
                   px: 3,
                   py: 2,
-                  bgcolor: result.isCompliant 
-                    ? alpha(theme.palette.success.main, 0.02) 
+                  bgcolor: result.isCompliant
+                    ? alpha(theme.palette.success.main, 0.02)
                     : alpha(theme.palette.error.main, 0.02),
                   '& .MuiAccordionSummary-content': {
                     alignItems: 'center',
@@ -622,7 +637,7 @@ const Inspector = ({
                     icon={result.isCompliant ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
                     sx={{ fontWeight: 600 }}
                   />
-                  
+
                   {finding && (
                     <Chip
                       label={t?.findings?.status?.adoptedFinding || 'Adopted Finding'}
@@ -634,7 +649,7 @@ const Inspector = ({
                   )}
                 </Stack>
               </AccordionSummary>
-              
+
               <AccordionDetails sx={{ px: 3, py: 0 }}>
                 <Box sx={{ py: 3 }}>
                   {/* Notes Section */}
@@ -651,9 +666,7 @@ const Inspector = ({
                         borderRadius: '8px'
                       }}
                     >
-                      <Typography variant='body2'>
-                        {isAr ? result.noteAr : result.note}
-                      </Typography>
+                      <Typography variant='body2'>{isAr ? result.noteAr : result.note}</Typography>
                     </Paper>
                   </Box>
 
@@ -662,7 +675,7 @@ const Inspector = ({
                     <Box sx={{ mb: 3, position: 'relative' }}>
                       <Typography variant='subtitle2' fontWeight={600} mb={2} color='text.secondary'>
                         <Calendar size={16} className='inline mr-1' />
-                        {isAr ? 'الصورة المرفقة' : 'Attached Image'}
+                        {t?.inspector?.image?.attachedImage ?? 'Attached Image'}
                       </Typography>
                       <Box
                         component='img'
@@ -692,9 +705,10 @@ const Inspector = ({
                             left: 0,
                             right: 0,
                             bottom: 0,
-                            background: hoveredImage === result.imageUrl 
-                              ? 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)'
-                              : 'transparent',
+                            background:
+                              hoveredImage === result.imageUrl
+                                ? 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)'
+                                : 'transparent',
                             borderRadius: '12px',
                             pointerEvents: 'none',
                             transition: 'all 0.3s ease'
@@ -703,22 +717,24 @@ const Inspector = ({
                         onClick={() => result.imageUrl && handleOpenPreview(result.imageUrl)}
                       />
                       {hoveredImage === result.imageUrl && (
-                        <Box sx={{
-                          position: 'absolute',
-                          bottom: 16,
-                          right: 16,
-                          bgcolor: 'rgba(0,0,0,0.8)',
-                          color: 'white',
-                          px: 2,
-                          py: 1,
-                          borderRadius: '8px',
-                          fontSize: '0.8rem',
-                          fontWeight: 600,
-                          pointerEvents: 'none',
-                          backdropFilter: 'blur(8px)',
-                          border: '1px solid rgba(255,255,255,0.2)'
-                        }}>
-                          {isAr ? 'انقر للتوسيع' : 'Click to expand'}
+                        <Box
+                          sx={{
+                            position: 'absolute',
+                            bottom: 16,
+                            right: 16,
+                            bgcolor: 'rgba(0,0,0,0.8)',
+                            color: 'white',
+                            px: 2,
+                            py: 1,
+                            borderRadius: '8px',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            pointerEvents: 'none',
+                            backdropFilter: 'blur(8px)',
+                            border: '1px solid rgba(255,255,255,0.2)'
+                          }}
+                        >
+                          {t?.inspector?.image?.clickToExpand ?? 'Click to expand'}
                         </Box>
                       )}
                     </Box>
@@ -774,13 +790,11 @@ const Inspector = ({
                                 {t?.findings?.adoptingData || 'Finding Adoption Form'}
                               </Typography>
                               <Typography variant='body2' color='text.secondary'>
-                                {isAr 
-                                  ? 'يرجى ملء التفاصيل أدناه لتحويل هذا البند غير المتوافق إلى مخالفة رسمية'
-                                  : 'Please complete the details below to convert this non-compliant item to an official finding'
-                                }
+                                {t?.inspector?.adoptionForm?.subtitle ??
+                                  'Please complete the details below to convert this non-compliant item to an official finding'}
                               </Typography>
                             </Box>
-                            
+
                             <Grid container spacing={3}>
                               <Grid size={{ xs: 12, sm: 6 }}>
                                 <TextField
@@ -838,37 +852,39 @@ const Inspector = ({
                                       }
                                     }}
                                   >
-                                      <MenuItem value='عالي'>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                          <Avatar sx={{ width: 20, height: 20, bgcolor: 'error.main' }}>
-                                            <AlertTriangle style={{ fontSize: 12 }} />
-                                          </Avatar>
-                                          {t?.priority?.high || 'High'}
-                                        </Box>
-                                      </MenuItem>
-                                      <MenuItem value='متوسط'>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                          <Avatar sx={{ width: 20, height: 20, bgcolor: 'warning.main' }}>
-                                            <AlertTriangle style={{ fontSize: 12 }} />
-                                          </Avatar>
-                                          {t?.priority?.medium || 'Medium'}
-                                        </Box>
-                                      </MenuItem>
-                                      <MenuItem value='منخفض'>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                          <Avatar sx={{ width: 20, height: 20, bgcolor: 'success.main' }}>
-                                            <CheckCircle2 style={{ fontSize: 12 }} />
-                                          </Avatar>
-                                          {t?.priority?.low || 'Low'}
-                                        </Box>
-                                      </MenuItem>
+                                    <MenuItem value='عالي'>
+                                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <Avatar sx={{ width: 20, height: 20, bgcolor: 'error.main' }}>
+                                          <AlertTriangle style={{ fontSize: 12 }} />
+                                        </Avatar>
+                                        {t?.priority?.high || 'High'}
+                                      </Box>
+                                    </MenuItem>
+                                    <MenuItem value='متوسط'>
+                                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <Avatar sx={{ width: 20, height: 20, bgcolor: 'warning.main' }}>
+                                          <AlertTriangle style={{ fontSize: 12 }} />
+                                        </Avatar>
+                                        {t?.priority?.medium || 'Medium'}
+                                      </Box>
+                                    </MenuItem>
+                                    <MenuItem value='منخفض'>
+                                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <Avatar sx={{ width: 20, height: 20, bgcolor: 'success.main' }}>
+                                          <CheckCircle2 style={{ fontSize: 12 }} />
+                                        </Avatar>
+                                        {t?.priority?.low || 'Low'}
+                                      </Box>
+                                    </MenuItem>
                                   </Select>
                                 </FormControl>
                               </Grid>
                               <Grid size={{ xs: 12 }}>
                                 <TextField
                                   fullWidth
-                                  label={t?.findings?.correctiveActions?.correctiveActionAr || 'Corrective Action (Arabic)'}
+                                  label={
+                                    t?.findings?.correctiveActions?.correctiveActionAr || 'Corrective Action (Arabic)'
+                                  }
                                   size='medium'
                                   multiline
                                   rows={3}
@@ -887,7 +903,9 @@ const Inspector = ({
                               <Grid size={{ xs: 12 }}>
                                 <TextField
                                   fullWidth
-                                  label={t?.findings?.correctiveActions?.correctiveAction || 'Corrective Action (English)'}
+                                  label={
+                                    t?.findings?.correctiveActions?.correctiveAction || 'Corrective Action (English)'
+                                  }
                                   size='medium'
                                   multiline
                                   rows={3}
@@ -963,7 +981,9 @@ const Inspector = ({
                                                   '&:hover': { bgcolor: 'error.light' }
                                                 }}
                                                 onClick={() => {
-                                                  const newUrls = [...accreditationForms[result.inspectionItemId].imageUrls]
+                                                  const newUrls = [
+                                                    ...accreditationForms[result.inspectionItemId].imageUrls
+                                                  ]
                                                   newUrls.splice(index, 1)
                                                   handleUpdateForm(result.inspectionItemId, 'imageUrls', newUrls)
                                                 }}
@@ -1076,7 +1096,7 @@ const Inspector = ({
                                       >
                                         <Plus size={24} />
                                         <Typography variant='caption' sx={{ fontSize: '0.7rem', fontWeight: 600 }}>
-                                          {isAr ? 'إضافة' : 'Add'}
+                                          {t?.inspector?.addPhoto ?? 'Add'}
                                         </Typography>
                                         <input
                                           type='file'
@@ -1125,10 +1145,9 @@ const Inspector = ({
                                       boxShadow: theme.shadows[2]
                                     }}
                                   >
-                                    {isSaveAndAdopt === result.inspectionItemId 
-                                      ? (isAr ? 'جاري الحفظ...' : 'Saving...') 
-                                      : (t?.findings?.actions?.saveAndAdopt || 'Save And Adopt')
-                                    }
+                                    {isSaveAndAdopt === result.inspectionItemId
+                                      ? (t?.inspector?.saving ?? 'Saving...')
+                                      : (t?.findings?.actions?.saveAndAdopt ?? 'Save And Adopt')}
                                     {isSaveAndAdopt === result.inspectionItemId && (
                                       <CircularProgress size={20} sx={{ ml: 2, color: 'inherit' }} />
                                     )}
@@ -1168,12 +1187,11 @@ const Inspector = ({
                                     sx={{ fontWeight: 600 }}
                                   />
                                   <Typography variant='body2' sx={{ color: 'success.main', fontWeight: 500 }}>
-                                    {finding.assignedToUserName 
-                                      ? `${isAr ? 'إلى' : 'To'}: ${finding.assignedToUserName}`
+                                    {finding.assignedToUserName
+                                      ? `${t?.inspector?.to ?? 'To'}: ${finding.assignedToUserName}`
                                       : finding.assignedToDepartmentName
-                                        ? `${isAr ? 'إلى' : 'To'}: ${finding.assignedToDepartmentName}`
-                                        : ''
-                                    }
+                                        ? `${t?.inspector?.to ?? 'To'}: ${finding.assignedToDepartmentName}`
+                                        : ''}
                                   </Typography>
                                 </Box>
                               ) : (
@@ -1187,7 +1205,7 @@ const Inspector = ({
                               )}
                               <Divider orientation='vertical' flexItem sx={{ borderColor: 'success.light' }} />
                               <Chip
-                                label={`${t?.findings?.fields?.severity || 'Severity'}: ${finding.severity}`}
+                                label={`${t?.findings?.fields?.severity ?? 'Severity'}: ${resolveSeverityLabel(finding.severity)}`}
                                 size='small'
                                 variant='filled'
                                 sx={{
@@ -1210,7 +1228,7 @@ const Inspector = ({
                               {isAr ? finding.descriptionAr : finding.description}
                             </Typography>
                             <Typography variant='body2' color='text.secondary' mb={2}>
-                              <strong>{isAr ? 'التصحيح المطلوب' : 'Required Correction'}:</strong>{' '}
+                              <strong>{t?.inspector?.requiredCorrection ?? 'Required Correction'}:</strong>{' '}
                               {isAr ? finding.correctiveActionAr : finding.correctiveAction}
                             </Typography>
                           </Box>
@@ -1232,16 +1250,14 @@ const Inspector = ({
                                   <BriefcaseBusiness style={{ fontSize: 20 }} />
                                 </Avatar>
                                 <Typography variant='h6' fontWeight={600} color='warning.main' mb={1}>
-                                  {isAr ? 'إسناد المخالفة' : 'Assign Finding'}
+                                  {t?.inspector?.assign?.title ?? 'Assign Finding'}
                                 </Typography>
                                 <Typography variant='body2' color='text.secondary'>
-                                  {isAr 
-                                    ? 'اختر مستخدمًا أو قسمًا مسؤولاً عن معالجة هذه المخالفة'
-                                    : 'Choose a user or department responsible for handling this finding'
-                                  }
+                                  {t?.inspector?.assign?.description ??
+                                    'Choose a user or department responsible for handling this finding'}
                                 </Typography>
                               </Box>
-                              
+
                               <Grid container spacing={2} alignItems='center'>
                                 <Grid size={{ xs: 12, sm: 4 }}>
                                   <FormControl fullWidth size='medium'>
@@ -1273,11 +1289,19 @@ const Inspector = ({
                                       </MenuItem>
                                       <MenuItem value='Department' disabled={departments.length === 0}>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                          <Building style={{ fontSize: 18, color: departments.length === 0 ? theme.palette.text.disabled : theme.palette.primary.main }} />
+                                          <Building
+                                            style={{
+                                              fontSize: 18,
+                                              color:
+                                                departments.length === 0
+                                                  ? theme.palette.text.disabled
+                                                  : theme.palette.primary.main
+                                            }}
+                                          />
                                           {t?.common?.department || 'Department'}
                                           {departments.length === 0 && (
                                             <Typography variant='caption' color='text.secondary'>
-                                              ({isAr ? 'غير متاح' : 'Unavailable'})
+                                              ({t?.inspector?.assign?.unavailable ?? 'Unavailable'})
                                             </Typography>
                                           )}
                                         </Box>
@@ -1316,34 +1340,34 @@ const Inspector = ({
                                       </MenuItem>
                                     )}
 
-                                    {assignmentData[finding.id]?.type === 'User'
-                                      ? users.map(u => (
-                                          <MenuItem key={u.id} value={u.id}>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                              <Avatar sx={{ width: 24, height: 24, fontSize: '0.75rem' }}>
-                                                {u.fullName.charAt(0)}
-                                              </Avatar>
-                                              {isAr ? u.fullNameAr : u.fullName}
-                                            </Box>
-                                          </MenuItem>
-                                        ))
-                                      : departments.length > 0
-                                        ? departments.map(d => (
-                                            <MenuItem key={d.id} value={d.id}>
-                                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <Building style={{ fontSize: 16, color: theme.palette.primary.main }} />
-                                                {isAr ? d.nameAr : d.name}
-                                              </Box>
-                                            </MenuItem>
-                                          ))
-                                        : (
-                                          <MenuItem disabled>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                              <AlertTriangle size={16} style={{ color: theme.palette.warning.main }} />
-                                              {isAr ? 'الإدارات غير متاحة' : 'Departments unavailable'}
-                                            </Box>
-                                          </MenuItem>
-                                        )}
+                                    {assignmentData[finding.id]?.type === 'User' ? (
+                                      users.map(u => (
+                                        <MenuItem key={u.id} value={u.id}>
+                                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <Avatar sx={{ width: 24, height: 24, fontSize: '0.75rem' }}>
+                                              {u.fullName.charAt(0)}
+                                            </Avatar>
+                                            {isAr ? u.fullNameAr : u.fullName}
+                                          </Box>
+                                        </MenuItem>
+                                      ))
+                                    ) : departments.length > 0 ? (
+                                      departments.map(d => (
+                                        <MenuItem key={d.id} value={d.id}>
+                                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <Building style={{ fontSize: 16, color: theme.palette.primary.main }} />
+                                            {isAr ? d.nameAr : d.name}
+                                          </Box>
+                                        </MenuItem>
+                                      ))
+                                    ) : (
+                                      <MenuItem disabled>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                          <AlertTriangle size={16} style={{ color: theme.palette.warning.main }} />
+                                          {t?.inspector?.assign?.deptsUnavailable ?? 'Departments unavailable'}
+                                        </Box>
+                                      </MenuItem>
+                                    )}
                                   </Select>
                                 </Grid>
                                 <Grid size={{ xs: 12, sm: 3 }}>
@@ -1361,10 +1385,9 @@ const Inspector = ({
                                       py: 1.5
                                     }}
                                   >
-                                    {isAssigning === finding.id 
-                                      ? (isAr ? 'جاري الإسناد...' : 'Assigning...') 
-                                      : (isAr ? 'إسناد' : 'Assign')
-                                    }
+                                    {isAssigning === finding.id
+                                      ? (t?.inspector?.assign?.assigning ?? 'Assigning...')
+                                      : (t?.inspector?.assign?.assign ?? 'Assign')}
                                     {isAssigning === finding.id && (
                                       <CircularProgress size={20} sx={{ ml: 1, color: 'inherit' }} />
                                     )}
@@ -1497,7 +1520,7 @@ const Inspector = ({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewImage || ''}
-                alt={isAr ? 'صورة التفتيش' : 'Inspection Image'}
+                alt={t?.inspector?.image?.alt ?? 'Inspection Image'}
                 style={{
                   maxWidth: '100%',
                   maxHeight: '52vh',
@@ -1514,13 +1537,13 @@ const Inspector = ({
               {/* Meta pills */}
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 2 }}>
                 <MetaPill icon='ri-hard-drive-2-line' label={t?.findings?.imagePreview?.image} />
-                <MetaPill 
-                  icon='ri-calendar-line' 
+                <MetaPill
+                  icon='ri-calendar-line'
                   label={new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
                     day: 'numeric',
                     month: 'short',
                     year: 'numeric'
-                  })} 
+                  })}
                 />
               </Box>
 
@@ -1577,7 +1600,7 @@ const Inspector = ({
               onClick={handleClosePreview}
               sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}
             >
-              {t?.common?.close || (isAr ? 'إغلاق' : 'Close')}
+              {t?.common?.close ?? 'Close'}
             </Button>
             <Button
               variant='contained'
@@ -1604,40 +1627,42 @@ const Inspector = ({
 
       {/* Add User Modal */}
       <Dialog open={openUserModal} onClose={() => setOpenUserModal(false)} maxWidth='md' fullWidth>
-        <DialogTitle sx={{ 
-          bgcolor: 'primary.main', 
-          color: 'white',
-          py: 3,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2
-        }}>
+        <DialogTitle
+          sx={{
+            bgcolor: 'primary.main',
+            color: 'white',
+            py: 3,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2
+          }}
+        >
           <Avatar sx={{ bgcolor: 'white', color: 'primary.main' }}>
             <Plus />
           </Avatar>
           <Typography variant='h6' fontWeight={700}>
-            {isAr ? 'إضافة مستخدم جديد' : 'Add New User'}
+            {t?.inspector?.addUser?.title ?? 'Add New User'}
           </Typography>
         </DialogTitle>
         <DialogContent sx={{ p: 4 }}>
-          <Card elevation={0} sx={{ 
-            border: '1px solid', 
-            borderColor: 'divider',
-            borderRadius: '12px',
-            p: 3,
-            mb: 3
-          }}>
+          <Card
+            elevation={0}
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '12px',
+              p: 3,
+              mb: 3
+            }}
+          >
             <Typography variant='body2' color='text.secondary' mb={3}>
-              {isAr 
-                ? 'املأ النموذج أدناه لإضافة مستخدم جديد إلى النظام'
-                : 'Fill the form below to add a new user to the system'
-              }
+              {t?.inspector?.addUser?.formSubtitle ?? 'Fill the form below to add a new user to the system'}
             </Typography>
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
-                  label={isAr ? 'الاسم الكامل' : 'Full Name'}
+                  label={t?.inspector?.addUser?.fields?.fullName ?? 'Full Name'}
                   value={newUser.fullName}
                   onChange={e => setNewUser(p => ({ ...p, fullName: e.target.value }))}
                   sx={{
@@ -1651,7 +1676,7 @@ const Inspector = ({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
-                  label={isAr ? 'الاسم الكامل (عربي)' : 'Full Name (Arabic)'}
+                  label={t?.inspector?.addUser?.fields?.fullNameAr ?? 'Full Name (Arabic)'}
                   value={newUser.fullNameAr}
                   onChange={e => setNewUser(p => ({ ...p, fullNameAr: e.target.value }))}
                   sx={{
@@ -1665,7 +1690,7 @@ const Inspector = ({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
-                  label={isAr ? 'البريد الإلكتروني' : 'Email'}
+                  label={t?.inspector?.addUser?.fields?.email ?? 'Email'}
                   type='email'
                   value={newUser.email}
                   onChange={e => setNewUser(p => ({ ...p, email: e.target.value }))}
@@ -1680,7 +1705,7 @@ const Inspector = ({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
-                  label={isAr ? 'اسم المستخدم' : 'Username'}
+                  label={t?.inspector?.addUser?.fields?.username ?? 'Username'}
                   value={newUser.userName}
                   onChange={e => setNewUser(p => ({ ...p, userName: e.target.value }))}
                   sx={{
@@ -1694,11 +1719,11 @@ const Inspector = ({
               <Grid size={{ xs: 12 }}>
                 <FormControl fullWidth>
                   <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>
-                    {isAr ? 'القسم' : 'Department'}
+                    {t?.inspector?.addUser?.fields?.department ?? 'Department'}
                   </InputLabel>
                   <Select
                     value={newUser.departmentId}
-                    label={isAr ? 'القسم' : 'Department'}
+                    label={t?.inspector?.addUser?.fields?.department ?? 'Department'}
                     onChange={e => setNewUser(p => ({ ...p, departmentId: e.target.value }))}
                     sx={{
                       borderRadius: '8px',
@@ -1749,10 +1774,7 @@ const Inspector = ({
               boxShadow: theme.shadows[2]
             }}
           >
-            {isAddingUser 
-              ? (isAr ? 'جاري الإضافة...' : 'Adding...') 
-              : (t?.actions?.addUser || 'Add User')
-            }
+            {isAddingUser ? (t?.inspector?.addUser?.adding ?? 'Adding...') : (t?.actions?.addNewUser ?? 'Add New User')}
             {isAddingUser && <CircularProgress size={20} sx={{ ml: 1, color: 'inherit' }} />}
           </Button>
         </DialogActions>

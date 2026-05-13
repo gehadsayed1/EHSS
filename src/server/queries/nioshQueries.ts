@@ -22,8 +22,8 @@ export type { NioshListResponse, NioshAnalysisDTO, NioshParams }
  */
 export async function fetchNioshAnalyses(params: NioshParams = {}): Promise<NioshListResponse> {
   const query = buildQuery({
-    Page: params.Page,
-    PageSize: params.PageSize,
+    pageNumber: params.pageNumber,
+    pageSize: params.pageSize,
     SearchTerm: params.SearchTerm,
     riskLevel: params.riskLevel,
     departmentId: params.departmentId,

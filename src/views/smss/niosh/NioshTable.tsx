@@ -8,9 +8,10 @@
  *
  * Uses REAL API field names from NioshListItemDTO:
  *   li            → Lifting Index
- *   rwl           → Recommended Weight Limit
+ *   rwL_Kg        → Recommended Weight Limit in kg (API field name)
  *   lRiskStatus   → 1=Acceptable, 2=ModerateRisk, 3=HighRisk
- *   riskStatusName → Human-readable label
+ *   riskStatusName → null in API — derive label from lRiskStatus
+ *   analystName   → Analyst display name (API field name)
  *   locationName  → Location string
  */
 
@@ -96,11 +97,11 @@ const NioshTable = ({
 
   const columns = [
     { key: 'task', label: t?.table?.columns?.taskName ?? 'Task Name' },
-    { key: 'employee', label: t?.table?.columns?.employee ?? 'Employee' },
+    { key: 'analyst', label: t?.table?.columns?.analyst ?? 'Analyst' },
     { key: 'department', label: t?.table?.columns?.department ?? 'Department' },
     { key: 'riskLevel', label: t?.table?.columns?.riskLevel ?? 'Risk Level' },
     { key: 'li', label: t?.table?.columns?.liftingIndex ?? 'LI' },
-    { key: 'rwl', label: t?.table?.columns?.rwl ?? 'RWL' },
+    { key: 'rwl', label: t?.table?.columns?.rwl ?? 'RWL (kg)' },
     { key: 'date', label: t?.table?.columns?.date ?? 'Date' }
   ]
 
@@ -217,17 +218,19 @@ const NioshTable = ({
                     )}
                   </TableCell>
 
-                  {/* Employee */}
+                  {/* Analyst — API field: "analystName" (not employeeName) */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}>
-                    {analysis.employeeName ? (
+                    {analysis.analystName ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                        <i className='ri-user-star-line' style={{ fontSize: 13, opacity: 0.5 }} />
                         <Typography variant='body2' color='text.secondary'>
-                          {analysis.employeeName}
+                          {analysis.analystName}
                         </Typography>
                       </Box>
                     ) : (
-                      <Typography variant='body2' color='text.disabled'>—</Typography>
+                      <Typography variant='body2' color='text.disabled'>
+                        —
+                      </Typography>
                     )}
                   </TableCell>
 
@@ -241,14 +244,25 @@ const NioshTable = ({
                         </Typography>
                       </Box>
                     ) : (
-                      <Typography variant='body2' color='text.disabled'>—</Typography>
+                      <Typography variant='body2' color='text.disabled'>
+                        —
+                      </Typography>
                     )}
                   </TableCell>
 
-                  {/* Risk Level — uses lRiskStatus + riskStatusName */}
+                  {/* Risk Level — riskStatusName is null in API; derive from lRiskStatus */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 140, verticalAlign: 'top' }}>
                     <Chip
-                      label={analysis.riskStatusName ?? (analysis.lRiskStatus == null ? '—' : String(analysis.lRiskStatus))}
+                      label={
+                        analysis.riskStatusName ??
+                        (analysis.lRiskStatus === 1
+                          ? (t?.enums?.riskStatus?.['1'] ?? 'Acceptable')
+                          : analysis.lRiskStatus === 2
+                            ? (t?.enums?.riskStatus?.['2'] ?? 'Moderate Risk')
+                            : analysis.lRiskStatus === 3
+                              ? (t?.enums?.riskStatus?.['3'] ?? 'High Risk')
+                              : '—')
+                      }
                       color={chipColor}
                       size='small'
                       icon={<i className={riskIcon} style={{ fontSize: 12 }} />}
@@ -256,17 +270,17 @@ const NioshTable = ({
                     />
                   </TableCell>
 
-                  {/* Lifting Index — uses li */}
+                  {/* Lifting Index — API field: "li" */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 80, verticalAlign: 'top' }}>
                     <Typography variant='body2' fontWeight={700} color={getLiColor(analysis.li)}>
                       {safeFixed(analysis.li, 2)}
                     </Typography>
                   </TableCell>
 
-                  {/* RWL — uses rwl */}
+                  {/* RWL — API field: "rwL_Kg" (not "rwl") */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 90, verticalAlign: 'top' }}>
                     <Typography variant='body2' color='text.secondary'>
-                      {safeFixed(analysis.rwl, 2)}
+                      {safeFixed(analysis.rwL_Kg, 2)}
                     </Typography>
                   </TableCell>
 
@@ -274,18 +288,8 @@ const NioshTable = ({
                   <TableCell sx={{ py: 2, px: 2, minWidth: 130, verticalAlign: 'top' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                       <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                      <Typography variant='body2'>
-                        {new Date(analysis.createdAt).toLocaleDateString()}
-                      </Typography>
+                      <Typography variant='body2'>{new Date(analysis.createdAt).toLocaleDateString()}</Typography>
                     </Box>
-                    {analysis.analystUserName && (
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
-                        <i className='ri-user-star-line' style={{ fontSize: 11, opacity: 0.45 }} />
-                        <Typography variant='caption' color='text.disabled'>
-                          {analysis.analystUserName}
-                        </Typography>
-                      </Box>
-                    )}
                   </TableCell>
 
                   {/* Actions */}

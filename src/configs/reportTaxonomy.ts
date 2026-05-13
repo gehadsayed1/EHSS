@@ -85,16 +85,34 @@ export interface ReportCategory {
 //   a clear "[ReportExecutionEngine] not supported" error instead of sending
 //   a wrong type number to the backend.
 //
-//   Confirmed so far (from backend error messages + working prebuilt endpoints):
-//     0  = SafetyBudget   (BUDGET_EXP — prebuilt works)
-//     1  = Employee       (EMP_FULL — prebuilt works)
-//     2  = Training       (INC_TRAINING_RECORDS — prebuilt works)
-//     3  = EquipmentDrivers (EMP_DRIVERS — prebuilt works)
-//     4  = CorrectiveActions (CA_OPEN — prebuilt works)
-//     5  = IncidentAnalysis (INC_FULL — prebuilt works)
-//     25 = ProcessSafety  (confirmed from backend error — NOT LOTO)
-//
-//   All other values are UNCONFIRMED — leave apiType: undefined.
+//   Full confirmed enum mapping (tested via POST /Reports/generate?type=N):
+//     0  = SafetyBudget          (BUDGET_EXP — also type=26, prebuilt works)
+//     1  = Employee              (EMP_FULL — prebuilt works)
+//     2  = Training              (EMP_TRAINING — individual employee training)
+//     3  = EquipmentDrivers      (EMP_DRIVERS — prebuilt works)
+//     4  = CorrectiveActions     (CA_OPEN — prebuilt works, open only)
+//     5  = IncidentAnalysis      (INC_FULL — prebuilt works)
+//     6  = TrainingCompleted     (INC_TRAINING_RECORDS — prebuilt works, 200 ✅)
+//     7  = ChemicalExposure      (INC_CHEMICAL — not implemented yet)
+//     8  = Inspection            (INC_INSPECTION — not implemented yet)
+//     9  = Investigation         (INC_INVESTIGATION — not implemented yet)
+//     10 = Injuries              (INC_INJURIES — not implemented yet)
+//     11 = InfectiousDiseases    (INC_DISEASE — not implemented yet)
+//     12 = WasteManagement       (INC_WASTE — not implemented yet)
+//     13 = CorrectiveActions     (CA_ALL — all corrective actions, not implemented yet)
+//     14 = CorrectiveActionsOpen (CA_OPEN generic — 200 ✅, same data as type=4 prebuilt)
+//     15 = RiskRegister          (CHEM_HAZARD — not implemented yet)
+//     16 = PPEInventory          (CHEM_PPE — not implemented yet)
+//     17 = ConfinedSpacePermits  (CS_PERMITS — not implemented yet)
+//     18 = ContractorEvaluation  (CON_EVAL — not implemented yet)
+//     19 = ContractorPermits     (CON_PERMITS — not implemented yet)
+//     20 = EquipmentSafety       (EQ_SAFETY — not implemented yet)
+//     21 = HotWorkPermits        (HW_PERMIT — not implemented yet)
+//     22 = JSAAnalysis           (JSA_ANALYSIS — not implemented yet)
+//     23 = JSATaskAnalysis       (JSA_WORK — not implemented yet)
+//     24 = LOTO                  (LOTO_PROC — not implemented yet)
+//     25 = ProcessSafety         (PSM_REGISTER — not implemented yet)
+//     26 = SafetyBudget          (duplicate of 0 — generic endpoint, 200 ✅)
 
 export const REPORT_TAXONOMY: ReportCategory[] = [
   {
@@ -118,7 +136,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Individual Employee Training',
         nameAr: 'التدريب الفردي للموظفين',
         category: 'employee',
-        // Unconfirmed — do not set apiType
+        apiType: 2, // Confirmed: type=2 → Training
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
       {
@@ -134,7 +152,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Respiratory Equipment Users',
         nameAr: 'مستخدمي أجهزة التنفس',
         category: 'employee',
-        // Unconfirmed
+        // No direct match found in backend enum 0–26 — leave undefined until confirmed
         parameterSchema: { DepartmentId: 'select' }
       }
     ]
@@ -151,7 +169,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Incident Report — Full',
         nameAr: 'تقرير الحادث - التقرير كامل',
         category: 'incident',
-        // Confirmed: prebuilt endpoint works
+        apiType: 5, // Confirmed: type=5 → IncidentAnalysis (prebuilt works)
         prebuiltKey: 'incidentAnalysis',
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
@@ -160,7 +178,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Incident Cost Reports',
         nameAr: 'تقارير تكلفة الحوادث',
         category: 'incident',
-        // Unconfirmed
+        // No direct match in backend enum 0–26 — leave undefined until confirmed
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -168,7 +186,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Training',
         nameAr: 'التدريب',
         category: 'incident',
-        // Unconfirmed
+        apiType: 2, // Confirmed: type=2 → Training (individual)
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
       {
@@ -176,7 +194,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Completed Training Records',
         nameAr: 'سجلات التدريب المكتملة',
         category: 'incident',
-        // Confirmed: prebuilt endpoint works
+        apiType: 6, // Confirmed: type=6 → TrainingCompleted (200 ✅, prebuilt works)
         prebuiltKey: 'completedTraining',
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
@@ -185,7 +203,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Chemical Exposures',
         nameAr: 'التعرضات الكيميائية',
         category: 'incident',
-        // Unconfirmed
+        apiType: 7, // Confirmed: type=7 → ChemicalExposure (not implemented yet)
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
       {
@@ -193,7 +211,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Inspections',
         nameAr: 'التفتيش',
         category: 'incident',
-        // Unconfirmed
+        apiType: 8, // Confirmed: type=8 → Inspection (not implemented yet)
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -201,7 +219,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Incident Investigations',
         nameAr: 'التحقيقات في الحوادث',
         category: 'incident',
-        // Unconfirmed
+        apiType: 9, // Confirmed: type=9 → Investigation (not implemented yet)
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -209,7 +227,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Injuries & Incidents',
         nameAr: 'الاصابات والحوادث',
         category: 'incident',
-        // Unconfirmed
+        apiType: 10, // Confirmed: type=10 → Injuries (not implemented yet)
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
       {
@@ -217,7 +235,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Infectious Diseases',
         nameAr: 'الامراض المعدية',
         category: 'incident',
-        // Unconfirmed
+        apiType: 11, // Confirmed: type=11 → InfectiousDiseases (not implemented yet)
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -225,7 +243,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Waste',
         nameAr: 'النفايات',
         category: 'incident',
-        // Unconfirmed
+        apiType: 12, // Confirmed: type=12 → WasteManagement (not implemented yet)
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       }
     ]
@@ -242,8 +260,16 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Corrective Actions — Uncorrected',
         nameAr: 'الإجراءات التصحيحية - غير مصححة',
         category: 'correctiveActions',
-        // Confirmed: prebuilt endpoint works
+        apiType: 14, // Confirmed: type=14 → CorrectiveActionsOpen (200 ✅); type=4 is prebuilt alias
         prebuiltKey: 'openCorrectiveActions',
+        parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
+      },
+      {
+        code: 'CA_ALL',
+        name: 'Corrective Actions — All',
+        nameAr: 'الإجراءات التصحيحية - الكل',
+        category: 'correctiveActions',
+        apiType: 13, // Confirmed: type=13 → CorrectiveActions (not implemented yet)
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       }
     ]
@@ -259,15 +285,15 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'CHEM_HAZARD',
         name: 'Hazard Register',
         nameAr: 'سجل المخاطر',
-        category: 'chemical'
-        // Unconfirmed
+        category: 'chemical',
+        apiType: 15 // Confirmed: type=15 → RiskRegister (not implemented yet)
       },
       {
         code: 'CHEM_PPE',
         name: 'Personal Protective Equipment',
         nameAr: 'معدات الحماية الشخصية',
-        category: 'chemical'
-        // Unconfirmed
+        category: 'chemical',
+        apiType: 16 // Confirmed: type=16 → PPEInventory (not implemented yet)
       }
     ]
   },
@@ -282,8 +308,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'CS_PERMITS',
         name: 'Confined Space Permits',
         nameAr: 'تصاريح الأماكن المغلقة',
-        category: 'confinedSpaces'
-        // Unconfirmed
+        category: 'confinedSpaces',
+        apiType: 17 // Confirmed: type=17 → ConfinedSpacePermits (not implemented yet)
       }
     ]
   },
@@ -298,15 +324,15 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'CON_EVAL',
         name: 'Contractor Evaluations',
         nameAr: 'تقييمات المقاولين',
-        category: 'contractors'
-        // Unconfirmed
+        category: 'contractors',
+        apiType: 18 // Confirmed: type=18 → ContractorEvaluation (not implemented yet)
       },
       {
         code: 'CON_PERMITS',
         name: 'Contractor Work Permits',
         nameAr: 'تصاريح عمل المقاول',
-        category: 'contractors'
-        // Unconfirmed
+        category: 'contractors',
+        apiType: 19 // Confirmed: type=19 → ContractorPermits (not implemented yet)
       }
     ]
   },
@@ -321,8 +347,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'EQ_SAFETY',
         name: 'Equipment Safety Reports',
         nameAr: 'تقارير سلامة المعدات',
-        category: 'equipmentSafety'
-        // Unconfirmed
+        category: 'equipmentSafety',
+        apiType: 20 // Confirmed: type=20 → EquipmentSafety (not implemented yet)
       }
     ]
   },
@@ -337,8 +363,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'HW_PERMIT',
         name: 'Hot Work Permit',
         nameAr: 'تصريح العمل الساخن',
-        category: 'hotWork'
-        // Unconfirmed
+        category: 'hotWork',
+        apiType: 21 // Confirmed: type=21 → HotWorkPermits (not implemented yet)
       }
     ]
   },
@@ -353,15 +379,15 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'JSA_ANALYSIS',
         name: 'Job Safety Analysis',
         nameAr: 'تحليل السلامة الوظيفية',
-        category: 'jobSafety'
-        // Unconfirmed
+        category: 'jobSafety',
+        apiType: 22 // Confirmed: type=22 → JSAAnalysis (not implemented yet)
       },
       {
         code: 'JSA_WORK',
         name: 'Job Safety Work Analysis',
         nameAr: 'تحليل سلامة العمل',
-        category: 'jobSafety'
-        // Unconfirmed
+        category: 'jobSafety',
+        apiType: 23 // Confirmed: type=23 → JSATaskAnalysis (not implemented yet)
       }
     ]
   },
@@ -376,8 +402,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'LOTO_PROC',
         name: 'Lockout / Tagout Procedures',
         nameAr: 'إجراءات الإغلاق والتعليم',
-        category: 'loto'
-        // Unconfirmed — backend type=25 is ProcessSafety, NOT LOTO
+        category: 'loto',
+        apiType: 24 // Confirmed: type=24 → LOTO (not implemented yet)
       }
     ]
   },
@@ -394,8 +420,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         nameAr: 'سجل سلامة المعدات',
         category: 'processSafety',
         apiType: 25
-        // Confirmed from backend error: type=25 → "ProcessSafety"
-        // Backend says "not implemented yet" — keep apiType but engine will get 400
+        // Confirmed: type=25 → ProcessSafety (not implemented yet)
       }
     ]
   },

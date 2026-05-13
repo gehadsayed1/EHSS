@@ -39,6 +39,7 @@ import { deleteNioshAction } from '@/server/actions/nioshActions'
 import type { NioshListItemDTO, NioshListResponse, NioshParams } from '@/services/nioshService'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 
@@ -118,6 +119,7 @@ type NioshListTableProps = {
   initialData?: NioshListResponse
   departments?: Department[]
   users?: User[]
+  sites?: Site[]
 }
 
 // ─── Container ────────────────────────────────────────────────────────────────
@@ -125,7 +127,8 @@ type NioshListTableProps = {
 const NioshListTable = ({
   initialData,
   departments: ssrDepartments = [],
-  users: ssrUsers = []
+  users: ssrUsers = [],
+  sites: ssrSites = []
 }: NioshListTableProps = {}) => {
   const dict = useDictionary()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -135,7 +138,9 @@ const NioshListTable = ({
 
   // ── Hydration guard — prevents SSR/client ID mismatch in MUI Autocomplete ──
   const [isMounted, setIsMounted] = useState(false)
-  useEffect(() => { setIsMounted(true) }, [])
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   // ── Data state ──
   const [data, setData] = useState<NioshListItemDTO[]>(initialData?.items ?? [])
@@ -154,6 +159,7 @@ const NioshListTable = ({
   // ── Lookup data — SSR-fetched, with client-side fallback ──
   const [departments, setDepartments] = useState<Department[]>(ssrDepartments)
   const [users] = useState<User[]>(ssrUsers)
+  const [sites] = useState<Site[]>(ssrSites)
 
   useEffect(() => {
     if (ssrDepartments.length > 0) {
@@ -199,8 +205,8 @@ const NioshListTable = ({
     setLoading(true)
     try {
       const params: NioshParams = {
-        Page: toUrlPage(pageRef.current),
-        PageSize: pageSizeRef.current,
+        pageNumber: toUrlPage(pageRef.current),
+        pageSize: pageSizeRef.current,
         SearchTerm: globalFilterRef.current || undefined,
         ...(filtersRef.current.riskLevel !== '' && { riskLevel: parseInt(filtersRef.current.riskLevel, 10) }),
         ...(filtersRef.current.departmentId !== '' && { departmentId: filtersRef.current.departmentId })
@@ -260,8 +266,8 @@ const NioshListTable = ({
   const handleDeleteConfirm = async () => {
     if (!deleteDialog.analysis) return
     setDeleteDialog(d => ({ ...d, deleting: true }))
-    setDeleteLoadingId(deleteDialog.analysis.id)
-    const result = await deleteNioshAction(deleteDialog.analysis.id)
+    setDeleteLoadingId(String(deleteDialog.analysis.id))
+    const result = await deleteNioshAction(String(deleteDialog.analysis.id))
     if (result.success) {
       showSnackbar(t?.table?.delete?.success ?? 'Analysis deleted successfully', 'success')
       fetchAnalyses()
@@ -368,6 +374,7 @@ const NioshListTable = ({
         }}
         departments={departments}
         users={users}
+        sites={sites}
       />
 
       {/* ── Snackbar ── */}

@@ -41,24 +41,44 @@ export enum NioshCoupling {
 /**
  * Lean DTO for list/table rendering.
  * Field names match the GET /Niosh/analyses response exactly.
+ *
+ * Confirmed from live API response:
+ *   - analystName (not analystUserName)
+ *   - rwL_Kg (not rwl) — Recommended Weight Limit in kg
+ *   - li — Lifting Index
+ *   - lRiskStatus — 1=Acceptable, 2=ModerateRisk, 3=HighRisk
+ *   - riskStatusName — may be null; derive label from lRiskStatus instead
+ *   - employeeId present but no employeeName in list response
+ *   - departmentName / departmentNameAr present
  */
 export interface NioshListItemDTO {
-  id: string
+  id: number | string
   taskName: string
-  employeeName?: string | null
+  locationName?: string | null
+  notes?: string | null
+  /** Analyst user ID */
+  analystUserId?: string | null
+  /** Analyst display name — API field: "analystName" */
+  analystName?: string | null
+  /** Department ID — may be null */
+  departmentId?: string | null
   departmentName?: string | null
+  departmentNameAr?: string | null
+  /** Employee ID — no employeeName in list response */
+  employeeId?: string | null
   /** lRiskStatus from backend: 1=Acceptable, 2=ModerateRisk, 3=HighRisk */
   lRiskStatus?: number | null
+  /** May be null — derive label from lRiskStatus */
   riskStatusName?: string | null
   riskStatusNameAr?: string | null
   /** li = Lifting Index */
   li?: number | null
-  /** rwl = Recommended Weight Limit */
-  rwl?: number | null
+  /** rwL_Kg = Recommended Weight Limit in kg — API field name */
+  rwL_Kg?: number | null
+  analysisDate?: string | null
   createdAt: string
-  createdByName?: string | null
-  analystUserName?: string | null
-  locationName?: string | null
+  updatedAt?: string | null
+  isDeleted?: boolean
 }
 
 /**
@@ -98,23 +118,23 @@ export interface NioshAnalysisDTO {
 
 /**
  * Paginated list response shape.
+ * API returns: totalCount, pageNumber, pageSize, items
  */
 export interface NioshListResponse {
   items: NioshListItemDTO[]
   totalCount: number
-  page: number
+  /** API field: pageNumber (not page) */
+  pageNumber: number
   pageSize: number
-  totalPages: number
-  hasPreviousPage: boolean
-  hasNextPage: boolean
 }
 
 /**
  * Query params for the paginated list endpoint.
+ * API uses pageNumber/pageSize (not Page/PageSize).
  */
 export interface NioshParams {
-  Page?: number
-  PageSize?: number
+  pageNumber?: number
+  pageSize?: number
   SearchTerm?: string
   riskLevel?: number
   departmentId?: string

@@ -109,7 +109,15 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',
-              href: '/operations-safety/ehs-management'
+              icon: 'ri-plant-line',
+              children: [
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['environmental-cases-list'] ||
+                    'Environmental Cases',
+                  href: '/operations-safety/environmental-cases'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',

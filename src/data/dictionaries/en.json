@@ -135,6 +135,10 @@
       "corrective-lists": "Corrective Lists",
       "audit_review": "Audit & Review",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
+      "environmental-cases-list": "Environmental Cases",
+      "environmental-templates": "Case Templates",
+      "environmental-case-types": "Case Types",
+      "environmental-dashboard": "EHS Dashboard",
       "confined_spaces": "Confined Spaces Management",
       "emergency_evacuation": "Emergency & Evacuation Management",
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
@@ -5558,6 +5562,184 @@
     },
     "template": {
       "addNew": "Add New Inspection Template"
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "findings": "Findings",
+        "execution": "Execution",
+        "resultsFindings": "Inspection Results & Findings Management",
+        "history": "History"
+      },
+      "timeline": {
+        "title": "Inspection Timeline",
+        "description": "Track all actions performed on this inspection with dates and signatures.",
+        "created": "Inspection Created",
+        "executionStarted": "Execution Started",
+        "executionCompleted": "Execution Completed",
+        "findingsIdentified": "Findings Identified",
+        "inspector": "Inspector",
+        "open": "Open",
+        "closed": "Closed",
+        "noActivity": "No activity yet",
+        "noActivityDescription": "Inspection activity timeline will appear here",
+        "createdDescription": "Inspection {number} created by {name}",
+        "startedDescription": "Inspection execution started and data collection began",
+        "completedDescription": "Inspection execution completed successfully",
+        "findingsDescription": "{count} findings identified requiring corrective actions"
+      },
+      "execution": {
+        "itemsInspected": "items inspected",
+        "compliant": "Compliant",
+        "nonCompliant": "Non-Compliant"
+      },
+      "resultsFindings": {
+        "title": "Inspection Results & Findings Management",
+        "noResults": "No inspection results available",
+        "executeFirst": "Execute the inspection first to manage results and findings"
+      },
+      "loadFailed": "An error occurred while fetching inspection data",
+      "exportFailed": "Export failed",
+      "notFound": "No Data Found",
+      "loading": "Loading..."
+    },
+    "safetyManager": {
+      "loadingFindings": "Checking The Status Of Findings...",
+      "fetchError": "Failed To Fetch Updated Finding data. Please Try Again.",
+      "sectionTitle": "Review And Approve Findings",
+      "sectionSubtitle": "Managing Completed Findings And Closing The Inspection file.",
+      "stats": {
+        "totalFindings": "Total Findings",
+        "approved": "Approved",
+        "waitingReview": "Waiting For Review",
+        "completionRate": "Completion Rate"
+      },
+      "readyToClose": "Ready For Final Closing",
+      "readyToCloseDesc": "All Individual Findings Were Approved. Please Click The Button Below To Close The Entire Inspection File.",
+      "closeButton": "Close Inspection Permanently",
+      "noFindingsAwaiting": "There Are No Completed Findings Currently Awaiting Your Review",
+      "approvedChip": "Approved",
+      "approvedLabel": "Approved",
+      "requiredCorrection": "Required Correction",
+      "correctionNotes": "Correction Notes",
+      "approveButton": "Approve",
+      "rejectButton": "Reject",
+      "dialogApproveTitle": "Approve Finding Correction",
+      "dialogRejectTitle": "Reject Correction",
+      "dialogCloseTitle": "Final Inspection Closing",
+      "signatureConfirmClose": "Please Sign Below To Confirm The Final Inspection Closing And Compliance.",
+      "signatureConfirmApprove": "By Providing Your Signature, You Acknowledge That The Correction Was Correctly Implemented And Approved.",
+      "rejectReasonLabel": "Reject Reason",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving..."
+    },
+    "corrector": {
+      "title": "Corrective Actions List",
+      "subtitle": "Findings Requiring Correction",
+      "description": "Review and complete corrective actions for assigned findings",
+      "noFindings": "No findings awaiting completion at this time.",
+      "correctiveAction": "Corrective Action",
+      "severity": "Severity",
+      "completed": "Completed",
+      "markComplete": "Mark Complete",
+      "dialogTitle": "Complete Corrective Action",
+      "notesAr": "Notes (Arabic)",
+      "notes": "Notes (English)",
+      "notesPlaceholder": "Enter completion notes...",
+      "fileSelected": "File Selected",
+      "selectFile": "Select File",
+      "signatureRequired": "Digital Signature Required",
+      "confirmCompletion": "Confirm Completion"
+    },
+    "inspector": {
+      "loading": "Fetching Inspection Results...",
+      "header": {
+        "title": "Inspection Results & Findings Management",
+        "subtitle": "Review non-compliant results and take corrective actions"
+      },
+      "stats": {
+        "totalItems": "Total Items",
+        "nonCompliant": "Non-Compliant",
+        "adoptedFindings": "Adopted Findings",
+        "pendingAssignment": "Pending Assignment"
+      },
+      "index": {
+        "title": "Inspections and Finding Index",
+        "collapseAll": "Collapse All",
+        "expandAll": "Expand All"
+      },
+      "image": {
+        "attachedImage": "Attached Image",
+        "clickToExpand": "Click to expand",
+        "alt": "Inspection Image"
+      },
+      "assign": {
+        "title": "Assign Finding",
+        "description": "Choose a user or department responsible for handling this finding",
+        "assigning": "Assigning...",
+        "assign": "Assign",
+        "unavailable": "Unavailable",
+        "deptsUnavailable": "Departments unavailable"
+      },
+      "saving": "Saving...",
+      "to": "To",
+      "addPhoto": "Add",
+      "requiredCorrection": "Required Correction",
+      "adoptionForm": {
+        "subtitle": "Please complete the details below to convert this non-compliant item to an official finding"
+      },
+      "addUser": {
+        "title": "Add New User",
+        "adding": "Adding...",
+        "formSubtitle": "Fill the form below to add a new user to the system",
+        "fields": {
+          "fullName": "Full Name",
+          "fullNameAr": "Full Name (Arabic)",
+          "email": "Email",
+          "username": "Username",
+          "department": "Department"
+        }
+      }
+    },
+    "executedList": {
+      "loading": "Loading execution data...",
+      "noExecutions": "No Executions Recorded",
+      "noExecutionsHint": "This inspection has not been executed yet. Start execution to see results here.",
+      "executionReport": "Execution Report",
+      "options": "Options",
+      "stats": {
+        "totalItems": "Total Items",
+        "compliant": "Compliant",
+        "nonCompliant": "Non-Compliant",
+        "complianceRate": "Compliance Rate"
+      },
+      "complianceIndex": "Inspection Performed - Compliance Index",
+      "status": {
+        "compliant": "Compliant",
+        "nonCompliant": "Non-Compliant",
+        "notExecuted": "Not Executed"
+      },
+      "notes": "Notes",
+      "actions": {
+        "markCompliant": "Mark as Compliant",
+        "markNonCompliant": "Mark as Non-Compliant",
+        "delete": "Delete Inspection"
+      },
+      "delete": {
+        "title": "Confirm Delete",
+        "message": "Are you sure you want to delete this inspection? This action cannot be undone and will remove all associated data.",
+        "confirm": "Delete Inspection",
+        "deleting": "Deleting...",
+        "cancel": "Cancel"
+      },
+      "toast": {
+        "updatedCompliant": "Status updated to Compliant",
+        "updatedNonCompliant": "Status updated to Non-Compliant",
+        "updateFailed": "Failed to update status",
+        "deleteSuccess": "Inspection deleted successfully",
+        "deleteFailed": "Failed to delete inspection"
+      }
     }
   },
   "inspection": {
@@ -5575,6 +5757,8 @@
       "finalizingUpload": "Finalizing Upload...",
       "noQuestions": "No questions available for this inspection.",
       "alreadySubmitted": "This answer has been successfully submitted previously.",
+      "actionFailed": "Operation failed, please try again",
+      "uploadError2": "Error occurred during upload",
       "validation": {
         "signatureRequired": "E-Signature Is Required",
         "required": "Please select an answer first"
@@ -5594,6 +5778,569 @@
     "progress": {
       "processing": "Processing item {current} of {total}",
       "finalizing": "Finalizing inspection..."
+    },
+    "execution": {
+      "errors": {
+        "invalidData": "Invalid inspection data. Please refresh the page."
+      },
+      "descriptions": {
+        "viewResults": "View executed inspection results with compliance indicators and details",
+        "continue": "Continue inspection execution or complete remaining items",
+        "start": "Execute the inspection by answering checklist items and providing evidence."
+      },
+      "actions": {
+        "continue": "Continue Inspection",
+        "start": "Start Inspection Execution"
+      },
+      "item": "Item",
+      "template": "Template",
+      "unknown": "Unknown",
+      "status": {
+        "compliant": "Compliant",
+        "nonCompliant": "Non-compliant",
+        "notSpecified": "Not specified"
+      },
+      "loading": "Fetching Inspection Results...",
+      "header": {
+        "title": "Inspection Results & Findings Management",
+        "subtitle": "Review non-compliant results and take corrective actions"
+      },
+      "stats": {
+        "totalItems": "Total Items",
+        "nonCompliant": "Non-Compliant",
+        "adoptedFindings": "Adopted Findings",
+        "pendingAssignment": "Pending Assignment"
+      },
+      "index": {
+        "title": "Inspections and Finding Index",
+        "collapseAll": "Collapse All",
+        "expandAll": "Expand All"
+      },
+      "image": {
+        "attachedImage": "Attached Image",
+        "clickToExpand": "Click to expand",
+        "alt": "Inspection Image"
+      },
+      "assign": {
+        "title": "Assign Finding",
+        "description": "Choose a user or department responsible for handling this finding",
+        "assigning": "Assigning...",
+        "assign": "Assign",
+        "unavailable": "Unavailable",
+        "deptsUnavailable": "Departments unavailable"
+      },
+      "saving": "Saving...",
+      "to": "To",
+      "addPhoto": "Add"
+    },
+    "corrector": {
+      "title": "Corrective Actions List",
+      "subtitle": "Findings Requiring Correction",
+      "description": "Review and complete corrective actions for assigned findings",
+      "noFindings": "No findings awaiting completion at this time.",
+      "correctiveAction": "Corrective Action",
+      "severity": "Severity",
+      "completed": "Completed",
+      "markComplete": "Mark Complete",
+      "dialogTitle": "Complete Corrective Action",
+      "notesAr": "Notes (Arabic)",
+      "notes": "Notes (English)",
+      "notesPlaceholder": "Enter completion notes...",
+      "fileSelected": "File Selected",
+      "selectFile": "Select File",
+      "signatureRequired": "Digital Signature Required",
+      "confirmCompletion": "Confirm Completion"
+    },
+    "executedList": {
+      "loading": "Loading execution data...",
+      "noExecutions": "No Executions Recorded",
+      "noExecutionsHint": "This inspection has not been executed yet. Start execution to see results here.",
+      "executionReport": "Execution Report",
+      "options": "Options",
+      "stats": {
+        "totalItems": "Total Items",
+        "compliant": "Compliant",
+        "nonCompliant": "Non-Compliant",
+        "complianceRate": "Compliance Rate"
+      },
+      "complianceIndex": "Inspection Performed - Compliance Index",
+      "status": {
+        "compliant": "Compliant",
+        "nonCompliant": "Non-Compliant",
+        "notExecuted": "Not Executed"
+      },
+      "notes": "Notes",
+      "actions": {
+        "markCompliant": "Mark as Compliant",
+        "markNonCompliant": "Mark as Non-Compliant",
+        "delete": "Delete Inspection"
+      },
+      "delete": {
+        "title": "Confirm Delete",
+        "message": "Are you sure you want to delete this inspection? This action cannot be undone and will remove all associated data.",
+        "confirm": "Delete Inspection",
+        "deleting": "Deleting...",
+        "cancel": "Cancel"
+      },
+      "toast": {
+        "updatedCompliant": "Status updated to Compliant",
+        "updatedNonCompliant": "Status updated to Non-Compliant",
+        "updateFailed": "Failed to update status",
+        "deleteSuccess": "Inspection deleted successfully",
+        "deleteFailed": "Failed to delete inspection"
+      }
+    }
+  },
+  "environmentalModule": {
+    "common": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "view": "View",
+      "refresh": "Refresh",
+      "noResults": "No Results Found",
+      "unexpectedError": "An unexpected error occurred",
+      "approved": "approved",
+      "active": "Active",
+      "inactive": "Inactive",
+      "rowsPerPage": "Rows per page",
+      "of": "of",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "list": {
+      "title": "Environmental Cases",
+      "subtitle": "Manage environmental and occupational health non-compliance cases",
+      "newCase": "New Case",
+      "empty": {
+        "noResults": "No Results Found",
+        "noResultsHint": "Try adjusting your filters",
+        "noCases": "No Environmental Cases",
+        "noCasesHint": "Create your first environmental case to get started",
+        "createFirst": "Create New Case"
+      },
+      "snackbar": {
+        "deleteSuccess": "Case deleted successfully",
+        "deleteFailed": "Failed to delete case",
+        "deleteError": "An error occurred while deleting",
+        "createSuccess": "Case created successfully"
+      }
+    },
+    "table": {
+      "columns": {
+        "caseNumber": "Case #",
+        "type": "Type",
+        "location": "Location",
+        "specialist": "Specialist",
+        "requirements": "Requirements",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "empty": "No environmental cases found"
+    },
+    "filter": {
+      "label": "Filters",
+      "clearAll": "Clear All",
+      "search": "Search",
+      "searchPlaceholder": "Search cases…",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "caseType": "Case Type",
+      "allTypes": "All Types",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "chips": {
+        "search": "Search",
+        "status": "Status",
+        "type": "Type",
+        "from": "From",
+        "to": "To"
+      }
+    },
+    "status": {
+      "open": "Open",
+      "closed": "Closed",
+      "all": "All Statuses"
+    },
+    "form": {
+      "createTitle": "Create New Environmental Case",
+      "createSubtitle": "Select a template and enter case details",
+      "sections": {
+        "templateTitle": "Template Selection",
+        "templateSubtitle": "Template defines case type and auto-generated requirements",
+        "locationTitle": "Location & Description",
+        "locationSubtitle": "Enter case details in both languages"
+      },
+      "fields": {
+        "template": "Template",
+        "locationEn": "Location (English)",
+        "locationAr": "Location (Arabic)",
+        "descriptionEn": "Description (English)",
+        "descriptionAr": "Description (Arabic)"
+      },
+      "templatePreview": {
+        "autoRequirements": "auto requirements"
+      },
+      "actions": {
+        "create": "Create Case",
+        "creating": "Creating...",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "createFailed": "Failed to create case",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "requirements": "Requirements",
+        "timeline": "Timeline"
+      },
+      "overview": {
+        "title": "Overview",
+        "fields": {
+          "caseType": "Case Type",
+          "template": "Template",
+          "location": "Location",
+          "specialist": "Safety Specialist",
+          "created": "Created",
+          "status": "Status",
+          "description": "Description"
+        },
+        "closedOn": "Closed on:",
+        "closedBy": "by:"
+      },
+      "timeline": {
+        "title": "Activity Timeline",
+        "subtitle": "Track all actions performed on this case",
+        "caseCreated": "Case Created",
+        "caseCreatedDesc": "Case {number} created by {name}",
+        "caseClosed": "Case Closed",
+        "caseClosedDesc": "Case closed by {name}"
+      },
+      "requirementsStats": {
+        "total": "Total",
+        "completed": "Completed",
+        "approved": "Approved",
+        "overdue": "Overdue"
+      },
+      "noRequirements": "No requirements for this case"
+    },
+    "closeCase": {
+      "button": "Close Case",
+      "dialogTitle": "Close Case",
+      "warning": "Warning: {count} requirement(s) not yet approved. The server will reject closure.",
+      "signaturePrompt": "By signing, you confirm the final closure of this case.",
+      "signatureRequired": "Signature is required",
+      "closing": "Closing...",
+      "cancel": "Cancel",
+      "success": "Case closed successfully",
+      "failed": "Failed to close case",
+      "unexpectedError": "An unexpected error occurred"
+    },
+    "requirements": {
+      "status": {
+        "open": "Open",
+        "completed": "Completed",
+        "overdue": "Overdue",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "actions": {
+        "complete": "Complete",
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "dialogs": {
+        "completeTitle": "Complete Requirement",
+        "approveTitle": "Approve Requirement",
+        "rejectTitle": "Reject Requirement",
+        "notesAr": "Notes (Arabic)",
+        "notesEn": "Notes (English)",
+        "notesPlaceholder": "Enter notes...",
+        "attachFile": "Attach File",
+        "fileSelected": "File Selected",
+        "signatureLabel": "Digital Signature (Required)",
+        "approvePrompt": "By signing, you confirm that this requirement was correctly executed.",
+        "rejectPrompt": "Please provide a reason so the executor can re-execute the requirement.",
+        "rejectionReason": "Rejection Reason",
+        "confirmComplete": "Confirm Completion",
+        "saving": "Saving...",
+        "cancel": "Cancel"
+      },
+      "labels": {
+        "rejectionReason": "Rejection reason:",
+        "signatureRequired": "Signature is required",
+        "rejectionRequired": "Rejection reason is required",
+        "dueDateRequired": "Due date is required"
+      },
+      "errors": {
+        "completeFailed": "Failed to complete requirement",
+        "approveFailed": "Failed to approve requirement",
+        "rejectFailed": "Failed to reject requirement",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "caseTypes": {
+      "page": {
+        "title": "Case Types",
+        "subtitle": "Manage environmental case type categories"
+      },
+      "list": {
+        "title": "Case Types",
+        "subtitle": "Define the categories used to classify environmental cases",
+        "addNew": "Add Case Type",
+        "noItems": "No case types found",
+        "noItemsHint": "Start by creating your first case type",
+        "columns": {
+          "name": "Name",
+          "status": "Status",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        },
+        "filter": {
+          "searchLabel": "Search case types...",
+          "allStatuses": "All Statuses",
+          "label": "Filters",
+          "clearAll": "Clear all"
+        },
+        "delete": {
+          "title": "Delete Case Type",
+          "message": "Are you sure you want to delete this case type? Templates linked to it may be affected.",
+          "success": "Case type deleted successfully",
+          "failed": "Failed to delete case type"
+        },
+        "snackbar": {
+          "created": "Case type created successfully",
+          "updated": "Case type updated successfully",
+          "loadFailed": "Failed to load case types"
+        }
+      },
+      "form": {
+        "addTitle": "Add Case Type",
+        "editTitle": "Edit Case Type",
+        "subtitle": "Fill in the case type details in both languages",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Case type name in English and Arabic",
+        "descriptionSection": "Description",
+        "descriptionSectionSubtitle": "Optional description in both languages"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "Environmental Templates",
+        "subtitle": "Manage case generation blueprints for EHS environmental cases"
+      },
+      "list": {
+        "title": "Environmental Templates",
+        "subtitle": "Define templates that auto-generate requirements when a case is created",
+        "addNew": "Add Template",
+        "noItems": "No templates found",
+        "noItemsHint": "Start by creating your first environmental template",
+        "columns": {
+          "name": "Name",
+          "caseType": "Case Type",
+          "requirements": "Requirements",
+          "status": "Status",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        },
+        "filter": {
+          "searchLabel": "Search templates...",
+          "allStatuses": "All Statuses",
+          "allCaseTypes": "All Case Types",
+          "label": "Filters",
+          "clearAll": "Clear all"
+        },
+        "delete": {
+          "title": "Delete Template",
+          "message": "Are you sure you want to delete this template? Existing cases will not be affected.",
+          "success": "Template deleted successfully",
+          "failed": "Failed to delete template"
+        },
+        "snackbar": {
+          "created": "Template created successfully",
+          "updated": "Template updated successfully",
+          "loadFailed": "Failed to load templates"
+        }
+      },
+      "form": {
+        "addTitle": "Add Template",
+        "editTitle": "Edit Template",
+        "subtitle": "Fill in the template details in both languages",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "caseType": "Case Type",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Template name and linked case type",
+        "descriptionSection": "Description",
+        "descriptionSectionSubtitle": "Optional description in English and Arabic",
+        "requirementsSection": "Requirements",
+        "requirementsSectionSubtitle": "Define requirements auto-generated when a case is created from this template",
+        "addRequirement": "Add Requirement",
+        "requirement": "Requirement (EN)",
+        "requirementAr": "Requirement (AR)",
+        "correctiveAction": "Corrective Action (EN)",
+        "correctiveActionAr": "Corrective Action (AR)",
+        "noRequirements": "No requirements added yet",
+        "requirementNumber": "Requirement #"
+      }
+    },
+    "validation": {
+      "required": "This field is required",
+      "nameRequired": "Name (EN) is required",
+      "nameArRequired": "Name (AR) is required",
+      "caseTypeRequired": "Case type is required",
+      "templateRequired": "Template is required",
+      "locationRequired": "Location (EN) is required",
+      "locationArRequired": "Location (AR) is required",
+      "descriptionRequired": "Description (EN) is required",
+      "descriptionArRequired": "Description (AR) is required"
+    },
+    "statistics": {
+      "page": {
+        "title": "Environmental Statistics",
+        "subtitle": "Aggregate overview of environmental cases and requirements"
+      },
+      "cards": {
+        "totalCases": "Total Cases",
+        "openCases": "Open Cases",
+        "inProgressCases": "In Progress",
+        "completedCases": "Completed Cases",
+        "closedCases": "Closed Cases",
+        "totalRequirements": "Total Requirements",
+        "openRequirements": "Open Requirements",
+        "inProgressRequirements": "In Progress",
+        "completedRequirements": "Completed",
+        "approvedRequirements": "Approved",
+        "overdueRequirements": "Overdue",
+        "completionPercentage": "Completion %",
+        "requirementsCompletionPercentage": "Requirements Completion %"
+      },
+      "charts": {
+        "casesByType": "Cases by Type",
+        "noData": "No data available"
+      }
+    },
+    "reports": {
+      "overdue": {
+        "title": "Overdue Requirements",
+        "subtitle": "Requirements that have passed their due date without approval",
+        "empty": "No overdue requirements",
+        "emptyHint": "All requirements are on track",
+        "columns": {
+          "requirement": "Requirement",
+          "case": "Case",
+          "assignee": "Assignee",
+          "dueDate": "Due Date",
+          "status": "Status"
+        }
+      }
+    }
+  },
+  "envTemplates": {
+    "common": {
+      "noResults": "No results found",
+      "noResultsHint": "Try adjusting your filters",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save",
+      "add": "Add",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "results": "results",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this item?",
+      "deleteSuccess": "Deleted successfully",
+      "deleteFailed": "Delete failed",
+      "loadFailed": "Failed to load data",
+      "saveFailed": "Failed to save",
+      "active": "Active",
+      "inactive": "Inactive",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "page": {
+      "title": "Environmental Templates",
+      "subtitle": "Manage case generation blueprints for EHS environmental cases"
+    },
+    "list": {
+      "title": "Environmental Templates",
+      "subtitle": "Define templates that auto-generate requirements when a case is created",
+      "addNew": "Add Template",
+      "noItems": "No templates found",
+      "noItemsHint": "Start by creating your first environmental template",
+      "columns": {
+        "name": "Name",
+        "caseType": "Case Type",
+        "requirements": "Requirements",
+        "status": "Status",
+        "createdAt": "Created At",
+        "actions": "Actions"
+      },
+      "filter": {
+        "searchLabel": "Search templates...",
+        "status": "Status",
+        "allStatuses": "All Statuses",
+        "caseType": "Case Type",
+        "allCaseTypes": "All Case Types",
+        "label": "Filters",
+        "clearAll": "Clear all"
+      },
+      "delete": {
+        "title": "Delete Template",
+        "message": "Are you sure you want to delete this template? Existing cases will not be affected.",
+        "success": "Template deleted successfully",
+        "failed": "Failed to delete template"
+      },
+      "snackbar": {
+        "created": "Template created successfully",
+        "updated": "Template updated successfully",
+        "loadFailed": "Failed to load templates"
+      }
+    },
+    "form": {
+      "addTitle": "Add Template",
+      "editTitle": "Edit Template",
+      "subtitle": "Fill in the template details in both languages",
+      "name": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "description": "Description (EN)",
+      "descriptionAr": "Description (AR)",
+      "caseType": "Case Type",
+      "isActive": "Active",
+      "identitySection": "Identity",
+      "identitySectionSubtitle": "Template name and linked case type",
+      "nameSection": "Name",
+      "nameSectionSubtitle": "Template name in English and Arabic",
+      "descriptionSection": "Description",
+      "descriptionSectionSubtitle": "Optional description in English and Arabic",
+      "requirementsSection": "Requirements",
+      "requirementsSectionSubtitle": "Define requirements auto-generated when a case is created from this template",
+      "addRequirement": "Add Requirement",
+      "requirement": "Requirement (EN)",
+      "requirementAr": "Requirement (AR)",
+      "correctiveAction": "Corrective Action (EN)",
+      "correctiveActionAr": "Corrective Action (AR)",
+      "noRequirements": "No requirements added yet",
+      "requirementNumber": "Requirement #"
     }
   }
 }
