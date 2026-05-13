@@ -13,7 +13,6 @@ import {
   CircularProgress,
   IconButton,
   InputAdornment,
-  MenuItem,
   Table,
   TableBody,
   TableCell,
@@ -157,6 +156,7 @@ const CertificatesList = () => {
       try {
         setExpiringLoading(true)
         const exp = await getExpiringCertificates(30)
+
         setExpiring(exp)
       } catch (e) {
         console.error(e)
@@ -176,12 +176,17 @@ const CertificatesList = () => {
 
       for (const raw of list as Record<string, unknown>[]) {
         const id = String(raw.id ?? '')
+
         if (!id || seen.has(id)) continue
+
         if (raw.isActive === false) continue
+
         seen.add(id)
-        const primary =
-          locale === 'ar' ? (raw.fullNameAr ?? raw.fullName) : (raw.fullName ?? raw.fullNameAr)
+
+        const primary = locale === 'ar' ? (raw.fullNameAr ?? raw.fullName) : (raw.fullName ?? raw.fullNameAr)
+
         const label = String(primary ?? raw.userName ?? raw.email ?? id)
+
         out.push({ id, label })
       }
 
@@ -192,6 +197,7 @@ const CertificatesList = () => {
 
     const loadLookups = async () => {
       setLookupsLoading(true)
+
       try {
         const [empsR, progsR] = await Promise.allSettled([getUsers(), getProgramsList()])
 
@@ -216,9 +222,7 @@ const CertificatesList = () => {
     loadLookups()
   }, [locale])
 
-  const hasActiveFilters = Boolean(
-    listParams.searchTerm?.trim() || listParams.employeeId || listParams.programId
-  )
+  const hasActiveFilters = Boolean(listParams.searchTerm?.trim() || listParams.employeeId || listParams.programId)
 
   const handleDownload = async (cert: TrainingCertificate) => {
     try {
@@ -231,9 +235,23 @@ const CertificatesList = () => {
       a.download = cert.fileName || `certificate-${cert.certificateNumber || cert.id}.pdf`
       a.click()
       URL.revokeObjectURL(url)
-    } catch (e) {
+      toast.success(locale === 'ar' ? 'تم بدء التحميل' : 'Download started')
+    } catch (e: any) {
       console.error(e)
-      toast.error(shared.messages?.error || 'Download failed')
+      let msg = shared.messages?.error || 'Download failed'
+
+      if (e.response?.data instanceof Blob && e.response.data.type === 'application/json') {
+        try {
+          const text = await e.response.data.text()
+          const json = JSON.parse(text)
+
+          msg = json.message || json.title || msg
+        } catch {}
+      } else if (e.response?.data?.message) {
+        msg = e.response.data.message
+      }
+
+      toast.error(msg)
     } finally {
       setDownloading(null)
     }
@@ -248,7 +266,9 @@ const CertificatesList = () => {
       toast.success(shared.deleteSuccess || 'Deleted')
       setDeleteTarget(null)
       await refresh()
-      void getExpiringCertificates(30).then(setExpiring).catch(() => {})
+      void getExpiringCertificates(30)
+        .then(setExpiring)
+        .catch(() => {})
     } catch (e) {
       console.error(e)
       toast.error(shared.deleteFailed || 'Failed to delete')
@@ -271,6 +291,51 @@ const CertificatesList = () => {
     }
   }
 
+  const handleExportExpiring = async () => {
+    try {
+      setExpiringLoading(true)
+      const data = await getExpiringCertificates(30)
+
+      if (data.length === 0) {
+        toast.error(locale === 'ar' ? 'لا توجد شهادات منتهية للتصدير' : 'No expiring certificates to export')
+
+        return
+      }
+
+      const headers = [
+        locale === 'ar' ? 'رقم الشهادة' : 'Certificate Number',
+        locale === 'ar' ? 'اسم الموظف' : 'Employee Name',
+        locale === 'ar' ? 'البرنامج' : 'Program',
+        locale === 'ar' ? 'تاريخ الإصدار' : 'Issue Date',
+        locale === 'ar' ? 'تاريخ الانتهاء' : 'Expiry Date'
+      ]
+
+      const rowsData = data.map(c => [
+        c.certificateNumber || '',
+        c.employeeName || '',
+        c.programName || '',
+        c.issueDate ? new Date(c.issueDate).toLocaleDateString() : '',
+        c.expiryDate ? new Date(c.expiryDate).toLocaleDateString() : ''
+      ])
+
+      const csvContent = [headers, ...rowsData].map(r => r.join(',')).join('\n')
+      const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+
+      link.href = url
+      link.setAttribute('download', `expiring-certificates-${new Date().toISOString().split('T')[0]}.csv`)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    } catch (e) {
+      console.error(e)
+      toast.error(shared.messages?.error || 'Export failed')
+    } finally {
+      setExpiringLoading(false)
+    }
+  }
+
   const formatDate = (iso?: string) => {
     if (!iso) return '—'
 
@@ -286,10 +351,9 @@ const CertificatesList = () => {
 
   const filterEmployeeLabel = t.filterEmployee || (locale === 'ar' ? 'الموظف' : 'Employee')
   const filterProgramLabel = t.filterProgram || (locale === 'ar' ? 'البرنامج' : 'Program')
-  const allLabel = t.all || (locale === 'ar' ? 'الكل' : 'All')
 
   const programLabel = useCallback(
-    (p: TrainingProgram) => (locale === 'ar' ? (p.nameAr || p.name) : (p.name || p.nameAr)),
+    (p: TrainingProgram) => (locale === 'ar' ? p.nameAr || p.name : p.name || p.nameAr),
     [locale]
   )
 
@@ -318,7 +382,11 @@ const CertificatesList = () => {
           <i className='ri-award-line' style={{ fontSize: 28 }} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant='h4' fontWeight={800} sx={{ letterSpacing: locale === 'ar' ? 0 : '-0.02em', lineHeight: 1.25 }}>
+          <Typography
+            variant='h4'
+            fontWeight={800}
+            sx={{ letterSpacing: locale === 'ar' ? 0 : '-0.02em', lineHeight: 1.25 }}
+          >
             {pageTitle}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
@@ -329,13 +397,25 @@ const CertificatesList = () => {
 
       {!expiringLoading && expiring.length > 0 && (
         <Card variant='outlined' sx={{ borderColor: 'warning.main', bgcolor: 'warning.lighterOpacity', mb: 3 }}>
-          <CardContent sx={{ py: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <i className='ri-time-line' style={{ color: 'var(--mui-palette-warning-main)', fontSize: 22 }} />
-            <Typography variant='body2' fontWeight={600} color='warning.dark'>
-              {locale === 'ar'
-                ? `${expiring.length} شهادة ستنتهي خلال 30 يوماً`
-                : `${expiring.length} certificate${expiring.length > 1 ? 's' : ''} expiring within 30 days`}
-            </Typography>
+          <CardContent sx={{ py: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <i className='ri-time-line' style={{ color: 'var(--mui-palette-warning-main)', fontSize: 22 }} />
+              <Typography variant='body2' fontWeight={600} color='warning.dark'>
+                {locale === 'ar'
+                  ? `${expiring.length} شهادة ستنتهي خلال 30 يوماً`
+                  : `${expiring.length} certificate${expiring.length > 1 ? 's' : ''} expiring within 30 days`}
+              </Typography>
+            </Box>
+            <Button
+              variant='outlined'
+              size='small'
+              color='warning'
+              startIcon={<i className='ri-file-excel-2-line' />}
+              onClick={handleExportExpiring}
+              sx={{ fontWeight: 700 }}
+            >
+              {locale === 'ar' ? 'تصدير' : 'Export'}
+            </Button>
           </CardContent>
         </Card>
       )}
@@ -368,7 +448,10 @@ const CertificatesList = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position='start'>
-                  <i className='ri-search-line' style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '4px' }} />
+                  <i
+                    className='ri-search-line'
+                    style={{ color: 'var(--mui-palette-primary-main)', fontSize: 20, marginBottom: '4px' }}
+                  />
                 </InputAdornment>
               )
             }}
@@ -466,8 +549,10 @@ const CertificatesList = () => {
             <i className='ri-award-line' style={{ fontSize: 48, opacity: 0.3 }} />
             <Typography color='text.secondary'>
               {hasActiveFilters
-                ? (locale === 'ar' ? 'لا توجد نتائج' : 'No results found')
-                : (t.empty || (locale === 'ar' ? 'لا توجد شهادات حتى الآن' : 'No certificates yet'))}
+                ? locale === 'ar'
+                  ? 'لا توجد نتائج'
+                  : 'No results found'
+                : t.empty || (locale === 'ar' ? 'لا توجد شهادات حتى الآن' : 'No certificates yet')}
             </Typography>
           </CardContent>
         </Card>
@@ -512,9 +597,19 @@ const CertificatesList = () => {
                   </TableCell>
                   <TableCell>
                     {cert.fileUrl ? (
-                      <Chip label={locale === 'ar' ? 'متاح' : 'Available'} color='success' size='small' variant='tonal' />
+                      <Chip
+                        label={locale === 'ar' ? 'متاح' : 'Available'}
+                        color='success'
+                        size='small'
+                        variant='tonal'
+                      />
                     ) : (
-                      <Chip label={locale === 'ar' ? 'بدون ملف' : 'No File'} color='default' size='small' variant='tonal' />
+                      <Chip
+                        label={locale === 'ar' ? 'بدون ملف' : 'No File'}
+                        color='default'
+                        size='small'
+                        variant='tonal'
+                      />
                     )}
                   </TableCell>
                   <TableCell align='center' onClick={e => e.stopPropagation()}>
@@ -527,24 +622,28 @@ const CertificatesList = () => {
                             disabled={downloading === cert.id}
                             onClick={() => handleDownload(cert)}
                           >
-                            {downloading === cert.id ? <CircularProgress size={16} /> : <i className='ri-download-line' />}
+                            {downloading === cert.id ? (
+                              <CircularProgress size={16} />
+                            ) : (
+                              <i className='ri-download-line' />
+                            )}
                           </IconButton>
                         </Tooltip>
                       )}
                       <Tooltip title={t.uploadFile || (locale === 'ar' ? 'رفع ملف' : 'Upload file')}>
-                        <IconButton
-                          size='small'
-                          color='secondary'
-                          component='label'
-                          disabled={uploadingId === cert.id}
-                        >
-                          {uploadingId === cert.id ? <CircularProgress size={16} /> : <i className='ri-upload-2-line' />}
+                        <IconButton size='small' color='secondary' component='label' disabled={uploadingId === cert.id}>
+                          {uploadingId === cert.id ? (
+                            <CircularProgress size={16} />
+                          ) : (
+                            <i className='ri-upload-2-line' />
+                          )}
                           <input
                             hidden
                             type='file'
                             accept='.pdf,image/*'
                             onChange={e => {
                               const file = e.target.files?.[0]
+
                               e.currentTarget.value = ''
                               if (file) void handleUpload(cert, file)
                             }}
@@ -576,17 +675,13 @@ const CertificatesList = () => {
         </Card>
       )}
 
-      <CertificateFormDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        onRefresh={refresh}
-      />
+      <CertificateFormDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onRefresh={refresh} />
 
       <DeleteConfirmDialog
         open={!!deleteTarget}
         itemName={
           deleteTarget
-            ? (deleteTarget.certificateNumber || deleteTarget.employeeName || deleteTarget.programName || deleteTarget.id)
+            ? deleteTarget.certificateNumber || deleteTarget.employeeName || deleteTarget.programName || deleteTarget.id
             : ''
         }
         deleting={deleting}

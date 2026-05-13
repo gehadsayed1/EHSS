@@ -72,9 +72,23 @@ const CertificateDetailsView = () => {
       a.download = cert.fileName || `certificate-${cert.certificateNumber || cert.id}.pdf`
       a.click()
       URL.revokeObjectURL(url)
-    } catch (e) {
+      toast.success(locale === 'ar' ? 'تم بدء التحميل' : 'Download started')
+    } catch (e: any) {
       console.error(e)
-      toast.error(shared.messages?.error || 'Download failed')
+      let msg = shared.messages?.error || 'Download failed'
+
+      if (e.response?.data instanceof Blob && e.response.data.type === 'application/json') {
+        try {
+          const text = await e.response.data.text()
+          const json = JSON.parse(text)
+
+          msg = json.message || json.title || msg
+        } catch {}
+      } else if (e.response?.data?.message) {
+        msg = e.response.data.message
+      }
+
+      toast.error(msg)
     } finally {
       setDownloading(false)
     }
