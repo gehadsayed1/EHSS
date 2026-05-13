@@ -19,7 +19,7 @@ interface Props {
 }
 
 const n = (v: number | null | undefined) => v ?? 0
-const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0)
+const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0)
 const formatPercent = (value: number | null | undefined) => {
   const num = n(value)
   return num % 1 === 0 ? num.toString() : num.toFixed(2).replace(/\.?0+$/, '')
@@ -44,7 +44,7 @@ const PBar = ({ label, value, total, color }: { label: string; value: number; to
         <Typography variant='caption' fontWeight={700} color={color}>
           {value}{' '}
           <Typography component='span' variant='caption' color='text.disabled'>
-            ({formatPercent(p)}%)
+            ({p.toFixed(2)}%)
           </Typography>
         </Typography>
       </Box>
@@ -77,7 +77,7 @@ const StatRow = ({ label, value, color }: { label: string; value: number | strin
       {label}
     </Typography>
     <Typography variant='caption' fontWeight={700} color={color ?? 'text.primary'}>
-      {typeof value === 'number' ? value.toLocaleString() : value}
+      {typeof value === 'number' ? value.toLocaleString(undefined, { maximumFractionDigits: 2 }) : value}
     </Typography>
   </Box>
 )
@@ -125,7 +125,7 @@ const HeroKpi = ({
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant='h4' fontWeight={900} lineHeight={1.1}>
-            {value}
+            {typeof value === 'number' ? value.toLocaleString(undefined, { maximumFractionDigits: 2 }) : value}
           </Typography>
           <Typography variant='caption' color='text.secondary' fontWeight={500} noWrap>
             {label}
@@ -293,7 +293,9 @@ const ModuleCard = ({
           }}
         >
           <Typography variant='h3' fontWeight={900} color={color} lineHeight={1}>
-            {typeof mainValue === 'number' ? mainValue.toLocaleString() : mainValue}
+            {typeof mainValue === 'number'
+              ? mainValue.toLocaleString(undefined, { maximumFractionDigits: 2 })
+              : mainValue}
           </Typography>
           <Typography variant='body2' color='text.secondary' fontWeight={500}>
             {mainLabel}
@@ -746,7 +748,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                 },
                 {
                   label: tm.incidentManagement?.bars?.investigationRate ?? 'Investigation Rate',
-                  value: Math.min(n(s.incident?.investigationRate), 100),
+                  value: Math.min(Number(n(s.incident?.investigationRate).toFixed(2)), 100),
                   total: 100,
                   color: '#775DD0'
                 }
@@ -1012,13 +1014,13 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                 },
                 {
                   label: tm.operationsSafety?.bars?.findingsApprovalRate ?? 'Findings Approval Rate',
-                  value: Math.min(n(s.inspection?.findingsApprovalRate), 100),
+                  value: Math.min(Number(n(s.inspection?.findingsApprovalRate).toFixed(2)), 100),
                   total: 100,
                   color: '#008FFB'
                 },
                 {
                   label: tm.operationsSafety?.bars?.complianceRate ?? 'Compliance Rate',
-                  value: Math.min(n(s.inspection?.complianceRate), 100),
+                  value: Math.min(Number(n(s.inspection?.complianceRate).toFixed(2)), 100),
                   total: 100,
                   color: '#00B8A9'
                 }
@@ -1406,7 +1408,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                 },
                 {
                   label: tm.trainingManagement?.bars?.attendanceRate ?? 'Attendance Rate',
-                  value: Math.min(n(s.training?.attendanceRate), 100),
+                  value: Math.min(Number(n(s.training?.attendanceRate).toFixed(2)), 100),
                   total: 100,
                   color: '#008FFB'
                 }
