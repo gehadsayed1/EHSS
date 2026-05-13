@@ -177,6 +177,35 @@ export const ENDPOINT_PATHS = {
     workPermits: {
       workPermitsTypesSettings: '/Permits/types',
       workPermitsTemplatesSettings: '/Permits/templates'
+    },
+    audits: {
+      base: '/Audits',
+      paged: '/Audits/paged',
+      byId: (id: string | number) => `/Audits/${id}`,
+      start: (id: string | number) => `/Audits/${id}/start`,
+      complete: (id: string | number) => `/Audits/${id}/complete`,
+      sign: (id: string | number) => `/Audits/${id}/sign`,
+      close: (id: string | number) => `/Audits/${id}/close`,
+      fromTemplate: (templateId: string) => `/Audits/from-template/${templateId}`,
+      templates: {
+        base: '/Audits/templates',
+        paged: '/Audits/templates/paged',
+        all: '/Audits/templates/all',
+        byId: (id: string) => `/Audits/templates/${id}`
+      },
+      findings: {
+        base: '/Audits/findings',
+        paged: '/Audits/findings/paged',
+        myFindings: '/Audits/my-findings/paged',
+        approve: (id: string) => `/Audits/findings/${id}/approve`,
+        reject: (id: string) => `/Audits/findings/${id}/reject`,
+        complete: (id: string) => `/Audits/findings/${id}/complete`
+      },
+      types: {
+        base: '/Audits/types',
+        byId: (id: number) => `/Audits/types/${id}`,
+        paged: '/Audits/types/paged'
+      }
     }
   },
 

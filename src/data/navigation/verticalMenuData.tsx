@@ -146,8 +146,24 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.audit_review || 'Audit & Review',
-              href: '/operations-safety/audit-review',
-              icon: 'ri-file-search-line'
+              icon: 'ri-file-search-line',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['audits-list'] || 'Audits List',
+                  href: '/operations-safety/audits',
+                  icon: 'ri-list-check'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['audit-templates'] || 'Audit Templates',
+                  href: '/operations-safety/audits/templates',
+                  icon: 'ri-file-list-3-line'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['audit-settings'] || 'Audit Settings',
+                  href: '/operations-safety/audits/settings',
+                  icon: 'ri-settings-4-line'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',

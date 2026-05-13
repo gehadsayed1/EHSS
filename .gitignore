@@ -43,9 +43,11 @@ src/assets/iconify-icons/generated-icons.css
 # readme docs
 README-RISK.md
 README-CODEREFACTOR.md
-
+AUDITS_API_REFERENCE.md
+README_AUDITS_PLAN.md
 # internal documentation
 /docs
 
 # IDE and editor files
 .kiro/
+.vscode/settings.json
