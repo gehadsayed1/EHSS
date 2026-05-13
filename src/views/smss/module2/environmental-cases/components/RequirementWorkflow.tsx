@@ -317,10 +317,7 @@ const RequirementWorkflow = ({
 
   // Resolved assignee display
   const assigneeDisplay = isAr
-    ? req.assignedToUserNameAr ||
-      req.assignedToDepartmentNameAr ||
-      req.assignedToUserName ||
-      req.assignedToDepartmentName
+    ? req.assignedToUserName || req.assignedToDepartmentName
     : req.assignedToUserName || req.assignedToDepartmentName
 
   // Autocomplete option helpers
@@ -661,7 +658,7 @@ const RequirementWorkflow = ({
                 {d.signatureLabel}
               </Typography>
               <SignaturePadField
-                value={signature}
+                value={signature ?? undefined}
                 onChange={val => {
                   setSignature(val)
                   setError('')
@@ -701,7 +698,7 @@ const RequirementWorkflow = ({
             {d.approvePrompt}
           </Typography>
           <SignaturePadField
-            value={signature}
+            value={signature ?? undefined}
             onChange={val => {
               setSignature(val)
               setError('')
@@ -760,7 +757,7 @@ const RequirementWorkflow = ({
             {d.signatureLabel}
           </Typography>
           <SignaturePadField
-            value={signature}
+            value={signature ?? undefined}
             onChange={val => {
               setSignature(val)
               setError('')
@@ -815,7 +812,7 @@ const RequirementWorkflow = ({
             {d.signatureLabel}
           </Typography>
           <SignaturePadField
-            value={rejectSignature}
+            value={rejectSignature ?? undefined}
             onChange={val => {
               setRejectSignature(val)
               setError('')

@@ -104,7 +104,7 @@ export async function fetchEnvironmentalTemplatesPaged(params: EnvironmentalTemp
   hasPreviousPage: boolean
   hasNextPage: boolean
 }> {
-  const query = buildQuery(params)
+  const query = buildQuery(params as Record<string, string | number | boolean | undefined | null>)
   const raw = await serverFetch<
     | {
         items: EnvironmentalTemplateListItemDTO[]
@@ -179,7 +179,7 @@ export async function fetchRequirementsByCasePaged(
   hasPreviousPage: boolean
   hasNextPage: boolean
 }> {
-  const query = buildQuery(params)
+  const query = buildQuery(params as Record<string, string | number | boolean | undefined | null>)
   const raw = await serverFetch<
     | {
         items: RequirementType[]
@@ -223,7 +223,7 @@ export async function fetchRequirementById(requirementId: string): Promise<Requi
  * Tagged with CACHE_TAGS.envCaseTypes — invalidated by case type mutations.
  */
 export async function fetchCaseTypesPaged(params: EnvironmentalCaseTypesParams = {}): Promise<CaseTypeListResponse> {
-  const query = buildQuery(params)
+  const query = buildQuery(params as Record<string, string | number | boolean | undefined | null>)
   const raw = await serverFetch<CaseTypeListResponse | CaseTypeDetailType[]>(`${EP.caseTypes.listPaged}${query}`, {
     next: { tags: [CACHE_TAGS.envCaseTypes] }
   })

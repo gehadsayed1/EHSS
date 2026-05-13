@@ -50,7 +50,7 @@ export default async function EnvironmentalCaseDetailPage({ params }: Props) {
   const ssrDepartments = departmentsResult.status === 'fulfilled' ? departmentsResult.value : []
 
   return (
-    <DictionaryProvider dictionary={dictionary.status === 'fulfilled' ? dictionary.value : {}}>
+    <DictionaryProvider dictionary={dictionary.status === 'fulfilled' ? dictionary.value : ({} as any)}>
       <LocaleProvider locale={lang as 'ar' | 'en'}>
         <EnvironmentalCaseDetail initialCase={caseData.value} ssrUsers={ssrUsers} ssrDepartments={ssrDepartments} />
       </LocaleProvider>

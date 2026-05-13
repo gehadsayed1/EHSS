@@ -255,7 +255,7 @@ const CreateCaseForm = ({ open, setOpen, ssrTemplates = [], onSuccess }: Props) 
                               <Typography variant='caption' color='text.secondary'>
                                 {isAr ? opt.caseTypeNameAr : opt.caseTypeName}
                                 {' · '}
-                                {opt.requirementsCount} {t.form.templatePreview.autoRequirements}
+                                {opt.requirements.length} {t.form.templatePreview.autoRequirements}
                               </Typography>
                             </Box>
                           </li>
@@ -306,7 +306,7 @@ const CreateCaseForm = ({ open, setOpen, ssrTemplates = [], onSuccess }: Props) 
                           />
                           <Chip
                             size='small'
-                            label={`${selectedTemplate.requirementsCount} ${t.form.templatePreview.autoRequirements}`}
+                            label={`${selectedTemplate.requirements.length} ${t.form.templatePreview.autoRequirements}`}
                             sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'info.lighter', color: 'info.dark' }}
                           />
                         </Box>

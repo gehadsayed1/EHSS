@@ -104,10 +104,11 @@ const CaseTableFilters = ({
     const seen = new Set<string>()
     const opts: { value: string; label: string }[] = [{ value: '', label: t.filter.allTypes }]
     templates.forEach(tmpl => {
-      if (!seen.has(tmpl.caseTypeId)) {
-        seen.add(tmpl.caseTypeId)
+      const caseTypeIdStr = String(tmpl.caseTypeId)
+      if (!seen.has(caseTypeIdStr)) {
+        seen.add(caseTypeIdStr)
         opts.push({
-          value: tmpl.caseTypeId,
+          value: caseTypeIdStr,
           // Data localization — select correct field by locale
           label: isAr ? tmpl.caseTypeNameAr : tmpl.caseTypeName
         })

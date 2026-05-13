@@ -99,10 +99,7 @@ const CaseTimeline = ({
     // Assigned event — infer from assignedToUserId/Dept being set
     if (req.assignedToUserId || req.assignedToDepartmentId) {
       const assignee = isAr
-        ? req.assignedToUserNameAr ||
-          req.assignedToDepartmentNameAr ||
-          req.assignedToUserName ||
-          req.assignedToDepartmentName
+        ? req.assignedToUserName || req.assignedToDepartmentName
         : req.assignedToUserName || req.assignedToDepartmentName
       reqEvents.push({
         key: `req-assigned-${req.id}`,
@@ -648,7 +645,7 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
                 {t.closeCase.signaturePrompt}
               </Typography>
               <SignaturePadField
-                value={closeSignature}
+                value={closeSignature ?? undefined}
                 onChange={val => {
                   setCloseSignature(val)
                   setCloseError('')

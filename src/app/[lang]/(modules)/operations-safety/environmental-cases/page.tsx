@@ -58,7 +58,7 @@ export default async function EnvironmentalCasesPage({ searchParams, params }: P
   }
 
   return (
-    <DictionaryProvider dictionary={dictionaryResult.status === 'fulfilled' ? dictionaryResult.value : {}}>
+    <DictionaryProvider dictionary={dictionaryResult.status === 'fulfilled' ? dictionaryResult.value : ({} as any)}>
       <LocaleProvider locale={lang as 'ar' | 'en'}>
         <EnvironmentalCasesList initialCases={initialCases} initialTemplates={initialTemplates} />
       </LocaleProvider>

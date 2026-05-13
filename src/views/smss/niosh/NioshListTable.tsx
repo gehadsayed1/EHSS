@@ -266,8 +266,8 @@ const NioshListTable = ({
   const handleDeleteConfirm = async () => {
     if (!deleteDialog.analysis) return
     setDeleteDialog(d => ({ ...d, deleting: true }))
-    setDeleteLoadingId(deleteDialog.analysis.id)
-    const result = await deleteNioshAction(deleteDialog.analysis.id)
+    setDeleteLoadingId(String(deleteDialog.analysis.id))
+    const result = await deleteNioshAction(String(deleteDialog.analysis.id))
     if (result.success) {
       showSnackbar(t?.table?.delete?.success ?? 'Analysis deleted successfully', 'success')
       fetchAnalyses()
