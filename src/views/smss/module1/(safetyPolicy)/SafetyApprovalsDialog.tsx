@@ -33,6 +33,7 @@ export const getApprovalSchema = (dict: any) =>
     approverTitle: v.pipe(v.string(), v.minLength(1, dict.policyApproval.validation.titleRequired)),
     approvedAt: v.string(),
     signatureImageBase64: v.optional(v.string()),
+    biometricData: v.optional(v.string()),
     displayOrder: v.pipe(v.number(), v.minValue(0, dict.policyApproval.validation.orderMin))
   })
 
@@ -221,6 +222,7 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch, Roles 
                     value={field.value}
                     onChange={data => {
                       field.onChange(data)
+                      setValue(`biometricData` as any, data)
                     }}
                   />
 

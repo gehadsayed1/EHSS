@@ -233,9 +233,12 @@ const SafetyPolicyFormTabs = ({
                 sectionsData[dynamicKey] = section.content || ''
                 sectionsData[`${dynamicKey}Ar`] = section.contentAr || ''
                 sectionsData[`attachments.${dynamicKey}`] =
-                  `${process.env.NEXT_PUBLIC_DATABASE_URL}${formatAttachmentUrl(section.attachments)}` || ''
+                  (section.attachments &&
+                    `${process.env.NEXT_PUBLIC_DATABASE_URL}${formatAttachmentUrl(section.attachments)}`) ||
+                  ''
                 sectionsData[`${dynamicKey}.id`] = section.id || ''
-                console.log(`attachments.${dynamicKey}`, section.attachments)
+
+                //console.log(`attachments.${dynamicKey}`, section.attachments)
               }
 
               if (section.sectionNumber === 19) {
@@ -248,7 +251,8 @@ const SafetyPolicyFormTabs = ({
           }
 
           setPolicy(policyResponse.data)
-          console.log(policyResponse.data)
+
+          //console.log(policyResponse.data)
           const titlesOrder = ['preparedBy', 'safetyManager', 'owner', 'officialBody']
 
           const defaultValues = {
@@ -340,8 +344,8 @@ const SafetyPolicyFormTabs = ({
             }
           )
 
-          console.log('policy', policyId)
-          console.log('policy', policyResponse.data)
+          //console.log('policy', policyId)
+          //console.log('policy', policyResponse.data)
         }
       } catch (error) {
         console.error('Failed to fetch policy', error)
@@ -528,6 +532,8 @@ const SafetyPolicyFormTabs = ({
                 await safetyPolicyService.uploadSectionFile(sectionId, formData)
               } else if (typeof value === 'string' && value.trim() !== '') {
                 await safetyPolicyService.updateSection(sectionId, { sectionId: sectionId, attachments: value })
+              } else if (!value) {
+                await safetyPolicyService.updateSection(sectionId, { sectionId: sectionId, attachments: '' })
               }
 
               return { sectionName, status: 'fulfilled' }
@@ -830,7 +836,9 @@ const SafetyPolicyFormTabs = ({
                           const currentValue = field.value ?? getValues('pdfUrl')
 
                           const displayValue =
-                            typeof currentValue === 'string' && currentValue.startsWith('http') === false
+                            typeof currentValue === 'string' &&
+                            currentValue !== '' &&
+                            currentValue.startsWith('http') === false
                               ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${currentValue}`
                               : currentValue
 
@@ -1188,7 +1196,7 @@ const SafetyPolicyFormTabs = ({
                                   {dictionary['module_1'].safetyPolicy.signature}
                                 </Typography>
 
-                                {existingImageUrl && !field.value && (
+                                {existingImageUrl && (
                                   <div className='mb-2 p-2 border rounded bg-gray-50'>
                                     <Typography variant='overline'>
                                       {dictionary['module_1'].safetyPolicy.currentSignature}:
@@ -1205,6 +1213,7 @@ const SafetyPolicyFormTabs = ({
                                   value={field.value}
                                   onChange={data => {
                                     field.onChange(data)
+                                    setValue(`approvals.${index}.biometricData` as any, data)
                                   }}
                                 />
 
