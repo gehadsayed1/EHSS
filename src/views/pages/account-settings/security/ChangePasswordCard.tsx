@@ -1,40 +1,106 @@
 'use client'
 
-// React Imports
 import { useState } from 'react'
 
 // MUI Imports
+import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
-import Grid from '@mui/material/Grid'
+import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
-import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
+
+// Form Imports
+import { useForm } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
+
+import * as v from 'valibot'
+
+import { useSelector } from 'react-redux'
+
+import { toast } from 'react-toastify'
+
+import { useDictionary } from '@/contexts/DictionaryContext'
+import { changeUserPassword } from '@/services/userService'
+import { selectCurrentUser } from '@/redux-store/slices/userSlice'
+
+const createSchema = (t: any) =>
+  v.pipe(
+    v.object({
+      currentPassword: v.pipe(v.string(), v.minLength(1, t.currentPasswordRequired)),
+      newPassword: v.pipe(
+        v.string(),
+        v.minLength(8, t.passwordMinLength),
+        v.regex(/[A-Z]/, t.passwordUppercase),
+        v.regex(/[0-9!@#$%^&*]/, t.passwordNumberSymbol)
+      ),
+      confirmNewPassword: v.pipe(v.string(), v.minLength(1, t.confirmPasswordRequired))
+    }),
+    v.forward(
+      v.partialCheck(
+        [['newPassword'], ['confirmNewPassword']],
+        input => input.newPassword === input.confirmNewPassword,
+        t.passwordMismatch
+      ),
+      ['confirmNewPassword']
+    )
+  )
 
 const ChangePasswordCard = () => {
-  // States
+  const dictionary = useDictionary()
+  const t = dictionary.userSettings
+  const user = useSelector(selectCurrentUser)?.user
+
+  // States لظهور الباسورد
   const [isCurrentPasswordShown, setIsCurrentPasswordShown] = useState(false)
   const [isConfirmPasswordShown, setIsConfirmPasswordShown] = useState(false)
   const [isNewPasswordShown, setIsNewPasswordShown] = useState(false)
 
-  const handleClickShowCurrentPassword = () => {
-    setIsCurrentPasswordShown(!isCurrentPasswordShown)
+  // React Hook Form
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm({
+    resolver: valibotResolver(createSchema(t)),
+    mode: 'onChange',
+    defaultValues: { currentPassword: '', newPassword: '', confirmNewPassword: '' }
+  })
+
+  const onSubmit = async (data: any) => {
+    console.log('Submitted Data:', data)
+    console.log(user)
+    if (!user.id) return
+
+    try {
+      let req = await changeUserPassword(user.id, data)
+
+      console.log(req)
+      toast.success('Passord Changed Successfully')
+    } catch (error: any) {
+      console.log(error)
+      toast.error(dictionary.shared.messages.error + error.data)
+    }
   }
 
   return (
     <Card>
-      <CardHeader title='Change Password' />
+      <CardHeader title={t.changePasswordTitle} />
       <CardContent>
-        <form>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={6}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
-                label='Current Password'
+                label={t.currentPasswordLabel}
                 type={isCurrentPasswordShown ? 'text' : 'password'}
+                {...register('currentPassword')}
+                error={!!errors.currentPassword}
+                helperText={errors.currentPassword?.message as string}
                 slotProps={{
                   input: {
                     endAdornment: (
@@ -42,8 +108,7 @@ const ChangePasswordCard = () => {
                         <IconButton
                           size='small'
                           edge='end'
-                          onClick={handleClickShowCurrentPassword}
-                          onMouseDown={e => e.preventDefault()}
+                          onClick={() => setIsCurrentPasswordShown(!isCurrentPasswordShown)}
                         >
                           <i className={isCurrentPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
                         </IconButton>
@@ -54,22 +119,21 @@ const ChangePasswordCard = () => {
               />
             </Grid>
           </Grid>
+
           <Grid container className='mbs-5' spacing={5}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
-                label='New Password'
+                label={t.newPasswordLabel}
                 type={isNewPasswordShown ? 'text' : 'password'}
+                {...register('newPassword')}
+                error={!!errors.newPassword}
+                helperText={errors.newPassword?.message as string}
                 slotProps={{
                   input: {
                     endAdornment: (
                       <InputAdornment position='end'>
-                        <IconButton
-                          size='small'
-                          edge='end'
-                          onClick={() => setIsNewPasswordShown(!isNewPasswordShown)}
-                          onMouseDown={e => e.preventDefault()}
-                        >
+                        <IconButton size='small' edge='end' onClick={() => setIsNewPasswordShown(!isNewPasswordShown)}>
                           <i className={isNewPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
                         </IconButton>
                       </InputAdornment>
@@ -78,11 +142,15 @@ const ChangePasswordCard = () => {
                 }}
               />
             </Grid>
+
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
-                label='Confirm New Password'
+                label={t.confirmPasswordLabel}
                 type={isConfirmPasswordShown ? 'text' : 'password'}
+                {...register('confirmNewPassword')}
+                error={!!errors.confirmNewPassword}
+                helperText={errors.confirmNewPassword?.message as string}
                 slotProps={{
                   input: {
                     endAdornment: (
@@ -91,7 +159,6 @@ const ChangePasswordCard = () => {
                           size='small'
                           edge='end'
                           onClick={() => setIsConfirmPasswordShown(!isConfirmPasswordShown)}
-                          onMouseDown={e => e.preventDefault()}
                         >
                           <i className={isConfirmPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
                         </IconButton>
@@ -101,29 +168,24 @@ const ChangePasswordCard = () => {
                 }}
               />
             </Grid>
+
             <Grid size={{ xs: 12 }} className='flex flex-col gap-4'>
               <Typography variant='h6' color='text.secondary'>
-                Password Requirements:
+                {t.passwordRequirementsTitle}
               </Typography>
               <div className='flex flex-col gap-4'>
-                <div className='flex items-center gap-2.5 text-textSecondary'>
-                  <i className='ri-checkbox-blank-circle-fill text-[8px]' />
-                  Minimum 8 characters long - the more, the better
-                </div>
-                <div className='flex items-center gap-2.5 text-textSecondary'>
-                  <i className='ri-checkbox-blank-circle-fill text-[8px]' />
-                  At least one lowercase & one uppercase character
-                </div>
-                <div className='flex items-center gap-2.5 text-textSecondary'>
-                  <i className='ri-checkbox-blank-circle-fill text-[8px]' />
-                  At least one number, symbol, or whitespace character
-                </div>
+                <RequirementItem text={t.reqMinChars} />
+                <RequirementItem text={t.reqUpperLower} />
+                <RequirementItem text={t.reqNumberSymbol} />
               </div>
             </Grid>
+
             <Grid size={{ xs: 12 }} className='flex gap-4'>
-              <Button variant='contained'>Save Changes</Button>
-              <Button variant='outlined' type='reset' color='secondary'>
-                Reset
+              <Button variant='contained' type='submit'>
+                {t.saveChangesBtn}
+              </Button>
+              <Button variant='outlined' color='secondary' onClick={() => reset()}>
+                {t.resetBtn}
               </Button>
             </Grid>
           </Grid>
@@ -132,5 +194,13 @@ const ChangePasswordCard = () => {
     </Card>
   )
 }
+
+// Component صغير لعرض المتطلبات بشكل أنيق
+const RequirementItem = ({ text }: { text: string }) => (
+  <div className='flex items-center gap-2.5 text-textSecondary'>
+    <i className='ri-checkbox-blank-circle-fill text-[8px]' />
+    <Typography variant='body2'>{text}</Typography>
+  </div>
+)
 
 export default ChangePasswordCard

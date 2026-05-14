@@ -16,10 +16,12 @@ const ConnectionsTab = dynamic(() => import('@views/pages/account-settings/conne
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
   account: <AccountTab />,
-  security: <SecurityTab />,
-  'billing-plans': <BillingPlansTab />,
+
+  security: <SecurityTab />
+
+  /* 'billing-plans': <BillingPlansTab />,
   notifications: <NotificationsTab />,
-  connections: <ConnectionsTab />
+  connections: <ConnectionsTab /> */
 })
 
 const AccountSettingsPage = () => {

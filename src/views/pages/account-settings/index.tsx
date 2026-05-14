@@ -12,8 +12,11 @@ import TabPanel from '@mui/lab/TabPanel'
 
 // Component Imports
 import CustomTabList from '@core/components/mui/TabList'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 const AccountSettings = ({ tabContentList }: { tabContentList: { [key: string]: ReactElement } }) => {
+  const dictionary = useDictionary()
+
   // States
   const [activeTab, setActiveTab] = useState('account')
 
@@ -26,9 +29,26 @@ const AccountSettings = ({ tabContentList }: { tabContentList: { [key: string]: 
       <Grid container spacing={6}>
         <Grid size={{ xs: 12 }}>
           <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
-            <Tab label='Account' icon={<i className='ri-group-line' />} iconPosition='start' value='account' />
-            <Tab label='Security' icon={<i className='ri-lock-unlock-line' />} iconPosition='start' value='security' />
             <Tab
+              label={dictionary.userSettings.account}
+              icon={<i className='ri-group-line' />}
+              iconPosition='start'
+              value='account'
+            />
+            <Tab
+              label={dictionary.userSettings.security}
+              icon={<i className='ri-lock-unlock-line' />}
+              iconPosition='start'
+              value='security'
+            />
+
+            {/* <Tab
+              label={t('change_password')}
+              icon={<i className='ri-lock-line' />}
+              iconPosition='start'
+              value='security'
+            /> */}
+            {/* <Tab
               label='Billing & Plans'
               icon={<i className='ri-bookmark-line' />}
               iconPosition='start'
@@ -40,7 +60,7 @@ const AccountSettings = ({ tabContentList }: { tabContentList: { [key: string]: 
               iconPosition='start'
               value='notifications'
             />
-            <Tab label='Connections' icon={<i className='ri-link' />} iconPosition='start' value='connections' />
+            <Tab label='Connections' icon={<i className='ri-link' />} iconPosition='start' value='connections' /> */}
           </CustomTabList>
         </Grid>
         <Grid size={{ xs: 12 }}>
