@@ -150,5 +150,55 @@ export const CACHE_TAGS = {
   /** Invalidate: create, update, delete of EHS case types */
   envCaseTypes: 'env-case-types',
   /** Invalidate: any mutation that changes EHS aggregate counts */
-  envStatistics: 'env-statistics'
+  envStatistics: 'env-statistics',
+
+  // ── Equipment domain ───────────────────────────────────────────────────────
+  //
+  // Invalidation rules:
+  //   equipment              → create, delete, status change (list-level)
+  //   equipmentById(id)      → update of a specific equipment record
+  //   equipmentTypes         → create, update, delete, toggle of types
+  //   equipmentChecklists    → create, update, delete of checklists
+  //   equipmentInspections   → create of inspections (global view)
+  //   equipmentInspectionsByEquipment(id) → inspections scoped to one equipment
+  //   equipmentPPMs          → create, complete of PPMs (global view)
+  //   equipmentPPMsByEquipment(id)        → PPMs scoped to one equipment
+  //   equipmentCalibrations  → create of calibrations (global view)
+  //   equipmentCalibrationsByEquipment(id) → calibrations scoped to one equipment
+  //   equipmentAttachments(id) → upload, delete of attachments for one equipment
+  //   equipmentStatistics    → any mutation that changes aggregate counts
+  //
+  // Usage contract:
+  //   server/queries/equipmentQueries.ts  → tags: [CACHE_TAGS.equipment]
+  //   server/actions/equipmentActions.ts  → updateTag(CACHE_TAGS.equipment)
+  //   NO inline tag strings anywhere else.
+
+  /** Invalidate: create, delete — busts the paginated equipment list */
+  equipment: 'equipment',
+  /** Invalidate: update of a specific equipment record */
+  equipmentById: (id: string) => `equipment-${id}`,
+  /** Invalidate: create, update, delete, toggle of equipment types */
+  equipmentTypes: 'equipment-types',
+  /** Invalidate: update of a specific equipment type */
+  equipmentTypeById: (id: string) => `equipment-type-${id}`,
+  /** Invalidate: create, update, delete of checklists */
+  equipmentChecklists: 'equipment-checklists',
+  /** Invalidate: update of a specific checklist */
+  equipmentChecklistById: (id: string) => `equipment-checklist-${id}`,
+  /** Invalidate: create of inspections (global cross-equipment view) */
+  equipmentInspections: 'equipment-inspections',
+  /** Invalidate: create of inspections scoped to one equipment */
+  equipmentInspectionsByEquipment: (equipmentId: string) => `equipment-inspections-${equipmentId}`,
+  /** Invalidate: create, complete of PPMs (global cross-equipment view) */
+  equipmentPPMs: 'equipment-ppms',
+  /** Invalidate: create, complete of PPMs scoped to one equipment */
+  equipmentPPMsByEquipment: (equipmentId: string) => `equipment-ppms-${equipmentId}`,
+  /** Invalidate: create of calibrations (global cross-equipment view) */
+  equipmentCalibrations: 'equipment-calibrations',
+  /** Invalidate: create of calibrations scoped to one equipment */
+  equipmentCalibrationsByEquipment: (equipmentId: string) => `equipment-calibrations-${equipmentId}`,
+  /** Invalidate: upload, delete of attachments for one equipment */
+  equipmentAttachments: (equipmentId: string) => `equipment-attachments-${equipmentId}`,
+  /** Invalidate: any mutation that changes equipment aggregate counts */
+  equipmentStatistics: 'equipment-statistics'
 } as const
