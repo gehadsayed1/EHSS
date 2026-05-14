@@ -1,45 +1,40 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 
 import { Typography, Box, Button, Alert, Snackbar } from '@mui/material'
 import { ClipboardCheck } from 'lucide-react'
 
 import type {
-  AuditListResponse,
-  UserType,
   AuditListItemDTO,
-  AuditTemplateListItemDTO
+  AuditTemplateListItemDTO,
+  UserType
 } from '@/services/operations-safety-services/audits/types'
 import type { Department } from '@/server/queries/lookupQueries'
-import { deleteAudit } from '@/services/operations-safety-services/audits'
+import { deleteAudit, getAuditTemplatesAll } from '@/services/operations-safety-services/audits'
+import { getInspectors } from '@/services/operations-safety-services/inspections'
+import { getDepartments } from '@/services/departmentService'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
+import { useAudits } from '@/hooks/useAudits'
 import AuditTableFilters from './AuditTableFilters'
 import AuditTable from './AuditTable'
 import AuditFormDialog from './AuditFormDialog'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
-import { DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 
-interface AuditsListTableProps {
-  initialData?: AuditListResponse
-  auditors?: UserType[]
-  departments?: Department[]
-  templates?: AuditTemplateListItemDTO[]
-}
-
-const AuditsListTable = ({ initialData, auditors = [], departments = [], templates = [] }: AuditsListTableProps) => {
-  const router = useRouter()
+const AuditsListTable = () => {
   const params = useParams()
   const { lang } = params
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const t = useAuditTranslations()
 
-  // State
-  const [loading] = useState(false)
-  const [page, setPage] = useState(initialData?.page || 0)
-  const [pageSize, setPageSize] = useState(initialData?.pageSize || DEFAULT_PAGE_SIZE)
+  const { data, loading, error, meta, updateParams, refetch } = useAudits()
+
+  const [auditors, setAuditors] = useState<UserType[]>([])
+  const [departments, setDepartments] = useState<Department[]>([])
+  const [templates, setTemplates] = useState<AuditTemplateListItemDTO[]>([])
+
   const [globalFilter, setGlobalFilter] = useState('')
   const [filters, setFilters] = useState({ status: '', auditorId: '', from: '', to: '' })
 
@@ -56,43 +51,47 @@ const AuditsListTable = ({ initialData, auditors = [], departments = [], templat
   const [openFormDialog, setOpenFormDialog] = useState(false)
   const [selectedAudit, setSelectedAudit] = useState<AuditListItemDTO | null>(null)
 
+  useEffect(() => {
+    getInspectors()
+      .then(res => setAuditors(res.users || []))
+      .catch(() => setAuditors([]))
+
+    getDepartments()
+      .then(items => setDepartments(items || []))
+      .catch(() => setDepartments([]))
+
+    getAuditTemplatesAll()
+      .then(items => setTemplates(items || []))
+      .catch(() => setTemplates([]))
+  }, [])
+
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
 
-  // Handlers
-  const updateUrl = useCallback(
-    (newParams: any) => {
-      const searchParams = new URLSearchParams(window.location.search)
-
-      Object.entries(newParams).forEach(([key, value]) => {
-        if (value) searchParams.set(key, String(value))
-        else searchParams.delete(key)
-      })
-      router.replace(`?${searchParams.toString()}`, { scroll: false })
-    },
-    [router]
-  )
-
   const handleGlobalFilterChange = (val: string) => {
     setGlobalFilter(val)
-    updateUrl({ SearchTerm: val, page: 1 })
+    updateParams({ SearchTerm: val || undefined, Page: 1 })
   }
 
-  const handleFiltersChange = (newFilters: any) => {
+  const handleFiltersChange = (newFilters: Partial<typeof filters>) => {
     const updated = { ...filters, ...newFilters }
 
     setFilters(updated)
-    updateUrl({ ...updated, page: 1 })
+    updateParams({
+      status: updated.status || undefined,
+      executorId: updated.auditorId || undefined,
+      from: updated.from || undefined,
+      to: updated.to || undefined,
+      Page: 1
+    })
   }
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage)
-    updateUrl({ page: toUrlPage(newPage) })
+    updateParams({ Page: newPage + 1 })
   }
 
   const handlePageSizeChange = (size: number) => {
-    setPageSize(size)
-    updateUrl({ pageSize: size, page: 1 })
+    updateParams({ PageSize: size, Page: 1 })
   }
 
   const handleAddAudit = () => {
@@ -117,7 +116,7 @@ const AuditsListTable = ({ initialData, auditors = [], departments = [], templat
     try {
       await deleteAudit(auditToDelete.id)
       showSnackbar(t?.common?.deleteSuccess || 'Audit deleted successfully', 'success')
-      router.refresh()
+      refetch()
     } catch {
       showSnackbar(t?.common?.deleteFailed || 'Failed to delete audit', 'error')
     } finally {
@@ -178,15 +177,19 @@ const AuditsListTable = ({ initialData, auditors = [], departments = [], templat
         onAuditorFilterChange={val => handleFiltersChange({ auditorId: val })}
         onFromDateChange={val => handleFiltersChange({ from: val })}
         onToDateChange={val => handleFiltersChange({ to: val })}
-        onClearFilters={() => handleFiltersChange({ status: '', auditorId: '', from: '', to: '' })}
+        onClearFilters={() => {
+          setFilters({ status: '', auditorId: '', from: '', to: '' })
+          setGlobalFilter('')
+          updateParams({ status: undefined, executorId: undefined, from: undefined, to: undefined, SearchTerm: undefined, Page: 1 })
+        }}
       />
 
       <AuditTable
-        data={initialData?.items || []}
+        data={data}
         loading={loading}
-        error={null}
-        pagination={{ pageIndex: page, pageSize }}
-        totalCount={initialData?.totalCount || 0}
+        error={error}
+        pagination={{ pageIndex: meta.page - 1, pageSize: meta.pageSize }}
+        totalCount={meta.totalCount}
         langValue={langValue}
         onView={audit => console.log('View', audit)}
         onEdit={handleEditAudit}
@@ -198,6 +201,7 @@ const AuditsListTable = ({ initialData, auditors = [], departments = [], templat
       <AuditFormDialog
         open={openFormDialog}
         onClose={() => setOpenFormDialog(false)}
+        onSuccess={refetch}
         selectedAudit={selectedAudit}
         auditors={auditors}
         departments={departments}

@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react'
 
-import { useRouter } from 'next/navigation'
-
 import { Controller, useForm } from 'react-hook-form'
 import {
   Dialog,
@@ -33,6 +31,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 interface AuditFormDialogProps {
   open: boolean
   onClose: () => void
+  onSuccess: () => void
   selectedAudit: AuditListItemDTO | null
   auditors: UserType[]
   departments: Department[]
@@ -49,8 +48,7 @@ interface FormValues {
 
 const AUDIT_STATUSES = ['Draft', 'Scheduled', 'In Progress', 'Closed', 'Cancelled']
 
-const AuditFormDialog = ({ open, onClose, selectedAudit, auditors, departments, templates }: AuditFormDialogProps) => {
-  const router = useRouter()
+const AuditFormDialog = ({ open, onClose, onSuccess, selectedAudit, auditors, departments, templates }: AuditFormDialogProps) => {
   const t = useAuditTranslations()
   const locale = useLocale()
   const isAr = locale === 'ar'
@@ -128,7 +126,7 @@ const AuditFormDialog = ({ open, onClose, selectedAudit, auditors, departments, 
         })
       }
 
-      router.refresh()
+      onSuccess()
       onClose()
     } catch (err: any) {
       const msg =
