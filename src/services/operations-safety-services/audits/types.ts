@@ -1,9 +1,11 @@
 export interface AuditsParams {
   Page?: number
   PageSize?: number
+  SortBy?: string
+  SortOrder?: string
   SearchTerm?: string
+  typeId?: string
   status?: string
-  executorId?: string
   from?: string
   to?: string
 }

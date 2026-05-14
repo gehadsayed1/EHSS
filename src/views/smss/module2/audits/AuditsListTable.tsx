@@ -10,11 +10,10 @@ import { ClipboardCheck } from 'lucide-react'
 import type {
   AuditListItemDTO,
   AuditTemplateListItemDTO,
-  UserType
+  AuditType
 } from '@/services/operations-safety-services/audits/types'
 import type { Department } from '@/server/queries/lookupQueries'
-import { deleteAudit, getAuditTemplatesAll } from '@/services/operations-safety-services/audits'
-import { getInspectors } from '@/services/operations-safety-services/inspections'
+import { deleteAudit, getAuditTemplatesAll, getAuditTypes } from '@/services/operations-safety-services/audits'
 import { getDepartments } from '@/services/departmentService'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useAudits } from '@/hooks/useAudits'
@@ -32,11 +31,12 @@ const AuditsListTable = () => {
   const { data, loading, error, meta, updateParams, refetch } = useAudits()
 
   const [auditors, setAuditors] = useState<UserType[]>([])
+  const [auditTypes, setAuditTypes] = useState<AuditType[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [templates, setTemplates] = useState<AuditTemplateListItemDTO[]>([])
 
   const [globalFilter, setGlobalFilter] = useState('')
-  const [filters, setFilters] = useState({ status: '', auditorId: '', from: '', to: '' })
+  const [filters, setFilters] = useState({ status: '', typeId: '', from: '', to: '' })
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [auditToDelete, setAuditToDelete] = useState<{ id: string; number: string } | null>(null)
@@ -52,9 +52,9 @@ const AuditsListTable = () => {
   const [selectedAudit, setSelectedAudit] = useState<AuditListItemDTO | null>(null)
 
   useEffect(() => {
-    getInspectors()
-      .then(res => setAuditors(res.users || []))
-      .catch(() => setAuditors([]))
+    getAuditTypes()
+      .then(items => setAuditTypes(items || []))
+      .catch(() => setAuditTypes([]))
 
     getDepartments()
       .then(items => setDepartments(items || []))
@@ -80,7 +80,7 @@ const AuditsListTable = () => {
     setFilters(updated)
     updateParams({
       status: updated.status || undefined,
-      executorId: updated.auditorId || undefined,
+      typeId: updated.typeId || undefined,
       from: updated.from || undefined,
       to: updated.to || undefined,
       Page: 1
@@ -168,20 +168,20 @@ const AuditsListTable = () => {
         showFilters={true}
         globalFilter={globalFilter}
         statusFilter={filters.status}
-        auditorIdFilter={filters.auditorId}
+        typeIdFilter={filters.typeId}
         fromDate={filters.from}
         toDate={filters.to}
-        auditors={auditors}
+        auditTypes={auditTypes}
         langValue={langValue}
         onGlobalFilterChange={handleGlobalFilterChange}
         onStatusFilterChange={val => handleFiltersChange({ status: val })}
-        onAuditorFilterChange={val => handleFiltersChange({ auditorId: val })}
+        onTypeFilterChange={val => handleFiltersChange({ typeId: val })}
         onFromDateChange={val => handleFiltersChange({ from: val })}
         onToDateChange={val => handleFiltersChange({ to: val })}
         onClearFilters={() => {
-          setFilters({ status: '', auditorId: '', from: '', to: '' })
+          setFilters({ status: '', typeId: '', from: '', to: '' })
           setGlobalFilter('')
-          updateParams({ status: undefined, executorId: undefined, from: undefined, to: undefined, SearchTerm: undefined, Page: 1 })
+          updateParams({ status: undefined, typeId: undefined, from: undefined, to: undefined, SearchTerm: undefined, Page: 1 })
         }}
       />
 

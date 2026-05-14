@@ -13,7 +13,7 @@ import {
   InputAdornment
 } from '@mui/material'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
-import type { UserType } from '@/services/operations-safety-services/audits/types'
+import type { AuditType } from '@/services/operations-safety-services/audits/types'
 import { useDebouncedEffect } from './hooks/useStableEffect'
 
 const INPUT_HEIGHT = 40
@@ -77,14 +77,14 @@ interface AuditTableFiltersProps {
   showFilters?: boolean
   globalFilter: string
   statusFilter: string
-  auditorIdFilter: string
+  typeIdFilter: string
   fromDate: string
   toDate: string
-  auditors: UserType[]
+  auditTypes: AuditType[]
   langValue: string
   onGlobalFilterChange: (value: string) => void
   onStatusFilterChange: (value: string) => void
-  onAuditorFilterChange: (value: string) => void
+  onTypeFilterChange: (value: string) => void
   onFromDateChange: (value: string) => void
   onToDateChange: (value: string) => void
   onClearFilters: () => void
@@ -94,25 +94,25 @@ const AuditTableFilters = ({
   showFilters,
   globalFilter,
   statusFilter,
-  auditorIdFilter,
+  typeIdFilter,
   fromDate,
   toDate,
-  auditors,
+  auditTypes,
   langValue,
   onGlobalFilterChange,
   onStatusFilterChange,
-  onAuditorFilterChange,
+  onTypeFilterChange,
   onFromDateChange,
   onToDateChange,
   onClearFilters
 }: AuditTableFiltersProps) => {
   const t = useAuditTranslations()
-  const hasActiveFilters = !!(statusFilter || auditorIdFilter || fromDate || toDate || globalFilter)
-  const activeFilterCount = 
-    (statusFilter !== '' ? 1 : 0) + 
-    (auditorIdFilter !== '' ? 1 : 0) + 
-    (fromDate !== '' ? 1 : 0) + 
-    (toDate !== '' ? 1 : 0) + 
+  const hasActiveFilters = !!(statusFilter || typeIdFilter || fromDate || toDate || globalFilter)
+  const activeFilterCount =
+    (statusFilter !== '' ? 1 : 0) +
+    (typeIdFilter !== '' ? 1 : 0) +
+    (fromDate !== '' ? 1 : 0) +
+    (toDate !== '' ? 1 : 0) +
     (globalFilter ? 1 : 0)
 
   const STATUS_OPTIONS = [
@@ -123,16 +123,16 @@ const AuditTableFilters = ({
     { value: '5', label: t?.enums?.status?.['5'] || 'Closed' }
   ]
 
-  const AUDITOR_OPTIONS = [
-    { value: '', label: t?.table?.filter?.allAuditors || 'All Auditors' },
-    ...(Array.isArray(auditors) ? auditors.map(aud => ({ 
-      value: aud.id, 
-      label: langValue === 'ar' ? aud.fullNameAr : aud.fullName 
+  const TYPE_OPTIONS = [
+    { value: '', label: t?.table?.filter?.allTypes || 'All Types' },
+    ...(Array.isArray(auditTypes) ? auditTypes.map(type => ({
+      value: String(type.id),
+      label: langValue === 'ar' ? (type.nameAr || type.name) : type.name
     })) : [])
   ]
 
   const selectedStatus = STATUS_OPTIONS.find(o => o.value === statusFilter) ?? STATUS_OPTIONS[0]
-  const selectedAuditor = AUDITOR_OPTIONS.find(o => o.value === auditorIdFilter) ?? AUDITOR_OPTIONS[0]
+  const selectedType = TYPE_OPTIONS.find(o => o.value === typeIdFilter) ?? TYPE_OPTIONS[0]
 
   return (
     <Box
@@ -210,16 +210,16 @@ const AuditTableFilters = ({
 
           <Box sx={{ flex: '0 0 auto', minWidth: 130 }}>
             <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
-              {t?.table?.filter?.auditor || 'Auditor'}
+              {t?.table?.filter?.type || 'Type'}
             </Typography>
             <Autocomplete
               size='small'
-              options={AUDITOR_OPTIONS}
+              options={TYPE_OPTIONS}
               getOptionLabel={o => o.label}
-              value={selectedAuditor}
-              onChange={(_, v) => onAuditorFilterChange(v?.value ?? '')}
+              value={selectedType}
+              onChange={(_, v) => onTypeFilterChange(v?.value ?? '')}
               disableClearable
-              renderInput={params => <TextField {...params} sx={makeFieldSx(auditorIdFilter !== '')} />}
+              renderInput={params => <TextField {...params} sx={makeFieldSx(typeIdFilter !== '')} />}
             />
           </Box>
 
