@@ -88,7 +88,7 @@ const AttachmentsPanel = ({ equipmentId, initialAttachments, onAttachmentsChange
     try {
       const result = await deleteAttachmentAction(deleteTarget.id, equipmentId)
       if (result.success) {
-        const next = prev.filter(a => a.id !== deleteTarget.id)
+        const next = attachments.filter(a => a.id !== deleteTarget.id)
         setAttachments(next)
         onAttachmentsChange?.(next)
         showSnackbar(t?.attachments?.deleteSuccess ?? 'Attachment deleted', 'success')
