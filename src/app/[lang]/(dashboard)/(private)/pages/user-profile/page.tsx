@@ -5,6 +5,8 @@ import type { ReactElement } from 'react'
 import dynamic from 'next/dynamic'
 
 // Type Imports
+import { getServerSession } from 'next-auth'
+
 import type { Data } from '@/types/pages/profileTypes'
 
 // Component Imports
@@ -12,6 +14,9 @@ import UserProfile from '@views/pages/user-profile'
 
 // Data Imports
 import { getProfileData } from '@/app/server/actions'
+import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import { authOptions } from '@/libs/auth'
+import UserDocuments from '@/views/pages/user-profile/profile/UserDocuments'
 
 const ProfileTab = dynamic(() => import('@views/pages/user-profile/profile/index'))
 const TeamsTab = dynamic(() => import('@views/pages/user-profile/teams/index'))
@@ -19,11 +24,13 @@ const ProjectsTab = dynamic(() => import('@views/pages/user-profile/projects/ind
 const ConnectionsTab = dynamic(() => import('@views/pages/user-profile/connections/index'))
 
 // Vars
-const tabContentList = (data?: Data): { [key: string]: ReactElement } => ({
-  profile: <ProfileTab data={data?.users.profile} />,
+const tabContentList = (data?: any): { [key: string]: ReactElement } => ({
+  profile: <ProfileTab data={data?.user} />,
+  certifications: <UserDocuments typefor='certifications' data={data?.certifications?.items} />,
+  trainings: <UserDocuments typefor='trainings' data={data?.trainings?.items} />,
+  violations: <UserDocuments typefor='violations' data={data?.violations?.items} />
 
   //teams: <TeamsTab data={data?.users.teams} />,
-  projects: <ProjectsTab data={data?.users.projects} />
 
   //connections: <ConnectionsTab data={data?.users.connections} />
 })
@@ -48,9 +55,38 @@ const tabContentList = (data?: Data): { [key: string]: ReactElement } => ({
 
 const ProfilePage = async () => {
   // Vars
-  let data = await getProfileData()
+  //let data = await getProfileData()
+  const session = await getServerSession(authOptions)
 
-  return <UserProfile data={data} tabContentList={tabContentList(data)} />
+  if (!session?.accessToken || !session?.user?.id) {
+    return <div>Unauthorized access. Please log in.</div>
+  }
+
+  const userId = session.user.id
+  let data = {} as any
+
+  try {
+    const [certifications, trainings, violations] = await Promise.all([
+      employeesService.getEmployeeCertifications(userId),
+      employeesService.getEmployeeTrainings(userId),
+      employeesService.getEmployeeViolations(userId)
+    ])
+
+    data = {
+      user: session.user,
+      certifications: certifications || [],
+      trainings: trainings || [],
+      violations: violations || []
+    }
+    console.log(data)
+    if (!data.user) return <div>Loading user data...</div>
+
+    return <UserProfile data={data} tabContentList={tabContentList(data)} />
+  } catch (error) {
+    console.error('Error loading profile data:', error)
+
+    return <div>Error loading profile data. Please try again later.</div>
+  }
 }
 
 export default ProfilePage

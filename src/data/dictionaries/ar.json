@@ -1668,6 +1668,7 @@
       },
       "violations": "مخالفات",
       "certifications": "شهادات",
+      "trainigs": "دورات تدريبية",
       "documents": "مستندات",
       "delete": {
         "title": "حذف الموظف",
@@ -1870,6 +1871,23 @@
         }
       }
     }
+  },
+  "userdocuments": {
+    "certifications": "الشهادات",
+    "trainings": "الدورات التدريبية",
+    "violations": "المخالفات",
+    "provider": "المزود",
+    "authority": "الجهة المصدرة",
+    "issueDate": "تاريخ الإصدار",
+    "expiryDate": "تاريخ الانتهاء",
+    "violationDate": "تاريخ المخالفة",
+    "status": "الحالة",
+    "active": "نشط",
+    "noData": "لا توجد بيانات متاحة حالياً.",
+    "viewDetails": "عرض التفاصيل",
+    "download": "تحميل الملف",
+    "archive": "أرشفة",
+    "progress": "الإنجاز"
   },
   "module_2": {
     "inspections": {

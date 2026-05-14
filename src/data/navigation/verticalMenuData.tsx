@@ -25,15 +25,19 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-database-2-line',
           children: [
             {
-              label: (dictionary['navigation'] as any)?.module1_services.company_info || 'Company Info',
+              label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
+              href: '/master-data-compliance-management/company-info',
+              icon: 'ri-dashboard-3-line'
+
+              /* label: (dictionary['navigation'] as any)?.module1_services.company_info || 'Company Info',
               icon: 'ri-building-line',
               children: [
                 {
                   label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
-                  href: '/dashboards/dashboard',
+                  href: '/master-data-compliance-management/company-info',
                   icon: 'ri-dashboard-3-line'
                 }
-              ]
+              ] */
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.safety_policy || 'Safety Policy',
@@ -121,6 +125,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   label: (dictionary['navigation'] as any)?.module2_services['inspections-list'] || 'Inspection List',
                   href: '/operations-safety/inspections',
                   icon: 'ri-search-line',
+
                   // Active on list page AND on inspection detail pages (/operations-safety/inspections/[id])
                   exactMatch: false,
                   activeUrls: ['/operations-safety/inspections']
@@ -314,6 +319,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
+
         // Module 6: Risk Management
         {
           label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
@@ -326,6 +332,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 'Risk Register',
               href: '/risk-management/risk-listing',
               icon: 'ri-file-list-3-line',
+
               // Active on list page AND on risk detail tabs (/apps/risk/[id]/*)
               exactMatch: false,
               activeUrls: ['/risk-management/risk-listing', '/apps/risk/']
@@ -334,6 +341,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
               href: '/risk-management/job-risk-analysis',
               icon: 'ri-search-eye-line',
+
               // Active on list, create, and detail pages
               exactMatch: false,
               activeUrl: '/risk-management/job-risk-analysis'
@@ -343,6 +351,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
               href: '/risk-management/hazard-identification',
               icon: 'ri-alert-line',
+
               // Active on list page AND on hazard detail pages (/risk-management/hazard-identification/[id])
               exactMatch: false,
               activeUrl: '/risk-management/hazard-identification'
@@ -463,8 +472,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           ]
         }
       ]
-    },
-    {
+    }
+
+    /* {
       label: (dictionary['navigation'] as any)?.settings || 'Settings',
       isSection: true,
       children: [
@@ -479,7 +489,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           href: '/apps/roles'
         }
       ]
-    }
+    } */
   ]
 }
 

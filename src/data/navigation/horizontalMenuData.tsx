@@ -310,8 +310,9 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           ]
         }
       ]
-    },
-    {
+    }
+
+    /* {
       label: (dictionary['navigation'] as any)?.settings || 'Settings',
       children: [
         {
@@ -325,7 +326,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           href: '/apps/roles'
         }
       ]
-    }
+    } */
   ]
 }
 
