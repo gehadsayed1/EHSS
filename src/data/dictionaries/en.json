@@ -5623,6 +5623,9 @@
       "confirmDeleteMessage": "Are you sure you want to delete this audit? This action cannot be undone.",
       "deleteSuccess": "Audit deleted successfully",
       "deleteFailed": "Failed to delete audit",
+      "createSuccess": "Created successfully",
+      "updateSuccess": "Updated successfully",
+      "saveFailed": "Failed to save",
       "loadFailed": "Failed to load audits",
       "notFound": "Audit not found",
       "audit": "Audit"
@@ -5687,12 +5690,13 @@
         "template": "Audit Template"
     }
   },
-  "templates": {
-    "title": "Audit Templates",
-    "add-new": "Add New Template",
-    "search": "Search templates...",
-    "name": "Template Name",
-    "type": "Audit Type",
+    "templates": {
+      "title": "Audit Templates",
+      "add-new": "Add New Template",
+      "editTitle": "Edit Audit Template",
+      "search": "Search templates...",
+      "name": "Template Name",
+      "type": "Audit Type",
     "source": "Source",
     "created-by": "Created By",
     "created-at": "Created At",

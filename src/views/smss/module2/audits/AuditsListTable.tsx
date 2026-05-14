@@ -10,10 +10,16 @@ import { ClipboardCheck } from 'lucide-react'
 import type {
   AuditListItemDTO,
   AuditTemplateListItemDTO,
-  AuditType
+  AuditType,
+  UserType
 } from '@/services/operations-safety-services/audits/types'
 import type { Department } from '@/server/queries/lookupQueries'
-import { deleteAudit, getAuditTemplatesAll, getAuditTypes } from '@/services/operations-safety-services/audits'
+import {
+  deleteAudit,
+  getAuditTemplatesAll,
+  getAuditTypes,
+  getAuditFindingsPaged
+} from '@/services/operations-safety-services/audits'
 import { getDepartments } from '@/services/departmentService'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useAudits } from '@/hooks/useAudits'
@@ -34,6 +40,7 @@ const AuditsListTable = () => {
   const [auditTypes, setAuditTypes] = useState<AuditType[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [templates, setTemplates] = useState<AuditTemplateListItemDTO[]>([])
+  const [findings, setFindings] = useState<AuditFindingLookupItem[]>([])
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [filters, setFilters] = useState({ status: '', typeId: '', from: '', to: '' })
@@ -63,6 +70,10 @@ const AuditsListTable = () => {
     getAuditTemplatesAll()
       .then(items => setTemplates(items || []))
       .catch(() => setTemplates([]))
+
+    getAuditFindingsPaged({ Page: 1, PageSize: 200 })
+      .then(response => setFindings(response.items || []))
+      .catch(() => setFindings([]))
   }, [])
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
@@ -181,7 +192,14 @@ const AuditsListTable = () => {
         onClearFilters={() => {
           setFilters({ status: '', typeId: '', from: '', to: '' })
           setGlobalFilter('')
-          updateParams({ status: undefined, typeId: undefined, from: undefined, to: undefined, SearchTerm: undefined, Page: 1 })
+          updateParams({
+            status: undefined,
+            typeId: undefined,
+            from: undefined,
+            to: undefined,
+            SearchTerm: undefined,
+            Page: 1
+          })
         }}
       />
 
@@ -207,6 +225,8 @@ const AuditsListTable = () => {
         auditors={auditors}
         departments={departments}
         templates={templates}
+        auditTypes={auditTypes}
+        findings={findings}
       />
 
       <DeleteConfirmDialog

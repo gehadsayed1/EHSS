@@ -5,6 +5,7 @@ export interface AuditsParams {
   SortOrder?: string
   SearchTerm?: string
   typeId?: string
+  executorId?: string
   status?: string
   from?: string
   to?: string
@@ -20,9 +21,13 @@ export interface UserType {
 export interface AuditListItemDTO {
   id: string
   auditNumber: string
-  templateId: string
-  templateName: string
-  templateNameAr: string
+  name: string
+  nameAr: string
+  description?: string
+  descriptionAr?: string
+  auditTypeId: number
+  auditTypeName: string
+  auditTypeNameAr: string
   departmentId: string
   departmentName: string
   departmentNameAr: string
@@ -32,6 +37,7 @@ export interface AuditListItemDTO {
   statusNameAr: string
   statusColor: string
   createdAt: string
+  findings?: AuditFindingItemModel[]
 }
 
 export interface AuditListResponse {
@@ -81,19 +87,29 @@ export interface AuditFindingListResponse {
 // ─── Models ──────────────────────────────────────────────────────────────────
 
 export interface CreateAuditModel {
-  templateId: string
+  name: string
+  nameAr: string
+  description?: string
+  descriptionAr?: string
+  auditTypeId: number
   auditDate: string
   departmentId?: string
   auditorIds?: string[]
-  externalAuditorIds?: string[]
+  findings?: AuditFindingItemModel[]
 }
 
 export interface UpdateAuditModel {
   id: string
+  name: string
+  nameAr: string
+  description?: string
+  descriptionAr?: string
+  auditTypeId: number
   auditDate: string
   departmentId: string
   auditorIds: string[]
   externalAuditorIds: string[]
+  findings?: AuditFindingItemModel[]
   status: string
 }
 
@@ -112,6 +128,24 @@ export interface AuditFindingItemModel {
   findingAr?: string
   recommendation: string
   recommendationAr?: string
+}
+
+export interface AuditFindingLookupItem {
+  id: string
+  finding: string
+  findingAr?: string
+  recommendation: string
+  recommendationAr?: string
+}
+
+export interface AuditFindingLookupResponse {
+  items: AuditFindingLookupItem[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
 }
 
 export interface UpdateAuditTemplateModel extends CreateAuditTemplateModel {
@@ -162,6 +196,10 @@ export interface AuditTemplatesResponse {
   page: number
   pageSize: number
   totalPages: number
+}
+
+export interface AuditTemplateDetailsDTO extends AuditTemplateListItemDTO {
+  findings?: AuditFindingItemModel[]
 }
 
 export interface CreateAuditFindingModel {

@@ -133,10 +133,10 @@
       "inspection": "التفتيش",
       "inspections-list": "قائمة التفتيش",
       "corrective-lists": "قوائم التصحيح",
-      "audit_review": "المراجعة والتدقيق",
-      "audits-list": "قائمة التدقيق",
-      "audit-templates": "نماذج التدقيق",
-      "audit-settings": "إعدادات التدقيق",
+      "audit_review": "التدقيق والمراجعة",
+      "audits-list": "قائمة المراجعات",
+      "audit-templates": "قوالب المراجعة",
+      "audit-settings": "إعدادات المراجعة",
       "ehs_management": "السلامة البيئية والصحة المهنية",
       "confined_spaces": "إدارة الأماكن المغلقة",
       "emergency_evacuation": "الطوارئ والإخلاء",
@@ -5676,6 +5676,9 @@
       "confirmDeleteMessage": "هل أنت متأكد من حذف هذه المراجعة؟ لا يمكن التراجع عن هذا الإجراء.",
       "deleteSuccess": "تم حذف المراجعة بنجاح",
       "deleteFailed": "فشل في حذف المراجعة",
+      "createSuccess": "تم الإنشاء بنجاح",
+      "updateSuccess": "تم التحديث بنجاح",
+      "saveFailed": "فشل في الحفظ",
       "loadFailed": "فشل في تحميل المراجعات",
       "notFound": "المراجعة غير موجودة",
       "audit": "مراجعة"
@@ -5740,10 +5743,11 @@
         "template": "نموذج التدقيق"
     }
   },
-  "templates": {
-    "title": "نماذج التدقيق",
-    "add-new": "إضافة نموذج جديد",
-    "search": "بحث في النماذج...",
+    "templates": {
+      "title": "نماذج التدقيق",
+      "add-new": "إضافة نموذج جديد",
+      "editTitle": "تعديل نموذج التدقيق",
+      "search": "بحث في النماذج...",
     "name": "اسم النموذج",
     "type": "نوع التدقيق",
     "source": "المصدر",
