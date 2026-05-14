@@ -15,6 +15,7 @@ import type {
 } from '@/services/operations-safety-services/audits/types'
 import type { Department } from '@/server/queries/lookupQueries'
 import { deleteAudit } from '@/services/operations-safety-services/audits'
+import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import AuditTableFilters from './AuditTableFilters'
 import AuditTable from './AuditTable'
 import AuditFormDialog from './AuditFormDialog'
