@@ -54,7 +54,16 @@ export const useAudits = (initialParams: AuditsParams = {}) => {
   }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateParams = useCallback((updates: Partial<AuditsParams>) => {
-    setParams(prev => ({ ...prev, ...updates }))
+    setParams(prev => {
+      const next = { ...prev, ...updates }
+      const keys = new Set([...Object.keys(prev), ...Object.keys(next)]) as Set<keyof AuditsParams>
+
+      for (const k of keys) {
+        if (prev[k] !== next[k]) return next
+      }
+
+      return prev
+    })
   }, [])
 
   return {

@@ -69,6 +69,7 @@ const AuditsListTable = () => {
     setSnackbar({ open: true, message, severity })
 
   const handleGlobalFilterChange = (val: string) => {
+    if (val === globalFilter) return
     setGlobalFilter(val)
     updateParams({ SearchTerm: val || undefined, Page: 1 })
   }
