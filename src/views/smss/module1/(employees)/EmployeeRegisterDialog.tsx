@@ -173,6 +173,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
       'jobTitleAr',
       'nationalId',
       'birthDate',
+      'hireDate',
       'gender'
     ],
     health: [
@@ -254,8 +255,17 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
     setIsSubmitting(true)
 
     try {
+      const cleanedHealthRecord = {
+        ...data.healthRecord,
+
+        drugTestDate: data.healthRecord.drugTestDate === '' ? null : data.healthRecord.drugTestDate,
+
+        drugTestResult: data.healthRecord.drugTestResult === '' ? null : data.healthRecord.drugTestResult
+      }
+
       let finalPayload = {
-        ...data
+        ...data,
+        healthRecord: cleanedHealthRecord
       }
 
       console.log('Final finalPayload:', finalPayload)

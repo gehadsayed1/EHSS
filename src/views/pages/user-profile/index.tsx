@@ -46,33 +46,38 @@ const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]
                 }
                 value='profile'
               />
-              {/* <Tab
+              {/* Certifications - أخضر */}
+              <Tab
                 label={
-                  <div className='flex items-center gap-1.5'>
-                    <i className='ri-team-line text-lg' />
-                    Teams
+                  <div className='flex items-center gap-1.5 '>
+                    <i className='ri-medal-line text-lg ' />
+                    {dictionary.module_1.employees.certifications}
                   </div>
                 }
-                value='teams'
-              /> */}
-              {/* <Tab
+                value='certifications'
+              />
+
+              {/* Trainings - أزرق */}
+              <Tab
                 label={
-                  <div className='flex items-center gap-1.5'>
-                    <i className='ri-computer-line text-lg' />
-                    Projects
+                  <div className='flex items-center gap-1.5 '>
+                    <i className='ri-book-open-line text-lg ' />
+                    {dictionary.module_1.employees.trainigs}
                   </div>
                 }
-                value='projects'
-              /> */}
-              {/* <Tab
+                value='trainings'
+              />
+
+              {/* Violations - أحمر */}
+              <Tab
                 label={
-                  <div className='flex items-center gap-1.5'>
-                    <i className='ri-link-m text-lg' />
-                    Connections
+                  <div className='flex items-center gap-1.5 '>
+                    <i className='ri-error-warning-line text-lg ' />
+                    {dictionary.module_1.employees.violations}
                   </div>
                 }
-                value='connections'
-              /> */}
+                value='violations'
+              />
             </CustomTabList>
 
             <TabPanel value={activeTab} className='p-0'>

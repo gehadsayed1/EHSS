@@ -1674,6 +1674,7 @@
       },
       "violations": "Violations",
       "certifications": "Certifications",
+      "trainigs": "Trainings",
       "documents": "Documents",
       "delete": {
         "title": "Delete Employee",
@@ -1876,6 +1877,23 @@
         }
       }
     }
+  },
+  "userdocuments": {
+    "certifications": "Certifications",
+    "trainings": "Trainings",
+    "violations": "Violations",
+    "provider": "Provider",
+    "authority": "Authority",
+    "issueDate": "Issue Date",
+    "expiryDate": "Expiry Date",
+    "violationDate": "Violation Date",
+    "status": "Status",
+    "active": "Active",
+    "noData": "No data available at the moment.",
+    "viewDetails": "View Details",
+    "download": "Download File",
+    "archive": "Archive",
+    "progress": "Progress"
   },
   "module_2": {
     "inspections": {
