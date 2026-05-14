@@ -26,6 +26,17 @@ export const getUsersPaged = async (params: GetUsersParams): Promise<PagedResult
   }
 }
 
+export const getUserWithId = async (userId: any): Promise<any> => {
+  try {
+    const response = await axiosInstance.get(`${ENDPOINT_PATHS.users.users}/${userId}`)
+
+    return response.data
+  } catch (error) {
+    console.error('Error creating user:', error)
+    throw error
+  }
+}
+
 export const createUser = async (data: any): Promise<any> => {
   try {
     const response = await axiosInstance.post(ENDPOINT_PATHS.auth.register, data)
@@ -36,4 +47,39 @@ export const createUser = async (data: any): Promise<any> => {
     throw error
   }
 }
- 
+
+export const updateUser = async (userId: any, data: any): Promise<any> => {
+  try {
+    const response = await axiosInstance.put(`${ENDPOINT_PATHS.users.users}/${userId}`, { id: userId, ...data })
+
+    return response.data
+  } catch (error) {
+    console.error('Error Updating user:', error)
+    throw error
+  }
+}
+
+export const changeUserPassword = async (userId: any, data: any): Promise<any> => {
+  try {
+    const response = await axiosInstance.post(`${ENDPOINT_PATHS.users.users}/${userId}/change-password`, {
+      id: userId,
+      ...data
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Error Changing user password:', error)
+    throw error
+  }
+}
+
+export const deleteUser = async (userId: any): Promise<any> => {
+  try {
+    const response = await axiosInstance.delete(`${ENDPOINT_PATHS.users.users}/${userId}`)
+
+    return response.data
+  } catch (error) {
+    console.error('Error Deleting User:', error)
+    throw error
+  }
+}
