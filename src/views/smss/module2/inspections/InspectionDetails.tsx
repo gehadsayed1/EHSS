@@ -70,11 +70,16 @@ import InspectionOverview from './components/InspectionOverview'
 
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
-import type { InspectionChecklistItem, InspectionDataType } from '@/services/operations-safety-services/inspections'
+import type {
+  InspectionChecklistItem,
+  InspectionDataType,
+  InspectionTemplateType,
+  InspectionTypesDataType
+} from '@/services/operations-safety-services/inspections'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import { getInspectionTemplates, getInspectionTypes } from '@/services/operations-safety-services/inspections'
 import type { Department } from '@/server/queries/lookupQueries'
-import type { InspectionTemplateType, InspectionTypesDataType } from '@/services/operations-safety-services/inspections'
+
 import { InspectionDetailProvider, useInspectionDetail } from './InspectionDetailContext'
 import {
   fetchInspectionDetails,
@@ -125,12 +130,14 @@ const InspectionDetails = ({
 
     // First try to find in templates
     const template = templates.find(t => t.id === templateId)
+
     if (template) {
       return isAr ? template.nameAr || template.name : template.name
     }
 
     // Fallback to inspection types if template not found
     const inspectionType = inspectionTypes.find(type => type.id.toString() === templateId)
+
     if (inspectionType) {
       return isAr ? inspectionType.nameAr || inspectionType.name : inspectionType.name
     }
@@ -169,7 +176,7 @@ const InspectionDetails = ({
 
   // مرجع لتصوير قسم الـ Overview
   const reportRef = useRef<HTMLDivElement>(null)
-  const logoSrc = '/images/logos/joelight.svg'
+  const logoSrc = '/images/logos/SSMS_Logo.png'
 
   // داخل InspectionDetails
   const [localAnswers, setLocalAnswers] = useState<any[]>(() => {
@@ -233,6 +240,7 @@ const InspectionDetails = ({
     if (inspectionId) {
       fetchData(inspectionId, true) // true for silent refresh (no loading indicator)
     }
+
     // Also notify parent container for any additional updates
     onOperationSuccess?.()
   }

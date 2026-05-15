@@ -15,6 +15,7 @@ import {
 import { X, Download } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { exportToPdfWithFileName } from './ExportTableModal'
 
 interface ExportDataGridModalProps {
   open: boolean
@@ -25,6 +26,7 @@ interface ExportDataGridModalProps {
   title: string
   isRtl: boolean
   logoSrc?: string
+  headerInfo?: () => React.ReactNode
 }
 
 export const ExportDataGridModal = ({
@@ -35,7 +37,8 @@ export const ExportDataGridModal = ({
   renderItem,
   title,
   isRtl,
-  logoSrc = '/images/logos/joelight.svg'
+  logoSrc = '/images/logos/SSMS_Logo.png',
+  headerInfo
 }: ExportDataGridModalProps) => {
   const dictionary = useDictionary()
   const reportRef = useRef<HTMLDivElement>(null)
@@ -46,8 +49,7 @@ export const ExportDataGridModal = ({
   const handleExport = async () => {
     const fileName = `${title.replace(/\s+/g, '-').toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`
 
-    // await exportToPdf(reportRef.current, fileName)
-    console.log('Exporting...', fileName)
+    await exportToPdfWithFileName(reportRef.current, fileName)
   }
 
   const fetchFn = async () => {
@@ -131,6 +133,7 @@ export const ExportDataGridModal = ({
                   <Typography variant='caption' display='block'>
                     {new Date().toLocaleDateString(isRtl ? 'ar-EG' : 'en-US')}
                   </Typography>
+                  <Box>{headerInfo ? headerInfo() : '__'}</Box>
                 </Box>
               </Box>
               <Divider sx={{ borderBottomWidth: 2, borderColor: '#32475c', mb: 4 }} />

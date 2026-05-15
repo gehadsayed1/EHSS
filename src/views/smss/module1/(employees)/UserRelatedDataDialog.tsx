@@ -27,14 +27,16 @@ import { ArrowRight, Building2, CalendarRange, Clock, Gavel, IdCard, ShieldCheck
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
-import { ExportDataGridModal } from '@/components/ssmsComponents/ExportDataModal'
 import type { ThemeColor } from '@/@core/types'
+import { ExportDataGridModal } from '@/components/ssmsComponents/ExportDataGridModal'
+import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   type: 'violations' | 'certifications' | 'trainings'
   userId: number
+  userInfo: Employee
   title: string
 }
 
@@ -56,7 +58,7 @@ export const buttonProps = (children: string, color: ThemeColor, variant: Button
   variant
 })
 
-const UserRelatedDataDialog = ({ open, setOpen, type, userId, title }: Props) => {
+const UserRelatedDataDialog = ({ open, setOpen, type, userId, userInfo, title }: Props) => {
   const [data, setData] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const params = useParams()
@@ -254,7 +256,56 @@ const UserRelatedDataDialog = ({ open, setOpen, type, userId, title }: Props) =>
               renderItem: renderItem,
               title: titleMap[type][locale === 'ar' ? 'ar' : 'en'],
               isRtl: locale == 'ar',
-              logoSrc: '/images/logos/joelight.svg'
+              logoSrc: '/images/logos/SSMS_Logo.png',
+              headerInfo: () => (
+                <>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 1.5,
+                      alignItems: locale === 'ar' ? 'flex-start' : 'flex-start'
+                    }}
+                  >
+                    {/* السطر الأول: الاسم بجانب الإيميل */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 4,
+                        flexWrap: 'wrap'
+                      }}
+                    >
+                      {/* حقل الاسم */}
+                      <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
+                          {locale === 'ar' ? 'الاسم:' : 'Name:'}
+                        </Typography>
+                        <Typography sx={{ fontSize: '12px' }}>
+                          {locale === 'ar' ? userInfo?.fullNameAr : userInfo?.fullName}
+                        </Typography>
+                      </Box>
+
+                      <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
+                          {locale === 'ar' ? 'الوظيفة:' : 'Job Title:'}
+                        </Typography>
+                        <Typography sx={{ fontSize: '12px' }}>
+                          {locale === 'ar' ? userInfo?.jobTitleAr : userInfo?.jobTitle}
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    {/* حقل الإيميل */}
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                      <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
+                        {locale === 'ar' ? 'البريد الإلكتروني:' : 'Email:'}
+                      </Typography>
+                      <Typography sx={{ fontSize: '12px' }}>{userInfo?.email}</Typography>
+                    </Box>
+                  </Box>
+                </>
+              )
             }}
           />
           <IconButton onClick={() => setOpen(false)}>

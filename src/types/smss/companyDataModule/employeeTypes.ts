@@ -108,6 +108,7 @@ export type employeeFormSchemaType = v.InferOutput<ReturnType<typeof employeeFor
 // Interface
 export interface Employee extends employeeFormSchemaType {
   id?: string
+  userId?: string
   employeeId?: string
   profileImage?: File | any
   profilePictureUrl?: string

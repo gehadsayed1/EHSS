@@ -227,42 +227,6 @@ const EmployeeTableList = () => {
         )
       }),
 
-      /* ================= JOB ================= */
-
-      /* columnHelper.accessor('jobTitle', {
-        header: t.table.jobTitle,
-        cell: ({ row }) => (
-          <div className='flex flex-col'>
-            <Typography variant='body2'>{row.original.jobTitle}</Typography>
-
-            <Typography variant='caption' className='text-gray-400'>
-              {row.original.jobTitleAr}
-            </Typography>
-          </div>
-        )
-      }), */
-
-      /* ================= HEALTH STATUS ================= */
-
-      /* columnHelper.accessor('healthRecord', {
-        header: t.table.healthStatus,
-        cell: ({ row }) => {
-          const hr = row.original.healthRecord
-
-          const status = hr?.hasChronicDiseases || hr?.hasDisabilities ? 'warning' : 'success'
-
-          return (
-            <div className='flex flex-col gap-1 items-start'>
-              <Chip label={t.health[status]} size='small' color={status} variant='filled' />
-
-              <Typography variant='caption' className='text-[10px]'>
-                {t.fields.bloodType}: {row.original.bloodType}
-              </Typography>
-            </div>
-          )
-        }
-      }), */
-
       /* ================= PERFORMANCE ================= */
 
       columnHelper.accessor('employmentStatus', {
@@ -297,7 +261,8 @@ const EmployeeTableList = () => {
               dialogProps={{
                 type: 'certifications',
                 userId: row.original.id,
-                title: t.certifications
+                title: t.certifications,
+                userInfo: row.original
               }}
             />
 
@@ -314,7 +279,8 @@ const EmployeeTableList = () => {
               dialogProps={{
                 type: 'trainings',
                 userId: row.original.id,
-                title: t.trainigs
+                title: t.trainigs,
+                userInfo: row.original
               }}
             />
             <OpenDialogOnElementClick
@@ -330,7 +296,8 @@ const EmployeeTableList = () => {
               dialogProps={{
                 type: 'violations',
                 userId: row.original.id,
-                title: t.violations
+                title: t.violations,
+                userInfo: row.original
               }}
             />
           </div>

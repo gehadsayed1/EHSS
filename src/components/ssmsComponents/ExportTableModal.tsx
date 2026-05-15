@@ -24,7 +24,7 @@ import type { AxiosResponse } from 'axios'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 
-const exportToPdf = async (element: HTMLElement | null, fileName: string) => {
+export const exportToPdfWithFileName = async (element: HTMLElement | null, fileName: string) => {
   if (!element) return
 
   try {
@@ -122,7 +122,7 @@ const ExporTableModal = ({
   columns,
   title,
   isRtl,
-  logoSrc = '/images/logos/joelight.svg'
+  logoSrc = '/images/logos/SSMS_Logo.png'
 }: ExporTableModalProps) => {
   const dictionary = useDictionary()
   const reportRef = useRef<HTMLDivElement>(null)
@@ -132,7 +132,7 @@ const ExporTableModal = ({
   const handleExport = async () => {
     const fileName = `${title.replace(/\s+/g, '-').toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`
 
-    await exportToPdf(reportRef.current, fileName)
+    await exportToPdfWithFileName(reportRef.current, fileName)
   }
 
   const rowsPerPage = 25
