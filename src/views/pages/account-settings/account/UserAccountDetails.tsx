@@ -52,7 +52,17 @@ const createSchema = (t: any) =>
 /** 2. Inferred Type **/
 type UserFormData = v.InferOutput<ReturnType<typeof createSchema>>
 
-const UserAccountDetails = () => {
+type Props = {
+  options: {
+    departments: any
+    sites: any
+    roles: any
+    employeesIds: any
+  }
+  userData: any
+}
+
+const UserAccountDetails = ({ options, userData }: Props) => {
   const dictionary = useDictionary()
   const t = dictionary.userSettings
 
@@ -61,15 +71,7 @@ const UserAccountDetails = () => {
 
   const user = useSelector(selectCurrentUser)?.user
 
-  // States
-  const [options, setOptions] = useState({
-    departments: [] as any,
-    sites: [] as any,
-    roles: [] as any,
-    employeesIds: [] as any
-  })
-
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(options ? false : true)
 
   // 3. React Hook Form Setup
   const {
@@ -97,46 +99,10 @@ const UserAccountDetails = () => {
 
   // 4. Fetch Logic inside the component
   useEffect(() => {
-    if (!user?.id) return
-
-    const loadInitialData = async () => {
-      try {
-        setLoading(true)
-
-        const [depsRes, sitesRes, rolesRes, employeeIdsRes, userRes] = await Promise.all([
-          getDepartments(),
-          getSites(),
-          getRoles(),
-          employeesService.getPagedEmployees({ PageSize: 1000 }),
-          getUserWithId(user.id)
-        ])
-
-        setOptions({
-          departments: depsRes || [],
-          sites: sitesRes || [],
-          roles: rolesRes || [],
-          employeesIds: employeeIdsRes.items || []
-        })
-        console.log(employeeIdsRes)
-
-        if (userRes) {
-          const sanitizedData = Object.keys(userRes).reduce((acc: any, key) => {
-            acc[key] = userRes[key] === null ? '' : userRes[key]
-
-            return acc
-          }, {})
-
-          reset(sanitizedData)
-        }
-      } catch (error) {
-        console.error('Error loading page data:', error)
-      } finally {
-        setLoading(false)
-      }
+    if (userData) {
+      reset(userData)
     }
-
-    loadInitialData()
-  }, [reset, user])
+  }, [reset, userData])
 
   const onSubmit = async (data: UserFormData) => {
     try {
@@ -148,7 +114,7 @@ const UserAccountDetails = () => {
       console.log('Update Success:', response)
     } catch (error: any) {
       console.error('Update Failed:', error)
-      toast.error(dictionary.shared.messages.error + error.data.message)
+      toast.error(dictionary.shared.messages.error + (error.response?.data?.message || error.message))
     }
   }
 

@@ -290,23 +290,6 @@ const EmployeeTableList = () => {
                 clickable: true,
                 size: 'small',
                 variant: 'outlined',
-                color: row.original.violationsCount ? 'error' : 'default',
-                label: `${row.original.violationsCount || 0} ${t.violations}`
-              }}
-              dialog={UserRelatedDataDialog}
-              dialogProps={{
-                type: 'violations',
-                userId: row.original.id,
-                title: t.violations
-              }}
-            />
-
-            <OpenDialogOnElementClick
-              element={Chip}
-              elementProps={{
-                clickable: true,
-                size: 'small',
-                variant: 'outlined',
                 color: 'info',
                 label: `${row.original.certificationsCount || 0} ${t.certifications}`
               }}
@@ -325,13 +308,29 @@ const EmployeeTableList = () => {
                 size: 'small',
                 variant: 'outlined',
                 color: 'success',
-                label: `${row.original.trainingsCount || 0} ${t.documents}`
+                label: `${row.original.trainingsCount || 0} ${t.trainigs}`
               }}
               dialog={UserRelatedDataDialog}
               dialogProps={{
                 type: 'trainings',
                 userId: row.original.id,
-                title: t.documents
+                title: t.trainigs
+              }}
+            />
+            <OpenDialogOnElementClick
+              element={Chip}
+              elementProps={{
+                clickable: true,
+                size: 'small',
+                variant: 'outlined',
+                color: 'error',
+                label: `${row.original.violationsCount || 0} ${t.violations}`
+              }}
+              dialog={UserRelatedDataDialog}
+              dialogProps={{
+                type: 'violations',
+                userId: row.original.id,
+                title: t.violations
               }}
             />
           </div>

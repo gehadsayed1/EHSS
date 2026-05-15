@@ -82,8 +82,7 @@ const ChangePasswordCard = () => {
       console.log(req)
       toast.success('Passord Changed Successfully')
     } catch (error: any) {
-      console.log(error)
-      toast.error(dictionary.shared.messages.error + error.data)
+      toast.error(dictionary.shared.messages.error + (error.response?.data?.message || error.message))
     }
   }
 

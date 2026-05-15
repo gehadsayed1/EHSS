@@ -62,7 +62,7 @@ export const updateUser = async (userId: any, data: any): Promise<any> => {
 export const changeUserPassword = async (userId: any, data: any): Promise<any> => {
   try {
     const response = await axiosInstance.post(`${ENDPOINT_PATHS.users.users}/${userId}/change-password`, {
-      id: userId,
+      userId: userId,
       ...data
     })
 
