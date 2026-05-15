@@ -179,14 +179,14 @@ export const ENDPOINT_PATHS = {
       workPermitsTemplatesSettings: '/Permits/templates'
     },
     audits: {
-      base: '/Audits',
+      base: '/Audits/templates',
       paged: '/Audits/paged',
-      byId: (id: string | number) => `/Audits/${id}`,
-      start: (id: string | number) => `/Audits/${id}/start`,
-      complete: (id: string | number) => `/Audits/${id}/complete`,
-      sign: (id: string | number) => `/Audits/${id}/sign`,
-      close: (id: string | number) => `/Audits/${id}/close`,
-      fromTemplate: (templateId: string) => `/Audits/from-template/${templateId}`,
+      byId: (id: string | number) => `/Audits/templates/${id}`,
+      start: (id: string | number) => `/Audits/templates/${id}/start`,
+      complete: (id: string | number) => `/Audits/templates/${id}/complete`,
+      sign: (id: string | number) => `/Audits/templates/${id}/sign`,
+      close: (id: string | number) => `/Audits/templates/${id}/close`,
+      fromTemplate: (templateId: string) => `/Audits/templates/from-template/${templateId}`,
       templates: {
         base: '/Audits/templates',
         paged: '/Audits/templates/paged',
