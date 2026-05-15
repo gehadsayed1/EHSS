@@ -303,6 +303,8 @@ export interface EquipmentTranslations {
       resultPass: string
       resultFail: string
       resultNA: string
+      checklistItems: string
+      required: string
     }
     result: {
       pass: string

@@ -2183,7 +2183,11 @@
           "assignment": "Assignment",
           "scheduling": "Scheduling",
           "configuration": "Configuration",
-          "configurationDesc": "Select inspection type and checklist"
+          "configurationDesc": "Select inspection type and checklist",
+          "checklist": "Checklist Selection",
+          "checklistSubtitle": "Choose the inspection checklist template",
+          "location": "Location & Assignment",
+          "locationSubtitle": "Specify where and when the inspection will take place"
         }
       },
       "actions": {
@@ -6726,7 +6730,9 @@
         "signature": "Inspector Signature",
         "resultPass": "Pass",
         "resultFail": "Fail",
-        "resultNA": "N/A"
+        "resultNA": "N/A",
+        "checklistItems": "Checklist Items",
+        "required": "* Required"
       },
       "result": {
         "pass": "Pass",

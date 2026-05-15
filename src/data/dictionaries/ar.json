@@ -2170,7 +2170,11 @@
           "assignment": "التعيين",
           "scheduling": "الجدولة",
           "configuration": "الإعدادات",
-          "configurationDesc": "اختر نوع التفتيش وقائمة التحقق"
+          "configurationDesc": "اختر نوع التفتيش وقائمة التحقق",
+          "checklist": "اختيار قائمة التحقق",
+          "checklistSubtitle": "اختر قالب قائمة تحقق التفتيش",
+          "location": "الموقع والتعيين",
+          "locationSubtitle": "تحديد أين ومتى سيتم التفتيش"
         }
       },
       "actions": {
@@ -6679,7 +6683,9 @@
         "signature": "توقيع المفتش",
         "resultPass": "ناجح",
         "resultFail": "فاشل",
-        "resultNA": "لا ينطبق"
+        "resultNA": "لا ينطبق",
+        "checklistItems": "بنود قائمة التحقق",
+        "required": "* مطلوب"
       },
       "result": {
         "pass": "ناجح",
