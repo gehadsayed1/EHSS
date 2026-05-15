@@ -99,7 +99,7 @@ const Logo = ({
 
       <Image
         className='object-contain transition-all duration-300 ease-in-out'
-        src={isSystemDark ? '/images/logos/joedark.svg' : '/images/logos/joelight.svg'}
+        src={isSystemDark ? '/images/logos/joedark.svg' : '/images/logos/SSMS_Logo.png'}
         width={logoWidth}
         height={logoHeight}
         alt='EHSS Logo'

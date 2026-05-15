@@ -51,7 +51,9 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { getSites } from '@/services/sitesService'
 import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
-import { getUsersPaged } from '@/services/userService'
+import { getUsersPaged, getUserWithId } from '@/services/userService'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 
 type EmployeesUserProps = {
   open: boolean
@@ -73,6 +75,7 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
   const currentConfig = formUserConfig(tEmployee)[tabValue]
 
   const [options, setOptions] = useState<{ users: any }>({ users: [] })
+  const [RelatedUser, setRelatedUser] = useState<{ user: any }>({ user: [] })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   type formSchema = v.InferOutput<typeof currentConfig.schema>
@@ -111,6 +114,20 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
       }
     }
 
+    const fetchRelatedUser = async (id: string) => {
+      try {
+        let userRes = await getUserWithId(id)
+
+        console.log(userRes)
+        setRelatedUser({
+          user: userRes
+        })
+      } catch (error: any) {
+        console.log(error)
+      }
+    }
+
+    if (employeeData.userId && open) fetchRelatedUser(employeeData.userId)
     if (open) fetchAllOptions()
   }, [open])
 
@@ -242,6 +259,82 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
       <DialogContent className='p-0'>
         <form key={tabValue}>
           <TabContext value={tabValue}>
+            {RelatedUser?.user && Object.keys(RelatedUser.user).length > 0 && (
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  className='rounded-md'
+                  sx={{
+                    p: 5,
+                    my: 4,
+                    mx: 4,
+                    backgroundColor: 'background.paper',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.05)',
+                    '&:hover': {
+                      boxShadow: '0px 6px 16px rgba(0, 0, 0, 0.08)'
+                    },
+                    position: 'relative' // جعل الأب relative عشان نتحكم في مكان الزرار بدقة
+                  }}
+                >
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      top: 16,
+                      right: 16,
+                      display: 'flex',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <OpenDialogOnElementClick
+                      element={Button}
+                      elementProps={{
+                        size: 'small',
+                        variant: 'text',
+                        color: 'error',
+                        startIcon: <i className='ri-link-unlink-m' />,
+                        children: t.unLinkUser.unLinkUser || 'Unlink User'
+                      }}
+                      dialog={GlobalConfirmationDialog}
+                      dialogProps={{
+                        title: t.unLinkUser.unLinkUser || 'Unlink User',
+                        description: t.unLinkUser.confirmationMessage || 'Are you sure you want to unlink this user?',
+                        refetch: refetch,
+                        type: 'delete',
+                        actionService: () => employeesService.unlinkEmployee(employeeData.id)
+                      }}
+                    />
+                  </Box>
+
+                  {/* عنوان تفاصيل المستخدم */}
+                  <Typography variant='subtitle2' color='primary' className='mb-3'>
+                    {t.linkedUserDetails || 'Linked User Details:'}
+                  </Typography>
+
+                  {/* بيانات المستخدم */}
+                  <Grid container spacing={3} sx={{ mt: 2 }}>
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <Typography variant='body2'>
+                        <strong>{t.name || 'Name'}:</strong> {RelatedUser.user.fullName}
+                      </Typography>
+                    </Grid>
+
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <Typography variant='body2'>
+                        <strong>{t.email || 'Email'}:</strong> {RelatedUser.user.email}
+                      </Typography>
+                    </Grid>
+
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <Typography variant='body2'>
+                        <strong>{t.jobTitle || 'Job Title'}:</strong>{' '}
+                        {RelatedUser.user.jobTitle || t.notAvailable || 'N/A'}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+                </Box>
+              </Grid>
+            )}
             <Box className='border-be px-6'>
               <TabList
                 onChange={handleTabChange}
@@ -295,7 +388,7 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
               >
                 <Tab value='createUser' label={t.createUser.createUser} />
                 <Tab value='linkToUser' label={t.linkToUser.linkToUser} />
-                <Tab value='unLinkUser' label={t.unLinkUser.unLinkUser} />
+                {/* <Tab value='unLinkUser' label={t.unLinkUser.unLinkUser} /> */}
               </TabList>
             </Box>
 
@@ -424,7 +517,10 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
               color='primary'
               type='button'
               onClick={handleSave}
-              disabled={isSubmitting}
+              disabled={
+                isSubmitting ||
+                ((tabValue === 'createUser' || tabValue === 'linkToUser') && Object.keys(RelatedUser.user).length > 0)
+              }
               startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
             >
               {tabValue === 'createUser' && t.createUser.createUser}

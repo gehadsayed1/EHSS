@@ -1685,6 +1685,11 @@
         "status": "Status"
       },
       "userSettings": {
+        "linkedUserDetails": "Linked User Details:",
+        "name": "Name",
+        "email": "Email",
+        "jobTitle": "Job Title",
+        "notAvailable": "N/A",
         "userSettings": "User Settings",
         "createUser": {
           "createUser": "Create User"

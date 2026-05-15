@@ -1679,6 +1679,11 @@
         "status": "الحالة"
       },
       "userSettings": {
+        "linkedUserDetails": "تفاصيل المستخدم المربوط:",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "jobTitle": "المسمى الوظيفي",
+        "notAvailable": "غير متوفر",
         "userSettings": "إعدادت المستخدم",
         "createUser": {
           "createUser": "إنشاء مستخدم"
