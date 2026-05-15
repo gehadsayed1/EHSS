@@ -4,12 +4,31 @@ import { useEffect, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import { Dialog, DialogTitle, DialogContent, IconButton, CircularProgress, Typography } from '@mui/material'
+import type { ButtonProps } from '@mui/material'
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  IconButton,
+  CircularProgress,
+  Typography,
+  Stack,
+  Divider,
+  Chip,
+  Box,
+  Button
+} from '@mui/material'
 
 import { toast } from 'react-toastify'
 
+import type { LucideIcon } from 'lucide-react'
+import { ArrowRight, Building2, CalendarRange, Clock, Gavel, IdCard, ShieldCheck } from 'lucide-react'
+
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { ExportDataGridModal } from '@/components/ssmsComponents/ExportDataModal'
+import type { ThemeColor } from '@/@core/types'
 
 type Props = {
   open: boolean
@@ -24,6 +43,18 @@ const endpointMap = {
   certifications: (id: number) => employeesService.getEmployeeCertifications(id),
   trainings: (id: number) => employeesService.getEmployeeTrainings(id)
 }
+
+const titleMap: any = {
+  violations: { ar: 'تقرير المخالفات', en: 'Violations Report' },
+  certifications: { ar: 'تقرير الشهادات', en: 'Certifications Report' },
+  trainings: { ar: 'تقرير الدورات التدريبية', en: 'Trainings Report' }
+}
+
+export const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
+  children,
+  color,
+  variant
+})
 
 const UserRelatedDataDialog = ({ open, setOpen, type, userId, title }: Props) => {
   const [data, setData] = useState<any[]>([])
@@ -56,60 +87,118 @@ const UserRelatedDataDialog = ({ open, setOpen, type, userId, title }: Props) =>
   }, [open, type, userId])
 
   const renderItem = (item: any) => {
+    const formatDate = (dateString: string) => {
+      if (!dateString) return '---'
+      const date = new Date(dateString)
+
+      return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      }).format(date)
+    }
+
+    const InfoRow = ({ icon: Icon, text, variant = 'body2' }: { icon: LucideIcon; text: any; variant?: any }) => (
+      <Stack direction='row' alignItems='center' spacing={1} sx={{ mt: 0.5 }}>
+        <Icon size={16} style={{ color: 'var(--mui-palette-text-secondary)' }} />
+        <Typography variant={variant} color='text.secondary'>
+          {text}
+        </Typography>
+      </Stack>
+    )
+
     switch (type) {
       case 'trainings':
         return (
-          <>
-            <Typography fontWeight={600}>{locale == 'ar' ? item.trainingNameAr : item.trainingName}</Typography>
-
-            <Typography variant='body2'>Provider: {item.trainingProvider}</Typography>
-
-            <Typography variant='body2'>Duration: {item.durationHours}h</Typography>
-
-            <Typography variant='caption'>
-              {item.trainingDate} → {item.expiryDate}
+          <Box sx={{ width: '100%' }}>
+            <Typography variant='subtitle1' fontWeight={700} color='primary.main'>
+              {locale === 'ar' ? item.trainingNameAr : item.trainingName}
             </Typography>
 
+            <InfoRow icon={Building2} text={item.trainingProvider} />
+            <InfoRow icon={Clock} text={`${item.durationHours}h`} />
+
+            <Stack direction='row' alignItems='center' spacing={1} sx={{ mt: 1 }}>
+              <CalendarRange size={14} strokeWidth={2} style={{ color: 'var(--mui-palette-text-secondary)' }} />
+              <Typography variant='caption' sx={{ bgcolor: 'action.hover', px: 1, borderRadius: 1 }}>
+                {formatDate(item.trainingDate)}
+              </Typography>
+
+              <ArrowRight size={12} strokeWidth={2} style={{ color: 'var(--mui-palette-text-disabled)' }} />
+
+              <Typography variant='caption' sx={{ bgcolor: 'action.hover', px: 1, borderRadius: 1 }}>
+                {formatDate(item.expiryDate)}
+              </Typography>
+            </Stack>
+
             {item.notes && (
-              <Typography variant='caption' color='text.secondary'>
-                {item.notes}
+              <Typography variant='caption' display='block' sx={{ mt: 1, fontStyle: 'italic', color: 'text.disabled' }}>
+                * {item.notes}
               </Typography>
             )}
-          </>
+          </Box>
         )
 
       case 'violations':
         return (
-          <>
-            <Typography fontWeight={600}>{locale == 'ar' ? item.violationTypeAr : item.violationType}</Typography>
+          <Box sx={{ width: '100%' }}>
+            <Stack direction='row' justifyContent='space-between' alignItems='flex-start'>
+              <Typography variant='subtitle1' fontWeight={700} sx={{ margin: '0 4px' }} color='error.main'>
+                {locale === 'ar' ? item.violationTypeAr : item.violationType}
+              </Typography>
+              <Chip label={formatDate(item.violationDate)} size='small' variant='outlined' color='error' />
+            </Stack>
 
-            <Typography variant='body2'>{locale == 'ar' ? item.descriptionAr : item.description}</Typography>
+            <Typography
+              variant='body2'
+              sx={{ my: 1, p: 1, bgcolor: 'error.lighter', borderRadius: 1, color: 'error.main' }}
+            >
+              {locale === 'ar' ? item.descriptionAr : item.description}
+            </Typography>
 
-            <Typography variant='body2'>Action: {item.actionTaken}</Typography>
-
-            <Typography variant='caption'>{item.violationDate}</Typography>
-          </>
+            <InfoRow icon={Gavel} text={`Action: ${item.actionTaken}`} />
+          </Box>
         )
 
       case 'certifications':
         return (
-          <>
-            <Typography fontWeight={600}>
-              {locale == 'ar' ? item.certificationTypeAr : item.certificationType}
-            </Typography>
+          <Box sx={{ width: '100%' }}>
+            <Stack direction='row' justifyContent='space-between'>
+              <Typography variant='subtitle1' fontWeight={700}>
+                {locale === 'ar' ? item.certificationTypeAr : item.certificationType}
+              </Typography>
+              <Chip
+                label={item.isActive ? (locale === 'ar' ? 'نشط' : 'Active') : locale === 'ar' ? 'منتهي' : 'Inactive'}
+                color={item.isActive ? 'success' : 'error'}
+                size='small'
+                variant='outlined'
+              />
+            </Stack>
 
-            <Typography variant='body2'>Authority: {item.issuingAuthority}</Typography>
+            <InfoRow icon={ShieldCheck} text={item.issuingAuthority} />
+            <InfoRow icon={IdCard} text={`ID: ${item.certificateNumber}`} />
 
-            <Typography variant='body2'>No: {item.certificateNumber}</Typography>
+            <Divider sx={{ my: 1, borderStyle: 'dashed' }} />
 
-            <Typography variant='caption'>
-              {item.issueDate} → {item.expiryDate}
-            </Typography>
-
-            <Typography variant='caption' color={item.isActive ? 'success.main' : 'error.main'}>
-              {item.isActive ? 'Active' : 'Inactive'}
-            </Typography>
-          </>
+            <Stack direction='row' spacing={2}>
+              <Box>
+                <Typography variant='caption' color='text.disabled' display='block'>
+                  {locale === 'ar' ? 'تاريخ الإصدار' : 'Issued'}
+                </Typography>
+                <Typography variant='caption' fontWeight={600}>
+                  {formatDate(item.issueDate)}
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant='caption' color='text.disabled' display='block'>
+                  {locale === 'ar' ? 'تاريخ الانتهاء' : 'Expiry'}
+                </Typography>
+                <Typography variant='caption' fontWeight={600}>
+                  {formatDate(item.expiryDate)}
+                </Typography>
+              </Box>
+            </Stack>
+          </Box>
         )
 
       default:
@@ -151,9 +240,27 @@ const UserRelatedDataDialog = ({ open, setOpen, type, userId, title }: Props) =>
       <DialogTitle className='flex items-center justify-between'>
         {title}
 
-        <IconButton onClick={() => setOpen(false)}>
-          <i className='ri-close-line' />
-        </IconButton>
+        <Box>
+          <OpenDialogOnElementClick
+            element={Button}
+            elementProps={{
+              ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+              startIcon: <i className='ri-upload-2-line' />,
+              className: 'h-full min-w-[140px]'
+            }}
+            dialog={ExportDataGridModal}
+            dialogProps={{
+              dataFn: () => endpointMap[type](userId),
+              renderItem: renderItem,
+              title: titleMap[type][locale === 'ar' ? 'ar' : 'en'],
+              isRtl: locale == 'ar',
+              logoSrc: '/images/logos/joelight.svg'
+            }}
+          />
+          <IconButton onClick={() => setOpen(false)}>
+            <i className='ri-close-line' />
+          </IconButton>
+        </Box>
       </DialogTitle>
 
       <DialogContent dividers>
