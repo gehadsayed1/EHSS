@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import {
   Card,
@@ -30,8 +31,15 @@ import {
   PenTool,
   Lock,
   X,
-  AlertCircle
+  AlertCircle,
+  Printer,
+  FileDown
 } from 'lucide-react'
+import { toast } from 'react-hot-toast'
+import { useDictionary } from '@/contexts/DictionaryContext'
+import { exportToPdf } from '@/utils/exportToPdf'
+import AuditReportTemplate from '@/components/reports/AuditReportTemplate'
+import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import type { AuditDataType } from '@/services/operations-safety-services/audits/types'
 import { startAudit, signAudit, closeAudit } from '@/services/operations-safety-services/audits'
 import { useAuditDetail } from '../AuditDetailContext'
@@ -50,13 +58,23 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   const router = useRouter()
   const theme = useTheme()
   const isAr = langValue === 'ar'
-  const { refreshAudit } = useAuditDetail()
+  const { refreshAudit, findings } = useAuditDetail()
   const { hasPermission } = useAppPermission()
   
   const [loading, setLoading] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [actionType, setActionType] = useState<'start' | 'sign' | 'close' | null>(null)
   const [signature, setSignature] = useState('')
+  const [exportingPdf, setExportingPdf] = useState(false)
+  const [openPrintModal, setOpenPrintModal] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+  
+  const reportRef = useRef<HTMLDivElement>(null)
+  const dictionary = useDictionary()
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -95,6 +113,19 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
       console.error(error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleExportPdf = async () => {
+    try {
+      setExportingPdf(true)
+      await exportToPdf('audit-report-root', `Audit-${audit.auditNumber}.pdf`)
+      toast.success(dictionary['shared']?.ExportSuccess || 'Exported successfully')
+    } catch (err) {
+      console.error(err)
+      toast.error(dictionary['shared']?.ExportError || 'Failed to export')
+    } finally {
+      setExportingPdf(false)
     }
   }
 
@@ -235,9 +266,29 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
                 </Box>
               </Stack>
               
-              <Box>
+              <Stack direction='row' spacing={2}>
+                <Button
+                  variant='outlined'
+                  color='secondary'
+                  startIcon={exportingPdf ? <CircularProgress size={18} /> : <FileDown size={18} />}
+                  onClick={handleExportPdf}
+                  disabled={exportingPdf || loading}
+                  sx={{ borderRadius: '10px' }}
+                >
+                  {isAr ? 'تصدير PDF' : 'Export PDF'}
+                </Button>
+                <Button
+                  variant='outlined'
+                  color='info'
+                  startIcon={<Printer size={18} />}
+                  onClick={() => setOpenPrintModal(true)}
+                  disabled={loading}
+                  sx={{ borderRadius: '10px' }}
+                >
+                  {isAr ? 'طباعة' : 'Print'}
+                </Button>
                 {renderActions()}
-              </Box>
+              </Stack>
             </Stack>
           </CardContent>
         </Card>
@@ -301,6 +352,28 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Print Modal */}
+      <PrintTableModal
+        open={openPrintModal}
+        setOpen={setOpenPrintModal}
+        onClose={() => setOpenPrintModal(false)}
+        tableRef={reportRef}
+      />
+
+      {/* Hidden Container for PDF Capture & Printing */}
+      {isMounted && createPortal(
+        <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
+          <div ref={reportRef}>
+            <AuditReportTemplate 
+              data={audit} 
+              findings={findings} 
+              locale={langValue} 
+            />
+          </div>
+        </Box>,
+        document.body
+      )}
     </Grid>
   )
 }

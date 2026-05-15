@@ -62,7 +62,9 @@ const getNotificationMeta = (
 ): { icon: string; color: 'primary' | 'success' | 'info' | 'warning' | 'error' } => {
   if (type.includes('CorrectiveAction') || type.includes('Finding'))
     return { icon: 'ri-checkbox-circle-line', color: 'success' }
-  if (type.includes('Inspection') || type.includes('Audit')) return { icon: 'ri-search-eye-line', color: 'info' }
+  if (type.includes('Inspection')) return { icon: 'ri-search-eye-line', color: 'info' }
+  if (type.includes('Audit') || type.includes('Finding'))
+    return { icon: 'ri-clipboard-check-line', color: 'primary' }
   if (type.includes('SafetyPolicy') || type.includes('Policy'))
     return { icon: 'ri-file-shield-2-line', color: 'warning' }
   if (type.includes('Certificate') || type.includes('Training')) return { icon: 'ri-award-line', color: 'error' }

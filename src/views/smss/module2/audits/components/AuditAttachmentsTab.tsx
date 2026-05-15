@@ -13,7 +13,7 @@ const AuditAttachmentsTab = () => {
   const theme = useTheme()
 
   // Placeholder for attachments as DTO doesn't explicitly have them yet
-  const attachments = []
+  const attachments: any[] = []
 
   if (attachments.length === 0) {
     return (

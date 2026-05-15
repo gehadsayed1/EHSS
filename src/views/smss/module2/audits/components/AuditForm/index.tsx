@@ -29,7 +29,8 @@ import type {
 } from '@/services/operations-safety-services/audits/types'
 import {
   getAuditTypes,
-  createAudit,
+
+  // createAudit — POST /api/Audits unconfirmed. Use createAuditFromTemplate via CreateFromTemplateDialog instead.
   updateAudit,
   createAuditType,
   getAuditById
@@ -160,13 +161,11 @@ const AuditForm = ({ open, setOpen, mode = 'add', auditId, onSuccess }: Props) =
 
         await updateAudit(auditId, payload as any)
       } else {
-        // POST payload - isolated for future backend attachment
-        const payload = {
-          ...data,
-          auditDate: data.auditDate.toISOString()
-        }
-
-        await createAudit(payload as any)
+        // ⚠️ BLOCKED: POST /api/Audits is unconfirmed.
+        // Audit creation must go through: POST /api/Audits/from-template/{templateId}
+        // Use the "Create from Template" button on the Audits list instead.
+        console.warn('[AuditForm] Direct create is disabled. Use CreateFromTemplateDialog.')
+        throw new Error('Create audit is not available. Please use "Create from Template".')
       }
 
       onSuccess?.()

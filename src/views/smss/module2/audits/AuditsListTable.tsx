@@ -4,8 +4,10 @@ import { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import { Typography, Box, Button, Alert, Snackbar } from '@mui/material'
+import { Typography, Box, Button, Alert, Snackbar, CircularProgress } from '@mui/material'
 import { ClipboardCheck } from 'lucide-react'
+
+import { toast } from 'react-hot-toast'
 
 import type {
   AuditListItemDTO,
@@ -18,29 +20,35 @@ import {
   deleteAudit,
   getAuditTemplatesAll,
   getAuditTypes,
-  getAuditFindingsPaged
+  getAuditFindingsPaged,
+  exportAuditsToExcel
 } from '@/services/operations-safety-services/audits'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import { getDepartments } from '@/services/departmentService'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useAudits } from '@/hooks/useAudits'
 import AuditTableFilters from './AuditTableFilters'
 import AuditTable from './AuditTable'
 import AuditForm from './components/AuditForm'
+import CreateFromTemplateDialog from './components/CreateFromTemplateDialog'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 const AuditsListTable = () => {
   const params = useParams()
   const { lang } = params
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
+  const isAr = langValue === 'ar'
   const t = useAuditTranslations()
 
-  const { data, loading, error, meta, updateParams, refetch } = useAudits()
+  const { data, loading, error, meta, params: auditParams, updateParams, refetch } = useAudits()
 
   const [auditors, setAuditors] = useState<UserType[]>([])
   const [auditTypes, setAuditTypes] = useState<AuditType[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [templates, setTemplates] = useState<AuditTemplateListItemDTO[]>([])
-  const [findings, setFindings] = useState<AuditFindingLookupItem[]>([])
+  const [findings, setFindings] = useState<any[]>([])
+  const [exportingExcel, setExportingExcel] = useState(false)
+  const dictionary = useDictionary()
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [filters, setFilters] = useState({ status: '', typeId: '', from: '', to: '' })
@@ -56,6 +64,7 @@ const AuditsListTable = () => {
   })
 
   const [openFormDialog, setOpenFormDialog] = useState(false)
+  const [openTemplateDialog, setOpenTemplateDialog] = useState(false)
   const [selectedAuditId, setSelectedAuditId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -107,8 +116,7 @@ const AuditsListTable = () => {
   }
 
   const handleAddAudit = () => {
-    setSelectedAuditId(null)
-    setOpenFormDialog(true)
+    setOpenTemplateDialog(true)
   }
 
   const handleEditAudit = (audit: AuditListItemDTO) => {
@@ -134,6 +142,29 @@ const AuditsListTable = () => {
     } finally {
       setDeleting(false)
       setOpenDeleteDialog(false)
+    }
+  }
+
+  const handleExportExcel = async () => {
+    try {
+      setExportingExcel(true)
+
+      const exportParams = {
+        SearchTerm: auditParams.SearchTerm,
+        status: filters.status,
+        typeId: filters.typeId,
+        from: filters.from,
+        to: filters.to,
+        SortBy: auditParams.SortBy,
+        SortOrder: auditParams.SortOrder
+      }
+
+      await exportAuditsToExcel(exportParams)
+      toast.success(dictionary['shared']?.ExportSuccess || 'Exported successfully')
+    } catch (err) {
+      toast.error(dictionary['shared']?.ExportError || 'Failed to export')
+    } finally {
+      setExportingExcel(false)
     }
   }
 
@@ -165,14 +196,26 @@ const AuditsListTable = () => {
             Manage and track safety audits
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          sx={{ borderRadius: '10px' }}
-          onClick={handleAddAudit}
-        >
-          {t?.table?.addNew || 'Add New Audit'}
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Button
+            variant='outlined'
+            color='secondary'
+            startIcon={exportingExcel ? <CircularProgress size={20} /> : <i className='ri-file-excel-line' />}
+            disabled={exportingExcel || loading}
+            sx={{ borderRadius: '10px' }}
+            onClick={handleExportExcel}
+          >
+            {dictionary['shared']?.Export || 'Export'}
+          </Button>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            sx={{ borderRadius: '10px' }}
+            onClick={handleAddAudit}
+          >
+            {isAr ? 'إنشاء من قالب' : 'Create from Template'}
+          </Button>
+        </Box>
       </Box>
 
       <AuditTableFilters
@@ -210,17 +253,26 @@ const AuditsListTable = () => {
         pagination={{ pageIndex: meta.page - 1, pageSize: meta.pageSize }}
         totalCount={meta.totalCount}
         langValue={langValue}
-        onView={audit => console.log('View', audit)}
+        onView={() => {}}
         onEdit={handleEditAudit}
         onDelete={handleDelete}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
       />
 
+      {/* Edit-only form dialog */}
       <AuditForm
         open={openFormDialog}
         setOpen={setOpenFormDialog}
         auditId={selectedAuditId}
+        onSuccess={refetch}
+      />
+
+      {/* Create from Template dialog (Template-First architecture) */}
+      <CreateFromTemplateDialog
+        open={openTemplateDialog}
+        setOpen={setOpenTemplateDialog}
+        templates={templates}
         onSuccess={refetch}
       />
 

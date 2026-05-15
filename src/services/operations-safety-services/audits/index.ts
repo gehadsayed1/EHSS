@@ -75,7 +75,7 @@ export const signAudit = async (id: string | number, signature: string): Promise
   await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.sign(id), signature)
 }
 
-export const closeAudit = async (id: string | number, signature: string): Promise<void> => {
+export const closeAudit = async (id: string | number, signature: string = ''): Promise<void> => {
   await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.close(id), signature)
 }
 
@@ -218,3 +218,4 @@ export const uploadAuditFile = async (file: File): Promise<any> => {
 
   return response.data
 }
+export * from './reports'

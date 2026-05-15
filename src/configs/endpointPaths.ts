@@ -208,7 +208,9 @@ export const ENDPOINT_PATHS = {
         byId: (id: number) => `/Audits/types/${id}`,
         paged: '/Audits/types/paged'
       },
-      upload: '/Audits/upload'
+      upload: '/Audits/upload',
+      exportExcel: '/Audits/export/excel',
+      reportPdf: (id: string | number) => `/Audits/${id}/export/pdf`
     }
   },
 

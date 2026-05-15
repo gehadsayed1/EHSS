@@ -4,21 +4,22 @@ import { fetchAuditTemplates } from '@/server/queries/auditQueries'
 import AuditTemplatesListTable from '@/views/smss/module2/audits/AuditTemplatesListTable'
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     Page?: string
     PageSize?: string
     SearchTerm?: string
-  }
+  }>
 }
 
 const AuditTemplatesPage = async ({ searchParams }: PageProps) => {
-  const page = searchParams.Page ? parseInt(searchParams.Page) - 1 : 0
-  const pageSize = searchParams.PageSize ? parseInt(searchParams.PageSize) : 10
+  const resolvedSearchParams = await searchParams
+  const page = resolvedSearchParams.Page ? parseInt(resolvedSearchParams.Page) - 1 : 0
+  const pageSize = resolvedSearchParams.PageSize ? parseInt(resolvedSearchParams.PageSize) : 10
 
   const initialData = await fetchAuditTemplates({
     Page: page,
     PageSize: pageSize,
-    SearchTerm: searchParams.SearchTerm || ''
+    SearchTerm: resolvedSearchParams.SearchTerm || ''
   })
 
   return (
