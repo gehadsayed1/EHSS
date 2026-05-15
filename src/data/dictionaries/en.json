@@ -2164,7 +2164,11 @@
           "basic": "Basic Information",
           "basicInfo": "Basic Information",
           "basicInfoDesc": "Enter the template name and description",
+          "checklist": "Checklist Selection",
+          "checklistSubtitle": "Choose the inspection checklist template",
           "details": "Inspection Details",
+          "location": "Location & Assignment",
+          "locationSubtitle": "Specify where and when the inspection will take place",
           "assignment": "Assignment",
           "scheduling": "Scheduling",
           "configuration": "Configuration",
@@ -2455,7 +2459,13 @@
         "save": "Save",
         "saving": "Saving...",
         "cancel": "Cancel",
-        "active-status": "Active Status"
+        "active-status": "Active Status",
+        "form-add-subtitle": "Fill in the checklist details",
+        "form-edit-subtitle": "Update the checklist details",
+        "form-identity-section": "Identity",
+        "form-identity-section-subtitle": "Checklist name in English and Arabic",
+        "form-description-section": "Description",
+        "form-description-section-subtitle": "Optional description in both languages"
       }
     },
     "workPermits": {
@@ -5464,7 +5474,11 @@
         "basic": "Basic Information",
         "basicInfo": "Basic Information",
         "basicInfoDesc": "Enter the template name and description",
+        "checklist": "Checklist Selection",
+        "checklistSubtitle": "Choose the inspection checklist template",
         "details": "Inspection Details",
+        "location": "Location & Assignment",
+        "locationSubtitle": "Specify where and when the inspection will take place",
         "assignment": "Assignment",
         "scheduling": "Scheduling",
         "configuration": "Configuration",

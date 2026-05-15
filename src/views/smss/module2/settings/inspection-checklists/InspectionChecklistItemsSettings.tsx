@@ -32,7 +32,7 @@ import { styled } from '@mui/material/styles'
 import { Controller, useForm, UseFormReturn } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { ListCheck, Plus, Trash2, Edit2, ChevronDown, GripVertical, X, SquarePen } from 'lucide-react'
+import { X } from 'lucide-react'
 
 // Context & Services Imports
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -413,7 +413,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
       >
         <Stack direction='row' spacing={3} alignItems='center'>
           <div className='flex items-start justify-center aspect-square w-12 p-2 bg-[var(--mui-palette-primary-main)] rounded-full'>
-            <ListCheck className='w-7 h-7 text-[var(--mui-palette-primary-contrastText)]' />
+            <i className='ri-list-check-3' style={{ fontSize: 24, color: 'var(--mui-palette-primary-contrastText)' }} />
           </div>
           <Box>
             <Typography variant='h5' component='div' className='font-bold'>
@@ -452,7 +452,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
               borderRadius: '8px !important'
             }}
           >
-            <AccordionSummary expandIcon={<ChevronDown />}>
+            <AccordionSummary expandIcon={<i className='ri-arrow-down-s-line' />}>
               <Typography className='font-medium' color='primary'>
                 {dictionary['module_2'].settings['inspection-checklists']['add-new-item']}
               </Typography>
@@ -539,7 +539,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                             size='small'
                             onClick={() => (isEditingThis ? setExpandedAccordion(false) : handleEditClick(item))}
                           >
-                            <SquarePen size={17} className='text-blue-500 hover:text-blue-700' />
+                            <i className='ri-edit-line' style={{ fontSize: 17, color: 'var(--mui-palette-primary-main)' }} />
                           </IconButton>
 
                           <IconButton
@@ -548,7 +548,7 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                             onClick={() => setItemToDelete({ id: item.id, text: itemText })}
                             disabled={isEditingThis}
                           >
-                            <Trash2 size={17} />
+                            <i className='ri-delete-bin-line' style={{ fontSize: 17 }} />
                           </IconButton>
                         </Stack>
                       </>
