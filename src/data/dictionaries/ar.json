@@ -139,6 +139,12 @@
       "environmental-templates": "قوالب الحالات",
       "environmental-case-types": "أنواع الحالات",
       "environmental-dashboard": "لوحة تحكم البيئة",
+      "equipment-management": "إدارة المعدات",
+      "equipment-list": "المعدات",
+      "equipment-inspections": "الفحوصات",
+      "equipment-ppms": "الصيانة الوقائية",
+      "equipment-calibrations": "المعايرات",
+      "equipment-dashboard": "لوحة تحكم المعدات",
       "confined_spaces": "إدارة الأماكن المغلقة",
       "emergency_evacuation": "الطوارئ والإخلاء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
@@ -2164,7 +2170,11 @@
           "assignment": "التعيين",
           "scheduling": "الجدولة",
           "configuration": "الإعدادات",
-          "configurationDesc": "اختر نوع التفتيش وقائمة التحقق"
+          "configurationDesc": "اختر نوع التفتيش وقائمة التحقق",
+          "checklist": "اختيار قائمة التحقق",
+          "checklistSubtitle": "اختر قالب قائمة تحقق التفتيش",
+          "location": "الموقع والتعيين",
+          "locationSubtitle": "تحديد أين ومتى سيتم التفتيش"
         }
       },
       "actions": {
@@ -6385,6 +6395,434 @@
       "correctiveActionAr": "الإجراء التصحيحي (عربي)",
       "noRequirements": "لم تتم إضافة أي متطلبات بعد",
       "requirementNumber": "متطلب #"
+    }
+  },
+  "equipmentModule": {
+    "common": {
+      "loading": "جارٍ التحميل...",
+      "saving": "جارٍ الحفظ...",
+      "deleting": "جارٍ الحذف...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
+      "view": "عرض",
+      "refresh": "تحديث",
+      "noResults": "لا توجد نتائج",
+      "unexpectedError": "حدث خطأ غير متوقع",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "rowsPerPage": "صفوف في الصفحة:",
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا",
+      "complete": "إكمال",
+      "completed": "مكتمل",
+      "pending": "قيد الانتظار",
+      "overdue": "متأخر",
+      "actions": "الإجراءات",
+      "createdAt": "تاريخ الإنشاء",
+      "status": "الحالة",
+      "name": "الاسم",
+      "description": "الوصف"
+    },
+    "list": {
+      "title": "المعدات",
+      "subtitle": "إدارة أصول المعدات ودورة حياتها",
+      "newEquipment": "معدة جديدة",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل الفلاتر",
+        "noEquipment": "لا توجد معدات بعد",
+        "noEquipmentHint": "أضف أول معدة للبدء",
+        "createFirst": "إضافة معدة"
+      },
+      "snackbar": {
+        "createSuccess": "تم إنشاء المعدة بنجاح",
+        "updateSuccess": "تم تحديث المعدة بنجاح",
+        "deleteSuccess": "تم حذف المعدة بنجاح",
+        "deleteFailed": "فشل حذف المعدة",
+        "error": "حدث خطأ"
+      }
+    },
+    "table": {
+      "columns": {
+        "equipmentNumber": "الرقم",
+        "name": "الاسم",
+        "type": "النوع",
+        "department": "القسم",
+        "location": "الموقع",
+        "status": "الحالة",
+        "warranty": "الضمان",
+        "nextPpm": "الصيانة القادمة",
+        "nextCalibration": "المعايرة القادمة",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد معدات"
+    },
+    "filter": {
+      "label": "الفلاتر",
+      "clearAll": "مسح الكل",
+      "search": "بحث",
+      "searchPlaceholder": "البحث في المعدات...",
+      "status": "الحالة",
+      "allStatuses": "جميع الحالات",
+      "type": "نوع المعدة",
+      "allTypes": "جميع الأنواع",
+      "chips": {
+        "search": "بحث",
+        "status": "الحالة",
+        "type": "النوع"
+      }
+    },
+    "status": {
+      "ready": "جاهز",
+      "needsMaintenance": "يحتاج صيانة",
+      "outOfService": "خارج الخدمة",
+      "all": "جميع الحالات"
+    },
+    "form": {
+      "createTitle": "إنشاء معدة",
+      "editTitle": "تعديل المعدة",
+      "createSubtitle": "تسجيل أصل معدة جديد",
+      "editSubtitle": "تحديث معلومات المعدة",
+      "sections": {
+        "identityTitle": "هوية المعدة",
+        "identitySubtitle": "معلومات التعريف الأساسية",
+        "classificationTitle": "التصنيف",
+        "classificationSubtitle": "تعيين النوع والقسم",
+        "locationTitle": "الموقع",
+        "locationSubtitle": "الموقع الفعلي للمعدة",
+        "maintenanceTitle": "الصيانة والضمان",
+        "maintenanceSubtitle": "تاريخ الخدمة وحالة الضمان"
+      },
+      "fields": {
+        "nameEn": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "equipmentType": "نوع المعدة",
+        "department": "القسم",
+        "locationEn": "الموقع (إنجليزي)",
+        "locationAr": "الموقع (عربي)",
+        "manufacturer": "الشركة المصنعة",
+        "model": "الموديل",
+        "serialNumber": "الرقم التسلسلي",
+        "inServiceDate": "تاريخ بدء الخدمة",
+        "isUnderWarranty": "تحت الضمان",
+        "notesEn": "ملاحظات (إنجليزي)",
+        "notesAr": "ملاحظات (عربي)"
+      },
+      "actions": {
+        "create": "إنشاء المعدة",
+        "creating": "جارٍ الإنشاء...",
+        "update": "تحديث المعدة",
+        "updating": "جارٍ التحديث...",
+        "cancel": "إلغاء"
+      },
+      "errors": {
+        "createFailed": "فشل إنشاء المعدة",
+        "updateFailed": "فشل تحديث المعدة",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "inspections": "الفحوصات",
+        "ppms": "الصيانة الوقائية",
+        "calibrations": "المعايرات",
+        "attachments": "المرفقات"
+      },
+      "overview": {
+        "title": "تفاصيل المعدة",
+        "fields": {
+          "equipmentNumber": "رقم المعدة",
+          "type": "نوع المعدة",
+          "department": "القسم",
+          "location": "الموقع",
+          "manufacturer": "الشركة المصنعة",
+          "model": "الموديل",
+          "serialNumber": "الرقم التسلسلي",
+          "inServiceDate": "تاريخ بدء الخدمة",
+          "warranty": "الضمان",
+          "status": "الحالة",
+          "nextPpm": "الصيانة القادمة",
+          "nextCalibration": "المعايرة القادمة",
+          "nextInspection": "الفحص القادم",
+          "notes": "ملاحظات"
+        }
+      },
+      "noData": "لا توجد بيانات"
+    },
+    "types": {
+      "page": {
+        "title": "أنواع المعدات",
+        "subtitle": "إدارة تصنيف المعدات وقواعد دورة الحياة"
+      },
+      "list": {
+        "title": "أنواع المعدات",
+        "subtitle": "تحديد الأنواع التي تحكم دورات الصيانة والمعايرة والفحص",
+        "addNew": "إضافة نوع",
+        "noItems": "لا توجد أنواع معدات بعد",
+        "noItemsHint": "أنشئ أول نوع معدة لبدء تصنيف الأصول",
+        "columns": {
+          "name": "الاسم",
+          "ppmCycle": "دورة الصيانة (أيام)",
+          "calibrationCycle": "دورة المعايرة (أيام)",
+          "requiresInspection": "يتطلب فحصاً",
+          "status": "الحالة",
+          "actions": "الإجراءات"
+        },
+        "delete": {
+          "title": "حذف نوع المعدة",
+          "message": "هل أنت متأكد من حذف هذا النوع؟ لا يمكن التراجع عن هذا الإجراء.",
+          "success": "تم حذف نوع المعدة بنجاح",
+          "failed": "فشل حذف نوع المعدة"
+        },
+        "snackbar": {
+          "created": "تم إنشاء نوع المعدة بنجاح",
+          "updated": "تم تحديث نوع المعدة بنجاح",
+          "toggleSuccess": "تم تحديث الحالة بنجاح",
+          "loadFailed": "فشل تحميل أنواع المعدات"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة نوع معدة",
+        "editTitle": "تعديل نوع المعدة",
+        "subtitle": "تحديد قواعد دورة الحياة لهذه الفئة",
+        "nameEn": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "descriptionEn": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "ppmCycleDays": "دورة الصيانة (أيام)",
+        "calibrationCycleDays": "دورة المعايرة (أيام)",
+        "requiresInspection": "يتطلب فحصاً",
+        "inspectionCycleDays": "دورة الفحص (أيام)",
+        "displayOrder": "ترتيب العرض",
+        "isActive": "نشط"
+      }
+    },
+    "checklists": {
+      "page": {
+        "title": "قوائم التحقق",
+        "subtitle": "إدارة قوالب قوائم تحقق الفحص"
+      },
+      "list": {
+        "title": "قوائم التحقق",
+        "subtitle": "تحديد بنود قوائم التحقق المستخدمة في فحوصات المعدات",
+        "addNew": "إضافة قائمة تحقق",
+        "noItems": "لا توجد قوائم تحقق بعد",
+        "noItemsHint": "أنشئ أول قائمة تحقق لتفعيل فحوصات المعدات",
+        "columns": {
+          "name": "الاسم",
+          "equipmentType": "نوع المعدة",
+          "itemsCount": "البنود",
+          "status": "الحالة",
+          "actions": "الإجراءات"
+        },
+        "delete": {
+          "title": "حذف قائمة التحقق",
+          "message": "هل أنت متأكد من حذف هذه القائمة؟ لا يمكن التراجع عن هذا الإجراء.",
+          "success": "تم حذف قائمة التحقق بنجاح",
+          "failed": "فشل حذف قائمة التحقق"
+        },
+        "snackbar": {
+          "created": "تم إنشاء قائمة التحقق بنجاح",
+          "updated": "تم تحديث قائمة التحقق بنجاح",
+          "loadFailed": "فشل تحميل قوائم التحقق"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة قائمة تحقق",
+        "editTitle": "تعديل قائمة التحقق",
+        "subtitle": "تحديد بنود الفحص لهذه القائمة",
+        "nameEn": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "descriptionEn": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "equipmentType": "نوع المعدة",
+        "addItem": "إضافة بند",
+        "itemTextEn": "نص البند (إنجليزي)",
+        "itemTextAr": "نص البند (عربي)",
+        "isRequired": "مطلوب",
+        "noItems": "لا توجد بنود بعد. انقر على \"إضافة بند\" للبدء.",
+        "itemNumber": "بند #"
+      }
+    },
+    "inspections": {
+      "page": {
+        "title": "فحوصات المعدات",
+        "subtitle": "عرض جميع سجلات الفحص لكل المعدات"
+      },
+      "list": {
+        "title": "الفحوصات",
+        "subtitle": "تتبع سجل الفحوصات",
+        "addNew": "فحص جديد",
+        "noItems": "لا توجد فحوصات",
+        "columns": {
+          "inspectionNumber": "الرقم",
+          "equipment": "المعدة",
+          "checklist": "قائمة التحقق",
+          "inspector": "المفتش",
+          "date": "التاريخ",
+          "result": "النتيجة",
+          "actions": "الإجراءات"
+        }
+      },
+      "form": {
+        "addTitle": "إنشاء فحص",
+        "subtitle": "تسجيل فحص معدة جديد",
+        "equipment": "المعدة",
+        "checklist": "قائمة التحقق",
+        "inspector": "المفتش",
+        "date": "تاريخ الفحص",
+        "findings": "الملاحظات (إنجليزي)",
+        "findingsAr": "الملاحظات (عربي)",
+        "correctiveActions": "الإجراءات التصحيحية (إنجليزي)",
+        "correctiveActionsAr": "الإجراءات التصحيحية (عربي)",
+        "signature": "توقيع المفتش",
+        "resultPass": "ناجح",
+        "resultFail": "فاشل",
+        "resultNA": "لا ينطبق",
+        "checklistItems": "بنود قائمة التحقق",
+        "required": "* مطلوب"
+      },
+      "result": {
+        "pass": "ناجح",
+        "fail": "فاشل",
+        "notApplicable": "لا ينطبق"
+      }
+    },
+    "ppms": {
+      "page": {
+        "title": "الصيانة الوقائية (PPMs)",
+        "subtitle": "تتبع وإدارة جميع جداول الصيانة"
+      },
+      "list": {
+        "title": "الصيانة الوقائية",
+        "subtitle": "سجلات الصيانة الوقائية والتصحيحية",
+        "addNew": "صيانة جديدة",
+        "noItems": "لا توجد سجلات صيانة",
+        "columns": {
+          "ppmNumber": "الرقم",
+          "equipment": "المعدة",
+          "type": "النوع",
+          "scheduledDate": "التاريخ المجدول",
+          "completedDate": "تاريخ الإكمال",
+          "performedBy": "منفذ الصيانة",
+          "status": "الحالة",
+          "actions": "الإجراءات"
+        }
+      },
+      "form": {
+        "addTitle": "إنشاء صيانة وقائية",
+        "subtitle": "جدولة مهمة صيانة جديدة",
+        "equipment": "المعدة",
+        "type": "نوع الصيانة",
+        "scheduledDate": "التاريخ المجدول",
+        "performedBy": "مسند إلى (اختياري)",
+        "descriptionEn": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "partsReplaced": "القطع المراد استبدالها (اختياري)",
+        "notes": "ملاحظات (اختياري)"
+      },
+      "complete": {
+        "dialogTitle": "إكمال الصيانة الوقائية",
+        "completedDate": "تاريخ الإكمال",
+        "partsReplaced": "القطع المستبدلة",
+        "notes": "ملاحظات",
+        "signature": "التوقيع",
+        "button": "تأكيد الإكمال",
+        "completing": "جارٍ الإكمال...",
+        "success": "تم إكمال الصيانة بنجاح",
+        "failed": "فشل إكمال الصيانة"
+      },
+      "types": {
+        "preventive": "وقائية",
+        "corrective": "تصحيحية"
+      }
+    },
+    "calibrations": {
+      "page": {
+        "title": "المعايرات",
+        "subtitle": "تتبع جميع سجلات معايرة المعدات"
+      },
+      "list": {
+        "title": "المعايرات",
+        "subtitle": "سجل المعايرات والجداول القادمة",
+        "addNew": "معايرة جديدة",
+        "noItems": "لا توجد معايرات",
+        "columns": {
+          "calibrationNumber": "الرقم",
+          "equipment": "المعدة",
+          "date": "تاريخ المعايرة",
+          "nextDate": "التاريخ القادم",
+          "performedBy": "منفذ المعايرة",
+          "certificate": "الشهادة",
+          "actions": "الإجراءات"
+        }
+      },
+      "form": {
+        "addTitle": "إنشاء معايرة",
+        "subtitle": "تسجيل حدث معايرة جديد",
+        "equipment": "المعدة",
+        "calibrationDate": "تاريخ المعايرة",
+        "nextCalibrationDate": "تاريخ المعايرة القادمة (اختياري)",
+        "performedBy": "منفذ المعايرة",
+        "certificateNumber": "رقم الشهادة (اختياري)",
+        "notes": "ملاحظات (اختياري)",
+        "signature": "التوقيع"
+      }
+    },
+    "attachments": {
+      "title": "المرفقات",
+      "upload": "رفع ملف",
+      "uploading": "جارٍ الرفع...",
+      "delete": "حذف",
+      "deleting": "جارٍ الحذف...",
+      "noAttachments": "لا توجد مرفقات بعد",
+      "uploadSuccess": "تم رفع الملف بنجاح",
+      "uploadFailed": "فشل رفع الملف",
+      "deleteSuccess": "تم حذف المرفق بنجاح",
+      "deleteFailed": "فشل حذف المرفق",
+      "columns": {
+        "fileName": "اسم الملف",
+        "fileType": "النوع",
+        "fileSize": "الحجم",
+        "uploadedBy": "رُفع بواسطة",
+        "uploadedAt": "التاريخ",
+        "actions": "الإجراءات"
+      }
+    },
+    "dashboard": {
+      "title": "لوحة تحكم المعدات",
+      "subtitle": "حالة الأصول وتتبع الصيانة والصحة التشغيلية",
+      "stats": {
+        "total": "إجمالي المعدات",
+        "ready": "جاهز",
+        "needsMaintenance": "يحتاج صيانة",
+        "outOfService": "خارج الخدمة",
+        "upcomingPpms": "صيانة قادمة",
+        "overdueCalibrations": "معايرات متأخرة"
+      }
+    },
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "nameRequired": "الاسم (إنجليزي) مطلوب",
+      "nameArRequired": "الاسم (عربي) مطلوب",
+      "typeRequired": "نوع المعدة مطلوب",
+      "departmentRequired": "القسم مطلوب",
+      "locationRequired": "الموقع (إنجليزي) مطلوب",
+      "locationArRequired": "الموقع (عربي) مطلوب",
+      "manufacturerRequired": "الشركة المصنعة مطلوبة",
+      "modelRequired": "الموديل مطلوب",
+      "serialNumberRequired": "الرقم التسلسلي مطلوب",
+      "inServiceDateRequired": "تاريخ بدء الخدمة مطلوب",
+      "dateRequired": "التاريخ مطلوب",
+      "performedByRequired": "منفذ العملية مطلوب",
+      "inspectorRequired": "المفتش مطلوب",
+      "checklistRequired": "قائمة التحقق مطلوبة",
+      "equipmentRequired": "المعدة مطلوبة"
     }
   }
 }

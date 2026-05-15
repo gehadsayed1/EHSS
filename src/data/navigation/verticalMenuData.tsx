@@ -170,6 +170,42 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               ]
             },
             {
+              label:
+                (dictionary['navigation'] as any)?.module2_services['equipment-management'] || 'Equipment Management',
+              icon: 'ri-tools-fill',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['equipment-list'] || 'Equipment',
+                  href: '/operations-safety/equipment',
+                  icon: 'ri-tools-line',
+                  exactMatch: false,
+                  activeUrls: ['/operations-safety/equipment']
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['equipment-inspections'] || 'Inspections',
+                  href: '/operations-safety/equipment/inspections',
+                  icon: 'ri-file-search-line'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['equipment-ppms'] || 'PPMs',
+                  href: '/operations-safety/equipment/ppms',
+                  icon: 'ri-settings-3-line'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['equipment-calibrations'] || 'Calibrations',
+                  href: '/operations-safety/equipment/calibrations',
+                  icon: 'ri-scales-line'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['equipment-dashboard'] || 'Equipment Dashboard',
+                  href: '/operations-safety/equipment/dashboard',
+                  icon: 'ri-dashboard-line'
+                }
+              ]
+            },
+            {
               label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
               href: '/operations-safety/confined-spaces',
               icon: 'ri-door-closed-line'
@@ -178,11 +214,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
               href: '/operations-safety/emergency-evacuation',
               icon: 'ri-run-line'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
-              href: '/operations-safety/equipment-safety',
-              icon: 'ri-tools-fill'
             },
             {
               label:

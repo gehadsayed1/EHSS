@@ -10,7 +10,7 @@ import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
-import type { EquipmentStatistics } from '@/server/queries/dashboardStatisticsQueries'
+import type { EquipmentStatisticsDTO } from '@/types/equipment'
 
 const ProgressRow = ({
   label,
@@ -50,7 +50,7 @@ const ProgressRow = ({
 }
 
 const EquipmentDashboard = () => {
-  const [data, setData] = useState<EquipmentStatistics | null>(null)
+  const [data, setData] = useState<EquipmentStatisticsDTO | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -63,7 +63,9 @@ const EquipmentDashboard = () => {
     )
   }, [])
 
-  const total = data?.totalEquipment || 1
+  const total = data?.totalEquipments || 1
+  const outOfServiceTotal = (data?.damagedCount ?? 0) + (data?.expiredCount ?? 0)
+  const dueTotal = (data?.overdueCalibrations ?? 0) + (data?.upcomingPpms ?? 0)
 
   return (
     <Box sx={{ pb: 6 }}>
@@ -95,23 +97,23 @@ const EquipmentDashboard = () => {
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: 'Total Equipment', value: data?.totalEquipment ?? 0, icon: 'ri-tools-line', color: '#008FFB' },
+          { label: 'Total Equipment', value: data?.totalEquipments ?? 0, icon: 'ri-tools-line', color: '#008FFB' },
           {
-            label: 'Active Equipment',
-            value: data?.activeEquipment ?? 0,
+            label: 'Ready / Active',
+            value: data?.readyCount ?? 0,
             icon: 'ri-checkbox-circle-line',
             color: '#00E396'
           },
           {
-            label: 'Under Maintenance',
-            value: data?.underMaintenance ?? 0,
+            label: 'Needs Maintenance',
+            value: data?.needsMaintenanceCount ?? 0,
             icon: 'ri-settings-3-line',
             color: '#FEB019'
           },
-          { label: 'Out of Service', value: data?.outOfService ?? 0, icon: 'ri-close-circle-line', color: '#FF4560' },
+          { label: 'Out of Service', value: outOfServiceTotal, icon: 'ri-close-circle-line', color: '#FF4560' },
           {
-            label: 'Maintenance Due',
-            value: data?.maintenanceDue ?? 0,
+            label: 'Action Required',
+            value: dueTotal,
             icon: 'ri-alarm-warning-line',
             color: '#FF4560'
           }
@@ -131,17 +133,17 @@ const EquipmentDashboard = () => {
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
-                  <ProgressRow label='Active' value={data?.activeEquipment ?? 0} total={total} color='#00E396' />
+                  <ProgressRow label='Ready / Active' value={data?.readyCount ?? 0} total={total} color='#00E396' />
                   <ProgressRow
-                    label='Under Maintenance'
-                    value={data?.underMaintenance ?? 0}
+                    label='Needs Maintenance'
+                    value={data?.needsMaintenanceCount ?? 0}
                     total={total}
                     color='#FEB019'
                   />
-                  <ProgressRow label='Out of Service' value={data?.outOfService ?? 0} total={total} color='#FF4560' />
+                  <ProgressRow label='Out of Service' value={outOfServiceTotal} total={total} color='#FF4560' />
                   <ProgressRow
-                    label='Maintenance Due'
-                    value={data?.maintenanceDue ?? 0}
+                    label='Maintenance & Calibrations Due'
+                    value={dueTotal}
                     total={total}
                     color='#775DD0'
                   />
@@ -164,26 +166,26 @@ const EquipmentDashboard = () => {
                       variant='h2'
                       fontWeight={800}
                       color={
-                        (data?.activeEquipment ?? 0) / total > 0.7
+                        (data?.readyCount ?? 0) / total > 0.7
                           ? '#00E396'
-                          : (data?.activeEquipment ?? 0) / total > 0.4
+                          : (data?.readyCount ?? 0) / total > 0.4
                             ? '#FEB019'
                             : '#FF4560'
                       }
                     >
-                      {Math.round(((data?.activeEquipment ?? 0) / total) * 100)}%
+                      {Math.round(((data?.readyCount ?? 0) / total) * 100)}%
                     </Typography>
                     <Typography variant='body1' color='text.secondary' fontWeight={600}>
-                      Active Equipment Rate
+                      Ready / Active Rate
                     </Typography>
                   </>
                 )}
               </Box>
               <Box sx={{ mt: 3, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 {[
-                  { label: 'Active', value: data?.activeEquipment ?? 0, color: '#00E396' },
-                  { label: 'Maintenance', value: data?.underMaintenance ?? 0, color: '#FEB019' },
-                  { label: 'Out of Service', value: data?.outOfService ?? 0, color: '#FF4560' }
+                  { label: 'Ready', value: data?.readyCount ?? 0, color: '#00E396' },
+                  { label: 'Needs Maint.', value: data?.needsMaintenanceCount ?? 0, color: '#FEB019' },
+                  { label: 'Out of Service', value: outOfServiceTotal, color: '#FF4560' }
                 ].map(m => (
                   <Box
                     key={m.label}

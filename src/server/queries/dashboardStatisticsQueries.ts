@@ -44,11 +44,20 @@ export interface EquipmentStatistics {
 }
 
 export interface EnvironmentalStatistics {
-  totalReadings: number
-  compliantReadings: number
-  nonCompliantReadings: number
-  activeMonitoringPoints: number
-  [key: string]: unknown
+  totalCases: number
+  openCases: number
+  inProgressCases: number
+  completedCases: number
+  closedCases: number
+  totalRequirements: number
+  openRequirements: number
+  inProgressRequirements: number
+  completedRequirements: number
+  approvedRequirements: number
+  overdueRequirements: number
+  casesByType: Record<string, number>
+  completionPercentage: number
+  requirementsCompletionPercentage: number
 }
 
 export interface ObservationStatistics {

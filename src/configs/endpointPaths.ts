@@ -298,6 +298,113 @@ export const ENDPOINT_PATHS = {
     read: (id: string) => `/Notifications/${id}/read`,
     readAll: '/Notifications/read-all'
   },
+  // ── Equipment Module ─────────────────────────────────────────────────────────
+  // SOURCE OF TRUTH for all /Equipment/* endpoints.
+  // ALL services and server actions MUST import from here.
+  // NO raw string URLs allowed anywhere else in the Equipment domain.
+  equipment: {
+    // Equipment Types
+    types: {
+      /** GET /Equipment/types/paged — paginated admin list */
+      listPaged: '/Equipment/types/paged',
+      /** GET /Equipment/types — flat lookup list */
+      list: '/Equipment/types',
+      /** GET /Equipment/types/{id} */
+      detail: (id: string) => `/Equipment/types/${id}`,
+      /** POST /Equipment/types */
+      create: '/Equipment/types',
+      /** PUT /Equipment/types/{id} — full update */
+      update: (id: string) => `/Equipment/types/${id}`,
+      /** DELETE /Equipment/types/{id} */
+      delete: (id: string) => `/Equipment/types/${id}`,
+      /** PATCH /Equipment/types/{id}/toggle?isActive={boolean} — toggle only */
+      toggle: (id: string, isActive: boolean) => `/Equipment/types/${id}/toggle?isActive=${isActive}`
+    },
+    // Equipment (Assets)
+    assets: {
+      /** GET /Equipment/paged — paginated list */
+      listPaged: '/Equipment/paged',
+      /** GET /Equipment — flat list */
+      list: '/Equipment',
+      /** GET /Equipment/{id} */
+      detail: (id: string) => `/Equipment/${id}`,
+      /** POST /Equipment */
+      create: '/Equipment',
+      /** PUT /Equipment/{id} — full update (NO PATCH for equipment) */
+      update: (id: string) => `/Equipment/${id}`,
+      /** DELETE /Equipment/{id} */
+      delete: (id: string) => `/Equipment/${id}`,
+      /** GET /Equipment/generate-number */
+      generateNumber: '/Equipment/generate-number'
+    },
+    // Checklists
+    checklists: {
+      /** GET /Equipment/checklists/paged */
+      listPaged: '/Equipment/checklists/paged',
+      /** GET /Equipment/checklists */
+      list: '/Equipment/checklists',
+      /** GET /Equipment/checklists/{id} */
+      detail: (id: string) => `/Equipment/checklists/${id}`,
+      /** POST /Equipment/checklists */
+      create: '/Equipment/checklists',
+      /** PUT /Equipment/checklists/{id} */
+      update: (id: string) => `/Equipment/checklists/${id}`,
+      /** DELETE /Equipment/checklists/{id} */
+      delete: (id: string) => `/Equipment/checklists/${id}`
+    },
+    // Inspections — create + read only (no patch/put)
+    inspections: {
+      /** GET /Equipment/inspections/paged */
+      listPaged: '/Equipment/inspections/paged',
+      /** GET /Equipment/inspections */
+      list: '/Equipment/inspections',
+      /** GET /Equipment/inspections/{id} */
+      detail: (id: string) => `/Equipment/inspections/${id}`,
+      /** POST /Equipment/inspections */
+      create: '/Equipment/inspections'
+    },
+    // PPMs — create + complete action
+    ppms: {
+      /** GET /Equipment/ppms/paged */
+      listPaged: '/Equipment/ppms/paged',
+      /** GET /Equipment/ppms */
+      list: '/Equipment/ppms',
+      /** GET /Equipment/ppms/{id} */
+      detail: (id: string) => `/Equipment/ppms/${id}`,
+      /** POST /Equipment/ppms */
+      create: '/Equipment/ppms',
+      /** POST /Equipment/ppms/{id}/complete */
+      complete: (id: string) => `/Equipment/ppms/${id}/complete`
+    },
+    // Calibrations — create + read only
+    calibrations: {
+      /** GET /Equipment/calibrations/paged */
+      listPaged: '/Equipment/calibrations/paged',
+      /** GET /Equipment/calibrations */
+      list: '/Equipment/calibrations',
+      /** GET /Equipment/calibrations/{id} */
+      detail: (id: string) => `/Equipment/calibrations/${id}`,
+      /** POST /Equipment/calibrations */
+      create: '/Equipment/calibrations'
+    },
+    // Attachments — multipart upload + delete
+    attachments: {
+      /** GET /Equipment/{equipmentId}/attachments/paged */
+      listPaged: (equipmentId: string) => `/Equipment/${equipmentId}/attachments/paged`,
+      /** GET /Equipment/{equipmentId}/attachments */
+      list: (equipmentId: string) => `/Equipment/${equipmentId}/attachments`,
+      /** POST /Equipment/{equipmentId}/attachments — multipart/form-data */
+      upload: (equipmentId: string) => `/Equipment/${equipmentId}/attachments`,
+      /** DELETE /Equipment/attachments/{attachmentId} */
+      delete: (attachmentId: string) => `/Equipment/attachments/${attachmentId}`
+    },
+    // Statistics
+    statistics: {
+      /** GET /Equipment/statistics */
+      overview: '/Equipment/statistics'
+    }
+  },
+
   accidentRate: {
     calculate: 'https://project.demo.uvix10.com/SSMS/api/AccidentRate/calculate'
   },

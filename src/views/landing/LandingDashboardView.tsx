@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
@@ -1098,33 +1098,38 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               color='#00E396'
               gradient='linear-gradient(135deg,#00E396,#34D399)'
               href={`/${lang}/environmental/dashboard`}
-              status={n(s.environmental?.nonCompliantReadings) > 0 ? 'warning' : 'healthy'}
-              statusLabel={getStatusLabel(n(s.environmental?.nonCompliantReadings) > 0 ? 'warning' : 'healthy')}
+              status={n(s.environmental?.overdueRequirements) > 0 ? 'warning' : 'healthy'}
+              statusLabel={getStatusLabel(n(s.environmental?.overdueRequirements) > 0 ? 'warning' : 'healthy')}
               openDashboardLabel={openDashboardLabel}
-              mainValue={n(s.environmental?.totalReadings)}
-              mainLabel={tm.environmentalMonitoring?.mainLabel ?? 'Total Readings'}
+              mainValue={n(s.environmental?.totalCases)}
+              mainLabel={tm.environmentalMonitoring?.mainLabel ?? 'Total Cases'}
               kpis={[
                 {
-                  label: tm.environmentalMonitoring?.kpis?.compliantReadings ?? 'Compliant Readings',
-                  value: n(s.environmental?.compliantReadings),
+                  label: tm.environmentalMonitoring?.kpis?.completedCases ?? 'Completed Cases',
+                  value: n(s.environmental?.completedCases),
                   color: '#00E396'
                 },
                 {
-                  label: tm.environmentalMonitoring?.kpis?.nonCompliant ?? 'Non-Compliant',
-                  value: n(s.environmental?.nonCompliantReadings),
-                  color: '#FF4560'
+                  label: tm.environmentalMonitoring?.kpis?.openCases ?? 'Open Cases',
+                  value: n(s.environmental?.openCases),
+                  color: '#FEB019'
                 },
                 {
-                  label: tm.environmentalMonitoring?.kpis?.activeMonitoringPoints ?? 'Active Monitoring Points',
-                  value: n(s.environmental?.activeMonitoringPoints),
+                  label: tm.environmentalMonitoring?.kpis?.totalRequirements ?? 'Total Requirements',
+                  value: n(s.environmental?.totalRequirements),
                   color: '#008FFB'
+                },
+                {
+                  label: tm.environmentalMonitoring?.kpis?.overdueRequirements ?? 'Overdue Requirements',
+                  value: n(s.environmental?.overdueRequirements),
+                  color: '#FF4560'
                 }
               ]}
               bars={[
                 {
-                  label: tm.environmentalMonitoring?.bars?.complianceRate ?? 'Compliance Rate',
-                  value: n(s.environmental?.compliantReadings),
-                  total: n(s.environmental?.totalReadings) || 1,
+                  label: tm.environmentalMonitoring?.bars?.complianceRate ?? 'Completion Rate',
+                  value: n(s.environmental?.completedCases),
+                  total: n(s.environmental?.totalCases) || 1,
                   color: '#00E396'
                 }
               ]}

@@ -139,6 +139,12 @@
       "environmental-templates": "Case Templates",
       "environmental-case-types": "Case Types",
       "environmental-dashboard": "EHS Dashboard",
+      "equipment-management": "Equipment Management",
+      "equipment-list": "Equipment",
+      "equipment-inspections": "Inspections",
+      "equipment-ppms": "PPMs",
+      "equipment-calibrations": "Calibrations",
+      "equipment-dashboard": "Equipment Dashboard",
       "confined_spaces": "Confined Spaces Management",
       "emergency_evacuation": "Emergency & Evacuation Management",
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
@@ -2177,7 +2183,11 @@
           "assignment": "Assignment",
           "scheduling": "Scheduling",
           "configuration": "Configuration",
-          "configurationDesc": "Select inspection type and checklist"
+          "configurationDesc": "Select inspection type and checklist",
+          "checklist": "Checklist Selection",
+          "checklistSubtitle": "Choose the inspection checklist template",
+          "location": "Location & Assignment",
+          "locationSubtitle": "Specify where and when the inspection will take place"
         }
       },
       "actions": {
@@ -6432,6 +6442,434 @@
       "correctiveActionAr": "Corrective Action (AR)",
       "noRequirements": "No requirements added yet",
       "requirementNumber": "Requirement #"
+    }
+  },
+  "equipmentModule": {
+    "common": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "view": "View",
+      "refresh": "Refresh",
+      "noResults": "No Results Found",
+      "unexpectedError": "An unexpected error occurred",
+      "active": "Active",
+      "inactive": "Inactive",
+      "rowsPerPage": "Rows per page:",
+      "of": "of",
+      "yes": "Yes",
+      "no": "No",
+      "complete": "Complete",
+      "completed": "Completed",
+      "pending": "Pending",
+      "overdue": "Overdue",
+      "actions": "Actions",
+      "createdAt": "Created At",
+      "status": "Status",
+      "name": "Name",
+      "description": "Description"
+    },
+    "list": {
+      "title": "Equipment",
+      "subtitle": "Manage your equipment assets and lifecycle",
+      "newEquipment": "New Equipment",
+      "empty": {
+        "noResults": "No results found",
+        "noResultsHint": "Try adjusting your filters",
+        "noEquipment": "No equipment yet",
+        "noEquipmentHint": "Add your first equipment asset to get started",
+        "createFirst": "Add Equipment"
+      },
+      "snackbar": {
+        "createSuccess": "Equipment created successfully",
+        "updateSuccess": "Equipment updated successfully",
+        "deleteSuccess": "Equipment deleted successfully",
+        "deleteFailed": "Failed to delete equipment",
+        "error": "An error occurred"
+      }
+    },
+    "table": {
+      "columns": {
+        "equipmentNumber": "Number",
+        "name": "Name",
+        "type": "Type",
+        "department": "Department",
+        "location": "Location",
+        "status": "Status",
+        "warranty": "Warranty",
+        "nextPpm": "Next PPM",
+        "nextCalibration": "Next Calibration",
+        "actions": "Actions"
+      },
+      "empty": "No equipment found"
+    },
+    "filter": {
+      "label": "Filters",
+      "clearAll": "Clear All",
+      "search": "Search",
+      "searchPlaceholder": "Search equipment...",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "type": "Equipment Type",
+      "allTypes": "All Types",
+      "chips": {
+        "search": "Search",
+        "status": "Status",
+        "type": "Type"
+      }
+    },
+    "status": {
+      "ready": "Ready",
+      "needsMaintenance": "Needs Maintenance",
+      "outOfService": "Out of Service",
+      "all": "All Statuses"
+    },
+    "form": {
+      "createTitle": "Create Equipment",
+      "editTitle": "Edit Equipment",
+      "createSubtitle": "Register a new equipment asset",
+      "editSubtitle": "Update equipment information",
+      "sections": {
+        "identityTitle": "Equipment Identity",
+        "identitySubtitle": "Basic identification information",
+        "classificationTitle": "Classification",
+        "classificationSubtitle": "Type and department assignment",
+        "locationTitle": "Location",
+        "locationSubtitle": "Physical location of the equipment",
+        "maintenanceTitle": "Maintenance & Warranty",
+        "maintenanceSubtitle": "Service date and warranty status"
+      },
+      "fields": {
+        "nameEn": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "equipmentType": "Equipment Type",
+        "department": "Department",
+        "locationEn": "Location (English)",
+        "locationAr": "Location (Arabic)",
+        "manufacturer": "Manufacturer",
+        "model": "Model",
+        "serialNumber": "Serial Number",
+        "inServiceDate": "In-Service Date",
+        "isUnderWarranty": "Under Warranty",
+        "notesEn": "Notes (English)",
+        "notesAr": "Notes (Arabic)"
+      },
+      "actions": {
+        "create": "Create Equipment",
+        "creating": "Creating...",
+        "update": "Update Equipment",
+        "updating": "Updating...",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "createFailed": "Failed to create equipment",
+        "updateFailed": "Failed to update equipment",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "inspections": "Inspections",
+        "ppms": "PPMs",
+        "calibrations": "Calibrations",
+        "attachments": "Attachments"
+      },
+      "overview": {
+        "title": "Equipment Details",
+        "fields": {
+          "equipmentNumber": "Equipment Number",
+          "type": "Equipment Type",
+          "department": "Department",
+          "location": "Location",
+          "manufacturer": "Manufacturer",
+          "model": "Model",
+          "serialNumber": "Serial Number",
+          "inServiceDate": "In-Service Date",
+          "warranty": "Warranty",
+          "status": "Status",
+          "nextPpm": "Next PPM",
+          "nextCalibration": "Next Calibration",
+          "nextInspection": "Next Inspection",
+          "notes": "Notes"
+        }
+      },
+      "noData": "No data available"
+    },
+    "types": {
+      "page": {
+        "title": "Equipment Types",
+        "subtitle": "Manage equipment classification and lifecycle rules"
+      },
+      "list": {
+        "title": "Equipment Types",
+        "subtitle": "Define types that drive PPM, calibration, and inspection cycles",
+        "addNew": "Add Type",
+        "noItems": "No equipment types yet",
+        "noItemsHint": "Create your first equipment type to start classifying assets",
+        "columns": {
+          "name": "Name",
+          "ppmCycle": "PPM Cycle (days)",
+          "calibrationCycle": "Calibration Cycle (days)",
+          "requiresInspection": "Requires Inspection",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "delete": {
+          "title": "Delete Equipment Type",
+          "message": "Are you sure you want to delete this equipment type? This action cannot be undone.",
+          "success": "Equipment type deleted successfully",
+          "failed": "Failed to delete equipment type"
+        },
+        "snackbar": {
+          "created": "Equipment type created successfully",
+          "updated": "Equipment type updated successfully",
+          "toggleSuccess": "Status updated successfully",
+          "loadFailed": "Failed to load equipment types"
+        }
+      },
+      "form": {
+        "addTitle": "Add Equipment Type",
+        "editTitle": "Edit Equipment Type",
+        "subtitle": "Define lifecycle rules for this equipment category",
+        "nameEn": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "descriptionEn": "Description (English)",
+        "descriptionAr": "Description (Arabic)",
+        "ppmCycleDays": "PPM Cycle (days)",
+        "calibrationCycleDays": "Calibration Cycle (days)",
+        "requiresInspection": "Requires Inspection",
+        "inspectionCycleDays": "Inspection Cycle (days)",
+        "displayOrder": "Display Order",
+        "isActive": "Active"
+      }
+    },
+    "checklists": {
+      "page": {
+        "title": "Inspection Checklists",
+        "subtitle": "Manage inspection checklist templates"
+      },
+      "list": {
+        "title": "Inspection Checklists",
+        "subtitle": "Define checklist items used during equipment inspections",
+        "addNew": "Add Checklist",
+        "noItems": "No checklists yet",
+        "noItemsHint": "Create your first checklist to enable equipment inspections",
+        "columns": {
+          "name": "Name",
+          "equipmentType": "Equipment Type",
+          "itemsCount": "Items",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "delete": {
+          "title": "Delete Checklist",
+          "message": "Are you sure you want to delete this checklist? This action cannot be undone.",
+          "success": "Checklist deleted successfully",
+          "failed": "Failed to delete checklist"
+        },
+        "snackbar": {
+          "created": "Checklist created successfully",
+          "updated": "Checklist updated successfully",
+          "loadFailed": "Failed to load checklists"
+        }
+      },
+      "form": {
+        "addTitle": "Add Checklist",
+        "editTitle": "Edit Checklist",
+        "subtitle": "Define inspection items for this checklist",
+        "nameEn": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "descriptionEn": "Description (English)",
+        "descriptionAr": "Description (Arabic)",
+        "equipmentType": "Equipment Type",
+        "addItem": "Add Item",
+        "itemTextEn": "Item text (English)",
+        "itemTextAr": "Item text (Arabic)",
+        "isRequired": "Required",
+        "noItems": "No items yet. Click \"Add Item\" to start.",
+        "itemNumber": "Item #"
+      }
+    },
+    "inspections": {
+      "page": {
+        "title": "Equipment Inspections",
+        "subtitle": "View all inspection records across all equipment"
+      },
+      "list": {
+        "title": "Inspections",
+        "subtitle": "Track inspection history",
+        "addNew": "New Inspection",
+        "noItems": "No inspections found",
+        "columns": {
+          "inspectionNumber": "Number",
+          "equipment": "Equipment",
+          "checklist": "Checklist",
+          "inspector": "Inspector",
+          "date": "Date",
+          "result": "Result",
+          "actions": "Actions"
+        }
+      },
+      "form": {
+        "addTitle": "Create Inspection",
+        "subtitle": "Record a new equipment inspection",
+        "equipment": "Equipment",
+        "checklist": "Checklist",
+        "inspector": "Inspector",
+        "date": "Inspection Date",
+        "findings": "Findings (English)",
+        "findingsAr": "Findings (Arabic)",
+        "correctiveActions": "Corrective Actions (English)",
+        "correctiveActionsAr": "Corrective Actions (Arabic)",
+        "signature": "Inspector Signature",
+        "resultPass": "Pass",
+        "resultFail": "Fail",
+        "resultNA": "N/A",
+        "checklistItems": "Checklist Items",
+        "required": "* Required"
+      },
+      "result": {
+        "pass": "Pass",
+        "fail": "Fail",
+        "notApplicable": "N/A"
+      }
+    },
+    "ppms": {
+      "page": {
+        "title": "Preventive Maintenance (PPMs)",
+        "subtitle": "Track and manage all maintenance schedules"
+      },
+      "list": {
+        "title": "PPMs",
+        "subtitle": "Preventive and corrective maintenance records",
+        "addNew": "New PPM",
+        "noItems": "No PPMs found",
+        "columns": {
+          "ppmNumber": "Number",
+          "equipment": "Equipment",
+          "type": "Type",
+          "scheduledDate": "Scheduled",
+          "completedDate": "Completed",
+          "performedBy": "Performed By",
+          "status": "Status",
+          "actions": "Actions"
+        }
+      },
+      "form": {
+        "addTitle": "Create PPM",
+        "subtitle": "Schedule a new maintenance task",
+        "equipment": "Equipment",
+        "type": "PPM Type",
+        "scheduledDate": "Scheduled Date",
+        "performedBy": "Assigned To (Optional)",
+        "descriptionEn": "Description (English)",
+        "descriptionAr": "Description (Arabic)",
+        "partsReplaced": "Parts to Replace (Optional)",
+        "notes": "Notes (Optional)"
+      },
+      "complete": {
+        "dialogTitle": "Complete PPM",
+        "completedDate": "Completed Date",
+        "partsReplaced": "Parts Replaced",
+        "notes": "Notes",
+        "signature": "Signature",
+        "button": "Mark Complete",
+        "completing": "Completing...",
+        "success": "PPM completed successfully",
+        "failed": "Failed to complete PPM"
+      },
+      "types": {
+        "preventive": "Preventive",
+        "corrective": "Corrective"
+      }
+    },
+    "calibrations": {
+      "page": {
+        "title": "Calibrations",
+        "subtitle": "Track all equipment calibration records"
+      },
+      "list": {
+        "title": "Calibrations",
+        "subtitle": "Calibration history and upcoming schedules",
+        "addNew": "New Calibration",
+        "noItems": "No calibrations found",
+        "columns": {
+          "calibrationNumber": "Number",
+          "equipment": "Equipment",
+          "date": "Calibration Date",
+          "nextDate": "Next Date",
+          "performedBy": "Performed By",
+          "certificate": "Certificate",
+          "actions": "Actions"
+        }
+      },
+      "form": {
+        "addTitle": "Create Calibration",
+        "subtitle": "Record a new calibration event",
+        "equipment": "Equipment",
+        "calibrationDate": "Calibration Date",
+        "nextCalibrationDate": "Next Calibration Date (Optional)",
+        "performedBy": "Performed By",
+        "certificateNumber": "Certificate Number (Optional)",
+        "notes": "Notes (Optional)",
+        "signature": "Signature"
+      }
+    },
+    "attachments": {
+      "title": "Attachments",
+      "upload": "Upload File",
+      "uploading": "Uploading...",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "noAttachments": "No attachments yet",
+      "uploadSuccess": "File uploaded successfully",
+      "uploadFailed": "Failed to upload file",
+      "deleteSuccess": "Attachment deleted successfully",
+      "deleteFailed": "Failed to delete attachment",
+      "columns": {
+        "fileName": "File Name",
+        "fileType": "Type",
+        "fileSize": "Size",
+        "uploadedBy": "Uploaded By",
+        "uploadedAt": "Date",
+        "actions": "Actions"
+      }
+    },
+    "dashboard": {
+      "title": "Equipment Dashboard",
+      "subtitle": "Asset status, maintenance tracking, and operational health",
+      "stats": {
+        "total": "Total Equipment",
+        "ready": "Ready",
+        "needsMaintenance": "Needs Maintenance",
+        "outOfService": "Out of Service",
+        "upcomingPpms": "Upcoming PPMs",
+        "overdueCalibrations": "Overdue Calibrations"
+      }
+    },
+    "validation": {
+      "required": "This field is required",
+      "nameRequired": "Name (English) is required",
+      "nameArRequired": "Name (Arabic) is required",
+      "typeRequired": "Equipment type is required",
+      "departmentRequired": "Department is required",
+      "locationRequired": "Location (English) is required",
+      "locationArRequired": "Location (Arabic) is required",
+      "manufacturerRequired": "Manufacturer is required",
+      "modelRequired": "Model is required",
+      "serialNumberRequired": "Serial number is required",
+      "inServiceDateRequired": "In-service date is required",
+      "dateRequired": "Date is required",
+      "performedByRequired": "Performed by is required",
+      "inspectorRequired": "Inspector is required",
+      "checklistRequired": "Checklist is required",
+      "equipmentRequired": "Equipment is required"
     }
   }
 }
