@@ -79,7 +79,7 @@ const NavbarContent = () => {
         <NavToggle />
         {/* Hide Logo on Smaller screens */}
         {!isBreakpointReached && (
-          <Link href={getLocalizedUrl('/', locale as Locale)}>
+          <Link href={getLocalizedUrl('/dashboards/landing', locale as Locale)}>
             <Logo />
           </Link>
         )}

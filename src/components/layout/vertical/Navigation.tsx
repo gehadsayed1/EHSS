@@ -116,7 +116,7 @@ const Navigation = (props: Props) => {
     >
       {/* Nav Header including Logo & nav toggle icons  */}
       <NavHeader>
-        <Link href={getLocalizedUrl('/', locale as Locale)}>
+        <Link href={getLocalizedUrl('/dashboards/landing', locale as Locale)}>
           <Logo />
         </Link>
         {!(isCollapsed && !isHovered) && (

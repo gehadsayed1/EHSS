@@ -1,24 +1,35 @@
 /* eslint-disable */
 'use client'
 
-// React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
-import html2canvas from 'html2canvas'
-import jsPDF from 'jspdf'
+import {
+  Box,
+  Typography,
+  Button,
+  TextField,
+  InputAdornment,
+  Chip,
+  IconButton,
+  Tooltip,
+  CircularProgress,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TablePagination,
+  Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Snackbar,
+  Alert
+} from '@mui/material'
 
-// MUI Imports
-import Typography from '@mui/material/Typography'
-import LinearProgress from '@mui/material/LinearProgress'
-import TextField from '@mui/material/TextField'
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import type { TextFieldProps } from '@mui/material/TextField'
-import DialogContent from '@mui/material/DialogContent'
-import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
-
-// THird-party Imports
-import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   createColumnHelper,
@@ -35,54 +46,20 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// Type Imports
-import type { ButtonProps } from '@mui/material'
-import { Box, Button, Chip, CircularProgress, IconButton, Skeleton, TablePagination } from '@mui/material'
-
-import type { ThemeColor } from '@core/types'
-
-// Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
-
-// Style Imports
-import tableStyles from '@core/styles/table.module.css'
-import InspectionChecklistForm from './InspectionChecklistForm'
-import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { useParams } from 'next/navigation'
 import { useDictionary } from '@/contexts/DictionaryContext'
+
+import InspectionChecklistForm from './InspectionChecklistForm'
+import InspectionChecklistItemsSettings from './InspectionChecklistItemsSettings'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
+
 import type {
-  InspectionChecklistsDataType,
-  InspectionTypesDataType
+  InspectionChecklistsDataType
 } from '@/services/operations-safety-services/inspections'
 import {
   deleteInspectionChecklist,
-  deleteInspectionType,
-  getInspectionChecklists,
-  getInspectionTypes
+  getInspectionChecklists
 } from '@/services/operations-safety-services/inspections'
-import InspectionChecklistItemsSettings from './InspectionChecklistItemsSettings'
-import { useParams } from 'next/navigation'
-import { Clock, Eye, Plus, SquarePen, Trash2, User } from 'lucide-react'
-import { useToast } from '../../useToast'
-
-// type InspectionResponseDataType {
-//   id: number
-//   inspectionNumber: string
-//   type: string
-//   location: string
-//   Inspector: string
-//   date: string
-//   status: string
-// }
-// type InspectionDataType = {
-//   id: number
-//   inspectionNumber: string
-//   type: string
-//   location: string
-//   inspector: string
-//   date: string
-//   status: string
-// }
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -93,154 +70,22 @@ declare module '@tanstack/table-core' {
   }
 }
 
-// const inspectionsTable: InspectionDataType[] = [
-//   {
-//     id: 1,
-//     inspectionNumber: 'INS-001',
-//     type: 'Safety Guidelines',
-//     location: 'Warehouse A',
-//     inspector: 'Ahmed Ali',
-//     date: '2026-03-01',
-//     status: 'Completed'
-//   },
-//   {
-//     id: 2,
-//     inspectionNumber: 'INS-002',
-//     type: 'HR Compliance',
-//     location: 'Head Office',
-//     inspector: 'Sara Mohamed',
-//     date: '2026-02-20',
-//     status: 'In Progress'
-//   },
-//   {
-//     id: 3,
-//     inspectionNumber: 'INS-003',
-//     type: 'Data Privacy',
-//     location: 'IT Department',
-//     inspector: 'Omar Hassan',
-//     date: '2026-01-15',
-//     status: 'Pending'
-//   }
-// ]
-
-// Vars
-// const projectTable: ProjectListDataType[] = [
-//   {
-//     id: 1,
-//     hours: '18:42',
-//     progressValue: 78,
-//     totalTask: '122/240',
-//     progressColor: 'success',
-//     projectType: 'React Project',
-//     projectTitle: 'BGC eCommerce App',
-//     img: '/images/logos/react-bg.png'
-//   },
-//   {
-//     id: 2,
-//     hours: '20:42',
-//     progressValue: 18,
-//     totalTask: '9/56',
-//     progressColor: 'error',
-//     projectType: 'Figma Project',
-//     projectTitle: 'Falcon Logo Design',
-//     img: '/images/logos/figma-bg.png'
-//   },
-//   {
-//     id: 3,
-//     hours: '120:87',
-//     progressValue: 62,
-//     totalTask: '290/320',
-//     progressColor: 'primary',
-//     projectType: 'VueJs Project',
-//     projectTitle: 'Dashboard Design',
-//     img: '/images/logos/vue-bg.png'
-//   },
-//   {
-//     id: 4,
-//     hours: '89:19',
-//     progressValue: 8,
-//     totalTask: '7/63',
-//     progressColor: 'error',
-//     projectType: 'Xamarin Project',
-//     projectTitle: 'Foodista Mobile App',
-//     img: '/images/icons/mobile-bg.png'
-//   },
-//   {
-//     id: 5,
-//     hours: '230:10',
-//     progressValue: 49,
-//     totalTask: '120/186',
-//     progressColor: 'warning',
-//     projectType: 'Python Project',
-//     projectTitle: 'Dojo React Project',
-//     img: '/images/logos/python-bg.png'
-//   },
-//   {
-//     id: 6,
-//     hours: '342:41',
-//     progressValue: 92,
-//     totalTask: '99/109',
-//     progressColor: 'success',
-//     projectType: 'Sketch Project',
-//     projectTitle: 'Blockchain Website',
-//     img: '/images/logos/sketch-bg.png'
-//   },
-//   {
-//     id: 7,
-//     hours: '12:45',
-//     progressValue: 88,
-//     totalTask: '98/110',
-//     progressColor: 'success',
-//     projectType: 'HTML Project',
-//     projectTitle: 'Hoffman Website',
-//     img: '/images/logos/html-bg.png'
-//   }
-// ]
-
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
-
-  // Return if the item should be filtered in/out
+  addMeta({ itemRank })
   return itemRank.passed
 }
 
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
-}
-
-// Column Definitions
-//const columnHelper = createColumnHelper<ProjectListDataType>()
+const makeFieldSx = (active: boolean) => ({
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '12px',
+    bgcolor: active ? 'primary.lighter' : 'transparent',
+    '& fieldset': { borderColor: active ? 'primary.light' : 'divider', borderWidth: active ? '2px' : '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' }
+  },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+})
 
 const InspectionChecklistsListTable = () => {
   const { lang } = useParams()
@@ -249,34 +94,40 @@ const InspectionChecklistsListTable = () => {
 
   const langValue = Array.isArray(lang) ? lang[0] : lang
 
-  const { showToast, ToastElement } = useToast()
-
-  const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
-    children,
-    color,
-    variant
-  })
-
-  // States
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
-  const [checklistToDelete, setChecklistToDelete] = useState<{ id: string; name: string } | null>(null)
-  const [deleting, setDeleting] = useState(false) // حالة تحميل أثناء الحذف
-
-  const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<InspectionChecklistsDataType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const columnHelper = createColumnHelper<InspectionChecklistsDataType>()
 
-  const [pagination, setPagination] = useState({
-    pageIndex: 0,
-    pageSize: 7
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 7 })
+  const [totalCount, setTotalCount] = useState(0)
+
+  const [formOpen, setFormOpen] = useState(false)
+  const [formMode, setFormMode] = useState<'add' | 'edit'>('add')
+  const [formInitialData, setFormInitialData] = useState<InspectionChecklistsDataType | null>(null)
+
+  const [viewItemsOpen, setViewItemsOpen] = useState(false)
+  const [viewItemsId, setViewItemsId] = useState<string>('')
+  const [viewItemsName, setViewItemsName] = useState<string>('')
+
+  const [printModalOpen, setPrintModalOpen] = useState(false)
+
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean
+    item: { id: string; name: string } | null
+    deleting: boolean
+  }>({ open: false, item: null, deleting: false })
+
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
   })
 
-  const [totalCount, setTotalCount] = useState(0)
+  const showSnackbar = (message: string, severity: 'success' | 'error') =>
+    setSnackbar({ open: true, message, severity })
 
   const fetchInspectionChecklists = async () => {
     setLoading(true)
@@ -292,7 +143,7 @@ const InspectionChecklistsListTable = () => {
       setTotalCount(response.totalCount || 0)
     } catch (error) {
       console.error('Failed to fetch inspection checklists', error)
-      setError('حدث خطأ أثناء جلب البيانات')
+      showSnackbar('حدث خطأ أثناء جلب البيانات', 'error')
     } finally {
       setLoading(false)
     }
@@ -302,47 +153,31 @@ const InspectionChecklistsListTable = () => {
     fetchInspectionChecklists()
   }, [globalFilter, pagination.pageIndex, pagination.pageSize])
 
-  const confirmDelete = (id: string, name: string) => {
-    setChecklistToDelete({ id, name })
-    setOpenDeleteDialog(true)
-  }
-
   const handleDeleteInspectionChecklist = async () => {
-    if (!checklistToDelete) return
-    setDeleting(true)
+    if (!deleteDialog.item) return
+    setDeleteDialog(d => ({ ...d, deleting: true }))
     try {
-      await deleteInspectionChecklist(checklistToDelete.id)
+      await deleteInspectionChecklist(deleteDialog.item.id)
+      showSnackbar('تم الحذف بنجاح', 'success')
       fetchInspectionChecklists()
-      setOpenDeleteDialog(false)
+      setDeleteDialog({ open: false, item: null, deleting: false })
     } catch (error) {
       console.error('Failed to delete inspection checklist', error)
-      showToast('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم', 'error')
-    } finally {
-      setDeleting(false)
-      setChecklistToDelete(null)
+      showSnackbar('فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم', 'error')
+      setDeleteDialog(d => ({ ...d, deleting: false }))
     }
   }
-
-  const EditButton = ({ onClick }: { onClick?: () => void }) => (
-    <IconButton onClick={onClick}>
-      <SquarePen size={20} className='text-blue-500 hover:text-blue-700' />{' '}
-    </IconButton>
-  )
 
   const columns = useMemo<ColumnDef<InspectionChecklistsDataType, any>[]>(
     () => [
       columnHelper.accessor('nameAr', {
         header: dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-list'],
         cell: ({ row }) => (
-          <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
+          <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem', fontWeight: 600 }}>
             {langValue === 'ar' ? row.original.nameAr : row.original.name}
           </Typography>
         )
       }),
-      // columnHelper.accessor('description', {
-      //   header: dictionary['module_2'].settings['inspection-checklists']['inspection-checklist-description'],
-      //   cell: ({ row }) => <Typography color='text.primary'>{row.original.description}</Typography>
-      // }),
       columnHelper.accessor('source', {
         header: dictionary['module_2'].settings['inspection-checklists']['inspection-checklist-source'],
         cell: ({ row }) => (
@@ -351,19 +186,11 @@ const InspectionChecklistsListTable = () => {
           </Typography>
         )
       }),
-      // columnHelper.accessor('itemsCount', {
-      //   header: dictionary['module_2'].settings['inspection-checklists']['inspection-checklist-items-count'],
-      //   cell: ({ row }) => (
-      //     <div className='flex items-center justify-center w-fit h-[28px] px-2.5 rounded-md bg-[var(--mui-palette-primary-lighterOpacity)] text-[var(--mui-palette-primary-main)] font-bold text-xs border border-[var(--mui-palette-primary-main)]/10'>
-      //       {row.original.itemsCount}
-      //     </div>
-      //   )
-      // }),
       columnHelper.accessor('createdByName', {
         header: dictionary['module_2'].settings['inspection-checklists']['created-by'],
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <User size={18} className='text-slate-400' strokeWidth={2.5} />
+            <i className='ri-user-line' style={{ fontSize: 16, color: 'var(--mui-palette-text-secondary)' }} />
             <Typography color='text.primary' variant='body2' sx={{ fontWeight: 500 }}>
               {row.original.createdByName}
             </Typography>
@@ -379,15 +206,13 @@ const InspectionChecklistsListTable = () => {
 
           return (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              {/* 2. كتابة الـ JSX مرة واحدة فقط واستخدام المتغيرات الديناميكية */}
-              <Typography variant='body2' sx={{ fontWeight: '600', color: 'text.primary' }}>
+              <Typography variant='body2' sx={{ fontWeight: 600, color: 'text.primary' }}>
                 {dateObj.toLocaleDateString(currentLocale, {
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric'
                 })}
               </Typography>
-
               <Typography
                 variant='caption'
                 sx={{
@@ -397,7 +222,7 @@ const InspectionChecklistsListTable = () => {
                   gap: 0.25
                 }}
               >
-                <Clock size={14} strokeWidth={2.5} />
+                <i className='ri-time-line' style={{ fontSize: 12 }} />
                 {dateObj.toLocaleTimeString(currentLocale, {
                   hour: '2-digit',
                   minute: '2-digit',
@@ -418,40 +243,58 @@ const InspectionChecklistsListTable = () => {
                 : dictionary['module_2'].settings['inspection-checklists']['not-active']
             }
             size='small'
-            variant='outlined'
-            color={row.original.isActive ? 'success' : 'error'}
+            color={row.original.isActive ? 'success' : 'default'}
+            sx={{ fontWeight: 600, fontSize: '0.72rem' }}
           />
         )
       }),
       columnHelper.display({
         id: 'action',
-        header: `${dictionary['navigation'].actions}`,
+        header: () => <Box sx={{ textAlign: 'center' }}>{dictionary['navigation'].actions}</Box>,
         cell: ({ row }) => (
-          <div className='flex items-center'>
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                onClick: () => {},
-                children: <Eye size={24} />
-              }}
-              dialog={InspectionChecklistItemsSettings}
-              dialogProps={{
-                checklistId: row.original.id,
-                checklistName: lang === 'ar' ? row.original.nameAr : row.original.name
-              }}
-            />
-
-            <OpenDialogOnElementClick
-              element={EditButton}
-              elementProps={{}}
-              dialog={InspectionChecklistForm}
-              dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspectionChecklists() }}
-            />
-
-            <IconButton onClick={() => confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)}>
-              <Trash2 size={22} className='text-red-500' />{' '}
-            </IconButton>
-          </div>
+          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+            <Tooltip title={t('view-items', 'View Items')}>
+              <IconButton
+                size='small'
+                color='primary'
+                onClick={() => {
+                  setViewItemsId(row.original.id)
+                  setViewItemsName(langValue === 'ar' ? row.original.nameAr : row.original.name)
+                  setViewItemsOpen(true)
+                }}
+              >
+                <i className='ri-eye-line' style={{ fontSize: 16 }} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={t('edit', 'Edit')}>
+              <IconButton
+                size='small'
+                color='primary'
+                onClick={() => {
+                  setFormMode('edit')
+                  setFormInitialData(row.original)
+                  setFormOpen(true)
+                }}
+              >
+                <i className='ri-edit-line' style={{ fontSize: 16 }} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={t('delete', 'Delete')}>
+              <IconButton
+                size='small'
+                color='error'
+                onClick={() =>
+                  setDeleteDialog({
+                    open: true,
+                    item: { id: row.original.id, name: langValue === 'ar' ? row.original.nameAr : row.original.name },
+                    deleting: false
+                  })
+                }
+              >
+                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
         ),
         enableSorting: false
       })
@@ -459,72 +302,18 @@ const InspectionChecklistsListTable = () => {
     []
   )
 
-  // Hooks
-  /* const columns = useMemo<ColumnDef<ProjectListDataType, any>[]>(
-    () => [
-      columnHelper.accessor('projectTitle', {
-        header: 'Project',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <CustomAvatar src={row.original.img} size={34} />
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.projectTitle}
-              </Typography>
-              <Typography variant='body2'>{row.original.projectType}</Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('totalTask', {
-        header: 'Total Task',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.totalTask}</Typography>
-      }),
-      columnHelper.accessor('progressValue', {
-        header: 'Progress',
-        cell: ({ row }) => (
-          <>
-            <Typography color='text.primary'>{`${row.original.progressValue}%`}</Typography>
-            <LinearProgress
-              color={row.original.progressColor}
-              value={row.original.progressValue}
-              variant='determinate'
-              className='is-full'
-            />
-          </>
-        )
-      }),
-      columnHelper.accessor('hours', {
-        header: 'Hours',
-        cell: ({ row }) => <Typography>{row.original.hours}</Typography>
-      })
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  ) */
-
   const table = useReactTable({
     data,
     columns,
     manualFiltering: true,
     manualPagination: true,
     rowCount: totalCount,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
-    state: {
-      rowSelection,
-      globalFilter,
-      pagination
-    },
-
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    filterFns: { fuzzy: fuzzyFilter },
+    state: { globalFilter, pagination },
     onPaginationChange: setPagination,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -533,197 +322,353 @@ const InspectionChecklistsListTable = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  //EXPORT PDF
-  const handleExportPDF = async () => {
-    if (!tableRef.current) return
-
-    const canvas = await html2canvas(tableRef.current, {
-      scale: 2
-    })
-
-    const imgData = canvas.toDataURL('image/png')
-
-    const pdf = new jsPDF('p', 'mm', 'a4')
-
-    const pageWidth = 210
-    const pageHeight = 297
-
-    const imgWidth = pageWidth
-    const imgHeight = (canvas.height * imgWidth) / canvas.width
-
-    let heightLeft = imgHeight
-    let position = 0
-
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-    heightLeft -= pageHeight
-
-    //TOO LONNG TABLE
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight
-      pdf.addPage()
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-      heightLeft -= pageHeight
-    }
-
-    pdf.save('table.pdf')
+  const t = (key: string, fallback: string) => {
+    const dict = dictionary['module_2'].settings['inspection-checklists'] as unknown as Record<string, string>
+    return dict[key] ?? fallback
   }
 
-  return (
-    <Card sx={{ boxShadow: 0, width: '100%' }}>
-      <div className='flex justify-start gap-2 my-2'>
-        <OpenDialogOnElementClick
-          element={Button}
-          elementProps={{
-            ...buttonProps(
-              dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist'],
-              'primary',
-              'contained'
-            ),
-            className: 'h-full min-w-[140px]',
-            startIcon: <Plus size={20} />
-          }}
-          dialog={InspectionChecklistForm}
-          dialogProps={{ mode: 'add', onSuccess: () => fetchInspectionChecklists() }}
-        />
-      </div>
-      <CardHeader
-        className='flex flex-wrap gap-4'
-        action={
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-search']}
-              className='min-w-[200px]'
-            />
+  const shared = (key: string, fallback: string) => {
+    const dict = dictionary['shared'] as unknown as Record<string, string>
+    return dict[key] ?? fallback
+  }
 
-            <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                  startIcon: <i className='ri-upload-2-line' />,
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={PrintTableModal}
-                dialogProps={{ tableRef: tableRef }}
+  const activeFilterCount = globalFilter ? 1 : 0
+
+  return (
+    <Box>
+      {/* Page header */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
+        <Box>
+          <Typography variant='h5' fontWeight={700} color='text.primary'>
+            {dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-title']}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+            {t('inspection-checklists-subtitle', 'Manage inspection checklists')}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setFormMode('add')
+              setFormInitialData(null)
+              setFormOpen(true)
+            }}
+            sx={{
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+            }}
+          >
+            {dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist']}
+          </Button>
+          <Button
+            variant='outlined'
+            color='secondary'
+            startIcon={<i className='ri-upload-2-line' />}
+            onClick={() => setPrintModalOpen(true)}
+            sx={{ borderRadius: '12px' }}
+          >
+            {dictionary['shared'].Export}
+          </Button>
+        </Box>
+      </Box>
+
+      {/* Filters */}
+      <Box
+        sx={{
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: '16px',
+          p: 2.5,
+          mb: 3,
+          bgcolor: 'background.paper'
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <i className='ri-filter-3-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+            <Typography variant='subtitle2' fontWeight={600}>
+              {t('filter-label', 'Filters')}
+            </Typography>
+            {activeFilterCount > 0 && (
+              <Chip
+                label={activeFilterCount}
+                size='small'
+                color='primary'
+                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
               />
-            </div>
-          </div>
-        }
-      />
-      <div className='overflow-x-auto' ref={tableRef}>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
+            )}
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            {activeFilterCount > 0 && (
+              <Button
+                size='small'
+                variant='text'
+                color='error'
+                onClick={() => setGlobalFilter('')}
+                sx={{ fontSize: '0.75rem' }}
+              >
+                {t('clear-all', 'Clear all')}
+              </Button>
+            )}
+            <Tooltip title={shared('Refresh', 'Refresh')}>
+              <IconButton size='small' onClick={fetchInspectionChecklists} disabled={loading}>
+                <i className='ri-refresh-line' style={{ fontSize: 16 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+          <TextField
+            size='small'
+            placeholder={dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-search']}
+            value={globalFilter}
+            onChange={e => {
+              setGlobalFilter(e.target.value)
+              setPagination(p => ({ ...p, pageIndex: 0 }))
+            }}
+            sx={{ ...makeFieldSx(!!globalFilter), minWidth: 220, flex: 1 }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position='start'>
+                    <i
+                      className='ri-search-line'
+                      style={{ fontSize: 16, color: 'var(--mui-palette-text-secondary)' }}
+                    />
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
+        </Box>
+      </Box>
+
+      {/* Table */}
+      <Paper
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '16px', overflow: 'hidden' }}
+      >
+        <TableContainer>
+          <Table size='small'>
+            <TableHead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <TableRow key={headerGroup.id} sx={{ bgcolor: 'action.hover' }}>
+                  {headerGroup.headers.map(header => (
+                    <TableCell
+                      key={header.id}
+                      sx={{ fontWeight: 700, fontSize: '0.8rem', py: 1.5 }}
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, justifyContent: header.column.id === 'action' ? 'center' : 'flex-start', cursor: header.column.getCanSort() ? 'pointer' : 'default' }}>
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {{
-                            asc: <i className='ri-arrow-up-s-line text-xl' />,
-                            desc: <i className='ri-arrow-down-s-line text-xl' />
+                            asc: <i className='ri-arrow-up-s-line' style={{ fontSize: 18 }} />,
+                            desc: <i className='ri-arrow-down-s-line' style={{ fontSize: 18 }} />
                           }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {loading ? (
-            [...Array(pagination.pageSize)].map((_, index) => (
-              <tr key={`skeleton-${index}`}>
-                {columns.map((_, colIndex) => (
-                  <td key={`col-${colIndex}`}>
-                    <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
-                  </td>
-                ))}
-              </tr>
-            ))
-          ) : error ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-4'>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                    <i className='ri-error-warning-line text-xl text-[var(--mui-palette-error-main)]' />
-                    <Typography
-                      variant='body2'
+                        </Box>
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHead>
+            <TableBody>
+              {loading && data.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={table.getVisibleFlatColumns().length} align='center' sx={{ py: 6 }}>
+                    <CircularProgress size={32} />
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={table.getVisibleFlatColumns().length} align='center' sx={{ py: 6 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                      <i
+                        className='ri-error-warning-line'
+                        style={{ fontSize: 20, color: 'var(--mui-palette-error-main)' }}
+                      />
+                      <Typography variant='body2' sx={{ color: 'error.main', fontWeight: 500 }}>
+                        {error}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ) : data.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={table.getVisibleFlatColumns().length} align='center' sx={{ py: 6 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                      <i
+                        className='ri-list-check-3'
+                        style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }}
+                      />
+                      <Typography variant='body2' color='text.secondary' fontWeight={600}>
+                        {dictionary['shared'].No_data_available}
+                      </Typography>
+                      <Typography variant='caption' color='text.disabled'>
+                        {t('no-items-hint', 'Start by adding your first checklist')}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table
+                  .getRowModel()
+                  .rows.map(row => (
+                    <TableRow
+                      key={row.id}
+                      hover
                       sx={{
-                        color: 'error.main',
-                        fontWeight: 500
+                        opacity: loading ? 0.6 : 1,
+                        transition: 'opacity 0.2s',
+                        '&:last-child td': { borderBottom: 0 }
                       }}
                     >
-                      {error}
-                    </Typography>
-                  </Box>
-                </td>
-              </tr>
-            </tbody>
-          ) : table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  {dictionary['shared'].No_data_available}
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
                       {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        <TableCell key={cell.id} sx={{ py: 1.5 }}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
                       ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
+                    </TableRow>
+                  ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          component='div'
+          count={totalCount}
+          page={pagination.pageIndex}
+          rowsPerPage={pagination.pageSize}
+          onPageChange={(_, page) => table.setPageIndex(page)}
+          onRowsPerPageChange={e => {
+            table.setPageSize(Number(e.target.value))
+          }}
+          rowsPerPageOptions={[5, 7, 10, 25]}
+          labelRowsPerPage={'Rows per page'}
+          labelDisplayedRows={({ from, to, count }) =>
+            `${from}–${to} ${dictionary['shared']?.of ?? 'of'} ${count !== -1 ? count : `more than ${to}`}`
+          }
+          sx={{ borderTop: '1px solid', borderColor: 'divider' }}
+        />
+      </Paper>
+
+      {/* Form dialog (add/edit) */}
+      <InspectionChecklistForm
+        open={formOpen}
+        setOpen={setFormOpen}
+        mode={formMode}
+        initialData={formInitialData as any}
+        onSuccess={() => {
+          showSnackbar(
+            formMode === 'add' ? 'تمت الإضافة بنجاح' : 'تم التحديث بنجاح',
+            'success'
+          )
+          fetchInspectionChecklists()
+        }}
+      />
+
+      {/* View items dialog */}
+      <InspectionChecklistItemsSettings
+        open={viewItemsOpen}
+        setOpen={setViewItemsOpen}
+        checklistId={viewItemsId}
+        checklistName={viewItemsName}
+      />
+
+      {/* Delete confirmation dialog */}
+      <Dialog
+        open={deleteDialog.open}
+        onClose={() => !deleteDialog.deleting && setDeleteDialog({ open: false, item: null, deleting: false })}
+        maxWidth='xs'
+        fullWidth
+        slotProps={{ paper: { sx: { borderRadius: '16px' } } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          {t('delete-title', 'Delete Checklist')}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {t('delete-message', 'Are you sure you want to delete this checklist?')}
+          </DialogContentText>
+          {deleteDialog.item && (
+            <Box
+              sx={{
+                mt: 2,
+                p: 1.5,
+                borderRadius: '10px',
+                bgcolor: 'warning.lighter',
+                border: '1px solid',
+                borderColor: 'warning.light'
+              }}
+            >
+              <Typography variant='body2' color='warning.dark' fontWeight={600}>
+                {deleteDialog.item.name}
+              </Typography>
+            </Box>
           )}
-        </table>
-      </div>
-      <TablePagination
-        rowsPerPageOptions={[5, 7, 10, 25]}
-        component='div'
-        className='border-t'
-        count={totalCount}
-        rowsPerPage={pagination.pageSize}
-        page={pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => {
-          table.setPageSize(Number(e.target.value))
-        }}
-        // // التخصيص للعربية (اختياري)
-        // labelRowsPerPage={dictionary['shared']?.Rows_per_page || 'Rows per page:'}
-        // labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`}
-      />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button
+            variant='outlined'
+            onClick={() => setDeleteDialog({ open: false, item: null, deleting: false })}
+            disabled={deleteDialog.deleting}
+            sx={{ borderRadius: '10px' }}
+          >
+            {dictionary['module_2'].settings['inspection-checklists'].cancel}
+          </Button>
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleDeleteInspectionChecklist}
+            disabled={deleteDialog.deleting}
+            startIcon={deleteDialog.deleting ? <CircularProgress size={14} color='inherit' /> : undefined}
+            sx={{ borderRadius: '10px' }}
+          >
+            {deleteDialog.deleting
+              ? dictionary['module_2'].settings['inspection-checklists'].saving
+              : t('delete', 'Delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
-      <DeleteConfirmDialog
-        open={openDeleteDialog}
-        itemName={checklistToDelete?.name ?? ''}
-        deleting={deleting}
-        onClose={() => setOpenDeleteDialog(false)}
-        onConfirm={handleDeleteInspectionChecklist}
-      />
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          sx={{ borderRadius: '12px' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
 
-      {ToastElement}
-    </Card>
+      {/* Print/Export modal */}
+      <PrintTableModal
+        open={printModalOpen}
+        setOpen={setPrintModalOpen}
+        onClose={() => setPrintModalOpen(false)}
+        tableRef={tableRef}
+      />
+    </Box>
   )
 }
 

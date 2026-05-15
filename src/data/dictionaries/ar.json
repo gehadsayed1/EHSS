@@ -2151,7 +2151,11 @@
           "basic": "المعلومات الأساسية",
           "basicInfo": "المعلومات الأساسية",
           "basicInfoDesc": "أدخل اسم القالب والوصف",
+          "checklist": "اختيار قائمة التحقق",
+          "checklistSubtitle": "اختر قالب قائمة التحقق للتفتيش",
           "details": "تفاصيل التفتيش",
+          "location": "الموقع والتعيين",
+          "locationSubtitle": "حدد مكان وموعد تنفيذ التفتيش",
           "assignment": "التعيين",
           "scheduling": "الجدولة",
           "configuration": "الإعدادات",
@@ -2442,7 +2446,13 @@
         "save": "حفظ",
         "saving": "جاري الحفظ...",
         "cancel": "إلغاء",
-        "active-status": "حالة النشاط"
+        "active-status": "حالة النشاط",
+        "form-add-subtitle": "املأ تفاصيل قائمة التفتيش",
+        "form-edit-subtitle": "قم بتحديث تفاصيل قائمة التفتيش",
+        "form-identity-section": "الهوية",
+        "form-identity-section-subtitle": "اسم قائمة التفتيش بالعربية والإنجليزية",
+        "form-description-section": "الوصف",
+        "form-description-section-subtitle": "وصف اختياري باللغتين"
       }
     },
     "workPermits": {

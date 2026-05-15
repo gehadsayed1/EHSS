@@ -35,6 +35,7 @@ import {
   MenuItem
 } from '@mui/material'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
+import { useSSRSafeDate } from '@/utils/dateFormat'
 import { getCaseTypesPaged } from '@/services/operations-safety-services/environmental'
 import type { CaseTypeDetailType } from '@/services/operations-safety-services/environmental'
 import { deleteCaseTypeAction } from '@/server/actions/environmentalCaseTypeActions'
@@ -188,6 +189,7 @@ const CaseTypeListTable = ({ initialData }: Props) => {
   ]
 
   const activeFilterCount = (search ? 1 : 0) + (isActiveFilter !== '' ? 1 : 0)
+  const { formatDate } = useSSRSafeDate()
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 } }}>
@@ -396,7 +398,11 @@ const CaseTypeListTable = ({ initialData }: Props) => {
                     </TableCell>
                     <TableCell sx={{ py: 1.5 }}>
                       <Typography variant='caption' color='text.secondary'>
-                        {new Date(row.createdAt).toLocaleDateString()}
+                        {formatDate(new Date(row.createdAt), 'en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric'
+                        })}
                       </Typography>
                     </TableCell>
                     <TableCell sx={{ py: 1.5 }} align='right'>

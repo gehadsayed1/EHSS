@@ -5,17 +5,6 @@ import type { getDictionary } from '@/utils/getDictionary'
 const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>): VerticalMenuDataType[] => {
   return [
     {
-      label: (dictionary['navigation'] as any)?.dashboards || 'Dashboards',
-      icon: 'ri-home-smile-line',
-      children: [
-        {
-          label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',
-          href: '/dashboards/landing',
-          icon: 'ri-line-chart-line'
-        }
-      ]
-    },
-    {
       label: (dictionary['navigation'] as any)?.modules || 'EHSS Modules',
       isSection: true,
       children: [
