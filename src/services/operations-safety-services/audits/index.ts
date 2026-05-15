@@ -36,15 +36,27 @@ export const getAuditById = async (id: string | number): Promise<AuditDataType> 
 }
 
 export const createAudit = async (payload: CreateAuditModel): Promise<AuditDataType> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.base, payload)
+  try {
+    // NOTE: This endpoint is unconfirmed by backend.
+    // Assuming /paged or / is the base. Using standard POST pattern.
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.base, payload)
 
-  return response.data
+    return response.data
+  } catch (error) {
+    console.error('Error creating audit:', error)
+    throw error
+  }
 }
 
-export const updateAudit = async (id: string | number, payload: UpdateAuditModel): Promise<AuditDataType> => {
-  const response = await axiosInstance.put(ENDPOINT_PATHS.operationsSafety.audits.byId(id), payload)
+export const updateAudit = async (id: string, payload: UpdateAuditModel): Promise<AuditDataType> => {
+  try {
+    const response = await axiosInstance.put(ENDPOINT_PATHS.operationsSafety.audits.byId(id), payload)
 
-  return response.data
+    return response.data
+  } catch (error) {
+    console.error('Error updating audit:', error)
+    throw error
+  }
 }
 
 export const deleteAudit = async (id: string | number): Promise<void> => {
@@ -151,6 +163,14 @@ export const completeAuditFinding = async (id: string, payload: CompleteAuditFin
   await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.findings.complete(id), payload)
 }
 
+export const assignAuditFindingToUser = async (findingId: string, userId: string): Promise<void> => {
+  await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.findings.assignUser(findingId, userId))
+}
+
+export const assignAuditFindingToDepartment = async (findingId: string, departmentId: string): Promise<void> => {
+  await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.findings.assignDepartment(findingId, departmentId))
+}
+
 // Types
 
 export const getAuditTypes = async (): Promise<AuditType[]> => {
@@ -185,4 +205,16 @@ export const updateAuditType = async (id: number, payload: UpdateAuditTypeModel)
 
 export const deleteAuditType = async (id: number): Promise<void> => {
   await axiosInstance.delete(ENDPOINT_PATHS.operationsSafety.audits.types.byId(id))
+}
+
+export const uploadAuditFile = async (file: File): Promise<any> => {
+  const formData = new FormData()
+
+  formData.append('file', file)
+
+  const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.upload, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+
+  return response.data
 }

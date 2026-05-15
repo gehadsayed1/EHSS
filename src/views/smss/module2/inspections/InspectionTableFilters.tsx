@@ -1,17 +1,19 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { 
-  Box, 
-  TextField, 
+
+import {
+  Box,
+  TextField,
   Button, 
-  Tooltip, 
-  IconButton, 
-  Typography, 
+  Tooltip,
+  IconButton,
+  Typography,
   Chip,
   Autocomplete,
   InputAdornment
 } from '@mui/material'
+
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { UserType } from '@/services/operations-safety-services/inspections'
@@ -69,10 +71,10 @@ const DebouncedInput = ({
   }, [value], debounce)
 
   return (
-    <TextField 
-      {...props} 
-      value={value} 
-      onChange={e => setValue(e.target.value)} 
+    <TextField
+      {...props}
+      value={value}
+      onChange={e => setValue(e.target.value)}
       size='small'
       id={stableId}
       suppressHydrationWarning
@@ -89,7 +91,7 @@ interface InspectionTableFiltersProps {
   toDate: string
   inspectors: UserType[]
   langValue: string
-  
+
   // Callbacks only - no internal state
   onToggleFilters: () => void
   onGlobalFilterChange: (value: string) => void
@@ -119,11 +121,12 @@ const InspectionTableFilters = ({
 }: InspectionTableFiltersProps) => {
   const t = useInspectionTranslations()
   const hasActiveFilters = !!(statusFilter || inspectorIdFilter || fromDate || toDate || globalFilter)
-  const activeFilterCount = 
-    (statusFilter !== '' ? 1 : 0) + 
-    (inspectorIdFilter !== '' ? 1 : 0) + 
-    (fromDate !== '' ? 1 : 0) + 
-    (toDate !== '' ? 1 : 0) + 
+
+  const activeFilterCount =
+    (statusFilter !== '' ? 1 : 0) +
+    (inspectorIdFilter !== '' ? 1 : 0) +
+    (fromDate !== '' ? 1 : 0) +
+    (toDate !== '' ? 1 : 0) +
     (globalFilter ? 1 : 0)
 
   const STATUS_OPTIONS = [
@@ -136,9 +139,9 @@ const InspectionTableFilters = ({
 
   const INSPECTOR_OPTIONS = [
     { value: '', label: t?.table?.filter?.allInspectors || 'All Inspectors' },
-    ...(Array.isArray(inspectors) ? inspectors.map(ins => ({ 
-      value: ins.id, 
-      label: langValue === 'ar' ? ins.fullNameAr : ins.fullName 
+    ...(Array.isArray(inspectors) ? inspectors.map(ins => ({
+      value: ins.id,
+      label: langValue === 'ar' ? ins.fullNameAr : ins.fullName
     })) : [])
   ]
 
@@ -289,7 +292,9 @@ const InspectionTableFilters = ({
               suppressHydrationWarning
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+
+return (
                   <Box
                     key={key}
                     component='li'
@@ -334,7 +339,9 @@ const InspectionTableFilters = ({
               suppressHydrationWarning
               renderOption={(props, o) => {
                 const { key, ...r } = props
-                return (
+
+
+return (
                   <Box
                     key={key}
                     component='li'

@@ -1,20 +1,24 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { 
-  Box, 
-  TextField, 
-  Button, 
-  Tooltip, 
-  IconButton, 
-  Typography, 
+
+import {
+  Box,
+  TextField,
+  Button,
+  IconButton,
+  Typography,
   Chip,
   Autocomplete,
-  InputAdornment
+  InputAdornment,
+  alpha,
+  useTheme
 } from '@mui/material'
+
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import type { AuditType } from '@/services/operations-safety-services/audits/types'
 import { useDebouncedEffect } from './hooks/useStableEffect'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 const INPUT_HEIGHT = 40
 
@@ -62,10 +66,10 @@ const DebouncedInput = ({
   }, [value], debounce)
 
   return (
-    <TextField 
-      {...props} 
-      value={value} 
-      onChange={e => setValue(e.target.value)} 
+    <TextField
+      {...props}
+      value={value}
+      onChange={e => setValue(e.target.value)}
       size='small'
       id={stableId}
       suppressHydrationWarning
@@ -106,8 +110,12 @@ const AuditTableFilters = ({
   onToDateChange,
   onClearFilters
 }: AuditTableFiltersProps) => {
+  const theme = useTheme()
   const t = useAuditTranslations()
+  const isAr = langValue === 'ar'
+
   const hasActiveFilters = !!(statusFilter || typeIdFilter || fromDate || toDate || globalFilter)
+
   const activeFilterCount =
     (statusFilter !== '' ? 1 : 0) +
     (typeIdFilter !== '' ? 1 : 0) +
@@ -127,7 +135,7 @@ const AuditTableFilters = ({
     { value: '', label: t?.table?.filter?.allTypes || 'All Types' },
     ...(Array.isArray(auditTypes) ? auditTypes.map(type => ({
       value: String(type.id),
-      label: langValue === 'ar' ? (type.nameAr || type.name) : type.name
+      label: isAr ? (type.nameAr || type.name) : type.name
     })) : [])
   ]
 
@@ -139,9 +147,10 @@ const AuditTableFilters = ({
       sx={{
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: '14px',
+        borderRadius: '16px',
         bgcolor: 'background.paper',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.04)}`
       }}
     >
       <Box
@@ -149,25 +158,53 @@ const AuditTableFilters = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          px: 2.5,
-          py: 1.25,
+          px: 4,
+          py: 2,
           borderBottom: '1px solid',
           borderColor: 'divider',
-          bgcolor: 'action.hover'
+          bgcolor: alpha(theme.palette.action.hover, 0.4)
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <i className='ri-filter-3-line' style={{ fontSize: 15, opacity: 0.6 }} />
-          <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 28,
+            height: 28,
+            borderRadius: '8px',
+            bgcolor: alpha(theme.palette.primary.main, 0.1),
+            color: 'primary.main'
+          }}>
+            <i className='ri-filter-3-line' style={{ fontSize: 16 }} />
+          </Box>
+          <Typography variant='body2' fontWeight={700} color='text.primary'>
             {t?.table?.filters || 'Filters'}
           </Typography>
           {activeFilterCount > 0 && (
-            <Chip label={activeFilterCount} size='small' color='primary' sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }} />
+            <Chip
+              label={activeFilterCount}
+              size='small'
+              color='primary'
+              sx={{
+                height: 20,
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                '& .MuiChip-label': { px: 1 }
+              }}
+            />
           )}
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {hasActiveFilters && (
-            <Button size='small' variant='text' onClick={onClearFilters} sx={{ fontSize: '0.75rem', color: 'error.main', py: 0.25, px: 1, minWidth: 0, borderRadius: '6px', '&:hover': { bgcolor: 'error.lighter' } }}>
+            <Button
+              size='small'
+              variant='outlined'
+              color='error'
+              onClick={onClearFilters}
+              startIcon={<i className='ri-delete-bin-line' />}
+              sx={{ borderRadius: '8px', fontWeight: 600 }}
+            >
               {t?.table?.filter?.clearAll || 'Clear All'}
             </Button>
           )}
@@ -175,9 +212,17 @@ const AuditTableFilters = ({
       </Box>
 
       {showFilters && (
-        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', px: 2.5, py: 2, flexWrap: 'wrap' }}>
-          <Box sx={{ flex: '1 1 180px' }}>
-            <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
+        <Box sx={{
+          display: 'flex',
+          gap: 2.5,
+          alignItems: 'center',
+          px: 4,
+          py: 4,
+          flexWrap: 'wrap'
+        }}>
+          {/* Search Input - Reduced width and fixed */}
+          <Box sx={{ flex: '0 0 280px' }}>
+            <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.search || 'Search'}
             </Typography>
             <DebouncedInput
@@ -186,15 +231,16 @@ const AuditTableFilters = ({
               value={globalFilter}
               onChange={(value) => onGlobalFilterChange(String(value))}
               InputProps={{
-                startAdornment: (<InputAdornment position='start'><i className='ri-search-line' style={{ fontSize: 15, opacity: 0.45 }} /></InputAdornment>),
-                endAdornment: globalFilter ? (<InputAdornment position='end'><IconButton size='small' onClick={() => onGlobalFilterChange('')} edge='end' sx={{ p: 0.25 }}><i className='ri-close-line' style={{ fontSize: 14 }} /></IconButton></InputAdornment>) : undefined
+                startAdornment: (<InputAdornment position='start'><i className='ri-search-line' style={{ fontSize: 18, opacity: 0.5 }} /></InputAdornment>),
+                endAdornment: globalFilter ? (<InputAdornment position='end'><IconButton size='small' onClick={() => onGlobalFilterChange('')} edge='end' sx={{ p: 0.5 }}><i className='ri-close-line' style={{ fontSize: 16 }} /></IconButton></InputAdornment>) : undefined
               }}
               sx={makeFieldSx(!!globalFilter)}
             />
           </Box>
 
-          <Box sx={{ flex: '0 0 auto', minWidth: 120 }}>
-            <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
+          {/* Status Dropdown */}
+          <Box sx={{ flex: '0 0 160px' }}>
+            <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.status || 'Status'}
             </Typography>
             <Autocomplete
@@ -208,8 +254,9 @@ const AuditTableFilters = ({
             />
           </Box>
 
-          <Box sx={{ flex: '0 0 auto', minWidth: 130 }}>
-            <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
+          {/* Type Dropdown */}
+          <Box sx={{ flex: '0 0 180px' }}>
+            <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.type || 'Type'}
             </Typography>
             <Autocomplete
@@ -223,31 +270,45 @@ const AuditTableFilters = ({
             />
           </Box>
 
-          <Box sx={{ flex: '0 0 auto', minWidth: 120 }}>
-            <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
+          {/* From Date Picker */}
+          <Box sx={{ flex: '0 0 160px' }}>
+            <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.fromDate || 'From Date'}
             </Typography>
-            <TextField
-              size='small'
-              type='date'
-              value={fromDate}
-              onChange={e => onFromDateChange(e.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
-              sx={makeFieldSx(fromDate !== '')}
+            <AppReactDatepicker
+              selected={fromDate ? new Date(fromDate) : null}
+              onChange={(date: Date | null) => onFromDateChange(date ? date.toISOString().split('T')[0] : '')}
+              dateFormat='dd/MM/yyyy'
+              placeholderText={isAr ? 'من تاريخ' : 'From Date'}
+              customInput={
+                <TextField
+                  fullWidth
+                  size='small'
+                  autoComplete='off'
+                  sx={makeFieldSx(fromDate !== '')}
+                />
+              }
             />
           </Box>
 
-          <Box sx={{ flex: '0 0 auto', minWidth: 120 }}>
-            <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
+          {/* To Date Picker */}
+          <Box sx={{ flex: '0 0 160px' }}>
+            <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.toDate || 'To Date'}
             </Typography>
-            <TextField
-              size='small'
-              type='date'
-              value={toDate}
-              onChange={e => onToDateChange(e.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
-              sx={makeFieldSx(toDate !== '')}
+            <AppReactDatepicker
+              selected={toDate ? new Date(toDate) : null}
+              onChange={(date: Date | null) => onToDateChange(date ? date.toISOString().split('T')[0] : '')}
+              dateFormat='dd/MM/yyyy'
+              placeholderText={isAr ? 'إلى تاريخ' : 'To Date'}
+              customInput={
+                <TextField
+                  fullWidth
+                  size='small'
+                  autoComplete='off'
+                  sx={makeFieldSx(toDate !== '')}
+                />
+              }
             />
           </Box>
         </Box>

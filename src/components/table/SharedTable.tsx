@@ -1,10 +1,10 @@
 'use client'
 
-import { Box, Typography, CircularProgress } from '@mui/material'
-import { flexRender, type Table } from '@tanstack/react-table'
+import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Card, Skeleton } from '@mui/material'
+import { flexRender, type Table as TanstackTable } from '@tanstack/react-table'
 
 interface SharedTableProps<T> {
-  table: Table<T>
+  table: TanstackTable<T>
   loading?: boolean
   columnsCount: number
   onRowClick?: (row: T) => void
@@ -21,125 +21,146 @@ const SharedTable = <T,>({
   loadingMessage = 'Loading...'
 }: SharedTableProps<T>) => {
   return (
-    <Box
-      sx={{
-        borderRadius: 0.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        overflow: 'hidden'
-      }}
-    >
-      <Box sx={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
+    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          overflowX: 'auto',
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'var(--mui-palette-divider) transparent'
+        }}
+      >
+        <Table sx={{ tableLayout: 'auto', minWidth: 1000 }}>
+          <TableHead>
             {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th
-                    key={header.id}
-                    style={{
-                      padding: '14px 16px',
-                      textAlign: 'start',
-                      fontSize: '1rem',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      color: 'var(--mui-palette-text-secondary)',
-                      borderBottom: '2px solid var(--mui-palette-divider)',
-                      background: 'var(--mui-palette-customColors-tableHeaderBg, var(--mui-palette-action-hover))',
-                      whiteSpace: 'nowrap',
-                      cursor: header.column.getCanSort() ? 'pointer' : 'default',
-                      userSelect: 'none'
-                    }}
-                    onClick={header.column.getToggleSortingHandler()}
-                  >
-                    {header.isPlaceholder ? null : (
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {header.column.getCanSort() && (
-                          <Box sx={{ display: 'flex', flexDirection: 'column', opacity: 0.5, lineHeight: 0 }}>
-                            {{
-                              asc: <i className='ri-arrow-up-s-line' style={{ fontSize: 14, opacity: 1 }} />,
-                              desc: <i className='ri-arrow-down-s-line' style={{ fontSize: 14, opacity: 1 }} />
-                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? (
-                              <i className='ri-expand-up-down-line' style={{ fontSize: 13 }} />
-                            )}
-                          </Box>
-                        )}
-                      </Box>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={columnsCount} style={{ padding: '48px 16px', textAlign: 'center' }}>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                    <Box
+              <TableRow key={headerGroup.id} sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                {headerGroup.headers.map((header) => {
+                  const isStickyLeft = (header.column.columnDef.meta as any)?.sticky === 'left'
+                  const isStickyRight = (header.column.columnDef.meta as any)?.sticky === 'right'
+
+                  return (
+                    <TableCell
+                      key={header.id}
                       sx={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: '50%',
-                        border: '3px solid',
-                        borderColor: 'primary.main',
-                        borderTopColor: 'transparent',
-                        animation: 'spin 0.8s linear infinite',
-                        '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                        fontWeight: 700,
+                        fontSize: '0.72rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: 0.7,
+                        color: 'text.secondary',
+                        py: 1.5,
+                        px: 2,
+                        whiteSpace: 'nowrap',
+                        ...(isStickyLeft && {
+                          position: 'sticky',
+                          left: 0,
+                          zIndex: 1,
+                          bgcolor: 'customColors.tableHeaderBg',
+                          borderRight: '1px solid',
+                          borderColor: 'divider'
+                        }),
+                        ...(isStickyRight && {
+                          position: 'sticky',
+                          right: 0,
+                          zIndex: 1,
+                          bgcolor: 'customColors.tableHeaderBg',
+                          borderLeft: '1px solid',
+                          borderColor: 'divider'
+                        })
                       }}
-                    />
-                    <Typography variant='body2' color='text.secondary'>
-                      {loadingMessage}
-                    </Typography>
-                  </Box>
-                </td>
-              </tr>
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, cursor: header.column.getCanSort() ? 'pointer' : 'default', userSelect: 'none' }}>
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {header.column.getCanSort() && (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', opacity: 0.5, lineHeight: 0 }}>
+                              {{
+                                asc: <i className='ri-arrow-up-s-line' style={{ fontSize: 14, opacity: 1 }} />,
+                                desc: <i className='ri-arrow-down-s-line' style={{ fontSize: 14, opacity: 1 }} />
+                              }[header.column.getIsSorted() as 'asc' | 'desc'] ?? (
+                                <i className='ri-expand-up-down-line' style={{ fontSize: 13 }} />
+                              )}
+                            </Box>
+                          )}
+                        </Box>
+                      )}
+                    </TableCell>
+                  )
+                })}
+              </TableRow>
+            ))}
+          </TableHead>
+          <TableBody>
+            {loading ? (
+              [...Array(10)].map((_, index) => (
+                <TableRow key={`skeleton-${index}`}>
+                  {[...Array(columnsCount)].map((_, colIndex) => (
+                    <TableCell key={`col-${colIndex}`}>
+                      <Skeleton variant='text' animation='wave' height={24} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : table.getRowModel().rows.length === 0 ? (
-              <tr>
-                <td colSpan={columnsCount} style={{ padding: '56px 16px', textAlign: 'center' }}>
-                  <Typography variant='body1' color='text.secondary' fontWeight={500}>
-                    {emptyMessage}
-                  </Typography>
-                </td>
-              </tr>
+              <TableRow>
+                <TableCell colSpan={columnsCount} align='center' sx={{ py: 4 }}>
+                  <Typography color='text.secondary'>{emptyMessage}</Typography>
+                </TableCell>
+              </TableRow>
             ) : (
               table.getRowModel().rows.map(row => (
-                <tr
+                <TableRow
                   key={row.id}
-                  style={{
-                    borderBottom: '1px solid var(--mui-palette-divider)',
-                    transition: 'background 0.15s',
-                    cursor: onRowClick ? 'pointer' : 'default'
-                  }}
-                  onMouseEnter={e => {
-                    if (onRowClick) e.currentTarget.style.background = 'var(--mui-palette-action-hover)'
-                  }}
-                  onMouseLeave={e => {
-                    if (onRowClick) e.currentTarget.style.background = 'transparent'
+                  hover
+                  sx={{
+                    cursor: onRowClick ? 'pointer' : 'default',
+                    '&:last-child td': { border: 0 }
                   }}
                   onClick={() => onRowClick?.(row.original)}
                 >
-                  {row.getVisibleCells().map(cell => (
-                    <td
-                      key={cell.id}
-                      style={{ padding: '13px 16px', verticalAlign: 'middle' }}
-                      onClick={e => {
-                        if ((e.target as HTMLElement).closest('button')) e.stopPropagation()
-                      }}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
+                  {row.getVisibleCells().map((cell) => {
+                    const isStickyLeft = (cell.column.columnDef.meta as any)?.sticky === 'left'
+                    const isStickyRight = (cell.column.columnDef.meta as any)?.sticky === 'right'
+
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        sx={{
+                          py: 2,
+                          px: 2,
+                          ...(isStickyLeft && {
+                            position: 'sticky',
+                            left: 0,
+                            zIndex: 1,
+                            bgcolor: 'background.paper',
+                            borderRight: '1px solid',
+                            borderColor: 'divider'
+                          }),
+                          ...(isStickyRight && {
+                            position: 'sticky',
+                            right: 0,
+                            zIndex: 1,
+                            bgcolor: 'background.paper',
+                            borderLeft: '1px solid',
+                            borderColor: 'divider'
+                          })
+                        }}
+                        onClick={e => {
+                          if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).closest('a')) e.stopPropagation()
+                        }}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    )
+                  })}
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
-      </Box>
-    </Box>
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Card>
   )
 }
 

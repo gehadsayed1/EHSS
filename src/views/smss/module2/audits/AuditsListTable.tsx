@@ -25,7 +25,7 @@ import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useAudits } from '@/hooks/useAudits'
 import AuditTableFilters from './AuditTableFilters'
 import AuditTable from './AuditTable'
-import AuditFormDialog from './AuditFormDialog'
+import AuditForm from './components/AuditForm'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 const AuditsListTable = () => {
@@ -56,7 +56,7 @@ const AuditsListTable = () => {
   })
 
   const [openFormDialog, setOpenFormDialog] = useState(false)
-  const [selectedAudit, setSelectedAudit] = useState<AuditListItemDTO | null>(null)
+  const [selectedAuditId, setSelectedAuditId] = useState<string | null>(null)
 
   useEffect(() => {
     getAuditTypes()
@@ -107,12 +107,12 @@ const AuditsListTable = () => {
   }
 
   const handleAddAudit = () => {
-    setSelectedAudit(null)
+    setSelectedAuditId(null)
     setOpenFormDialog(true)
   }
 
   const handleEditAudit = (audit: AuditListItemDTO) => {
-    setSelectedAudit(audit)
+    setSelectedAuditId(audit.id)
     setOpenFormDialog(true)
   }
 
@@ -217,16 +217,11 @@ const AuditsListTable = () => {
         onPageSizeChange={handlePageSizeChange}
       />
 
-      <AuditFormDialog
+      <AuditForm
         open={openFormDialog}
-        onClose={() => setOpenFormDialog(false)}
+        setOpen={setOpenFormDialog}
+        auditId={selectedAuditId}
         onSuccess={refetch}
-        selectedAudit={selectedAudit}
-        auditors={auditors}
-        departments={departments}
-        templates={templates}
-        auditTypes={auditTypes}
-        findings={findings}
       />
 
       <DeleteConfirmDialog
