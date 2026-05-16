@@ -73,6 +73,7 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
     onActiveChange,
     rootStyles,
     active: activeProp,
+    href,
     ...rest
   } = props
 
@@ -119,12 +120,12 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
 return
     }
 
-    const href = rest.href || (component && typeof component !== 'string' && component.props.href)
+    const resolvedHref = href || (component && typeof component !== 'string' && component.props.href)
 
-    if (href) {
+    if (resolvedHref) {
       // Check if the current url matches any of the children urls
       if (exactMatch) {
-        setActive(pathname === href)
+        setActive(pathname === resolvedHref)
       } else if (activeUrls && activeUrls.length > 0) {
         setActive(activeUrls.some(url => pathname.includes(url)))
       } else if (activeUrl) {
@@ -134,7 +135,7 @@ return
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, activeProp])
+  }, [pathname, activeProp, href])
 
   // Call the onActiveChange callback when the active state changes.
   useUpdateEffect(() => {
@@ -162,6 +163,7 @@ return
         className={classnames(menuClasses.button, { [menuClasses.active]: active })}
         component={component}
         tabIndex={disabled ? -1 : 0}
+        href={href}
         {...rest}
         onClick={e => {
           handleClick()
