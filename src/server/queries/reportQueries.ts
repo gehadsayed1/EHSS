@@ -45,8 +45,7 @@ export async function fetchReports(params: ReportParams = {}): Promise<ReportLis
     PageSize: params.PageSize,
     type: params.type,
     from: params.from,
-    to: params.to,
-    SearchTerm: params.SearchTerm
+    to: params.to
   })
 
   const raw = await serverFetch<ReportListResponse | ReportListItemDTO[]>(`${R.list}${query}`, {

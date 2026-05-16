@@ -167,7 +167,7 @@
     "module5_services": {
       "dashboard": "Dashboard",
       "generate_report": "Generate Report",
-      "reports_list": "Generated Reports",
+      "reports_list": "Reports List",
       "templates": "Templates",
       "schedules": "Schedules",
       "kpis": "KPIs",
@@ -2068,7 +2068,9 @@
           "inspector": "Inspector",
           "department": "Department",
           "type": "Type",
-          "fromDate": "From Date",
+      "typeFilter": "Report Type",
+      "allTypes": "All Types",
+      "fromDate": "From Date",
           "toDate": "To Date",
           "allStatuses": "All Statuses",
           "allInspectors": "All Inspectors",
@@ -5071,10 +5073,11 @@
       }
     },
     "list": {
-      "title": "Generated Reports",
+      "title": "Reports List",
       "subtitle": "reports total",
-      "generateButton": "Generate Report",
-      "searchPlaceholder": "Search reports…",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "clearFilters": "Clear filters",
       "noItems": "No reports found",
       "noItemsHint": "Generate your first report to see it here",
       "columns": {
@@ -5304,21 +5307,105 @@
           "title": "Employee Full Report",
           "description": "Complete employee data export including all safety records"
         },
+        "employeeTraining": {
+          "title": "Employee Training",
+          "description": "Individual employee training records and history"
+        },
+        "scbaUsers": {
+          "title": "SCBA / Respirator Users",
+          "description": "Respiratory equipment users and certification records"
+        },
         "equipmentDrivers": {
           "title": "Equipment & Drivers",
           "description": "Equipment assignments and driver records export"
+        },
+        "incidentCost": {
+          "title": "Incident Cost",
+          "description": "Financial cost analysis of incidents and occurrences"
         },
         "openCorrectiveActions": {
           "title": "Open Corrective Actions",
           "description": "All open corrective actions requiring attention"
         },
+        "correctiveActionsAll": {
+          "title": "Corrective Actions — All",
+          "description": "Complete corrective actions register including resolved items"
+        },
         "incidentAnalysis": {
           "title": "Incident Analysis",
           "description": "Incident data analysis for the selected period"
         },
+        "chemicalExposure": {
+          "title": "Chemical Exposure",
+          "description": "Chemical exposure incidents and monitoring records"
+        },
+        "injuries": {
+          "title": "Injuries & Incidents",
+          "description": "Injury and incident occurrence records"
+        },
+        "infectiousDiseases": {
+          "title": "Infectious Diseases",
+          "description": "Infectious disease cases and tracking records"
+        },
+        "inspection": {
+          "title": "Inspections",
+          "description": "Safety inspection records and findings"
+        },
+        "investigation": {
+          "title": "Incident Investigations",
+          "description": "Incident investigation reports and outcomes"
+        },
+        "wasteManagement": {
+          "title": "Waste Management",
+          "description": "Waste tracking and disposal records"
+        },
         "completedTraining": {
           "title": "Completed Training",
           "description": "Training completion records and certificates"
+        },
+        "riskRegister": {
+          "title": "Risk Register",
+          "description": "Hazard register and risk assessment records"
+        },
+        "ppeInventory": {
+          "title": "PPE Inventory",
+          "description": "Personal protective equipment inventory and distribution"
+        },
+        "confinedSpacePermits": {
+          "title": "Confined Space Permits",
+          "description": "Confined space entry permits and records"
+        },
+        "contractorEvaluation": {
+          "title": "Contractor Evaluation",
+          "description": "Contractor performance and safety evaluation records"
+        },
+        "contractorPermits": {
+          "title": "Contractor Work Permits",
+          "description": "Contractor work permit records and history"
+        },
+        "hotWorkPermits": {
+          "title": "Hot Work Permits",
+          "description": "Hot work permit records and approvals"
+        },
+        "equipmentSafety": {
+          "title": "Equipment Safety",
+          "description": "Equipment safety inspection and maintenance records"
+        },
+        "jsaAnalysis": {
+          "title": "JSA Analysis",
+          "description": "Job safety analysis records and assessments"
+        },
+        "jsaTaskAnalysis": {
+          "title": "JSA Task Analysis",
+          "description": "Job safety task analysis and work procedure records"
+        },
+        "loto": {
+          "title": "Lockout / Tagout",
+          "description": "Lockout/tagout procedure records and compliance"
+        },
+        "processSafety": {
+          "title": "Process Safety",
+          "description": "Process safety management register and records"
         },
         "safetyBudget": {
           "title": "Safety Budget",

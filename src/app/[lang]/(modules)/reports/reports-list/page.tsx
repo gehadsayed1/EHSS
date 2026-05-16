@@ -20,7 +20,6 @@ const ReportsListPage = async ({ searchParams }: Props) => {
     fetchReports({
       Page: parsePage(params),
       PageSize: parsePageSize(params),
-      SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
       type: typeof params.type === 'string' && params.type !== '' ? Number(params.type) : undefined,
       from: typeof params.from === 'string' ? params.from : undefined,
       to: typeof params.to === 'string' ? params.to : undefined

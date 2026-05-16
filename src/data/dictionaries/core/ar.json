@@ -154,7 +154,7 @@
     "module5_services": {
       "dashboard": "لوحة التحكم",
       "generate_report": "إنشاء تقرير",
-      "reports_list": "التقارير المُنشأة",
+      "reports_list": "قائمة التقارير",
       "templates": "القوالب",
       "schedules": "الجداول الزمنية",
       "kpis": "مؤشرات الأداء",

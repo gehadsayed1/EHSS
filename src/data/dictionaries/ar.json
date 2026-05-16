@@ -167,7 +167,7 @@
     "module5_services": {
       "dashboard": "لوحة التحكم",
       "generate_report": "إنشاء تقرير",
-      "reports_list": "التقارير المُنشأة",
+      "reports_list": "قائمة التقارير",
       "templates": "القوالب",
       "schedules": "الجداول الزمنية",
       "kpis": "مؤشرات الأداء",
@@ -2062,7 +2062,9 @@
           "inspector": "المفتش",
           "department": "القسم",
           "type": "النوع",
-          "fromDate": "من تاريخ",
+      "typeFilter": "نوع التقرير",
+      "allTypes": "جميع الأنواع",
+      "fromDate": "من تاريخ",
           "toDate": "إلى تاريخ",
           "allStatuses": "جميع الحالات",
           "allInspectors": "جميع المفتشين",
@@ -5096,10 +5098,11 @@
       }
     },
     "list": {
-      "title": "التقارير المُنشأة",
+      "title": "قائمة التقارير",
       "subtitle": "تقرير إجمالاً",
-      "generateButton": "إنشاء تقرير",
-      "searchPlaceholder": "البحث في التقارير...",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "clearFilters": "مسح الفلاتر",
       "noItems": "لا توجد تقارير",
       "noItemsHint": "أنشئ أول تقرير لك لعرضه هنا",
       "columns": {
@@ -5329,21 +5332,105 @@
           "title": "تقرير الموظفين الكامل",
           "description": "تصدير شامل لبيانات الموظفين بما يشمل سجلات السلامة"
         },
+        "employeeTraining": {
+          "title": "تدريب الموظفين",
+          "description": "سجلات التدريب الفردي للموظفين وتاريخهم التدريبي"
+        },
+        "scbaUsers": {
+          "title": "مستخدمي أجهزة التنفس SCBA",
+          "description": "مستخدمو أجهزة التنفس وسجلات الشهادات"
+        },
         "equipmentDrivers": {
           "title": "المعدات والسائقون",
           "description": "تصدير تعيينات المعدات وسجلات السائقين"
+        },
+        "incidentCost": {
+          "title": "تكلفة الحوادث",
+          "description": "تحليل التكاليف المالية للحوادث والوقائع"
         },
         "openCorrectiveActions": {
           "title": "الإجراءات التصحيحية المفتوحة",
           "description": "جميع الإجراءات التصحيحية المفتوحة التي تستلزم الاهتمام"
         },
+        "correctiveActionsAll": {
+          "title": "الإجراءات التصحيحية - الكل",
+          "description": "سجل شامل للإجراءات التصحيحية يشمل العناصر المغلقة"
+        },
         "incidentAnalysis": {
           "title": "تحليل الحوادث",
           "description": "تحليل بيانات الحوادث للفترة المحددة"
         },
+        "chemicalExposure": {
+          "title": "التعرض الكيميائي",
+          "description": "حوادث التعرض الكيميائي وسجلات المراقبة"
+        },
+        "injuries": {
+          "title": "الإصابات والحوادث",
+          "description": "سجلات الإصابات ووقوع الحوادث"
+        },
+        "infectiousDiseases": {
+          "title": "الأمراض المعدية",
+          "description": "حالات الأمراض المعدية وسجلات التتبع"
+        },
+        "inspection": {
+          "title": "التفتيش",
+          "description": "سجلات التفتيش السلامة والنتائج"
+        },
+        "investigation": {
+          "title": "التحقيقات في الحوادث",
+          "description": "تقارير التحقيق في الحوادث والنتائج"
+        },
+        "wasteManagement": {
+          "title": "إدارة النفايات",
+          "description": "سجلات تتبع النفايات والتخلص منها"
+        },
         "completedTraining": {
           "title": "التدريب المكتمل",
           "description": "سجلات إتمام التدريب والشهادات"
+        },
+        "riskRegister": {
+          "title": "سجل المخاطر",
+          "description": "سجل المخاطر وتقييماتها"
+        },
+        "ppeInventory": {
+          "title": "مخزون معدات الحماية",
+          "description": "جرد معدات الحماية الشخصية وتوزيعها"
+        },
+        "confinedSpacePermits": {
+          "title": "تصاريح الأماكن المغلقة",
+          "description": "تصاريح دخول الأماكن المغلقة والسجلات"
+        },
+        "contractorEvaluation": {
+          "title": "تقييم المقاولين",
+          "description": "سجلات تقييم أداء وسلامة المقاولين"
+        },
+        "contractorPermits": {
+          "title": "تصاريح عمل المقاولين",
+          "description": "سجلات وتاريخ تصاريح عمل المقاولين"
+        },
+        "hotWorkPermits": {
+          "title": "تصاريح العمل الساخن",
+          "description": "سجلات وموافقات تصاريح العمل الساخن"
+        },
+        "equipmentSafety": {
+          "title": "سلامة المعدات",
+          "description": "سجلات فحص وصيانة سلامة المعدات"
+        },
+        "jsaAnalysis": {
+          "title": "تحليل السلامة الوظيفية",
+          "description": "سجلات تحليل السلامة الوظيفية والتقييمات"
+        },
+        "jsaTaskAnalysis": {
+          "title": "تحليل مهام السلامة",
+          "description": "سجلات تحليل مهام السلامة وإجراءات العمل"
+        },
+        "loto": {
+          "title": "الإغلاق والتعليم",
+          "description": "سجلات إجراءات الإغلاق والتعليم والامتثال"
+        },
+        "processSafety": {
+          "title": "سلامة العمليات",
+          "description": "سجل إدارة سلامة العمليات والسجلات"
         },
         "safetyBudget": {
           "title": "ميزانية السلامة",

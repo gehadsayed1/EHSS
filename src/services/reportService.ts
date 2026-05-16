@@ -33,6 +33,11 @@ const R = ENDPOINT_PATHS.reports
 
 // ─── Reports ──────────────────────────────────────────────────────────────────
 
+export async function createReport(dto: CreateReportDto): Promise<ReportListItemDTO> {
+  const response = await axiosInstance.post(R.create, dto)
+  return response.data
+}
+
 export async function getReports(params: ReportParams = {}): Promise<ReportListResponse> {
   const response = await axiosInstance.get(R.list, { params })
   const raw = response.data
@@ -206,10 +211,31 @@ export async function getKpiValues(id: string): Promise<KPIValue[]> {
 
 const PREBUILT_ENDPOINT_MAP: Record<PrebuiltReportKey, string> = {
   employeeFull: R.prebuilt.employeeFull,
+  employeeTraining: R.prebuilt.employeeTraining,
+  scbaUsers: R.prebuilt.scbaUsers,
   equipmentDrivers: R.prebuilt.equipmentDrivers,
+  incidentCost: R.prebuilt.incidentCost,
   openCorrectiveActions: R.prebuilt.openCorrectiveActions,
+  correctiveActionsAll: R.prebuilt.correctiveActionsAll,
   incidentAnalysis: R.prebuilt.incidentAnalysis,
+  chemicalExposure: R.prebuilt.chemicalExposure,
+  injuries: R.prebuilt.injuries,
+  infectiousDiseases: R.prebuilt.infectiousDiseases,
+  inspection: R.prebuilt.inspection,
+  investigation: R.prebuilt.investigation,
+  wasteManagement: R.prebuilt.wasteManagement,
   completedTraining: R.prebuilt.completedTraining,
+  riskRegister: R.prebuilt.riskRegister,
+  ppeInventory: R.prebuilt.ppeInventory,
+  confinedSpacePermits: R.prebuilt.confinedSpacePermits,
+  contractorEvaluation: R.prebuilt.contractorEvaluation,
+  contractorPermits: R.prebuilt.contractorPermits,
+  hotWorkPermits: R.prebuilt.hotWorkPermits,
+  equipmentSafety: R.prebuilt.equipmentSafety,
+  jsaAnalysis: R.prebuilt.jsaAnalysis,
+  jsaTaskAnalysis: R.prebuilt.jsaTaskAnalysis,
+  loto: R.prebuilt.loto,
+  processSafety: R.prebuilt.processSafety,
   safetyBudget: R.prebuilt.safetyBudget
 }
 
@@ -253,6 +279,21 @@ export function triggerBlobDownload(blob: Blob, fallbackFilename: string): void 
   a.click()
   document.body.removeChild(a)
   URL.revokeObjectURL(url)
+}
+
+/**
+ * Download a Blob AND open it in a new tab if it's a PDF.
+ * Download always happens (for all formats). PDFs additionally open
+ * in a new browser tab so users can view/preview them immediately.
+ */
+export function triggerBlobDownloadAndOpen(blob: Blob, fallbackFilename: string): void {
+  triggerBlobDownload(blob, fallbackFilename)
+
+  if (blob.type === 'application/pdf') {
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
 }
 
 /**

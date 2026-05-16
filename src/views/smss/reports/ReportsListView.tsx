@@ -8,13 +8,11 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
-import { getLocalizedUrl } from '@/utils/i18n'
-import type { Locale } from '@configs/i18n'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -24,14 +22,17 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import TablePagination from '@mui/material/TablePagination'
 import TextField from '@mui/material/TextField'
-import InputAdornment from '@mui/material/InputAdornment'
+import MenuItem from '@mui/material/MenuItem'
 import CircularProgress from '@mui/material/CircularProgress'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
-import { getReports, downloadReport, triggerBlobDownload } from '@/services/reportService'
+
+import type { Locale } from '@configs/i18n'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
+import { getReports } from '@/services/reportService'
 import { deleteReportAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { ReportListResponse, ReportListItemDTO } from '@/types/reports'
@@ -43,7 +44,6 @@ interface Props {
 
 const FORMAT_COLORS: Record<number, string> = { 0: '#FF4560', 1: '#00E396', 2: '#008FFB' }
 const FORMAT_LABELS: Record<number, string> = { 0: 'PDF', 1: 'Excel', 2: 'CSV' }
-const FORMAT_EXTENSIONS: Record<number, string> = { 0: 'pdf', 1: 'xlsx', 2: 'csv' }
 
 const ReportsListView = ({ initialData }: Props) => {
   const router = useRouter()
@@ -54,8 +54,8 @@ const ReportsListView = ({ initialData }: Props) => {
   const [data, setData] = useState<ReportListItemDTO[]>(initialData?.items ?? [])
   const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
   const [loading, setLoading] = useState(false)
-  const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -64,7 +64,42 @@ const ReportsListView = ({ initialData }: Props) => {
 
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
-  const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+
+  const [filterType, setFilterType] = useState(() => {
+    const raw = searchParams.get('type')
+
+    
+return raw && raw !== '' ? Number(raw) : undefined
+  })
+
+  const [filterFrom, setFilterFrom] = useState(() => searchParams.get('from') || '')
+  const [filterTo, setFilterTo] = useState(() => searchParams.get('to') || '')
+
+  const [typeOptions, setTypeOptions] = useState<{ value: number; label: string }[]>(() => {
+    if (!initialData?.items) return []
+    const seen = new Set<number>()
+
+    
+return initialData.items
+      .filter(r => r.type !== undefined && !seen.has(r.type) && seen.add(r.type))
+      .map(r => ({ value: r.type, label: r.typeName }))
+  })
+
+  const extractTypes = (items: ReportListItemDTO[]) => {
+    const seen = new Set<number>()
+
+    const fresh = items
+      .filter(r => r.type !== undefined && !seen.has(r.type) && seen.add(r.type))
+      .map(r => ({ value: r.type, label: r.typeName }))
+
+    setTypeOptions(prev => {
+      const merged = new Map<number, string>()
+
+      ;[...prev, ...fresh].forEach(o => merged.set(o.value, o.label))
+      
+return Array.from(merged, ([value, label]) => ({ value, label }))
+    })
+  }
 
   const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
@@ -83,14 +118,19 @@ const ReportsListView = ({ initialData }: Props) => {
 
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const res = await getReports({
         Page: toUrlPage(page),
         PageSize: pageSize,
-        SearchTerm: search || undefined
+        type: filterType,
+        from: filterFrom || undefined,
+        to: filterTo || undefined
       })
+
       setData(res.items ?? [])
       setTotalRows(res.totalCount ?? 0)
+      if (res.items) extractTypes(res.items)
     } catch {
       setData([])
       setTotalRows(0)
@@ -102,49 +142,42 @@ const ReportsListView = ({ initialData }: Props) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
-  }, [page, pageSize, search])
+  }, [page, pageSize, filterType, filterFrom, filterTo])
 
   // URL sync
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
-    if (search) params.set('SearchTerm', search)
+
+    if (filterType !== undefined) params.set('type', String(filterType))
+    if (filterFrom) params.set('from', filterFrom)
+    if (filterTo) params.set('to', filterTo)
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
-  }, [search, page, pageSize])
-
-  const handleDownload = async (report: ReportListItemDTO) => {
-    setDownloadingId(report.id)
-    try {
-      const blob = await downloadReport(report.id)
-      const ext = FORMAT_EXTENSIONS[report.format] ?? 'file'
-      triggerBlobDownload(blob, `${report.title || 'report'}.${ext}`)
-      showSnackbar(t?.list?.snackbar?.downloaded ?? 'Report downloaded successfully', 'success')
-    } catch {
-      showSnackbar(t?.list?.snackbar?.downloadFailed ?? 'Failed to download report', 'error')
-    } finally {
-      setDownloadingId(null)
-    }
-  }
+  }, [filterType, filterFrom, filterTo, page, pageSize])
 
   const handleDelete = async (id: string) => {
     setDeletingId(id)
     const result = await deleteReportAction(id)
+
     if (result.success) {
       showSnackbar(t?.list?.snackbar?.deleted ?? 'Report deleted', 'success')
       fetchData()
     } else {
       showSnackbar(result.error ?? t?.list?.snackbar?.deleteFailed ?? 'Failed to delete report', 'error')
     }
+
     setDeletingId(null)
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }} suppressHydrationWarning>
       {/* Header */}
       <Box
         sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
@@ -172,35 +205,70 @@ const ReportsListView = ({ initialData }: Props) => {
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => router.push(getLocalizedUrl('/reports/generate', locale as Locale))}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {t?.list?.generateButton ?? 'Generate Report'}
-        </Button>
       </Box>
 
-      {/* Search */}
+      {/* Filters */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2 }}>
-        <TextField
-          size='small'
-          placeholder={t?.list?.searchPlaceholder ?? 'Search reports…'}
-          value={search}
-          onChange={e => {
-            setSearch(e.target.value)
-            setPage(0)
-          }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position='start'>
-                <i className='ri-search-line' style={{ fontSize: 18, opacity: 0.5 }} />
-              </InputAdornment>
-            )
-          }}
-          sx={{ width: 320 }}
-        />
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+          <TextField
+            select
+            size='small'
+            label={t?.list?.typeFilter ?? 'Report Type'}
+            value={filterType ?? ''}
+            onChange={e => {
+              setFilterType(e.target.value !== '' ? Number(e.target.value) : undefined)
+              setPage(0)
+            }}
+            sx={{ minWidth: 180 }}
+          >
+            <MenuItem value=''>{t?.list?.allTypes ?? 'All Types'}</MenuItem>
+            {typeOptions.map(o => (
+              <MenuItem key={o.value} value={o.value}>
+                {o.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            size='small'
+            label={t?.list?.fromDate ?? 'From Date'}
+            type='date'
+            value={filterFrom}
+            onChange={e => {
+              setFilterFrom(e.target.value)
+              setPage(0)
+            }}
+            InputLabelProps={{ shrink: true }}
+            sx={{ minWidth: 160 }}
+          />
+          <TextField
+            size='small'
+            label={t?.list?.toDate ?? 'To Date'}
+            type='date'
+            value={filterTo}
+            onChange={e => {
+              setFilterTo(e.target.value)
+              setPage(0)
+            }}
+            InputLabelProps={{ shrink: true }}
+            sx={{ minWidth: 160 }}
+          />
+          {(filterType !== undefined || filterFrom || filterTo) && (
+            <Tooltip title={t?.list?.clearFilters ?? 'Clear filters'}>
+              <IconButton
+                size='small'
+                onClick={() => {
+                  setFilterType(undefined)
+                  setFilterFrom('')
+                  setFilterTo('')
+                  setPage(0)
+                }}
+                sx={{ ml: 'auto' }}
+              >
+                <i className='ri-close-circle-line' style={{ fontSize: 20 }} />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
       </Card>
 
       {/* Table */}
@@ -234,9 +302,9 @@ const ReportsListView = ({ initialData }: Props) => {
                     <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.department ?? 'Department'}</TableCell>
                     <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.created ?? 'Created'}</TableCell>
                     <TableCell sx={{ fontWeight: 700 }}>{t?.list?.columns?.createdBy ?? 'Created By'}</TableCell>
-                    <TableCell align='right' sx={{ fontWeight: 700 }}>
-                      {t?.list?.columns?.actions ?? 'Actions'}
-                    </TableCell>
+                      <TableCell align='right' sx={{ fontWeight: 700, width: 80 }}>
+                        {t?.list?.columns?.actions ?? 'Actions'}
+                      </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -280,19 +348,6 @@ const ReportsListView = ({ initialData }: Props) => {
                         </Typography>
                       </TableCell>
                       <TableCell align='right'>
-                        <Tooltip title={t?.list?.actions?.download ?? 'Download'}>
-                          <IconButton
-                            size='small'
-                            onClick={() => handleDownload(row)}
-                            disabled={downloadingId === row.id}
-                          >
-                            {downloadingId === row.id ? (
-                              <CircularProgress size={16} />
-                            ) : (
-                              <i className='ri-download-line' style={{ fontSize: 18 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
                         <Tooltip title={t?.list?.actions?.delete ?? 'Delete'}>
                           <IconButton
                             size='small'

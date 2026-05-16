@@ -69,6 +69,11 @@ export interface ReportsDict {
     subtitle: string
     generateButton: string
     searchPlaceholder: string
+    typeFilter: string
+    allTypes: string
+    fromDate: string
+    toDate: string
+    clearFilters: string
     noItems: string
     noItemsHint: string
     columns: Record<string, string>
