@@ -2012,7 +2012,9 @@
         "inspection": "تفتيش",
         "user": "مستخدم",
         "department": "قسم",
-        "assign": "تعيين"
+        "assign": "تعيين",
+        "compliant": "مطابق",
+        "notCompliant": "غير مطابق"
       },
       "enums": {
         "status": {
@@ -2066,9 +2068,9 @@
           "inspector": "المفتش",
           "department": "القسم",
           "type": "النوع",
-      "typeFilter": "نوع التقرير",
-      "allTypes": "جميع الأنواع",
-      "fromDate": "من تاريخ",
+          "typeFilter": "نوع التقرير",
+          "allTypes": "جميع الأنواع",
+          "fromDate": "من تاريخ",
           "toDate": "إلى تاريخ",
           "allStatuses": "جميع الحالات",
           "allInspectors": "جميع المفتشين",
@@ -5156,7 +5158,30 @@
         "endDate": "تاريخ النهاية",
         "departmentId": "القسم",
         "locationId": "الموقع"
-      }
+      },
+      "step4": "المراجعة",
+      "selectCategory": "اختر فئة التقرير",
+      "selectCategoryHint": "اختر المجال الذي يناسب التقرير الذي تريده",
+      "selectReportHint": "اختر نوع التقرير المحدد الذي تريد إنشاءه",
+      "configureHint": "اضبط التقرير — اختر قالباً وصيغة الإخراج واملأ الحقول المطلوبة",
+      "reviewTitle": "راجع تقريرك",
+      "reviewHint": "تأكد من التفاصيل أدناه، ثم انقر إنشاء لتنزيل التقرير",
+      "startOver": "البدء من جديد",
+      "backToCategories": "العودة إلى الفئات",
+      "back": "رجوع",
+      "reviewReport": "مراجعة التقرير",
+      "reportParameters": "معاملات التقرير",
+      "noTemplateRequired": "لا حاجة لقالب",
+      "notSpecified": "غير محدد",
+      "readyToGenerate": "هل أنت مستعد للإنشاء؟",
+      "generateHint": "سيتم إنشاء التقرير وتنزيله تلقائياً على جهازك.",
+      "fileFormat": "صيغة الملف",
+      "csvDocument": "مستند CSV",
+      "backToConfigure": "العودة إلى الإعدادات",
+      "ready": "جاهز",
+      "reportCount": "{count} تقارير",
+      "reportCountSingular": "تقرير واحد",
+      "allLocations": "جميع المواقع"
     },
     "templates": {
       "title": "قوالب التقارير",
