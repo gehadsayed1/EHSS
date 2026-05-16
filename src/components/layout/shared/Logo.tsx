@@ -98,8 +98,8 @@ const Logo = ({
       {/* <MaterioLogo className='text-[22px] text-primary' /> */}
 
       <Image
-        className='object-contain transition-all duration-300 ease-in-out'
-        src={isSystemDark ? '/images/logos/joedark.svg' : '/images/logos/SSMS_Logo.png'}
+        className='object-contain transition-all duration-300 ease-in-out w-auto'
+        src={isSystemDark ? '/images/logos/SSMS_Logo.png' : '/images/logos/SSMS_Logo.png'}
         width={logoWidth}
         height={logoHeight}
         alt='EHSS Logo'

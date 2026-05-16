@@ -1,7 +1,9 @@
+import { useEffect, useCallback } from 'react'
+
 import { useForm, useFieldArray, Control } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { useEffect, useCallback } from 'react'
+
 import type {
   UseInspectionFormParams,
   InspectionFormType,
@@ -29,10 +31,7 @@ const InspectionPerformFormSchema = v.object({
   )
 })
 
-export const useInspectionForm = ({
-  initialResults,
-  onLocalAnswersChange
-}: UseInspectionFormParams) => {
+export const useInspectionForm = ({ initialResults, onLocalAnswersChange }: UseInspectionFormParams) => {
   const {
     control,
     handleSubmit,
@@ -44,20 +43,20 @@ export const useInspectionForm = ({
   } = useForm<InspectionFormType>({
     resolver: valibotResolver(InspectionPerformFormSchema),
     mode: 'onChange',
-    defaultValues: { 
-      results: initialResults, 
-      signature: null 
+    defaultValues: {
+      results: initialResults,
+      signature: null
     }
   })
 
-  const { fields, update } = useFieldArray({ 
-    control, 
-    name: 'results' 
+  const { fields, update } = useFieldArray({
+    control,
+    name: 'results'
   })
 
   // Watch for changes in results and notify parent
   const results = watch('results')
-  
+
   useEffect(() => {
     if (onLocalAnswersChange && results.length > 0) {
       onLocalAnswersChange(results)
@@ -67,17 +66,20 @@ export const useInspectionForm = ({
   // Reset form when initial results change
   useEffect(() => {
     if (initialResults.length > 0) {
-      reset({ 
-        results: initialResults, 
-        signature: null 
+      reset({
+        results: initialResults,
+        signature: null
       })
     }
   }, [initialResults, reset])
 
   // Update a specific result field
-  const updateResult = useCallback((index: number, result: InspectionItemResult) => {
-    update(index, result)
-  }, [update])
+  const updateResult = useCallback(
+    (index: number, result: InspectionItemResult) => {
+      update(index, result)
+    },
+    [update]
+  )
 
   // Get completed count
   const completedCount = results?.filter(r => r.isAcceptedLocally || r.isSavedInDB).length || 0
@@ -86,14 +88,20 @@ export const useInspectionForm = ({
   const isReadyToSubmit = completedCount === fields.length && fields.length > 0
 
   // Validate a specific result
-  const validateResult = useCallback(async (index: number) => {
-    return await trigger(`results.${index}`)
-  }, [trigger])
+  const validateResult = useCallback(
+    async (index: number) => {
+      return await trigger(`results.${index}`)
+    },
+    [trigger]
+  )
 
   // Get result by index
-  const getResult = useCallback((index: number) => {
-    return getValues(`results.${index}`)
-  }, [getValues])
+  const getResult = useCallback(
+    (index: number) => {
+      return getValues(`results.${index}`)
+    },
+    [getValues]
+  )
 
   // Get all results
   const getAllResults = useCallback(() => {
@@ -101,32 +109,44 @@ export const useInspectionForm = ({
   }, [getValues])
 
   // Check if a result has value
-  const hasValue = useCallback((index: number) => {
-    const result = getResult(index)
-    return !!result?.value
-  }, [getResult])
+  const hasValue = useCallback(
+    (index: number) => {
+      const result = getResult(index)
+
+      return !!result?.value
+    },
+    [getResult]
+  )
 
   // Check if a result is accepted
-  const isAccepted = useCallback((index: number) => {
-    const result = getResult(index)
-    return !!result?.isAcceptedLocally
-  }, [getResult])
+  const isAccepted = useCallback(
+    (index: number) => {
+      const result = getResult(index)
+
+      return !!result?.isAcceptedLocally
+    },
+    [getResult]
+  )
 
   // Check if a result is locked (saved in DB)
-  const isLocked = useCallback((index: number) => {
-    const result = getResult(index)
-    return !!result?.isSavedInDB
-  }, [getResult])
+  const isLocked = useCallback(
+    (index: number) => {
+      const result = getResult(index)
+
+      return !!result?.isSavedInDB
+    },
+    [getResult]
+  )
 
   return {
     // Form control
     control,
-    
+
     // Form state
     isSubmitting,
     errors,
     fields,
-    
+
     // Form actions
     handleSubmit,
     watch,
@@ -134,18 +154,18 @@ export const useInspectionForm = ({
     getValues,
     reset,
     update,
-    
+
     // Custom actions
     updateResult,
     validateResult,
-    
+
     // Getters
     getResult,
     getAllResults,
     hasValue,
     isAccepted,
     isLocked,
-    
+
     // Computed values
     results,
     completedCount,
