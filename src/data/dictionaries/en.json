@@ -2018,7 +2018,9 @@
         "inspection": "Inspection",
         "user": "User",
         "department": "Department",
-        "assign": "Assign"
+        "assign": "Assign",
+        "compliant": "Compliant",
+        "notCompliant": "Not Compliant"
       },
       "enums": {
         "status": {

@@ -102,7 +102,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                     (dictionary['navigation'] as any)?.module2_services['work-permits-settings'] ||
                     'Work Permits Settings',
                   href: '/operations-safety/work-permits-settings',
-                  icon: 'ri-settings-4-line'
+                  icon: 'ri-settings-4-line',
+                  exactMatch: false,
+                  activeUrl: '/operations-safety/work-permits-settings'
                 }
               ]
             },
@@ -127,7 +129,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 {
                   label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
                   href: '/operations-safety/settings',
-                  icon: 'ri-settings-4-line'
+                  icon: 'ri-settings-4-line',
+                  exactMatch: false,
+                  activeUrl: '/operations-safety/settings'
                 },
                 {
                   label:

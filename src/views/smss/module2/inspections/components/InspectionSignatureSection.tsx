@@ -6,10 +6,10 @@ import {
   FormHelperText
 } from '@mui/material'
 import { Controller } from 'react-hook-form'
+
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import type {
-  InspectionSignatureSectionProps,
-  InspectionFormType
+  InspectionSignatureSectionProps
 } from '../types/inspectionPerform'
 
 const InspectionSignatureSection = ({
@@ -40,7 +40,7 @@ const InspectionSignatureSection = ({
                 sx={{ display: 'flex', justifyContent: 'center' }} 
                 error
               >
-                {fieldState.error.message}
+                {t?.inspection?.messages?.validation?.signatureRequired ?? fieldState.error.message}
               </FormHelperText>
             )}
           </Box>

@@ -2012,7 +2012,9 @@
         "inspection": "تفتيش",
         "user": "مستخدم",
         "department": "قسم",
-        "assign": "تعيين"
+        "assign": "تعيين",
+        "compliant": "مطابق",
+        "notCompliant": "غير مطابق"
       },
       "enums": {
         "status": {
@@ -2066,9 +2068,9 @@
           "inspector": "المفتش",
           "department": "القسم",
           "type": "النوع",
-      "typeFilter": "نوع التقرير",
-      "allTypes": "جميع الأنواع",
-      "fromDate": "من تاريخ",
+          "typeFilter": "نوع التقرير",
+          "allTypes": "جميع الأنواع",
+          "fromDate": "من تاريخ",
           "toDate": "إلى تاريخ",
           "allStatuses": "جميع الحالات",
           "allInspectors": "جميع المفتشين",

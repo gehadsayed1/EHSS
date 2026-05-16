@@ -93,7 +93,9 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
                 },
                 {
                   label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
-                  href: '/operations-safety/settings'
+                  href: '/operations-safety/settings',
+                  exactMatch: false,
+                  activeUrl: '/operations-safety/settings'
                 },
                 {
                   label:
