@@ -23,6 +23,7 @@ import { useAppPermission } from '@/hooks/usePermissions'
 
 import type { FirstAidStatistics } from '@/services/firstAidService'
 import { getStatistics } from '@/services/firstAidService'
+import { getSites, type Site } from '@/services/sitesService'
 
 const StatCard = ({
   label,
@@ -63,12 +64,26 @@ const FirstAidDashboard = () => {
   const t = dictionary['first_aid']
 
   const [stats, setStats] = useState<FirstAidStatistics | null>(null)
+  const [sites, setSites] = useState<Site[]>([])
 
   useEffect(() => {
-    getStatistics()
-      .then(setStats)
-      .catch(() => setStats(null))
+    getStatistics().then(setStats).catch(() => setStats(null))
+    getSites().then(setSites).catch(() => setSites([]))
   }, [])
+
+  const locationNameMap = sites.reduce<Record<string, string>>((acc, site) => {
+    acc[site.nameAr] = site.name
+    acc[site.name] = site.name
+
+    return acc
+  }, {})
+
+  const locationNameArMap = sites.reduce<Record<string, string>>((acc, site) => {
+    acc[site.name] = site.nameAr
+    acc[site.nameAr] = site.nameAr
+
+    return acc
+  }, {})
 
   const s = stats
 
@@ -77,13 +92,13 @@ const FirstAidDashboard = () => {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
-          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+          {t.access_denied.title}
         </Typography>
         <Typography color='text.secondary' textAlign='center'>
-          {locale === 'ar' ? 'لا تملك صلاحية عرض لوحة التحكم' : 'You do not have permission to view the dashboard'}
+          {t.access_denied.view_dashboard}
         </Typography>
         <Button variant='outlined' onClick={() => router.back()}>
-          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+          {t.access_denied.go_back}
         </Button>
       </Box>
     )
@@ -262,12 +277,23 @@ const FirstAidDashboard = () => {
                   <Card sx={{ boxShadow: 0, mt: 2 }}>
                     <CardHeader title={t.dashboard.alerts_by_type} />
                     <CardContent>
-                      {Object.entries(s.alertsByType).map(([type, count]) => (
-                        <div key={type} className='flex justify-between items-center py-1'>
-                          <Typography variant='body2'>{type}</Typography>
-                          <Typography className='font-medium'>{count}</Typography>
-                        </div>
-                      ))}
+                      {Object.entries(s.alertsByType).map(([type, count]) => {
+                        const alertTypeKeyMap: Record<string, 'LowStock' | 'Expiring' | 'Expired'> = {
+                          LowStock: 'LowStock', 'نقص في الكمية': 'LowStock', 'Low Stock': 'LowStock',
+                          Expiring: 'Expiring', 'على وشك الانتهاء': 'Expiring', 'Expiring Soon': 'Expiring',
+                          Expired: 'Expired', 'منتهي الصلاحية': 'Expired'
+                        }
+                        
+                        const key = alertTypeKeyMap[type]
+                        const label = key ? t.alerts.types[key] : type
+
+                        return (
+                          <div key={type} className='flex justify-between items-center py-1'>
+                            <Typography variant='body2'>{label}</Typography>
+                            <Typography className='font-medium'>{count}</Typography>
+                          </div>
+                        )
+                      })}
                     </CardContent>
                   </Card>
                 )}
@@ -280,12 +306,18 @@ const FirstAidDashboard = () => {
                 <CardHeader title={t.dashboard.boxes_by_location} />
                 <CardContent>
                   <div className='grid grid-cols-2 md:grid-cols-3 gap-3'>
-                    {Object.entries(s.boxesByLocation).map(([location, count]) => (
-                      <div key={location} className='flex justify-between items-center p-3 border rounded-lg'>
-                        <Typography variant='body2'>{location}</Typography>
-                        <Typography className='font-bold text-primary'>{count}</Typography>
-                      </div>
-                    ))}
+                    {Object.entries(s.boxesByLocation).map(([location, count]) => {
+                      const label = locale === 'ar'
+                        ? (locationNameArMap[location] || location)
+                        : (locationNameMap[location] || location)
+
+                      return (
+                        <div key={location} className='flex justify-between items-center p-3 border rounded-lg'>
+                          <Typography variant='body2'>{label}</Typography>
+                          <Typography className='font-bold text-primary'>{count}</Typography>
+                        </div>
+                      )
+                    })}
                   </div>
                 </CardContent>
               </Card>

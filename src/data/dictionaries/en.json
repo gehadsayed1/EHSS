@@ -814,6 +814,17 @@
         "cancel": "Cancel",
         "resolveDescription": "Confirm that this issue has been resolved and the required supplies have been restocked."
       }
+    },
+    "access_denied": {
+      "title": "Access Denied",
+      "go_back": "Go Back",
+      "view_dashboard": "You do not have permission to view the dashboard",
+      "view_alerts": "You do not have permission to view alerts",
+      "create_box": "You do not have permission to create a first aid box",
+      "edit_box": "You do not have permission to edit this box",
+      "manage_items": "You do not have permission to manage items",
+      "record_usage": "You do not have permission to record first aid usage",
+      "view_history": "You do not have permission to view usage history"
     }
   },
   "documentLibrary": {
@@ -889,7 +900,11 @@
     "select": "Select",
     "downloadError": "An error occurred while downloading the file",
     "uploading": "Uploading...",
-    "view": "View"
+    "view": "View",
+    "subcategories": "Subcategories",
+    "files": "Files",
+    "navigateUp": "Up",
+    "accessDenied": "You do not have permission to view this page"
   },
   "module_1": {
     "companyInfo": {

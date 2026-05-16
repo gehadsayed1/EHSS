@@ -150,11 +150,23 @@ const BoxesList = () => {
       }),
       columnHelper.accessor('locationName', {
         header: t.boxes.location,
-        cell: ({ row }) => <Typography>{row.original.locationName}</Typography>
+        cell: ({ row }) => (
+          <Typography>
+            {locale === 'ar'
+              ? (row.original.locationNameAr || row.original.locationName)
+              : row.original.locationName}
+          </Typography>
+        )
       }),
       columnHelper.accessor('responsibleUserName', {
         header: t.boxes.responsible,
-        cell: ({ row }) => <Typography>{row.original.responsibleUserName}</Typography>
+        cell: ({ row }) => (
+          <Typography>
+            {locale === 'ar'
+              ? (row.original.responsibleUserNameAr || row.original.responsibleUserName)
+              : row.original.responsibleUserName}
+          </Typography>
+        )
       }),
       columnHelper.accessor('lastInspectionDate', {
         header: t.boxes.last_inspection,
@@ -357,6 +369,7 @@ const BoxesList = () => {
                 page={page}
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
+                labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))

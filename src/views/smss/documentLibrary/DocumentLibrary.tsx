@@ -635,7 +635,7 @@ const DocumentLibrary = () => {
               ))}
             </Breadcrumbs>
             {navPath.length > 0 && (
-              <Tooltip title={isAr ? 'للأعلى' : 'Up'}>
+              <Tooltip title={dl?.navigateUp || 'Up'}>
                 <IconButton size='small' onClick={() => navigateToIndex(navPath.length - 2)} sx={{ ms: 'auto' }}>
                   <i className='ri-arrow-up-line text-sm' />
                 </IconButton>
@@ -655,7 +655,7 @@ const DocumentLibrary = () => {
                   {showFiles && (
                     <Typography variant='caption' color='text.secondary' sx={{ mb: 1, display: 'block' }}>
                       <i className='ri-folder-line me-1' />
-                      {isAr ? 'التصنيفات الفرعية' : 'Subcategories'}
+                      {dl?.subcategories}
                     </Typography>
                   )}
                   <Grid container spacing={2} sx={{ mb: showFiles ? 4 : 0 }}>
@@ -711,7 +711,7 @@ const DocumentLibrary = () => {
                       {visibleFolders.length > 0 && (
                         <Typography variant='caption' color='text.secondary' sx={{ mb: 1, display: 'block' }}>
                           <i className='ri-file-line me-1' />
-                          {isAr ? 'الملفات' : 'Files'} ({filteredDocuments.length})
+                          {dl?.files} ({filteredDocuments.length})
                         </Typography>
                       )}
                       <Grid container spacing={3}>

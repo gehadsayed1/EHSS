@@ -21,6 +21,7 @@ export interface FirstAidAlert {
   firstAidBoxNumber?: string
   boxNumber?: string
   firstAidItemName: string
+  firstAidItemNameAr?: string
   alertType: number
   alertTypeName: string
   alertIcon: string
@@ -38,6 +39,7 @@ export interface FirstAidAlert {
 export interface FirstAidUsageItem {
   itemId: string
   itemName: string
+  itemNameAr?: string
   quantity: number
 }
 
@@ -46,6 +48,7 @@ export interface FirstAidUsage {
   usageDate: string
   isEmployee: boolean
   employeeName?: string
+  employeeNameAr?: string
   injuredPersonName?: string
   injuredPersonNameAr?: string
   injuredPersonIdNumber?: string
@@ -53,6 +56,7 @@ export interface FirstAidUsage {
   itemsUsed: FirstAidUsageItem[]
   notes?: string
   createdByName: string
+  createdByNameAr?: string
   createdAt: string
 }
 
@@ -61,8 +65,10 @@ export interface FirstAidBox {
   boxNumber: string
   locationId?: string
   locationName: string
+  locationNameAr?: string
   responsibleUserId?: string
   responsibleUserName: string
+  responsibleUserNameAr?: string
   lastInspectionDate: string
   isActive: boolean
   items: FirstAidItem[]
@@ -87,6 +93,7 @@ export interface FirstAidStatistics {
   expiringAlerts: number
   expiredAlerts: number
   boxesByLocation: Record<string, number>
+  boxesByLocationAr?: Record<string, number>
   alertsByType: Record<string, number>
 }
 

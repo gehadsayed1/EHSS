@@ -137,6 +137,17 @@ const ResolveDialog = ({
   )
 }
 
+const alertTypeKeyMap: Record<number, 'LowStock' | 'Expiring' | 'Expired'> = {
+  0: 'LowStock',
+  1: 'Expiring',
+  2: 'Expired'
+}
+
+const alertStatusKeyMap: Record<number, 'Active' | 'Resolved'> = {
+  0: 'Active',
+  1: 'Resolved'
+}
+
 const alertTypeColor: Record<string, 'error' | 'warning'> = {
   LowStock: 'warning',
   Expiring: 'warning',
@@ -205,40 +216,52 @@ const Alerts = () => {
       }),
       columnHelper.accessor('firstAidItemName', {
         header: t.alerts.fields.item,
-        cell: ({ row }) => <Typography>{row.original.firstAidItemName}</Typography>
+        cell: ({ row }) => (
+          <Typography>
+            {locale === 'ar'
+              ? (row.original.firstAidItemNameAr || row.original.firstAidItemName)
+              : row.original.firstAidItemName}
+          </Typography>
+        )
       }),
       columnHelper.accessor('alertType', {
         header: t.alerts.fields.type,
-        cell: ({ row }) => (
-          <Chip
-            label={
-              t.alerts.types[row.original.alertType as unknown as keyof typeof t.alerts.types] ?? row.original.alertTypeName
-            }
-            color={alertTypeColor[row.original.alertType] ?? 'default'}
-            size='small'
-          />
-        )
+        cell: ({ row }) => {
+          const key = alertTypeKeyMap[row.original.alertType]
+
+          return (
+            <Chip
+              label={key ? t.alerts.types[key] : row.original.alertTypeName}
+              color={key ? alertTypeColor[key] : 'default'}
+              size='small'
+            />
+          )
+        }
       }),
       columnHelper.accessor('messageAr', {
         header: t.alerts.fields.message,
         cell: ({ row }) => (
           <Typography variant='body2' color='text.secondary'>
-            {row.original.messageAr || row.original.message}
+            {locale === 'ar'
+              ? (row.original.messageAr || row.original.message)
+              : (row.original.message || row.original.messageAr)}
           </Typography>
         )
       }),
       columnHelper.accessor('status', {
         header: t.alerts.fields.status,
-        cell: ({ row }) => (
-          <Chip
-            label={
-              t.alerts.status[row.original.status as unknown as keyof typeof t.alerts.status] ?? row.original.statusName
-            }
-            color={row.original.status === 0 ? 'error' : 'success'}
-            size='small'
-            variant='tonal'
-          />
-        )
+        cell: ({ row }) => {
+          const key = alertStatusKeyMap[row.original.status]
+
+          return (
+            <Chip
+              label={key ? t.alerts.status[key] : row.original.statusName}
+              color={row.original.status === 0 ? 'error' : 'success'}
+              size='small'
+              variant='tonal'
+            />
+          )
+        }
       }),
       columnHelper.accessor('createdAt', {
         header: t.alerts.fields.created_at,
@@ -248,7 +271,7 @@ const Alerts = () => {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t]
+    [t, locale]
   )
 
   const table = useReactTable({
@@ -269,13 +292,13 @@ const Alerts = () => {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
-          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+          {t.access_denied.title}
         </Typography>
         <Typography color='text.secondary' textAlign='center'>
-          {locale === 'ar' ? 'لا تملك صلاحية عرض التنبيهات' : 'You do not have permission to view alerts'}
+          {t.access_denied.view_alerts}
         </Typography>
         <Button variant='outlined' onClick={() => router.back()}>
-          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+          {t.access_denied.go_back}
         </Button>
       </Box>
     )
@@ -389,6 +412,7 @@ const Alerts = () => {
                 page={page}
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
+                labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))

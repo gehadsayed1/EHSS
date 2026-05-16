@@ -108,13 +108,13 @@ const CreateBox = () => {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
-          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+          {t.access_denied.title}
         </Typography>
         <Typography color='text.secondary' textAlign='center'>
-          {locale === 'ar' ? 'لا تملك صلاحية إنشاء صندوق إسعافات أولية' : 'You do not have permission to create a first aid box'}
+          {t.access_denied.create_box}
         </Typography>
         <Button variant='outlined' onClick={() => router.back()}>
-          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+          {t.access_denied.go_back}
         </Button>
       </Box>
     )
@@ -174,7 +174,7 @@ const CreateBox = () => {
                       >
                         {sites.map(s => (
                           <MenuItem key={s.id} value={s.id}>
-                            {s.name}
+                            {locale === 'ar' ? (s.nameAr || s.name) : s.name}
                           </MenuItem>
                         ))}
                       </TextField>
@@ -195,7 +195,7 @@ const CreateBox = () => {
                       >
                         {users.map(e => (
                           <MenuItem key={e.id} value={e.id}>
-                            {e.fullName}
+                            {locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName}
                           </MenuItem>
                         ))}
                       </TextField>
