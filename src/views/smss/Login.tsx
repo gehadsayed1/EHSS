@@ -26,6 +26,10 @@ import type { SubmitHandler } from 'react-hook-form'
 import type { InferInput } from 'valibot'
 
 // Type Imports
+import { CircularProgress } from '@mui/material'
+
+import { toast } from 'react-toastify'
+
 import type { Mode } from '@core/types'
 import type { Locale } from '@configs/i18n'
 
@@ -85,7 +89,7 @@ const Login = ({ mode }: { mode: Mode }) => {
   const {
     control,
     handleSubmit,
-    formState: { errors }
+    formState: { errors, isSubmitting }
   } = useForm<FormData>({
     resolver: valibotResolver(schema),
     defaultValues: {
@@ -116,7 +120,7 @@ const Login = ({ mode }: { mode: Mode }) => {
       // Debug logging
       const redirectTo = searchParams.get('redirectTo')
       const localeValue = locale as string
-      
+
       console.log({
         locale: localeValue,
         redirectTo,
@@ -126,7 +130,7 @@ const Login = ({ mode }: { mode: Mode }) => {
 
       // Defensive redirect logic
       let redirectURL: string
-      
+
       if (redirectTo && redirectTo.startsWith(`/${localeValue}/`) && redirectTo.length > `/${localeValue}/`.length) {
         // Valid custom redirect URL
         redirectURL = redirectTo
@@ -145,7 +149,7 @@ const Login = ({ mode }: { mode: Mode }) => {
         const error = JSON.parse(res.error)
 
         console.log(res.error)
-
+        toast.error(dictionary.shared.messages.error)
         setErrorState(error)
       }
     }
@@ -291,8 +295,8 @@ const Login = ({ mode }: { mode: Mode }) => {
                 {dictionary['login'].forgotPassword}
               </Typography>
             </div>
-            <Button fullWidth variant='contained' type='submit'>
-              {dictionary['login'].loginButton}
+            <Button fullWidth variant='contained' type='submit' disabled={isSubmitting}>
+              {isSubmitting && <CircularProgress size={24} color='inherit' />} {dictionary['login'].loginButton}
             </Button>
             <div className='flex justify-center items-center flex-wrap gap-2'>
               <Typography>{dictionary['login'].joinOurSystem}</Typography>

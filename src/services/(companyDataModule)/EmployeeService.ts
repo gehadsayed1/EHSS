@@ -15,6 +15,11 @@ export const employeesService = {
 
     return data
   },
+  getEmployeesWithUser: async () => {
+    const { data } = await axiosInstance.get(`${API_BASE_URL}/employee-with-user-lookup`)
+
+    return data
+  },
 
   // إضافة موظف جديد
   createEmployee: async (employeeData: any) => {

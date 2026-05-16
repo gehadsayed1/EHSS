@@ -144,6 +144,7 @@ const SafetyPolicyListTable = () => {
     departments: DepartmentType[]
     roles: any
     employees: Employee[]
+    employeesWithUser: any
     entities: ExternalEntitiesType[]
   }>()
 
@@ -162,10 +163,11 @@ const SafetyPolicyListTable = () => {
   useEffect(() => {
     const fetchDeps = async () => {
       try {
-        const [dep, roles, emps, ents] = await Promise.all([
+        const [dep, roles, emps, empsWithUser, ents] = await Promise.all([
           getDepartments(),
           getRoles(),
           employeesService.getPagedEmployees({ PageSize: 1000 }),
+          employeesService.getEmployeesWithUser(),
           getExternalEntities()
         ])
 
@@ -173,6 +175,7 @@ const SafetyPolicyListTable = () => {
           departments: dep || [],
           roles: roles || [],
           employees: emps.items || [],
+          employeesWithUser: empsWithUser || [],
           entities: ents || []
         })
       } catch (error) {}
@@ -402,7 +405,7 @@ const SafetyPolicyListTable = () => {
                       dialogProps={{
                         policyId,
                         deps: Options?.departments,
-                        employees: Options?.employees,
+                        employees: Options?.employeesWithUser,
                         entities: Options?.entities
                       }}
                     />
