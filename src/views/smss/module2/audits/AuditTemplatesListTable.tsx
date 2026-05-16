@@ -383,6 +383,9 @@ const AuditTemplatesListTable = () => {
   const table = useReactTable({
     data,
     columns,
+    filterFns: {
+      fuzzy: () => false
+    },
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true
   })

@@ -3,7 +3,7 @@ import type { AuditFinding, TemplateFindingItemModel } from './types'
 export type AuditFindingRow = AuditFinding
 
 export function normalizeRuntimeFinding(raw: Record<string, unknown>, auditId: string): AuditFindingRow {
-  const status = raw.status ?? 1
+  const status = (raw.status as string | number) ?? 1
 
   return {
     id: String(raw.id ?? ''),
@@ -60,6 +60,7 @@ function isRuntimeWorkflowRow(row: Record<string, unknown>): boolean {
   if (row.assignedToUserName || row.assignedToDepartmentName) return true
 
   const status = row.status
+
   if (status != null && status !== 1 && status !== '1' && status !== 'Open') return true
 
   return false
@@ -74,7 +75,9 @@ export function extractTemplateFindingsFromAudit(
   return raw
     .filter(item => {
       const row = item as Record<string, unknown>
-      return Boolean(row.finding) && !isRuntimeWorkflowRow(row)
+
+
+return Boolean(row.finding) && !isRuntimeWorkflowRow(row)
     })
     .map(item => {
       const row = item as Record<string, unknown>
@@ -99,6 +102,7 @@ export function mergeTemplateFindingLists(
     for (const item of list || []) {
       if (!item.finding?.trim()) continue
       const key = item.id || `${item.finding}::${item.recommendation}`
+
       if (seen.has(key)) continue
       seen.add(key)
       merged.push(item)

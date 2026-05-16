@@ -119,7 +119,7 @@ const AuditFindingsTab = () => {
       case 'in progress':
         return <Clock size={14} />
       default:
-        return null
+        return undefined
     }
   }
 
@@ -277,9 +277,10 @@ const AuditFindingsTab = () => {
 
   const table = useReactTable({
     data: findings || [],
-
     columns,
-
+    filterFns: {
+      fuzzy: () => false
+    },
     getCoreRowModel: getCoreRowModel()
   })
 

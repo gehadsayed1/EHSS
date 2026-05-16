@@ -62,6 +62,7 @@ const AuditTemplateDetails = () => {
 
     try {
       const data = await getAuditTemplateById(templateId)
+
       setTemplate(data)
     } catch {
       setError(detailsT.loadFailed || (isAr ? 'تعذر تحميل تفاصيل النموذج' : 'Failed to load template details'))
@@ -133,7 +134,7 @@ const AuditTemplateDetails = () => {
           </Typography>
         </Box>
         <Chip
-          label={template.isActive ? templatesT.active || 'Active' : templatesT['not-active'] || 'Inactive'}
+          label={template.isActive ? (templatesT.active as string) || 'Active' : (templatesT['not-active'] as string) || 'Inactive'}
           color={template.isActive ? 'success' : 'default'}
           variant='tonal'
         />

@@ -57,9 +57,11 @@ type UserOption = {
 
 const dedupeUsersById = (users: UserOption[]) => {
   const seen = new Set<string>()
+
   return users.filter(user => {
     if (!user?.id || seen.has(user.id)) return false
     seen.add(user.id)
+
     return true
   })
 }
@@ -67,6 +69,7 @@ const dedupeUsersById = (users: UserOption[]) => {
 const formatUserLabel = (user: UserOption, isAr: boolean) => {
   const name = (isAr ? user.fullNameAr || user.fullName : user.fullName || user.fullNameAr) || ''
   const suffix = user.email || user.employeeId
+
   return suffix ? `${name} (${suffix})` : name
 }
 
@@ -84,7 +87,7 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
   const dictionary = useDictionary()
-  const shared = (dictionary['shared'] as Record<string, string>) || {}
+  const shared = (dictionary['shared'] as any) || {}
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState<UserOption[]>([])
   const uniqueOptions = useMemo(() => dedupeUsersById(options), [options])
@@ -110,8 +113,8 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
     let active = true
 
     // Fetch if opened, OR if there's an initial value that needs resolving
-    const hasInitialValue = multiple ? Array.isArray(value) && value.length > 0 : !!value;
-    
+    const hasInitialValue = multiple ? Array.isArray(value) && value.length > 0 : !!value
+
     if (!open && !hasInitialValue) {
       return undefined
     }
@@ -125,7 +128,12 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
         const response = await getUsersPaged({ pageSize: 100 })
 
         if (active) {
-          setOptions(dedupeUsersById(response.items || []))
+          const items = (response.items || []).map((u: any) => ({
+            ...u,
+            id: String(u.id)
+          }))
+
+          setOptions(dedupeUsersById(items))
         }
       } catch (err) {
         console.error('Failed to fetch users', err)
@@ -156,16 +164,25 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
       })
 
       const response = await getUsersPaged({ pageSize: 100 })
-      const items = dedupeUsersById(response.items || [])
-      setOptions(items)
 
-      const createdId = created?.id || created?.data?.id
-      const createdUser = createdId ? items.find((u: { id: string }) => u.id === createdId) : items.at(-1)
+      const items = (response.items || []).map((u: any) => ({
+        ...u,
+        id: String(u.id)
+      }))
+
+      const uniqueItems = dedupeUsersById(items)
+
+      setOptions(uniqueItems)
+
+      const rawCreatedId = created?.id || created?.data?.id
+      const createdId = rawCreatedId ? String(rawCreatedId) : null
+      const createdUser = createdId ? uniqueItems.find(u => u.id === createdId) : uniqueItems.at(-1)
 
       if (createdUser) {
         if (multiple) {
           const current = Array.isArray(value) ? value : []
           const ids = current.map(v => (typeof v === 'string' ? v : v?.id)).filter(Boolean)
+
           if (!ids.includes(createdUser.id)) {
             onChange([...current, createdUser])
           }
@@ -188,20 +205,26 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
   const resolveSelectedValue = () => {
     if (multiple) {
       if (!Array.isArray(value)) return []
+
       return value
         .map(v => {
           if (typeof v === 'string') return getOptionByValue(v)
+
           if (v && typeof v === 'object' && 'id' in v) {
             return uniqueOptions.find(opt => opt.id === v.id) || (v as UserOption)
           }
+
           return null
         })
         .filter(Boolean) as UserOption[]
     }
+
     if (typeof value === 'string') return getOptionByValue(value)
+
     if (value && typeof value === 'object' && 'id' in value) {
       return uniqueOptions.find(opt => opt.id === value.id) || (value as UserOption)
     }
+
     return null
   }
 
@@ -224,6 +247,7 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
           }}
           renderOption={(props, option) => {
             const { key: _muiKey, ...optionProps } = props
+
             return (
               <li {...optionProps} key={option.id}>
                 {formatUserLabel(option, isAr)}
@@ -233,6 +257,7 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
           renderTags={(tagValue, getTagProps) =>
             tagValue.map((option, index) => {
               const { key: tagKey, ...tagProps } = getTagProps({ index })
+
               return (
                 <Chip
                   {...tagProps}

@@ -125,7 +125,7 @@ const AuditDetails = () => {
       refreshFindings={() => loadFindings()}
     >
       <Box sx={{ p: { xs: 4, md: 6 } }}>
-        <AuditDetailsHeader audit={audit} langValue={lang as string} />
+        <AuditDetailsHeader audit={audit} />
         <AuditDetailsContent />
       </Box>
     </AuditDetailProvider>

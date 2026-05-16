@@ -115,7 +115,7 @@ const AuditForm = ({ open, setOpen, mode = 'add', auditId, onSuccess }: Props) =
               auditorIds: fullData.auditors?.map(a => a.id) || [],
               externalAuditorIds: fullData.externalAuditors?.map(a => a.id) || [],
               auditDate: new Date(fullData.auditDate),
-              status: fullData.status
+              status: String(fullData.status)
             })
           } else {
             reset({
