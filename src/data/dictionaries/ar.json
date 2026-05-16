@@ -167,7 +167,7 @@
     "module5_services": {
       "dashboard": "لوحة التحكم",
       "generate_report": "إنشاء تقرير",
-      "reports_list": "التقارير المُنشأة",
+      "reports_list": "قائمة التقارير",
       "templates": "القوالب",
       "schedules": "الجداول الزمنية",
       "kpis": "مؤشرات الأداء",
@@ -2062,7 +2062,9 @@
           "inspector": "المفتش",
           "department": "القسم",
           "type": "النوع",
-          "fromDate": "من تاريخ",
+      "typeFilter": "نوع التقرير",
+      "allTypes": "جميع الأنواع",
+      "fromDate": "من تاريخ",
           "toDate": "إلى تاريخ",
           "allStatuses": "جميع الحالات",
           "allInspectors": "جميع المفتشين",
@@ -5096,10 +5098,11 @@
       }
     },
     "list": {
-      "title": "التقارير المُنشأة",
+      "title": "قائمة التقارير",
       "subtitle": "تقرير إجمالاً",
-      "generateButton": "إنشاء تقرير",
-      "searchPlaceholder": "البحث في التقارير...",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "clearFilters": "مسح الفلاتر",
       "noItems": "لا توجد تقارير",
       "noItemsHint": "أنشئ أول تقرير لك لعرضه هنا",
       "columns": {

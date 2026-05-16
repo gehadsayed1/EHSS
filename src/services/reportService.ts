@@ -33,6 +33,11 @@ const R = ENDPOINT_PATHS.reports
 
 // ─── Reports ──────────────────────────────────────────────────────────────────
 
+export async function createReport(dto: CreateReportDto): Promise<ReportListItemDTO> {
+  const response = await axiosInstance.post(R.create, dto)
+  return response.data
+}
+
 export async function getReports(params: ReportParams = {}): Promise<ReportListResponse> {
   const response = await axiosInstance.get(R.list, { params })
   const raw = response.data

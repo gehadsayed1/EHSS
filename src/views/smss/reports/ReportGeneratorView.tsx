@@ -12,6 +12,8 @@
  */
 
 import { useEffect, useState } from 'react'
+
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Card from '@mui/material/Card'
@@ -28,10 +30,12 @@ import Divider from '@mui/material/Divider'
 import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
+
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import { generateAndDownload, decodeArrayBufferError } from '@/services/reportExecutionEngine'
+import { createReport } from '@/services/reportService'
 import { validateGeneratorSelection } from '@/utils/reportValidation'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
@@ -54,10 +58,11 @@ interface DynamicFieldProps {
   value: string
   onChange: (key: string, value: string) => void
   departments: Department[]
-  sites: Array<{ id: string; name: string }>
+  sites: Array<{ id: string; name: string; nameAr?: string }>
+  locale: string
 }
 
-const DynamicField = ({ paramKey, value, onChange, departments, sites }: DynamicFieldProps) => {
+const DynamicField = ({ paramKey, value, onChange, departments, sites, locale }: DynamicFieldProps) => {
   const key = paramKey.toLowerCase()
   const label = paramKey.replace(/([A-Z])/g, ' $1').trim()
 
@@ -74,6 +79,7 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
       />
     )
   }
+
   if (key === 'enddate') {
     return (
       <TextField
@@ -87,6 +93,7 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
       />
     )
   }
+
   if (key === 'departmentid') {
     return (
       <TextField
@@ -100,12 +107,13 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
         <MenuItem value=''>All Departments</MenuItem>
         {departments.map(d => (
           <MenuItem key={d.id} value={d.id}>
-            {d.name}
+            {locale === 'ar' && d.nameAr ? d.nameAr : d.name}
           </MenuItem>
         ))}
       </TextField>
     )
   }
+
   if (key === 'locationid') {
     return (
       <TextField
@@ -119,13 +127,15 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
         <MenuItem value=''>All Locations</MenuItem>
         {sites.map(s => (
           <MenuItem key={s.id} value={s.id}>
-            {s.name}
+            {locale === 'ar' && s.nameAr ? s.nameAr : s.name}
           </MenuItem>
         ))}
       </TextField>
     )
   }
-  return (
+
+  
+return (
     <TextField fullWidth label={label} value={value} onChange={e => onChange(paramKey, e.target.value)} size='small' />
   )
 }
@@ -135,7 +145,8 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
 function resolveParamKeys(template: ReportTemplate | null, report: ReportDefinition | null): string[] {
   if (template?.requiredParameters?.length) return template.requiredParameters
   if (report?.parameterSchema) return Object.keys(report.parameterSchema)
-  return []
+  
+return []
 }
 
 function friendlyParamLabel(key: string): string {
@@ -145,7 +156,9 @@ function friendlyParamLabel(key: string): string {
     departmentid: 'Department',
     locationid: 'Location'
   }
-  return map[key.toLowerCase()] ?? key.replace(/([A-Z])/g, ' $1').trim()
+
+  
+return map[key.toLowerCase()] ?? key.replace(/([A-Z])/g, ' $1').trim()
 }
 
 // ─── Step indicator ───────────────────────────────────────────────────────────
@@ -189,7 +202,9 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
   const [parameters, setParameters] = useState<Record<string, string>>({})
   const [generating, setGenerating] = useState(false)
   const [departments, setDepartments] = useState<Department[]>([])
-  const [sites, setSites] = useState<Array<{ id: string; name: string }>>([])
+  const locale = useLocale()
+  const [sites, setSites] = useState<Array<{ id: string; name: string; nameAr?: string }>>([])
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -203,6 +218,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
         .get(ENDPOINT_PATHS.reports.templates.list, { params: { Page: 1, PageSize: 100, isActive: true } })
         .then(r => {
           const raw = r.data
+
           setAllTemplates(Array.isArray(raw) ? raw : (raw?.items ?? []))
         })
         .catch(() => {})
@@ -246,6 +262,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setTitle('')
     const paramKeys = report.parameterSchema ? Object.keys(report.parameterSchema) : []
     const initial: Record<string, string> = {}
+
     paramKeys.forEach(p => {
       initial[p] = ''
     })
@@ -254,25 +271,33 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     // Auto-select if exactly one template matches
     const matching =
       report.apiType !== undefined ? allTemplates.filter(tmpl => tmpl.type === report.apiType) : allTemplates
+
     if (matching.length === 1) {
       const tmpl = matching[0]
+
       setSelectedTemplate(tmpl)
       const tmplInitial: Record<string, string> = {}
+
       tmpl.requiredParameters?.forEach(p => {
         tmplInitial[p] = ''
       })
       setParameters(tmplInitial)
     }
+
     setStep(2)
   }
 
   const handleTemplateSelect = (template: ReportTemplate | null) => {
     setSelectedTemplate(template)
+
     if (!template) {
       setParameters({})
-      return
+      
+return
     }
+
     const initial: Record<string, string> = {}
+
     template.requiredParameters?.forEach(p => {
       initial[p] = ''
     })
@@ -286,7 +311,8 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
   const canProceedToReview = (): boolean => {
     if (!selectedReport) return false
     if (filteredTemplates.length > 0 && !selectedTemplate) return false
-    return true
+    
+return true
   }
 
   // ─── Generate ────────────────────────────────────────────────────────────────
@@ -296,16 +322,20 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
 
     if (selectedTemplate) {
       const validationError = validateGeneratorSelection(selectedTemplate, selectedReport)
+
       if (validationError) {
         setSnackbar({ open: true, message: validationError, severity: 'error' })
-        return
+        
+return
       }
     }
 
     setGenerating(true)
+
     try {
       const params: Record<string, unknown> = Object.fromEntries(Object.entries(parameters).filter(([, v]) => v !== ''))
       const baseName = title || selectedTemplate?.name || selectedReport.name || selectedReport.code
+
       await generateAndDownload(
         {
           reportCode: selectedReport.code,
@@ -316,9 +346,22 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
         },
         baseName
       )
+
+      await createReport({
+        type: selectedReport.apiType ?? 0,
+        title: title || selectedReport.name,
+        titleAr: title || selectedReport.nameAr,
+        startDate: (params.StartDate as string) || new Date().toISOString(),
+        endDate: (params.EndDate as string) || new Date().toISOString(),
+        departmentId: params.DepartmentId as string | undefined,
+        locationId: params.LocationId as string | undefined,
+        format
+      })
+
       setSnackbar({ open: true, message: 'Report generated and downloaded successfully', severity: 'success' })
     } catch (err) {
       const msg = decodeArrayBufferError(err)
+
       setSnackbar({
         open: true,
         message: msg.startsWith('[ReportExecutionEngine]') ? 'This report type is not yet supported' : msg,
@@ -646,7 +689,9 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                     <Grid container spacing={1.5}>
                       {filteredTemplates.map(tmpl => {
                         const isSelected = selectedTemplate?.id === tmpl.id
-                        return (
+
+                        
+return (
                           <Grid key={tmpl.id} size={{ xs: 12, sm: 6 }}>
                             <Box
                               onClick={() => handleTemplateSelect(isSelected ? null : tmpl)}
@@ -753,6 +798,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                             onChange={handleParamChange}
                             departments={departments}
                             sites={sites}
+                            locale={locale}
                           />
                         </Grid>
                       ))}
@@ -928,7 +974,9 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
                           {activeParamKeys.map(key => {
                             const val = parameters[key]
-                            return (
+
+                            
+return (
                               <Box
                                 key={key}
                                 sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}

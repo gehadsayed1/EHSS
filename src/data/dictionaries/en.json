@@ -167,7 +167,7 @@
     "module5_services": {
       "dashboard": "Dashboard",
       "generate_report": "Generate Report",
-      "reports_list": "Generated Reports",
+      "reports_list": "Reports List",
       "templates": "Templates",
       "schedules": "Schedules",
       "kpis": "KPIs",
@@ -2068,7 +2068,9 @@
           "inspector": "Inspector",
           "department": "Department",
           "type": "Type",
-          "fromDate": "From Date",
+      "typeFilter": "Report Type",
+      "allTypes": "All Types",
+      "fromDate": "From Date",
           "toDate": "To Date",
           "allStatuses": "All Statuses",
           "allInspectors": "All Inspectors",
@@ -5071,10 +5073,11 @@
       }
     },
     "list": {
-      "title": "Generated Reports",
+      "title": "Reports List",
       "subtitle": "reports total",
-      "generateButton": "Generate Report",
-      "searchPlaceholder": "Search reports…",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "clearFilters": "Clear filters",
       "noItems": "No reports found",
       "noItemsHint": "Generate your first report to see it here",
       "columns": {

@@ -430,6 +430,7 @@ export const ENDPOINT_PATHS = {
   reports: {
     statistics: '/Reports/statistics',
     list: '/Reports',
+    create: '/Reports',
     byId: (id: string) => `/Reports/${id}`,
     download: (id: string) => `/Reports/${id}/download`,
     generate: '/Reports/generate',
