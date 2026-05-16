@@ -158,7 +158,7 @@
     "module5_services": {
       "dashboard": "Dashboard",
       "generate_report": "Generate Report",
-      "reports_list": "Generated Reports",
+      "reports_list": "Reports List",
       "templates": "Templates",
       "schedules": "Schedules",
       "kpis": "KPIs",

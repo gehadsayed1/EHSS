@@ -334,7 +334,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-add-circle-line'
             },
             {
-              label: (dictionary['navigation'] as any)?.module5_services?.reports_list || 'Generated Reports',
+              label: (dictionary['navigation'] as any)?.module5_services?.reports_list || 'Reports List',
               href: '/reports/reports-list',
               icon: 'ri-file-list-3-line'
             },

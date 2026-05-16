@@ -150,6 +150,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         nameAr: 'التدريب الفردي للموظفين',
         category: 'employee',
         apiType: 2, // Confirmed: type=2 → Training
+        prebuiltKey: 'employeeTraining',
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
       {
@@ -164,11 +165,10 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
       },
       {
         code: 'EMP_RESPIRATOR',
-        name: 'Respiratory Equipment Users',
+        name: 'Respiratory Equipment Users / SCBA',
         nameAr: 'مستخدمي أجهزة التنفس',
         category: 'employee',
-
-        // No direct match found in backend enum 0–26 — leave undefined until confirmed
+        prebuiltKey: 'scbaUsers',
         parameterSchema: { DepartmentId: 'select' }
       }
     ]
@@ -195,8 +195,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Incident Cost Reports',
         nameAr: 'تقارير تكلفة الحوادث',
         category: 'incident',
-
-        // No direct match in backend enum 0–26 — leave undefined until confirmed
+        prebuiltKey: 'incidentCost',
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -221,7 +220,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Chemical Exposures',
         nameAr: 'التعرضات الكيميائية',
         category: 'incident',
-        apiType: 7, // Confirmed: type=7 → ChemicalExposure (not implemented yet)
+        apiType: 7, // Confirmed: type=7 → ChemicalExposure
+        prebuiltKey: 'chemicalExposure',
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
       {
@@ -229,7 +229,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Inspections',
         nameAr: 'التفتيش',
         category: 'incident',
-        apiType: 8, // Confirmed: type=8 → Inspection (not implemented yet)
+        apiType: 8, // Confirmed: type=8 → Inspection
+        prebuiltKey: 'inspection',
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -237,7 +238,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Incident Investigations',
         nameAr: 'التحقيقات في الحوادث',
         category: 'incident',
-        apiType: 9, // Confirmed: type=9 → Investigation (not implemented yet)
+        apiType: 9, // Confirmed: type=9 → Investigation
+        prebuiltKey: 'investigation',
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -245,7 +247,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Injuries & Incidents',
         nameAr: 'الاصابات والحوادث',
         category: 'incident',
-        apiType: 10, // Confirmed: type=10 → Injuries (not implemented yet)
+        apiType: 10, // Confirmed: type=10 → Injuries
+        prebuiltKey: 'injuries',
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       },
       {
@@ -253,7 +256,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Infectious Diseases',
         nameAr: 'الامراض المعدية',
         category: 'incident',
-        apiType: 11, // Confirmed: type=11 → InfectiousDiseases (not implemented yet)
+        apiType: 11, // Confirmed: type=11 → InfectiousDiseases
+        prebuiltKey: 'infectiousDiseases',
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
       {
@@ -261,7 +265,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Waste',
         nameAr: 'النفايات',
         category: 'incident',
-        apiType: 12, // Confirmed: type=12 → WasteManagement (not implemented yet)
+        apiType: 12, // Confirmed: type=12 → WasteManagement
+        prebuiltKey: 'wasteManagement',
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       }
     ]
@@ -287,7 +292,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Corrective Actions — All',
         nameAr: 'الإجراءات التصحيحية - الكل',
         category: 'correctiveActions',
-        apiType: 13, // Confirmed: type=13 → CorrectiveActions (not implemented yet)
+        apiType: 13, // Confirmed: type=13 → CorrectiveActions
+        prebuiltKey: 'correctiveActionsAll',
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
       }
     ]
@@ -304,14 +310,16 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Hazard Register',
         nameAr: 'سجل المخاطر',
         category: 'chemical',
-        apiType: 15 // Confirmed: type=15 → RiskRegister (not implemented yet)
+        apiType: 15, // Confirmed: type=15 → RiskRegister
+        prebuiltKey: 'riskRegister'
       },
       {
         code: 'CHEM_PPE',
         name: 'Personal Protective Equipment',
         nameAr: 'معدات الحماية الشخصية',
         category: 'chemical',
-        apiType: 16 // Confirmed: type=16 → PPEInventory (not implemented yet)
+        apiType: 16, // Confirmed: type=16 → PPEInventory
+        prebuiltKey: 'ppeInventory'
       }
     ]
   },
@@ -327,7 +335,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Confined Space Permits',
         nameAr: 'تصاريح الأماكن المغلقة',
         category: 'confinedSpaces',
-        apiType: 17 // Confirmed: type=17 → ConfinedSpacePermits (not implemented yet)
+        apiType: 17, // Confirmed: type=17 → ConfinedSpacePermits
+        prebuiltKey: 'confinedSpacePermits'
       }
     ]
   },
@@ -343,7 +352,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Contractor Evaluations',
         nameAr: 'تقييمات المقاولين',
         category: 'contractors',
-        apiType: 18 // Confirmed: type=18 → ContractorEvaluation (not implemented yet)
+        apiType: 18, // Confirmed: type=18 → ContractorEvaluation
+        prebuiltKey: 'contractorEvaluation'
       },
       {
         code: 'CON_PERMITS',
@@ -351,7 +361,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         nameAr: 'تصاريح عمل المقاول',
 
         category: 'contractors',
-        apiType: 19 // Confirmed: type=19 → ContractorPermits (not implemented yet)
+        apiType: 19, // Confirmed: type=19 → ContractorPermits
+        prebuiltKey: 'contractorPermits'
       }
     ]
   },
@@ -367,7 +378,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Equipment Safety Reports',
         nameAr: 'تقارير سلامة المعدات',
         category: 'equipmentSafety',
-        apiType: 20 // Confirmed: type=20 → EquipmentSafety (not implemented yet)
+        apiType: 20, // Confirmed: type=20 → EquipmentSafety
+        prebuiltKey: 'equipmentSafety'
       }
     ]
   },
@@ -383,7 +395,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Hot Work Permit',
         nameAr: 'تصريح العمل الساخن',
         category: 'hotWork',
-        apiType: 21 // Confirmed: type=21 → HotWorkPermits (not implemented yet)
+        apiType: 21, // Confirmed: type=21 → HotWorkPermits
+        prebuiltKey: 'hotWorkPermits'
       }
     ]
   },
@@ -399,14 +412,16 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Job Safety Analysis',
         nameAr: 'تحليل السلامة الوظيفية',
         category: 'jobSafety',
-        apiType: 22 // Confirmed: type=22 → JSAAnalysis (not implemented yet)
+        apiType: 22, // Confirmed: type=22 → JSAAnalysis
+        prebuiltKey: 'jsaAnalysis'
       },
       {
         code: 'JSA_WORK',
         name: 'Job Safety Work Analysis',
         nameAr: 'تحليل سلامة العمل',
         category: 'jobSafety',
-        apiType: 23 // Confirmed: type=23 → JSATaskAnalysis (not implemented yet)
+        apiType: 23, // Confirmed: type=23 → JSATaskAnalysis
+        prebuiltKey: 'jsaTaskAnalysis'
       }
     ]
   },
@@ -422,7 +437,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Lockout / Tagout Procedures',
         nameAr: 'إجراءات الإغلاق والتعليم',
         category: 'loto',
-        apiType: 24 // Confirmed: type=24 → LOTO (not implemented yet)
+        apiType: 24, // Confirmed: type=24 → LOTO
+        prebuiltKey: 'loto'
       }
     ]
   },
@@ -438,9 +454,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Equipment Safety Register',
         nameAr: 'سجل سلامة المعدات',
         category: 'processSafety',
-        apiType: 25,
-
-        // Confirmed: type=25 → ProcessSafety (not implemented yet)
+        apiType: 25, // Confirmed: type=25 → ProcessSafety
+        prebuiltKey: 'processSafety'
       }
     ]
   },

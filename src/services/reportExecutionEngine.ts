@@ -17,7 +17,7 @@
 
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import { triggerBlobDownload } from '@/services/reportService'
+import { triggerBlobDownloadAndOpen } from '@/services/reportService'
 import { mapReportCodeToApiType } from '@/utils/reportTypeMapper'
 import type { AxiosResponse } from 'axios'
 
@@ -51,10 +51,31 @@ export interface GenerateReportResult {
 /** Maps taxonomy report codes to their dedicated prebuilt endpoints. */
 const PREBUILT_ENDPOINT_BY_CODE: Record<string, string> = {
   EMP_FULL: ENDPOINT_PATHS.reports.prebuilt.employeeFull,
+  EMP_TRAINING: ENDPOINT_PATHS.reports.prebuilt.employeeTraining,
+  EMP_RESPIRATOR: ENDPOINT_PATHS.reports.prebuilt.scbaUsers,
   EMP_DRIVERS: ENDPOINT_PATHS.reports.prebuilt.equipmentDrivers,
+  INC_COST: ENDPOINT_PATHS.reports.prebuilt.incidentCost,
   CA_OPEN: ENDPOINT_PATHS.reports.prebuilt.openCorrectiveActions,
+  CA_ALL: ENDPOINT_PATHS.reports.prebuilt.correctiveActionsAll,
   INC_FULL: ENDPOINT_PATHS.reports.prebuilt.incidentAnalysis,
+  INC_CHEMICAL: ENDPOINT_PATHS.reports.prebuilt.chemicalExposure,
+  INC_INJURIES: ENDPOINT_PATHS.reports.prebuilt.injuries,
+  INC_DISEASE: ENDPOINT_PATHS.reports.prebuilt.infectiousDiseases,
+  INC_INSPECTION: ENDPOINT_PATHS.reports.prebuilt.inspection,
+  INC_INVESTIGATION: ENDPOINT_PATHS.reports.prebuilt.investigation,
+  INC_WASTE: ENDPOINT_PATHS.reports.prebuilt.wasteManagement,
   INC_TRAINING_RECORDS: ENDPOINT_PATHS.reports.prebuilt.completedTraining,
+  CHEM_HAZARD: ENDPOINT_PATHS.reports.prebuilt.riskRegister,
+  CHEM_PPE: ENDPOINT_PATHS.reports.prebuilt.ppeInventory,
+  CS_PERMITS: ENDPOINT_PATHS.reports.prebuilt.confinedSpacePermits,
+  CON_EVAL: ENDPOINT_PATHS.reports.prebuilt.contractorEvaluation,
+  CON_PERMITS: ENDPOINT_PATHS.reports.prebuilt.contractorPermits,
+  HW_PERMIT: ENDPOINT_PATHS.reports.prebuilt.hotWorkPermits,
+  EQ_SAFETY: ENDPOINT_PATHS.reports.prebuilt.equipmentSafety,
+  JSA_ANALYSIS: ENDPOINT_PATHS.reports.prebuilt.jsaAnalysis,
+  JSA_WORK: ENDPOINT_PATHS.reports.prebuilt.jsaTaskAnalysis,
+  LOTO_PROC: ENDPOINT_PATHS.reports.prebuilt.loto,
+  PSM_REGISTER: ENDPOINT_PATHS.reports.prebuilt.processSafety,
   BUDGET_EXP: ENDPOINT_PATHS.reports.prebuilt.safetyBudget
 }
 
@@ -115,7 +136,8 @@ function formatToMime(format: number): string {
  * Callers should use `triggerDownload()` to initiate the browser download.
  */
 export async function generateReport(input: GenerateReportInput): Promise<GenerateReportResult> {
-  const { reportCode, parameters = {}, format = 0 } = input
+  const { reportCode, parameters = {} } = input
+  const format = 2 // CSV is the only supported format
 
   // Resolve apiType: prefer explicit value, then derive from taxonomy
   const apiType = input.apiType ?? (reportCode ? mapReportCodeToApiType(reportCode) : undefined)
@@ -123,8 +145,14 @@ export async function generateReport(input: GenerateReportInput): Promise<Genera
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let response: AxiosResponse<any>
 
-  if (apiType !== undefined) {
-    // ── CASE 1: Generic endpoint — send as JSON body (API contract) ────────
+  if (reportCode && PREBUILT_ENDPOINT_BY_CODE[reportCode]) {
+    // ── CASE 1: Specific prebuilt endpoint — params as query string ────────
+    response = await axiosInstance.post(PREBUILT_ENDPOINT_BY_CODE[reportCode], null, {
+      params: { ...parameters },
+      responseType: 'arraybuffer'
+    })
+  } else if (apiType !== undefined) {
+    // ── CASE 2: Generic endpoint — send as JSON body (API contract) ────────
     const body = {
       type: apiType,
       format,
@@ -132,12 +160,6 @@ export async function generateReport(input: GenerateReportInput): Promise<Genera
       ...parameters
     }
     response = await axiosInstance.post(ENDPOINT_PATHS.reports.generate, body, {
-      responseType: 'arraybuffer'
-    })
-  } else if (reportCode && PREBUILT_ENDPOINT_BY_CODE[reportCode]) {
-    // ── CASE 2: Specific prebuilt endpoint — params as query string ────────
-    response = await axiosInstance.post(PREBUILT_ENDPOINT_BY_CODE[reportCode], null, {
-      params: { ...parameters },
       responseType: 'arraybuffer'
     })
   } else {
@@ -194,7 +216,7 @@ export async function generateAndDownload(input: GenerateReportInput, filenameWi
     ? filenameWithoutExt.replace(/\.[^.]+$/, '') // strip any extension the caller may have appended
     : (input.reportCode ?? 'report')
   const name = `${baseName}.${extension}`
-  triggerBlobDownload(blob, name)
+  triggerBlobDownloadAndOpen(blob, name)
 }
 
 /**
