@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+
 import { Box, Typography, Card, alpha, useTheme, Button } from '@mui/material'
 import { ListChecks } from 'lucide-react'
 
@@ -14,7 +15,7 @@ import type { AuditFinding } from '@/services/operations-safety-services/audits/
 const MyFindingsPageView = () => {
   const theme = useTheme()
   const t = useAuditTranslations()
-  const { data, loading, error, meta, updateParams, refetch } = useMyFindings()
+  const { data, loading, meta, updateParams, refetch } = useMyFindings()
 
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
@@ -54,25 +55,29 @@ const MyFindingsPageView = () => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+      >
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-            <Box sx={{
-              width: 42,
-              height: 42,
-              borderRadius: '12px',
-              bgcolor: 'primary.lighter',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'primary.main',
-              boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.12)}`
-            }}>
+            <Box
+              sx={{
+                width: 42,
+                height: 42,
+                borderRadius: '12px',
+                bgcolor: 'primary.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'primary.main',
+                boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.12)}`
+              }}
+            >
               <ListChecks size={24} />
             </Box>
             <Box>
               <Typography variant='h4' fontWeight={800}>
-                {t?.navigation?.module2_services?.['corrective-lists'] || 'My Findings'}
+                {t?.navigation?.module2_services?.['my-audit-findings'] || t?.table?.title || 'My Findings'}
               </Typography>
               <Typography variant='body2' color='text.secondary'>
                 {t?.corrector?.description || 'Manage and complete findings assigned to you or your department'}
@@ -82,13 +87,13 @@ const MyFindingsPageView = () => {
         </Box>
 
         <Button
-          variant='tonal'
+          variant='outlined'
           color='primary'
           startIcon={<i className={showFilters ? 'ri-filter-off-line' : 'ri-filter-3-line'} />}
           onClick={() => setShowFilters(!showFilters)}
           sx={{ borderRadius: '10px' }}
         >
-          {showFilters ? (t?.common?.hideFilters || 'Hide Filters') : (t?.common?.showFilters || 'Show Filters')}
+          {showFilters ? t?.common?.hideFilters || 'Hide Filters' : t?.common?.showFilters || 'Show Filters'}
         </Button>
       </Box>
 

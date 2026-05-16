@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useEffect, useMemo } from 'react'
+
 import { useParams } from 'next/navigation'
+
 import { useForm, Controller } from 'react-hook-form'
 import {
   Dialog,
@@ -17,9 +19,14 @@ import {
   IconButton,
   ToggleButton,
   ToggleButtonGroup,
-  Divider
+  Divider,
+  alpha,
+  useTheme
 } from '@mui/material'
-import { X } from 'lucide-react'
+import { X, PlusCircle } from 'lucide-react'
+
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+
 import BilingualField from '@/components/form/BilingualField'
 import { createAuditFinding } from '@/services/operations-safety-services/audits'
 import type { CreateAuditFindingModel, TemplateFindingItemModel } from '@/services/operations-safety-services/audits/types'
@@ -60,6 +67,7 @@ const AddAuditFindingDialog: React.FC<AddAuditFindingDialogProps> = ({
   const t = useAuditTranslations()
   const addT = (t as { runtimeFindings?: { add?: Record<string, string> } })?.runtimeFindings?.add || {}
   const { showToast, ToastElement } = useToast()
+  const theme = useTheme()
 
   const [mode, setMode] = React.useState<AddMode>('template')
   const [submitting, setSubmitting] = React.useState(false)
@@ -145,9 +153,24 @@ const AddAuditFindingDialog: React.FC<AddAuditFindingDialogProps> = ({
       {ToastElement}
       <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' sx={{ '& .MuiDialog-paper': { borderRadius: '16px' } }}>
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 4, pt: 3 }}>
-          <Typography variant='h6' fontWeight={700}>
-            {addT.title || (isAr ? 'إضافة ملاحظة تدقيق' : 'Add Audit Finding')}
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: 1,
+                borderRadius: '8px',
+                bgcolor: alpha(theme.palette.primary.main, 0.1),
+                color: 'primary.main'
+              }}
+            >
+              <PlusCircle size={22} />
+            </Box>
+            <Typography variant='h6' component='span' fontWeight={700}>
+              {addT.title || (isAr ? 'إضافة ملاحظة تدقيق' : 'Add Audit Finding')}
+            </Typography>
+          </Box>
           <IconButton onClick={onClose} size='small'>
             <X size={20} />
           </IconButton>
@@ -245,12 +268,17 @@ const AddAuditFindingDialog: React.FC<AddAuditFindingDialogProps> = ({
                 name='dueDate'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type='date'
-                    fullWidth
-                    label={addT.dueDate || (isAr ? 'تاريخ الاستحقاق' : 'Due date')}
-                    InputLabelProps={{ shrink: true }}
+                  <AppReactDatepicker
+                    selected={field.value ? new Date(field.value) : null}
+                    onChange={(date: Date | null) => field.onChange(date ? date.toISOString().split('T')[0] : '')}
+                    dateFormat='dd/MM/yyyy'
+                    customInput={
+                      <TextField
+                        fullWidth
+                        label={addT.dueDate || (isAr ? 'تاريخ الاستحقاق' : 'Due date')}
+                        InputLabelProps={{ shrink: true }}
+                      />
+                    }
                   />
                 )}
               />

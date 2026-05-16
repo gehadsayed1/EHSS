@@ -144,7 +144,7 @@ const MyFindingsFilters = ({
           }}>
             <i className='ri-filter-3-line' style={{ fontSize: 16 }} />
           </Box>
-          <Typography variant='body2' fontWeight={700} color='text.primary'>
+            <Typography variant='body2' fontWeight={700} color='text.primary'>
             {t?.table?.filters || 'Filters'}
           </Typography>
         </Box>

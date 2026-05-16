@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
+import { useForm } from 'react-hook-form'
+
 import {
   Dialog,
   DialogTitle,
@@ -45,6 +47,7 @@ import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
 import DepartmentPicker from '@/components/ssmsComponents/DepartmentPicker'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
+import BilingualField from '@/components/form/BilingualField'
 
 // Services & Types
 import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
@@ -53,27 +56,33 @@ import {
   assignAuditFindingToDepartment,
   completeAuditFinding,
   approveAuditFinding,
-  rejectAuditFinding
+  rejectAuditFinding,
+  uploadAuditFile
 } from '@/services/operations-safety-services/audits'
 import { useAuditDetail } from '../AuditDetailContext'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useToast } from '../../useToast'
 import { getApiErrorMessage } from '../utils/getApiErrorMessage'
+import { normalizeAuditStatusKey } from '../utils/auditStatus'
 
 interface FindingWorkflowDialogProps {
   open: boolean
   onClose: () => void
   finding: AuditFinding | null
+  initialTab?: string
 }
 
-const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onClose, finding }) => {
+const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onClose, finding, initialTab }) => {
   const theme = useTheme()
   const { lang } = useParams()
   const isAr = lang === 'ar'
-  const { refreshFindings } = useAuditDetail()
+  const { audit, refreshFindings } = useAuditDetail()
   const t = useAuditTranslations()
   const wf = (t as { runtimeFindings?: { workflow?: Record<string, string> } })?.runtimeFindings?.workflow || {}
   const { showToast, ToastElement } = useToast()
+
+  const auditStatus = audit ? normalizeAuditStatusKey(audit.status, audit.statusName) : ''
+  const isAuditActionsDisabled = auditStatus === 'open' || auditStatus === 'closed'
 
   const [activeTab, setActiveTab] = useState('details')
   const [loading, setLoading] = useState(false)
@@ -83,13 +92,28 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
   const [selectedAssignee, setSelectedAssignee] = useState<any>(null)
 
   // Completion state
-  const [completionNotes, setCompletionNotes] = useState('')
-  const [completionNotesAr, setCompletionNotesAr] = useState('')
+  const { control, getValues, reset } = useForm({
+    defaultValues: {
+      completionNotes: '',
+      completionNotesAr: ''
+    }
+  })
+
   const [signature, setSignature] = useState<string>('')
-  const [attachments, setAttachments] = useState<string[]>([])
+  const [files, setFiles] = useState<File[] | null>(null)
 
   // Approval state
   const [rejectionReason, setRejectionReason] = useState('')
+
+  useEffect(() => {
+    if (open) {
+      setActiveTab(initialTab || 'details')
+      reset()
+      setSignature('')
+      setFiles(null)
+      setRejectionReason('')
+    }
+  }, [open, initialTab, reset])
 
   useEffect(() => {
     if (finding) {
@@ -137,12 +161,26 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
     setLoading(true)
 
     try {
+      const uploadedAttachmentNames: string[] = []
+
+      if (files && files.length > 0) {
+        for (const file of files) {
+          const uploadRes = await uploadAuditFile(file)
+
+          if (uploadRes?.fileName) {
+            uploadedAttachmentNames.push(uploadRes.fileName)
+          }
+        }
+      }
+
+      const { completionNotes, completionNotesAr } = getValues()
+
       await completeAuditFinding(finding.id, {
         findingId: finding.id,
         signature,
         notes: completionNotes,
         notesAr: completionNotesAr,
-        attachments
+        attachments: uploadedAttachmentNames
       })
       showToast(wf.completeSuccess || (isAr ? 'تم الإكمال بنجاح' : 'Completed successfully'), 'success')
       refreshFindings()
@@ -192,6 +230,12 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
     }
   }
 
+  const isValidCssColor = (color: string | null | undefined): color is string => {
+    if (!color) return false
+
+    return /^(#[0-9a-fA-F]{3,8}|rgb[a]?\(|hsl[a]?\(|color\()/.test(color.trim())
+  }
+
   if (!finding) return null
 
   const statusLabel = isAr ? finding.statusNameAr || finding.statusName : finding.statusName
@@ -218,7 +262,11 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
           </Box>
           <Box>
             <Typography variant='h6' fontWeight={700}>
-              {wf.title || (isAr ? 'إدارة سير عمل المخالفة' : 'Finding Workflow Management')}
+              {initialTab === 'completion'
+                ? isAr ? 'إكمال الملاحظة' : 'Complete Finding'
+                : initialTab === 'approval'
+                ? isAr ? 'اعتماد أو رفض الملاحظة' : 'Approve/Reject Finding'
+                : wf.title || (isAr ? 'إدارة سير عمل المخالفة' : 'Finding Workflow Management')}
             </Typography>
             <Typography variant='caption' color='text.secondary'>
               ID: {finding.id.substring(0, 8)}
@@ -232,14 +280,14 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
 
       <DialogContent sx={{ p: 0 }}>
         <TabContext value={activeTab}>
-          <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 4 }}>
-            <TabList onChange={handleTabChange} sx={{ minHeight: 48 }}>
-              <Tab label={isAr ? 'التفاصيل' : 'Details'} value='details' />
-              <Tab label={isAr ? 'الإسناد' : 'Assignment'} value='assignment' />
-              <Tab label={isAr ? 'الإكمال' : 'Completion'} value='completion' />
-              <Tab label={isAr ? 'الاعتماد' : 'Approval'} value='approval' />
-            </TabList>
-          </Box>
+          {initialTab !== 'completion' && initialTab !== 'approval' && (
+            <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 4 }}>
+              <TabList onChange={handleTabChange} sx={{ minHeight: 48 }}>
+                <Tab label={isAr ? 'التفاصيل' : 'Details'} value='details' />
+                {!isAuditActionsDisabled && <Tab label={isAr ? 'الإسناد' : 'Assignment'} value='assignment' />}
+              </TabList>
+            </Box>
+          )}
 
           <TabPanel value='details' sx={{ p: 4 }}>
             <Grid container spacing={4}>
@@ -273,9 +321,9 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
                       sx={{
                         mt: 0.5,
                         fontWeight: 600,
-                        bgcolor: alpha(finding.statusColor || '#ccc', 0.1),
-                        color: finding.statusColor || '#666',
-                        borderColor: alpha(finding.statusColor || '#ccc', 0.2),
+                        bgcolor: alpha(isValidCssColor(finding.statusColor) ? finding.statusColor : '#ccc', 0.1),
+                        color: isValidCssColor(finding.statusColor) ? finding.statusColor : '#666',
+                        borderColor: alpha(isValidCssColor(finding.statusColor) ? finding.statusColor : '#ccc', 0.2),
                         border: '1px solid'
                       }}
                     />
@@ -398,28 +446,15 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
 
           <TabPanel value='completion' sx={{ p: 4 }}>
             <Grid container spacing={4}>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <Typography variant='subtitle2' fontWeight={700} mb={1}>
-                  {isAr ? 'ملاحظات الإكمال (بالعربية)' : 'Completion Notes (Arabic)'}
-                </Typography>
-                <TextField
-                  fullWidth
+              <Grid size={{ xs: 12 }}>
+                <BilingualField
+                  label={isAr ? 'ملاحظات الإكمال' : 'Completion Notes'}
+                  enName='completionNotes'
+                  arName='completionNotesAr'
+                  control={control}
                   multiline
                   rows={3}
-                  value={completionNotesAr}
-                  onChange={(e) => setCompletionNotesAr(e.target.value)}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <Typography variant='subtitle2' fontWeight={700} mb={1}>
-                  {isAr ? 'ملاحظات الإكمال (بالإنجليزية)' : 'Completion Notes (English)'}
-                </Typography>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  value={completionNotes}
-                  onChange={(e) => setCompletionNotes(e.target.value)}
+                  defaultLang={isAr ? 'ar' : 'en'}
                 />
               </Grid>
 
@@ -427,7 +462,12 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
                 <Typography variant='subtitle2' fontWeight={700} mb={2}>
                   {isAr ? 'المرفقات' : 'Attachments'}
                 </Typography>
-                <FileUploader />
+                <FileUploader
+                  label={wf.upload || (isAr ? 'رفع ملف' : 'Upload File')}
+                  value={files}
+                  onChange={(newFiles) => setFiles(newFiles)}
+                  multiple
+                />
               </Grid>
 
               <Grid size={{ xs: 12 }}>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
 import {
   Drawer,
   Box,
@@ -22,7 +23,6 @@ import type { AuditFinding, CompleteAuditFindingModel } from '@/services/operati
 import { completeAuditFinding, uploadAuditFile } from '@/services/operations-safety-services/audits'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
-import { useDictionary } from '@/contexts/DictionaryContext'
 
 interface MyFindingActionDrawerProps {
   open: boolean
@@ -39,7 +39,6 @@ const MyFindingActionDrawer = ({
 }: MyFindingActionDrawerProps) => {
   const theme = useTheme()
   const t = useAuditTranslations()
-  const dictionary = useDictionary()
   const locale = useLocale()
   const isAr = locale === 'ar'
 
@@ -65,6 +64,7 @@ const MyFindingActionDrawer = ({
 
     if (!signature) {
       setError(t?.validation?.signatureRequired || 'Signature is required')
+
       return
     }
 
@@ -77,6 +77,7 @@ const MyFindingActionDrawer = ({
       if (files && files.length > 0) {
         for (const file of files) {
           const uploadRes = await uploadAuditFile(file)
+
           if (uploadRes?.fileName) {
             uploadedAttachmentNames.push(uploadRes.fileName)
           }
@@ -160,7 +161,7 @@ const MyFindingActionDrawer = ({
 
           {/* Action Form */}
           <Grid container spacing={4}>
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 1.5 }}>
                 {t?.corrector?.notes || 'Completion Notes (English)'}
               </Typography>
@@ -175,7 +176,7 @@ const MyFindingActionDrawer = ({
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 1.5 }}>
                 {t?.corrector?.notesAr || 'Completion Notes (Arabic)'}
               </Typography>
@@ -185,12 +186,12 @@ const MyFindingActionDrawer = ({
                 rows={3}
                 value={notesAr}
                 onChange={e => setNotesAr(e.target.value)}
-                placeholder={t?.corrector?.notesPlaceholder || 'أدخل الملاحظات بالعربية...'}
+                placeholder={t?.corrector?.notesArPlaceholder || 'أدخل الملاحظات بالعربية...'}
                 sx={{ '& .MuiInputBase-root': { borderRadius: '10px' } }}
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 1.5 }}>
                 {t?.shared?.Attachments || 'Attachments'}
               </Typography>
@@ -202,15 +203,15 @@ const MyFindingActionDrawer = ({
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Box sx={{ mt: 2, textAlign: 'center' }}>
                 <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 1.5 }}>
                   {t?.corrector?.signatureRequired || 'Digital Signature'}
                 </Typography>
                 <SignaturePadField
-                  value={signature}
+                  value={signature || undefined}
                   onChange={val => {
-                    setSignature(val)
+                    setSignature(val || null)
                     setError('')
                   }}
                 />

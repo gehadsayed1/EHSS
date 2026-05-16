@@ -5886,22 +5886,29 @@
         "submit": "إضافة",
         "success": "تمت إضافة الملاحظة بنجاح",
         "error": "فشل إضافة الملاحظة"
-      },
-      "workflow": {
-        "title": "إدارة سير عمل الملاحظة",
-        "manage": "إدارة سير العمل",
-        "notes": "ملاحظات",
-        "attachment": "مرفق",
-        "materializeError": "فشل تفعيل ملاحظة القالب",
-        "assignSuccess": "تم الإسناد بنجاح",
-        "assignError": "فشل الإسناد",
-        "completeSuccess": "تم الإكمال بنجاح",
-        "completeError": "فشل الإكمال",
-        "approveSuccess": "تم الاعتماد بنجاح",
-        "approveError": "فشل الاعتماد",
-        "rejectSuccess": "تم الرفض",
-        "rejectError": "فشل الرفض"
       }
+    },
+    "findings": {
+      "title": "الملاحظة",
+      "searchPlaceholder": "ابحث في الملاحظات عن طريق الوصف أو التوصية...",
+      "noFindings": "لا توجد ملاحظات مسندة إليك.",
+      "status": {
+        "open": "مفتوحة",
+        "inProgress": "قيد التنفيذ",
+        "pendingApproval": "بانتظار الاعتماد",
+        "approved": "معتمدة",
+        "rejected": "مرفوضة"
+      }
+    },
+    "corrector": {
+      "description": "إدارة وإكمال الملاحظات المسندة إليك أو لقسمك",
+      "dialogTitle": "إكمال الملاحظة",
+      "correctiveAction": "التوصية / مخرجات الإجراء",
+      "notes": "ملاحظات الإكمال (إنجليزي)",
+      "notesAr": "ملاحظات الإكمال (عربي)",
+      "notesPlaceholder": "أدخل الملاحظات...",
+      "signatureRequired": "التوقيع الرقمي",
+      "confirmCompletion": "إرسال"
     }
   },
   "audit": {

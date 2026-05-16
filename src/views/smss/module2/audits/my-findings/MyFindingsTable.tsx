@@ -1,10 +1,10 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useCallback } from 'react'
 
 import Link from 'next/link'
 
-import { Box, Typography, IconButton, Tooltip, TablePagination, Chip, alpha, useTheme } from '@mui/material'
+import { Box, Typography, IconButton, Tooltip, TablePagination, Chip, useTheme } from '@mui/material'
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
@@ -46,7 +46,7 @@ const MyFindingsTable = ({
   const isAr = locale === 'ar'
   const langValue = locale || 'en'
 
-  const getStatusConfig = (status: string | number) => {
+  const getStatusConfig = useCallback((status: string | number) => {
     // 1: Open, 2: In Progress, 3: Completed/Pending Approval, 4: Approved, 5: Rejected
     const s = String(status)
 
@@ -64,7 +64,7 @@ const MyFindingsTable = ({
       default:
         return { color: 'default', icon: 'ri-question-line', label: 'Unknown' }
     }
-  }
+  }, [t])
 
   const columns = useMemo(() => [
     columnHelper.accessor('id', {
@@ -77,7 +77,7 @@ const MyFindingsTable = ({
       meta: { sticky: 'left' }
     }),
     columnHelper.accessor('finding', {
-      header: t?.findings?.title || 'Finding',
+      header: t?.runtimeFindings?.columnFinding || t?.findings?.title || 'Finding',
       cell: info => {
         const row = info.row.original
 
@@ -94,7 +94,7 @@ const MyFindingsTable = ({
       }
     }),
     columnHelper.accessor('dueDate', {
-      header: t?.shared?.common?.dueDate || 'Due Date',
+      header: t?.runtimeFindings?.columnDueDate || t?.shared?.common?.dueDate || 'Due Date',
       cell: info => {
         if (!info.getValue()) return '—'
         const dateObj = new Date(info.getValue()!)
@@ -112,7 +112,7 @@ const MyFindingsTable = ({
       }
     }),
     columnHelper.accessor('status', {
-      header: t?.table?.columns?.status || 'Status',
+      header: t?.runtimeFindings?.columnStatus || t?.table?.columns?.status || 'Status',
       cell: info => {
         const config = getStatusConfig(info.getValue())
 
@@ -163,7 +163,7 @@ const MyFindingsTable = ({
       },
       meta: { sticky: 'right' }
     })
-  ], [t, isAr, langValue, formatDate, theme, onAction])
+  ], [t, isAr, langValue, formatDate, theme, onAction, getStatusConfig])
 
   const table = useReactTable({
     data: data || [],
@@ -181,7 +181,7 @@ const MyFindingsTable = ({
         table={table}
         loading={loading}
         columnsCount={columns.length}
-        emptyMessage={t?.auditModule?.common?.noResults || 'No findings assigned to you.'}
+        emptyMessage={t?.findings?.noFindings || 'No findings assigned to you.'}
         loadingMessage={dictionary['shared']?.Loading || 'Loading...'}
       />
       <TablePagination

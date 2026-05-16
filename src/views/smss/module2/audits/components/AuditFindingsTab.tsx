@@ -1,20 +1,13 @@
 'use client'
 
 import React, { useCallback, useMemo, useState } from 'react'
+
 import { useParams } from 'next/navigation'
-import {
-  Box,
-  Typography,
-  Chip,
-  alpha,
-  useTheme,
-  IconButton,
-  Tooltip,
-  Button,
-  Alert
-} from '@mui/material'
+
+import { Box, Typography, Chip, alpha, useTheme, IconButton, Tooltip, Button, Alert } from '@mui/material'
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table'
-import { AlertTriangle, CheckCircle2, Clock, Settings2, Plus, Paperclip, ListChecks } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, Settings2, Plus, Paperclip, ListChecks, Check, Ban } from 'lucide-react'
+
 import SharedTable from '@/components/table/SharedTable'
 import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
 import { createAuditFinding } from '@/services/operations-safety-services/audits'
@@ -43,6 +36,12 @@ const AuditFindingsTab = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [materializing, setMaterializing] = useState(false)
+  const [selectedTab, setSelectedTab] = useState('details')
+
+  const auditStatus = audit ? normalizeAuditStatusKey(audit.status, audit.statusName) : ''
+  const isAuditOpen = auditStatus === 'open'
+  const isAuditClosed = auditStatus === 'closed'
+  const isAuditActionsDisabled = isAuditOpen || isAuditClosed
 
   const handleCloseDialog = () => {
     setIsDialogOpen(false)
@@ -67,12 +66,14 @@ const AuditFindingsTab = () => {
         })
 
         await refreshFindings()
+
         return created
       } catch (err) {
         showToast(
           getApiErrorMessage(err, wf.materializeError || (isAr ? 'فشل تفعيل الملاحظة' : 'Failed to activate finding')),
           'error'
         )
+
         return null
       } finally {
         setMaterializing(false)
@@ -82,20 +83,30 @@ const AuditFindingsTab = () => {
   )
 
   const handleOpenDialog = useCallback(
-    async (finding: AuditFinding) => {
+    async (finding: AuditFinding, tab: string = 'details') => {
+      setSelectedTab(tab)
+
       if (finding.isTemplateSnapshot) {
         const runtime = await materializeSnapshot(finding)
+
         if (!runtime) return
         setSelectedFinding(runtime)
       } else {
         setSelectedFinding(finding)
       }
+
       setIsDialogOpen(true)
     },
     [materializeSnapshot]
   )
 
   const columnHelper = createColumnHelper<AuditFinding>()
+
+  const isValidCssColor = (color: string | null | undefined): color is string => {
+    if (!color) return false
+
+    return /^(#[0-9a-fA-F]{3,8}|rgb[a]?\(|hsl[a]?\(|color\()/.test(color.trim())
+  }
 
   const getStatusIcon = (status: string | number | undefined, statusName?: string) => {
     switch (normalizeAuditStatusKey(status, statusName)) {
@@ -153,8 +164,7 @@ const AuditFindingsTab = () => {
       }),
       columnHelper.accessor('dueDate', {
         header: (rf.columnDueDate as string) || (isAr ? 'تاريخ الاستحقاق' : 'Due Date'),
-        cell: info =>
-          info.getValue() ? new Date(info.getValue()!).toLocaleDateString(isAr ? 'ar-EG' : 'en-US') : '—'
+        cell: info => (info.getValue() ? new Date(info.getValue()!).toLocaleDateString(isAr ? 'ar-EG' : 'en-US') : '—')
       }),
       columnHelper.display({
         id: 'attachments',
@@ -171,9 +181,7 @@ const AuditFindingsTab = () => {
       columnHelper.accessor('statusName', {
         header: (rf.columnStatus as string) || (isAr ? 'الحالة' : 'Status'),
         cell: info => {
-          const label = isAr
-            ? info.row.original.statusNameAr || info.getValue()
-            : info.getValue()
+          const label = isAr ? info.row.original.statusNameAr || info.getValue() : info.getValue()
 
           return (
             <Chip
@@ -182,9 +190,21 @@ const AuditFindingsTab = () => {
               variant='outlined'
               icon={getStatusIcon(info.row.original.status, info.row.original.statusName)}
               sx={{
-                bgcolor: alpha(info.row.original.statusColor || theme.palette.grey[500], 0.1),
-                color: info.row.original.statusColor || theme.palette.grey[700],
-                borderColor: alpha(info.row.original.statusColor || theme.palette.grey[500], 0.2),
+                bgcolor: alpha(
+                  isValidCssColor(info.row.original.statusColor)
+                    ? info.row.original.statusColor
+                    : theme.palette.grey[500],
+                  0.1
+                ),
+                color: isValidCssColor(info.row.original.statusColor)
+                  ? info.row.original.statusColor
+                  : theme.palette.grey[700],
+                borderColor: alpha(
+                  isValidCssColor(info.row.original.statusColor)
+                    ? info.row.original.statusColor
+                    : theme.palette.grey[500],
+                  0.2
+                ),
                 fontWeight: 600,
                 '& .MuiChip-icon': { color: 'inherit' }
               }}
@@ -196,26 +216,70 @@ const AuditFindingsTab = () => {
         id: 'actions',
         header: isAr ? 'الإجراءات' : 'Actions',
         cell: info => (
-          <Tooltip title={wf.manage || (isAr ? 'إدارة سير العمل' : 'Manage Workflow')}>
-            <IconButton
-              size='small'
-              color='primary'
-              disabled={materializing}
-              onClick={() => handleOpenDialog(info.row.original)}
-              sx={{ bgcolor: alpha(theme.palette.primary.main, 0.05) }}
-            >
-              <Settings2 size={18} />
-            </IconButton>
-          </Tooltip>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            {!isAuditActionsDisabled && (
+              <>
+                <Tooltip title={isAr ? 'اعتماد' : 'Approve'}>
+                  <IconButton
+                    size='small'
+                    color='info'
+                    disabled={materializing}
+                    onClick={() => handleOpenDialog(info.row.original, 'approval')}
+                    sx={{ bgcolor: alpha(theme.palette.info.main, 0.05) }}
+                  >
+                    <CheckCircle2 size={18} />
+                  </IconButton>
+                </Tooltip>
+
+                <Tooltip title={isAr ? 'رفض' : 'Reject'}>
+                  <IconButton
+                    size='small'
+                    color='error'
+                    disabled={materializing}
+                    onClick={() => handleOpenDialog(info.row.original, 'approval')}
+                    sx={{ bgcolor: alpha(theme.palette.error.main, 0.05) }}
+                  >
+                    <Ban size={18} />
+                  </IconButton>
+                </Tooltip>
+
+                <Tooltip title={isAr ? 'إكمال' : 'Complete'}>
+                  <IconButton
+                    size='small'
+                    color='success'
+                    disabled={materializing}
+                    onClick={() => handleOpenDialog(info.row.original, 'completion')}
+                    sx={{ bgcolor: alpha(theme.palette.success.main, 0.05) }}
+                  >
+                    <Check size={18} />
+                  </IconButton>
+                </Tooltip>
+              </>
+            )}
+
+            <Tooltip title={wf.manage || (isAr ? 'إدارة' : 'Manage')}>
+              <IconButton
+                size='small'
+                color='primary'
+                disabled={materializing}
+                onClick={() => handleOpenDialog(info.row.original, 'details')}
+                sx={{ bgcolor: alpha(theme.palette.primary.main, 0.05) }}
+              >
+                <Settings2 size={18} />
+              </IconButton>
+            </Tooltip>
+          </Box>
         )
       })
     ],
-    [isAr, theme.palette, rf, wf, handleOpenDialog, materializing]
+    [isAr, theme.palette, rf, wf, handleOpenDialog, materializing, isAuditActionsDisabled]
   )
 
   const table = useReactTable({
     data: findings || [],
+
     columns,
+
     getCoreRowModel: getCoreRowModel()
   })
 
@@ -230,7 +294,9 @@ const AuditFindingsTab = () => {
             : 'Execution flow: Checklist item → Pass/Fail/Observation → Finding → Corrective action → Completion → Approve/Reject')}
       </Alert>
 
-      <Box sx={{ mb: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+      <Box
+        sx={{ mb: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
+      >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box
             sx={{
@@ -262,6 +328,7 @@ const AuditFindingsTab = () => {
           variant='contained'
           startIcon={<Plus size={18} />}
           onClick={() => setIsAddOpen(true)}
+          disabled={isAuditActionsDisabled}
           sx={{ borderRadius: '8px' }}
         >
           {addT.button || (isAr ? 'إضافة ملاحظة' : 'Add Finding')}
@@ -287,7 +354,12 @@ const AuditFindingsTab = () => {
         onCreated={refreshFindings}
       />
 
-      <FindingWorkflowDialog open={isDialogOpen} onClose={handleCloseDialog} finding={selectedFinding} />
+      <FindingWorkflowDialog
+        open={isDialogOpen}
+        onClose={handleCloseDialog}
+        finding={selectedFinding}
+        initialTab={selectedTab}
+      />
     </Box>
   )
 }

@@ -5849,6 +5849,28 @@
         "rejectSuccess": "Rejected",
         "rejectError": "Rejection failed"
       }
+    },
+    "findings": {
+      "title": "Finding",
+      "searchPlaceholder": "Search findings by description or recommendation...",
+      "noFindings": "No findings assigned to you.",
+      "status": {
+        "open": "Open",
+        "inProgress": "In Progress",
+        "pendingApproval": "Pending Approval",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "corrector": {
+      "description": "Manage and complete findings assigned to you or your department",
+      "dialogTitle": "Complete Finding",
+      "correctiveAction": "Recommendation / Action",
+      "notes": "Completion Notes (English)",
+      "notesAr": "Completion Notes (Arabic)",
+      "notesPlaceholder": "Enter notes...",
+      "signatureRequired": "Digital Signature",
+      "confirmCompletion": "Submit"
     }
   },
   "audit": {

@@ -10,6 +10,7 @@
  */
 
 import { Box, Card, CardContent, CardHeader, Grid, Typography, Skeleton, Alert, Chip } from '@mui/material'
+
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import { useAuditLogStats } from '../hooks/useAuditLogStats'
 import { useAuditLogTranslations } from '../hooks/useAuditLogTranslations'
@@ -45,6 +46,7 @@ const AuditLogStats = ({ from, to }: Props) => {
   // Derive totals from the statistics array
   const totalSuccess = data?.statistics?.reduce((sum, s) => sum + s.successCount, 0) ?? 0
   const totalFailed = data?.statistics?.reduce((sum, s) => sum + s.failedCount, 0) ?? 0
+
   const successRate =
     totalSuccess + totalFailed > 0 ? Math.round((totalSuccess / (totalSuccess + totalFailed)) * 100) : null
 
@@ -136,7 +138,9 @@ const AuditLogStats = ({ from, to }: Props) => {
                 {data?.statistics?.map(stat => {
                   const total = stat.count || 1
                   const successPct = Math.round((stat.successCount / total) * 100)
-                  return (
+
+
+return (
                     <Box key={stat.action}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

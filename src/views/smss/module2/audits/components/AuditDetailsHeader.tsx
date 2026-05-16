@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { createPortal } from 'react-dom'
-import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+
+import { useRouter, useParams } from 'next/navigation'
+
 import {
   Card,
   CardContent,
@@ -28,20 +29,14 @@ import {
   Calendar,
   Building2,
   Play,
-  PenTool,
   Lock,
   X,
-  AlertCircle,
-  Printer,
-  FileDown
+  AlertCircle
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
-import { useDictionary } from '@/contexts/DictionaryContext'
-import { exportToPdf } from '@/utils/exportToPdf'
-import AuditReportTemplate from '@/components/reports/AuditReportTemplate'
-import PrintTableModal from '@/components/ssmsComponents/PritableModal'
+
 import type { AuditDataType } from '@/services/operations-safety-services/audits/types'
-import { startAudit, signAudit, closeAudit } from '@/services/operations-safety-services/audits'
+import { startAudit, closeAudit } from '@/services/operations-safety-services/audits'
 import { useAuditDetail } from '../AuditDetailContext'
 import { useAppPermission } from '@/hooks/usePermissions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
@@ -53,33 +48,22 @@ import { getApiErrorMessage } from '../utils/getApiErrorMessage'
 
 interface AuditDetailsHeaderProps {
   audit: AuditDataType
-  langValue: string
 }
 
 const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
-  audit,
-  langValue
+  audit
 }) => {
   const router = useRouter()
+  const { lang } = useParams()
   const theme = useTheme()
-  const isAr = langValue === 'ar'
-  const { refreshAudit, findings } = useAuditDetail()
+  const isAr = lang === 'ar'
+  const { refreshAudit } = useAuditDetail()
   const { hasPermission } = useAppPermission()
-  
+
   const [loading, setLoading] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [actionType, setActionType] = useState<'start' | 'sign' | 'close' | null>(null)
   const [signature, setSignature] = useState('')
-  const [exportingPdf, setExportingPdf] = useState(false)
-  const [openPrintModal, setOpenPrintModal] = useState(false)
-  const [isMounted, setIsMounted] = useState(false)
-  
-  const reportRef = useRef<HTMLDivElement>(null)
-  const dictionary = useDictionary()
-
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
 
   const handleOpenDialog = (type: 'start' | 'sign' | 'close') => {
     setActionType(type)
@@ -92,51 +76,33 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     if (actionType === 'sign' && !signature) return
 
     setLoading(true)
+
     try {
       if (actionType === 'start') await startAudit(audit.id)
-      if (actionType === 'sign') await signAudit(audit.id, signature)
-      if (actionType === 'close') await closeAudit(audit.id)
+      if (actionType === 'close') await closeAudit(audit.id, signature)
       await refreshAudit()
       setDialogOpen(false)
 
       if (actionType === 'start') {
         toast.success(isAr ? 'تم بدء المراجعة بنجاح' : 'Audit started successfully')
-      } else if (actionType === 'sign') {
-        toast.success(isAr ? 'تم توقيع المراجعة بنجاح' : 'Audit signed successfully')
       } else if (actionType === 'close') {
         toast.success(isAr ? 'تم إغلاق المراجعة بنجاح' : 'Audit closed successfully')
       }
     } catch (error) {
       console.error(error)
+
       const fallback =
         actionType === 'start'
           ? isAr
             ? 'تعذر بدء المراجعة'
             : 'Failed to start audit'
-          : actionType === 'sign'
-            ? isAr
-              ? 'تعذر توقيع المراجعة'
-              : 'Failed to sign audit'
-            : isAr
+          : isAr
               ? 'تعذر إغلاق المراجعة'
               : 'Failed to close audit'
 
       toast.error(getApiErrorMessage(error, fallback))
     } finally {
       setLoading(false)
-    }
-  }
-
-  const handleExportPdf = async () => {
-    try {
-      setExportingPdf(true)
-      await exportToPdf('audit-report-root', `Audit-${audit.auditNumber}.pdf`)
-      toast.success(dictionary['shared']?.ExportSuccess || 'Exported successfully')
-    } catch (err) {
-      console.error(err)
-      toast.error(dictionary['shared']?.ExportError || 'Failed to export')
-    } finally {
-      setExportingPdf(false)
     }
   }
 
@@ -158,25 +124,9 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
         </Button>
       )
     }
-    
-    // Sign Audit: Completed + Approve Permission
-    if (statusKey === 'completed' && hasPermission('Audits.Approve')) {
-      return (
-        <Button
-          variant='contained'
-          color='success'
-          startIcon={<PenTool size={18} />}
-          onClick={() => handleOpenDialog('sign')}
-          disabled={loading}
-          sx={{ borderRadius: '10px', px: 4 }}
-        >
-          {isAr ? 'توقيع المراجعة' : 'Sign Audit'}
-        </Button>
-      )
-    }
-    
-    // Close Audit: Signed + Close Permission
-    if (statusKey === 'signed' && hasPermission('Audits.Close')) {
+
+    // Close Audit: Not Open and Not Closed + Close Permission
+    if (statusKey !== 'open' && statusKey !== 'closed' && hasPermission('Audits.Close')) {
       return (
         <Button
           variant='contained'
@@ -197,8 +147,8 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   return (
     <Grid container spacing={0} sx={{ mb: 6 }}>
       <Grid size={{ xs: 12 }}>
-        <Card sx={{ 
-          border: '1px solid', 
+        <Card sx={{
+          border: '1px solid',
           borderColor: 'divider',
           borderRadius: '16px',
           boxShadow: 'none',
@@ -241,15 +191,15 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
                     <Typography variant='h4' fontWeight={800}>
                       {audit.auditNumber}
                     </Typography>
-                    <Chip 
-                      label={isAr ? audit.statusNameAr : audit.statusName} 
+                    <Chip
+                      label={isAr ? audit.statusNameAr : audit.statusName}
                       color={getAuditStatusChipColor(audit.status, audit.statusName)}
                       size='small'
                       variant='outlined'
                       sx={{ fontWeight: 600, px: 1 }}
                     />
                   </Stack>
-                  
+
                   <Stack direction='row' alignItems='center' spacing={3} color='text.secondary'>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <ClipboardCheck size={16} />
@@ -276,28 +226,8 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
                   </Stack>
                 </Box>
               </Stack>
-              
+
               <Stack direction='row' spacing={2}>
-                <Button
-                  variant='outlined'
-                  color='secondary'
-                  startIcon={exportingPdf ? <CircularProgress size={18} /> : <FileDown size={18} />}
-                  onClick={handleExportPdf}
-                  disabled={exportingPdf || loading}
-                  sx={{ borderRadius: '10px' }}
-                >
-                  {isAr ? 'تصدير PDF' : 'Export PDF'}
-                </Button>
-                <Button
-                  variant='outlined'
-                  color='info'
-                  startIcon={<Printer size={18} />}
-                  onClick={() => setOpenPrintModal(true)}
-                  disabled={loading}
-                  sx={{ borderRadius: '10px' }}
-                >
-                  {isAr ? 'طباعة' : 'Print'}
-                </Button>
                 {renderActions()}
               </Stack>
             </Stack>
@@ -306,8 +236,8 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
       </Grid>
 
       {/* Action Dialog */}
-      <Dialog 
-        open={dialogOpen} 
+      <Dialog
+        open={dialogOpen}
         onClose={() => !loading && setDialogOpen(false)}
         fullWidth
         maxWidth='xs'
@@ -316,7 +246,6 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
         <DialogTitle sx={{ p: 4, pb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant='h6' fontWeight={700}>
             {actionType === 'start' && (isAr ? 'بدء المراجعة' : 'Start Audit')}
-            {actionType === 'sign' && (isAr ? 'توقيع المراجعة' : 'Sign Audit')}
             {actionType === 'close' && (isAr ? 'إغلاق المراجعة' : 'Close Audit')}
           </Typography>
           <IconButton onClick={() => setDialogOpen(false)} disabled={loading}>
@@ -324,12 +253,15 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           </IconButton>
         </DialogTitle>
         <DialogContent sx={{ p: 4 }}>
-          {actionType === 'sign' ? (
+          {actionType === 'close' ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
               <Typography variant='body2' color='text.secondary' textAlign='center'>
-                {isAr ? 'يرجى تقديم توقيعك لاعتماد هذه المراجعة.' : 'Please provide your signature to approve this audit.'}
+                {isAr ? 'يرجى تقديم توقيعك لإغلاق واعتماد هذه المراجعة.' : 'Please provide your signature to close and approve this audit.'}
               </Typography>
               <SignaturePadField value={signature} onChange={setSignature} />
+              <Typography variant='body1' fontWeight={500} mt={2}>
+                {isAr ? 'هل أنت متأكد من رغبتك في إغلاق هذه المراجعة نهائياً؟' : 'Are you sure you want to close this audit permanently?'}
+              </Typography>
             </Box>
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 3 }}>
@@ -337,8 +269,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
                 <AlertCircle size={48} />
               </Box>
               <Typography variant='body1' fontWeight={500}>
-                {actionType === 'start' && (isAr ? 'هل أنت متأكد من رغبتك في بدء هذه المراجعة؟' : 'Are you sure you want to start this audit?')}
-                {actionType === 'close' && (isAr ? 'هل أنت متأكد من رغبتك في إغلاق هذه المراجعة نهائياً؟' : 'Are you sure you want to close this audit permanently?')}
+                {isAr ? 'هل أنت متأكد من رغبتك في بدء هذه المراجعة؟' : 'Are you sure you want to start this audit?'}
               </Typography>
               <Typography variant='body2' color='text.secondary'>
                 {isAr ? 'لا يمكن التراجع عن هذا الإجراء.' : 'This action cannot be undone.'}
@@ -353,9 +284,9 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           </Button>
           <Button 
             variant='contained' 
-            color={actionType === 'close' ? 'error' : (actionType === 'sign' ? 'success' : 'primary')}
+            color={actionType === 'close' ? 'error' : 'primary'}
             onClick={handleAction}
-            disabled={loading || (actionType === 'sign' && !signature)}
+            disabled={loading || (actionType === 'close' && !signature)}
             startIcon={loading ? <CircularProgress size={18} color='inherit' /> : null}
             sx={{ px: 4 }}
           >
@@ -363,28 +294,6 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
-
-      {/* Print Modal */}
-      <PrintTableModal
-        open={openPrintModal}
-        setOpen={setOpenPrintModal}
-        onClose={() => setOpenPrintModal(false)}
-        tableRef={reportRef}
-      />
-
-      {/* Hidden Container for PDF Capture & Printing */}
-      {isMounted && createPortal(
-        <Box sx={{ position: 'absolute', left: '-10000px', top: 0, zIndex: -1 }}>
-          <div ref={reportRef}>
-            <AuditReportTemplate 
-              data={audit} 
-              findings={findings} 
-              locale={langValue} 
-            />
-          </div>
-        </Box>,
-        document.body
-      )}
     </Grid>
   )
 }

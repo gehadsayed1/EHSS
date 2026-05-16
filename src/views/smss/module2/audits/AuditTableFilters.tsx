@@ -15,8 +15,12 @@ import {
   useTheme
 } from '@mui/material'
 
+import { format } from 'date-fns'
+
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import type { AuditType } from '@/services/operations-safety-services/audits/types'
+
 import { useDebouncedEffect } from './hooks/useStableEffect'
 import { getAuditStatusFilterOptions } from './utils/auditStatus'
 
@@ -292,17 +296,20 @@ const AuditTableFilters = ({
             <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.fromDate || 'From Date'}
             </Typography>
-            <TextField
-              fullWidth
-              size='small'
-              type='date'
-              value={fromDate}
-              onChange={e => onFromDateChange(e.target.value)}
-              autoComplete='off'
-              suppressHydrationWarning
-              inputProps={{ suppressHydrationWarning: true }}
-              slotProps={{ inputLabel: { shrink: true } }}
-              sx={makeFieldSx(fromDate !== '')}
+            <AppReactDatepicker
+              selected={fromDate ? new Date(fromDate) : null}
+              onChange={(date: Date | null) => onFromDateChange(date ? format(date, 'yyyy-MM-dd') : '')}
+              placeholderText={t?.table?.filter?.fromDate || 'From Date'}
+              customInput={
+                <TextField
+                  fullWidth
+                  size='small'
+                  autoComplete='off'
+                  suppressHydrationWarning
+                  inputProps={{ suppressHydrationWarning: true }}
+                  sx={makeFieldSx(fromDate !== '')}
+                />
+              }
             />
           </Box>
 
@@ -311,17 +318,20 @@ const AuditTableFilters = ({
             <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.toDate || 'To Date'}
             </Typography>
-            <TextField
-              fullWidth
-              size='small'
-              type='date'
-              value={toDate}
-              onChange={e => onToDateChange(e.target.value)}
-              autoComplete='off'
-              suppressHydrationWarning
-              inputProps={{ suppressHydrationWarning: true }}
-              slotProps={{ inputLabel: { shrink: true } }}
-              sx={makeFieldSx(toDate !== '')}
+            <AppReactDatepicker
+              selected={toDate ? new Date(toDate) : null}
+              onChange={(date: Date | null) => onToDateChange(date ? format(date, 'yyyy-MM-dd') : '')}
+              placeholderText={t?.table?.filter?.toDate || 'To Date'}
+              customInput={
+                <TextField
+                  fullWidth
+                  size='small'
+                  autoComplete='off'
+                  suppressHydrationWarning
+                  inputProps={{ suppressHydrationWarning: true }}
+                  sx={makeFieldSx(toDate !== '')}
+                />
+              }
             />
           </Box>
         </Box>
