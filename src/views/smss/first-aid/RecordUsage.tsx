@@ -124,13 +124,13 @@ const RecordUsage = ({ boxId }: Props) => {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
-          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+          {t.access_denied.title}
         </Typography>
         <Typography color='text.secondary' textAlign='center'>
-          {locale === 'ar' ? 'لا تملك صلاحية تسجيل استخدام الإسعافات' : 'You do not have permission to record first aid usage'}
+          {t.access_denied.record_usage}
         </Typography>
         <Button variant='outlined' onClick={() => router.back()}>
-          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+          {t.access_denied.go_back}
         </Button>
       </Box>
     )
@@ -225,7 +225,7 @@ const RecordUsage = ({ boxId }: Props) => {
                       >
                         {employees.map(e => (
                           <MenuItem key={e.id} value={e.id}>
-                            {e.fullName}
+                            {locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName}
                           </MenuItem>
                         ))}
                       </TextField>
@@ -326,12 +326,12 @@ const RecordUsage = ({ boxId }: Props) => {
                               f.onChange(e.target.value)
                               const found = items.find(i => i.id === e.target.value)
 
-                              if (found) setValue(`itemsUsed.${index}.itemName`, found.name)
+                              if (found) setValue(`itemsUsed.${index}.itemName`, locale === 'ar' ? (found.nameAr || found.name) : found.name)
                             }}
                           >
                             {items.map(i => (
                               <MenuItem key={i.id} value={i.id}>
-                                {i.name}
+                                {locale === 'ar' ? (i.nameAr || i.name) : i.name}
                               </MenuItem>
                             ))}
                           </TextField>

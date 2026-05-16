@@ -197,13 +197,15 @@ const RestockDialog = ({
   onClose,
   onSave,
   item,
-  t
+  t,
+  locale
 }: {
   open: boolean
   onClose: () => void
   onSave: (data: RestockFormValues) => Promise<void>
   item: FirstAidItem | null
   t: any
+  locale: string
 }) => {
   const schema = v.object({
     quantityAdded: v.pipe(v.number(), v.minValue(1, t.items.validation.quantity_to_add)),
@@ -231,7 +233,7 @@ const RestockDialog = ({
         <DialogContent className='flex flex-col gap-4 pt-2'>
           {item && (
             <Typography variant='body2' color='text.secondary'>
-              {item.name} — {t.items.fields.available_quantity}: {item.availableQuantity} / {item.requiredQuantity}
+              {locale === 'ar' ? (item.nameAr || item.name) : item.name} — {t.items.fields.available_quantity}: {item.availableQuantity} / {item.requiredQuantity}
             </Typography>
           )}
           <Controller
@@ -347,13 +349,13 @@ const ItemsManagement = ({ boxId }: Props) => {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
-          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+          {t.access_denied.title}
         </Typography>
         <Typography color='text.secondary' textAlign='center'>
-          {locale === 'ar' ? 'لا تملك صلاحية إدارة المواد' : 'You do not have permission to manage items'}
+          {t.access_denied.manage_items}
         </Typography>
         <Button variant='outlined' onClick={() => router.back()}>
-          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+          {t.access_denied.go_back}
         </Button>
       </Box>
     )
@@ -419,9 +421,8 @@ const ItemsManagement = ({ boxId }: Props) => {
                           className='flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--mui-palette-action-hover)] transition-colors'
                         >
                           <div className='flex-1'>
-                            <Typography className='font-medium'>{item.name}</Typography>
-                            <Typography variant='body2' color='text.secondary'>
-                              {item.nameAr}
+                            <Typography className='font-medium'>
+                              {locale === 'ar' ? (item.nameAr || item.name) : item.name}
                             </Typography>
                             <Typography variant='caption' color='text.secondary'>
                               {t.items.fields.expiry_date}: {new Date(item.expiryDate).toLocaleDateString()}
@@ -490,6 +491,7 @@ const ItemsManagement = ({ boxId }: Props) => {
                 page={page}
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
+                labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))
@@ -521,6 +523,7 @@ const ItemsManagement = ({ boxId }: Props) => {
         onSave={handleRestock}
         item={selectedItem}
         t={t}
+        locale={String(locale)}
       />
     </div>
   )

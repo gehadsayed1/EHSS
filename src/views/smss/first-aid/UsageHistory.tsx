@@ -24,11 +24,10 @@ import {
   getSortedRowModel
 } from '@tanstack/react-table'
 import type { ColumnDef } from '@tanstack/react-table'
+import Box from '@mui/material/Box'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import Box from '@mui/material/Box'
-
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
@@ -121,7 +120,9 @@ const UsageHistory = ({ boxId }: Props) => {
         header: t.usage.fields.employee,
         cell: ({ row }) => (
           <Typography>
-            {row.original.isEmployee ? row.original.employeeName : row.original.injuredPersonName}
+            {row.original.isEmployee
+              ? (locale === 'ar' ? (row.original.employeeNameAr || row.original.employeeName) : row.original.employeeName)
+              : (locale === 'ar' ? (row.original.injuredPersonNameAr || row.original.injuredPersonName) : row.original.injuredPersonName)}
           </Typography>
         )
       }),
@@ -131,7 +132,7 @@ const UsageHistory = ({ boxId }: Props) => {
           <div className='flex flex-col gap-1'>
             {row.original.itemsUsed.map((item, i) => (
               <Typography key={i} variant='body2'>
-                {item.itemName} × {item.quantity}
+                {locale === 'ar' ? (item.itemNameAr || item.itemName) : item.itemName} × {item.quantity}
               </Typography>
             ))}
           </div>
@@ -147,11 +148,15 @@ const UsageHistory = ({ boxId }: Props) => {
       }),
       columnHelper.accessor('createdByName', {
         header: t.usage.fields.created_by,
-        cell: ({ row }) => <Typography variant='body2'>{row.original.createdByName}</Typography>
+        cell: ({ row }) => (
+          <Typography variant='body2'>
+            {locale === 'ar' ? (row.original.createdByNameAr || row.original.createdByName) : row.original.createdByName}
+          </Typography>
+        )
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t]
+    [t, locale]
   )
 
   const table = useReactTable({
@@ -172,13 +177,13 @@ const UsageHistory = ({ boxId }: Props) => {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
-          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+          {t.access_denied.title}
         </Typography>
         <Typography color='text.secondary' textAlign='center'>
-          {locale === 'ar' ? 'لا تملك صلاحية عرض سجل الاستخدام' : 'You do not have permission to view usage history'}
+          {t.access_denied.view_history}
         </Typography>
         <Button variant='outlined' onClick={() => router.back()}>
-          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+          {t.access_denied.go_back}
         </Button>
       </Box>
     )
@@ -299,6 +304,7 @@ const UsageHistory = ({ boxId }: Props) => {
                 page={page}
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
+                labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))

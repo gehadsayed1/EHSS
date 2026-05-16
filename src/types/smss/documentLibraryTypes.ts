@@ -67,6 +67,7 @@ export interface MostUsedDocument {
 export interface CategoryStat {
   categoryId: string
   categoryName: string
+  categoryNameAr?: string
   documentCount: number
   totalSize: number
 }

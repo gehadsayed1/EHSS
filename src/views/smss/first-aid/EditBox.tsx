@@ -95,13 +95,13 @@ const EditBox = ({ id }: Props) => {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
-          {locale === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+          {t.access_denied.title}
         </Typography>
         <Typography color='text.secondary' textAlign='center'>
-          {locale === 'ar' ? 'لا تملك صلاحية تعديل الصندوق' : 'You do not have permission to edit this box'}
+          {t.access_denied.edit_box}
         </Typography>
         <Button variant='outlined' onClick={() => router.back()}>
-          {locale === 'ar' ? 'رجوع' : 'Go Back'}
+          {t.access_denied.go_back}
         </Button>
       </Box>
     )
@@ -157,7 +157,7 @@ const EditBox = ({ id }: Props) => {
                       >
                         {sites.map(s => (
                           <MenuItem key={s.id} value={s.id}>
-                            {s.name}
+                            {locale === 'ar' ? (s.nameAr || s.name) : s.name}
                           </MenuItem>
                         ))}
                       </TextField>
@@ -178,7 +178,7 @@ const EditBox = ({ id }: Props) => {
                       >
                         {users.map(e => (
                           <MenuItem key={e.id} value={e.id}>
-                            {e.fullName}
+                            {locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName}
                           </MenuItem>
                         ))}
                       </TextField>

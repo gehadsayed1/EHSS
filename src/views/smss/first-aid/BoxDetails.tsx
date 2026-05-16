@@ -226,13 +226,15 @@ const RestockDialog = ({
   onClose,
   onSave,
   item,
-  t
+  t,
+  locale
 }: {
   open: boolean
   onClose: () => void
   onSave: (data: RestockFormValues) => Promise<void>
   item: FirstAidItem | null
   t: any
+  locale: string
 }) => {
   const schema = v.object({
     quantityAdded: v.pipe(v.number(), v.minValue(1, t.items.validation.quantity_to_add)),
@@ -260,7 +262,7 @@ const RestockDialog = ({
         <DialogContent className='flex flex-col gap-4 pt-2'>
           {item && (
             <Typography variant='body2' color='text.secondary'>
-              {item.name} — {t.items.fields.available_quantity}: {item.availableQuantity} / {item.requiredQuantity}
+              {locale === 'ar' ? (item.nameAr || item.name) : item.name} — {t.items.fields.available_quantity}: {item.availableQuantity} / {item.requiredQuantity}
             </Typography>
           )}
           <Controller
@@ -327,13 +329,15 @@ const RecordUsageDialog = ({
   onClose,
   onSave,
   boxId,
-  t
+  t,
+  locale
 }: {
   open: boolean
   onClose: () => void
   onSave: () => void
   boxId: string
   t: any
+  locale: string
 }) => {
   const [employees, setEmployees] = useState<User[]>([])
   const [items, setItems] = useState<FirstAidItem[]>([])
@@ -467,7 +471,7 @@ const RecordUsageDialog = ({
                 >
                   {employees.map(e => (
                     <MenuItem key={e.id} value={e.id}>
-                      {e.fullName}
+                      {locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -542,12 +546,12 @@ const RecordUsageDialog = ({
                           f.onChange(e.target.value)
                           const found = items.find(i => i.id === e.target.value)
 
-                          if (found) setValue(`itemsUsed.${index}.itemName`, found.name)
+                          if (found) setValue(`itemsUsed.${index}.itemName`, locale === 'ar' ? (found.nameAr || found.name) : found.name)
                         }}
                       >
                         {items.map(i => (
                           <MenuItem key={i.id} value={i.id}>
-                            {i.name}
+                            {locale === 'ar' ? (i.nameAr || i.name) : i.name}
                           </MenuItem>
                         ))}
                       </TextField>
@@ -853,7 +857,7 @@ const BoxDetails = ({ id }: Props) => {
                     {box?.boxNumber ?? t.boxes.details_title}
                   </h1>
                   <Typography variant='body2' color='text.secondary'>
-                    {box?.locationName}
+                    {locale === 'ar' ? (box?.locationNameAr || box?.locationName) : box?.locationName}
                   </Typography>
                 </div>
               </div>
@@ -896,7 +900,11 @@ const BoxDetails = ({ id }: Props) => {
                     <Typography variant='body2' color='text.secondary'>
                       {t.boxes.responsible}
                     </Typography>
-                    <Typography className='font-medium'>{box?.responsibleUserName ?? '—'}</Typography>
+                    <Typography className='font-medium'>
+                      {locale === 'ar'
+                        ? (box?.responsibleUserNameAr || box?.responsibleUserName) ?? '—'
+                        : box?.responsibleUserName ?? '—'}
+                    </Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -952,13 +960,19 @@ const BoxDetails = ({ id }: Props) => {
                       <Typography variant='body2' color='text.secondary' className='mb-1'>
                         {t.boxes.location}
                       </Typography>
-                      <Typography className='font-medium'>{box?.locationName}</Typography>
+                      <Typography className='font-medium'>
+                        {locale === 'ar' ? (box?.locationNameAr || box?.locationName) : box?.locationName}
+                      </Typography>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <Typography variant='body2' color='text.secondary' className='mb-1'>
                         {t.boxes.responsible}
                       </Typography>
-                      <Typography className='font-medium'>{box?.responsibleUserName}</Typography>
+                      <Typography className='font-medium'>
+                        {locale === 'ar'
+                          ? (box?.responsibleUserNameAr || box?.responsibleUserName)
+                          : box?.responsibleUserName}
+                      </Typography>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <Typography variant='body2' color='text.secondary' className='mb-1'>
@@ -1003,9 +1017,8 @@ const BoxDetails = ({ id }: Props) => {
                             className='flex items-center justify-between p-3 border rounded-lg hover:bg-[var(--mui-palette-action-hover)] transition-colors'
                           >
                             <div className='flex-1'>
-                              <Typography className='font-medium'>{item.name}</Typography>
-                              <Typography variant='body2' color='text.secondary'>
-                                {item.nameAr}
+                              <Typography className='font-medium'>
+                                {locale === 'ar' ? (item.nameAr || item.name) : item.name}
                               </Typography>
                               <Typography variant='caption' color='text.secondary'>
                                 {t.items.fields.expiry_date}: {new Date(item.expiryDate).toLocaleDateString()}
@@ -1094,14 +1107,16 @@ const BoxDetails = ({ id }: Props) => {
                           <div className='flex justify-between items-start'>
                             <div>
                               <Typography className='font-medium'>
-                                {usage.isEmployee ? usage.employeeName : usage.injuredPersonName}
+                                {usage.isEmployee
+                                  ? (locale === 'ar' ? (usage.employeeNameAr || usage.employeeName) : usage.employeeName)
+                                  : (locale === 'ar' ? (usage.injuredPersonNameAr || usage.injuredPersonName) : usage.injuredPersonName)}
                               </Typography>
                               <Typography variant='body2' color='text.secondary'>
                                 {new Date(usage.usageDate).toLocaleString()}
                               </Typography>
                               {usage.itemsUsed?.length > 0 && (
                                 <Typography variant='caption' color='text.secondary'>
-                                  {usage.itemsUsed.map(i => `${i.itemName} × ${i.quantity}`).join(', ')}
+                                  {usage.itemsUsed.map(i => `${locale === 'ar' ? (i.itemNameAr || i.itemName) : i.itemName} × ${i.quantity}`).join(', ')}
                                 </Typography>
                               )}
                             </div>
@@ -1136,17 +1151,25 @@ const BoxDetails = ({ id }: Props) => {
                       <div key={alert.id} className='p-3 border border-error rounded-lg mb-2'>
                         <div className='flex justify-between items-center'>
                           <div>
-                            <Typography className='font-medium'>{alert.firstAidItemName}</Typography>
+                            <Typography className='font-medium'>
+                              {locale === 'ar'
+                                ? (alert.firstAidItemNameAr || alert.firstAidItemName)
+                                : alert.firstAidItemName}
+                            </Typography>
                             <Typography variant='body2' color='text.secondary'>
-                              {alert.messageAr || alert.message}
+                              {locale === 'ar'
+                                ? (alert.messageAr || alert.message)
+                                : (alert.message || alert.messageAr)}
                             </Typography>
                           </div>
                           <div className='flex items-center gap-2'>
                             <Chip
-                              label={
-                                t.alerts.types[alert.alertType as unknown as keyof typeof t.alerts.types] ??
-                                alert.alertTypeName
-                              }
+                              label={(() => {
+                                const keyMap: Record<number, 'LowStock' | 'Expiring' | 'Expired'> = { 0: 'LowStock', 1: 'Expiring', 2: 'Expired' }
+                                const key = keyMap[alert.alertType]
+
+                                return key ? t.alerts.types[key] : alert.alertTypeName
+                              })()}
                               color='error'
                               size='small'
                             />
@@ -1196,6 +1219,7 @@ const BoxDetails = ({ id }: Props) => {
         onSave={handleRestock}
         item={selectedItem}
         t={t}
+        locale={String(locale)}
       />
 
       <RecordUsageDialog
@@ -1204,6 +1228,7 @@ const BoxDetails = ({ id }: Props) => {
         onSave={reloadUsages}
         boxId={id}
         t={t}
+        locale={String(locale)}
       />
 
       <ResolveAlertDialog

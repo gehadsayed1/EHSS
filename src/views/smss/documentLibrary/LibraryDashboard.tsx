@@ -100,7 +100,7 @@ const LibraryDashboard = () => {
       <div className='flex flex-col items-center justify-center py-20 gap-3'>
         <i className='ri-lock-line text-5xl text-textSecondary' />
         <Typography color='text.secondary'>
-          {isAr ? 'ليس لديك صلاحية لعرض هذه الصفحة' : 'You do not have permission to view this page'}
+          {dl?.accessDenied}
         </Typography>
       </div>
     )
@@ -262,7 +262,7 @@ const LibraryDashboard = () => {
                           <div className='flex items-center gap-2'>
                             <i className='ri-folder-2-line text-warning' />
                             <Typography variant='body2'>
-                              {cat.categoryName}
+                              {isAr ? (cat.categoryNameAr || cat.categoryName) : cat.categoryName}
                             </Typography>
                           </div>
                         </td>
