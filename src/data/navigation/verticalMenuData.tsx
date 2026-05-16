@@ -407,7 +407,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.firstAidBoxes || 'First Aid Boxes',
               href: '/first-aid/boxes',
-              icon: 'ri-inbox-line'
+              icon: 'ri-inbox-line',
+              exactMatch: false,
+              activeUrl: '/first-aid/boxes'
             },
             {
               label: (dictionary['navigation'] as any)?.firstAidAlerts || 'First Aid Alerts',

@@ -164,6 +164,7 @@ const Alerts = () => {
 
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
+  const printRef = useRef<HTMLDivElement>(null)
 
   const [data, setData] = useState<FirstAidAlert[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -353,7 +354,7 @@ const Alerts = () => {
                         children: dictionary['shared'].Export
                       }}
                       dialog={PrintTableModal}
-                      dialogProps={{ tableRef }}
+                      dialogProps={{ tableRef: printRef }}
                     />
                   </div>
                 }
@@ -433,6 +434,62 @@ const Alerts = () => {
         onConfirm={handleResolve}
         t={t}
       />
+
+      {/* Hidden print-friendly content for PrintTableModal */}
+      <div style={{ position: 'absolute', left: '-9999px', top: 0, overflow: 'hidden', height: 0 }}>
+        <div ref={printRef} style={{ width: '100%', direction: locale === 'ar' ? 'rtl' : 'ltr', padding: '20px', fontFamily: 'Cairo, sans-serif', boxSizing: 'border-box' }}>
+          <style>{`html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box; }`}</style>
+          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <div>
+              <h2 style={{ margin: 0, color: '#32475c', fontSize: '22px', fontWeight: 700 }}>{t.alerts.title}</h2>
+              <p style={{ margin: '6px 0 0', color: '#666', fontSize: '14px' }}>
+                {new Date().toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
+            </div>
+            <p style={{ margin: 0, color: '#888', fontSize: '13px' }}>{`${t.alerts.list_title} — ${totalCount}`}</p>
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '15px', tableLayout: 'fixed' }}>
+            <thead>
+              <tr style={{ background: '#fff3f3' }}>
+                {[t.alerts.fields.box, t.alerts.fields.item, t.alerts.fields.type, t.alerts.fields.message, t.alerts.fields.status, t.alerts.fields.created_at].map((h, i) => (
+                  <th key={i} style={{ border: '1px solid #f0c7c7', padding: '12px 16px', fontWeight: 700, color: '#32475c', textAlign: 'inherit', wordBreak: 'break-word' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((row, i) => {
+                const typeKey = alertTypeKeyMap[row.alertType]
+                const statusKey = alertStatusKeyMap[row.status]
+
+                return (
+                  <tr key={row.id} style={{ background: i % 2 === 0 ? '#fff' : '#fff8f8' }}>
+                    <td style={{ border: '1px solid #f0e0e0', padding: '11px 16px', wordBreak: 'break-word' }}>{row.boxNumber ?? row.firstAidBoxNumber ?? row.firstAidBoxId}</td>
+                    <td style={{ border: '1px solid #f0e0e0', padding: '11px 16px', wordBreak: 'break-word' }}>
+                      {locale === 'ar' ? (row.firstAidItemNameAr || row.firstAidItemName) : row.firstAidItemName}
+                    </td>
+                    <td style={{ border: '1px solid #f0e0e0', padding: '11px 16px' }}>
+                      <span style={{ display: 'inline-block', padding: '3px 12px', borderRadius: '4px', fontSize: '13px', fontWeight: 600, background: typeKey === 'Expired' ? '#fde8e8' : '#fff3e0', color: typeKey === 'Expired' ? '#c62828' : '#e65100' }}>
+                        {typeKey ? t.alerts.types[typeKey] : row.alertTypeName}
+                      </span>
+                    </td>
+                    <td style={{ border: '1px solid #f0e0e0', padding: '11px 16px', wordBreak: 'break-word', color: '#555' }}>
+                      {locale === 'ar' ? (row.messageAr || row.message) : (row.message || row.messageAr)}
+                    </td>
+                    <td style={{ border: '1px solid #f0e0e0', padding: '11px 16px' }}>
+                      <span style={{ display: 'inline-block', padding: '3px 12px', borderRadius: '4px', fontSize: '13px', fontWeight: 600, background: row.status === 0 ? '#fde8e8' : '#e6f4ea', color: row.status === 0 ? '#c62828' : '#1e7e34' }}>
+                        {statusKey ? t.alerts.status[statusKey] : row.statusName}
+                      </span>
+                    </td>
+                    <td style={{ border: '1px solid #f0e0e0', padding: '11px 16px', wordBreak: 'break-word' }}>
+                      {new Date(row.createdAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   )
 }

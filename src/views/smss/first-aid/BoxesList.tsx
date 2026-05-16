@@ -91,6 +91,7 @@ const BoxesList = () => {
 
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
+  const printRef = useRef<HTMLDivElement>(null)
 
   const [data, setData] = useState<FirstAidBox[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -302,12 +303,12 @@ const BoxesList = () => {
                         elementProps={{
                           variant: 'outlined',
                           color: 'secondary',
-                          startIcon: <i className='ri-upload-2-line' />,
+                          startIcon: <i className='ri-printer-line' />,
                           className: 'min-w-[140px]',
                           children: dictionary['shared'].Export
                         }}
                         dialog={PrintTableModal}
-                        dialogProps={{ tableRef }}
+                        dialogProps={{ tableRef: printRef }}
                       />
                     </div>
                   </div>
@@ -378,6 +379,53 @@ const BoxesList = () => {
               />
             </Card>
           </div>
+        </div>
+      </div>
+
+      {/* Hidden print-friendly content for
+       */}
+      <div style={{ position: 'absolute', left: '-9999px', top: 0, overflow: 'hidden', height: 0 }}>
+        <div ref={printRef} style={{ width: '100%', direction: locale === 'ar' ? 'rtl' : 'ltr', padding: '20px', fontFamily: 'Cairo, sans-serif', boxSizing: 'border-box' }}>
+          <style>{`html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box; }`}</style>
+          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <div>
+              <h2 style={{ margin: 0, color: '#32475c', fontSize: '22px', fontWeight: 700 }}>{t.boxes.title}</h2>
+              <p style={{ margin: '6px 0 0', color: '#666', fontSize: '14px' }}>
+                {new Date().toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
+            </div>
+            <p style={{ margin: 0, color: '#888', fontSize: '13px' }}>{`${t.boxes.list_title} — ${totalCount}`}</p>
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '15px', tableLayout: 'fixed' }}>
+            <thead>
+              <tr style={{ background: '#eef2ff' }}>
+                {[t.boxes.box_number, t.boxes.location, t.boxes.responsible, t.boxes.last_inspection, t.boxes.status].map((h, i) => (
+                  <th key={i} style={{ border: '1px solid #c7d2f0', padding: '12px 16px', fontWeight: 700, color: '#32475c', textAlign: 'inherit', wordBreak: 'break-word' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((row, i) => (
+                <tr key={row.id} style={{ background: i % 2 === 0 ? '#fff' : '#f8faff' }}>
+                  <td style={{ border: '1px solid #e0e6f5', padding: '11px 16px', wordBreak: 'break-word' }}>{row.boxNumber}</td>
+                  <td style={{ border: '1px solid #e0e6f5', padding: '11px 16px', wordBreak: 'break-word' }}>
+                    {locale === 'ar' ? (row.locationNameAr || row.locationName) : row.locationName}
+                  </td>
+                  <td style={{ border: '1px solid #e0e6f5', padding: '11px 16px', wordBreak: 'break-word' }}>
+                    {locale === 'ar' ? (row.responsibleUserNameAr || row.responsibleUserName) : row.responsibleUserName}
+                  </td>
+                  <td style={{ border: '1px solid #e0e6f5', padding: '11px 16px', wordBreak: 'break-word' }}>
+                    {new Date(row.lastInspectionDate).toLocaleDateString()}
+                  </td>
+                  <td style={{ border: '1px solid #e0e6f5', padding: '11px 16px' }}>
+                    <span style={{ display: 'inline-block', padding: '3px 12px', borderRadius: '4px', fontSize: '13px', fontWeight: 600, background: row.isActive ? '#e6f4ea' : '#f1f1f1', color: row.isActive ? '#1e7e34' : '#666' }}>
+                      {row.isActive ? t.boxes.active : t.boxes.inactive}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
