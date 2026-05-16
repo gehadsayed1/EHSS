@@ -256,6 +256,21 @@ export function triggerBlobDownload(blob: Blob, fallbackFilename: string): void 
 }
 
 /**
+ * Download a Blob AND open it in a new tab if it's a PDF.
+ * Download always happens (for all formats). PDFs additionally open
+ * in a new browser tab so users can view/preview them immediately.
+ */
+export function triggerBlobDownloadAndOpen(blob: Blob, fallbackFilename: string): void {
+  triggerBlobDownload(blob, fallbackFilename)
+
+  if (blob.type === 'application/pdf') {
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+}
+
+/**
  * Convert "HH:mm" (UI) to "HH:mm:ss" (API).
  * The backend rejects TimeSpan objects — always send a plain string.
  */
