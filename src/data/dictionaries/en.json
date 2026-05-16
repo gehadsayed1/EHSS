@@ -134,9 +134,10 @@
       "inspections-list": "Inspections List",
       "corrective-lists": "Corrective Lists",
       "audit_review": "Audit & Review",
-      "audits-list": "Audits List",
+      "audits-list": "Audits",
       "audit-templates": "Audit Templates",
-      "audit-settings": "Audit Settings",
+      "my-audit-findings": "My Findings",
+      "audit-settings": "Audit Types",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
       "confined_spaces": "Confined Spaces Management",
       "emergency_evacuation": "Emergency & Evacuation Management",
@@ -5632,10 +5633,10 @@
     },
     "enums": {
       "status": {
-        "1": "Draft",
-        "2": "Scheduled",
-        "3": "In Progress",
-        "4": "Pending Review",
+        "1": "Open",
+        "2": "In Progress",
+        "3": "Scheduled",
+        "4": "Completed",
         "5": "Closed",
         "6": "Cancelled"
       }
@@ -5649,11 +5650,14 @@
       "noAuditsHint": "Create your first audit to get started",
       "columns": {
         "number": "Number",
-        "type": "Type",
-        "location": "Location",
-        "auditor": "Auditor",
-        "date": "Date",
+        "type": "Audit type",
+        "template": "Template",
+        "department": "Department",
+        "auditors": "Auditors",
+        "findingsCount": "Findings",
+        "date": "Audit date",
         "status": "Status",
+        "createdBy": "Created by",
         "actions": "Actions"
       },
       "filter": {
@@ -5688,8 +5692,57 @@
         "status": "Status",
         "notes": "Notes",
         "template": "Audit Template"
-    }
-  },
+      }
+    },
+    "createFromTemplate": {
+      "title": "Create Audit",
+      "sections": {
+        "template": "Template Selection",
+        "templateSubtitle": "Choose the audit template to clone structure from",
+        "assignment": "Assignment",
+        "assignmentSubtitle": "Assign the audit to a department or to specific users"
+      },
+      "assignDepartment": "Department",
+      "assignUsers": "Users",
+      "departmentRequired": "Department is required",
+      "auditorsRequired": "Select at least one user",
+      "internalAuditors": "Internal auditors",
+      "externalAuditors": "External auditors (optional)"
+    },
+    "settings": {
+      "types": {
+        "pageTitle": "Audit Types",
+        "pageSubtitle": "Manage audit classifications used in templates and runtime audits",
+        "name": "Name",
+        "description": "Description",
+        "validation": {
+          "nameRequired": "English name is required",
+          "nameArRequired": "Arabic name is required",
+          "nameEnglishOnly": "Use English letters and numbers only",
+          "nameArabicOnly": "Use Arabic letters and numbers only",
+          "descriptionEnglishOnly": "Description must be in English only",
+          "descriptionArabicOnly": "Description must be in Arabic only"
+        },
+        "addTitle": "Add Audit Type",
+        "editTitle": "Edit Audit Type",
+        "nameEn": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "descriptionEn": "Description (English)",
+        "descriptionAr": "Description (Arabic)",
+        "displayOrder": "Display Order",
+        "isActive": "Active",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "actions": "Actions",
+        "edit": "Edit",
+        "delete": "Delete",
+        "empty": "No audit types found",
+        "loadFailed": "Failed to load audit types",
+        "deleteSuccess": "Audit type deleted",
+        "deleteFailed": "Failed to delete audit type"
+      }
+    },
     "templates": {
       "title": "Audit Templates",
       "add-new": "Add New Template",
@@ -5697,17 +5750,107 @@
       "search": "Search templates...",
       "name": "Template Name",
       "type": "Audit Type",
-    "source": "Source",
-    "created-by": "Created By",
-    "created-at": "Created At",
-    "status": "Status",
-    "active": "Active",
-    "not-active": "Not Active",
-    "actions": "Actions",
-    "delete-confirm-title": "Delete Template",
-    "delete-confirm-message": "Are you sure you want to delete template \"{name}\"?"
-  }
-},
+      "source": "Source",
+      "columns": {
+        "name": "Template name",
+        "category": "Audit category",
+        "description": "Description",
+        "findingsCount": "Predefined findings",
+        "createdBy": "Created by",
+        "createdAt": "Created at"
+      },
+      "category": {
+        "listHint": "Administrative and technical templates with predefined findings",
+        "pickTitle": "Choose template audit category",
+        "pickSubtitle": "Safety managers create audit templates: administrative (procedures & policies) or technical (equipment & systems).",
+        "changeType": "Change category",
+        "typeMissing": "Audit type not found. Add Administrative or Technical type in audit type settings."
+      },
+      "created-by": "Created By",
+      "created-at": "Created At",
+      "status": "Status",
+      "active": "Active",
+      "not-active": "Not Active",
+      "actions": "Actions",
+      "delete-confirm-title": "Delete Template",
+      "delete-confirm-message": "Are you sure you want to delete template \"{name}\"?",
+      "loadFailed": "Failed to load audit templates",
+      "copyFromTemplate": "Copy from existing template (optional)",
+      "copyFromTemplateHint": "Pick a template to copy its type and predefined findings",
+      "details": {
+        "subtitle": "Audit template & predefined findings",
+        "backToList": "Back to templates",
+        "createdBy": "Created by",
+        "loadFailed": "Failed to load template details"
+      },
+      "addSubtitle": "Create a reusable audit template with predefined findings",
+      "editSubtitle": "Update the template and its predefined findings library",
+      "templateFindings": {
+        "sectionTitle": "Predefined Findings",
+        "sectionSubtitle": "Reusable issues and recommendations — not runtime audit findings",
+        "librarySearch": "Pick from predefined findings library",
+        "librarySearchPlaceholder": "Search predefined issues from other templates…",
+        "libraryEmpty": "No predefined findings in library — add a new predefined finding",
+        "addBlank": "Add predefined finding",
+        "addSelected": "Add selected",
+        "addNewType": "Add new type",
+        "addNewPredefined": "Add new predefined finding",
+        "empty": "No predefined findings added yet",
+        "itemTitle": "Predefined finding",
+        "issueLabel": "Issue",
+        "recommendationLabel": "Recommendation",
+        "minOneRequired": "Add at least one predefined finding",
+        "selectFirst": "Select a predefined finding first",
+        "completeItem": "Complete predefined finding #{n}",
+        "countInTemplate": "predefined findings"
+      }
+    },
+    "runtimeFindings": {
+      "tab": "Audit Findings",
+      "tabSubtitle": "Runtime findings & corrective actions workflow",
+      "recordedTitle": "Recorded Audit Findings",
+      "total": "Total runtime findings",
+      "columnFinding": "Finding",
+      "columnAssignee": "Assignee",
+      "columnDueDate": "Due Date",
+      "columnStatus": "Status",
+      "columnAttachments": "Attachments",
+      "columnSourceTemplate": "Template",
+      "checklistHint": "Execution flow: Checklist item → Pass/Fail/Observation → Finding → Corrective action → Completion → Approve/Reject",
+      "timelineRecorded": "findings recorded",
+      "add": {
+        "button": "Add Finding",
+        "title": "Add Audit Finding",
+        "fromTemplate": "From template",
+        "custom": "Custom",
+        "templateLabel": "Template finding",
+        "selectTemplate": "Select a template finding",
+        "findingLabel": "Finding",
+        "recommendationLabel": "Recommendation",
+        "correctiveLabel": "Corrective action",
+        "dueDate": "Due date",
+        "cancel": "Cancel",
+        "submit": "Add",
+        "success": "Finding added successfully",
+        "error": "Failed to add finding"
+      },
+      "workflow": {
+        "title": "Finding Workflow Management",
+        "manage": "Manage workflow",
+        "notes": "Notes",
+        "attachment": "Attachment",
+        "materializeError": "Failed to activate template finding",
+        "assignSuccess": "Assigned successfully",
+        "assignError": "Assignment failed",
+        "completeSuccess": "Completed successfully",
+        "completeError": "Completion failed",
+        "approveSuccess": "Approved successfully",
+        "approveError": "Approval failed",
+        "rejectSuccess": "Rejected",
+        "rejectError": "Rejection failed"
+      }
+    }
+  },
   "audit": {
     "actions": {
       "perform": "Perform Audit",

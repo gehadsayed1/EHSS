@@ -1,11 +1,23 @@
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
+import {
+  extractTemplateFindingsFromAudit,
+  mergeRuntimeAndTemplateFindings,
+  mergeTemplateFindingLists,
+  parseFindingsApiResponse
+} from './normalizeAuditFindings'
+
+export {
+  extractTemplateFindingsFromAudit,
+  mergeRuntimeAndTemplateFindings,
+  mergeTemplateFindingLists,
+  parseFindingsApiResponse
+} from './normalizeAuditFindings'
 import type {
   ApproveAuditFindingModel,
   AuditDataType,
   AuditFinding,
   AuditFindingListResponse,
-  AuditFindingLookupResponse,
   AuditListResponse,
   AuditTemplateDetailsDTO,
   AuditType,
@@ -13,20 +25,57 @@ import type {
   CompleteAuditFindingModel,
   CreateAuditFindingModel,
   CreateAuditModel,
+  CreateAuditFromTemplateModel,
   CreateAuditTemplateModel,
   CreateAuditTypeModel,
   RejectAuditFindingModel,
+  TemplateFindingItemModel,
   UpdateAuditModel,
   UpdateAuditTemplateModel,
-  UpdateAuditTypeModel
+  UpdateAuditTypeModel,
+  AuditTemplatesResponse,
+  AuditTemplateListItemDTO,
+  TemplateFindingLookupItem
 } from './types'
 
 // Audits
 
+export function normalizeAuditsPagedResponse(
+  data: unknown,
+  params: AuditsParams = {}
+): AuditListResponse {
+  const page = params.Page ?? 1
+  const pageSize = params.PageSize ?? 10
+  const empty: AuditListResponse = {
+    items: [],
+    totalCount: 0,
+    page,
+    pageSize,
+    totalPages: 0,
+    hasPreviousPage: false,
+    hasNextPage: false
+  }
+
+  if (!data || typeof data !== 'object') return empty
+
+  const raw = data as Record<string, unknown>
+  const items = (Array.isArray(raw.items) ? raw.items : []) as AuditListResponse['items']
+
+  return {
+    items,
+    totalCount: Number(raw.totalCount ?? items.length),
+    page: Number(raw.page ?? page),
+    pageSize: Number(raw.pageSize ?? pageSize),
+    totalPages: Number(raw.totalPages ?? 1),
+    hasPreviousPage: Boolean(raw.hasPreviousPage),
+    hasNextPage: Boolean(raw.hasNextPage)
+  }
+}
+
 export const getAuditsPaged = async (params: AuditsParams = {}): Promise<AuditListResponse> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.paged, { params })
 
-  return response.data
+  return normalizeAuditsPagedResponse(response.data, params)
 }
 
 export const getAuditById = async (id: string | number): Promise<AuditDataType> => {
@@ -79,25 +128,185 @@ export const closeAudit = async (id: string | number, signature: string = ''): P
   await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.close(id), signature)
 }
 
-export const createAuditFromTemplate = async (templateId: string): Promise<AuditDataType> => {
-  const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.audits.fromTemplate(templateId))
+export type AuditFromTemplateAssignmentMode = 'department' | 'users'
+
+/** Build POST body: either departmentId OR auditorIds — never empty-string departmentId. */
+export function buildCreateAuditFromTemplatePayload(
+  templateId: string,
+  auditDate: Date,
+  mode: AuditFromTemplateAssignmentMode,
+  fields: {
+    departmentId?: string
+    auditorIds?: string[]
+    externalAuditorIds?: string[]
+  }
+): CreateAuditFromTemplateModel {
+  const payload: CreateAuditFromTemplateModel = {
+    templateId,
+    auditDate: auditDate.toISOString()
+  }
+
+  if (mode === 'department') {
+    payload.departmentId = fields.departmentId?.trim()
+    return payload
+  }
+
+  payload.auditorIds = (fields.auditorIds || []).map(id => id.trim()).filter(Boolean)
+
+  const externalIds = (fields.externalAuditorIds || []).map(id => id.trim()).filter(Boolean)
+  if (externalIds.length > 0) {
+    payload.externalAuditorIds = externalIds
+  }
+
+  return payload
+}
+
+export const createAuditFromTemplate = async (
+  templateId: string,
+  payload: CreateAuditFromTemplateModel
+): Promise<AuditDataType> => {
+  const response = await axiosInstance.post(
+    ENDPOINT_PATHS.operationsSafety.audits.fromTemplate(templateId),
+    payload
+  )
 
   return response.data
 }
 
 // Templates
 
-export const getAuditTemplatesPaged = async (params: any = {}): Promise<any> => {
-  const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.paged, { params })
-
-  return response.data
+type AuditTemplatesPagedParams = {
+  Page?: number
+  PageSize?: number
+  SearchTerm?: string
 }
 
-export const getAuditTemplatesAll = async (): Promise<any[]> => {
-  const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.all)
+const filterTemplatesBySearch = (
+  items: AuditTemplateListItemDTO[],
+  searchTerm?: string
+): AuditTemplateListItemDTO[] => {
+  const query = searchTerm?.trim()
+  if (!query) return items
 
-  return response.data
+  const lower = query.toLowerCase()
+
+  return items.filter(item => {
+    const fields = [
+      item.name,
+      item.nameAr,
+      item.description,
+      item.descriptionAr,
+      item.auditTypeName,
+      item.auditTypeNameAr,
+      item.createdByName,
+      ...(item.findings || []).flatMap(finding => [
+        finding.finding,
+        finding.findingAr,
+        finding.recommendation,
+        finding.recommendationAr
+      ])
+    ]
+
+    return fields.some(value => value && (value.toLowerCase().includes(lower) || value.includes(query)))
+  })
 }
+
+const toTemplatesPagedResponse = (
+  items: AuditTemplateListItemDTO[],
+  params: AuditTemplatesPagedParams = {}
+): AuditTemplatesResponse => {
+  const page = params.Page ?? 1
+  const pageSize = params.PageSize ?? 10
+  const start = (page - 1) * pageSize
+  const sorted = [...items].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  )
+
+  return {
+    items: sorted.slice(start, start + pageSize),
+    totalCount: sorted.length,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(sorted.length / pageSize) || 1)
+  }
+}
+
+/** API returns a plain array from GET /Audits/templates; pagination/search are applied client-side. */
+export const getAuditTemplatesPaged = async (
+  params: AuditTemplatesPagedParams = {}
+): Promise<AuditTemplatesResponse> => {
+  const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.base)
+  const data = response.data
+
+  if (data && typeof data === 'object' && 'items' in data) {
+    return data as AuditTemplatesResponse
+  }
+
+  const items = (Array.isArray(data) ? data : []) as AuditTemplateListItemDTO[]
+  const filtered = filterTemplatesBySearch(items, params.SearchTerm)
+
+  return toTemplatesPagedResponse(filtered, params)
+}
+
+export const getAuditTemplatesAll = async (): Promise<AuditTemplateListItemDTO[]> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.all)
+    const data = response.data
+
+    if (Array.isArray(data)) return data
+    if (data && typeof data === 'object' && 'items' in data) {
+      return (data as AuditTemplatesResponse).items
+    }
+  } catch {
+    // fall through to base list
+  }
+
+  const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.base)
+  const data = response.data
+
+  return Array.isArray(data) ? data : []
+}
+
+export const extractTemplateFindingsFromTemplates = (
+  templates: AuditTemplateListItemDTO[]
+): TemplateFindingLookupItem[] => {
+  const seen = new Set<string>()
+  const items: TemplateFindingLookupItem[] = []
+
+  for (const template of templates) {
+    for (const finding of template.findings || []) {
+      const key = finding.id || `${finding.finding}::${finding.recommendation}`
+      if (seen.has(key)) continue
+      seen.add(key)
+
+      items.push({
+        id: finding.id || key,
+        finding: finding.finding,
+        findingAr: finding.findingAr,
+        recommendation: finding.recommendation,
+        recommendationAr: finding.recommendationAr || ''
+      })
+    }
+  }
+
+  return items
+}
+
+/** @deprecated Use extractTemplateFindingsFromTemplates */
+export const extractFindingsFromTemplates = extractTemplateFindingsFromTemplates
+
+/**
+ * Predefined findings library for template builder UI only.
+ * Does NOT call runtime GET /Audits/findings/paged.
+ */
+export const getTemplateFindingsLibrary = async (): Promise<TemplateFindingLookupItem[]> => {
+  const templates = await getAuditTemplatesAll()
+
+  return extractTemplateFindingsFromTemplates(templates)
+}
+
+/** @deprecated Use getTemplateFindingsLibrary for template forms */
+export const getAuditFindingsLookup = getTemplateFindingsLibrary
 
 export const getAuditTemplateById = async (id: string): Promise<AuditTemplateDetailsDTO> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.byId(id))
@@ -121,13 +330,39 @@ export const deleteAuditTemplate = async (id: string): Promise<void> => {
   await axiosInstance.delete(ENDPOINT_PATHS.operationsSafety.audits.templates.byId(id))
 }
 
-// Findings
+// Runtime findings (workflow / corrective actions — NOT template predefined findings)
 
-export const getAuditFindingsPaged = async (params: any = {}): Promise<AuditFindingLookupResponse> => {
+export const getAuditFindingsByAuditId = async (auditId: string): Promise<AuditFinding[]> => {
+  const response = await axiosInstance.get(
+    ENDPOINT_PATHS.operationsSafety.audits.findings.byAuditId(auditId)
+  )
+
+  return parseFindingsApiResponse(response.data, auditId)
+}
+
+/** Runtime findings merged with template snapshots not yet posted. */
+export const getAuditFindingsMerged = async (
+  auditId: string,
+  templateFindings?: TemplateFindingItemModel[]
+): Promise<AuditFinding[]> => {
+  const runtime = await getAuditFindingsByAuditId(auditId)
+
+  return mergeRuntimeAndTemplateFindings(runtime, templateFindings, auditId)
+}
+
+export const getRuntimeAuditFindingsPaged = async (params: {
+  auditId?: string
+  Page?: number
+  PageSize?: number
+  SearchTerm?: string
+} = {}): Promise<AuditFindingListResponse> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.findings.paged, { params })
 
   return response.data
 }
+
+/** @deprecated Use getRuntimeAuditFindingsPaged — returns runtime findings only */
+export const getAuditFindingsPaged = getRuntimeAuditFindingsPaged
 
 export const getMyAuditFindingsPaged = async (params: any = {}): Promise<AuditFindingListResponse> => {
   const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.findings.myFindings, { params })

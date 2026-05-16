@@ -2,9 +2,7 @@
 
 import { useMemo } from 'react'
 
-import Link from 'next/link'
-
-import { Box, Typography, IconButton, Tooltip, TablePagination } from '@mui/material'
+import { Box, Typography, IconButton, Tooltip, TablePagination, Chip } from '@mui/material'
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
@@ -13,6 +11,8 @@ import type { AuditListItemDTO } from '@/services/operations-safety-services/aud
 import { useSSRSafeDate } from '@/utils/dateFormat'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import SharedTable from '@/components/table/SharedTable'
+import { getAuditStatusChipColor } from './utils/auditStatus'
+import { getCategoryMeta, inferAuditCategory, type AuditCategory } from './utils/auditTypeCategory'
 
 interface AuditTableProps {
   data: AuditListItemDTO[]
@@ -33,10 +33,19 @@ interface AuditTableProps {
 
 const columnHelper = createColumnHelper<AuditListItemDTO>()
 
+const formatAuditors = (row: AuditListItemDTO, isAr: boolean) => {
+  const internal = row.auditorNames?.filter(Boolean) || []
+  const external = row.externalAuditorNames?.filter(Boolean) || []
+  const names = [...internal, ...external]
+
+  if (names.length > 0) return names.join(isAr ? '، ' : ', ')
+
+  return null
+}
+
 const AuditTable = ({
   data,
   loading,
-  error,
   pagination,
   totalCount,
   langValue,
@@ -47,151 +56,222 @@ const AuditTable = ({
   onPageSizeChange
 }: AuditTableProps) => {
   const t = useAuditTranslations()
+  const cols = t?.table?.columns || {}
   const { formatDate, formatTime } = useSSRSafeDate()
   const dictionary = useDictionary()
   const locale = useLocale()
   const isAr = locale === 'ar'
 
-  const getStatusColor = (statusName: string) => {
-    switch (statusName?.toLowerCase()) {
-      case 'closed': return 'text.secondary'
-      case 'in progress': return 'info.main'
-      case 'scheduled': return 'primary.main'
-      case 'draft': return 'warning.main'
-      case 'cancelled': return 'error.main'
-      default: return 'text.secondary'
-    }
-  }
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor('auditNumber', {
+        header: cols.number || 'Number',
+        cell: info => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <i
+              className='ri-file-search-line'
+              style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }}
+            />
+            <Typography variant='body2' color='primary.main' fontWeight={700} sx={{ fontFamily: 'monospace' }}>
+              {info.getValue()}
+            </Typography>
+          </Box>
+        ),
+        meta: { sticky: 'left' }
+      }),
+      columnHelper.display({
+        id: 'auditType',
+        header: cols.type || (isAr ? 'نوع التدقيق' : 'Audit type'),
+        cell: ({ row }) => {
+          const category = inferAuditCategory(row.original)
+          const label = isAr
+            ? row.original.auditTypeNameAr || row.original.auditTypeName
+            : row.original.auditTypeName || row.original.auditTypeNameAr
 
-  const getStatusIcon = (statusName: string) => {
-    switch (statusName?.toLowerCase()) {
-      case 'closed': return 'ri-lock-fill'
-      case 'in progress': return 'ri-loader-4-fill'
-      case 'scheduled': return 'ri-calendar-event-fill'
-      case 'draft': return 'ri-edit-2-fill'
-      case 'cancelled': return 'ri-close-circle-fill'
-      default: return 'ri-question-fill'
-    }
-  }
+          if (category) {
+            const meta = getCategoryMeta(category as AuditCategory, isAr)
 
-  const columns = useMemo(() => [
-    columnHelper.accessor('auditNumber', {
-      header: t?.table?.columns?.number || 'Number',
-      cell: info => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          <i className='ri-file-search-line' style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)', opacity: 0.8 }} />
-          <Typography variant='caption' color='primary.main' fontWeight={700} sx={{ fontFamily: 'monospace' }}>
-            {info.getValue()}
-          </Typography>
-        </Box>
-      ),
-      meta: { sticky: 'left' }
-    }),
-    columnHelper.accessor('auditTypeName', {
-      header: t?.table?.columns?.type || 'Type',
-      cell: info => {
-        const row = info.row.original
+            return (
+              <Chip
+                size='small'
+                label={meta.label}
+                color={category === 'administrative' ? 'info' : 'warning'}
+                variant='tonal'
+                sx={{ fontWeight: 600 }}
+              />
+            )
+          }
 
-        return (
-          <Typography color='text.primary' variant='body2' sx={{ fontWeight: 600 }}>
-            {isAr ? row.auditTypeNameAr : row.auditTypeName}
-          </Typography>
-        )
-      }
-    }),
-    columnHelper.display({
-      id: 'location',
-      header: t?.table?.columns?.location || 'Location',
-      cell: () => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
-          <Typography variant='body2'>Location Placeholder</Typography>
-        </Box>
-      )
-    }),
-    columnHelper.accessor('departmentName', {
-      header: (dictionary['navigation'] as any)?.labels?.department || 'Department',
-      cell: info => {
-        const row = info.row.original
+          return (
+            <Typography variant='body2' fontWeight={600}>
+              {label || '—'}
+            </Typography>
+          )
+        }
+      }),
+      columnHelper.display({
+        id: 'template',
+        header: cols.template || (isAr ? 'القالب' : 'Template'),
+        cell: ({ row }) => {
+          const name = isAr
+            ? row.original.templateNameAr || row.original.templateName || row.original.nameAr || row.original.name
+            : row.original.templateName || row.original.name || row.original.templateNameAr || row.original.nameAr
 
-
-return (
+          return (
+            <Typography variant='body2' fontWeight={500} sx={{ maxWidth: 200 }} noWrap title={name || ''}>
+              {name || '—'}
+            </Typography>
+          )
+        }
+      }),
+      columnHelper.display({
+        id: 'department',
+        header: cols.department || (isAr ? 'القسم' : 'Department'),
+        cell: ({ row }) => (
           <Typography variant='body2'>
-            {isAr ? row.departmentNameAr : row.departmentName}
+            {isAr
+              ? row.original.departmentNameAr || row.original.departmentName
+              : row.original.departmentName || row.original.departmentNameAr || '—'}
           </Typography>
         )
-      }
-    }),
-    columnHelper.accessor('auditDate', {
-      header: t?.table?.columns?.date || 'Date',
-      cell: info => {
-        const dateObj = new Date(info.getValue())
-        const currentLocale = langValue === 'ar' ? 'ar-EG' : 'en-US'
+      }),
+      columnHelper.display({
+        id: 'auditors',
+        header: cols.auditors || (isAr ? 'المراجعون' : 'Auditors'),
+        cell: ({ row }) => {
+          const label = formatAuditors(row.original, isAr)
 
-        return (
-          <>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
-              <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
+          return (
+            <Typography
+              variant='body2'
+              color={label ? 'text.primary' : 'text.secondary'}
+              sx={{ maxWidth: 180 }}
+              noWrap
+              title={label || ''}
+            >
+              {label || (isAr ? 'غير معيّن' : 'Unassigned')}
+            </Typography>
+          )
+        }
+      }),
+      columnHelper.display({
+        id: 'findingsCount',
+        header: cols.findingsCount || (isAr ? 'الملاحظات' : 'Findings'),
+        cell: ({ row }) => {
+          const count = row.original.findings?.length ?? 0
+
+          return (
+            <Chip
+              size='small'
+              label={count}
+              color={count > 0 ? 'primary' : 'default'}
+              variant={count > 0 ? 'tonal' : 'outlined'}
+              sx={{ fontWeight: 700, minWidth: 32 }}
+            />
+          )
+        }
+      }),
+      columnHelper.accessor('auditDate', {
+        header: cols.date || (isAr ? 'تاريخ المراجعة' : 'Audit date'),
+        cell: info => {
+          const dateObj = new Date(info.getValue())
+          const currentLocale = langValue === 'ar' ? 'ar-EG' : 'en-US'
+
+          return (
+            <Box>
               <Typography variant='body2' sx={{ fontWeight: 600 }}>
                 {formatDate(dateObj, currentLocale, { day: 'numeric', month: 'short', year: 'numeric' })}
               </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <i className='ri-time-line' style={{ fontSize: 13, opacity: 0.5 }} />
               <Typography variant='caption' color='text.secondary'>
                 {formatTime(dateObj, currentLocale, { hour: '2-digit', minute: '2-digit', hour12: true })}
               </Typography>
             </Box>
-          </>
+          )
+        }
+      }),
+      columnHelper.display({
+        id: 'status',
+        header: cols.status || (isAr ? 'الحالة' : 'Status'),
+        cell: ({ row }) => {
+          const statusLabel = isAr
+            ? row.original.statusNameAr || row.original.statusName
+            : row.original.statusName || row.original.statusNameAr
+          const statusEmoji = row.original.statusColor?.trim()
+
+          return (
+            <Chip
+              size='small'
+              label={
+                statusEmoji ? (
+                  <Box component='span' sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                    <span>{statusEmoji}</span>
+                    <span>{statusLabel}</span>
+                  </Box>
+                ) : (
+                  statusLabel
+                )
+              }
+              color={getAuditStatusChipColor(row.original.status, row.original.statusName)}
+              variant='outlined'
+              sx={{ fontWeight: 600 }}
+            />
+          )
+        }
+      }),
+      columnHelper.accessor('createdByName', {
+        header: cols.createdBy || (isAr ? 'أنشئ بواسطة' : 'Created by'),
+        cell: info => (
+          <Typography variant='body2' color='text.secondary'>
+            {info.getValue() || '—'}
+          </Typography>
         )
-      }
-    }),
-    columnHelper.accessor('statusName', {
-      header: t?.table?.columns?.status || 'Status',
-      cell: info => {
-        const row = info.row.original
+      }),
+      columnHelper.display({
+        id: 'actions',
+        header: cols.actions || (isAr ? 'إجراءات' : 'Actions'),
+        cell: info => {
+          const audit = info.row.original
 
-
-return (
-          <Box sx={{ color: getStatusColor(row.statusName), display: 'inline-flex', alignItems: 'center', gap: 1, fontWeight: 600, fontSize: '0.75rem' }}>
-            <i className={getStatusIcon(row.statusName)} style={{ fontSize: 14 }} />
-            {isAr ? row.statusNameAr : row.statusName}
-          </Box>
-        )
-      }
-    }),
-    columnHelper.display({
-      id: 'actions',
-      header: t?.table?.columns?.actions || 'Actions',
-      cell: info => {
-        const audit = info.row.original
-
-
-return (
-          <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-            <Tooltip title={t?.common?.view || 'View'} arrow>
-              <Link href={`/${langValue}/operations-safety/audits/${audit.id}`}>
-                <IconButton size='small' sx={{ color: 'primary.main' }}>
+          return (
+            <Box
+              sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}
+              onClick={e => e.stopPropagation()}
+            >
+              <Tooltip title={t?.common?.view || 'View'} arrow>
+                <IconButton
+                  size='small'
+                  sx={{ color: 'primary.main' }}
+                  onClick={() => onView(audit)}
+                >
                   <i className='ri-eye-line' style={{ fontSize: 16 }} />
                 </IconButton>
-              </Link>
-            </Tooltip>
-            <Tooltip title={t?.common?.edit || 'Edit'} arrow>
-              <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(audit)}>
-                <i className='ri-edit-line' style={{ fontSize: 16 }} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={t?.common?.delete || 'Delete'} arrow>
-              <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(audit.id, audit.auditNumber)}>
-                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-              </IconButton>
-            </Tooltip>
-          </Box>
-        )
-      },
-      meta: { sticky: 'right' }
-    })
-  ], [t, isAr, dictionary, langValue, formatDate, formatTime, onEdit, onDelete])
+              </Tooltip>
+              <Tooltip title={t?.common?.edit || 'Edit'} arrow>
+                <IconButton
+                  size='small'
+                  sx={{ color: 'warning.main' }}
+                  onClick={() => onEdit(audit)}
+                >
+                  <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={t?.common?.delete || 'Delete'} arrow>
+                <IconButton
+                  size='small'
+                  sx={{ color: 'error.main' }}
+                  onClick={() => onDelete(audit.id, audit.auditNumber)}
+                >
+                  <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )
+        },
+        meta: { sticky: 'right' }
+      })
+    ],
+    [cols, isAr, formatDate, formatTime, onDelete, onEdit, onView, t?.common]
+  )
 
   const table = useReactTable({
     data: data || [],
@@ -211,17 +291,16 @@ return (
         columnsCount={columns.length}
         onRowClick={onView}
         emptyMessage={t?.table?.noAudits || 'No audits available'}
-        loadingMessage={dictionary['shared']?.Loading || 'Loading...'}
+        loadingMessage={(dictionary['shared'] as { Loading?: string })?.Loading || 'Loading...'}
       />
       <TablePagination
-        component='div'
         count={totalCount}
         page={pagination.pageIndex}
         onPageChange={(_, page) => onPageChange(page)}
         rowsPerPage={pagination.pageSize}
         onRowsPerPageChange={e => onPageSizeChange(Number(e.target.value))}
         rowsPerPageOptions={[5, 10, 25]}
-        labelRowsPerPage={dictionary['shared']?.Rows_Per_Page || 'Rows per page'}
+        labelRowsPerPage={(dictionary['shared'] as { Rows_Per_Page?: string })?.Rows_Per_Page || 'Rows per page'}
       />
     </Box>
   )

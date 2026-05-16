@@ -7,6 +7,7 @@ import {
   Box,
   Button,
   CardActions,
+  Chip,
   CircularProgress,
   Dialog,
   DialogContent,
@@ -17,29 +18,49 @@ import {
   Paper,
   Switch,
   TextField,
-  Tooltip,
-  Typography
+  Typography,
+  alpha,
+  useTheme
 } from '@mui/material'
 import Grid from '@mui/material/GridLegacy'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
-import { Plus, Save, Trash2, X, FileText } from 'lucide-react'
+import { Plus, Save, Trash2, X, FileText, ClipboardList, Wrench, ArrowLeft, ArrowRight } from 'lucide-react'
 import { useParams } from 'next/navigation'
 
+import BilingualField from '@/components/form/BilingualField'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import {
   createAuditTemplate,
-  getAuditFindingsPaged,
   getAuditTemplateById,
+  getAuditTemplatesAll,
   getAuditTypes,
+  getTemplateFindingsLibrary,
   updateAuditTemplate
 } from '@/services/operations-safety-services/audits'
 import type {
-  AuditFindingItemModel,
-  AuditFindingLookupItem,
+  TemplateFindingItemModel,
+  TemplateFindingLookupItem,
   AuditTemplateListItemDTO,
   AuditType
 } from '@/services/operations-safety-services/audits/types'
 import { useToast } from '../useToast'
+import AuditTypeForm from './settings/AuditTypeForm'
+import {
+  findAuditTypeByCategory,
+  getCategoryMeta,
+  inferAuditCategory,
+  type AuditCategory
+} from './utils/auditTypeCategory'
+
+const ENGLISH_TEXT_REGEX = /^[A-Za-z0-9\s.,'()\-&/:?]+$/
+const ARABIC_TEXT_REGEX = /^[\u0600-\u06FF0-9\s.,،'()\-&/:؟]+$/
+
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '12px'
+  }
+}
 
 type Props = {
   open: boolean
@@ -56,7 +77,7 @@ type TemplateFormValues = {
   descriptionAr: string
   auditTypeId: number | null
   isActive: boolean
-  findings: AuditFindingItemModel[]
+  findings: TemplateFindingItemModel[]
 }
 
 const DEFAULT_VALUES: TemplateFormValues = {
@@ -69,9 +90,9 @@ const DEFAULT_VALUES: TemplateFormValues = {
   findings: []
 }
 
-const normalizeFinding = (
-  finding?: Partial<AuditFindingLookupItem> | Partial<AuditFindingItemModel>
-): AuditFindingItemModel => ({
+const normalizeTemplateFinding = (
+  finding?: Partial<TemplateFindingLookupItem> | Partial<TemplateFindingItemModel>
+): TemplateFindingItemModel => ({
   id: finding?.id || undefined,
   finding: finding?.finding || '',
   findingAr: finding?.findingAr || '',
@@ -81,26 +102,45 @@ const normalizeFinding = (
 
 const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }: Props) => {
   const isEdit = mode === 'edit'
+  const theme = useTheme()
   const t = useAuditTranslations()
+  const dictionary = useDictionary()
   const { lang } = useParams()
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const isAr = langValue === 'ar'
   const { showToast, ToastElement } = useToast()
 
+  const settingsT = (t as { settings?: { types?: Record<string, unknown> } })?.settings?.types || {}
+  const validationT =
+    (settingsT.validation as Record<string, string> | undefined) ||
+    ((dictionary as { training?: { programs?: { validation?: Record<string, string> } } })?.training?.programs
+      ?.validation as Record<string, string> | undefined) ||
+    {}
+
   const [auditTypes, setAuditTypes] = useState<AuditType[]>([])
-  const [findingsOptions, setFindingsOptions] = useState<AuditFindingLookupItem[]>([])
+  const [existingTemplates, setExistingTemplates] = useState<AuditTemplateListItemDTO[]>([])
+  const [predefinedLibrary, setPredefinedLibrary] = useState<TemplateFindingLookupItem[]>([])
   const [loadingTypes, setLoadingTypes] = useState(false)
-  const [loadingFindings, setLoadingFindings] = useState(false)
+  const [loadingLibrary, setLoadingLibrary] = useState(false)
+  const [loadingTemplatesList, setLoadingTemplatesList] = useState(false)
   const [loadingTemplate, setLoadingTemplate] = useState(false)
-  const [selectedFindingOption, setSelectedFindingOption] = useState<AuditFindingLookupItem | null>(null)
+  const [selectedLibraryItem, setSelectedLibraryItem] = useState<TemplateFindingLookupItem | null>(null)
+  const [copyFromTemplate, setCopyFromTemplate] = useState<AuditTemplateListItemDTO | null>(null)
+  const [openAuditTypeForm, setOpenAuditTypeForm] = useState(false)
 
   const common = t?.common || {}
-  const templatesT = t?.templates || {}
+  const templatesT = (t?.templates || {}) as Record<string, unknown>
+  const categoryT = (templatesT.category as Record<string, string>) || {}
+  const tf = (templatesT.templateFindings as Record<string, string>) || {}
+
+  const [addStep, setAddStep] = useState<'category' | 'details'>('category')
+  const [selectedCategory, setSelectedCategory] = useState<AuditCategory | null>(null)
 
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
     setError,
     formState: { errors, isSubmitting }
   } = useForm<TemplateFormValues>({
@@ -116,23 +156,39 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
   useEffect(() => {
     if (!open) return
 
+    if (isEdit) {
+      setAddStep('details')
+      setSelectedCategory(null)
+    } else {
+      setAddStep('category')
+      setSelectedCategory(null)
+    }
+  }, [open, isEdit])
+
+  useEffect(() => {
+    if (!open) return
+
     const loadLookups = async () => {
       setLoadingTypes(true)
-      setLoadingFindings(true)
+      setLoadingLibrary(true)
+      setLoadingTemplatesList(true)
 
       try {
-        const [typesRes, findingsRes] = await Promise.all([
+        const [typesRes, templatesRes, library] = await Promise.all([
           getAuditTypes(),
-          getAuditFindingsPaged({ Page: 1, PageSize: 200 })
+          getAuditTemplatesAll(),
+          getTemplateFindingsLibrary()
         ])
 
         setAuditTypes(typesRes || [])
-        setFindingsOptions(findingsRes?.items || [])
+        setExistingTemplates(templatesRes || [])
+        setPredefinedLibrary(library)
       } catch (error) {
         showToast(isAr ? 'فشل في تحميل بيانات التدقيق' : 'Failed to load audit metadata', 'error')
       } finally {
         setLoadingTypes(false)
-        setLoadingFindings(false)
+        setLoadingLibrary(false)
+        setLoadingTemplatesList(false)
       }
     }
 
@@ -145,7 +201,8 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
     const syncForm = async () => {
       if (!isEdit || !initialData) {
         reset(DEFAULT_VALUES)
-        setSelectedFindingOption(null)
+        setSelectedLibraryItem(null)
+        setCopyFromTemplate(null)
 
         return
       }
@@ -158,18 +215,18 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
         reset({
           name: details.name || '',
           nameAr: details.nameAr || '',
-          description: details.description || '',
-          descriptionAr: details.descriptionAr || '',
+          description: details.description ?? '',
+          descriptionAr: details.descriptionAr ?? '',
           auditTypeId: details.auditTypeId || null,
           isActive: details.isActive ?? true,
-          findings: (details.findings || []).map(item => normalizeFinding(item))
+          findings: (details.findings || []).map(item => normalizeTemplateFinding(item))
         })
       } catch (error) {
         reset({
           name: initialData.name || '',
           nameAr: initialData.nameAr || '',
-          description: initialData.description || '',
-          descriptionAr: initialData.descriptionAr || '',
+          description: initialData.description ?? '',
+          descriptionAr: initialData.descriptionAr ?? '',
           auditTypeId: initialData.auditTypeId || null,
           isActive: initialData.isActive ?? true,
           findings: []
@@ -186,36 +243,104 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
   const handleClose = () => {
     if (!isSubmitting) {
       setOpen(false)
-      setSelectedFindingOption(null)
+      setSelectedLibraryItem(null)
+      setCopyFromTemplate(null)
+      setAddStep('category')
+      setSelectedCategory(null)
     }
   }
 
-  const handleAddSelectedFinding = () => {
-    if (!selectedFindingOption) {
-      showToast(isAr ? 'اختر ملاحظة أولاً' : 'Select a finding first', 'warning')
+  const handlePickCategory = (category: AuditCategory) => {
+    const matched = findAuditTypeByCategory(auditTypes, category)
+
+    if (!matched) {
+      showToast(
+        categoryT.typeMissing ||
+          (isAr
+            ? 'لم يُعثر على نوع التدقيق. أضف نوعًا إداريًا أو فنيًا من إعدادات أنواع المراجعة.'
+            : 'Audit type not found. Add Administrative or Technical type in audit type settings.'),
+        'warning'
+      )
 
       return
     }
 
-    append(normalizeFinding(selectedFindingOption))
-    setSelectedFindingOption(null)
+    setValue('auditTypeId', matched.id, { shouldValidate: true })
+    setSelectedCategory(category)
+    setAddStep('details')
   }
 
-  const handleAddBlankFinding = () => {
-    append(normalizeFinding())
+  const handleBackToCategory = () => {
+    setAddStep('category')
+    setSelectedCategory(null)
+    setValue('auditTypeId', null)
+    setCopyFromTemplate(null)
+    reset(DEFAULT_VALUES)
   }
 
-  const handlePendingPlus = (target: 'type' | 'finding') => {
-    showToast(
-      target === 'type'
-        ? isAr
-          ? 'زر إضافة النوع جاهز، وبانتظار API الإنشاء.'
-          : 'Add type action is ready and waiting for the create API.'
-        : isAr
-          ? 'زر إضافة الملاحظة جاهز، وبانتظار API الإنشاء.'
-          : 'Add finding action is ready and waiting for the create API.',
-      'info'
-    )
+  const handleCopyFromTemplate = async (template: AuditTemplateListItemDTO | null) => {
+    setCopyFromTemplate(template)
+
+    if (!template) {
+      reset(DEFAULT_VALUES)
+      setSelectedLibraryItem(null)
+
+      return
+    }
+
+    setLoadingTemplate(true)
+
+    try {
+      const source =
+        template.findings && template.findings.length > 0 ? template : await getAuditTemplateById(template.id)
+
+      reset({
+        name: '',
+        nameAr: '',
+        description: source.description ?? '',
+        descriptionAr: source.descriptionAr ?? '',
+        auditTypeId: source.auditTypeId || null,
+        isActive: true,
+        findings: (source.findings || []).map(item => normalizeTemplateFinding(item))
+      })
+      setSelectedLibraryItem(null)
+    } catch {
+      showToast(isAr ? 'تعذر تحميل بيانات النموذج المحدد' : 'Failed to load selected template', 'error')
+    } finally {
+      setLoadingTemplate(false)
+    }
+  }
+
+  const handleAddSelectedPredefined = () => {
+    if (!selectedLibraryItem) {
+      showToast(tf.selectFirst || (isAr ? 'اختر ملاحظة معرّفة أولاً' : 'Select a predefined finding first'), 'warning')
+
+      return
+    }
+
+    append(normalizeTemplateFinding(selectedLibraryItem))
+    setSelectedLibraryItem(null)
+  }
+
+  const handleAddBlankPredefined = () => {
+    append(normalizeTemplateFinding())
+  }
+
+  const handleAuditTypeCreated = async (created?: AuditType) => {
+    try {
+      const types = await getAuditTypes()
+      setAuditTypes(types || [])
+
+      const typeId = created?.id ?? types?.[types.length - 1]?.id
+      if (typeId) setValue('auditTypeId', typeId, { shouldValidate: true })
+
+      showToast(
+        isAr ? 'تم إضافة نوع التدقيق وتحديده في النموذج' : 'Audit type added and selected',
+        'success'
+      )
+    } catch {
+      showToast(isAr ? 'تم الحفظ لكن فشل تحديث القائمة' : 'Saved but failed to refresh types', 'warning')
+    }
   }
 
   const onSubmit = async (data: TemplateFormValues) => {
@@ -237,20 +362,21 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
     }
 
     if (!trimmedFindings.length) {
-      showToast(isAr ? 'أضف ملاحظة واحدة على الأقل' : 'Add at least one finding', 'warning')
+      showToast(tf.minOneRequired || (isAr ? 'أضف ملاحظة معرّفة واحدة على الأقل' : 'Add at least one predefined finding'), 'warning')
 
       return
     }
 
     const invalidFindingIndex = trimmedFindings.findIndex(
-      item => !item.finding || !item.findingAr || !item.recommendation || !item.recommendationAr
+      item => !item.finding || !item.findingAr || !item.recommendation
     )
 
     if (invalidFindingIndex >= 0) {
-      showToast(
-        isAr ? `أكمل بيانات الملاحظة رقم ${invalidFindingIndex + 1}` : `Complete finding #${invalidFindingIndex + 1}`,
-        'warning'
+      const completeMsg = (tf.completeItem || 'Complete predefined finding #{n}').replace(
+        '{n}',
+        String(invalidFindingIndex + 1)
       )
+      showToast(completeMsg, 'warning')
 
       return
     }
@@ -321,17 +447,20 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
         <Box sx={{ flex: 1 }}>
           <Box sx={{ fontWeight: 700, fontSize: '1.25rem' }}>
             {isEdit
-              ? templatesT.editTitle || (isAr ? 'تعديل نموذج التدقيق' : 'Edit Audit Template')
-              : templatesT['add-new'] || (isAr ? 'إضافة نموذج جديد' : 'Add New Template')}
+              ? (templatesT.editTitle as string) || (isAr ? 'تعديل نموذج التدقيق' : 'Edit Audit Template')
+              : (templatesT['add-new'] as string) || (isAr ? 'إضافة نموذج جديد' : 'Add New Template')}
           </Box>
           <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
             {isEdit
-              ? isAr
-                ? 'تحديث بيانات النموذج والملاحظات المرتبطة به'
-                : 'Update the template details and linked findings'
-              : isAr
-                ? 'إنشاء نموذج تدقيق جديد مع ملاحظاته'
-                : 'Create a new audit template with its findings'}
+              ? (templatesT.editSubtitle as string) ||
+                (isAr ? 'تحديث النموذج ومكتبة الملاحظات المعرّفة مسبقًا' : 'Update template predefined findings')
+              : addStep === 'category'
+                ? categoryT.pickSubtitle ||
+                  (isAr
+                    ? 'اختر تدقيقًا إداريًا (إجراءات وسياسات) أو فنيًا (معدات وأنظمة)'
+                    : 'Choose administrative (procedures) or technical (equipment) audit')
+                : (templatesT.addSubtitle as string) ||
+                  (isAr ? 'أكمل بيانات النموذج والملاحظات المعرّفة مسبقًا' : 'Complete template details and predefined findings')}
           </Box>
         </Box>
         <IconButton onClick={handleClose} disabled={isSubmitting}>
@@ -340,132 +469,294 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
       </DialogTitle>
 
       <DialogContent sx={{ p: 4, pt: 0 }}>
+        {!isEdit && addStep === 'category' ? (
+          <Box sx={{ py: 2 }}>
+            <Typography variant='h6' fontWeight={700} sx={{ mb: 1 }}>
+              {categoryT.pickTitle || (isAr ? 'نوع نموذج المراجعة' : 'Template audit category')}
+            </Typography>
+            <Typography variant='body2' color='text.secondary' sx={{ mb: 3, maxWidth: 560 }}>
+              {categoryT.pickSubtitle ||
+                (isAr
+                  ? 'ينشئ مدير السلامة نماذج مخصصة للتدقيق: إداري يركز على الإجراءات والسياسات، وفني يركز على المعدات والأنظمة.'
+                  : 'Safety managers create audit templates: administrative focuses on procedures and policies; technical on equipment and systems.')}
+            </Typography>
+            <Grid container spacing={3}>
+              {(['administrative', 'technical'] as AuditCategory[]).map(category => {
+                const meta = getCategoryMeta(category, isAr)
+                const isAdmin = category === 'administrative'
+
+                return (
+                  <Grid item xs={12} md={6} key={category}>
+                    <Paper
+                      elevation={0}
+                      onClick={() => handlePickCategory(category)}
+                      sx={{
+                        p: 3,
+                        cursor: 'pointer',
+                        border: '2px solid',
+                        borderColor: 'divider',
+                        borderRadius: '16px',
+                        height: '100%',
+                        transition: 'all 0.2s',
+                        '&:hover': {
+                          borderColor: isAdmin ? 'info.main' : 'warning.main',
+                          bgcolor: alpha(isAdmin ? theme.palette.info.main : theme.palette.warning.main, 0.06),
+                          transform: 'translateY(-2px)',
+                          boxShadow: `0 8px 24px ${alpha(theme.palette.common.black, 0.08)}`
+                        }
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: '12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          mb: 2,
+                          bgcolor: alpha(isAdmin ? theme.palette.info.main : theme.palette.warning.main, 0.12),
+                          color: isAdmin ? 'info.main' : 'warning.main'
+                        }}
+                      >
+                        {isAdmin ? <ClipboardList size={26} /> : <Wrench size={26} />}
+                      </Box>
+                      <Typography variant='subtitle1' fontWeight={700} gutterBottom>
+                        {meta.label}
+                      </Typography>
+                      <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.6 }}>
+                        {meta.description}
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                )
+              })}
+            </Grid>
+            {loadingTypes && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+                <CircularProgress size={28} />
+              </Box>
+            )}
+          </Box>
+        ) : (
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={4} sx={{ mt: 1 }}>
-            <Grid item xs={12}>
-              <Controller
-                name='isActive'
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
-                    label={templatesT.status || (isAr ? 'الحالة' : 'Status')}
-                  />
-                )}
-              />
-            </Grid>
+            {!isEdit && selectedCategory && (
+              <Grid item xs={12}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 2,
+                    p: 2,
+                    borderRadius: '12px',
+                    bgcolor: alpha(theme.palette.primary.main, 0.06),
+                    border: '1px solid',
+                    borderColor: alpha(theme.palette.primary.main, 0.2)
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Chip
+                      icon={
+                        selectedCategory === 'administrative' ? (
+                          <ClipboardList size={14} />
+                        ) : (
+                          <Wrench size={14} />
+                        )
+                      }
+                      label={getCategoryMeta(selectedCategory, isAr).label}
+                      color={selectedCategory === 'administrative' ? 'info' : 'warning'}
+                      variant='tonal'
+                      sx={{ fontWeight: 700 }}
+                    />
+                  </Box>
+                  <Button
+                    size='small'
+                    variant='outlined'
+                    startIcon={isAr ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
+                    onClick={handleBackToCategory}
+                  >
+                    {categoryT.changeType || (isAr ? 'تغيير النوع' : 'Change category')}
+                  </Button>
+                </Box>
+              </Grid>
+            )}
 
-            <Grid item xs={12} md={6}>
-              <Controller
-                name='name'
-                control={control}
-                rules={{ required: isAr ? 'الاسم الإنجليزي مطلوب' : 'English name is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label={isAr ? 'الاسم (EN)' : 'Name (EN)'}
-                    error={!!errors.name}
-                    helperText={errors.name?.message}
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Controller
-                name='nameAr'
-                control={control}
-                rules={{ required: isAr ? 'الاسم العربي مطلوب' : 'Arabic name is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label={isAr ? 'الاسم (AR)' : 'Name (AR)'}
-                    dir='rtl'
-                    error={!!errors.nameAr}
-                    helperText={errors.nameAr?.message}
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={12}>
-              <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+            {isEdit && (
+              <Grid item xs={12}>
                 <Controller
-                  name='auditTypeId'
+                  name='isActive'
                   control={control}
-                  rules={{ required: isAr ? 'نوع التدقيق مطلوب' : 'Audit type is required' }}
                   render={({ field }) => (
-                    <Autocomplete
-                      sx={{ flex: 1 }}
-                      options={auditTypes}
-                      loading={loadingTypes}
-                      value={auditTypes.find(type => type.id === field.value) || null}
-                      onChange={(_, value) => field.onChange(value?.id ?? null)}
-                      getOptionLabel={option => (isAr ? option.nameAr || option.name : option.name)}
-                      isOptionEqualToValue={(option, value) => option.id === value.id}
-                      renderInput={params => (
-                        <TextField
-                          {...params}
-                          label={templatesT.type || (isAr ? 'نوع التدقيق' : 'Audit Type')}
-                          error={!!errors.auditTypeId}
-                          helperText={errors.auditTypeId?.message}
-                          InputProps={{
-                            ...params.InputProps,
-                            endAdornment: (
-                              <>
-                                {loadingTypes ? <CircularProgress color='inherit' size={20} /> : null}
-                                {params.InputProps.endAdornment}
-                              </>
-                            )
-                          }}
-                        />
-                      )}
+                    <FormControlLabel
+                      control={<Switch checked={field.value} onChange={e => field.onChange(e.target.checked)} />}
+                      label={(templatesT.status as string) || (isAr ? 'الحالة' : 'Status')}
                     />
                   )}
                 />
+              </Grid>
+            )}
 
-                <Tooltip title={isAr ? 'إضافة نوع جديد' : 'Add new type'}>
-                  <span>
-                    <IconButton color='primary' onClick={() => handlePendingPlus('type')} sx={{ mt: 1 }}>
-                      <Plus size={18} />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              </Box>
-            </Grid>
+            {!isEdit && addStep === 'details' && (
+              <Grid item xs={12}>
+                <Autocomplete
+                  fullWidth
+                  options={existingTemplates.filter(
+                    template =>
+                      !selectedCategory || inferAuditCategory(template) === selectedCategory
+                  )}
+                  loading={loadingTemplatesList}
+                  value={copyFromTemplate}
+                  onChange={(_, value) => void handleCopyFromTemplate(value)}
+                  getOptionLabel={option => (isAr ? option.nameAr || option.name : option.name)}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  renderOption={(props, option) => {
+                    const { key, ...rest } = props
 
-            <Grid item xs={12} md={6}>
-              <Controller
-                name='description'
+                    return (
+                      <li key={option.id || key} {...rest}>
+                        <Box>
+                          <Typography variant='body2' fontWeight={600}>
+                            {isAr ? option.nameAr || option.name : option.name}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {isAr ? option.auditTypeNameAr || option.auditTypeName : option.auditTypeName}
+                            {option.findings?.length
+                              ? ` · ${option.findings.length} ${tf.countInTemplate || (isAr ? 'ملاحظات معرّفة' : 'predefined findings')}`
+                              : ''}
+                          </Typography>
+                        </Box>
+                      </li>
+                    )
+                  }}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label={(templatesT.copyFromTemplate as string) || (isAr ? 'نسخ من نموذج موجود' : 'Copy from template')}
+                      placeholder={
+                        (templatesT.copyFromTemplateHint as string) ||
+                        (isAr ? 'انسخ النوع والملاحظات المعرّفة' : 'Copy type and predefined findings')
+                      }
+                      InputProps={{
+                        ...params.InputProps,
+                        endAdornment: (
+                          <>
+                            {loadingTemplatesList ? <CircularProgress color='inherit' size={20} /> : null}
+                            {params.InputProps.endAdornment}
+                          </>
+                        )
+                      }}
+                    />
+                  )}
+                />
+              </Grid>
+            )}
+
+            <Grid item xs={12}>
+              <BilingualField
+                label={(templatesT.name as string) || (isAr ? 'اسم النموذج' : 'Template name')}
+                enName='name'
+                arName='nameAr'
                 control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    label={isAr ? 'الوصف (EN)' : 'Description (EN)'}
-                  />
-                )}
+                enError={errors.name?.message}
+                arError={errors.nameAr?.message}
+                enRules={{
+                  required: validationT.nameRequired || (isAr ? 'الاسم الإنجليزي مطلوب' : 'English name is required'),
+                  pattern: {
+                    value: ENGLISH_TEXT_REGEX,
+                    message: validationT.nameEnglishOnly || 'Use English letters and numbers only'
+                  }
+                }}
+                arRules={{
+                  required: validationT.nameArRequired || (isAr ? 'الاسم العربي مطلوب' : 'Arabic name is required'),
+                  pattern: {
+                    value: ARABIC_TEXT_REGEX,
+                    message: validationT.nameArabicOnly || 'Use Arabic letters and numbers only'
+                  }
+                }}
+                defaultLang={isAr ? 'ar' : 'en'}
+                variant='outlined'
+                fieldSx={fieldSx}
               />
             </Grid>
 
-            <Grid item xs={12} md={6}>
-              <Controller
-                name='descriptionAr'
+            {isEdit && (
+              <Grid item xs={12}>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>
+                  <Box sx={{ flex: 1 }}>
+                    <Controller
+                      name='auditTypeId'
+                      control={control}
+                      rules={{ required: isAr ? 'نوع التدقيق مطلوب' : 'Audit type is required' }}
+                      render={({ field }) => (
+                        <Autocomplete
+                          fullWidth
+                          options={auditTypes}
+                          loading={loadingTypes}
+                          value={auditTypes.find(type => type.id === field.value) || null}
+                          onChange={(_, value) => field.onChange(value?.id ?? null)}
+                          getOptionLabel={option => (isAr ? option.nameAr || option.name : option.name)}
+                          isOptionEqualToValue={(option, value) => option.id === value.id}
+                          renderInput={params => (
+                            <TextField
+                              {...params}
+                              label={(templatesT.type as string) || (isAr ? 'نوع التدقيق' : 'Audit Type')}
+                              error={!!errors.auditTypeId}
+                              helperText={errors.auditTypeId?.message}
+                              InputProps={{
+                                ...params.InputProps,
+                                endAdornment: (
+                                  <>
+                                    {loadingTypes ? <CircularProgress color='inherit' size={20} /> : null}
+                                    {params.InputProps.endAdornment}
+                                  </>
+                                )
+                              }}
+                            />
+                          )}
+                        />
+                      )}
+                    />
+                  </Box>
+                  <Button
+                    variant='outlined'
+                    onClick={() => setOpenAuditTypeForm(true)}
+                    startIcon={<i className='ri-add-line' />}
+                    sx={{ flexShrink: 0 }}
+                  >
+                    {isAr ? 'إضافة' : 'Add'}
+                  </Button>
+                </Box>
+              </Grid>
+            )}
+
+            <Grid item xs={12}>
+              <BilingualField
+                label={isAr ? 'الوصف' : 'Description'}
+                enName='description'
+                arName='descriptionAr'
                 control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    label={isAr ? 'الوصف (AR)' : 'Description (AR)'}
-                    dir='rtl'
-                  />
-                )}
+                enError={errors.description?.message}
+                arError={errors.descriptionAr?.message}
+                enRules={{
+                  pattern: {
+                    value: ENGLISH_TEXT_REGEX,
+                    message: validationT.descriptionEnglishOnly || 'Description must be in English only'
+                  }
+                }}
+                arRules={{
+                  pattern: {
+                    value: ARABIC_TEXT_REGEX,
+                    message: validationT.descriptionArabicOnly || 'Description must be in Arabic only'
+                  }
+                }}
+                multiline
+                rows={3}
+                defaultLang={isAr ? 'ar' : 'en'}
+                variant='outlined'
+                fieldSx={fieldSx}
               />
             </Grid>
 
@@ -485,73 +776,82 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
               >
                 <Box>
                   <Typography variant='h6' fontWeight={700}>
-                    {isAr ? 'الملاحظات' : 'Findings'}
+                    {tf.sectionTitle || (isAr ? 'ملاحظات معرّفة مسبقًا' : 'Predefined Findings')}
                   </Typography>
                   <Typography variant='body2' color='text.secondary'>
-                    {isAr
-                      ? 'اختر ملاحظات جاهزة أو أضف ملاحظات جديدة داخل النموذج'
-                      : 'Search existing findings or add new findings directly in the template'}
+                    {tf.sectionSubtitle ||
+                      (isAr
+                        ? 'مخالفات وتوصيات قابلة لإعادة الاستخدام داخل النموذج'
+                        : 'Reusable issues and recommendations inside this template')}
                   </Typography>
                 </Box>
-                <Button variant='outlined' startIcon={<Plus size={16} />} onClick={handleAddBlankFinding}>
-                  {isAr ? 'إضافة ملاحظة فارغة' : 'Add Blank Finding'}
+                <Button variant='outlined' startIcon={<Plus size={16} />} onClick={handleAddBlankPredefined}>
+                  {tf.addBlank || (isAr ? 'إضافة ملاحظة معرّفة' : 'Add predefined finding')}
                 </Button>
               </Box>
             </Grid>
 
             <Grid item xs={12}>
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <Autocomplete
-                  sx={{ flex: 1, minWidth: 260 }}
-                  options={findingsOptions}
-                  loading={loadingFindings}
-                  value={selectedFindingOption}
-                  onChange={(_, value) => setSelectedFindingOption(value)}
-                  getOptionLabel={option => (isAr ? option.findingAr || option.finding : option.finding)}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderOption={(props, option) => {
-                    const { key, ...rest } = props
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                <Box sx={{ flex: 1, minWidth: 260 }}>
+                  <Autocomplete
+                    fullWidth
+                    options={predefinedLibrary}
+                    loading={loadingLibrary}
+                    value={selectedLibraryItem}
+                    onChange={(_, value) => setSelectedLibraryItem(value)}
+                    getOptionLabel={option => (isAr ? option.findingAr || option.finding : option.finding)}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    renderOption={(props, option) => {
+                      const { key, ...rest } = props
 
-                    return (
-                      <li key={option.id || key} {...rest}>
-                        <Box>
-                          <Typography variant='body2' fontWeight={600}>
-                            {isAr ? option.findingAr || option.finding : option.finding}
-                          </Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {isAr ? option.recommendationAr || option.recommendation : option.recommendation}
-                          </Typography>
-                        </Box>
-                      </li>
-                    )
-                  }}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      label={isAr ? 'ابحث عن ملاحظة' : 'Search Findings'}
-                      InputProps={{
-                        ...params.InputProps,
-                        endAdornment: (
-                          <>
-                            {loadingFindings ? <CircularProgress color='inherit' size={20} /> : null}
-                            {params.InputProps.endAdornment}
-                          </>
-                        )
-                      }}
-                    />
-                  )}
-                />
-
-                <Tooltip title={isAr ? 'إضافة ملاحظة جديدة' : 'Add new finding'}>
-                  <span>
-                    <IconButton color='primary' onClick={() => handlePendingPlus('finding')} sx={{ mt: 1 }}>
-                      <Plus size={18} />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-
-                <Button variant='contained' onClick={handleAddSelectedFinding} sx={{ mt: 1 }}>
-                  {isAr ? 'إضافة المحدد' : 'Add Selected'}
+                      return (
+                        <li key={option.id || key} {...rest}>
+                          <Box>
+                            <Typography variant='body2' fontWeight={600}>
+                              {isAr ? option.findingAr || option.finding : option.finding}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary'>
+                              {isAr ? option.recommendationAr || option.recommendation : option.recommendation}
+                            </Typography>
+                          </Box>
+                        </li>
+                      )
+                    }}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        label={tf.librarySearch || (isAr ? 'مكتبة الملاحظات المعرّفة' : 'Predefined findings library')}
+                      placeholder={
+                        predefinedLibrary.length === 0
+                          ? tf.libraryEmpty ||
+                            (isAr ? 'لا توجد ملاحظات في المكتبة' : 'Library empty — add a new predefined finding')
+                          : tf.librarySearchPlaceholder ||
+                            (isAr ? 'ابحث واختر ملاحظة معرّفة…' : 'Search predefined issues…')
+                      }
+                        InputProps={{
+                          ...params.InputProps,
+                          endAdornment: (
+                            <>
+                              {loadingLibrary ? <CircularProgress color='inherit' size={20} /> : null}
+                              {params.InputProps.endAdornment}
+                            </>
+                          )
+                        }}
+                      />
+                    )}
+                  />
+                </Box>
+                <Button
+                  variant='outlined'
+                  onClick={handleAddBlankPredefined}
+                  startIcon={<i className='ri-add-line' />}
+                  sx={{ flexShrink: 0 }}
+                >
+                  {tf.addNewPredefined || (isAr ? 'إضافة' : 'Add')}
+                </Button>
+                <Button variant='contained' onClick={handleAddSelectedPredefined} sx={{ flexShrink: 0 }}>
+                  {tf.addSelected || (isAr ? 'إضافة المحدد' : 'Add selected')}
                 </Button>
               </Box>
             </Grid>
@@ -566,7 +866,7 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
               <Grid item xs={12}>
                 <Paper variant='outlined' sx={{ p: 3, borderStyle: 'dashed' }}>
                   <Typography color='text.secondary'>
-                    {isAr ? 'لا توجد ملاحظات مضافة بعد' : 'No findings added yet'}
+                    {tf.empty || (isAr ? 'لا توجد ملاحظات معرّفة بعد' : 'No predefined findings yet')}
                   </Typography>
                 </Paper>
               </Grid>
@@ -575,86 +875,76 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
                 <Grid item xs={12} key={fieldItem.fieldKey}>
                   <Paper variant='outlined' sx={{ p: 3 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                      <Typography fontWeight={700}>{isAr ? `ملاحظة ${index + 1}` : `Finding ${index + 1}`}</Typography>
+                      <Typography fontWeight={700}>
+                        {tf.itemTitle || (isAr ? 'ملاحظة معرّفة' : 'Predefined finding')} {index + 1}
+                      </Typography>
                       <IconButton color='error' onClick={() => remove(index)}>
                         <Trash2 size={18} />
                       </IconButton>
                     </Box>
 
                     <Grid container spacing={2}>
-                      <Grid item xs={12} md={6}>
-                        <Controller
-                          name={`findings.${index}.finding`}
+                      <Grid item xs={12}>
+                        <BilingualField
+                          label={tf.issueLabel || (isAr ? 'المخالفة' : 'Issue')}
+                          enName={`findings.${index}.finding`}
+                          arName={`findings.${index}.findingAr`}
                           control={control}
-                          rules={{ required: isAr ? 'الوصف الإنجليزي مطلوب' : 'English finding is required' }}
-                          render={({ field }) => (
-                            <TextField
-                              {...field}
-                              fullWidth
-                              label={isAr ? 'الملاحظة (EN)' : 'Finding (EN)'}
-                              error={!!errors.findings?.[index]?.finding}
-                              helperText={errors.findings?.[index]?.finding?.message}
-                            />
-                          )}
-                        />
-                      </Grid>
-
-                      <Grid item xs={12} md={6}>
-                        <Controller
-                          name={`findings.${index}.findingAr`}
-                          control={control}
-                          rules={{ required: isAr ? 'الوصف العربي مطلوب' : 'Arabic finding is required' }}
-                          render={({ field }) => (
-                            <TextField
-                              {...field}
-                              fullWidth
-                              dir='rtl'
-                              label={isAr ? 'الملاحظة (AR)' : 'Finding (AR)'}
-                              error={!!errors.findings?.[index]?.findingAr}
-                              helperText={errors.findings?.[index]?.findingAr?.message}
-                            />
-                          )}
-                        />
-                      </Grid>
-
-                      <Grid item xs={12} md={6}>
-                        <Controller
-                          name={`findings.${index}.recommendation`}
-                          control={control}
-                          rules={{
-                            required: isAr ? 'التوصية الإنجليزية مطلوبة' : 'English recommendation is required'
+                          enError={errors.findings?.[index]?.finding?.message}
+                          arError={errors.findings?.[index]?.findingAr?.message}
+                          enRules={{
+                            required:
+                              validationT.nameRequired || (isAr ? 'الملاحظة بالإنجليزية مطلوبة' : 'English finding is required'),
+                            pattern: {
+                              value: ENGLISH_TEXT_REGEX,
+                              message: validationT.nameEnglishOnly || 'Use English letters and numbers only'
+                            }
                           }}
-                          render={({ field }) => (
-                            <TextField
-                              {...field}
-                              fullWidth
-                              multiline
-                              minRows={2}
-                              label={isAr ? 'التوصية (EN)' : 'Recommendation (EN)'}
-                              error={!!errors.findings?.[index]?.recommendation}
-                              helperText={errors.findings?.[index]?.recommendation?.message}
-                            />
-                          )}
+                          arRules={{
+                            required:
+                              validationT.nameArRequired || (isAr ? 'الملاحظة بالعربية مطلوبة' : 'Arabic finding is required'),
+                            pattern: {
+                              value: ARABIC_TEXT_REGEX,
+                              message: validationT.nameArabicOnly || 'Use Arabic letters and numbers only'
+                            }
+                          }}
+                          defaultLang={isAr ? 'ar' : 'en'}
+                          variant='outlined'
+                          fieldSx={fieldSx}
                         />
                       </Grid>
 
-                      <Grid item xs={12} md={6}>
-                        <Controller
-                          name={`findings.${index}.recommendationAr`}
+                      <Grid item xs={12}>
+                        <BilingualField
+                          label={tf.recommendationLabel || (isAr ? 'التوصية' : 'Recommendation')}
+                          enName={`findings.${index}.recommendation`}
+                          arName={`findings.${index}.recommendationAr`}
                           control={control}
-                          rules={{ required: isAr ? 'التوصية العربية مطلوبة' : 'Arabic recommendation is required' }}
-                          render={({ field }) => (
-                            <TextField
-                              {...field}
-                              fullWidth
-                              dir='rtl'
-                              multiline
-                              minRows={2}
-                              label={isAr ? 'التوصية (AR)' : 'Recommendation (AR)'}
-                              error={!!errors.findings?.[index]?.recommendationAr}
-                              helperText={errors.findings?.[index]?.recommendationAr?.message}
-                            />
-                          )}
+                          enError={errors.findings?.[index]?.recommendation?.message}
+                          arError={errors.findings?.[index]?.recommendationAr?.message}
+                          enRules={{
+                            required:
+                              validationT.nameRequired ||
+                              (isAr ? 'التوصية بالإنجليزية مطلوبة' : 'English recommendation is required'),
+                            pattern: {
+                              value: ENGLISH_TEXT_REGEX,
+                              message: validationT.descriptionEnglishOnly || 'Use English letters and numbers only'
+                            }
+                          }}
+                          arRules={{
+                            required:
+                              validationT.nameArRequired ||
+                              (isAr ? 'التوصية بالعربية مطلوبة' : 'Arabic recommendation is required'),
+                            pattern: {
+                              value: ARABIC_TEXT_REGEX,
+                              message: validationT.descriptionArabicOnly || 'Use Arabic letters and numbers only'
+                            }
+                          }}
+                          multiline
+                          rows={2}
+                          defaultLang={isAr ? 'ar' : 'en'}
+                          variant='outlined'
+                          fieldSx={fieldSx}
                         />
                       </Grid>
                     </Grid>
@@ -690,8 +980,16 @@ const AuditTemplateForm = ({ open, setOpen, mode = 'add', initialData, onSuccess
             </CardActions>
           </Box>
         </form>
+        )}
       </DialogContent>
       {ToastElement}
+
+      <AuditTypeForm
+        open={openAuditTypeForm}
+        setOpen={setOpenAuditTypeForm}
+        mode='add'
+        onSuccess={handleAuditTypeCreated}
+      />
     </Dialog>
   )
 }

@@ -1,11 +1,16 @@
 'use client'
 
 import React, { createContext, useContext, type ReactNode } from 'react'
-import type { AuditDataType, AuditFinding } from '@/services/operations-safety-services/audits/types'
+import type {
+  AuditDataType,
+  AuditFinding,
+  TemplateFindingItemModel
+} from '@/services/operations-safety-services/audits/types'
 
 interface AuditDetailContextValue {
   audit: AuditDataType | null
   findings: AuditFinding[]
+  templateFindings: TemplateFindingItemModel[]
   loading: boolean
   error: string | null
   refreshAudit: () => Promise<void>
@@ -18,6 +23,7 @@ export function AuditDetailProvider({
   children,
   audit,
   findings = [],
+  templateFindings = [],
   loading = false,
   error = null,
   refreshAudit,
@@ -26,6 +32,7 @@ export function AuditDetailProvider({
   children: ReactNode
   audit: AuditDataType | null
   findings?: AuditFinding[]
+  templateFindings?: TemplateFindingItemModel[]
   loading?: boolean
   error?: string | null
   refreshAudit: () => Promise<void>
@@ -36,6 +43,7 @@ export function AuditDetailProvider({
       value={{
         audit,
         findings,
+        templateFindings,
         loading,
         error,
         refreshAudit,

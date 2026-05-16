@@ -4,12 +4,16 @@ import React, { useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import { FileText, PlayCircle, CheckCircle2, ShieldCheck, User } from 'lucide-react'
 import ActivityTimeline, { type TimelineEvent } from '@/components/workflow/ActivityTimeline'
+import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useAuditDetail } from '../AuditDetailContext'
+import { isAuditStatus } from '../utils/auditStatus'
 
 const AuditTimelineTab = () => {
   const { lang } = useParams()
   const isAr = lang === 'ar'
   const { audit } = useAuditDetail()
+  const t = useAuditTranslations()
+  const rf = (t as { runtimeFindings?: Record<string, string> })?.runtimeFindings || {}
 
   const events = useMemo<TimelineEvent[]>(() => {
     if (!audit) return []
@@ -34,7 +38,7 @@ const AuditTimelineTab = () => {
       }
     ]
 
-    if (audit.status === 'In-Progress' || audit.status === 'Completed' || audit.status === 'Closed') {
+    if (isAuditStatus(audit.status, audit.statusName, 'in progress', 'completed', 'closed', 'signed')) {
       timeline.push({
         key: 'started',
         icon: PlayCircle,
@@ -55,7 +59,7 @@ const AuditTimelineTab = () => {
       })
     }
 
-    if (audit.status === 'Completed' || audit.status === 'Closed') {
+    if (isAuditStatus(audit.status, audit.statusName, 'completed', 'closed', 'signed')) {
       timeline.push({
         key: 'completed',
         icon: CheckCircle2,
@@ -70,7 +74,7 @@ const AuditTimelineTab = () => {
           stats: {
             icon: ShieldCheck,
             value: audit.findings?.length || 0,
-            label: isAr ? 'مخالفات تم رصدها' : 'findings recorded'
+            label: rf.timelineRecorded || (isAr ? 'ملاحظات تنفيذ مسجّلة' : 'runtime findings recorded')
           }
         }
       })

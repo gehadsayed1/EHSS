@@ -45,6 +45,11 @@ import { startAudit, signAudit, closeAudit } from '@/services/operations-safety-
 import { useAuditDetail } from '../AuditDetailContext'
 import { useAppPermission } from '@/hooks/usePermissions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import {
+  getAuditStatusChipColor,
+  normalizeAuditStatusKey
+} from '../utils/auditStatus'
+import { getApiErrorMessage } from '../utils/getApiErrorMessage'
 
 interface AuditDetailsHeaderProps {
   audit: AuditDataType
@@ -76,22 +81,6 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     setIsMounted(true)
   }, [])
 
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-      case 'closed':
-      case 'signed':
-        return 'success'
-      case 'in-progress':
-      case 'started':
-        return 'warning'
-      case 'scheduled':
-        return 'info'
-      default:
-        return 'default'
-    }
-  }
-
   const handleOpenDialog = (type: 'start' | 'sign' | 'close') => {
     setActionType(type)
     setSignature('')
@@ -109,8 +98,30 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
       if (actionType === 'close') await closeAudit(audit.id)
       await refreshAudit()
       setDialogOpen(false)
+
+      if (actionType === 'start') {
+        toast.success(isAr ? 'تم بدء المراجعة بنجاح' : 'Audit started successfully')
+      } else if (actionType === 'sign') {
+        toast.success(isAr ? 'تم توقيع المراجعة بنجاح' : 'Audit signed successfully')
+      } else if (actionType === 'close') {
+        toast.success(isAr ? 'تم إغلاق المراجعة بنجاح' : 'Audit closed successfully')
+      }
     } catch (error) {
       console.error(error)
+      const fallback =
+        actionType === 'start'
+          ? isAr
+            ? 'تعذر بدء المراجعة'
+            : 'Failed to start audit'
+          : actionType === 'sign'
+            ? isAr
+              ? 'تعذر توقيع المراجعة'
+              : 'Failed to sign audit'
+            : isAr
+              ? 'تعذر إغلاق المراجعة'
+              : 'Failed to close audit'
+
+      toast.error(getApiErrorMessage(error, fallback))
     } finally {
       setLoading(false)
     }
@@ -130,10 +141,10 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   }
 
   const renderActions = () => {
-    const status = audit.status?.toLowerCase()
-    
-    // Start Audit: Scheduled + Edit Permission
-    if (status === 'scheduled' && hasPermission('Audits.Edit')) {
+    const statusKey = normalizeAuditStatusKey(audit.status, audit.statusName)
+
+    // Start Audit: Open (per /Audits/paged — status 1 = Open, 2 = In Progress)
+    if (statusKey === 'open' && hasPermission('Audits.Edit')) {
       return (
         <Button
           variant='contained'
@@ -149,7 +160,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     }
     
     // Sign Audit: Completed + Approve Permission
-    if (status === 'completed' && hasPermission('Audits.Approve')) {
+    if (statusKey === 'completed' && hasPermission('Audits.Approve')) {
       return (
         <Button
           variant='contained'
@@ -165,7 +176,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     }
     
     // Close Audit: Signed + Close Permission
-    if (status === 'signed' && hasPermission('Audits.Close')) {
+    if (statusKey === 'signed' && hasPermission('Audits.Close')) {
       return (
         <Button
           variant='contained'
@@ -232,7 +243,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
                     </Typography>
                     <Chip 
                       label={isAr ? audit.statusNameAr : audit.statusName} 
-                      color={getStatusColor(audit.status) as any}
+                      color={getAuditStatusChipColor(audit.status, audit.statusName)}
                       size='small'
                       variant='outlined'
                       sx={{ fontWeight: 600, px: 1 }}

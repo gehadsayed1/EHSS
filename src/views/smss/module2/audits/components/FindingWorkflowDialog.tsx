@@ -56,6 +56,9 @@ import {
   rejectAuditFinding
 } from '@/services/operations-safety-services/audits'
 import { useAuditDetail } from '../AuditDetailContext'
+import { useAuditTranslations } from '@/hooks/useAuditTranslations'
+import { useToast } from '../../useToast'
+import { getApiErrorMessage } from '../utils/getApiErrorMessage'
 
 interface FindingWorkflowDialogProps {
   open: boolean
@@ -68,6 +71,9 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
   const { lang } = useParams()
   const isAr = lang === 'ar'
   const { refreshFindings } = useAuditDetail()
+  const t = useAuditTranslations()
+  const wf = (t as { runtimeFindings?: { workflow?: Record<string, string> } })?.runtimeFindings?.workflow || {}
+  const { showToast, ToastElement } = useToast()
 
   const [activeTab, setActiveTab] = useState('details')
   const [loading, setLoading] = useState(false)
@@ -104,7 +110,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
   }
 
   const handleAssign = async () => {
-    if (!finding || !selectedAssignee) return
+    if (!finding || !selectedAssignee || finding.isTemplateSnapshot) return
     setLoading(true)
 
     try {
@@ -116,10 +122,11 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         await assignAuditFindingToDepartment(finding.id, assigneeId)
       }
 
+      showToast(wf.assignSuccess || (isAr ? 'تم الإسناد بنجاح' : 'Assigned successfully'), 'success')
       refreshFindings()
       onClose()
     } catch (error) {
-      console.error(error)
+      showToast(getApiErrorMessage(error, wf.assignError || (isAr ? 'فشل الإسناد' : 'Assignment failed')), 'error')
     } finally {
       setLoading(false)
     }
@@ -137,10 +144,11 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         notesAr: completionNotesAr,
         attachments
       })
+      showToast(wf.completeSuccess || (isAr ? 'تم الإكمال بنجاح' : 'Completed successfully'), 'success')
       refreshFindings()
       onClose()
     } catch (error) {
-      console.error(error)
+      showToast(getApiErrorMessage(error, wf.completeError || (isAr ? 'فشل الإكمال' : 'Completion failed')), 'error')
     } finally {
       setLoading(false)
     }
@@ -155,10 +163,11 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         findingId: finding.id,
         signature
       })
+      showToast(wf.approveSuccess || (isAr ? 'تم الاعتماد بنجاح' : 'Approved successfully'), 'success')
       refreshFindings()
       onClose()
     } catch (error) {
-      console.error(error)
+      showToast(getApiErrorMessage(error, wf.approveError || (isAr ? 'فشل الاعتماد' : 'Approval failed')), 'error')
     } finally {
       setLoading(false)
     }
@@ -173,10 +182,11 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         findingId: finding.id,
         reason: rejectionReason
       })
+      showToast(wf.rejectSuccess || (isAr ? 'تم الرفض' : 'Rejected'), 'success')
       refreshFindings()
       onClose()
     } catch (error) {
-      console.error(error)
+      showToast(getApiErrorMessage(error, wf.rejectError || (isAr ? 'فشل الرفض' : 'Rejection failed')), 'error')
     } finally {
       setLoading(false)
     }
@@ -184,7 +194,11 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
 
   if (!finding) return null
 
+  const statusLabel = isAr ? finding.statusNameAr || finding.statusName : finding.statusName
+
   return (
+    <>
+    {ToastElement}
     <Dialog
       open={open}
       onClose={onClose}
@@ -204,7 +218,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
           </Box>
           <Box>
             <Typography variant='h6' fontWeight={700}>
-              {isAr ? 'إدارة سير عمل المخالفة' : 'Finding Workflow Management'}
+              {wf.title || (isAr ? 'إدارة سير عمل المخالفة' : 'Finding Workflow Management')}
             </Typography>
             <Typography variant='caption' color='text.secondary'>
               ID: {finding.id.substring(0, 8)}
@@ -254,7 +268,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
                       {isAr ? 'الحالة الحالية' : 'Current Status'}
                     </Typography>
                     <Chip
-                      label={finding.statusName}
+                      label={statusLabel}
                       size='small'
                       sx={{
                         mt: 0.5,
@@ -303,6 +317,30 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
                   </Box>
                 </Stack>
               </Grid>
+
+              {(finding.note || finding.noteAr) && (
+                <Grid size={{ xs: 12 }}>
+                  <Box sx={{ p: 2, borderRadius: '12px', bgcolor: 'action.hover' }}>
+                    <Typography variant='subtitle2' fontWeight={700} gutterBottom>
+                      {wf.notes || (isAr ? 'ملاحظات' : 'Notes')}
+                    </Typography>
+                    <Typography variant='body2'>
+                      {isAr ? finding.noteAr || finding.note : finding.note || finding.noteAr}
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
+
+              {finding.attachmentUrl && (
+                <Grid size={{ xs: 12 }}>
+                  <Typography variant='caption' color='text.secondary'>
+                    {wf.attachment || (isAr ? 'مرفق' : 'Attachment')}
+                  </Typography>
+                  <Typography variant='body2' component='a' href={finding.attachmentUrl} target='_blank' rel='noreferrer'>
+                    {finding.attachmentUrl}
+                  </Typography>
+                </Grid>
+              )}
             </Grid>
           </TabPanel>
 
@@ -427,7 +465,9 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
                 {isAr ? 'ملاحظات المنفذ' : 'Executor Notes'}
               </Typography>
               <Typography variant='body2'>
-                {isAr ? 'لا توجد ملاحظات' : 'No notes provided'}
+                {isAr
+                  ? finding.noteAr || finding.note || 'لا توجد ملاحظات'
+                  : finding.note || finding.noteAr || 'No notes provided'}
               </Typography>
             </Box>
 
@@ -482,6 +522,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         </TabContext>
       </DialogContent>
     </Dialog>
+    </>
   )
 }
 

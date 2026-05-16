@@ -10,7 +10,39 @@ interface SharedTableProps<T> {
   onRowClick?: (row: T) => void
   emptyMessage?: string
   loadingMessage?: string
+  /** Row density: default (compact), comfortable, large (settings-style lists) */
+  size?: 'default' | 'comfortable' | 'large'
 }
+
+const TABLE_SIZE_STYLES = {
+  default: {
+    headerFontSize: '0.72rem',
+    headerFontWeight: 700,
+    headerPy: 1.5,
+    headerUppercase: true,
+    headerLetterSpacing: 0.7,
+    cellFontSize: undefined as string | undefined,
+    cellPy: 2
+  },
+  comfortable: {
+    headerFontSize: '0.875rem',
+    headerFontWeight: 700,
+    headerPy: 2,
+    headerUppercase: false,
+    headerLetterSpacing: 0.2,
+    cellFontSize: '0.9375rem',
+    cellPy: 2.25
+  },
+  large: {
+    headerFontSize: '1.0625rem',
+    headerFontWeight: 800,
+    headerPy: 2.75,
+    headerUppercase: false,
+    headerLetterSpacing: 0.15,
+    cellFontSize: '1rem',
+    cellPy: 3
+  }
+} as const
 
 const SharedTable = <T,>({
   table,
@@ -18,8 +50,10 @@ const SharedTable = <T,>({
   columnsCount,
   onRowClick,
   emptyMessage = 'No data available',
-  loadingMessage = 'Loading...'
+  loadingMessage = 'Loading...',
+  size = 'default'
 }: SharedTableProps<T>) => {
+  const sizeSx = TABLE_SIZE_STYLES[size] ?? TABLE_SIZE_STYLES.default
   return (
     <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
       <TableContainer
@@ -43,12 +77,12 @@ const SharedTable = <T,>({
                     <TableCell
                       key={header.id}
                       sx={{
-                        fontWeight: 700,
-                        fontSize: '0.72rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: 0.7,
-                        color: 'text.secondary',
-                        py: 1.5,
+                        fontWeight: sizeSx.headerFontWeight,
+                        fontSize: sizeSx.headerFontSize,
+                        textTransform: sizeSx.headerUppercase ? 'uppercase' : 'none',
+                        letterSpacing: sizeSx.headerLetterSpacing,
+                        color: 'text.primary',
+                        py: sizeSx.headerPy,
                         px: 2,
                         whiteSpace: 'nowrap',
                         ...(isStickyLeft && {
@@ -127,8 +161,9 @@ const SharedTable = <T,>({
                       <TableCell
                         key={cell.id}
                         sx={{
-                          py: 2,
-                          px: 2,
+                          py: sizeSx.cellPy,
+                          px: 2.5,
+                          fontSize: sizeSx.cellFontSize,
                           ...(isStickyLeft && {
                             position: 'sticky',
                             left: 0,

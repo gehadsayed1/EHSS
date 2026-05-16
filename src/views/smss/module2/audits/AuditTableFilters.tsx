@@ -18,7 +18,7 @@ import {
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import type { AuditType } from '@/services/operations-safety-services/audits/types'
 import { useDebouncedEffect } from './hooks/useStableEffect'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { getAuditStatusFilterOptions } from './utils/auditStatus'
 
 const INPUT_HEIGHT = 40
 
@@ -73,6 +73,7 @@ const DebouncedInput = ({
       size='small'
       id={stableId}
       suppressHydrationWarning
+      inputProps={{ ...props.inputProps, suppressHydrationWarning: true }}
     />
   )
 }
@@ -123,13 +124,10 @@ const AuditTableFilters = ({
     (toDate !== '' ? 1 : 0) +
     (globalFilter ? 1 : 0)
 
-  const STATUS_OPTIONS = [
-    { value: '', label: t?.table?.filter?.allStatuses || 'All Statuses' },
-    { value: '1', label: t?.enums?.status?.['1'] || 'Draft' },
-    { value: '2', label: t?.enums?.status?.['2'] || 'Scheduled' },
-    { value: '3', label: t?.enums?.status?.['3'] || 'In Progress' },
-    { value: '5', label: t?.enums?.status?.['5'] || 'Closed' }
-  ]
+  const STATUS_OPTIONS = getAuditStatusFilterOptions(
+    t?.enums?.status as Record<string, string> | undefined,
+    t?.table?.filter?.allStatuses || 'All Statuses'
+  )
 
   const TYPE_OPTIONS = [
     { value: '', label: t?.table?.filter?.allTypes || 'All Types' },
@@ -204,6 +202,7 @@ const AuditTableFilters = ({
               onClick={onClearFilters}
               startIcon={<i className='ri-delete-bin-line' />}
               sx={{ borderRadius: '8px', fontWeight: 600 }}
+              suppressHydrationWarning
             >
               {t?.table?.filter?.clearAll || 'Clear All'}
             </Button>
@@ -247,10 +246,19 @@ const AuditTableFilters = ({
               size='small'
               options={STATUS_OPTIONS}
               getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
               value={selectedStatus}
               onChange={(_, v) => onStatusFilterChange(v?.value ?? '')}
               disableClearable
-              renderInput={params => <TextField {...params} sx={makeFieldSx(statusFilter !== '')} />}
+              id='audit-status-filter-autocomplete'
+              suppressHydrationWarning
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  sx={makeFieldSx(statusFilter !== '')}
+                  inputProps={{ ...params.inputProps, suppressHydrationWarning: true }}
+                />
+              )}
             />
           </Box>
 
@@ -263,10 +271,19 @@ const AuditTableFilters = ({
               size='small'
               options={TYPE_OPTIONS}
               getOptionLabel={o => o.label}
+              isOptionEqualToValue={(o, v) => o.value === v.value}
               value={selectedType}
               onChange={(_, v) => onTypeFilterChange(v?.value ?? '')}
               disableClearable
-              renderInput={params => <TextField {...params} sx={makeFieldSx(typeIdFilter !== '')} />}
+              id='audit-type-filter-autocomplete'
+              suppressHydrationWarning
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  sx={makeFieldSx(typeIdFilter !== '')}
+                  inputProps={{ ...params.inputProps, suppressHydrationWarning: true }}
+                />
+              )}
             />
           </Box>
 
@@ -275,19 +292,17 @@ const AuditTableFilters = ({
             <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.fromDate || 'From Date'}
             </Typography>
-            <AppReactDatepicker
-              selected={fromDate ? new Date(fromDate) : null}
-              onChange={(date: Date | null) => onFromDateChange(date ? date.toISOString().split('T')[0] : '')}
-              dateFormat='dd/MM/yyyy'
-              placeholderText={isAr ? 'من تاريخ' : 'From Date'}
-              customInput={
-                <TextField
-                  fullWidth
-                  size='small'
-                  autoComplete='off'
-                  sx={makeFieldSx(fromDate !== '')}
-                />
-              }
+            <TextField
+              fullWidth
+              size='small'
+              type='date'
+              value={fromDate}
+              onChange={e => onFromDateChange(e.target.value)}
+              autoComplete='off'
+              suppressHydrationWarning
+              inputProps={{ suppressHydrationWarning: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
+              sx={makeFieldSx(fromDate !== '')}
             />
           </Box>
 
@@ -296,19 +311,17 @@ const AuditTableFilters = ({
             <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 1, ml: 0.5 }}>
               {t?.table?.filter?.toDate || 'To Date'}
             </Typography>
-            <AppReactDatepicker
-              selected={toDate ? new Date(toDate) : null}
-              onChange={(date: Date | null) => onToDateChange(date ? date.toISOString().split('T')[0] : '')}
-              dateFormat='dd/MM/yyyy'
-              placeholderText={isAr ? 'إلى تاريخ' : 'To Date'}
-              customInput={
-                <TextField
-                  fullWidth
-                  size='small'
-                  autoComplete='off'
-                  sx={makeFieldSx(toDate !== '')}
-                />
-              }
+            <TextField
+              fullWidth
+              size='small'
+              type='date'
+              value={toDate}
+              onChange={e => onToDateChange(e.target.value)}
+              autoComplete='off'
+              suppressHydrationWarning
+              inputProps={{ suppressHydrationWarning: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
+              sx={makeFieldSx(toDate !== '')}
             />
           </Box>
         </Box>

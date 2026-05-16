@@ -1,15 +1,20 @@
-'use client'
+import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
+import AuditTypesListTable from '@/views/smss/module2/audits/settings/AuditTypesListTable'
+import { Box } from '@mui/material'
 
-import React from 'react'
+type Props = {
+  params: Promise<{ lang: string }>
+}
 
-const AuditSettingsPage = () => {
+const AuditSettingsPage = async ({ params }: Props) => {
+  const { lang } = await params
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Audit Settings</h1>
-      <p className="text-gray-600">
-        Manage Audit Types and general module configurations.
-      </p>
-    </div>
+    <LocaleProvider locale={lang as 'ar' | 'en'}>
+      <Box sx={{ p: { xs: 4, md: 6 } }}>
+        <AuditTypesListTable />
+      </Box>
+    </LocaleProvider>
   )
 }
 

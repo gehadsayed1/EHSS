@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 import { Typography, Box, Button, Alert, Snackbar, CircularProgress } from '@mui/material'
 import { ClipboardCheck } from 'lucide-react'
@@ -20,7 +20,6 @@ import {
   deleteAudit,
   getAuditTemplatesAll,
   getAuditTypes,
-  getAuditFindingsPaged,
   exportAuditsToExcel
 } from '@/services/operations-safety-services/audits'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -35,6 +34,7 @@ import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 const AuditsListTable = () => {
   const params = useParams()
+  const router = useRouter()
   const { lang } = params
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
@@ -46,7 +46,6 @@ const AuditsListTable = () => {
   const [auditTypes, setAuditTypes] = useState<AuditType[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [templates, setTemplates] = useState<AuditTemplateListItemDTO[]>([])
-  const [findings, setFindings] = useState<any[]>([])
   const [exportingExcel, setExportingExcel] = useState(false)
   const dictionary = useDictionary()
 
@@ -79,10 +78,6 @@ const AuditsListTable = () => {
     getAuditTemplatesAll()
       .then(items => setTemplates(items || []))
       .catch(() => setTemplates([]))
-
-    getAuditFindingsPaged({ Page: 1, PageSize: 200 })
-      .then(response => setFindings(response.items || []))
-      .catch(() => setFindings([]))
   }, [])
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
@@ -117,6 +112,10 @@ const AuditsListTable = () => {
 
   const handleAddAudit = () => {
     setOpenTemplateDialog(true)
+  }
+
+  const handleViewAudit = (audit: AuditListItemDTO) => {
+    router.push(`/${langValue}/operations-safety/audits/${audit.id}`)
   }
 
   const handleEditAudit = (audit: AuditListItemDTO) => {
@@ -204,6 +203,7 @@ const AuditsListTable = () => {
             disabled={exportingExcel || loading}
             sx={{ borderRadius: '10px' }}
             onClick={handleExportExcel}
+            suppressHydrationWarning
           >
             {dictionary['shared']?.Export || 'Export'}
           </Button>
@@ -212,6 +212,7 @@ const AuditsListTable = () => {
             startIcon={<i className='ri-add-line' />}
             sx={{ borderRadius: '10px' }}
             onClick={handleAddAudit}
+            suppressHydrationWarning
           >
             {isAr ? 'إنشاء من قالب' : 'Create from Template'}
           </Button>
@@ -253,7 +254,7 @@ const AuditsListTable = () => {
         pagination={{ pageIndex: meta.page - 1, pageSize: meta.pageSize }}
         totalCount={meta.totalCount}
         langValue={langValue}
-        onView={() => {}}
+        onView={handleViewAudit}
         onEdit={handleEditAudit}
         onDelete={handleDelete}
         onPageChange={handlePageChange}

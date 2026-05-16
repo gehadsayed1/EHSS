@@ -45,6 +45,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { getSites } from '@/services/sitesService'
 import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
+import BilingualField from '@/components/form/BilingualField'
 
 type EmployeesProps = {
   open: boolean
@@ -375,34 +376,15 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
             {/* محتوى التابة الأولى: البيانات الأساسية */}
             <TabPanel value='basic' className='p-6'>
               <Grid container spacing={5}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Controller
-                    name='fullName'
+                <Grid size={{ xs: 12 }}>
+                  <BilingualField
+                    label={t.fields.employeeName}
+                    enName='fullName'
+                    arName='fullNameAr'
                     control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        fullWidth
-                        label={t.fields.employeeName + ' (EN)'}
-                        error={!!errors.fullName}
-                        helperText={errors.fullName?.message}
-                      />
-                    )}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Controller
-                    name='fullNameAr'
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        fullWidth
-                        label={t.fields.employeeName + ' (AR)'}
-                        error={!!errors.fullNameAr}
-                        helperText={errors.fullNameAr?.message}
-                      />
-                    )}
+                    enError={errors.fullName?.message}
+                    arError={errors.fullNameAr?.message}
+                    defaultLang={locale === 'ar' ? 'ar' : 'en'}
                   />
                 </Grid>
 
@@ -480,18 +462,15 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                   />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Controller
-                    name='jobTitle'
+                <Grid size={{ xs: 12 }}>
+                  <BilingualField
+                    label={t.fields.jobTitle}
+                    enName='jobTitle'
+                    arName='jobTitleAr'
                     control={control}
-                    render={({ field }) => <TextField {...field} fullWidth label={t.fields.jobTitle + ' (EN)'} />}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Controller
-                    name='jobTitleAr'
-                    control={control}
-                    render={({ field }) => <TextField {...field} fullWidth label={t.fields.jobTitle + ' (AR)'} />}
+                    enError={errors.jobTitle?.message}
+                    arError={errors.jobTitleAr?.message}
+                    defaultLang={locale === 'ar' ? 'ar' : 'en'}
                   />
                 </Grid>
 

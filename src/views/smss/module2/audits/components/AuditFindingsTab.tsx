@@ -1,45 +1,111 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { Box, Typography, Chip, alpha, useTheme } from '@mui/material'
-import { createColumnHelper } from '@tanstack/react-table'
-import { AlertTriangle, CheckCircle2, Clock, Eye, Settings2 } from 'lucide-react'
+import {
+  Box,
+  Typography,
+  Chip,
+  alpha,
+  useTheme,
+  IconButton,
+  Tooltip,
+  Button,
+  Alert
+} from '@mui/material'
+import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { AlertTriangle, CheckCircle2, Clock, Settings2, Plus, Paperclip, ListChecks } from 'lucide-react'
 import SharedTable from '@/components/table/SharedTable'
 import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
+import { createAuditFinding } from '@/services/operations-safety-services/audits'
+import { useAuditTranslations } from '@/hooks/useAuditTranslations'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAuditDetail } from '../AuditDetailContext'
+import { normalizeAuditStatusKey } from '../utils/auditStatus'
+import { getApiErrorMessage } from '../utils/getApiErrorMessage'
+import { useToast } from '../../useToast'
 import FindingWorkflowDialog from './FindingWorkflowDialog'
-import { useState } from 'react'
-import { IconButton, Tooltip } from '@mui/material'
+import AddAuditFindingDialog from './AddAuditFindingDialog'
 
 const AuditFindingsTab = () => {
   const theme = useTheme()
   const { lang } = useParams()
   const isAr = lang === 'ar'
-  const { findings, loading } = useAuditDetail()
+  const { audit, findings, templateFindings, loading, refreshFindings } = useAuditDetail()
+  const t = useAuditTranslations()
+  const dictionary = useDictionary()
+  const rf = (t as { runtimeFindings?: Record<string, unknown> })?.runtimeFindings || {}
+  const addT = (rf as { add?: Record<string, string> }).add || {}
+  const wf = (rf as { workflow?: Record<string, string> }).workflow || {}
+  const { showToast, ToastElement } = useToast()
 
   const [selectedFinding, setSelectedFinding] = useState<AuditFinding | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-
-  const handleOpenDialog = (finding: AuditFinding) => {
-    setSelectedFinding(finding)
-    setIsDialogOpen(true)
-  }
+  const [isAddOpen, setIsAddOpen] = useState(false)
+  const [materializing, setMaterializing] = useState(false)
 
   const handleCloseDialog = () => {
     setIsDialogOpen(false)
     setSelectedFinding(null)
   }
 
+  const materializeSnapshot = useCallback(
+    async (finding: AuditFinding): Promise<AuditFinding | null> => {
+      if (!finding.isTemplateSnapshot || !audit) return finding
+
+      setMaterializing(true)
+
+      try {
+        const created = await createAuditFinding({
+          auditId: audit.id,
+          findingId: finding.findingId,
+          finding: finding.finding,
+          findingAr: finding.findingAr,
+          recommendation: finding.recommendation,
+          recommendationAr: finding.recommendationAr,
+          dueDate: finding.dueDate
+        })
+
+        await refreshFindings()
+        return created
+      } catch (err) {
+        showToast(
+          getApiErrorMessage(err, wf.materializeError || (isAr ? 'فشل تفعيل الملاحظة' : 'Failed to activate finding')),
+          'error'
+        )
+        return null
+      } finally {
+        setMaterializing(false)
+      }
+    },
+    [audit, refreshFindings, showToast, wf.materializeError, isAr]
+  )
+
+  const handleOpenDialog = useCallback(
+    async (finding: AuditFinding) => {
+      if (finding.isTemplateSnapshot) {
+        const runtime = await materializeSnapshot(finding)
+        if (!runtime) return
+        setSelectedFinding(runtime)
+      } else {
+        setSelectedFinding(finding)
+      }
+      setIsDialogOpen(true)
+    },
+    [materializeSnapshot]
+  )
+
   const columnHelper = createColumnHelper<AuditFinding>()
 
-  const getStatusIcon = (status: string) => {
-    switch (status?.toLowerCase()) {
+  const getStatusIcon = (status: string | number | undefined, statusName?: string) => {
+    switch (normalizeAuditStatusKey(status, statusName)) {
       case 'open':
         return <AlertTriangle size={14} />
       case 'closed':
+      case 'completed':
+      case 'signed':
         return <CheckCircle2 size={14} />
-      case 'in-progress':
+      case 'in progress':
         return <Clock size={14} />
       default:
         return null
@@ -49,7 +115,7 @@ const AuditFindingsTab = () => {
   const columns = useMemo(
     () => [
       columnHelper.accessor('finding', {
-        header: isAr ? 'المخالفة' : 'Finding',
+        header: (rf.columnFinding as string) || (isAr ? 'المخالفة' : 'Finding'),
         cell: info => (
           <Box>
             <Typography variant='body2' fontWeight={600} color='text.primary'>
@@ -60,11 +126,20 @@ const AuditFindingsTab = () => {
                 {(isAr ? info.row.original.recommendationAr : info.row.original.recommendation) || ''}
               </Typography>
             )}
+            {info.row.original.isTemplateSnapshot && (
+              <Chip
+                size='small'
+                label={(rf.columnSourceTemplate as string) || (isAr ? 'من القالب' : 'Template')}
+                sx={{ mt: 1, height: 22, fontSize: '0.65rem' }}
+                color='info'
+                variant='outlined'
+              />
+            )}
           </Box>
         )
       }),
       columnHelper.accessor('assignedToUserName', {
-        header: isAr ? 'المسؤول' : 'Assignee',
+        header: (rf.columnAssignee as string) || (isAr ? 'المسؤول' : 'Assignee'),
         cell: info => (
           <Box>
             <Typography variant='body2' fontWeight={500}>
@@ -77,86 +152,142 @@ const AuditFindingsTab = () => {
         )
       }),
       columnHelper.accessor('dueDate', {
-        header: isAr ? 'تاريخ الاستحقاق' : 'Due Date',
-        cell: info => info.getValue() ? new Date(info.getValue()!).toLocaleDateString(isAr ? 'ar-EG' : 'en-US') : '—'
+        header: (rf.columnDueDate as string) || (isAr ? 'تاريخ الاستحقاق' : 'Due Date'),
+        cell: info =>
+          info.getValue() ? new Date(info.getValue()!).toLocaleDateString(isAr ? 'ar-EG' : 'en-US') : '—'
+      }),
+      columnHelper.display({
+        id: 'attachments',
+        header: (rf.columnAttachments as string) || (isAr ? 'مرفقات' : 'Attachments'),
+        cell: info =>
+          info.row.original.attachmentUrl ? (
+            <Tooltip title={info.row.original.attachmentUrl}>
+              <Paperclip size={16} />
+            </Tooltip>
+          ) : (
+            '—'
+          )
       }),
       columnHelper.accessor('statusName', {
-        header: isAr ? 'الحالة' : 'Status',
-        cell: info => (
-          <Chip
-            label={info.getValue()}
-            size='small'
-            variant='outlined'
-            icon={getStatusIcon(info.row.original.status)}
-            sx={{
-              bgcolor: alpha(info.row.original.statusColor || theme.palette.grey[500], 0.1),
-              color: info.row.original.statusColor || theme.palette.grey[700],
-              borderColor: alpha(info.row.original.statusColor || theme.palette.grey[500], 0.2),
-              fontWeight: 600,
-              '& .MuiChip-icon': { color: 'inherit' }
-            }}
-          />
-        )
+        header: (rf.columnStatus as string) || (isAr ? 'الحالة' : 'Status'),
+        cell: info => {
+          const label = isAr
+            ? info.row.original.statusNameAr || info.getValue()
+            : info.getValue()
+
+          return (
+            <Chip
+              label={label}
+              size='small'
+              variant='outlined'
+              icon={getStatusIcon(info.row.original.status, info.row.original.statusName)}
+              sx={{
+                bgcolor: alpha(info.row.original.statusColor || theme.palette.grey[500], 0.1),
+                color: info.row.original.statusColor || theme.palette.grey[700],
+                borderColor: alpha(info.row.original.statusColor || theme.palette.grey[500], 0.2),
+                fontWeight: 600,
+                '& .MuiChip-icon': { color: 'inherit' }
+              }}
+            />
+          )
+        }
       }),
       columnHelper.display({
         id: 'actions',
         header: isAr ? 'الإجراءات' : 'Actions',
         cell: info => (
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <Tooltip title={isAr ? 'إدارة سير العمل' : 'Manage Workflow'}>
-              <IconButton 
-                size='small' 
-                color='primary' 
-                onClick={() => handleOpenDialog(info.row.original)}
-                sx={{ bgcolor: alpha(theme.palette.primary.main, 0.05) }}
-              >
-                <Settings2 size={18} />
-              </IconButton>
-            </Tooltip>
-          </Box>
+          <Tooltip title={wf.manage || (isAr ? 'إدارة سير العمل' : 'Manage Workflow')}>
+            <IconButton
+              size='small'
+              color='primary'
+              disabled={materializing}
+              onClick={() => handleOpenDialog(info.row.original)}
+              sx={{ bgcolor: alpha(theme.palette.primary.main, 0.05) }}
+            >
+              <Settings2 size={18} />
+            </IconButton>
+          </Tooltip>
         )
       })
     ],
-    [isAr, theme.palette]
+    [isAr, theme.palette, rf, wf, handleOpenDialog, materializing]
   )
+
+  const table = useReactTable({
+    data: findings || [],
+    columns,
+    getCoreRowModel: getCoreRowModel()
+  })
 
   return (
     <Box>
-      <Box sx={{ mb: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box sx={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          width: 40, 
-          height: 40, 
-          borderRadius: '10px',
-          bgcolor: alpha(theme.palette.warning.main, 0.1),
-          color: 'warning.main'
-        }}>
-          <AlertTriangle size={20} />
+      {ToastElement}
+
+      <Alert severity='info' icon={<ListChecks size={18} />} sx={{ mb: 3, borderRadius: '12px' }}>
+        {(rf.checklistHint as string) ||
+          (isAr
+            ? 'مسار التنفيذ: بند قائمة التحقق ← نتيجة (نجاح/فشل/ملاحظة) ← إنشاء ملاحظة ← إسناد إجراء تصحيحي ← إكمال ← اعتماد/رفض'
+            : 'Execution flow: Checklist item → Pass/Fail/Observation → Finding → Corrective action → Completion → Approve/Reject')}
+      </Alert>
+
+      <Box sx={{ mb: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 40,
+              height: 40,
+              borderRadius: '10px',
+              bgcolor: alpha(theme.palette.warning.main, 0.1),
+              color: 'warning.main'
+            }}
+          >
+            <AlertTriangle size={20} />
+          </Box>
+          <Box>
+            <Typography variant='h6' fontWeight={700}>
+              {(rf.recordedTitle as string) || (isAr ? 'ملاحظات التدقيق المسجّلة' : 'Recorded Audit Findings')}
+            </Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {isAr
+                ? `${rf.total || 'إجمالي ملاحظات التنفيذ'}: ${findings.length}`
+                : `${rf.total || 'Total runtime findings'}: ${findings.length}`}
+            </Typography>
+          </Box>
         </Box>
-        <Box>
-          <Typography variant='h6' fontWeight={700}>
-            {isAr ? 'المخالفات المسجلة' : 'Recorded Findings'}
-          </Typography>
-          <Typography variant='caption' color='text.secondary'>
-            {isAr ? `إجمالي المخالفات: ${findings.length}` : `Total findings: ${findings.length}`}
-          </Typography>
-        </Box>
+
+        <Button
+          variant='contained'
+          startIcon={<Plus size={18} />}
+          onClick={() => setIsAddOpen(true)}
+          sx={{ borderRadius: '8px' }}
+        >
+          {addT.button || (isAr ? 'إضافة ملاحظة' : 'Add Finding')}
+        </Button>
       </Box>
 
       <SharedTable
-        data={findings}
-        columns={columns}
+        table={table}
         loading={loading}
-        enablePagination={false}
+        columnsCount={columns.length}
+        emptyMessage={
+          (t as { common?: { noResults?: string } })?.common?.noResults ||
+          (isAr ? 'لا توجد ملاحظات مسجّلة' : 'No recorded findings')
+        }
+        loadingMessage={(dictionary['shared'] as { Loading?: string } | undefined)?.Loading || 'Loading...'}
       />
 
-      <FindingWorkflowDialog 
-        open={isDialogOpen} 
-        onClose={handleCloseDialog} 
-        finding={selectedFinding} 
+      <AddAuditFindingDialog
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        auditId={audit?.id || ''}
+        templateFindings={templateFindings}
+        onCreated={refreshFindings}
       />
+
+      <FindingWorkflowDialog open={isDialogOpen} onClose={handleCloseDialog} finding={selectedFinding} />
     </Box>
   )
 }

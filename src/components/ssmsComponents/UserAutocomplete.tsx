@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+
+import { useParams } from 'next/navigation'
 
 import {
   Autocomplete,
@@ -17,9 +19,56 @@ import {
   Grid,
   Chip
 } from '@mui/material'
+import { useForm } from 'react-hook-form'
 
+import BilingualField from '@/components/form/BilingualField'
 import { getUsersPaged, createUser } from '@/services/userService'
 import { useDictionary } from '@/contexts/DictionaryContext'
+
+type RegisterUserFormValues = {
+  email: string
+  fullName: string
+  fullNameAr: string
+  jobTitle: string
+  jobTitleAr: string
+  employeeId: string
+}
+
+const REGISTER_DEFAULTS: RegisterUserFormValues = {
+  email: '',
+  fullName: '',
+  fullNameAr: '',
+  jobTitle: '',
+  jobTitleAr: '',
+  employeeId: ''
+}
+
+const registerFieldSx = {
+  '& .MuiFilledInput-root': { borderRadius: '12px' }
+}
+
+type UserOption = {
+  id: string
+  fullName?: string
+  fullNameAr?: string
+  email?: string
+  employeeId?: string
+}
+
+const dedupeUsersById = (users: UserOption[]) => {
+  const seen = new Set<string>()
+  return users.filter(user => {
+    if (!user?.id || seen.has(user.id)) return false
+    seen.add(user.id)
+    return true
+  })
+}
+
+const formatUserLabel = (user: UserOption, isAr: boolean) => {
+  const name = (isAr ? user.fullNameAr || user.fullName : user.fullName || user.fullNameAr) || ''
+  const suffix = user.email || user.employeeId
+  return suffix ? `${name} (${suffix})` : name
+}
 
 interface UserAutocompleteProps {
   label: string
@@ -31,24 +80,31 @@ interface UserAutocompleteProps {
 }
 
 const UserAutocomplete = ({ label, value, onChange, multiple = false, error, helperText }: UserAutocompleteProps) => {
+  const { lang } = useParams()
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
+  const isAr = langValue === 'ar'
   const dictionary = useDictionary()
-  const shared = (dictionary['shared'] as any) || {}
+  const shared = (dictionary['shared'] as Record<string, string>) || {}
   const [open, setOpen] = useState(false)
-  const [options, setOptions] = useState<any[]>([])
+  const [options, setOptions] = useState<UserOption[]>([])
+  const uniqueOptions = useMemo(() => dedupeUsersById(options), [options])
   const [loading, setLoading] = useState(false)
   const [registerOpen, setRegisterOpen] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  // Registration Form State
-  const [newUser, setNewUser] = useState({
-    email: '',
-    fullName: '',
-    fullNameAr: '',
-    jobTitle: '',
-    jobTitleAr: '',
-    employeeId: '',
-    roles: ['Employee']
+  const {
+    control: registerControl,
+    register: registerField,
+    handleSubmit: handleRegisterSubmit,
+    reset: resetRegisterForm,
+    formState: { errors: registerErrors }
+  } = useForm<RegisterUserFormValues>({
+    defaultValues: REGISTER_DEFAULTS
   })
+
+  useEffect(() => {
+    if (registerOpen) resetRegisterForm(REGISTER_DEFAULTS)
+  }, [registerOpen, resetRegisterForm])
 
   useEffect(() => {
     let active = true
@@ -69,7 +125,7 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
         const response = await getUsersPaged({ pageSize: 100 })
 
         if (active) {
-          setOptions(response.items || [])
+          setOptions(dedupeUsersById(response.items || []))
         }
       } catch (err) {
         console.error('Failed to fetch users', err)
@@ -83,37 +139,43 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
     }
   }, [open])
 
-  const handleRegisterSave = async () => {
+  const onRegisterSubmit = async (data: RegisterUserFormValues) => {
     setSaving(true)
 
     try {
-      // In a real app, this would return the new user with an ID
-      await createUser({
-        ...newUser,
+      const created = await createUser({
+        ...data,
+        fullName: data.fullName.trim(),
+        fullNameAr: data.fullNameAr.trim(),
+        jobTitle: data.jobTitle.trim(),
+        jobTitleAr: data.jobTitleAr.trim(),
+        roles: ['Employee'],
         password: 'Update@123',
         isActive: true,
         gender: 0
       })
 
-      // Since the API doesn't return the new ID easily in this mock-like service,
-      // we'd normally re-fetch or the API would return the full object.
-      // For now, we'll just close and let the user pick from the refreshed list next time they open.
-      setRegisterOpen(false)
-      setNewUser({
-        email: '',
-        fullName: '',
-        fullNameAr: '',
-        jobTitle: '',
-        jobTitleAr: '',
-        employeeId: '',
-        roles: ['Employee']
-      })
-
-      // Refresh options
       const response = await getUsersPaged({ pageSize: 100 })
+      const items = dedupeUsersById(response.items || [])
+      setOptions(items)
 
-      setOptions(response.items || [])
+      const createdId = created?.id || created?.data?.id
+      const createdUser = createdId ? items.find((u: { id: string }) => u.id === createdId) : items.at(-1)
 
+      if (createdUser) {
+        if (multiple) {
+          const current = Array.isArray(value) ? value : []
+          const ids = current.map(v => (typeof v === 'string' ? v : v?.id)).filter(Boolean)
+          if (!ids.includes(createdUser.id)) {
+            onChange([...current, createdUser])
+          }
+        } else {
+          onChange(createdUser)
+        }
+      }
+
+      setRegisterOpen(false)
+      resetRegisterForm(REGISTER_DEFAULTS)
     } catch (err) {
       console.error('Failed to create user', err)
     } finally {
@@ -121,14 +183,26 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
     }
   }
 
-  // Helper to find option by ID
-  const getOptionByValue = (val: any) => {
+  const getOptionByValue = (id: string) => uniqueOptions.find(opt => opt.id === id) || null
+
+  const resolveSelectedValue = () => {
     if (multiple) {
-      return options.filter(opt => (val || []).includes(opt.id))
+      if (!Array.isArray(value)) return []
+      return value
+        .map(v => {
+          if (typeof v === 'string') return getOptionByValue(v)
+          if (v && typeof v === 'object' && 'id' in v) {
+            return uniqueOptions.find(opt => opt.id === v.id) || (v as UserOption)
+          }
+          return null
+        })
+        .filter(Boolean) as UserOption[]
     }
-
-
-return options.find(opt => opt.id === val) || null
+    if (typeof value === 'string') return getOptionByValue(value)
+    if (value && typeof value === 'object' && 'id' in value) {
+      return uniqueOptions.find(opt => opt.id === value.id) || (value as UserOption)
+    }
+    return null
   }
 
   return (
@@ -140,29 +214,36 @@ return options.find(opt => opt.id === val) || null
           open={open}
           onOpen={() => setOpen(true)}
           onClose={() => setOpen(false)}
-          options={options}
+          options={uniqueOptions}
           loading={loading}
-          value={
-            multiple
-              ? (Array.isArray(value) ? value.map(v => typeof v === 'string' ? getOptionByValue(v) : v).filter(Boolean) : [])
-              : (typeof value === 'string' ? getOptionByValue(value) : value || null)
-          }
-          getOptionLabel={option => option.fullName || ''}
+          value={resolveSelectedValue()}
+          getOptionLabel={option => formatUserLabel(option, isAr)}
           isOptionEqualToValue={(option, val) => option.id === val.id}
           onChange={(_, newValue) => {
             onChange(newValue)
           }}
+          renderOption={(props, option) => {
+            const { key: _muiKey, ...optionProps } = props
+            return (
+              <li {...optionProps} key={option.id}>
+                {formatUserLabel(option, isAr)}
+              </li>
+            )
+          }}
           renderTags={(tagValue, getTagProps) =>
-            tagValue.map((option, index) => (
-              <Chip
-                label={option.fullName}
-                {...getTagProps({ index })}
-                key={option.id}
-                size='small'
-                color='primary'
-                variant='tonal'
-              />
-            ))
+            tagValue.map((option, index) => {
+              const { key: tagKey, ...tagProps } = getTagProps({ index })
+              return (
+                <Chip
+                  {...tagProps}
+                  key={option.id || tagKey}
+                  label={formatUserLabel(option, isAr)}
+                  size='small'
+                  color='primary'
+                  variant='tonal'
+                />
+              )
+            })
           }
           renderInput={params => (
             <TextField
@@ -210,73 +291,72 @@ return options.find(opt => opt.id === val) || null
           {shared.RegisterNewEmployee || 'Register New Employee'}
         </DialogTitle>
         <DialogContent>
-          <Box sx={{ pt: 2 }}>
+          <Box component='form' onSubmit={handleRegisterSubmit(onRegisterSubmit)} sx={{ pt: 2 }}>
             <Grid container spacing={3}>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label={shared.FullNameEn || 'Full Name (EN)'}
+              <Grid size={{ xs: 12 }}>
+                <BilingualField
+                  label={shared.FullName || (isAr ? 'الاسم بالكامل' : 'Full name')}
+                  enName='fullName'
+                  arName='fullNameAr'
+                  control={registerControl}
+                  enError={registerErrors.fullName?.message}
+                  arError={registerErrors.fullNameAr?.message}
+                  enRules={{ required: isAr ? 'الاسم الإنجليزي مطلوب' : 'English name is required' }}
+                  arRules={{ required: isAr ? 'الاسم العربي مطلوب' : 'Arabic name is required' }}
+                  defaultLang={isAr ? 'ar' : 'en'}
                   variant='filled'
-                  value={newUser.fullName}
-                  onChange={e => setNewUser({ ...newUser, fullName: e.target.value })}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label={shared.FullNameAr || 'الاسم بالكامل (AR)'}
-                  variant='filled'
-                  value={newUser.fullNameAr}
-                  onChange={e => setNewUser({ ...newUser, fullNameAr: e.target.value })}
+                  fieldSx={registerFieldSx}
                 />
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
-                  label={shared.Email || 'Email / البريد الإلكتروني'}
+                  label={shared.Email || (isAr ? 'البريد الإلكتروني' : 'Email')}
                   variant='filled'
-                  value={newUser.email}
-                  onChange={e => setNewUser({ ...newUser, email: e.target.value })}
+                  type='email'
+                  {...registerField('email', {
+                    required: isAr ? 'البريد الإلكتروني مطلوب' : 'Email is required'
+                  })}
+                  error={!!registerErrors.email}
+                  helperText={registerErrors.email?.message}
                 />
               </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label={shared.JobTitleEn || 'Job Title (EN)'}
+              <Grid size={{ xs: 12 }}>
+                <BilingualField
+                  label={shared.JobTitle || (isAr ? 'المسمى الوظيفي' : 'Job title')}
+                  enName='jobTitle'
+                  arName='jobTitleAr'
+                  control={registerControl}
+                  enError={registerErrors.jobTitle?.message}
+                  arError={registerErrors.jobTitleAr?.message}
+                  defaultLang={isAr ? 'ar' : 'en'}
                   variant='filled'
-                  value={newUser.jobTitle}
-                  onChange={e => setNewUser({ ...newUser, jobTitle: e.target.value })}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label={shared.JobTitleAr || 'المسمى الوظيفي (AR)'}
-                  variant='filled'
-                  value={newUser.jobTitleAr}
-                  onChange={e => setNewUser({ ...newUser, jobTitleAr: e.target.value })}
+                  fieldSx={registerFieldSx}
                 />
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
-                  label={shared.EmployeeID || 'Employee ID / الرقم الوظيفي'}
+                  label={shared.EmployeeID || (isAr ? 'الرقم الوظيفي' : 'Employee ID')}
                   variant='filled'
-                  value={newUser.employeeId}
-                  onChange={e => setNewUser({ ...newUser, employeeId: e.target.value })}
+                  {...registerField('employeeId')}
                 />
               </Grid>
             </Grid>
+            <DialogActions sx={{ px: 0, pb: 0, pt: 3 }}>
+              <Button variant='outlined' color='secondary' type='button' onClick={() => setRegisterOpen(false)}>
+                {shared.Cancel || (isAr ? 'إلغاء' : 'Cancel')}
+              </Button>
+              <Button variant='contained' type='submit' disabled={saving}>
+                {saving ? (
+                  <CircularProgress size={20} color='inherit' />
+                ) : (
+                  shared.Register || (isAr ? 'تسجيل' : 'Register')
+                )}
+              </Button>
+            </DialogActions>
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button variant='outlined' color='secondary' onClick={() => setRegisterOpen(false)}>
-            {shared.Cancel || 'Cancel / إلغاء'}
-          </Button>
-          <Button variant='contained' onClick={handleRegisterSave} disabled={saving}>
-            {saving ? <CircularProgress size={20} color='inherit' /> : (shared.Register || 'Register / تسجيل')}
-          </Button>
-        </DialogActions>
       </Dialog>
     </>
   )

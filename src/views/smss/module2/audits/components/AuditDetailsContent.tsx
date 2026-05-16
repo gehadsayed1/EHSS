@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { Box, Card, CardContent, Tab, alpha, useTheme } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { Info, AlertTriangle, Activity, FileText } from 'lucide-react'
+import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import AuditOverview from './AuditOverview'
 import AuditFindingsTab from './AuditFindingsTab'
 import AuditTimelineTab from './AuditTimelineTab'
@@ -15,6 +16,8 @@ const AuditDetailsContent = () => {
   const { lang } = useParams()
   const isAr = lang === 'ar'
   const theme = useTheme()
+  const t = useAuditTranslations()
+  const rf = (t as { runtimeFindings?: Record<string, string> })?.runtimeFindings || {}
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
     setActiveTab(newValue)
@@ -59,7 +62,7 @@ const AuditDetailsContent = () => {
             <Tab 
               icon={<AlertTriangle size={20} />} 
               iconPosition='start' 
-              label={isAr ? 'المخالفات' : 'Findings'} 
+              label={rf.tab || (isAr ? 'ملاحظات التدقيق' : 'Audit Findings')}
               value='findings' 
             />
             <Tab 

@@ -108,9 +108,9 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               icon: 'ri-file-search-line',
               children: [
                 {
-                  label: (dictionary['navigation'] as any)?.module2_services['audits-list'] || 'Audits List',
-                  href: '/operations-safety/audits',
-                  icon: 'ri-list-check'
+                  label: (dictionary['navigation'] as any)?.module2_services['audit-settings'] || 'Audit Types',
+                  href: '/operations-safety/audits/settings',
+                  icon: 'ri-price-tag-3-line'
                 },
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['audit-templates'] || 'Audit Templates',
@@ -118,9 +118,14 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
                   icon: 'ri-file-list-3-line'
                 },
                 {
-                  label: (dictionary['navigation'] as any)?.module2_services['audit-settings'] || 'Audit Settings',
-                  href: '/operations-safety/audits/settings',
-                  icon: 'ri-settings-4-line'
+                  label: (dictionary['navigation'] as any)?.module2_services['audits-list'] || 'Audits',
+                  href: '/operations-safety/audits',
+                  icon: 'ri-clipboard-line'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['my-audit-findings'] || 'My Findings',
+                  href: '/operations-safety/audits/my-findings',
+                  icon: 'ri-task-line'
                 }
               ]
             },

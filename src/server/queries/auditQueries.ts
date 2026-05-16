@@ -4,7 +4,14 @@
 
 import { serverFetch, buildQuery } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
-import type { AuditListResponse, AuditsParams, UserType, AuditType, AuditTemplatesResponse } from '@/services/operations-safety-services/audits/types'
+import type {
+  AuditListResponse,
+  AuditsParams,
+  UserType,
+  AuditType,
+  AuditTemplatesResponse,
+  AuditTemplateListItemDTO
+} from '@/services/operations-safety-services/audits/types'
 
 export type { AuditListResponse, AuditsParams, UserType }
 
@@ -41,7 +48,7 @@ export async function fetchAuditors(): Promise<UserType[]> {
  * Fetch all audit types for lookup.
  */
 export async function fetchAuditTypes(): Promise<AuditType[]> {
-  return serverFetch<AuditType[]>(`/AuditTypes`, {
+  return serverFetch<AuditType[]>(`/Audits/types`, {
     next: { tags: ['audit-types'] }
   })
 }
@@ -50,15 +57,30 @@ export async function fetchAuditTypes(): Promise<AuditType[]> {
  * Fetch a paginated, filtered list of audit templates.
  */
 export async function fetchAuditTemplates(params: any = {}): Promise<AuditTemplatesResponse> {
-  const query = buildQuery({
-    Page: params.Page,
-    PageSize: params.PageSize,
-    SearchTerm: params.SearchTerm
-  })
-
-  return serverFetch<AuditTemplatesResponse>(`/AuditTemplates/paged${query}`, {
+  const items = await serverFetch<AuditTemplateListItemDTO[]>(`/Audits/templates`, {
     next: { tags: [CACHE_TAGS.audits] }
   })
+
+  const list = Array.isArray(items) ? items : []
+  const page = params.Page ?? 1
+  const pageSize = params.PageSize ?? 10
+  const start = (page - 1) * pageSize
+  const search = params.SearchTerm?.trim()?.toLowerCase()
+  const filtered = search
+    ? list.filter(item =>
+        [item.name, item.nameAr, item.auditTypeName, item.auditTypeNameAr, item.description, item.descriptionAr]
+          .filter(Boolean)
+          .some(v => String(v).toLowerCase().includes(search))
+      )
+    : list
+
+  return {
+    items: filtered.slice(start, start + pageSize),
+    totalCount: filtered.length,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(filtered.length / pageSize) || 1)
+  }
 }
 
 /**
@@ -71,7 +93,7 @@ export async function fetchAuditTypesPaged(params: any = {}): Promise<any> {
     SearchTerm: params.SearchTerm
   })
 
-  return serverFetch<any>(`/AuditTypes/paged${query}`, {
+  return serverFetch<any>(`/Audits/types/paged${query}`, {
     next: { tags: ['audit-types'] }
   })
 }

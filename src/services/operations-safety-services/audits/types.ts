@@ -21,23 +21,32 @@ export interface UserType {
 export interface AuditListItemDTO {
   id: string
   auditNumber: string
-  name: string
-  nameAr: string
+  name?: string
+  nameAr?: string
   description?: string
   descriptionAr?: string
   auditTypeId: number
   auditTypeName: string
-  auditTypeNameAr: string
-  departmentId: string
-  departmentName: string
-  departmentNameAr: string
+  auditTypeNameAr?: string
+  templateId?: string
+  templateName?: string
+  templateNameAr?: string
+  departmentId?: string
+  departmentName?: string
+  departmentNameAr?: string
+  auditorIds?: string[]
+  auditorNames?: string[]
+  externalAuditorIds?: string[]
+  externalAuditorNames?: string[]
   auditDate: string
-  status: string
+  status: string | number
   statusName: string
-  statusNameAr: string
-  statusColor: string
+  statusNameAr?: string
+  statusColor?: string
+  isAuditorSigned?: boolean
   createdAt: string
-  findings?: AuditFindingItemModel[]
+  createdByName?: string
+  findings?: TemplateFindingItemModel[]
 }
 
 export interface AuditListResponse {
@@ -56,9 +65,11 @@ export interface AuditDataType extends AuditListItemDTO {
   findings: AuditFinding[]
 }
 
+/** Runtime audit execution finding (workflow, assignment, approval). POST /Audits/findings */
 export interface AuditFinding {
   id: string
   auditId: string
+  /** References a predefined template/library finding when selected from template. */
   findingId?: string
   finding: string
   findingAr?: string
@@ -67,13 +78,20 @@ export interface AuditFinding {
   correctiveAction?: string
   correctiveActionAr?: string
   dueDate?: string
-  status: string
+  status: string | number
   statusName: string
-  statusColor: string
+  statusNameAr?: string
+  statusColor?: string
   assignedToUserId?: string
   assignedToUserName?: string
   assignedToDepartmentId?: string
   assignedToDepartmentName?: string
+  note?: string
+  noteAr?: string
+  attachmentUrl?: string | null
+  result?: string | null
+  /** Client-only: template row from audit GET not yet posted as runtime finding. */
+  isTemplateSnapshot?: boolean
 }
 
 export interface AuditFindingListResponse {
@@ -95,7 +113,7 @@ export interface CreateAuditModel {
   auditDate: string
   departmentId?: string
   auditorIds?: string[]
-  findings?: AuditFindingItemModel[]
+  findings?: TemplateFindingItemModel[]
 }
 
 export interface UpdateAuditModel {
@@ -109,20 +127,12 @@ export interface UpdateAuditModel {
   departmentId: string
   auditorIds: string[]
   externalAuditorIds: string[]
-  findings?: AuditFindingItemModel[]
+  findings?: TemplateFindingItemModel[]
   status: string
 }
 
-export interface CreateAuditTemplateModel {
-  name: string
-  nameAr?: string
-  description?: string
-  descriptionAr?: string
-  auditTypeId: number
-  findings?: AuditFindingItemModel[]
-}
-
-export interface AuditFindingItemModel {
+/** Predefined issue/recommendation inside a template — NOT a runtime workflow finding. */
+export interface TemplateFindingItemModel {
   id?: string
   finding: string
   findingAr?: string
@@ -130,7 +140,11 @@ export interface AuditFindingItemModel {
   recommendationAr?: string
 }
 
-export interface AuditFindingLookupItem {
+/** @deprecated Use TemplateFindingItemModel — kept for backward compatibility. */
+export type AuditFindingItemModel = TemplateFindingItemModel
+
+/** Item from the predefined findings library (aggregated from templates). */
+export interface TemplateFindingLookupItem {
   id: string
   finding: string
   findingAr?: string
@@ -138,14 +152,28 @@ export interface AuditFindingLookupItem {
   recommendationAr?: string
 }
 
-export interface AuditFindingLookupResponse {
-  items: AuditFindingLookupItem[]
+/** @deprecated Use TemplateFindingLookupItem */
+export type AuditFindingLookupItem = TemplateFindingLookupItem
+
+export interface TemplateFindingLookupResponse {
+  items: TemplateFindingLookupItem[]
   totalCount: number
   page: number
   pageSize: number
   totalPages: number
-  hasPreviousPage: boolean
-  hasNextPage: boolean
+}
+
+/** @deprecated Runtime findings use AuditFindingListResponse */
+export type AuditFindingLookupResponse = TemplateFindingLookupResponse
+
+export interface CreateAuditTemplateModel {
+  name: string
+  nameAr?: string
+  description?: string
+  descriptionAr?: string
+  auditTypeId: number
+  /** API field name; these are template/predefined findings, not runtime findings. */
+  findings?: TemplateFindingItemModel[]
 }
 
 export interface UpdateAuditTemplateModel extends CreateAuditTemplateModel {
@@ -180,13 +208,14 @@ export interface AuditTemplateListItemDTO {
   id: string
   name: string
   nameAr: string
-  description: string
-  descriptionAr: string
+  description: string | null
+  descriptionAr: string | null
   auditTypeId: number
   auditTypeName: string
   auditTypeNameAr: string
+  findings?: TemplateFindingItemModel[]
   isActive: boolean
-  createdByName: string
+  createdByName: string | null
   createdAt: string
 }
 
@@ -199,9 +228,20 @@ export interface AuditTemplatesResponse {
 }
 
 export interface AuditTemplateDetailsDTO extends AuditTemplateListItemDTO {
-  findings?: AuditFindingItemModel[]
+  findings?: TemplateFindingItemModel[]
 }
 
+export interface CreateAuditFromTemplateModel {
+  templateId: string
+  auditDate: string
+  /** Present when assigning by department — omit (do not send "") when assigning auditors only. */
+  departmentId?: string
+  /** Present when assigning by auditors — omit when assigning department only. */
+  auditorIds?: string[]
+  externalAuditorIds?: string[]
+}
+
+/** Create runtime finding — POST /Audits/findings */
 export interface CreateAuditFindingModel {
   auditId: string
   findingId?: string

@@ -195,6 +195,7 @@ export const ENDPOINT_PATHS = {
       },
       findings: {
         base: '/Audits/findings',
+        byAuditId: (auditId: string) => `/Audits/${auditId}/findings`,
         paged: '/Audits/findings/paged',
         myFindings: '/Audits/my-findings/paged',
         approve: (id: string) => `/Audits/findings/${id}/approve`,

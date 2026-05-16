@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 
 import { useAuditDetail } from '../AuditDetailContext'
+import { isAuditStatus } from '../utils/auditStatus'
 
 const InfoItem = ({
   icon: Icon,
@@ -120,7 +121,11 @@ const AuditOverview = () => {
             icon={ShieldCheck}
             label={isAr ? 'الحالة' : 'Status'}
             value={isAr ? audit.statusNameAr : audit.statusName}
-            color={audit.status === 'Completed' || audit.status === 'Closed' ? 'success' : 'warning'}
+            color={
+              isAuditStatus(audit.status, audit.statusName, 'completed', 'closed', 'signed')
+                ? 'success'
+                : 'warning'
+            }
           />
           <InfoItem
             icon={Clock}
