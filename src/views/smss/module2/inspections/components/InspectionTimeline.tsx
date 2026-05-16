@@ -1,17 +1,9 @@
 import React from 'react'
-import { Box, Typography, Card, CardContent, Avatar, Chip, Paper, Divider, Fade, useMediaQuery } from '@mui/material'
-import {
-  PlayCircle,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  Calendar,
-  User,
-  FileText,
-  CheckCircle,
-  Activity
-} from 'lucide-react'
-import { useTheme, alpha } from '@mui/material/styles'
+
+import { Box, Typography, Avatar, Chip, Paper, Fade } from '@mui/material'
+import { alpha, useTheme } from '@mui/material/styles'
+import { PlayCircle, CheckCircle2, AlertTriangle, FileText, Activity, CheckCircle, Calendar, Clock } from 'lucide-react'
+
 import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
 
 interface InspectionTimelineProps {
@@ -25,15 +17,15 @@ type TimelinePaletteColor = 'primary' | 'success' | 'info' | 'warning'
 
 const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }) => {
   const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
-  // Timeline event configuration
+  /** Timeline event configuration */
   const timelineEvents = [
     {
       key: 'created',
       icon: FileText,
-      color: 'primary',
+      color: 'primary' as const,
       title: t?.detail?.timeline?.created ?? 'Inspection Created',
+
       // Chip label uses the translated title — never the palette key
       chipLabel: t?.detail?.timeline?.created ?? 'Created',
       timestamp: data?.createdAt,
@@ -52,7 +44,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
     {
       key: 'started',
       icon: PlayCircle,
-      color: 'success',
+      color: 'success' as const,
       title: t?.detail?.timeline?.executionStarted ?? 'Execution Started',
       chipLabel: t?.detail?.timeline?.executionStarted ?? 'Started',
       timestamp: data?.startTime,
@@ -70,7 +62,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
     {
       key: 'completed',
       icon: CheckCircle2,
-      color: 'info',
+      color: 'info' as const,
       title: t?.detail?.timeline?.executionCompleted ?? 'Execution Completed',
       chipLabel: t?.detail?.timeline?.executionCompleted ?? 'Completed',
       timestamp: data?.endTime,
@@ -87,11 +79,11 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
     {
       key: 'findings',
       icon: AlertTriangle,
-      color: 'warning',
+      color: 'warning' as const,
       title: t?.detail?.timeline?.findingsIdentified ?? 'Findings Identified',
       chipLabel: t?.detail?.timeline?.findingsIdentified ?? 'Findings',
       timestamp: data?.findings?.[0]?.createdAt,
-      condition: data?.findings && data.findings.length > 0,
+      condition: !!(data?.findings && data.findings.length > 0),
       content: {
         description: (
           t?.detail?.timeline?.findingsDescription ?? '{count} findings identified requiring corrective actions'
@@ -117,7 +109,8 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
 
   const TimelineEventCard = ({ event, index }: { event: (typeof timelineEvents)[0]; index: number }) => {
     const Icon = event.icon
-    const isLast = index === timelineEvents.filter(e => e.condition).length - 1
+    const filteredEvents = timelineEvents.filter(e => e.condition)
+    const isLast = index === filteredEvents.length - 1
     const accentMain = theme.palette[event.color as TimelinePaletteColor].main
 
     return (
@@ -328,6 +321,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
       {/* Enhanced header section */}
       <Box sx={{ mb: 6, textAlign: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, mb: 2 }}>
+          {/* Enhanced header section */}
           <Activity size={28} style={{ color: theme.palette.primary.main }} />
           <Typography
             variant='h4'
@@ -366,6 +360,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
             ))}
         </Box>
       ) : (
+
         /* Enhanced empty state */
         <Paper
           elevation={0}

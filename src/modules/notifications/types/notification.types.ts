@@ -13,6 +13,7 @@
  * All fields are optional — the backend may omit any of them.
  */
 export interface NotificationData {
+  AuditId?: string
   FindingId?: string
   ActionId?: string
   PolicyId?: string

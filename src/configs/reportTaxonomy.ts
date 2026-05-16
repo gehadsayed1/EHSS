@@ -30,6 +30,7 @@ export type ReportCategoryKey =
   | 'loto'
   | 'processSafety'
   | 'safetyBudget'
+  | 'audits'
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
@@ -37,22 +38,29 @@ export type ReportCategoryKey =
 export type ParameterFieldType = 'date' | 'number' | 'select' | 'text'
 
 export interface ReportDefinition {
+
   /** Unique code — used as stable identifier across UI and API mapping */
   code: string
+
   /** English display name */
   name: string
+
   /** Arabic display name */
   nameAr: string
+
   /** Parent category */
   category: ReportCategoryKey
+
   /**
    * Backend enum value for this report type.
    * Optional — left undefined until backend confirms the mapping.
    * Use mapReportCodeToApiType() to resolve.
    */
   apiType?: number
+
   /** Whether this report has a prebuilt endpoint */
   prebuiltKey?: string
+
   /**
    * Optional schema for dynamic form generation.
    * Keys are parameter names (e.g. 'StartDate'), values are field types.
@@ -64,12 +72,16 @@ export interface ReportDefinition {
 
 export interface ReportCategory {
   key: ReportCategoryKey
+
   /** English category name */
   name: string
+
   /** Arabic category name */
   nameAr: string
+
   /** Remix icon class */
   icon: string
+
   /** Accent color for UI */
   color: string
   reports: ReportDefinition[]
@@ -127,6 +139,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Full Employee Report',
         nameAr: 'تقرير الموظف (كامل)',
         category: 'employee',
+
         // Confirmed: prebuilt endpoint works
         prebuiltKey: 'employeeFull',
         parameterSchema: { DepartmentId: 'select' }
@@ -144,6 +157,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Equipment & Transport Drivers',
         nameAr: 'السائقين لمعدات الحركة والنقل',
         category: 'employee',
+
+
         // Confirmed: prebuilt endpoint works
         prebuiltKey: 'equipmentDrivers'
       },
@@ -152,6 +167,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Respiratory Equipment Users',
         nameAr: 'مستخدمي أجهزة التنفس',
         category: 'employee',
+
         // No direct match found in backend enum 0–26 — leave undefined until confirmed
         parameterSchema: { DepartmentId: 'select' }
       }
@@ -169,6 +185,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Incident Report — Full',
         nameAr: 'تقرير الحادث - التقرير كامل',
         category: 'incident',
+
         apiType: 5, // Confirmed: type=5 → IncidentAnalysis (prebuilt works)
         prebuiltKey: 'incidentAnalysis',
         parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
@@ -178,6 +195,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Incident Cost Reports',
         nameAr: 'تقارير تكلفة الحوادث',
         category: 'incident',
+
         // No direct match in backend enum 0–26 — leave undefined until confirmed
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       },
@@ -331,6 +349,7 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         code: 'CON_PERMITS',
         name: 'Contractor Work Permits',
         nameAr: 'تصاريح عمل المقاول',
+
         category: 'contractors',
         apiType: 19 // Confirmed: type=19 → ContractorPermits (not implemented yet)
       }
@@ -419,7 +438,8 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         name: 'Equipment Safety Register',
         nameAr: 'سجل سلامة المعدات',
         category: 'processSafety',
-        apiType: 25
+        apiType: 25,
+
         // Confirmed: type=25 → ProcessSafety (not implemented yet)
       }
     ]
@@ -438,6 +458,29 @@ export const REPORT_TAXONOMY: ReportCategory[] = [
         category: 'safetyBudget',
         apiType: 0,
         prebuiltKey: 'safetyBudget',
+        parameterSchema: { StartDate: 'date', EndDate: 'date' }
+      }
+    ]
+  },
+  {
+    key: 'audits',
+    name: 'Audits',
+    nameAr: 'المراجعات',
+    icon: 'ri-clipboard-check-line',
+    color: '#00E396',
+    reports: [
+      {
+        code: 'AUDIT_SUMMARY',
+        name: 'Audit Summary Report',
+        nameAr: 'تقرير ملخص المراجعة',
+        category: 'audits',
+        parameterSchema: { StartDate: 'date', EndDate: 'date', DepartmentId: 'select' }
+      },
+      {
+        code: 'AUDIT_FINDINGS',
+        name: 'Audit Findings Report',
+        nameAr: 'تقرير مخالفات المراجعة',
+        category: 'audits',
         parameterSchema: { StartDate: 'date', EndDate: 'date' }
       }
     ]

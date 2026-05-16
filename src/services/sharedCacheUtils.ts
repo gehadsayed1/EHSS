@@ -42,12 +42,15 @@ export async function getUsersCached(): Promise<User[]> {
 
   try {
     const data = await getUsers()
+
     usersCache = data
     usersCacheTs = Date.now()
-    return data
+
+return data
   } catch (err) {
     console.error('[SSR] getUsersCached failed', err)
-    return []
+
+return []
   }
 }
 
@@ -67,12 +70,15 @@ export async function getDepartmentsCached(): Promise<Department[]> {
     // TODO: Replace with non-paginated endpoint or backend-guaranteed full dataset
     const response = await axiosInstance.get('/Departments/paged?Page=1&PageSize=500')
     const data = response.data?.items ?? response.data ?? []
+
     departmentsCache = data
     departmentsCacheTs = Date.now()
-    return data
+
+return data
   } catch (err) {
     console.error('[SSR] getDepartmentsCached failed', err)
-    return []
+
+return []
   }
 }
 
@@ -90,12 +96,15 @@ export async function getSitesCached(): Promise<Site[]> {
 
   try {
     const data = await getSites()
+
     sitesCache = data
     sitesCacheTs = Date.now()
-    return data
+
+return data
   } catch (err) {
     console.error('[SSR] getSitesCached failed', err)
-    return []
+
+return []
   }
 }
 
@@ -113,12 +122,15 @@ export async function getActivitiesCached(): Promise<Activity[]> {
 
   try {
     const data = await getActivities()
+
     activitiesCache = data
     activitiesCacheTs = Date.now()
-    return data
+
+return data
   } catch (err) {
     console.error('[SSR] getActivitiesCached failed', err)
-    return []
+
+return []
   }
 }
 
@@ -152,12 +164,15 @@ export async function getLookupAllCached(): Promise<LookupAllResponse> {
 
   try {
     const data = await getLookupAll()
+
     lookupAllCache = data
     lookupAllCacheTs = Date.now()
-    return data
+
+return data
   } catch (err) {
     console.error('[getLookupAllCached] failed', err)
-    return { activities: [], cities: [], regions: [] }
+
+return { activities: [], cities: [], regions: [] }
   }
 }
 

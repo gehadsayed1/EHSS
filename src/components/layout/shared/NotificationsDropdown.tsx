@@ -92,6 +92,9 @@ const getAvatar = (params: {
   } else if (notificationType.includes('Incident')) {
     icon = 'ri-error-warning-line'
     color = 'error'
+  } else if (notificationType.includes('Audit') || notificationType.includes('Finding')) {
+    icon = 'ri-clipboard-check-line'
+    color = 'primary'
   }
 
   return (
