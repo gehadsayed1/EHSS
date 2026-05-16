@@ -43,11 +43,7 @@ interface Props {
   ssrTemplates?: ReportTemplate[]
 }
 
-const FORMAT_OPTIONS = [
-  { value: 0, label: 'PDF', icon: 'ri-file-pdf-line', color: '#FF4560', bg: '#FF456015' },
-  { value: 1, label: 'Excel', icon: 'ri-file-excel-line', color: '#00E396', bg: '#00E39615' },
-  { value: 2, label: 'CSV', icon: 'ri-file-text-line', color: '#008FFB', bg: '#008FFB15' }
-]
+const CSV_FORMAT = { value: 2, label: 'CSV', icon: 'ri-file-text-line', color: '#008FFB', bg: '#008FFB15' }
 
 const WIZARD_STEPS = ['Category', 'Report Type', 'Configure', 'Review']
 
@@ -188,7 +184,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
   const [selectedReport, setSelectedReport] = useState<ReportDefinition | null>(null)
   const [selectedTemplate, setSelectedTemplate] = useState<ReportTemplate | null>(null)
   const [allTemplates, setAllTemplates] = useState<ReportTemplate[]>(ssrTemplates)
-  const [format, setFormat] = useState<number>(0)
+  const format = 2
   const [title, setTitle] = useState('')
   const [parameters, setParameters] = useState<Record<string, string>>({})
   const [generating, setGenerating] = useState(false)
@@ -241,7 +237,6 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setSelectedTemplate(null)
     setParameters({})
     setTitle('')
-    setFormat(0)
     setStep(1)
   }
 
@@ -341,7 +336,6 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setSelectedTemplate(null)
     setParameters({})
     setTitle('')
-    setFormat(0)
   }
 
   // ─── Render ──────────────────────────────────────────────────────────────────
@@ -720,45 +714,6 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                   </Grid>
                 )}
 
-                {/* ── Output format ── */}
-                <Grid size={{ xs: 12 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                    <i className='ri-file-download-line' style={{ fontSize: 16, color: '#008FFB' }} />
-                    <Typography variant='body2' fontWeight={700}>
-                      Output Format
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', gap: 1.5 }}>
-                    {FORMAT_OPTIONS.map(f => (
-                      <Box
-                        key={f.value}
-                        onClick={() => setFormat(f.value)}
-                        sx={{
-                          flex: 1,
-                          p: 2,
-                          borderRadius: '12px',
-                          border: '1.5px solid',
-                          cursor: 'pointer',
-                          textAlign: 'center',
-                          transition: 'all 0.15s',
-                          borderColor: format === f.value ? f.color : 'divider',
-                          bgcolor: format === f.value ? f.bg : 'transparent',
-                          '&:hover': { borderColor: f.color }
-                        }}
-                      >
-                        <i className={f.icon} style={{ fontSize: 26, color: f.color }} />
-                        <Typography
-                          variant='caption'
-                          fontWeight={700}
-                          sx={{ display: 'block', mt: 0.5, color: format === f.value ? f.color : 'text.secondary' }}
-                        >
-                          {f.label}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                </Grid>
-
                 {/* ── Report title ── */}
                 <Grid size={{ xs: 12 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
@@ -904,10 +859,10 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         color: selectedTemplate ? '#008FFB' : 'text.secondary'
                       },
                       {
-                        icon: FORMAT_OPTIONS[format].icon,
+                        icon: CSV_FORMAT.icon,
                         label: 'Output Format',
-                        value: FORMAT_OPTIONS[format].label,
-                        color: FORMAT_OPTIONS[format].color
+                        value: CSV_FORMAT.label,
+                        color: CSV_FORMAT.color
                       },
                       {
                         icon: 'ri-text',
@@ -1030,21 +985,21 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         gap: 1.5,
                         p: 1.5,
                         borderRadius: '10px',
-                        bgcolor: `${FORMAT_OPTIONS[format].color}10`,
+                        bgcolor: `${CSV_FORMAT.color}10`,
                         border: '1px solid',
-                        borderColor: `${FORMAT_OPTIONS[format].color}30`
+                        borderColor: `${CSV_FORMAT.color}30`
                       }}
                     >
                       <i
-                        className={FORMAT_OPTIONS[format].icon}
-                        style={{ fontSize: 28, color: FORMAT_OPTIONS[format].color }}
+                        className={CSV_FORMAT.icon}
+                        style={{ fontSize: 28, color: CSV_FORMAT.color }}
                       />
                       <Box>
                         <Typography variant='caption' color='text.secondary'>
                           File format
                         </Typography>
-                        <Typography variant='body2' fontWeight={700} color={FORMAT_OPTIONS[format].color}>
-                          {FORMAT_OPTIONS[format].label} Document
+                        <Typography variant='body2' fontWeight={700} color={CSV_FORMAT.color}>
+                          {CSV_FORMAT.label} Document
                         </Typography>
                       </Box>
                     </Box>

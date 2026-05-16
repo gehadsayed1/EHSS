@@ -136,7 +136,8 @@ function formatToMime(format: number): string {
  * Callers should use `triggerDownload()` to initiate the browser download.
  */
 export async function generateReport(input: GenerateReportInput): Promise<GenerateReportResult> {
-  const { reportCode, parameters = {}, format = 0 } = input
+  const { reportCode, parameters = {} } = input
+  const format = 2 // CSV is the only supported format
 
   // Resolve apiType: prefer explicit value, then derive from taxonomy
   const apiType = input.apiType ?? (reportCode ? mapReportCodeToApiType(reportCode) : undefined)
