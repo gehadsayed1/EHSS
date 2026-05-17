@@ -78,6 +78,27 @@ export const deleteCorrectiveAction = async (id: string): Promise<void> => {
   await axiosInstance.delete(ENDPOINT_PATHS.incidents.correctiveActionById.replace('{id}', id))
 }
 
+export const getIncidentCorrectiveActions = async (incidentId: string): Promise<any[]> => {
+  const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionById.replace('{id}', incidentId))
+
+  return Array.isArray(response.data) ? response.data : response.data ? [response.data] : []
+}
+
+export type UpdateCorrectiveActionSimplePayload = {
+  id: string
+  description: string
+  descriptionAr: string
+  dueDate: string
+  priority: number
+}
+
+export const updateCorrectiveActionSimple = async (
+  id: string,
+  payload: UpdateCorrectiveActionSimplePayload
+): Promise<void> => {
+  await axiosInstance.put(ENDPOINT_PATHS.incidents.correctiveActionById.replace('{id}', id), payload)
+}
+
 export const completeCorrectiveAction = async (
   id: string,
   payload: { completionSignature: string; id?: string; actionNumber?: string }

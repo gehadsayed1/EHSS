@@ -52,6 +52,7 @@ import InvestigationsSection from './components/InvestigationsSection'
 import AssignOfficerModal from '@/components/ssmsComponents/incidents/AssignOfficerModal'
 import DecisionSection from './components/DecisionSection'
 import CorrectiveActionsSection from './components/CorrectiveActionsSection'
+import IncidentCorrectiveActionsTab from './components/IncidentCorrectiveActionsTab'
 import CloseIncidentModal from '@/components/ssmsComponents/incidents/CloseIncidentModal'
 
 type IncidentDetailsViewProps = {
@@ -219,13 +220,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         icon: 'ri-checkbox-circle-line',
         label: (dictionary['shared'] as any)?.CorrectiveActions || 'Corrective Actions',
         component: (
-          <CorrectiveActionsSection
-            incidentId={incident.id}
-            investigationTaskId={incident.investigations?.[0]?.id || ''}
-            locale={locale as string}
-            onExport={() => handleSectionExport('corrective-actions')}
-            exporting={exportingStates['corrective-actions']}
-          />
+          <IncidentCorrectiveActionsTab incidentId={incident.id} />
         )
       })
     }

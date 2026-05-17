@@ -64,7 +64,7 @@ export const getInvestigations = async ({
 }) => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.investigationsPaged, {
-      params: { incidentId, status, page, pageSize }
+      params: { incidentId, status, Page: page, PageSize: pageSize }
     })
 
     return response.data
@@ -144,8 +144,11 @@ export const uploadInvestigationAttachments = async (taskId: string, files: File
 
       formData.append('File', file)
 
+      if (description) {
+        formData.append('Description', description)
+      }
+
       return axiosInstance.post(ENDPOINT_PATHS.incidents.fieldAttachments.replace('{id}', taskId), formData, {
-        params: { Description: description },
         headers: { 'Content-Type': undefined }
       })
     })

@@ -26,7 +26,7 @@ import { getDepartments } from '@/services/departmentService'
 interface UserPickerProps {
   label: string
   value: string
-  onChange: (value: string, jobTitle?: string, id?: string) => void
+  onChange: (value: string, jobTitle?: string, id?: string, nameAr?: string, jobTitleAr?: string) => void
   error?: boolean
   helperText?: string
   locale?: string
@@ -120,7 +120,7 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale, disable
         }
       }
 
-      onChange(newUser.fullName, newUser.jobTitle, userId)
+      onChange(newUser.fullName, newUser.jobTitle, userId, newUser.fullNameAr, newUser.jobTitleAr)
       toast.success(locale === 'ar' ? 'تم تسجيل الموظف بنجاح' : 'Employee registered successfully')
       setRegisterOpen(false)
       setNewUser({
@@ -162,7 +162,7 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale, disable
           value={value || ''}
           onChange={(_, newValue) => {
             if (typeof newValue === 'object' && newValue !== null) {
-              onChange(newValue.fullName, newValue.jobTitle, newValue.id)
+              onChange(newValue.fullName, newValue.jobTitle, newValue.id, newValue.fullNameAr, newValue.jobTitleAr)
             } else if (typeof newValue === 'string') {
               onChange(newValue)
             }

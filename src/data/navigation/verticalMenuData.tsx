@@ -339,21 +339,24 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             {
               label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
               href: '/incidents/dashboard',
+              exactMatch: true,
               icon: 'ri-dashboard-line',
               color: MENU_COLORS.red
             },
-            {
-              label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
-              href: '/incidents',
-              icon: 'ri-list-check',
-              color: MENU_COLORS.red
-            },
-            {
-              label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
-              href: '/incidents/actions',
-              icon: 'ri-tools-line',
-              color: MENU_COLORS.red
-            }
+   {
+  label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
+  href: '/incidents',
+  exactMatch: true,
+  icon: 'ri-list-check',
+  color: MENU_COLORS.red
+},
+{
+  label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
+  href: '/incidents/actions',
+  icon: 'ri-tools-line',
+  color: MENU_COLORS.red
+  
+}
           ]
         },
 
