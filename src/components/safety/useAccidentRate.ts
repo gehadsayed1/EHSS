@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { AccidentRateSeverity, detectSeverity } from './severity'
 
 export interface AccidentRateRequest {
@@ -46,7 +47,7 @@ export const useAccidentRate = () => {
     try {
       // Use the real production API endpoint
       const response = await axiosInstance.post<AccidentRateResponse>(
-        'https://project.demo.uvix10.com/SSMS/api/AccidentRate/calculate',
+        ENDPOINT_PATHS.accidentRate.calculate,
         data
       )
 

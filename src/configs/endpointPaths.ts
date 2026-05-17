@@ -503,7 +503,7 @@ export const ENDPOINT_PATHS = {
   },
 
   accidentRate: {
-    calculate: 'https://project.demo.uvix10.com/SSMS/api/AccidentRate/calculate'
+    calculate: '/AccidentRate/calculate'
   },
 
   auditLogs: {
