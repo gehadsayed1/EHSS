@@ -65,9 +65,9 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { children, icon, prefix, suffix, permissionKey, ...rest } = subMenuItem
+        const { children, icon, prefix, suffix, permissionKey, color, ...rest } = subMenuItem
 
-        const Icon = icon ? <i className={icon} /> : null
+        const Icon = icon ? <i className={icon} style={{ color: color || 'inherit' }} /> : null
 
         const subMenuPrefix: ReactNode =
           prefix && (prefix as ChipProps).label ? (
@@ -99,14 +99,14 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
 
       // If the current item is neither a section nor a sub menu, return a MenuItem component
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { label, excludeLang, icon, prefix, suffix, permissionKey, ...rest } = menuItem
+      const { label, excludeLang, icon, prefix, suffix, permissionKey, color, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')
         ? rest.href
         : rest.href && (excludeLang ? rest.href : getLocalizedUrl(rest.href, locale as Locale))
 
-      const Icon = icon ? <i className={icon} /> : null
+      const Icon = icon ? <i className={icon} style={{ color: color || 'inherit' }} /> : null
 
       const menuItemPrefix: ReactNode =
         prefix && (prefix as ChipProps).label ? <Chip size='small' {...(prefix as ChipProps)} /> : (prefix as ReactNode)

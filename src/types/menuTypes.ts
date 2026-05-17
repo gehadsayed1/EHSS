@@ -28,6 +28,7 @@ export type VerticalMenuItemDataType = Omit<
     prefix?: ReactNode | ChipProps
     suffix?: ReactNode | ChipProps
     permissionKey?: string
+    color?: string
   }
 export type VerticalSubMenuDataType = Omit<VerticalSubMenuProps, 'children' | 'icon' | 'prefix' | 'suffix'> & {
   children: VerticalMenuDataType[]
@@ -35,6 +36,7 @@ export type VerticalSubMenuDataType = Omit<VerticalSubMenuProps, 'children' | 'i
   prefix?: ReactNode | ChipProps
   suffix?: ReactNode | ChipProps
   permissionKey?: string
+  color?: string
 }
 export type VerticalSectionDataType = Omit<VerticalMenuSectionProps, 'children'> & {
   isSection: boolean
