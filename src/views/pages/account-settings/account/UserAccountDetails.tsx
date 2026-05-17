@@ -37,16 +37,19 @@ const createSchema = (t: any) =>
   v.object({
     id: v.string(),
     fullName: v.pipe(v.string(), v.minLength(1, t.required)),
+    email: v.pipe(v.string(), v.minLength(1, t.required)),
     fullNameAr: v.pipe(v.string(), v.minLength(1, t.required)),
     departmentId: v.pipe(v.string(), v.minLength(1, t.required)),
     siteId: v.pipe(v.string(), v.minLength(1, t.required)),
     jobTitle: v.pipe(v.string(), v.minLength(1, t.required)),
     jobTitleAr: v.pipe(v.string(), v.minLength(1, t.required)),
     employeeId: v.pipe(v.string(), v.minLength(1, t.required)),
-    gender: v.number(),
+    gender: v.string(),
     phoneNumber: v.pipe(v.string(), v.minLength(1, t.required)),
+    phoneNumber2: v.union([v.literal(''), v.pipe(v.string(), v.minLength(1, t.required))]),
     isActive: v.boolean(),
-    roles: v.array(v.string())
+    roles: v.array(v.string()),
+    preferredLanguage: v.nullish(v.string())
   })
 
 /** 2. Inferred Type **/
@@ -66,10 +69,20 @@ const UserAccountDetails = ({ options, userData }: Props) => {
   const dictionary = useDictionary()
   const t = dictionary.userSettings
 
+  let preferredLanguage: any = [
+    {
+      value: 'ar',
+      label: 'عربي'
+    },
+    {
+      value: 'en',
+      label: 'English'
+    }
+  ]
   const params = useParams()
   const { lang: locale } = params
 
-  const user = useSelector(selectCurrentUser)?.user
+  const user = useSelector(selectCurrentUser)
 
   const [loading, setLoading] = useState(options ? false : true)
 
@@ -83,6 +96,7 @@ const UserAccountDetails = ({ options, userData }: Props) => {
     resolver: valibotResolver(createSchema(t)),
     defaultValues: {
       id: '',
+      email: '',
       fullName: '',
       fullNameAr: '',
       departmentId: '',
@@ -90,10 +104,12 @@ const UserAccountDetails = ({ options, userData }: Props) => {
       jobTitle: '',
       jobTitleAr: '',
       employeeId: '',
-      gender: 1,
+      gender: '0',
       phoneNumber: '',
+      phoneNumber2: '',
       isActive: true,
-      roles: []
+      roles: [],
+      preferredLanguage: ''
     }
   })
 
@@ -102,6 +118,8 @@ const UserAccountDetails = ({ options, userData }: Props) => {
     if (userData) {
       reset(userData)
     }
+
+    console.log(userData)
   }, [reset, userData])
 
   const onSubmit = async (data: UserFormData) => {
@@ -146,6 +164,22 @@ const UserAccountDetails = ({ options, userData }: Props) => {
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={5}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name='email'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    disabled
+                    label={t.email}
+                    error={!!errors.email}
+                    helperText={errors.email?.message}
+                  />
+                )}
+              />
+            </Grid>
             {/* Full Name En */}
             <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
@@ -181,6 +215,7 @@ const UserAccountDetails = ({ options, userData }: Props) => {
             </Grid>
 
             {/* Phone Number */}
+
             <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
                 name='phoneNumber'
@@ -189,9 +224,46 @@ const UserAccountDetails = ({ options, userData }: Props) => {
                   <TextField
                     {...field}
                     fullWidth
+                    type='number'
                     label={t.phoneNumber}
                     error={!!errors.phoneNumber}
                     helperText={errors.phoneNumber?.message}
+                    sx={{
+                      '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
+                        WebkitAppearance: 'none',
+                        margin: 0
+                      },
+
+                      '& input[type=number]': {
+                        MozAppearance: 'textfield'
+                      }
+                    }}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name='phoneNumber2'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    type='number'
+                    label={t.phoneNumber2}
+                    error={!!errors.phoneNumber2}
+                    helperText={errors.phoneNumber2?.message}
+                    sx={{
+                      '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
+                        WebkitAppearance: 'none',
+                        margin: 0
+                      },
+
+                      '& input[type=number]': {
+                        MozAppearance: 'textfield'
+                      }
+                    }}
                   />
                 )}
               />
@@ -318,8 +390,8 @@ const UserAccountDetails = ({ options, userData }: Props) => {
                 control={control}
                 render={({ field }) => (
                   <TextField {...field} select fullWidth label={t.gender}>
-                    <MenuItem value={0}>{t.male}</MenuItem>
-                    <MenuItem value={1}>{t.female}</MenuItem>
+                    <MenuItem value={'0'}>{t.male}</MenuItem>
+                    <MenuItem value={'1'}>{t.female}</MenuItem>
                   </TextField>
                 )}
               />
@@ -356,6 +428,36 @@ const UserAccountDetails = ({ options, userData }: Props) => {
               />
             </Grid>
 
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name='preferredLanguage'
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Autocomplete
+                    fullWidth
+                    options={preferredLanguage || []}
+                    getOptionLabel={option => (typeof option === 'string' ? option : option.label || option.name || '')}
+                    value={preferredLanguage?.find((lang: any) => lang.value === field.value) || null}
+                    onChange={(_, newValue) => {
+                      field.onChange(newValue ? newValue.value : '')
+                    }}
+                    renderOption={(props, option: any) => (
+                      <li {...props} key={option.value || option.id}>
+                        {option.label || option.name}
+                      </li>
+                    )}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        label={t.preferredLanguage || 'Preferred Language'}
+                        error={!!fieldState.error}
+                        helperText={fieldState.error?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
+            </Grid>
             {/* Actions */}
             <Grid size={{ xs: 12 }} className='flex gap-4'>
               <Button variant='contained' type='submit' disabled={isSubmitting} sx={{ minWidth: 120 }}>

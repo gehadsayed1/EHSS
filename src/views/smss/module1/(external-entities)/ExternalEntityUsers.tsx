@@ -400,7 +400,7 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
 
                         {/* 🏷 Title */}
                         <Typography variant='h5' fontWeight={700}>
-                          {tUsers.title + ' ' + (locale == 'ar' ? Entity?.nameAr : Entity?.name)}
+                          {tUsers.title + ' ' + (locale == 'ar' && Entity ? Entity?.nameAr : Entity?.name)}
                         </Typography>
                       </Box>
                     </Box>

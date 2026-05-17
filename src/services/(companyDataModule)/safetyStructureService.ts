@@ -49,6 +49,9 @@ export const employeeSafetyService = {
   getEmployeeRoles: (employeeId: string | number) => {
     return axiosInstance.get<EmployeeAssignment[]>(`${EMPLOYEE_SAFETY_BASE_URL}/employee/${employeeId}`)
   },
+  getRoleEmployees: (roleId: string | number) => {
+    return axiosInstance.get<EmployeeAssignment[]>(`${EMPLOYEE_SAFETY_BASE_URL}/role/${roleId}/employees`)
+  },
 
   // get /api/EmployeeSafety/assignments/paged by roleid
   getEmployeesAssignmentPaged: (params: SafetyRolesParams) => {

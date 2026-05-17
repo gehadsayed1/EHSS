@@ -52,7 +52,7 @@ const createSchema = (t: any) =>
 const ChangePasswordCard = () => {
   const dictionary = useDictionary()
   const t = dictionary.userSettings
-  const user = useSelector(selectCurrentUser)?.user
+  const user = useSelector(selectCurrentUser)
 
   // States لظهور الباسورد
   const [isCurrentPasswordShown, setIsCurrentPasswordShown] = useState(false)

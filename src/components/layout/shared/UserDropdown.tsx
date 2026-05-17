@@ -32,6 +32,7 @@ import { useSettings } from '@core/hooks/useSettings'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -44,6 +45,8 @@ const BadgeContentSpan = styled('span')({
 })
 
 const UserDropdown = () => {
+  const dictionary = useDictionary()
+
   // States
   const [open, setOpen] = useState(false)
 
@@ -133,24 +136,24 @@ const UserDropdown = () => {
                   <Divider className='mlb-1' />
                   <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/register')}>
                     <i className='ri-user-3-line' />
-                    <Typography color='text.primary'>Add User</Typography>
+                    <Typography color='text.primary'>{dictionary.shared.addUser}</Typography>
                   </MenuItem>
                   <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/pages/user-profile')}>
                     <i className='ri-user-3-line' />
-                    <Typography color='text.primary'>My Profile</Typography>
+                    <Typography color='text.primary'>{dictionary.shared.profile}</Typography>
                   </MenuItem>
                   <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/pages/account-settings')}>
                     <i className='ri-settings-4-line' />
-                    <Typography color='text.primary'>Settings</Typography>
+                    <Typography color='text.primary'>{dictionary.shared.settings}</Typography>
                   </MenuItem>
-                  <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/pages/pricing')}>
+                  {/* <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/pages/pricing')}>
                     <i className='ri-money-dollar-circle-line' />
                     <Typography color='text.primary'>Pricing</Typography>
                   </MenuItem>
                   <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/pages/faq')}>
                     <i className='ri-question-line' />
                     <Typography color='text.primary'>FAQ</Typography>
-                  </MenuItem>
+                  </MenuItem> */}
                   <div className='flex items-center plb-2 pli-4'>
                     <Button
                       fullWidth
@@ -162,7 +165,7 @@ const UserDropdown = () => {
                       sx={{ '& .MuiButton-endIcon': { marginInlineStart: 1.5 } }}
                       suppressHydrationWarning
                     >
-                      Logout
+                      {dictionary.shared.logOut}
                     </Button>
                   </div>
                 </MenuList>

@@ -344,6 +344,10 @@
     }
   },
   "shared": {
+    "addUser": "Add User",
+    "myProfile": "My Profile",
+    "settings": "Settings",
+    "logOut": "Log Out",
     "clickToUpload": "Click to upload file",
     "next": "Next",
     "list ": "Programs List",
@@ -1973,7 +1977,9 @@
     "deleteAccount": "Delete Account",
     "deleteConfirmationLabel": "I confirm my account deactivation",
     "deleteErrorMessage": "Please confirm you want to delete account",
-    "deactivateBtn": "Deactivate Account"
+    "deactivateBtn": "Deactivate Account",
+    "phoneNumber2": "Second Phone Number",
+    "preferredLanguage": "Preferred Language"
   },
   "module_2": {
     "inspections": {
