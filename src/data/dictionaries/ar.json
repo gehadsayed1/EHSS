@@ -1,10 +1,11 @@
 {
   "navigation": {
-    "companyGlobalDashboard": "لوحة القياد الغامة للشركة",
+    "companyGlobalDashboard": "إحصائيات الشركة",
     "companyProfile": "ملف الشركة",
     "systemStatsDashboard": "لوحة إحصائيات النظام",
     "main": "الرئيسية",
     "dashboards": "لوحات القيادة",
+    "mainPage": "الصفحة الرئيسية",
     "crm": "إدارة علاقات العملاء",
     "analytics": "تحليلات",
     "eCommerce": "التجارة الإلكترونية",
