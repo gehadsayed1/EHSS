@@ -182,10 +182,18 @@ const DocumentCard = ({
               </IconButton>
             </Tooltip>
             <Tooltip title={dl?.download || 'تحميل'}>
-              <IconButton size='small' color='primary' onClick={() => onDownload(doc.id, doc.fileName)} disabled={isDownloading} sx={{ p: 0.5 }}>
-                {isDownloading
-                  ? <CircularProgress size={14} color='primary' />
-                  : <i className='ri-download-line text-sm' />}
+              <IconButton
+                size='small'
+                color='primary'
+                onClick={() => onDownload(doc.id, doc.fileName)}
+                disabled={isDownloading}
+                sx={{ p: 0.5 }}
+              >
+                {isDownloading ? (
+                  <CircularProgress size={14} color='primary' />
+                ) : (
+                  <i className='ri-download-line text-sm' />
+                )}
               </IconButton>
             </Tooltip>
             {canEdit && (
@@ -222,7 +230,7 @@ const DocumentLibrary = () => {
 
   const { hasPermission } = useAppPermission()
   const currentUser = useSelector(selectCurrentUser)
-  const currentUserId: string | undefined = currentUser?.user?.id
+  const currentUserId: string | undefined = currentUser?.user?.id ?? currentUser?.id
   const canUpload = hasPermission('DocumentLibrary.Upload')
   const canEdit = hasPermission('DocumentLibrary.Edit')
   const canDelete = hasPermission('DocumentLibrary.Delete')
@@ -295,10 +303,7 @@ const DocumentLibrary = () => {
   const currentCategory = currentCategoryId ? allCategories.find(c => c.id === currentCategoryId) : null
 
   // folders shown at current level
-  const visibleFolders: DocumentCategory[] =
-    navPath.length === 0
-      ? categories
-      : (currentCategory?.subCategories ?? [])
+  const visibleFolders: DocumentCategory[] = navPath.length === 0 ? categories : (currentCategory?.subCategories ?? [])
 
   // files shown at current level (only when inside a leaf or when searching)
   const isSearching = !!(searchTerm || filterType)
@@ -567,7 +572,9 @@ const DocumentLibrary = () => {
                   renderValue: (value: unknown) => {
                     if (!value)
                       return (
-                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>{dl?.filterByType || 'النوع'}</span>
+                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>
+                          {dl?.filterByType || 'النوع'}
+                        </span>
                       )
 
                     return value as string
@@ -849,7 +856,9 @@ const DocumentLibrary = () => {
         <DialogTitle sx={{ pb: 1 }}>
           <div className='flex items-center justify-between gap-2'>
             <div className='flex items-center gap-2 min-w-0'>
-              <i className={`${FILE_TYPE_ICON[viewDoc?.fileTypeName || 'Other'] || FILE_TYPE_ICON.Other} text-xl shrink-0`} />
+              <i
+                className={`${FILE_TYPE_ICON[viewDoc?.fileTypeName || 'Other'] || FILE_TYPE_ICON.Other} text-xl shrink-0`}
+              />
               <Typography variant='h6' noWrap sx={{ maxWidth: { xs: 200, sm: 400, md: 700 } }}>
                 {viewDoc ? (isAr ? viewDoc.fileNameAr || viewDoc.fileName : viewDoc.fileName) : ''}
               </Typography>
@@ -890,7 +899,7 @@ const DocumentLibrary = () => {
                   </video>
                 </div>
               )}
-              {(viewDoc.fileTypeName === 'Other' && viewBlobType.startsWith('audio/')) && (
+              {viewDoc.fileTypeName === 'Other' && viewBlobType.startsWith('audio/') && (
                 <div className='flex flex-col justify-center items-center p-8 gap-4' style={{ minHeight: 200 }}>
                   <i className='ri-music-line text-6xl text-primary' />
                   <Typography variant='subtitle1' color='text.secondary'>
@@ -904,7 +913,10 @@ const DocumentLibrary = () => {
               )}
               {(['Word', 'Excel'].includes(viewDoc.fileTypeName) ||
                 (viewDoc.fileTypeName === 'Other' && !viewBlobType.startsWith('audio/'))) && (
-                <div className='flex flex-col justify-center items-center p-10 gap-4 text-center' style={{ minHeight: 300 }}>
+                <div
+                  className='flex flex-col justify-center items-center p-10 gap-4 text-center'
+                  style={{ minHeight: 300 }}
+                >
                   <i className={`${FILE_TYPE_ICON[viewDoc.fileTypeName] || FILE_TYPE_ICON.Other} text-7xl`} />
                   <Typography variant='h6'>
                     {isAr ? viewDoc.fileNameAr || viewDoc.fileName : viewDoc.fileName}
@@ -917,9 +929,11 @@ const DocumentLibrary = () => {
                   <Button
                     variant='contained'
                     startIcon={
-                      downloadingId === viewDoc.id
-                        ? <CircularProgress size={14} color='inherit' />
-                        : <i className='ri-download-line' />
+                      downloadingId === viewDoc.id ? (
+                        <CircularProgress size={14} color='inherit' />
+                      ) : (
+                        <i className='ri-download-line' />
+                      )
                     }
                     disabled={downloadingId === viewDoc.id}
                     onClick={() => viewDoc && handleDownload(viewDoc.id, viewDoc.fileName)}
@@ -934,9 +948,11 @@ const DocumentLibrary = () => {
         <DialogActions>
           <Button
             startIcon={
-              downloadingId === viewDoc?.id
-                ? <CircularProgress size={14} color='inherit' />
-                : <i className='ri-download-line' />
+              downloadingId === viewDoc?.id ? (
+                <CircularProgress size={14} color='inherit' />
+              ) : (
+                <i className='ri-download-line' />
+              )
             }
             disabled={downloadingId === viewDoc?.id}
             onClick={() => viewDoc && handleDownload(viewDoc.id, viewDoc.fileName)}
