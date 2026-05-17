@@ -134,6 +134,10 @@
       "inspections-list": "Inspections List",
       "corrective-lists": "Corrective Lists",
       "audit_review": "Audit & Review",
+      "audits-list": "Audits",
+      "audit-templates": "Audit Templates",
+      "my-audit-findings": "My Findings",
+      "audit-settings": "Audit Types",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
       "environmental-cases-list": "Environmental Cases",
       "environmental-templates": "Case Templates",
@@ -167,7 +171,7 @@
     "module5_services": {
       "dashboard": "Dashboard",
       "generate_report": "Generate Report",
-      "reports_list": "Generated Reports",
+      "reports_list": "Reports List",
       "templates": "Templates",
       "schedules": "Schedules",
       "kpis": "KPIs",
@@ -2020,7 +2024,9 @@
         "inspection": "Inspection",
         "user": "User",
         "department": "Department",
-        "assign": "Assign"
+        "assign": "Assign",
+        "compliant": "Compliant",
+        "notCompliant": "Not Compliant"
       },
       "enums": {
         "status": {
@@ -2074,7 +2080,9 @@
           "inspector": "Inspector",
           "department": "Department",
           "type": "Type",
-          "fromDate": "From Date",
+      "typeFilter": "Report Type",
+      "allTypes": "All Types",
+      "fromDate": "From Date",
           "toDate": "To Date",
           "allStatuses": "All Statuses",
           "allInspectors": "All Inspectors",
@@ -5077,10 +5085,11 @@
       }
     },
     "list": {
-      "title": "Generated Reports",
+      "title": "Reports List",
       "subtitle": "reports total",
-      "generateButton": "Generate Report",
-      "searchPlaceholder": "Search reports…",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "clearFilters": "Clear filters",
       "noItems": "No reports found",
       "noItemsHint": "Generate your first report to see it here",
       "columns": {
@@ -5130,7 +5139,30 @@
         "endDate": "End Date",
         "departmentId": "Department",
         "locationId": "Location"
-      }
+      },
+      "step4": "Review",
+      "selectCategory": "Select a Report Category",
+      "selectCategoryHint": "Choose the domain that best matches the report you need",
+      "selectReportHint": "Select the specific report type you want to generate",
+      "configureHint": "Configure your report — choose a template, output format, and fill in the required fields",
+      "reviewTitle": "Review Your Report",
+      "reviewHint": "Confirm the details below, then click Generate to download your report",
+      "startOver": "Start Over",
+      "backToCategories": "Back to Categories",
+      "back": "Back",
+      "reviewReport": "Review Report",
+      "reportParameters": "Report Parameters",
+      "noTemplateRequired": "No template required",
+      "notSpecified": "Not specified",
+      "readyToGenerate": "Ready to generate?",
+      "generateHint": "Your report will be generated and downloaded automatically to your device.",
+      "fileFormat": "File format",
+      "csvDocument": "CSV Document",
+      "backToConfigure": "Back to Configure",
+      "ready": "Ready",
+      "reportCount": "{count} reports",
+      "reportCountSingular": "1 report",
+      "allLocations": "All Locations"
     },
     "templates": {
       "title": "Report Templates",
@@ -5310,21 +5342,105 @@
           "title": "Employee Full Report",
           "description": "Complete employee data export including all safety records"
         },
+        "employeeTraining": {
+          "title": "Employee Training",
+          "description": "Individual employee training records and history"
+        },
+        "scbaUsers": {
+          "title": "SCBA / Respirator Users",
+          "description": "Respiratory equipment users and certification records"
+        },
         "equipmentDrivers": {
           "title": "Equipment & Drivers",
           "description": "Equipment assignments and driver records export"
+        },
+        "incidentCost": {
+          "title": "Incident Cost",
+          "description": "Financial cost analysis of incidents and occurrences"
         },
         "openCorrectiveActions": {
           "title": "Open Corrective Actions",
           "description": "All open corrective actions requiring attention"
         },
+        "correctiveActionsAll": {
+          "title": "Corrective Actions — All",
+          "description": "Complete corrective actions register including resolved items"
+        },
         "incidentAnalysis": {
           "title": "Incident Analysis",
           "description": "Incident data analysis for the selected period"
         },
+        "chemicalExposure": {
+          "title": "Chemical Exposure",
+          "description": "Chemical exposure incidents and monitoring records"
+        },
+        "injuries": {
+          "title": "Injuries & Incidents",
+          "description": "Injury and incident occurrence records"
+        },
+        "infectiousDiseases": {
+          "title": "Infectious Diseases",
+          "description": "Infectious disease cases and tracking records"
+        },
+        "inspection": {
+          "title": "Inspections",
+          "description": "Safety inspection records and findings"
+        },
+        "investigation": {
+          "title": "Incident Investigations",
+          "description": "Incident investigation reports and outcomes"
+        },
+        "wasteManagement": {
+          "title": "Waste Management",
+          "description": "Waste tracking and disposal records"
+        },
         "completedTraining": {
           "title": "Completed Training",
           "description": "Training completion records and certificates"
+        },
+        "riskRegister": {
+          "title": "Risk Register",
+          "description": "Hazard register and risk assessment records"
+        },
+        "ppeInventory": {
+          "title": "PPE Inventory",
+          "description": "Personal protective equipment inventory and distribution"
+        },
+        "confinedSpacePermits": {
+          "title": "Confined Space Permits",
+          "description": "Confined space entry permits and records"
+        },
+        "contractorEvaluation": {
+          "title": "Contractor Evaluation",
+          "description": "Contractor performance and safety evaluation records"
+        },
+        "contractorPermits": {
+          "title": "Contractor Work Permits",
+          "description": "Contractor work permit records and history"
+        },
+        "hotWorkPermits": {
+          "title": "Hot Work Permits",
+          "description": "Hot work permit records and approvals"
+        },
+        "equipmentSafety": {
+          "title": "Equipment Safety",
+          "description": "Equipment safety inspection and maintenance records"
+        },
+        "jsaAnalysis": {
+          "title": "JSA Analysis",
+          "description": "Job safety analysis records and assessments"
+        },
+        "jsaTaskAnalysis": {
+          "title": "JSA Task Analysis",
+          "description": "Job safety task analysis and work procedure records"
+        },
+        "loto": {
+          "title": "Lockout / Tagout",
+          "description": "Lockout/tagout procedure records and compliance"
+        },
+        "processSafety": {
+          "title": "Process Safety",
+          "description": "Process safety management register and records"
         },
         "safetyBudget": {
           "title": "Safety Budget",
@@ -6891,6 +7007,291 @@
       "inspectorRequired": "Inspector is required",
       "checklistRequired": "Checklist is required",
       "equipmentRequired": "Equipment is required"
+    }
+  },
+  "auditModule": {
+    "common": {
+      "noResults": "No Results Found",
+      "noResultsHint": "Try adjusting your search or filter to find what you're looking for.",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "view": "View",
+      "save": "Save",
+      "add": "Add",
+      "create": "Create",
+      "update": "Update",
+      "close": "Close",
+      "back": "Back",
+      "print": "Print",
+      "export": "Export",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "confirmDeleteTitle": "Confirm Delete",
+      "confirmDeleteMessage": "Are you sure you want to delete this audit? This action cannot be undone.",
+      "deleteSuccess": "Audit deleted successfully",
+      "deleteFailed": "Failed to delete audit",
+      "createSuccess": "Created successfully",
+      "updateSuccess": "Updated successfully",
+      "saveFailed": "Failed to save",
+      "loadFailed": "Failed to load audits",
+      "notFound": "Audit not found",
+      "audit": "Audit"
+    },
+    "enums": {
+      "status": {
+        "1": "Open",
+        "2": "In Progress",
+        "3": "Scheduled",
+        "4": "Completed",
+        "5": "Closed",
+        "6": "Cancelled"
+      }
+    },
+    "table": {
+      "title": "Audits",
+      "filters": "Filters",
+      "search": "Search",
+      "addNew": "Add New Audit",
+      "noAudits": "No Audits Available",
+      "noAuditsHint": "Create your first audit to get started",
+      "columns": {
+        "number": "Number",
+        "type": "Audit type",
+        "template": "Template",
+        "department": "Department",
+        "auditors": "Auditors",
+        "findingsCount": "Findings",
+        "date": "Audit date",
+        "status": "Status",
+        "createdBy": "Created by",
+        "actions": "Actions"
+      },
+      "filter": {
+        "label": "Filters",
+        "searchLabel": "Search audits...",
+        "clearAll": "Clear All",
+        "status": "Status",
+        "auditor": "Auditor",
+        "type": "Type",
+        "fromDate": "From Date",
+        "toDate": "To Date",
+        "allStatuses": "All Statuses",
+        "allAuditors": "All Auditors",
+        "allTypes": "All Types"
+      },
+      "snackbar": {
+        "created": "Audit created successfully",
+        "updated": "Audit updated successfully",
+        "deleted": "Audit deleted successfully",
+        "loadFailed": "Failed to load audits"
+      }
+    },
+    "form": {
+      "addTitle": "Add New Audit",
+      "editTitle": "Edit Audit",
+      "fields": {
+        "number": "Audit Number",
+        "type": "Audit Type",
+        "location": "Location",
+        "auditor": "Auditor",
+        "date": "Audit Date",
+        "status": "Status",
+        "notes": "Notes",
+        "template": "Audit Template"
+      }
+    },
+    "createFromTemplate": {
+      "title": "Create Audit",
+      "sections": {
+        "template": "Template Selection",
+        "templateSubtitle": "Choose the audit template to clone structure from",
+        "assignment": "Assignment",
+        "assignmentSubtitle": "Assign the audit to a department or to specific users"
+      },
+      "assignDepartment": "Department",
+      "assignUsers": "Users",
+      "departmentRequired": "Department is required",
+      "auditorsRequired": "Select at least one user",
+      "internalAuditors": "Internal auditors",
+      "externalAuditors": "External auditors (optional)"
+    },
+    "settings": {
+      "types": {
+        "pageTitle": "Audit Types",
+        "pageSubtitle": "Manage audit classifications used in templates and runtime audits",
+        "name": "Name",
+        "description": "Description",
+        "validation": {
+          "nameRequired": "English name is required",
+          "nameArRequired": "Arabic name is required",
+          "nameEnglishOnly": "Use English letters and numbers only",
+          "nameArabicOnly": "Use Arabic letters and numbers only",
+          "descriptionEnglishOnly": "Description must be in English only",
+          "descriptionArabicOnly": "Description must be in Arabic only"
+        },
+        "addTitle": "Add Audit Type",
+        "editTitle": "Edit Audit Type",
+        "nameEn": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "descriptionEn": "Description (English)",
+        "descriptionAr": "Description (Arabic)",
+        "displayOrder": "Display Order",
+        "isActive": "Active",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "actions": "Actions",
+        "edit": "Edit",
+        "delete": "Delete",
+        "empty": "No audit types found",
+        "loadFailed": "Failed to load audit types",
+        "deleteSuccess": "Audit type deleted",
+        "deleteFailed": "Failed to delete audit type"
+      }
+    },
+    "templates": {
+      "title": "Audit Templates",
+      "add-new": "Add New Template",
+      "editTitle": "Edit Audit Template",
+      "search": "Search templates...",
+      "name": "Template Name",
+      "type": "Audit Type",
+      "source": "Source",
+      "columns": {
+        "name": "Template name",
+        "category": "Audit category",
+        "description": "Description",
+        "findingsCount": "Predefined findings",
+        "createdBy": "Created by",
+        "createdAt": "Created at"
+      },
+      "category": {
+        "listHint": "Administrative and technical templates with predefined findings",
+        "pickTitle": "Choose template audit category",
+        "pickSubtitle": "Safety managers create audit templates: administrative (procedures & policies) or technical (equipment & systems).",
+        "changeType": "Change category",
+        "typeMissing": "Audit type not found. Add Administrative or Technical type in audit type settings."
+      },
+      "created-by": "Created By",
+      "created-at": "Created At",
+      "status": "Status",
+      "active": "Active",
+      "not-active": "Not Active",
+      "actions": "Actions",
+      "delete-confirm-title": "Delete Template",
+      "delete-confirm-message": "Are you sure you want to delete template \"{name}\"?",
+      "loadFailed": "Failed to load audit templates",
+      "copyFromTemplate": "Copy from existing template (optional)",
+      "copyFromTemplateHint": "Pick a template to copy its type and predefined findings",
+      "details": {
+        "subtitle": "Audit template & predefined findings",
+        "backToList": "Back to templates",
+        "createdBy": "Created by",
+        "loadFailed": "Failed to load template details"
+      },
+      "addSubtitle": "Create a reusable audit template with predefined findings",
+      "editSubtitle": "Update the template and its predefined findings library",
+      "templateFindings": {
+        "sectionTitle": "Predefined Findings",
+        "sectionSubtitle": "Reusable issues and recommendations — not runtime audit findings",
+        "librarySearch": "Pick from predefined findings library",
+        "librarySearchPlaceholder": "Search predefined issues from other templates…",
+        "libraryEmpty": "No predefined findings in library — add a new predefined finding",
+        "addBlank": "Add predefined finding",
+        "addSelected": "Add selected",
+        "addNewType": "Add new type",
+        "addNewPredefined": "Add new predefined finding",
+        "empty": "No predefined findings added yet",
+        "itemTitle": "Predefined finding",
+        "issueLabel": "Issue",
+        "recommendationLabel": "Recommendation",
+        "minOneRequired": "Add at least one predefined finding",
+        "selectFirst": "Select a predefined finding first",
+        "completeItem": "Complete predefined finding #{n}",
+        "countInTemplate": "predefined findings"
+      }
+    },
+    "runtimeFindings": {
+      "tab": "Audit Findings",
+      "tabSubtitle": "Runtime findings & corrective actions workflow",
+      "recordedTitle": "Recorded Audit Findings",
+      "total": "Total runtime findings",
+      "columnFinding": "Finding",
+      "columnAssignee": "Assignee",
+      "columnDueDate": "Due Date",
+      "columnStatus": "Status",
+      "columnAttachments": "Attachments",
+      "columnSourceTemplate": "Template",
+      "checklistHint": "Execution flow: Checklist item → Pass/Fail/Observation → Finding → Corrective action → Completion → Approve/Reject",
+      "timelineRecorded": "findings recorded",
+      "add": {
+        "button": "Add Finding",
+        "title": "Add Audit Finding",
+        "fromTemplate": "From template",
+        "custom": "Custom",
+        "templateLabel": "Template finding",
+        "selectTemplate": "Select a template finding",
+        "findingLabel": "Finding",
+        "recommendationLabel": "Recommendation",
+        "correctiveLabel": "Corrective action",
+        "dueDate": "Due date",
+        "cancel": "Cancel",
+        "submit": "Add",
+        "success": "Finding added successfully",
+        "error": "Failed to add finding"
+      },
+      "workflow": {
+        "title": "Finding Workflow Management",
+        "manage": "Manage workflow",
+        "notes": "Notes",
+        "attachment": "Attachment",
+        "materializeError": "Failed to activate template finding",
+        "assignSuccess": "Assigned successfully",
+        "assignError": "Assignment failed",
+        "completeSuccess": "Completed successfully",
+        "completeError": "Completion failed",
+        "approveSuccess": "Approved successfully",
+        "approveError": "Approval failed",
+        "rejectSuccess": "Rejected",
+        "rejectError": "Rejection failed"
+      }
+    },
+    "findings": {
+      "title": "Finding",
+      "searchPlaceholder": "Search findings by description or recommendation...",
+      "noFindings": "No findings assigned to you.",
+      "status": {
+        "open": "Open",
+        "inProgress": "In Progress",
+        "pendingApproval": "Pending Approval",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "corrector": {
+      "description": "Manage and complete findings assigned to you or your department",
+      "dialogTitle": "Complete Finding",
+      "correctiveAction": "Recommendation / Action",
+      "notes": "Completion Notes (English)",
+      "notesAr": "Completion Notes (Arabic)",
+      "notesPlaceholder": "Enter notes...",
+      "signatureRequired": "Digital Signature",
+      "confirmCompletion": "Submit"
+    }
+  },
+  "audit": {
+    "actions": {
+      "perform": "Perform Audit",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "messages": {
+      "loadFailed": "Failed to load audit data",
+      "uploading": "Uploading Answers...",
+      "finalizing": "Finalizing audit..."
     }
   }
 }

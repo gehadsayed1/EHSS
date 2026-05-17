@@ -23,7 +23,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import { triggerBlobDownload } from '@/services/reportService'
+import { triggerBlobDownloadAndOpen } from '@/services/reportService'
 import { generateReport } from '@/services/reportExecutionEngine'
 import type { PrebuiltReportKey } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
@@ -48,6 +48,22 @@ const PREBUILT_CARD_DEFS: PrebuiltCard[] = [
     hasDateRange: false
   },
   {
+    key: 'employeeTraining',
+    titleKey: 'employeeTraining',
+    descriptionKey: 'employeeTraining',
+    icon: 'ri-book-open-line',
+    color: '#008FFB',
+    hasDateRange: true
+  },
+  {
+    key: 'scbaUsers',
+    titleKey: 'scbaUsers',
+    descriptionKey: 'scbaUsers',
+    icon: 'ri-mask-line',
+    color: '#4A90D9',
+    hasDateRange: true
+  },
+  {
     key: 'equipmentDrivers',
     titleKey: 'equipmentDrivers',
     descriptionKey: 'equipmentDrivers',
@@ -56,10 +72,26 @@ const PREBUILT_CARD_DEFS: PrebuiltCard[] = [
     hasDateRange: false
   },
   {
+    key: 'incidentCost',
+    titleKey: 'incidentCost',
+    descriptionKey: 'incidentCost',
+    icon: 'ri-money-dollar-circle-line',
+    color: '#FF6B35',
+    hasDateRange: true
+  },
+  {
     key: 'openCorrectiveActions',
     titleKey: 'openCorrectiveActions',
     descriptionKey: 'openCorrectiveActions',
     icon: 'ri-refresh-line',
+    color: '#FEB019',
+    hasDateRange: true
+  },
+  {
+    key: 'correctiveActionsAll',
+    titleKey: 'correctiveActionsAll',
+    descriptionKey: 'correctiveActionsAll',
+    icon: 'ri-checklist-line',
     color: '#FEB019',
     hasDateRange: true
   },
@@ -72,11 +104,147 @@ const PREBUILT_CARD_DEFS: PrebuiltCard[] = [
     hasDateRange: true
   },
   {
+    key: 'chemicalExposure',
+    titleKey: 'chemicalExposure',
+    descriptionKey: 'chemicalExposure',
+    icon: 'ri-flask-line',
+    color: '#775DD0',
+    hasDateRange: true
+  },
+  {
+    key: 'injuries',
+    titleKey: 'injuries',
+    descriptionKey: 'injuries',
+    icon: 'ri-hospital-line',
+    color: '#FF4560',
+    hasDateRange: true
+  },
+  {
+    key: 'infectiousDiseases',
+    titleKey: 'infectiousDiseases',
+    descriptionKey: 'infectiousDiseases',
+    icon: 'ri-virus-line',
+    color: '#E91E63',
+    hasDateRange: true
+  },
+  {
+    key: 'inspection',
+    titleKey: 'inspection',
+    descriptionKey: 'inspection',
+    icon: 'ri-search-eye-line',
+    color: '#00B4D8',
+    hasDateRange: true
+  },
+  {
+    key: 'investigation',
+    titleKey: 'investigation',
+    descriptionKey: 'investigation',
+    icon: 'ri-find-replace-line',
+    color: '#FF6B35',
+    hasDateRange: true
+  },
+  {
+    key: 'wasteManagement',
+    titleKey: 'wasteManagement',
+    descriptionKey: 'wasteManagement',
+    icon: 'ri-delete-bin-line',
+    color: '#607D8B',
+    hasDateRange: true
+  },
+  {
     key: 'completedTraining',
     titleKey: 'completedTraining',
     descriptionKey: 'completedTraining',
     icon: 'ri-graduation-cap-line',
     color: '#775DD0',
+    hasDateRange: true
+  },
+  {
+    key: 'riskRegister',
+    titleKey: 'riskRegister',
+    descriptionKey: 'riskRegister',
+    icon: 'ri-alert-triangle-line',
+    color: '#775DD0',
+    hasDateRange: true
+  },
+  {
+    key: 'ppeInventory',
+    titleKey: 'ppeInventory',
+    descriptionKey: 'ppeInventory',
+    icon: 'ri-shield-user-line',
+    color: '#00E396',
+    hasDateRange: true
+  },
+  {
+    key: 'confinedSpacePermits',
+    titleKey: 'confinedSpacePermits',
+    descriptionKey: 'confinedSpacePermits',
+    icon: 'ri-door-closed-line',
+    color: '#00B4D8',
+    hasDateRange: true
+  },
+  {
+    key: 'contractorEvaluation',
+    titleKey: 'contractorEvaluation',
+    descriptionKey: 'contractorEvaluation',
+    icon: 'ri-star-line',
+    color: '#00E396',
+    hasDateRange: true
+  },
+  {
+    key: 'contractorPermits',
+    titleKey: 'contractorPermits',
+    descriptionKey: 'contractorPermits',
+    icon: 'ri-file-list-3-line',
+    color: '#00C897',
+    hasDateRange: true
+  },
+  {
+    key: 'hotWorkPermits',
+    titleKey: 'hotWorkPermits',
+    descriptionKey: 'hotWorkPermits',
+    icon: 'ri-fire-line',
+    color: '#FF4560',
+    hasDateRange: true
+  },
+  {
+    key: 'equipmentSafety',
+    titleKey: 'equipmentSafety',
+    descriptionKey: 'equipmentSafety',
+    icon: 'ri-tools-fill',
+    color: '#FF6B35',
+    hasDateRange: true
+  },
+  {
+    key: 'jsaAnalysis',
+    titleKey: 'jsaAnalysis',
+    descriptionKey: 'jsaAnalysis',
+    icon: 'ri-search-eye-line',
+    color: '#775DD0',
+    hasDateRange: true
+  },
+  {
+    key: 'jsaTaskAnalysis',
+    titleKey: 'jsaTaskAnalysis',
+    descriptionKey: 'jsaTaskAnalysis',
+    icon: 'ri-clipboard-line',
+    color: '#9B59B6',
+    hasDateRange: true
+  },
+  {
+    key: 'loto',
+    titleKey: 'loto',
+    descriptionKey: 'loto',
+    icon: 'ri-lock-2-line',
+    color: '#FEB019',
+    hasDateRange: true
+  },
+  {
+    key: 'processSafety',
+    titleKey: 'processSafety',
+    descriptionKey: 'processSafety',
+    icon: 'ri-settings-3-line',
+    color: '#00B4D8',
     hasDateRange: true
   },
   {
@@ -201,9 +369,10 @@ const PrebuiltReportsView = () => {
 
       const { blob, extension } = await generateReport({
         reportCode,
-        parameters: params
+        parameters: params,
+        format: 2
       })
-      triggerBlobDownload(blob, `${key}-report.${extension}`)
+      triggerBlobDownloadAndOpen(blob, `${key}-report.${extension}`)
       showSnackbar(t?.prebuilt?.snackbar?.success ?? 'Report downloaded successfully', 'success')
     } catch {
       showSnackbar(t?.prebuilt?.snackbar?.failed ?? 'Failed to download report. Please try again.', 'error')

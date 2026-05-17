@@ -187,30 +187,41 @@ export const ENDPOINT_PATHS = {
       cases: {
         /** GET /Environmental/cases/paged — paginated list */
         list: '/Environmental/cases/paged',
+
         /** GET /Environmental/cases — flat list */
         listFlat: '/Environmental/cases',
+
         /** GET /Environmental/cases/{id} — full detail */
         detail: (id: string) => `/Environmental/cases/${id}`,
+
         /** POST /Environmental/cases — template-based creation */
         create: '/Environmental/cases',
+
         /** PUT /Environmental/cases/{id} — update metadata */
         update: (id: string) => `/Environmental/cases/${id}`,
+
         /** POST /Environmental/cases/{id}/close — fails if any requirement not approved */
         close: (id: string) => `/Environmental/cases/${id}/close`,
+
         /** GET /Environmental/cases/generate-number — auto-generate case number */
         generateNumber: '/Environmental/cases/generate-number'
       },
       requirements: {
         /** GET /Environmental/cases/{caseId}/requirements/paged — paginated requirements */
         listByCasePaged: (caseId: string) => `/Environmental/cases/${caseId}/requirements/paged`,
+
         /** GET /Environmental/cases/{caseId}/requirements — all requirements for a case */
         listByCase: (caseId: string) => `/Environmental/cases/${caseId}/requirements`,
+
         /** GET /Environmental/requirements/{id} — single requirement detail */
         detail: (id: string) => `/Environmental/requirements/${id}`,
+
         /** PUT /Environmental/requirements/{id} — update assignment / due date */
         update: (id: string) => `/Environmental/requirements/${id}`,
+
         /** POST /Environmental/requirements/{id}/complete — employee execution */
         complete: (id: string) => `/Environmental/requirements/${id}/complete`,
+
         /** POST /Environmental/requirements/{id}/approve — manager approval OR rejection.
          *  Use isApproved: true for approval, isApproved: false + rejectionReason for rejection.
          *  There is NO separate /reject endpoint.
@@ -220,28 +231,38 @@ export const ENDPOINT_PATHS = {
       templates: {
         /** GET /Environmental/templates/paged — paginated admin list */
         listPaged: '/Environmental/templates/paged',
+
         /** GET /Environmental/templates — all active templates for case creation */
         list: '/Environmental/templates',
+
         /** GET /Environmental/templates/{id} — single template with predefined requirements */
         detail: (id: string) => `/Environmental/templates/${id}`,
+
         /** POST /Environmental/templates — create new template */
         create: '/Environmental/templates',
+
         /** PUT /Environmental/templates/{id} — update template */
         update: (id: string) => `/Environmental/templates/${id}`,
+
         /** DELETE /Environmental/templates/{id} — delete template */
         delete: (id: string) => `/Environmental/templates/${id}`
       },
       caseTypes: {
         /** GET /Environmental/case-types/paged — paginated admin list */
         listPaged: '/Environmental/case-types/paged',
+
         /** GET /Environmental/case-types — flat lookup list */
         list: '/Environmental/case-types',
+
         /** GET /Environmental/case-types/{id} */
         detail: (id: string) => `/Environmental/case-types/${id}`,
+
         /** POST /Environmental/case-types */
         create: '/Environmental/case-types',
+
         /** PUT /Environmental/case-types/{id} */
         update: (id: string) => `/Environmental/case-types/${id}`,
+
         /** DELETE /Environmental/case-types/{id} */
         delete: (id: string) => `/Environmental/case-types/${id}`
       },
@@ -252,6 +273,7 @@ export const ENDPOINT_PATHS = {
       statistics: {
         /** GET /Environmental/statistics — aggregate case + requirement counts */
         overview: '/Environmental/statistics',
+
         /** GET /Environmental/reports/overdue — overdue requirements report */
         overdue: '/Environmental/reports/overdue'
       },
@@ -259,6 +281,41 @@ export const ENDPOINT_PATHS = {
         /** POST /Environmental/upload — file upload for requirement completion attachments */
         file: '/Environmental/upload'
       }
+    },
+    audits: {
+      base: '/Audits',
+      paged: '/Audits/paged',
+      byId: (id: string | number) => `/Audits/${id}`,
+      start: (id: string | number) => `/Audits/${id}/start`,
+      complete: (id: string | number) => `/Audits/${id}/complete`,
+      sign: (id: string | number) => `/Audits/${id}/sign`,
+      close: (id: string | number) => `/Audits/${id}/close`,
+      fromTemplate: (templateId: string) => `/Audits/from-template/${templateId}`,
+      templates: {
+        base: '/Audits/templates',
+        paged: '/Audits/templates/paged',
+        all: '/Audits/templates/all',
+        byId: (id: string) => `/Audits/templates/${id}`
+      },
+      findings: {
+        base: '/Audits/findings',
+        byAuditId: (auditId: string) => `/Audits/${auditId}/findings`,
+        paged: '/Audits/findings/paged',
+        myFindings: '/Audits/my-findings/paged',
+        approve: (id: string) => `/Audits/findings/${id}/approve`,
+        reject: (id: string) => `/Audits/findings/${id}/reject`,
+        complete: (id: string) => `/Audits/findings/${id}/complete`,
+        assignUser: (findingId: string, userId: string) => `/Audits/findings/${findingId}/assign-user/${userId}`,
+        assignDepartment: (findingId: string, departmentId: string) => `/Audits/findings/${findingId}/assign-department/${departmentId}`
+      },
+      types: {
+        base: '/Audits/types',
+        byId: (id: number) => `/Audits/types/${id}`,
+        paged: '/Audits/types/paged'
+      },
+      upload: '/Audits/upload',
+      exportExcel: '/Audits/export/excel',
+      reportPdf: (id: string | number) => `/Audits/${id}/export/pdf`
     }
   },
 
@@ -298,6 +355,7 @@ export const ENDPOINT_PATHS = {
     read: (id: string) => `/Notifications/${id}/read`,
     readAll: '/Notifications/read-all'
   },
+
   // ── Equipment Module ─────────────────────────────────────────────────────────
   // SOURCE OF TRUTH for all /Equipment/* endpoints.
   // ALL services and server actions MUST import from here.
@@ -307,97 +365,134 @@ export const ENDPOINT_PATHS = {
     types: {
       /** GET /Equipment/types/paged — paginated admin list */
       listPaged: '/Equipment/types/paged',
+
       /** GET /Equipment/types — flat lookup list */
       list: '/Equipment/types',
+
       /** GET /Equipment/types/{id} */
       detail: (id: string) => `/Equipment/types/${id}`,
+
       /** POST /Equipment/types */
       create: '/Equipment/types',
+
       /** PUT /Equipment/types/{id} — full update */
       update: (id: string) => `/Equipment/types/${id}`,
+
       /** DELETE /Equipment/types/{id} */
       delete: (id: string) => `/Equipment/types/${id}`,
+
       /** PATCH /Equipment/types/{id}/toggle?isActive={boolean} — toggle only */
       toggle: (id: string, isActive: boolean) => `/Equipment/types/${id}/toggle?isActive=${isActive}`
     },
+
     // Equipment (Assets)
     assets: {
       /** GET /Equipment/paged — paginated list */
       listPaged: '/Equipment/paged',
+
       /** GET /Equipment — flat list */
       list: '/Equipment',
+
       /** GET /Equipment/{id} */
       detail: (id: string) => `/Equipment/${id}`,
+
       /** POST /Equipment */
       create: '/Equipment',
+
       /** PUT /Equipment/{id} — full update (NO PATCH for equipment) */
       update: (id: string) => `/Equipment/${id}`,
+
       /** DELETE /Equipment/{id} */
       delete: (id: string) => `/Equipment/${id}`,
+
       /** GET /Equipment/generate-number */
       generateNumber: '/Equipment/generate-number'
     },
+
     // Checklists
     checklists: {
       /** GET /Equipment/checklists/paged */
       listPaged: '/Equipment/checklists/paged',
+
       /** GET /Equipment/checklists */
       list: '/Equipment/checklists',
+
       /** GET /Equipment/checklists/{id} */
       detail: (id: string) => `/Equipment/checklists/${id}`,
+
       /** POST /Equipment/checklists */
       create: '/Equipment/checklists',
+
       /** PUT /Equipment/checklists/{id} */
       update: (id: string) => `/Equipment/checklists/${id}`,
+
       /** DELETE /Equipment/checklists/{id} */
       delete: (id: string) => `/Equipment/checklists/${id}`
     },
+
     // Inspections — create + read only (no patch/put)
     inspections: {
       /** GET /Equipment/inspections/paged */
       listPaged: '/Equipment/inspections/paged',
+
       /** GET /Equipment/inspections */
       list: '/Equipment/inspections',
+
       /** GET /Equipment/inspections/{id} */
       detail: (id: string) => `/Equipment/inspections/${id}`,
+
       /** POST /Equipment/inspections */
       create: '/Equipment/inspections'
     },
+
     // PPMs — create + complete action
     ppms: {
       /** GET /Equipment/ppms/paged */
       listPaged: '/Equipment/ppms/paged',
+
       /** GET /Equipment/ppms */
       list: '/Equipment/ppms',
+
       /** GET /Equipment/ppms/{id} */
       detail: (id: string) => `/Equipment/ppms/${id}`,
+
       /** POST /Equipment/ppms */
       create: '/Equipment/ppms',
+
       /** POST /Equipment/ppms/{id}/complete */
       complete: (id: string) => `/Equipment/ppms/${id}/complete`
     },
+
     // Calibrations — create + read only
     calibrations: {
       /** GET /Equipment/calibrations/paged */
       listPaged: '/Equipment/calibrations/paged',
+
       /** GET /Equipment/calibrations */
       list: '/Equipment/calibrations',
+
       /** GET /Equipment/calibrations/{id} */
       detail: (id: string) => `/Equipment/calibrations/${id}`,
+
       /** POST /Equipment/calibrations */
       create: '/Equipment/calibrations'
     },
+
     // Attachments — multipart upload + delete
     attachments: {
       /** GET /Equipment/{equipmentId}/attachments/paged */
       listPaged: (equipmentId: string) => `/Equipment/${equipmentId}/attachments/paged`,
+
       /** GET /Equipment/{equipmentId}/attachments */
       list: (equipmentId: string) => `/Equipment/${equipmentId}/attachments`,
+
       /** POST /Equipment/{equipmentId}/attachments — multipart/form-data */
       upload: (equipmentId: string) => `/Equipment/${equipmentId}/attachments`,
+
       /** DELETE /Equipment/attachments/{attachmentId} */
       delete: (attachmentId: string) => `/Equipment/attachments/${attachmentId}`
     },
+
     // Statistics
     statistics: {
       /** GET /Equipment/statistics */
@@ -430,6 +525,7 @@ export const ENDPOINT_PATHS = {
   reports: {
     statistics: '/Reports/statistics',
     list: '/Reports',
+    create: '/Reports',
     byId: (id: string) => `/Reports/${id}`,
     download: (id: string) => `/Reports/${id}/download`,
     generate: '/Reports/generate',
@@ -453,10 +549,31 @@ export const ENDPOINT_PATHS = {
     },
     prebuilt: {
       employeeFull: '/Reports/generate/employee-full',
+      employeeTraining: '/Reports/generate/employee-training',
+      scbaUsers: '/Reports/generate/scba-users',
       equipmentDrivers: '/Reports/generate/equipment-drivers',
+      incidentCost: '/Reports/generate/incident-cost',
       openCorrectiveActions: '/Reports/generate/open-corrective-actions',
+      correctiveActionsAll: '/Reports/generate/corrective-actions',
       incidentAnalysis: '/Reports/generate/incident-analysis',
+      chemicalExposure: '/Reports/generate/chemical-exposure',
+      injuries: '/Reports/generate/injuries',
+      infectiousDiseases: '/Reports/generate/infectious-diseases',
+      inspection: '/Reports/generate/inspection',
+      investigation: '/Reports/generate/investigation',
+      wasteManagement: '/Reports/generate/waste-management',
       completedTraining: '/Reports/generate/completed-training',
+      riskRegister: '/Reports/generate/risk-register',
+      ppeInventory: '/Reports/generate/ppe-inventory',
+      confinedSpacePermits: '/Reports/generate/confined-space-permits',
+      contractorEvaluation: '/Reports/generate/contractor-evaluation',
+      contractorPermits: '/Reports/generate/contractor-permits',
+      hotWorkPermits: '/Reports/generate/hot-work-permits',
+      equipmentSafety: '/Reports/generate/equipment-safety',
+      jsaAnalysis: '/Reports/generate/jsa-analysis',
+      jsaTaskAnalysis: '/Reports/generate/jsa-task-analysis',
+      loto: '/Reports/generate/loto',
+      processSafety: '/Reports/generate/process-safety',
       safetyBudget: '/Reports/generate/safety-budget'
     }
   }

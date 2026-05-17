@@ -1,0 +1,73 @@
+import { Box, Typography, Divider } from '@mui/material'
+import { format } from 'date-fns'
+import type { AuditDataType } from '@/services/operations-safety-services/audits/types'
+
+interface AuditReportHeaderProps {
+  audit: AuditDataType
+  locale?: string
+}
+
+const AuditReportHeader = ({ audit, locale = 'en' }: AuditReportHeaderProps) => {
+  const isRtl = locale === 'ar'
+  const logoSrc = '/images/logos/joelight.svg'
+
+  return (
+    <Box sx={{ mb: 6 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <img src={logoSrc} alt='EHSS Logo' style={{ height: 60, width: 'auto' }} />
+          <Divider orientation='vertical' flexItem sx={{ mx: 2, height: 40, borderRightWidth: 2, borderColor: '#1976d2' }} />
+          <Box>
+            <Typography variant='h5' sx={{ fontWeight: 800, color: '#1976d2', mb: 0.5 }}>
+              {audit.auditNumber}
+            </Typography>
+            <Typography variant='body2' sx={{ color: '#666666', fontWeight: 600 }}>
+              {isRtl ? 'تقرير مراجعة السلامة' : 'Safety Audit Report'}
+            </Typography>
+          </Box>
+        </Box>
+        <Box sx={{ textAlign: isRtl ? 'left' : 'right' }}>
+          <Typography variant='subtitle1' sx={{ fontWeight: 700, color: '#000000', mb: 0.5 }}>
+            {isRtl ? (audit.auditTypeNameAr || audit.auditTypeName) : audit.auditTypeName}
+          </Typography>
+          <Box sx={{
+            bgcolor: '#f5f5f5',
+            px: 1.5,
+            py: 0.2,
+            borderRadius: 0,
+            display: 'inline-block',
+            fontWeight: 800,
+            fontSize: '0.75rem',
+            color: '#1976d2',
+            border: '1px solid #1976d2'
+          }}>
+            {audit.statusName}
+          </Box>
+        </Box>
+      </Box>
+
+      <Box sx={{ display: 'flex', gap: 4, mb: 2 }}>
+        <Box>
+          <Typography variant='caption' display='block' sx={{ textTransform: 'uppercase', fontWeight: 700, color: '#666666' }}>
+            {isRtl ? 'التاريخ' : 'Date'}
+          </Typography>
+          <Typography variant='body2' sx={{ fontWeight: 600, color: '#000000' }}>
+            {audit.auditDate ? format(new Date(audit.auditDate), 'dd/MM/yyyy') : '-'}
+          </Typography>
+        </Box>
+        <Box>
+          <Typography variant='caption' display='block' sx={{ textTransform: 'uppercase', fontWeight: 700, color: '#666666' }}>
+            {isRtl ? 'القسم المسؤول' : 'Responsible Department'}
+          </Typography>
+          <Typography variant='body2' sx={{ fontWeight: 600, color: '#000000' }}>
+            {isRtl ? (audit.departmentNameAr || audit.departmentName) : audit.departmentName}
+          </Typography>
+        </Box>
+      </Box>
+
+      <Divider sx={{ borderBottomWidth: 2, borderColor: '#1976d2', opacity: 0.2 }} />
+    </Box>
+  )
+}
+
+export default AuditReportHeader

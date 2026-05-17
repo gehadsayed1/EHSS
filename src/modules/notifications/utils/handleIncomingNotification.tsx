@@ -22,10 +22,12 @@
  *   No SignalR imports — called after the message is already dispatched.
  */
 
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
+
 import { toast } from 'react-toastify'
+
 import { playNotificationSound } from './playNotificationSound'
 import type { NotificationItem, NotificationData } from '../types/notification.types'
-import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
 
 // ─── Burst limiter state ──────────────────────────────────────────────────────
 
@@ -68,7 +70,8 @@ function isOnNotificationsPage(): boolean {
 
 function getNotificationIcon(type: string): string {
   if (type.includes('CorrectiveAction') || type.includes('Finding')) return '✅'
-  if (type.includes('Inspection') || type.includes('Audit')) return '🔍'
+  if (type.includes('Inspection')) return '🔍'
+  if (type.includes('Audit')) return '📋'
   if (type.includes('SafetyPolicy') || type.includes('Policy')) return '🛡️'
   if (type.includes('Certificate') || type.includes('Training')) return '🏆'
   if (type.includes('Incident')) return '⚠️'
@@ -170,6 +173,7 @@ export function handleIncomingNotification(
   if (isOnNotificationsPage()) return
 
   const parsedData = parseNotificationData(notification.data)
+
   const clickUrl = parsedData.ClickUrl
     ? parsedData.ClickUrl.startsWith('/')
       ? parsedData.ClickUrl

@@ -51,5 +51,7 @@
     "tanstack"
   ],
   "typescript.autoClosingTags": false,
-  "editor.fontSize": 16
+  "editor.fontSize": 16,
+  "debug.allowBreakpointsEverywhere": true,
+  "files.autoGuessEncoding": true
 }

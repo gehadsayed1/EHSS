@@ -102,7 +102,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                     (dictionary['navigation'] as any)?.module2_services['work-permits-settings'] ||
                     'Work Permits Settings',
                   href: '/operations-safety/work-permits-settings',
-                  icon: 'ri-settings-4-line'
+                  icon: 'ri-settings-4-line',
+                  exactMatch: false,
+                  activeUrl: '/operations-safety/work-permits-settings'
                 }
               ]
             },
@@ -127,7 +129,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                 {
                   label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
                   href: '/operations-safety/settings',
-                  icon: 'ri-settings-4-line'
+                  icon: 'ri-settings-4-line',
+                  exactMatch: false,
+                  activeUrl: '/operations-safety/settings'
                 },
                 {
                   label:
@@ -140,8 +144,29 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.audit_review || 'Audit & Review',
-              href: '/operations-safety/audit-review',
-              icon: 'ri-file-search-line'
+              icon: 'ri-file-search-line',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['audit-settings'] || 'Audit Types',
+                  href: '/operations-safety/audits/settings',
+                  icon: 'ri-price-tag-3-line'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['audit-templates'] || 'Audit Templates',
+                  href: '/operations-safety/audits/templates',
+                  icon: 'ri-file-list-3-line'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['audits-list'] || 'Audits',
+                  href: '/operations-safety/audits',
+                  icon: 'ri-clipboard-line'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['my-audit-findings'] || 'My Findings',
+                  href: '/operations-safety/audits/my-findings',
+                  icon: 'ri-task-line'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',
@@ -313,7 +338,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-add-circle-line'
             },
             {
-              label: (dictionary['navigation'] as any)?.module5_services?.reports_list || 'Generated Reports',
+              label: (dictionary['navigation'] as any)?.module5_services?.reports_list || 'Reports List',
               href: '/reports/reports-list',
               icon: 'ri-file-list-3-line'
             },

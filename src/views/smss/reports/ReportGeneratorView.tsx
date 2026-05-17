@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useState } from 'react'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Card from '@mui/material/Card'
@@ -28,10 +29,14 @@ import Divider from '@mui/material/Divider'
 import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
+import { useTheme } from '@mui/material/styles'
+
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import { generateAndDownload, decodeArrayBufferError } from '@/services/reportExecutionEngine'
+import { createReport } from '@/services/reportService'
 import { validateGeneratorSelection } from '@/utils/reportValidation'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
@@ -43,13 +48,7 @@ interface Props {
   ssrTemplates?: ReportTemplate[]
 }
 
-const FORMAT_OPTIONS = [
-  { value: 0, label: 'PDF', icon: 'ri-file-pdf-line', color: '#FF4560', bg: '#FF456015' },
-  { value: 1, label: 'Excel', icon: 'ri-file-excel-line', color: '#00E396', bg: '#00E39615' },
-  { value: 2, label: 'CSV', icon: 'ri-file-text-line', color: '#008FFB', bg: '#008FFB15' }
-]
-
-const WIZARD_STEPS = ['Category', 'Report Type', 'Configure', 'Review']
+const CSV_FORMAT = { value: 2, label: 'CSV', icon: 'ri-file-text-line', color: '#008FFB', bg: '#008FFB15' }
 
 // ─── Dynamic field renderer ───────────────────────────────────────────────────
 
@@ -58,10 +57,13 @@ interface DynamicFieldProps {
   value: string
   onChange: (key: string, value: string) => void
   departments: Department[]
-  sites: Array<{ id: string; name: string }>
+  sites: Array<{ id: string; name: string; nameAr?: string }>
+  locale: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  t?: any
 }
 
-const DynamicField = ({ paramKey, value, onChange, departments, sites }: DynamicFieldProps) => {
+const DynamicField = ({ paramKey, value, onChange, departments, sites, locale, t }: DynamicFieldProps) => {
   const key = paramKey.toLowerCase()
   const label = paramKey.replace(/([A-Z])/g, ' $1').trim()
 
@@ -69,7 +71,7 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
     return (
       <TextField
         fullWidth
-        label='Start Date'
+        label={t?.generator?.fields?.startDate ?? 'Start Date'}
         type='date'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
@@ -78,11 +80,12 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
       />
     )
   }
+
   if (key === 'enddate') {
     return (
       <TextField
         fullWidth
-        label='End Date'
+        label={t?.generator?.fields?.endDate ?? 'End Date'}
         type='date'
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
@@ -91,45 +94,49 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
       />
     )
   }
+
   if (key === 'departmentid') {
     return (
       <TextField
         fullWidth
         select
-        label='Department'
+        label={t?.generator?.fields?.departmentId ?? 'Department'}
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
         size='small'
       >
-        <MenuItem value=''>All Departments</MenuItem>
+        <MenuItem value=''>{t?.common?.allDepartments ?? 'All Departments'}</MenuItem>
         {departments.map(d => (
           <MenuItem key={d.id} value={d.id}>
-            {d.name}
+            {locale === 'ar' && d.nameAr ? d.nameAr : d.name}
           </MenuItem>
         ))}
       </TextField>
     )
   }
+
   if (key === 'locationid') {
     return (
       <TextField
         fullWidth
         select
-        label='Location'
+        label={t?.generator?.fields?.locationId ?? 'Location'}
         value={value}
         onChange={e => onChange(paramKey, e.target.value)}
         size='small'
       >
-        <MenuItem value=''>All Locations</MenuItem>
+        <MenuItem value=''>{t?.generator?.allLocations ?? 'All Locations'}</MenuItem>
         {sites.map(s => (
           <MenuItem key={s.id} value={s.id}>
-            {s.name}
+            {locale === 'ar' && s.nameAr ? s.nameAr : s.name}
           </MenuItem>
         ))}
       </TextField>
     )
   }
-  return (
+
+  
+return (
     <TextField fullWidth label={label} value={value} onChange={e => onChange(paramKey, e.target.value)} size='small' />
   )
 }
@@ -139,17 +146,21 @@ const DynamicField = ({ paramKey, value, onChange, departments, sites }: Dynamic
 function resolveParamKeys(template: ReportTemplate | null, report: ReportDefinition | null): string[] {
   if (template?.requiredParameters?.length) return template.requiredParameters
   if (report?.parameterSchema) return Object.keys(report.parameterSchema)
-  return []
+  
+return []
 }
 
-function friendlyParamLabel(key: string): string {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function friendlyParamLabel(key: string, t?: any): string {
   const map: Record<string, string> = {
-    startdate: 'Start Date',
-    enddate: 'End Date',
-    departmentid: 'Department',
-    locationid: 'Location'
+    startdate: t?.generator?.fields?.startDate ?? 'Start Date',
+    enddate: t?.generator?.fields?.endDate ?? 'End Date',
+    departmentid: t?.generator?.fields?.departmentId ?? 'Department',
+    locationid: t?.generator?.fields?.locationId ?? 'Location'
   }
-  return map[key.toLowerCase()] ?? key.replace(/([A-Z])/g, ' $1').trim()
+
+  
+return map[key.toLowerCase()] ?? key.replace(/([A-Z])/g, ' $1').trim()
 }
 
 // ─── Step indicator ───────────────────────────────────────────────────────────
@@ -180,6 +191,9 @@ const WizardStepIcon = ({ step, active, completed }: { step: number; active: boo
 
 const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
   const t = useReportsTranslations()
+  const theme = useTheme()
+  const isRtl = theme.direction === 'rtl'
+  const wizardSteps = [t?.generator?.step1 ?? 'Category', t?.generator?.step2 ?? 'Report', t?.generator?.step3 ?? 'Parameters', t?.generator?.step4 ?? 'Review']
 
   // Wizard step: 0=Category, 1=Report, 2=Configure, 3=Review
   const [step, setStep] = useState(0)
@@ -188,12 +202,14 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
   const [selectedReport, setSelectedReport] = useState<ReportDefinition | null>(null)
   const [selectedTemplate, setSelectedTemplate] = useState<ReportTemplate | null>(null)
   const [allTemplates, setAllTemplates] = useState<ReportTemplate[]>(ssrTemplates)
-  const [format, setFormat] = useState<number>(0)
+  const format = 2
   const [title, setTitle] = useState('')
   const [parameters, setParameters] = useState<Record<string, string>>({})
   const [generating, setGenerating] = useState(false)
   const [departments, setDepartments] = useState<Department[]>([])
-  const [sites, setSites] = useState<Array<{ id: string; name: string }>>([])
+  const locale = useLocale()
+  const [sites, setSites] = useState<Array<{ id: string; name: string; nameAr?: string }>>([])
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -207,6 +223,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
         .get(ENDPOINT_PATHS.reports.templates.list, { params: { Page: 1, PageSize: 100, isActive: true } })
         .then(r => {
           const raw = r.data
+
           setAllTemplates(Array.isArray(raw) ? raw : (raw?.items ?? []))
         })
         .catch(() => {})
@@ -241,7 +258,6 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setSelectedTemplate(null)
     setParameters({})
     setTitle('')
-    setFormat(0)
     setStep(1)
   }
 
@@ -251,6 +267,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setTitle('')
     const paramKeys = report.parameterSchema ? Object.keys(report.parameterSchema) : []
     const initial: Record<string, string> = {}
+
     paramKeys.forEach(p => {
       initial[p] = ''
     })
@@ -259,25 +276,33 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     // Auto-select if exactly one template matches
     const matching =
       report.apiType !== undefined ? allTemplates.filter(tmpl => tmpl.type === report.apiType) : allTemplates
+
     if (matching.length === 1) {
       const tmpl = matching[0]
+
       setSelectedTemplate(tmpl)
       const tmplInitial: Record<string, string> = {}
+
       tmpl.requiredParameters?.forEach(p => {
         tmplInitial[p] = ''
       })
       setParameters(tmplInitial)
     }
+
     setStep(2)
   }
 
   const handleTemplateSelect = (template: ReportTemplate | null) => {
     setSelectedTemplate(template)
+
     if (!template) {
       setParameters({})
-      return
+      
+return
     }
+
     const initial: Record<string, string> = {}
+
     template.requiredParameters?.forEach(p => {
       initial[p] = ''
     })
@@ -291,7 +316,8 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
   const canProceedToReview = (): boolean => {
     if (!selectedReport) return false
     if (filteredTemplates.length > 0 && !selectedTemplate) return false
-    return true
+    
+return true
   }
 
   // ─── Generate ────────────────────────────────────────────────────────────────
@@ -301,16 +327,20 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
 
     if (selectedTemplate) {
       const validationError = validateGeneratorSelection(selectedTemplate, selectedReport)
+
       if (validationError) {
         setSnackbar({ open: true, message: validationError, severity: 'error' })
-        return
+        
+return
       }
     }
 
     setGenerating(true)
+
     try {
       const params: Record<string, unknown> = Object.fromEntries(Object.entries(parameters).filter(([, v]) => v !== ''))
       const baseName = title || selectedTemplate?.name || selectedReport.name || selectedReport.code
+
       await generateAndDownload(
         {
           reportCode: selectedReport.code,
@@ -321,12 +351,25 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
         },
         baseName
       )
-      setSnackbar({ open: true, message: 'Report generated and downloaded successfully', severity: 'success' })
+
+      await createReport({
+        type: selectedReport.apiType ?? 0,
+        title: title || selectedReport.name,
+        titleAr: title || selectedReport.nameAr,
+        startDate: (params.StartDate as string) || new Date().toISOString(),
+        endDate: (params.EndDate as string) || new Date().toISOString(),
+        departmentId: params.DepartmentId as string | undefined,
+        locationId: params.LocationId as string | undefined,
+        format
+      })
+
+      setSnackbar({ open: true, message: t?.generator?.snackbar?.success ?? 'Report generated and downloaded successfully', severity: 'success' })
     } catch (err) {
       const msg = decodeArrayBufferError(err)
+
       setSnackbar({
         open: true,
-        message: msg.startsWith('[ReportExecutionEngine]') ? 'This report type is not yet supported' : msg,
+        message: msg.startsWith('[ReportExecutionEngine]') ? (t?.generator?.snackbar?.unsupported ?? 'This report type is not yet supported') : msg,
         severity: 'error'
       })
     } finally {
@@ -341,7 +384,6 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
     setSelectedTemplate(null)
     setParameters({})
     setTitle('')
-    setFormat(0)
   }
 
   // ─── Render ──────────────────────────────────────────────────────────────────
@@ -366,10 +408,10 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
           </Box>
           <Box>
             <Typography variant='h5' fontWeight={700}>
-              Generate Report
+              {t?.generator?.title ?? 'Generate Report'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              Follow the steps to build and download your report
+              {t?.generator?.subtitle ?? 'Follow the steps to build and download your report'}
             </Typography>
           </Box>
         </Box>
@@ -381,7 +423,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
             onClick={handleReset}
             sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600 }}
           >
-            Start Over
+            {t?.generator?.startOver ?? 'Start Over'}
           </Button>
         )}
       </Box>
@@ -393,7 +435,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
       >
         <Box sx={{ px: { xs: 2, sm: 4 }, py: 3, bgcolor: 'action.hover' }}>
           <Stepper activeStep={step} alternativeLabel>
-            {WIZARD_STEPS.map((label, idx) => (
+            {wizardSteps.map((label, idx) => (
               <Step key={label} completed={idx < step}>
                 <StepLabel
                   StepIconComponent={() => (
@@ -423,10 +465,10 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
           {step === 0 && (
             <Box>
               <Typography variant='body1' fontWeight={600} sx={{ mb: 0.5 }}>
-                Select a Report Category
+                {t?.generator?.selectCategory ?? 'Select a Report Category'}
               </Typography>
               <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
-                Choose the domain that best matches the report you need
+                {t?.generator?.selectCategoryHint ?? 'Choose the domain that best matches the report you need'}
               </Typography>
               <Grid container spacing={2}>
                 {REPORT_TAXONOMY.map(cat => (
@@ -474,7 +516,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         {cat.nameAr}
                       </Typography>
                       <Chip
-                        label={`${cat.reports.length} report${cat.reports.length !== 1 ? 's' : ''}`}
+                        label={cat.reports.length === 1 ? (t?.generator?.reportCountSingular ?? '1 report') : (t?.generator?.reportCount?.replace('{count}', String(cat.reports.length)) ?? `${cat.reports.length} reports`)}
                         size='small'
                         sx={{
                           bgcolor: `${cat.color}15`,
@@ -515,7 +557,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                 </Typography>
               </Box>
               <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
-                Select the specific report type you want to generate
+                {t?.generator?.selectReportHint ?? 'Select the specific report type you want to generate'}
               </Typography>
               <Grid container spacing={2}>
                 {selectedCategory.reports.map(report => (
@@ -559,7 +601,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         />
                         {report.prebuiltKey && (
                           <Chip
-                            label='Ready'
+                            label={t?.generator?.ready ?? 'Ready'}
                             size='small'
                             color='success'
                             variant='outlined'
@@ -578,7 +620,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                           {Object.keys(report.parameterSchema).map(p => (
                             <Chip
                               key={p}
-                              label={friendlyParamLabel(p)}
+                              label={friendlyParamLabel(p, t)}
                               size='small'
                               variant='outlined'
                               sx={{ fontSize: '0.6rem', height: 18, color: 'text.secondary' }}
@@ -593,11 +635,11 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
               <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3 }}>
                 <Button
                   variant='outlined'
-                  startIcon={<i className='ri-arrow-left-line' />}
+                  startIcon={<i className={isRtl ? 'ri-arrow-right-line' : 'ri-arrow-left-line'} />}
                   onClick={() => goToStep(0)}
                   sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600 }}
                 >
-                  Back to Categories
+                  {t?.generator?.backToCategories ?? 'Back to Categories'}
                 </Button>
               </Box>
             </Box>
@@ -624,7 +666,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                 </Typography>
               </Box>
               <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
-                Configure your report — choose a template, output format, and fill in the required fields
+                {t?.generator?.configureHint ?? 'Configure your report — choose a template, output format, and fill in the required fields'}
               </Typography>
 
               <Grid container spacing={3}>
@@ -634,14 +676,14 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                       <i className='ri-file-list-3-line' style={{ fontSize: 16, color: '#008FFB' }} />
                       <Typography variant='body2' fontWeight={700}>
-                        Template
+                        {t?.generator?.templateLabel ?? 'Template'}
                       </Typography>
                       <Typography variant='caption' color='error.main' fontWeight={700}>
                         *
                       </Typography>
                       {!selectedTemplate && (
                         <Chip
-                          label='Required'
+                          label={t?.generator?.templateRequiredHint ?? 'Required'}
                           size='small'
                           color='warning'
                           variant='outlined'
@@ -652,7 +694,9 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                     <Grid container spacing={1.5}>
                       {filteredTemplates.map(tmpl => {
                         const isSelected = selectedTemplate?.id === tmpl.id
-                        return (
+
+                        
+return (
                           <Grid key={tmpl.id} size={{ xs: 12, sm: 6 }}>
                             <Box
                               onClick={() => handleTemplateSelect(isSelected ? null : tmpl)}
@@ -703,7 +747,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                                   {tmpl.requiredParameters.map(p => (
                                     <Chip
                                       key={p}
-                                      label={friendlyParamLabel(p)}
+                                      label={friendlyParamLabel(p, t)}
                                       size='small'
                                       variant='outlined'
                                       sx={{ fontSize: '0.6rem', height: 18, color: 'text.secondary' }}
@@ -720,60 +764,18 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                   </Grid>
                 )}
 
-                {/* ── Output format ── */}
-                <Grid size={{ xs: 12 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                    <i className='ri-file-download-line' style={{ fontSize: 16, color: '#008FFB' }} />
-                    <Typography variant='body2' fontWeight={700}>
-                      Output Format
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', gap: 1.5 }}>
-                    {FORMAT_OPTIONS.map(f => (
-                      <Box
-                        key={f.value}
-                        onClick={() => setFormat(f.value)}
-                        sx={{
-                          flex: 1,
-                          p: 2,
-                          borderRadius: '12px',
-                          border: '1.5px solid',
-                          cursor: 'pointer',
-                          textAlign: 'center',
-                          transition: 'all 0.15s',
-                          borderColor: format === f.value ? f.color : 'divider',
-                          bgcolor: format === f.value ? f.bg : 'transparent',
-                          '&:hover': { borderColor: f.color }
-                        }}
-                      >
-                        <i className={f.icon} style={{ fontSize: 26, color: f.color }} />
-                        <Typography
-                          variant='caption'
-                          fontWeight={700}
-                          sx={{ display: 'block', mt: 0.5, color: format === f.value ? f.color : 'text.secondary' }}
-                        >
-                          {f.label}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                </Grid>
-
                 {/* ── Report title ── */}
                 <Grid size={{ xs: 12 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                     <i className='ri-text' style={{ fontSize: 16, color: '#008FFB' }} />
                     <Typography variant='body2' fontWeight={700}>
-                      Report Title{' '}
-                      <Typography component='span' variant='caption' color='text.secondary'>
-                        (optional)
-                      </Typography>
+                      {t?.generator?.reportTitle ?? 'Report Title (optional)'}
                     </Typography>
                   </Box>
                   <TextField
                     fullWidth
                     size='small'
-                    placeholder={selectedTemplate?.name ?? selectedReport.name}
+                    placeholder={locale === 'ar' ? (selectedTemplate?.nameAr || selectedReport.nameAr || selectedTemplate?.name || selectedReport.name) : (selectedTemplate?.name || selectedReport.name)}
                     value={title}
                     onChange={e => setTitle(e.target.value)}
                     sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
@@ -786,7 +788,7 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                       <i className='ri-filter-3-line' style={{ fontSize: 16, color: '#008FFB' }} />
                       <Typography variant='body2' fontWeight={700}>
-                        Report Parameters
+                        {t?.generator?.reportParameters ?? 'Report Parameters'}
                       </Typography>
                     </Box>
                     <Grid container spacing={2}>
@@ -798,6 +800,8 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                             onChange={handleParamChange}
                             departments={departments}
                             sites={sites}
+                            locale={locale}
+                            t={t}
                           />
                         </Grid>
                       ))}
@@ -810,20 +814,20 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
                 <Button
                   variant='outlined'
-                  startIcon={<i className='ri-arrow-left-line' />}
+                  startIcon={<i className={isRtl ? 'ri-arrow-right-line' : 'ri-arrow-left-line'} />}
                   onClick={() => goToStep(1)}
                   sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600 }}
                 >
-                  Back
+                  {t?.generator?.back ?? 'Back'}
                 </Button>
                 <Button
                   variant='contained'
-                  endIcon={<i className='ri-arrow-right-line' />}
+                  endIcon={<i className={isRtl ? 'ri-arrow-left-line' : 'ri-arrow-right-line'} />}
                   disabled={!canProceedToReview()}
                   onClick={() => goToStep(3)}
                   sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600, px: 3 }}
                 >
-                  Review Report
+                  {t?.generator?.reviewReport ?? 'Review Report'}
                 </Button>
               </Box>
             </Box>
@@ -835,10 +839,10 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
           {step === 3 && selectedReport && selectedCategory && (
             <Box>
               <Typography variant='body1' fontWeight={700} sx={{ mb: 0.5 }}>
-                Review Your Report
+                {t?.generator?.reviewTitle ?? 'Review Your Report'}
               </Typography>
               <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
-                Confirm the details below, then click Generate to download your report
+                {t?.generator?.reviewHint ?? 'Confirm the details below, then click Generate to download your report'}
               </Typography>
 
               <Grid container spacing={2.5}>
@@ -895,23 +899,23 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                     {[
                       {
                         icon: 'ri-file-list-3-line',
-                        label: 'Template',
+                        label: t?.generator?.templateLabel ?? 'Template',
                         value: selectedTemplate
                           ? selectedTemplate.name
                           : filteredTemplates.length === 0
-                            ? 'No template required'
+                            ? (t?.generator?.noTemplateRequired ?? 'No template required')
                             : '—',
                         color: selectedTemplate ? '#008FFB' : 'text.secondary'
                       },
                       {
-                        icon: FORMAT_OPTIONS[format].icon,
-                        label: 'Output Format',
-                        value: FORMAT_OPTIONS[format].label,
-                        color: FORMAT_OPTIONS[format].color
+                        icon: CSV_FORMAT.icon,
+                        label: t?.generator?.outputFormat ?? 'Output Format',
+                        value: t?.enums?.format?.[String(CSV_FORMAT.value)] ?? CSV_FORMAT.label,
+                        color: CSV_FORMAT.color
                       },
                       {
                         icon: 'ri-text',
-                        label: 'Report Title',
+                        label: t?.generator?.reportTitle ?? 'Report Title',
                         value: title || selectedTemplate?.name || selectedReport.name,
                         color: 'text.primary'
                       }
@@ -968,25 +972,27 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                           fontWeight={600}
                           sx={{ display: 'block', mb: 1 }}
                         >
-                          Parameters
+                          {t?.generator?.reportParameters ?? 'Parameters'}
                         </Typography>
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
                           {activeParamKeys.map(key => {
                             const val = parameters[key]
-                            return (
+
+                            
+return (
                               <Box
                                 key={key}
                                 sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
                               >
                                 <Typography variant='caption' color='text.secondary'>
-                                  {friendlyParamLabel(key)}
+                                  {friendlyParamLabel(key, t)}
                                 </Typography>
                                 <Typography
                                   variant='caption'
                                   fontWeight={600}
                                   color={val ? 'text.primary' : 'text.disabled'}
                                 >
-                                  {val || 'Not specified'}
+                                  {val || (t?.generator?.notSpecified ?? 'Not specified')}
                                 </Typography>
                               </Box>
                             )
@@ -1013,10 +1019,10 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                   >
                     <Box>
                       <Typography variant='body2' fontWeight={700} sx={{ mb: 0.5 }}>
-                        Ready to generate?
+                        {t?.generator?.readyToGenerate ?? 'Ready to generate?'}
                       </Typography>
                       <Typography variant='caption' color='text.secondary'>
-                        Your report will be generated and downloaded automatically to your device.
+                        {t?.generator?.generateHint ?? 'Your report will be generated and downloaded automatically to your device.'}
                       </Typography>
                     </Box>
 
@@ -1030,21 +1036,21 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                         gap: 1.5,
                         p: 1.5,
                         borderRadius: '10px',
-                        bgcolor: `${FORMAT_OPTIONS[format].color}10`,
+                        bgcolor: `${CSV_FORMAT.color}10`,
                         border: '1px solid',
-                        borderColor: `${FORMAT_OPTIONS[format].color}30`
+                        borderColor: `${CSV_FORMAT.color}30`
                       }}
                     >
                       <i
-                        className={FORMAT_OPTIONS[format].icon}
-                        style={{ fontSize: 28, color: FORMAT_OPTIONS[format].color }}
+                        className={CSV_FORMAT.icon}
+                        style={{ fontSize: 28, color: CSV_FORMAT.color }}
                       />
                       <Box>
                         <Typography variant='caption' color='text.secondary'>
-                          File format
+                          {t?.generator?.fileFormat ?? 'File format'}
                         </Typography>
-                        <Typography variant='body2' fontWeight={700} color={FORMAT_OPTIONS[format].color}>
-                          {FORMAT_OPTIONS[format].label} Document
+                        <Typography variant='body2' fontWeight={700} color={CSV_FORMAT.color}>
+                          {t?.generator?.csvDocument ?? 'CSV Document'}
                         </Typography>
                       </Box>
                     </Box>
@@ -1071,17 +1077,17 @@ const ReportGeneratorView = ({ ssrTemplates = [] }: Props) => {
                           fontSize: '0.95rem'
                         }}
                       >
-                        {generating ? 'Generating…' : 'Generate & Download'}
+                        {generating ? (t?.common?.generating ?? 'Generating…') : (t?.generator?.generateButton ?? 'Generate & Download')}
                       </Button>
                       <Button
                         fullWidth
                         variant='outlined'
-                        startIcon={<i className='ri-arrow-left-line' />}
+                        startIcon={<i className={isRtl ? 'ri-arrow-right-line' : 'ri-arrow-left-line'} />}
                         onClick={() => goToStep(2)}
                         disabled={generating}
                         sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 600 }}
                       >
-                        Back to Configure
+                        {t?.generator?.backToConfigure ?? 'Back to Configure'}
                       </Button>
                     </Box>
                   </Box>

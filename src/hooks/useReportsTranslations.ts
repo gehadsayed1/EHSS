@@ -69,6 +69,11 @@ export interface ReportsDict {
     subtitle: string
     generateButton: string
     searchPlaceholder: string
+    typeFilter: string
+    allTypes: string
+    fromDate: string
+    toDate: string
+    clearFilters: string
     noItems: string
     noItemsHint: string
     columns: Record<string, string>
@@ -81,10 +86,32 @@ export interface ReportsDict {
     step1: string
     step2: string
     step3: string
+    step4: string
+    selectCategory: string
+    selectCategoryHint: string
+    selectReportHint: string
+    configureHint: string
+    reviewTitle: string
+    reviewHint: string
+    startOver: string
+    backToCategories: string
+    back: string
+    reviewReport: string
+    reportParameters: string
+    noTemplateRequired: string
+    notSpecified: string
+    readyToGenerate: string
+    generateHint: string
+    fileFormat: string
+    csvDocument: string
+    backToConfigure: string
+    ready: string
+    reportCount: string
+    reportCountSingular: string
+    allLocations: string
     noTemplates: string
     noTemplatesHint: string
     selectTemplateHint: string
-    selectReportHint: string
     templateOptional: string
     templateLabel: string
     templateRequiredHint: string

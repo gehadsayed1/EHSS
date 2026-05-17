@@ -133,7 +133,11 @@
       "inspection": "التفتيش",
       "inspections-list": "قائمة التفتيش",
       "corrective-lists": "قوائم التصحيح",
-      "audit_review": "المراجعة والتدقيق",
+      "audit_review": "التدقيق والمراجعة",
+      "audits-list": "المراجعات",
+      "audit-templates": "قوالب المراجعة",
+      "my-audit-findings": "ملاحظاتي",
+      "audit-settings": "أنواع المراجعة",
       "ehs_management": "السلامة البيئية والصحة المهنية",
       "environmental-cases-list": "الحالات البيئية والمهنية",
       "environmental-templates": "قوالب الحالات",
@@ -167,7 +171,7 @@
     "module5_services": {
       "dashboard": "لوحة التحكم",
       "generate_report": "إنشاء تقرير",
-      "reports_list": "التقارير المُنشأة",
+      "reports_list": "قائمة التقارير",
       "templates": "القوالب",
       "schedules": "الجداول الزمنية",
       "kpis": "مؤشرات الأداء",
@@ -2014,7 +2018,9 @@
         "inspection": "تفتيش",
         "user": "مستخدم",
         "department": "قسم",
-        "assign": "تعيين"
+        "assign": "تعيين",
+        "compliant": "مطابق",
+        "notCompliant": "غير مطابق"
       },
       "enums": {
         "status": {
@@ -2068,6 +2074,8 @@
           "inspector": "المفتش",
           "department": "القسم",
           "type": "النوع",
+          "typeFilter": "نوع التقرير",
+          "allTypes": "جميع الأنواع",
           "fromDate": "من تاريخ",
           "toDate": "إلى تاريخ",
           "allStatuses": "جميع الحالات",
@@ -5102,10 +5110,11 @@
       }
     },
     "list": {
-      "title": "التقارير المُنشأة",
+      "title": "قائمة التقارير",
       "subtitle": "تقرير إجمالاً",
-      "generateButton": "إنشاء تقرير",
-      "searchPlaceholder": "البحث في التقارير...",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "clearFilters": "مسح الفلاتر",
       "noItems": "لا توجد تقارير",
       "noItemsHint": "أنشئ أول تقرير لك لعرضه هنا",
       "columns": {
@@ -5155,7 +5164,30 @@
         "endDate": "تاريخ النهاية",
         "departmentId": "القسم",
         "locationId": "الموقع"
-      }
+      },
+      "step4": "المراجعة",
+      "selectCategory": "اختر فئة التقرير",
+      "selectCategoryHint": "اختر المجال الذي يناسب التقرير الذي تريده",
+      "selectReportHint": "اختر نوع التقرير المحدد الذي تريد إنشاءه",
+      "configureHint": "اضبط التقرير — اختر قالباً وصيغة الإخراج واملأ الحقول المطلوبة",
+      "reviewTitle": "راجع تقريرك",
+      "reviewHint": "تأكد من التفاصيل أدناه، ثم انقر إنشاء لتنزيل التقرير",
+      "startOver": "البدء من جديد",
+      "backToCategories": "العودة إلى الفئات",
+      "back": "رجوع",
+      "reviewReport": "مراجعة التقرير",
+      "reportParameters": "معاملات التقرير",
+      "noTemplateRequired": "لا حاجة لقالب",
+      "notSpecified": "غير محدد",
+      "readyToGenerate": "هل أنت مستعد للإنشاء؟",
+      "generateHint": "سيتم إنشاء التقرير وتنزيله تلقائياً على جهازك.",
+      "fileFormat": "صيغة الملف",
+      "csvDocument": "مستند CSV",
+      "backToConfigure": "العودة إلى الإعدادات",
+      "ready": "جاهز",
+      "reportCount": "{count} تقارير",
+      "reportCountSingular": "تقرير واحد",
+      "allLocations": "جميع المواقع"
     },
     "templates": {
       "title": "قوالب التقارير",
@@ -5335,21 +5367,105 @@
           "title": "تقرير الموظفين الكامل",
           "description": "تصدير شامل لبيانات الموظفين بما يشمل سجلات السلامة"
         },
+        "employeeTraining": {
+          "title": "تدريب الموظفين",
+          "description": "سجلات التدريب الفردي للموظفين وتاريخهم التدريبي"
+        },
+        "scbaUsers": {
+          "title": "مستخدمي أجهزة التنفس SCBA",
+          "description": "مستخدمو أجهزة التنفس وسجلات الشهادات"
+        },
         "equipmentDrivers": {
           "title": "المعدات والسائقون",
           "description": "تصدير تعيينات المعدات وسجلات السائقين"
+        },
+        "incidentCost": {
+          "title": "تكلفة الحوادث",
+          "description": "تحليل التكاليف المالية للحوادث والوقائع"
         },
         "openCorrectiveActions": {
           "title": "الإجراءات التصحيحية المفتوحة",
           "description": "جميع الإجراءات التصحيحية المفتوحة التي تستلزم الاهتمام"
         },
+        "correctiveActionsAll": {
+          "title": "الإجراءات التصحيحية - الكل",
+          "description": "سجل شامل للإجراءات التصحيحية يشمل العناصر المغلقة"
+        },
         "incidentAnalysis": {
           "title": "تحليل الحوادث",
           "description": "تحليل بيانات الحوادث للفترة المحددة"
         },
+        "chemicalExposure": {
+          "title": "التعرض الكيميائي",
+          "description": "حوادث التعرض الكيميائي وسجلات المراقبة"
+        },
+        "injuries": {
+          "title": "الإصابات والحوادث",
+          "description": "سجلات الإصابات ووقوع الحوادث"
+        },
+        "infectiousDiseases": {
+          "title": "الأمراض المعدية",
+          "description": "حالات الأمراض المعدية وسجلات التتبع"
+        },
+        "inspection": {
+          "title": "التفتيش",
+          "description": "سجلات التفتيش السلامة والنتائج"
+        },
+        "investigation": {
+          "title": "التحقيقات في الحوادث",
+          "description": "تقارير التحقيق في الحوادث والنتائج"
+        },
+        "wasteManagement": {
+          "title": "إدارة النفايات",
+          "description": "سجلات تتبع النفايات والتخلص منها"
+        },
         "completedTraining": {
           "title": "التدريب المكتمل",
           "description": "سجلات إتمام التدريب والشهادات"
+        },
+        "riskRegister": {
+          "title": "سجل المخاطر",
+          "description": "سجل المخاطر وتقييماتها"
+        },
+        "ppeInventory": {
+          "title": "مخزون معدات الحماية",
+          "description": "جرد معدات الحماية الشخصية وتوزيعها"
+        },
+        "confinedSpacePermits": {
+          "title": "تصاريح الأماكن المغلقة",
+          "description": "تصاريح دخول الأماكن المغلقة والسجلات"
+        },
+        "contractorEvaluation": {
+          "title": "تقييم المقاولين",
+          "description": "سجلات تقييم أداء وسلامة المقاولين"
+        },
+        "contractorPermits": {
+          "title": "تصاريح عمل المقاولين",
+          "description": "سجلات وتاريخ تصاريح عمل المقاولين"
+        },
+        "hotWorkPermits": {
+          "title": "تصاريح العمل الساخن",
+          "description": "سجلات وموافقات تصاريح العمل الساخن"
+        },
+        "equipmentSafety": {
+          "title": "سلامة المعدات",
+          "description": "سجلات فحص وصيانة سلامة المعدات"
+        },
+        "jsaAnalysis": {
+          "title": "تحليل السلامة الوظيفية",
+          "description": "سجلات تحليل السلامة الوظيفية والتقييمات"
+        },
+        "jsaTaskAnalysis": {
+          "title": "تحليل مهام السلامة",
+          "description": "سجلات تحليل مهام السلامة وإجراءات العمل"
+        },
+        "loto": {
+          "title": "الإغلاق والتعليم",
+          "description": "سجلات إجراءات الإغلاق والتعليم والامتثال"
+        },
+        "processSafety": {
+          "title": "سلامة العمليات",
+          "description": "سجل إدارة سلامة العمليات والسجلات"
         },
         "safetyBudget": {
           "title": "ميزانية السلامة",
@@ -6844,6 +6960,276 @@
       "inspectorRequired": "المفتش مطلوب",
       "checklistRequired": "قائمة التحقق مطلوبة",
       "equipmentRequired": "المعدة مطلوبة"
+    }
+  },
+  "auditModule": {
+    "common": {
+      "noResults": "لم يتم العثور على نتائج",
+      "noResultsHint": "حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.",
+      "refresh": "تحديث",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "view": "عرض",
+      "save": "حفظ",
+      "add": "إضافة",
+      "create": "إنشاء",
+      "update": "تحديث",
+      "close": "إغلاق",
+      "back": "رجوع",
+      "print": "طباعة",
+      "export": "تصدير",
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteMessage": "هل أنت متأكد من حذف هذه المراجعة؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleteSuccess": "تم حذف المراجعة بنجاح",
+      "deleteFailed": "فشل في حذف المراجعة",
+      "createSuccess": "تم الإنشاء بنجاح",
+      "updateSuccess": "تم التحديث بنجاح",
+      "saveFailed": "فشل في الحفظ",
+      "loadFailed": "فشل في تحميل المراجعات",
+      "notFound": "المراجعة غير موجودة",
+      "audit": "مراجعة"
+    },
+    "enums": {
+      "status": {
+        "1": "مفتوح",
+        "2": "قيد التنفيذ",
+        "3": "مجدول",
+        "4": "مكتمل",
+        "5": "مغلق",
+        "6": "ملغي"
+      }
+    },
+    "table": {
+      "title": "عمليات التدقيق",
+      "filters": "تصفية",
+      "search": "بحث",
+      "addNew": "إضافة عملية تدقيق جديدة",
+      "noAudits": "لا توجد عمليات تدقيق متاحة",
+      "noAuditsHint": "ابدأ بإنشاء أول عملية تدقيق",
+      "columns": {
+        "number": "الرقم",
+        "type": "نوع التدقيق",
+        "template": "القالب",
+        "department": "القسم",
+        "auditors": "المراجعون",
+        "findingsCount": "الملاحظات",
+        "date": "تاريخ المراجعة",
+        "status": "الحالة",
+        "createdBy": "أنشئ بواسطة",
+        "actions": "الإجراءات"
+      },
+      "filter": {
+        "label": "تصفيات",
+        "searchLabel": "البحث في عمليات التدقيق...",
+        "clearAll": "مسح الكل",
+        "status": "الحالة",
+        "auditor": "المدقق",
+        "type": "النوع",
+        "fromDate": "من تاريخ",
+        "toDate": "إلى تاريخ",
+        "allStatuses": "جميع الحالات",
+        "allAuditors": "جميع المدققين",
+        "allTypes": "جميع الأنواع"
+      },
+      "snackbar": {
+        "created": "تم إنشاء عملية التدقيق بنجاح",
+        "updated": "تم تحديث عملية التدقيق بنجاح",
+        "deleted": "تم حذف عملية التدقيق بنجاح",
+        "loadFailed": "فشل في تحميل عمليات التدقيق"
+      }
+    },
+    "form": {
+      "addTitle": "إضافة عملية تدقيق جديدة",
+      "editTitle": "تعديل عملية التدقيق",
+      "fields": {
+        "number": "رقم التدقيق",
+        "type": "نوع التدقيق",
+        "location": "الموقع",
+        "auditor": "المدقق",
+        "date": "تاريخ التدقيق",
+        "status": "الحالة",
+        "notes": "ملاحظات",
+        "template": "نموذج التدقيق"
+      }
+    },
+    "createFromTemplate": {
+      "title": "إنشاء مراجعة",
+      "sections": {
+        "template": "اختيار القالب",
+        "templateSubtitle": "اختر قالب المراجعة الذي سيتم نسخ بنوده",
+        "assignment": "التعيين",
+        "assignmentSubtitle": "عيّن المراجعة لقسم أو لمستخدمين محددين"
+      },
+      "assignDepartment": "قسم",
+      "assignUsers": "مستخدمون",
+      "departmentRequired": "القسم مطلوب",
+      "auditorsRequired": "اختر مستخدمًا واحدًا على الأقل",
+      "internalAuditors": "المراجعون الداخليون",
+      "externalAuditors": "المراجعون الخارجيون (اختياري)"
+    },
+    "settings": {
+      "types": {
+        "pageTitle": "أنواع المراجعة",
+        "pageSubtitle": "إدارة تصنيفات المراجعات المستخدمة في القوالب والمراجعات",
+        "name": "الاسم",
+        "description": "الوصف",
+        "validation": {
+          "nameRequired": "الاسم بالإنجليزية مطلوب",
+          "nameArRequired": "الاسم بالعربية مطلوب",
+          "nameEnglishOnly": "استخدم حروفًا إنجليزية وأرقامًا فقط",
+          "nameArabicOnly": "استخدم حروفًا عربية وأرقامًا فقط",
+          "descriptionEnglishOnly": "الوصف يجب أن يكون بالإنجليزية فقط",
+          "descriptionArabicOnly": "الوصف يجب أن يكون بالعربية فقط"
+        },
+        "addTitle": "إضافة نوع مراجعة",
+        "editTitle": "تعديل نوع مراجعة",
+        "nameEn": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "descriptionEn": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "displayOrder": "ترتيب العرض",
+        "isActive": "نشط",
+        "status": "الحالة",
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "actions": "إجراءات",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "empty": "لا توجد أنواع مراجعة",
+        "loadFailed": "فشل تحميل أنواع المراجعة",
+        "deleteSuccess": "تم حذف نوع المراجعة",
+        "deleteFailed": "فشل حذف نوع المراجعة"
+      }
+    },
+    "templates": {
+      "title": "نماذج التدقيق",
+      "add-new": "إضافة نموذج جديد",
+      "editTitle": "تعديل نموذج التدقيق",
+      "search": "بحث في النماذج...",
+      "name": "اسم النموذج",
+      "type": "نوع التدقيق",
+      "source": "المصدر",
+      "columns": {
+        "name": "اسم النموذج",
+        "category": "نوع التدقيق",
+        "description": "الوصف",
+        "findingsCount": "ملاحظات معرّفة",
+        "createdBy": "أنشئ بواسطة",
+        "createdAt": "تاريخ الإنشاء"
+      },
+      "category": {
+        "listHint": "نماذج تدقيق إداري وفني مع ملاحظات معرّفة مسبقًا",
+        "pickTitle": "اختر نوع نموذج المراجعة",
+        "pickSubtitle": "ينشئ مدير السلامة نماذج للتدقيق: إداري (إجراءات وسياسات) أو فني (معدات وأنظمة).",
+        "changeType": "تغيير النوع",
+        "typeMissing": "لم يُعثر على نوع التدقيق. أضف نوعًا إداريًا أو فنيًا من إعدادات أنواع المراجعة."
+      },
+      "created-by": "بواسطة",
+      "created-at": "تاريخ الإنشاء",
+      "status": "الحالة",
+      "active": "نشط",
+      "not-active": "غير نشط",
+      "actions": "إجراءات",
+      "delete-confirm-title": "حذف النموذج",
+      "delete-confirm-message": "هل أنت متأكد من حذف النموذج \"{name}\"؟",
+      "loadFailed": "فشل تحميل نماذج التدقيق",
+      "copyFromTemplate": "نسخ من نموذج موجود (اختياري)",
+      "copyFromTemplateHint": "اختر نموذجًا لنسخ نوعه والملاحظات المعرّفة مسبقًا",
+      "details": {
+        "subtitle": "عرض نموذج التدقيق والملاحظات المعرّفة مسبقًا",
+        "backToList": "العودة للقوالب",
+        "createdBy": "أنشئ بواسطة",
+        "loadFailed": "تعذر تحميل تفاصيل النموذج"
+      },
+      "addSubtitle": "إنشاء نموذج تدقيق قابل لإعادة الاستخدام مع ملاحظات معرّفة مسبقًا",
+      "editSubtitle": "تحديث النموذج ومكتبة الملاحظات المعرّفة مسبقًا",
+      "templateFindings": {
+        "sectionTitle": "ملاحظات معرّفة مسبقًا",
+        "sectionSubtitle": "مخالفات وتوصيات قابلة لإعادة الاستخدام — ليست ملاحظات تنفيذ فعلية",
+        "librarySearch": "اختر من مكتبة الملاحظات المعرّفة مسبقًا",
+        "librarySearchPlaceholder": "ابحث في الملاحظات المعرّفة من نماذج أخرى…",
+        "libraryEmpty": "لا توجد ملاحظات في المكتبة — أضف ملاحظة معرّفة جديدة",
+        "addBlank": "إضافة ملاحظة معرّفة",
+        "addSelected": "إضافة المحدد",
+        "addNewType": "إضافة نوع جديد",
+        "addNewPredefined": "إضافة ملاحظة معرّفة جديدة",
+        "empty": "لا توجد ملاحظات معرّفة مضافة بعد",
+        "itemTitle": "ملاحظة معرّفة",
+        "issueLabel": "المخالفة / الملاحظة",
+        "recommendationLabel": "التوصية",
+        "minOneRequired": "أضف ملاحظة معرّفة واحدة على الأقل",
+        "selectFirst": "اختر ملاحظة معرّفة أولاً",
+        "completeItem": "أكمل الملاحظة المعرّفة رقم {n}",
+        "countInTemplate": "ملاحظات معرّفة"
+      }
+    },
+    "runtimeFindings": {
+      "tab": "ملاحظات التدقيق",
+      "tabSubtitle": "ملاحظات التنفيذ ومسار الإجراءات التصحيحية",
+      "recordedTitle": "ملاحظات التدقيق المسجّلة",
+      "total": "إجمالي ملاحظات التنفيذ",
+      "columnFinding": "المخالفة",
+      "columnAssignee": "المسؤول",
+      "columnDueDate": "تاريخ الاستحقاق",
+      "columnStatus": "الحالة",
+      "columnAttachments": "مرفقات",
+      "columnSourceTemplate": "من القالب",
+      "checklistHint": "مسار التنفيذ: بند قائمة التحقق ← نتيجة (نجاح/فشل/ملاحظة) ← إنشاء ملاحظة ← إسناد إجراء تصحيحي ← إكمال ← اعتماد/رفض",
+      "timelineRecorded": "مخالفات مسجّلة",
+      "add": {
+        "button": "إضافة ملاحظة",
+        "title": "إضافة ملاحظة تدقيق",
+        "fromTemplate": "من القالب",
+        "custom": "مخصصة",
+        "templateLabel": "ملاحظة معرّفة من القالب",
+        "selectTemplate": "اختر ملاحظة من القالب",
+        "findingLabel": "المخالفة / الملاحظة",
+        "recommendationLabel": "التوصية",
+        "correctiveLabel": "الإجراء التصحيحي",
+        "dueDate": "تاريخ الاستحقاق",
+        "cancel": "إلغاء",
+        "submit": "إضافة",
+        "success": "تمت إضافة الملاحظة بنجاح",
+        "error": "فشل إضافة الملاحظة"
+      }
+    },
+    "findings": {
+      "title": "الملاحظة",
+      "searchPlaceholder": "ابحث في الملاحظات عن طريق الوصف أو التوصية...",
+      "noFindings": "لا توجد ملاحظات مسندة إليك.",
+      "status": {
+        "open": "مفتوحة",
+        "inProgress": "قيد التنفيذ",
+        "pendingApproval": "بانتظار الاعتماد",
+        "approved": "معتمدة",
+        "rejected": "مرفوضة"
+      }
+    },
+    "corrector": {
+      "description": "إدارة وإكمال الملاحظات المسندة إليك أو لقسمك",
+      "dialogTitle": "إكمال الملاحظة",
+      "correctiveAction": "التوصية / مخرجات الإجراء",
+      "notes": "ملاحظات الإكمال (إنجليزي)",
+      "notesAr": "ملاحظات الإكمال (عربي)",
+      "notesPlaceholder": "أدخل الملاحظات...",
+      "signatureRequired": "التوقيع الرقمي",
+      "confirmCompletion": "إرسال"
+    }
+  },
+  "audit": {
+    "actions": {
+      "perform": "تنفيذ التدقيق",
+      "approve": "موافقة",
+      "reject": "رفض"
+    },
+    "messages": {
+      "loadFailed": "فشل في تحميل بيانات التدقيق",
+      "uploading": "جاري رفع الإجابات...",
+      "finalizing": "جاري إنهاء التدقيق..."
     }
   }
 }
