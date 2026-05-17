@@ -1,10 +1,11 @@
 {
   "navigation": {
-    "companyGlobalDashboard": "Company Global Dashboard",
+    "companyGlobalDashboard": "Company Statistics",
     "companyProfile": "Company Profile",
     "systemStatsDashboard": "System Statistics Dashboard",
     "main": "Main",
     "dashboards": "Dashboards",
+    "mainPage": "Main Page",
     "crm": "CRM",
     "analytics": "Analytics",
     "eCommerce": "eCommerce",

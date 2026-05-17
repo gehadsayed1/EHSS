@@ -20,6 +20,14 @@ export const MENU_COLORS = {
 const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>): VerticalMenuDataType[] => {
   return [
     {
+      label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
+      href: '/dashboards/landing',
+      icon: 'ri-home-smile-line',
+      color: MENU_COLORS.cyan,
+      exactMatch: false,
+      activeUrls: ['/dashboards/landing']
+    },
+    {
       label: (dictionary['navigation'] as any)?.modules || 'EHSS Modules',
       isSection: true,
       children: [
@@ -29,6 +37,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-database-2-line',
           color: MENU_COLORS.indigo,
           children: [
+            {
+              label: (dictionary['navigation'] as any)?.companyGlobalDashboard || 'Company Statistics',
+              href: '/dashboards/dashboard',
+              icon: 'ri-layout-grid-line',
+              color: MENU_COLORS.indigo,
+              exactMatch: false,
+              activeUrls: ['/dashboards/dashboard']
+            },
             {
               label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
               href: '/master-data-compliance-management/company-info',
