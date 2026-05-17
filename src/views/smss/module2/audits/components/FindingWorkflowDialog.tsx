@@ -10,7 +10,6 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
   Button,
   Box,
   Typography,
@@ -26,21 +25,7 @@ import {
   Tab
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
-import {
-  X,
-  User as UserIcon,
-  Building2,
-  Calendar,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Shield,
-  FileText,
-  MessageSquare,
-  Paperclip,
-  Check,
-  Ban
-} from 'lucide-react'
+import { X, User as UserIcon, Building2, Shield, Paperclip, Check, Ban } from 'lucide-react'
 
 // Components
 import UserAutocomplete from '@/components/ssmsComponents/UserAutocomplete'
@@ -57,7 +42,8 @@ import {
   completeAuditFinding,
   approveAuditFinding,
   rejectAuditFinding,
-  uploadAuditFile
+  uploadFindingAttachment,
+  deleteFindingAttachment
 } from '@/services/operations-safety-services/audits'
 import { useAuditDetail } from '../AuditDetailContext'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
@@ -70,13 +56,22 @@ interface FindingWorkflowDialogProps {
   onClose: () => void
   finding: AuditFinding | null
   initialTab?: string
+  initialSubMode?: 'approve' | 'reject' | null
+  refreshFindings?: () => void
 }
 
-const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onClose, finding, initialTab }) => {
+const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({
+  open,
+  onClose,
+  finding,
+  initialTab,
+  initialSubMode,
+  refreshFindings
+}) => {
   const theme = useTheme()
   const { lang } = useParams()
   const isAr = lang === 'ar'
-  const { audit, refreshFindings } = useAuditDetail()
+  const { audit } = useAuditDetail()
   const t = useAuditTranslations()
   const wf = (t as { runtimeFindings?: { workflow?: Record<string, string> } })?.runtimeFindings?.workflow || {}
   const { showToast, ToastElement } = useToast()
@@ -100,7 +95,8 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
   })
 
   const [signature, setSignature] = useState<string>('')
-  const [files, setFiles] = useState<File[] | null>(null)
+  const [uploadedAttachments, setUploadedAttachments] = useState<string[]>([])
+  const [uploadingFile, setUploadingFile] = useState(false)
 
   // Approval state
   const [rejectionReason, setRejectionReason] = useState('')
@@ -110,7 +106,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
       setActiveTab(initialTab || 'details')
       reset()
       setSignature('')
-      setFiles(null)
+      setUploadedAttachments([])
       setRejectionReason('')
     }
   }, [open, initialTab, reset])
@@ -147,7 +143,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
       }
 
       showToast(wf.assignSuccess || (isAr ? 'تم الإسناد بنجاح' : 'Assigned successfully'), 'success')
-      refreshFindings()
+      refreshFindings?.()
       onClose()
     } catch (error) {
       showToast(getApiErrorMessage(error, wf.assignError || (isAr ? 'فشل الإسناد' : 'Assignment failed')), 'error')
@@ -161,18 +157,6 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
     setLoading(true)
 
     try {
-      const uploadedAttachmentNames: string[] = []
-
-      if (files && files.length > 0) {
-        for (const file of files) {
-          const uploadRes = await uploadAuditFile(file)
-
-          if (uploadRes?.fileName) {
-            uploadedAttachmentNames.push(uploadRes.fileName)
-          }
-        }
-      }
-
       const { completionNotes, completionNotesAr } = getValues()
 
       await completeAuditFinding(finding.id, {
@@ -180,15 +164,53 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         signature,
         notes: completionNotes,
         notesAr: completionNotesAr,
-        attachments: uploadedAttachmentNames
+        attachments: uploadedAttachments
       })
       showToast(wf.completeSuccess || (isAr ? 'تم الإكمال بنجاح' : 'Completed successfully'), 'success')
-      refreshFindings()
+      refreshFindings?.()
       onClose()
     } catch (error) {
       showToast(getApiErrorMessage(error, wf.completeError || (isAr ? 'فشل الإكمال' : 'Completion failed')), 'error')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleUpload = async (newFiles: File[] | null) => {
+    if (!newFiles || !newFiles.length || !finding) return
+    setUploadingFile(true)
+
+    try {
+      const fileToUpload = newFiles[newFiles.length - 1]
+
+      const res = await uploadFindingAttachment(finding.id, fileToUpload)
+
+      const newPath =
+        res?.filePath || res?.attachmentUrl || res?.attachmentPath || (typeof res === 'string' ? res : null)
+
+      if (newPath) {
+        setUploadedAttachments(prev => [...prev, newPath])
+      } else if (res?.attachments && Array.isArray(res.attachments)) {
+        setUploadedAttachments(res.attachments)
+      }
+
+      showToast(isAr ? 'تم رفع الملف بنجاح' : 'File uploaded successfully', 'success')
+    } catch (error) {
+      showToast(getApiErrorMessage(error, isAr ? 'فشل رفع الملف' : 'Upload failed'), 'error')
+    } finally {
+      setUploadingFile(false)
+    }
+  }
+
+  const handleDeleteAttachment = async (path: string) => {
+    if (!finding) return
+
+    try {
+      await deleteFindingAttachment(finding.id, path)
+      setUploadedAttachments(prev => prev.filter(p => p !== path))
+      showToast(isAr ? 'تم حذف الملف' : 'File deleted', 'info')
+    } catch (error) {
+      showToast(getApiErrorMessage(error, isAr ? 'فشل حذف الملف' : 'Delete failed'), 'error')
     }
   }
 
@@ -202,7 +224,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         signature
       })
       showToast(wf.approveSuccess || (isAr ? 'تم الاعتماد بنجاح' : 'Approved successfully'), 'success')
-      refreshFindings()
+      refreshFindings?.()
       onClose()
     } catch (error) {
       showToast(getApiErrorMessage(error, wf.approveError || (isAr ? 'فشل الاعتماد' : 'Approval failed')), 'error')
@@ -221,7 +243,7 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
         reason: rejectionReason
       })
       showToast(wf.rejectSuccess || (isAr ? 'تم الرفض' : 'Rejected'), 'success')
-      refreshFindings()
+      refreshFindings?.()
       onClose()
     } catch (error) {
       showToast(getApiErrorMessage(error, wf.rejectError || (isAr ? 'فشل الرفض' : 'Rejection failed')), 'error')
@@ -242,326 +264,487 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({ open, onC
 
   return (
     <>
-    {ToastElement}
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth='md'
-      sx={{ '& .MuiDialog-paper': { borderRadius: '16px' } }}
-    >
-      <DialogTitle sx={{ p: 4, pb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box sx={{
-            p: 1.5,
-            borderRadius: '12px',
-            bgcolor: alpha(theme.palette.primary.main, 0.1),
-            color: 'primary.main'
-          }}>
-            <Shield size={24} />
-          </Box>
-          <Box>
-            <Typography variant='h6' fontWeight={700}>
-              {initialTab === 'completion'
-                ? isAr ? 'إكمال الملاحظة' : 'Complete Finding'
-                : initialTab === 'approval'
-                ? isAr ? 'اعتماد أو رفض الملاحظة' : 'Approve/Reject Finding'
-                : wf.title || (isAr ? 'إدارة سير عمل المخالفة' : 'Finding Workflow Management')}
-            </Typography>
-            <Typography variant='caption' color='text.secondary'>
-              ID: {finding.id.substring(0, 8)}
-            </Typography>
-          </Box>
-        </Box>
-        <IconButton onClick={onClose} size='small'>
-          <X size={20} />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ p: 0 }}>
-        <TabContext value={activeTab}>
-          {initialTab !== 'completion' && initialTab !== 'approval' && (
-            <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 4 }}>
-              <TabList onChange={handleTabChange} sx={{ minHeight: 48 }}>
-                <Tab label={isAr ? 'التفاصيل' : 'Details'} value='details' />
-                {!isAuditActionsDisabled && <Tab label={isAr ? 'الإسناد' : 'Assignment'} value='assignment' />}
-              </TabList>
+      {ToastElement}
+      <Dialog
+        open={open}
+        onClose={onClose}
+        fullWidth
+        maxWidth='md'
+        sx={{ '& .MuiDialog-paper': { borderRadius: '16px' } }}
+      >
+        <DialogTitle sx={{ p: 4, pb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box
+              sx={{
+                p: 1.5,
+                borderRadius: '12px',
+                bgcolor: alpha(theme.palette.primary.main, 0.1),
+                color: 'primary.main'
+              }}
+            >
+              <Shield size={24} />
             </Box>
-          )}
-
-          <TabPanel value='details' sx={{ p: 4 }}>
-            <Grid container spacing={4}>
-              <Grid size={{ xs: 12 }}>
-                <Box sx={{ p: 3, borderRadius: '12px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant='subtitle2' color='primary' fontWeight={700} gutterBottom>
-                    {isAr ? 'المخالفة' : 'Finding'}
-                  </Typography>
-                  <Typography variant='body1' fontWeight={500}>
-                    {isAr ? finding.findingAr || finding.finding : finding.finding}
-                  </Typography>
-                  <Divider sx={{ my: 2 }} />
-                  <Typography variant='subtitle2' color='primary' fontWeight={700} gutterBottom>
-                    {isAr ? 'التوصية' : 'Recommendation'}
-                  </Typography>
-                  <Typography variant='body2' color='text.secondary'>
-                    {isAr ? finding.recommendationAr || finding.recommendation : finding.recommendation}
-                  </Typography>
-                </Box>
-              </Grid>
-
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant='caption' color='text.secondary' display='block'>
-                      {isAr ? 'الحالة الحالية' : 'Current Status'}
-                    </Typography>
-                    <Chip
-                      label={statusLabel}
-                      size='small'
-                      sx={{
-                        mt: 0.5,
-                        fontWeight: 600,
-                        bgcolor: alpha(isValidCssColor(finding.statusColor) ? finding.statusColor : '#ccc', 0.1),
-                        color: isValidCssColor(finding.statusColor) ? finding.statusColor : '#666',
-                        borderColor: alpha(isValidCssColor(finding.statusColor) ? finding.statusColor : '#ccc', 0.2),
-                        border: '1px solid'
-                      }}
-                    />
-                  </Box>
-                  <Box>
-                    <Typography variant='caption' color='text.secondary' display='block'>
-                      {isAr ? 'تاريخ الاستحقاق' : 'Due Date'}
-                    </Typography>
-                    <Typography variant='body2' fontWeight={600}>
-                      {finding.dueDate ? new Date(finding.dueDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US') : '—'}
-                    </Typography>
-                  </Box>
-                </Stack>
-              </Grid>
-
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant='caption' color='text.secondary' display='block'>
-                      {isAr ? 'المسؤول الحالي' : 'Current Assignee'}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                      <UserIcon size={16} />
-                      <Typography variant='body2' fontWeight={600}>
-                        {finding.assignedToUserName || (isAr ? 'غير معين' : 'Unassigned')}
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <Box>
-                    <Typography variant='caption' color='text.secondary' display='block'>
-                      {isAr ? 'القسم' : 'Department'}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                      <Building2 size={16} />
-                      <Typography variant='body2' fontWeight={600}>
-                        {finding.assignedToDepartmentName || '—'}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Stack>
-              </Grid>
-
-              {(finding.note || finding.noteAr) && (
-                <Grid size={{ xs: 12 }}>
-                  <Box sx={{ p: 2, borderRadius: '12px', bgcolor: 'action.hover' }}>
-                    <Typography variant='subtitle2' fontWeight={700} gutterBottom>
-                      {wf.notes || (isAr ? 'ملاحظات' : 'Notes')}
-                    </Typography>
-                    <Typography variant='body2'>
-                      {isAr ? finding.noteAr || finding.note : finding.note || finding.noteAr}
-                    </Typography>
-                  </Box>
-                </Grid>
-              )}
-
-              {finding.attachmentUrl && (
-                <Grid size={{ xs: 12 }}>
-                  <Typography variant='caption' color='text.secondary'>
-                    {wf.attachment || (isAr ? 'مرفق' : 'Attachment')}
-                  </Typography>
-                  <Typography variant='body2' component='a' href={finding.attachmentUrl} target='_blank' rel='noreferrer'>
-                    {finding.attachmentUrl}
-                  </Typography>
-                </Grid>
-              )}
-            </Grid>
-          </TabPanel>
-
-          <TabPanel value='assignment' sx={{ p: 4 }}>
-            <Typography variant='subtitle1' fontWeight={700} mb={3}>
-              {isAr ? 'إسناد المخالفة لمسؤول أو قسم' : 'Assign Finding to User or Department'}
-            </Typography>
-
-            <Box sx={{ display: 'flex', gap: 2, mb: 4 }}>
-              <Button
-                variant={assignType === 'user' ? 'contained' : 'outlined'}
-                onClick={() => setAssignType('user')}
-                startIcon={<UserIcon size={18} />}
-                sx={{ borderRadius: '8px' }}
-              >
-                {isAr ? 'موظف' : 'User'}
-              </Button>
-              <Button
-                variant={assignType === 'department' ? 'contained' : 'outlined'}
-                onClick={() => setAssignType('department')}
-                startIcon={<Building2 size={18} />}
-                sx={{ borderRadius: '8px' }}
-              >
-                {isAr ? 'قسم' : 'Department'}
-              </Button>
+            <Box>
+              <Typography variant='h6' fontWeight={700}>
+                {activeTab === 'completion'
+                  ? isAr
+                    ? 'إكمال الملاحظة'
+                    : 'Complete Finding'
+                  : activeTab === 'approval'
+                    ? initialSubMode === 'approve'
+                      ? isAr
+                        ? 'اعتماد الملاحظة'
+                        : 'Approve Finding'
+                      : initialSubMode === 'reject'
+                        ? isAr
+                          ? 'رفض الملاحظة'
+                          : 'Reject Finding'
+                        : isAr
+                          ? 'سير عمل الملاحظة'
+                          : 'Finding Workflow'
+                    : wf.title || (isAr ? 'إدارة سير عمل المخالفة' : 'Finding Workflow Management')}
+              </Typography>
             </Box>
+          </Box>
+          <IconButton onClick={onClose} size='small'>
+            <X size={20} />
+          </IconButton>
+        </DialogTitle>
 
-            {assignType === 'user' ? (
-              <UserAutocomplete
-                label={isAr ? 'اختر المسؤول' : 'Select Assignee'}
-                value={selectedAssignee}
-                onChange={setSelectedAssignee}
-              />
-            ) : (
-              <DepartmentPicker
-                label={isAr ? 'اختر القسم' : 'Select Department'}
-                value={selectedAssignee}
-                onChange={setSelectedAssignee}
-                locale={isAr ? 'ar' : 'en'}
-              />
+        <DialogContent sx={{ p: 0 }}>
+          <TabContext value={activeTab}>
+            {initialTab !== 'completion' && initialTab !== 'approval' && (
+              <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 4 }}>
+                <TabList onChange={handleTabChange} sx={{ minHeight: 48 }}>
+                  <Tab label={isAr ? 'التفاصيل' : 'Details'} value='details' />
+                  {!isAuditActionsDisabled && <Tab label={isAr ? 'الإسناد' : 'Assignment'} value='assignment' />}
+                </TabList>
+              </Box>
             )}
 
-            <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                variant='contained'
-                size='large'
-                disabled={loading || !selectedAssignee}
-                onClick={handleAssign}
-                sx={{ px: 6, borderRadius: '8px' }}
-              >
-                {loading ? <CircularProgress size={24} /> : (isAr ? 'تأكيد الإسناد' : 'Confirm Assignment')}
-              </Button>
-            </Box>
-          </TabPanel>
+            <TabPanel value='details' sx={{ p: 4 }}>
+              <Grid container spacing={4}>
+                <Grid size={{ xs: 12 }}>
+                  <Box
+                    sx={{
+                      p: 3,
+                      borderRadius: '12px',
+                      bgcolor: 'action.hover',
+                      border: '1px solid',
+                      borderColor: 'divider'
+                    }}
+                  >
+                    <Typography variant='subtitle2' color='primary' fontWeight={700} gutterBottom>
+                      {isAr ? 'المخالفة' : 'Finding'}
+                    </Typography>
+                    <Typography variant='body1' fontWeight={500}>
+                      {isAr ? finding.findingAr || finding.finding : finding.finding}
+                    </Typography>
+                    <Divider sx={{ my: 2 }} />
+                    <Typography variant='subtitle2' color='primary' fontWeight={700} gutterBottom>
+                      {isAr ? 'التوصية' : 'Recommendation'}
+                    </Typography>
+                    <Typography variant='body2' color='text.secondary'>
+                      {isAr ? finding.recommendationAr || finding.recommendation : finding.recommendation}
+                    </Typography>
+                  </Box>
+                </Grid>
 
-          <TabPanel value='completion' sx={{ p: 4 }}>
-            <Grid container spacing={4}>
-              <Grid size={{ xs: 12 }}>
-                <BilingualField
-                  label={isAr ? 'ملاحظات الإكمال' : 'Completion Notes'}
-                  enName='completionNotes'
-                  arName='completionNotesAr'
-                  control={control}
-                  multiline
-                  rows={3}
-                  defaultLang={isAr ? 'ar' : 'en'}
-                />
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Stack spacing={2}>
+                    <Box>
+                      <Typography variant='caption' color='text.secondary' display='block'>
+                        {isAr ? 'الحالة الحالية' : 'Current Status'}
+                      </Typography>
+                      <Chip
+                        label={statusLabel}
+                        size='small'
+                        sx={{
+                          mt: 0.5,
+                          fontWeight: 600,
+                          bgcolor: alpha(isValidCssColor(finding.statusColor) ? finding.statusColor : '#ccc', 0.1),
+                          color: isValidCssColor(finding.statusColor) ? finding.statusColor : '#666',
+                          borderColor: alpha(isValidCssColor(finding.statusColor) ? finding.statusColor : '#ccc', 0.2),
+                          border: '1px solid'
+                        }}
+                      />
+                    </Box>
+                    <Box>
+                      <Typography variant='caption' color='text.secondary' display='block'>
+                        {isAr ? 'تاريخ الاستحقاق' : 'Due Date'}
+                      </Typography>
+                      <Typography variant='body2' fontWeight={600}>
+                        {finding.dueDate ? new Date(finding.dueDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US') : '—'}
+                      </Typography>
+                    </Box>
+                  </Stack>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Stack spacing={2}>
+                    <Box>
+                      <Typography variant='caption' color='text.secondary' display='block'>
+                        {isAr ? 'المسؤول الحالي' : 'Current Assignee'}
+                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                        <UserIcon size={16} />
+                        <Typography variant='body2' fontWeight={600}>
+                          {finding.assignedToUserName || (isAr ? 'غير معين' : 'Unassigned')}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Box>
+                      <Typography variant='caption' color='text.secondary' display='block'>
+                        {isAr ? 'القسم' : 'Department'}
+                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                        <Building2 size={16} />
+                        <Typography variant='body2' fontWeight={600}>
+                          {finding.assignedToDepartmentName || '—'}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </Stack>
+                </Grid>
+
+                {(finding.note || finding.noteAr) && (
+                  <Grid size={{ xs: 12 }}>
+                    <Box sx={{ p: 2, borderRadius: '12px', bgcolor: 'action.hover' }}>
+                      <Typography variant='subtitle2' fontWeight={700} gutterBottom>
+                        {wf.notes || (isAr ? 'ملاحظات' : 'Notes')}
+                      </Typography>
+                      <Typography variant='body2'>
+                        {isAr ? finding.noteAr || finding.note : finding.note || finding.noteAr}
+                      </Typography>
+                    </Box>
+                  </Grid>
+                )}
+
+                {finding.attachmentUrl && (
+                  <Grid size={{ xs: 12 }}>
+                    <Typography variant='caption' color='text.secondary'>
+                      {wf.attachment || (isAr ? 'مرفق' : 'Attachment')}
+                    </Typography>
+                    <Typography
+                      variant='body2'
+                      component='a'
+                      href={finding.attachmentUrl}
+                      target='_blank'
+                      rel='noreferrer'
+                    >
+                      {finding.attachmentUrl}
+                    </Typography>
+                  </Grid>
+                )}
               </Grid>
+            </TabPanel>
 
-              <Grid size={{ xs: 12 }}>
-                <Typography variant='subtitle2' fontWeight={700} mb={2}>
-                  {isAr ? 'المرفقات' : 'Attachments'}
-                </Typography>
-                <FileUploader
-                  label={wf.upload || (isAr ? 'رفع ملف' : 'Upload File')}
-                  value={files}
-                  onChange={(newFiles) => setFiles(newFiles)}
-                  multiple
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <Divider sx={{ my: 2 }} />
-                <Typography variant='subtitle2' fontWeight={700} mb={2} textAlign='center'>
-                  {isAr ? 'التوقيع الرقمي مطلوب' : 'Digital Signature Required'}
-                </Typography>
-                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                  <SignaturePadField value={signature} onChange={setSignature} />
-                </Box>
-              </Grid>
-            </Grid>
-
-            <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                variant='contained'
-                size='large'
-                color='success'
-                disabled={loading || !signature}
-                onClick={handleComplete}
-                sx={{ px: 6, borderRadius: '8px' }}
-              >
-                {loading ? <CircularProgress size={24} /> : (isAr ? 'إرسال للإكمال' : 'Submit Completion')}
-              </Button>
-            </Box>
-          </TabPanel>
-
-          <TabPanel value='approval' sx={{ p: 4 }}>
-            <Typography variant='subtitle1' fontWeight={700} mb={3}>
-              {isAr ? 'اعتماد أو رفض المخالفة' : 'Approve or Reject Finding'}
-            </Typography>
-
-            <Box sx={{ mb: 4, p: 3, borderRadius: '12px', bgcolor: alpha(theme.palette.info.main, 0.05), border: '1px solid', borderColor: alpha(theme.palette.info.main, 0.1) }}>
-              <Typography variant='subtitle2' fontWeight={700} gutterBottom>
-                {isAr ? 'ملاحظات المنفذ' : 'Executor Notes'}
+            <TabPanel value='assignment' sx={{ p: 4 }}>
+              <Typography variant='subtitle1' fontWeight={700} mb={3}>
+                {isAr ? 'إسناد المخالفة لمسؤول أو قسم' : 'Assign Finding to User or Department'}
               </Typography>
-              <Typography variant='body2'>
-                {isAr
-                  ? finding.noteAr || finding.note || 'لا توجد ملاحظات'
-                  : finding.note || finding.noteAr || 'No notes provided'}
-              </Typography>
-            </Box>
 
-            <Grid container spacing={4}>
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  label={isAr ? 'سبب الرفض (إلزامي في حالة الرفض)' : 'Rejection Reason (Required for rejection)'}
-                  value={rejectionReason}
-                  onChange={(e) => setRejectionReason(e.target.value)}
+              <Box sx={{ display: 'flex', gap: 2, mb: 4 }}>
+                <Button
+                  variant={assignType === 'user' ? 'contained' : 'outlined'}
+                  onClick={() => setAssignType('user')}
+                  startIcon={<UserIcon size={18} />}
+                  sx={{ borderRadius: '8px' }}
+                >
+                  {isAr ? 'موظف' : 'User'}
+                </Button>
+                <Button
+                  variant={assignType === 'department' ? 'contained' : 'outlined'}
+                  onClick={() => setAssignType('department')}
+                  startIcon={<Building2 size={18} />}
+                  sx={{ borderRadius: '8px' }}
+                >
+                  {isAr ? 'قسم' : 'Department'}
+                </Button>
+              </Box>
+
+              {assignType === 'user' ? (
+                <UserAutocomplete
+                  label={isAr ? 'اختر المسؤول' : 'Select Assignee'}
+                  value={selectedAssignee}
+                  onChange={setSelectedAssignee}
                 />
+              ) : (
+                <DepartmentPicker
+                  label={isAr ? 'اختر القسم' : 'Select Department'}
+                  value={selectedAssignee}
+                  onChange={setSelectedAssignee}
+                  locale={isAr ? 'ar' : 'en'}
+                />
+              )}
+
+              <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  variant='contained'
+                  size='large'
+                  disabled={loading || !selectedAssignee}
+                  onClick={handleAssign}
+                  sx={{ px: 6, borderRadius: '8px' }}
+                >
+                  {loading ? <CircularProgress size={24} /> : isAr ? 'تأكيد الإسناد' : 'Confirm Assignment'}
+                </Button>
+              </Box>
+            </TabPanel>
+
+            <TabPanel value='completion' sx={{ p: 4 }}>
+              <Grid container spacing={4}>
+                <Grid size={{ xs: 12 }}>
+                  <BilingualField
+                    label={isAr ? 'ملاحظات الإكمال' : 'Completion Notes'}
+                    enName='completionNotes'
+                    arName='completionNotesAr'
+                    control={control}
+                    multiline
+                    rows={3}
+                    defaultLang={isAr ? 'ar' : 'en'}
+                  />
+                </Grid>
+
+                <Grid size={{ xs: 12 }}>
+                  <Typography variant='subtitle2' fontWeight={700} mb={2}>
+                    {isAr ? 'المرفقات' : 'Attachments'}
+                  </Typography>
+                  <FileUploader
+                    label={wf.upload || (isAr ? 'رفع ملف' : 'Upload File')}
+                    onChange={handleUpload}
+                    multiple
+                    disabled={uploadingFile}
+                    showPreviews={false}
+                  />
+
+                  {uploadedAttachments.length > 0 && (
+                    <Box sx={{ mt: 3, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+                      {uploadedAttachments.map((path, idx) => {
+                        const fileName = path.split('/').pop() || ''
+
+                        const isImage =
+                          /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(fileName) ||
+                          /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(path)
+
+                        return (
+                          <Box
+                            key={idx}
+                            sx={{
+                              position: 'relative',
+                              width: isImage ? 100 : '100%',
+                              display: 'flex',
+                              flexDirection: isImage ? 'column' : 'row',
+                              gap: 1
+                            }}
+                          >
+                            {isImage ? (
+                              <Box
+                                sx={{
+                                  width: 100,
+                                  height: 100,
+                                  borderRadius: '12px',
+                                  overflow: 'hidden',
+                                  border: '1px solid',
+                                  borderColor: 'divider',
+                                  bgcolor: 'action.hover',
+                                  position: 'relative',
+                                  '&:hover .delete-btn': { opacity: 1 }
+                                }}
+                              >
+                                <img
+                                  src={
+                                    path.startsWith('http')
+                                      ? path
+                                      : `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/api$/, '')}${path.startsWith('/') ? path : `/${path}`}`
+                                  }
+                                  alt={fileName}
+                                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                />
+                                <IconButton
+                                  className='delete-btn'
+                                  size='small'
+                                  color='error'
+                                  onClick={() => handleDeleteAttachment(path)}
+                                  sx={{
+                                    position: 'absolute',
+                                    top: 4,
+                                    right: 4,
+                                    bgcolor: alpha(theme.palette.error.main, 0.8),
+                                    color: 'white',
+                                    opacity: 0.8,
+                                    transition: '0.2s',
+                                    '&:hover': { bgcolor: theme.palette.error.main, opacity: 1 }
+                                  }}
+                                >
+                                  <X size={14} />
+                                </IconButton>
+                              </Box>
+                            ) : (
+                              <Box
+                                sx={{
+                                  flex: 1,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  p: 1.5,
+                                  borderRadius: '10px',
+                                  border: '1px solid',
+                                  borderColor: 'divider',
+                                  bgcolor: 'action.hover'
+                                }}
+                              >
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, overflow: 'hidden' }}>
+                                  <Paperclip size={18} />
+                                  <Typography
+                                    variant='caption'
+                                    fontWeight={600}
+                                    sx={{
+                                      maxWidth: 240,
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                      whiteSpace: 'nowrap'
+                                    }}
+                                  >
+                                    {fileName}
+                                  </Typography>
+                                </Box>
+                                <IconButton
+                                  size='small'
+                                  color='error'
+                                  onClick={() => handleDeleteAttachment(path)}
+                                  sx={{ p: 0.5 }}
+                                >
+                                  <X size={16} />
+                                </IconButton>
+                              </Box>
+                            )}
+                          </Box>
+                        )
+                      })}
+                    </Box>
+                  )}
+
+                  {uploadingFile && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 1 }}>
+                      <CircularProgress size={16} />
+                      <Typography variant='caption'>{isAr ? 'جاري الرفع...' : 'Uploading...'}</Typography>
+                    </Box>
+                  )}
+                </Grid>
+
+                <Grid size={{ xs: 12 }}>
+                  <Divider sx={{ my: 2 }} />
+                  <Typography variant='subtitle2' fontWeight={700} mb={2} textAlign='center'>
+                    {isAr ? 'التوقيع الرقمي مطلوب' : 'Digital Signature Required'}
+                  </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <SignaturePadField value={signature} onChange={setSignature} />
+                  </Box>
+                </Grid>
               </Grid>
 
-              <Grid size={{ xs: 12 }}>
-                <Divider sx={{ my: 2 }} />
-                <Typography variant='subtitle2' fontWeight={700} mb={2} textAlign='center'>
-                  {isAr ? 'توقيع المعتمد' : 'Approver Signature'}
+              <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  variant='contained'
+                  size='large'
+                  color='success'
+                  disabled={loading || !signature || uploadingFile}
+                  onClick={handleComplete}
+                  sx={{ px: 6, borderRadius: '8px' }}
+                >
+                  {loading ? <CircularProgress size={24} /> : isAr ? 'إرسال للإكمال' : 'Submit Completion'}
+                </Button>
+              </Box>
+            </TabPanel>
+
+            <TabPanel value='approval' sx={{ p: 4 }}>
+              <Box
+                sx={{
+                  mb: 4,
+                  p: 3,
+                  borderRadius: '12px',
+                  bgcolor: alpha(theme.palette.info.main, 0.05),
+                  border: '1px solid',
+                  borderColor: alpha(theme.palette.info.main, 0.1)
+                }}
+              >
+                <Typography variant='subtitle2' fontWeight={700} gutterBottom>
+                  {isAr ? 'ملاحظات المنفذ' : 'Executor Notes'}
                 </Typography>
-                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                  <SignaturePadField value={signature} onChange={setSignature} />
-                </Box>
-              </Grid>
-            </Grid>
+                <Typography variant='body2'>
+                  {isAr
+                    ? finding.noteAr || finding.note || 'لا توجد ملاحظات'
+                    : finding.note || finding.noteAr || 'No notes provided'}
+                </Typography>
+              </Box>
 
-            <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-              <Button
-                variant='outlined'
-                size='large'
-                color='error'
-                disabled={loading || !rejectionReason}
-                onClick={handleReject}
-                startIcon={<Ban size={18} />}
-                sx={{ px: 6, borderRadius: '8px' }}
-              >
-                {isAr ? 'رفض' : 'Reject'}
-              </Button>
-              <Button
-                variant='contained'
-                size='large'
-                color='success'
-                disabled={loading || !signature}
-                onClick={handleApprove}
-                startIcon={<Check size={18} />}
-                sx={{ px: 6, borderRadius: '8px' }}
-              >
-                {loading ? <CircularProgress size={24} /> : (isAr ? 'اعتماد' : 'Approve')}
-              </Button>
-            </Box>
-          </TabPanel>
-        </TabContext>
-      </DialogContent>
-    </Dialog>
+              <Grid container spacing={4}>
+                <Grid size={{ xs: 12 }}>
+                  <TextField
+                    fullWidth
+                    multiline
+                    rows={3}
+                    label={
+                      initialSubMode === 'approve'
+                        ? isAr
+                          ? 'ملاحظات الاعتماد'
+                          : 'Approval Notes'
+                        : initialSubMode === 'reject'
+                          ? isAr
+                            ? 'سبب الرفض'
+                            : 'Rejection Reason'
+                          : isAr
+                            ? 'ملاحظات'
+                            : 'Notes'
+                    }
+                    value={rejectionReason}
+                    onChange={e => setRejectionReason(e.target.value)}
+                  />
+                </Grid>
+
+                <Grid size={{ xs: 12 }}>
+                  <Divider sx={{ my: 2 }} />
+                  <Typography variant='subtitle2' fontWeight={700} mb={2} textAlign='center'>
+                    {isAr ? 'توقيع المعتمد' : 'Approver Signature'}
+                  </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <SignaturePadField value={signature} onChange={setSignature} />
+                  </Box>
+                </Grid>
+              </Grid>
+
+              <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                {(initialSubMode === 'reject' || !initialSubMode) && (
+                  <Button
+                    variant='outlined'
+                    size='large'
+                    color='error'
+                    disabled={loading || !rejectionReason}
+                    onClick={handleReject}
+                    startIcon={<Ban size={18} />}
+                    sx={{ px: 6, borderRadius: '8px' }}
+                  >
+                    {isAr ? 'رفض' : 'Reject'}
+                  </Button>
+                )}
+                {(initialSubMode === 'approve' || !initialSubMode) && (
+                  <Button
+                    variant='contained'
+                    size='large'
+                    color='success'
+                    disabled={loading || !signature}
+                    onClick={handleApprove}
+                    startIcon={<Check size={18} />}
+                    sx={{ px: 6, borderRadius: '8px' }}
+                  >
+                    {loading ? <CircularProgress size={24} /> : isAr ? 'اعتماد' : 'Approve'}
+                  </Button>
+                )}
+              </Box>
+            </TabPanel>
+          </TabContext>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

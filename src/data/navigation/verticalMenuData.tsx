@@ -213,7 +213,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   label: (dictionary['navigation'] as any)?.module2_services['audits-list'] || 'Audits',
                   href: '/operations-safety/audits',
                   icon: 'ri-clipboard-line',
-                  color: MENU_COLORS.teal
+                  exactMatch: false,
+                  activeUrl: '/operations-safety/audits'
+                },
+
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['audit-findings'] || 'Audit Findings',
+                  href: '/operations-safety/audits/findings',
+                  icon: 'ri-list-check'
                 },
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['my-audit-findings'] || 'My Findings',

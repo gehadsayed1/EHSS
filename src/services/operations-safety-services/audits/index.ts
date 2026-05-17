@@ -1,16 +1,12 @@
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
 import {
-  extractTemplateFindingsFromAudit,
   mergeRuntimeAndTemplateFindings,
-  mergeTemplateFindingLists,
   parseFindingsApiResponse
 } from './normalizeAuditFindings'
 
 export {
-  extractTemplateFindingsFromAudit,
   mergeRuntimeAndTemplateFindings,
-  mergeTemplateFindingLists,
   parseFindingsApiResponse
 } from './normalizeAuditFindings'
 import type {
@@ -46,6 +42,7 @@ export function normalizeAuditsPagedResponse(
 ): AuditListResponse {
   const page = params.Page ?? 1
   const pageSize = params.PageSize ?? 10
+
   const empty: AuditListResponse = {
     items: [],
     totalCount: 0,
@@ -148,12 +145,14 @@ export function buildCreateAuditFromTemplatePayload(
 
   if (mode === 'department') {
     payload.departmentId = fields.departmentId?.trim()
-    return payload
+
+return payload
   }
 
   payload.auditorIds = (fields.auditorIds || []).map(id => id.trim()).filter(Boolean)
 
   const externalIds = (fields.externalAuditorIds || []).map(id => id.trim()).filter(Boolean)
+
   if (externalIds.length > 0) {
     payload.externalAuditorIds = externalIds
   }
@@ -186,6 +185,7 @@ const filterTemplatesBySearch = (
   searchTerm?: string
 ): AuditTemplateListItemDTO[] => {
   const query = searchTerm?.trim()
+
   if (!query) return items
 
   const lower = query.toLowerCase()
@@ -218,6 +218,7 @@ const toTemplatesPagedResponse = (
   const page = params.Page ?? 1
   const pageSize = params.PageSize ?? 10
   const start = (page - 1) * pageSize
+
   const sorted = [...items].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   )
@@ -254,6 +255,7 @@ export const getAuditTemplatesAll = async (): Promise<AuditTemplateListItemDTO[]
     const data = response.data
 
     if (Array.isArray(data)) return data
+
     if (data && typeof data === 'object' && 'items' in data) {
       return (data as AuditTemplatesResponse).items
     }
@@ -276,6 +278,7 @@ export const extractTemplateFindingsFromTemplates = (
   for (const template of templates) {
     for (const finding of template.findings || []) {
       const key = finding.id || `${finding.finding}::${finding.recommendation}`
+
       if (seen.has(key)) continue
       seen.add(key)
 
@@ -352,6 +355,8 @@ export const getAuditFindingsMerged = async (
 
 export const getRuntimeAuditFindingsPaged = async (params: {
   auditId?: string
+  assigneeId?: string
+  status?: string
   Page?: number
   PageSize?: number
   SearchTerm?: string
@@ -453,4 +458,33 @@ export const uploadAuditFile = async (file: File): Promise<any> => {
 
   return response.data
 }
+
+export const uploadFindingAttachment = async (
+  findingId: string | number,
+  file: File
+): Promise<any> => {
+  const formData = new FormData()
+
+  formData.append('file', file)
+
+  const response = await axiosInstance.post(
+    ENDPOINT_PATHS.operationsSafety.audits.findings.attachments(findingId),
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    }
+  )
+
+  return response.data
+}
+
+export const deleteFindingAttachment = async (
+  findingId: string | number,
+  filePath: string
+): Promise<void> => {
+  await axiosInstance.delete(
+    ENDPOINT_PATHS.operationsSafety.audits.findings.deleteAttachment(findingId, filePath)
+  )
+}
+
 export * from './reports'

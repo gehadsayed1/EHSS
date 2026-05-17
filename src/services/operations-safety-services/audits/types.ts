@@ -69,6 +69,7 @@ export interface AuditDataType extends AuditListItemDTO {
 export interface AuditFinding {
   id: string
   auditId: string
+
   /** References a predefined template/library finding when selected from template. */
   findingId?: string
   finding: string
@@ -89,7 +90,10 @@ export interface AuditFinding {
   note?: string
   noteAr?: string
   attachmentUrl?: string | null
+  attachments?: string[]
   result?: string | null
+  createdAt?: string
+
   /** Client-only: template row from audit GET not yet posted as runtime finding. */
   isTemplateSnapshot?: boolean
 }
@@ -172,6 +176,7 @@ export interface CreateAuditTemplateModel {
   description?: string
   descriptionAr?: string
   auditTypeId: number
+
   /** API field name; these are template/predefined findings, not runtime findings. */
   findings?: TemplateFindingItemModel[]
 }
@@ -234,8 +239,10 @@ export interface AuditTemplateDetailsDTO extends AuditTemplateListItemDTO {
 export interface CreateAuditFromTemplateModel {
   templateId: string
   auditDate: string
+
   /** Present when assigning by department — omit (do not send "") when assigning auditors only. */
   departmentId?: string
+
   /** Present when assigning by auditors — omit when assigning department only. */
   auditorIds?: string[]
   externalAuditorIds?: string[]

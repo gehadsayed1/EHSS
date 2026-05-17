@@ -138,6 +138,7 @@
       "audits-list": "المراجعات",
       "audit-templates": "قوالب المراجعة",
       "my-audit-findings": "ملاحظاتي",
+      "audit-findings": "ملاحظات التدقيق",
       "audit-settings": "أنواع المراجعة",
       "ehs_management": "السلامة البيئية والصحة المهنية",
       "environmental-cases-list": "الحالات البيئية والمهنية",
@@ -2045,7 +2046,7 @@
       },
       "table": {
         "title": "التفتيشات",
-        "filters": "الفلاتر",
+        "filters": "تصفيه",
         "search": "بحث",
         "addNew": "إضافة تفتيش جديد",
         "export": "تصدير",
@@ -2068,7 +2069,7 @@
           "perform": "تنفيذ"
         },
         "filter": {
-          "label": "الفلاتر",
+          "label": "تصفيه",
           "searchLabel": "البحث عن التفتيشات...",
           "clearAll": "مسح الكل",
           "status": "الحالة",
@@ -2919,7 +2920,7 @@
     },
     "table": {
       "title": "قائمة المخاطر",
-      "filters": "الفلاتر",
+      "filters": "تصفيه",
       "search": "بحث عن خطر",
       "addNew": "إضافة خطر جديد",
       "export": "تصدير",
@@ -2957,7 +2958,7 @@
         "export": "تصدير"
       },
       "filter": {
-        "label": "الفلاتر",
+        "label": "تصفيه",
         "searchLabel": "بحث",
         "clearAll": "مسح الكل",
         "status": "تصفية حسب الحالة",
@@ -4417,7 +4418,7 @@
       }
     },
     "filters": {
-      "title": "الفلاتر",
+      "title": "تصفيه",
       "search": "بحث",
       "searchPlaceholder": "البحث بالمستخدم أو الإجراء أو الكيان…",
       "userId": "معرّف المستخدم",
@@ -4491,7 +4492,7 @@
   "lookups": {
     "common": {
       "noResults": "لا توجد نتائج",
-      "noResultsHint": "حاول تعديل الفلاتر",
+      "noResultsHint": "حاول تعديل تصفيه",
       "refresh": "تحديث",
       "cancel": "إلغاء",
       "delete": "حذف",
@@ -4543,7 +4544,7 @@
         "searchLabel": "البحث في الأنشطة...",
         "status": "الحالة",
         "allStatuses": "جميع الحالات",
-        "label": "الفلاتر",
+        "label": "تصفيه",
         "clearAll": "مسح الكل"
       },
       "delete": {
@@ -4598,7 +4599,7 @@
         "searchLabel": "البحث في المناطق...",
         "status": "الحالة",
         "allStatuses": "جميع الحالات",
-        "label": "الفلاتر",
+        "label": "تصفيه",
         "clearAll": "مسح الكل"
       },
       "delete": {
@@ -4654,7 +4655,7 @@
         "allStatuses": "جميع الحالات",
         "region": "المنطقة",
         "allRegions": "جميع المناطق",
-        "label": "الفلاتر",
+        "label": "تصفيه",
         "clearAll": "مسح الكل"
       },
       "delete": {
@@ -5003,7 +5004,7 @@
   "reports": {
     "common": {
       "noResults": "لا توجد نتائج",
-      "noResultsHint": "حاول تعديل البحث أو الفلاتر",
+      "noResultsHint": "حاول تعديل البحث أو تصفيه",
       "refresh": "تحديث",
       "cancel": "إلغاء",
       "delete": "حذف",
@@ -5537,7 +5538,7 @@
     },
     "table": {
       "title": "التفتيشات",
-      "filters": "الفلاتر",
+      "filters": "تصفيه",
       "search": "بحث",
       "addNew": "إضافة تفتيش جديد",
       "export": "تصدير",
@@ -5575,7 +5576,7 @@
         "perform": "تنفيذ"
       },
       "filter": {
-        "label": "الفلاتر",
+        "label": "تصفيه",
         "searchLabel": "البحث عن التفتيشات...",
         "clearAll": "مسح الكل",
         "status": "الحالة",
@@ -5715,7 +5716,7 @@
         "to": "إلى تاريخ"
       },
       "actions": {
-        "apply": "تطبيق الفلاتر"
+        "apply": "تطبيق تصفيه"
       },
       "status": {
         "inProgress": "قيد التنفيذ"
@@ -7171,6 +7172,8 @@
     "runtimeFindings": {
       "tab": "ملاحظات التدقيق",
       "tabSubtitle": "ملاحظات التنفيذ ومسار الإجراءات التصحيحية",
+      "centralizedTitle": "ملاحظات التدقيق",
+      "centralizedSubtitle": "إدارة وتتبع كافة الملاحظات المسجلة في عمليات التدقيق",
       "recordedTitle": "ملاحظات التدقيق المسجّلة",
       "total": "إجمالي ملاحظات التنفيذ",
       "columnFinding": "المخالفة",

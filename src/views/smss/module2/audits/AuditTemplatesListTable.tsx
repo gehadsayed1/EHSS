@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
+
 import {
   Typography,
   Box,
@@ -28,11 +29,7 @@ import { useSSRSafeDate } from '@/utils/dateFormat'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useToast } from '../useToast'
 import AuditTemplateForm from './AuditTemplateForm'
-import {
-  getCategoryMeta,
-  inferAuditCategory,
-  type AuditCategory
-} from './utils/auditTypeCategory'
+import { getCategoryMeta, inferAuditCategory, type AuditCategory } from './utils/auditTypeCategory'
 
 const DEFAULT_PAGE_SIZE = 10
 const INPUT_HEIGHT = 40
@@ -55,7 +52,12 @@ const makeSearchFieldSx = (active: boolean) => ({
   '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 }
 })
 
-const pickLocalized = (row: AuditTemplateListItemDTO, isAr: boolean, enKey: 'name' | 'description', arKey: 'nameAr' | 'descriptionAr') => {
+const pickLocalized = (
+  row: AuditTemplateListItemDTO,
+  isAr: boolean,
+  enKey: 'name' | 'description',
+  arKey: 'nameAr' | 'descriptionAr'
+) => {
   const en = row[enKey]
   const ar = row[arKey]
 
@@ -82,9 +84,9 @@ const AuditTemplatesListTable = () => {
   const isAr = langValue === 'ar'
 
   const initialPage = searchParams.get('Page') ? Math.max(0, parseInt(searchParams.get('Page')!, 10) - 1) : 0
-  const initialPageSize = searchParams.get('PageSize')
-    ? parseInt(searchParams.get('PageSize')!, 10)
-    : DEFAULT_PAGE_SIZE
+
+  const initialPageSize = searchParams.get('PageSize') ? parseInt(searchParams.get('PageSize')!, 10) : DEFAULT_PAGE_SIZE
+
   const initialSearch = searchParams.get('SearchTerm') || ''
 
   const [loading, setLoading] = useState(true)
@@ -103,10 +105,12 @@ const AuditTemplatesListTable = () => {
   const [isDeleting, setIsDeleting] = useState(false)
 
   const showToastRef = useRef(showToast)
+
   showToastRef.current = showToast
 
   const buildQueryString = useCallback(() => {
     const nextParams = new URLSearchParams()
+
     if (page > 0) nextParams.set('Page', (page + 1).toString())
     if (pageSize !== DEFAULT_PAGE_SIZE) nextParams.set('PageSize', pageSize.toString())
     if (globalFilter) nextParams.set('SearchTerm', globalFilter)
@@ -382,12 +386,10 @@ const AuditTemplatesListTable = () => {
 
   const table = useReactTable({
     data,
-    columns,
-    filterFns: {
-      fuzzy: () => false
-    },
+    columns: columns as any,
     getCoreRowModel: getCoreRowModel(),
-    manualPagination: true
+    manualPagination: true,
+    filterFns: {} as any
   })
 
   return (

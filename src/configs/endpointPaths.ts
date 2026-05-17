@@ -306,7 +306,9 @@ export const ENDPOINT_PATHS = {
         reject: (id: string) => `/Audits/findings/${id}/reject`,
         complete: (id: string) => `/Audits/findings/${id}/complete`,
         assignUser: (findingId: string, userId: string) => `/Audits/findings/${findingId}/assign-user/${userId}`,
-        assignDepartment: (findingId: string, departmentId: string) => `/Audits/findings/${findingId}/assign-department/${departmentId}`
+        assignDepartment: (findingId: string, departmentId: string) => `/Audits/findings/${findingId}/assign-department/${departmentId}`,
+        attachments: (id: string | number) => `/Audits/findings/${id}/attachments`,
+        deleteAttachment: (id: string | number, filePath: string) => `/Audits/findings/${id}/attachments?filePath=${encodeURIComponent(filePath)}`
       },
       types: {
         base: '/Audits/types',

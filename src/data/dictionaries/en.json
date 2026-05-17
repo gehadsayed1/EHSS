@@ -138,6 +138,7 @@
       "audits-list": "Audits",
       "audit-templates": "Audit Templates",
       "my-audit-findings": "My Findings",
+      "audit-findings": "Audit Findings",
       "audit-settings": "Audit Types",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
       "environmental-cases-list": "Environmental Cases",
@@ -7218,6 +7219,8 @@
     "runtimeFindings": {
       "tab": "Audit Findings",
       "tabSubtitle": "Runtime findings & corrective actions workflow",
+      "centralizedTitle": "Audit Findings",
+      "centralizedSubtitle": "Manage and track all findings recorded during audits",
       "recordedTitle": "Recorded Audit Findings",
       "total": "Total runtime findings",
       "columnFinding": "Finding",

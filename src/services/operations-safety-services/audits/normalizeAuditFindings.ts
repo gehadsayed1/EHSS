@@ -29,7 +29,9 @@ export function normalizeRuntimeFinding(raw: Record<string, unknown>, auditId: s
     note: raw.note != null ? String(raw.note) : undefined,
     noteAr: raw.noteAr != null ? String(raw.noteAr) : undefined,
     attachmentUrl: raw.attachmentUrl != null ? String(raw.attachmentUrl) : undefined,
+    attachments: Array.isArray(raw.attachments) ? raw.attachments.map(String) : undefined,
     result: raw.result != null ? String(raw.result) : undefined,
+    createdAt: raw.createdAt != null ? String(raw.createdAt) : undefined,
     isTemplateSnapshot: false
   }
 }
@@ -67,17 +69,14 @@ function isRuntimeWorkflowRow(row: Record<string, unknown>): boolean {
 }
 
 /** Template rows embedded on GET /Audits/{id} — not yet runtime workflow entities. */
-export function extractTemplateFindingsFromAudit(
-  raw: unknown
-): TemplateFindingItemModel[] {
+export function extractTemplateFindingsFromAudit(raw: unknown): TemplateFindingItemModel[] {
   if (!Array.isArray(raw)) return []
 
   return raw
     .filter(item => {
       const row = item as Record<string, unknown>
 
-
-return Boolean(row.finding) && !isRuntimeWorkflowRow(row)
+      return Boolean(row.finding) && !isRuntimeWorkflowRow(row)
     })
     .map(item => {
       const row = item as Record<string, unknown>
@@ -117,13 +116,20 @@ export function mergeRuntimeAndTemplateFindings(
   templateFindings: TemplateFindingItemModel[] | undefined,
   auditId: string
 ): AuditFindingRow[] {
-  const runtimeFindingIds = new Set(
-    runtime.map(f => f.findingId).filter(Boolean) as string[]
-  )
+  const runtimeFindingIds = new Set(runtime.map(f => f.findingId).filter(Boolean) as string[])
+
+  // Fallback to text-based dedup if findingId is missing (backend limitation)
+  const runtimeFindingTexts = new Set(runtime.map(f => f.finding.trim().toLowerCase()))
 
   const snapshots = (templateFindings || [])
     .filter(t => t.finding?.trim())
-    .filter(t => !t.id || !runtimeFindingIds.has(t.id))
+    .filter(t => {
+      if (t.id && runtimeFindingIds.has(t.id)) return false
+
+      if (runtimeFindingTexts.has(t.finding.trim().toLowerCase())) return false
+
+      return true
+    })
     .map(t => mapTemplateFindingToSnapshot(t, auditId))
 
   return [...runtime, ...snapshots]

@@ -1,8 +1,11 @@
 'use client'
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
+
 import { useParams } from 'next/navigation'
+
 import { Box, CircularProgress, Alert, Container } from '@mui/material'
+
 import {
   getAuditById,
   getAuditFindingsMerged,
@@ -26,7 +29,9 @@ async function resolveTemplateFindings(auditData: AuditDataType): Promise<Templa
 
   try {
     const template = await getAuditTemplateById(auditData.templateId)
-    return template.findings || []
+
+
+return template.findings || []
   } catch {
     return []
   }
@@ -53,7 +58,9 @@ const AuditDetails = () => {
         templateFindings,
         extractTemplateFindingsFromAudit(audit.findings)
       )
+
       const merged = await getAuditFindingsMerged(id as string, templates)
+
       setFindings(merged)
     } catch (err) {
       console.error('Error fetching audit findings:', err)
@@ -76,6 +83,7 @@ const AuditDetails = () => {
       setTemplateFindings(templates)
 
       const merged = await getAuditFindingsMerged(id as string, templates)
+
       setFindings(merged)
     } catch (err) {
       console.error('Error fetching audit details:', err)

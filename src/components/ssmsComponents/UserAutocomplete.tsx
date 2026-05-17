@@ -80,14 +80,25 @@ interface UserAutocompleteProps {
   multiple?: boolean
   error?: boolean
   helperText?: string
+  sx?: any
+  hideAddButton?: boolean
 }
 
-const UserAutocomplete = ({ label, value, onChange, multiple = false, error, helperText }: UserAutocompleteProps) => {
+const UserAutocomplete = ({
+  label,
+  value,
+  onChange,
+  multiple = false,
+  error,
+  helperText,
+  sx,
+  hideAddButton = false
+}: UserAutocompleteProps) => {
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
   const dictionary = useDictionary()
-  const shared = (dictionary['shared'] as any) || {}
+  const shared = (dictionary['shared'] as unknown as Record<string, string>) || {}
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState<UserOption[]>([])
   const uniqueOptions = useMemo(() => dedupeUsersById(options), [options])
@@ -128,12 +139,14 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
         const response = await getUsersPaged({ pageSize: 100 })
 
         if (active) {
-          const items = (response.items || []).map((u: any) => ({
-            ...u,
-            id: String(u.id)
-          }))
-
-          setOptions(dedupeUsersById(items))
+          setOptions(
+            dedupeUsersById(
+              (response.items || []).map((u: any) => ({
+                ...u,
+                id: String(u.id)
+              }))
+            )
+          )
         }
       } catch (err) {
         console.error('Failed to fetch users', err)
@@ -165,18 +178,18 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
 
       const response = await getUsersPaged({ pageSize: 100 })
 
-      const items = (response.items || []).map((u: any) => ({
-        ...u,
-        id: String(u.id)
-      }))
+      const items = dedupeUsersById(
+        (response.items || []).map((u: any) => ({
+          ...u,
+          id: String(u.id)
+        }))
+      )
 
-      const uniqueItems = dedupeUsersById(items)
+      setOptions(items)
 
-      setOptions(uniqueItems)
-
-      const rawCreatedId = created?.id || created?.data?.id
-      const createdId = rawCreatedId ? String(rawCreatedId) : null
-      const createdUser = createdId ? uniqueItems.find(u => u.id === createdId) : uniqueItems.at(-1)
+      const createdId = created?.id || created?.data?.id
+      const createdIdStr = createdId !== undefined && createdId !== null ? String(createdId) : undefined
+      const createdUser = createdIdStr ? items.find((u: { id: string }) => u.id === createdIdStr) : items.at(-1)
 
       if (createdUser) {
         if (multiple) {
@@ -230,7 +243,7 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
 
   return (
     <>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, ...sx }}>
         <Autocomplete
           fullWidth
           multiple={multiple}
@@ -289,24 +302,26 @@ const UserAutocomplete = ({ label, value, onChange, multiple = false, error, hel
             />
           )}
         />
-        <Tooltip title={shared.AddNewEmployee || 'Add New Employee / إضافة موظف جديد'}>
-          <IconButton
-            color='primary'
-            onClick={() => setRegisterOpen(true)}
-            sx={{
-              bgcolor: 'primary.lighter',
-              border: '1px solid',
-              borderColor: 'primary.main',
-              '&:hover': { bgcolor: 'primary.light' },
-              mt: 8,
-              borderRadius: '8px',
-              width: 44,
-              height: 44
-            }}
-          >
-            <i className='ri-user-add-line' />
-          </IconButton>
-        </Tooltip>
+        {!hideAddButton && (
+          <Tooltip title={shared.AddNewEmployee || 'Add New Employee / إضافة موظف جديد'}>
+            <IconButton
+              color='primary'
+              onClick={() => setRegisterOpen(true)}
+              sx={{
+                bgcolor: 'primary.lighter',
+                border: '1px solid',
+                borderColor: 'primary.main',
+                '&:hover': { bgcolor: 'primary.light' },
+                mt: 8,
+                borderRadius: '8px',
+                width: 44,
+                height: 44
+              }}
+            >
+              <i className='ri-user-add-line' />
+            </IconButton>
+          </Tooltip>
+        )}
       </Box>
 
       {/* Registration Dialog (Reused from UserPicker pattern) */}

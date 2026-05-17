@@ -20,6 +20,7 @@ type Props = {
   acceptType?: FileType
   multiple?: boolean // خاصية جديدة لتحديد هل يقبل ملفات متعددة
   disabled?: boolean
+  showPreviews?: boolean
 }
 
 const FileUploader = ({
@@ -29,7 +30,8 @@ const FileUploader = ({
   label = 'Upload File',
   acceptType = 'image',
   multiple = false,
-  disabled = false
+  disabled = false,
+  showPreviews = true
 }: Props) => {
   const dictionary = useDictionary()
 
@@ -166,7 +168,7 @@ const FileUploader = ({
       />
 
       {/* قائمة الملفات المرفوعة (Chips) */}
-      {files.length > 0 && (
+      {showPreviews && files.length > 0 && (
         <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           {files.map((f, index) => (
             <Chip
@@ -182,30 +184,32 @@ const FileUploader = ({
       )}
 
       {/* معاينة الصور المرفوعة */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: files.length > 0 ? 2 : 0 }}>
-        {files.map(
-          (f, index) =>
-            f.type.startsWith('image/') && (
-              <Box
-                key={index}
-                sx={{
-                  position: 'relative',
-                  padding: '4px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                  border: '1px solid var(--mui-palette-divider)',
-                  borderRadius: '8px',
-                  animation: 'fadeIn 0.3s ease-in-out'
-                }}
-              >
-                <img
-                  alt='preview'
-                  src={URL.createObjectURL(f)}
-                  style={{ height: 80, width: 80, objectFit: 'cover', borderRadius: '6px' }}
-                />
-              </Box>
-            )
-        )}
-      </Box>
+      {showPreviews && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: files.length > 0 ? 2 : 0 }}>
+          {files.map(
+            (f, index) =>
+              f.type.startsWith('image/') && (
+                <Box
+                  key={index}
+                  sx={{
+                    position: 'relative',
+                    padding: '4px',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                    border: '1px solid var(--mui-palette-divider)',
+                    borderRadius: '8px',
+                    animation: 'fadeIn 0.3s ease-in-out'
+                  }}
+                >
+                  <img
+                    alt='preview'
+                    src={URL.createObjectURL(f)}
+                    style={{ height: 80, width: 80, objectFit: 'cover', borderRadius: '6px' }}
+                  />
+                </Box>
+              )
+          )}
+        </Box>
+      )}
 
       <style jsx>{`
         @keyframes fadeIn {
