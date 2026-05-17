@@ -106,9 +106,10 @@ const InspectionDetails = ({
 }) => {
   // const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
   const user = useSelector(selectCurrentUser)
-  const isSafetyManager = user?.user?.roles?.includes('SafetyManager') ?? false
-  const isAdmin = user?.user?.roles?.includes('Admin') ?? false
-  const isInspector = user?.user?.roles?.includes('Inspector') ?? false
+  const userRoles = user?.user?.roles ?? user?.roles ?? []
+  const isSafetyManager = userRoles.includes('SafetyManager')
+  const isAdmin = userRoles.includes('Admin')
+  const isInspector = userRoles.includes('Inspector')
   const { showToast, ToastElement } = useToast()
 
   const router = useRouter()
