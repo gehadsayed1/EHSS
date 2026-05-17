@@ -184,46 +184,61 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
       columnHelper.display({
         id: 'actions',
         header: dictionary['module_1'].safetyRoles.Employees_List_Details.actions,
-        cell: ({ row }) => (
-          <div className='flex gap-2' onClick={e => e.stopPropagation()}>
-            <Tooltip title={dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.viewRoles}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    children: <i className={`ri-eye-line`} />
-                  }}
-                  dialog={EmployeeRolesView} //roles view
-                  dialogProps={{
-                    type: 'delete',
-                    id: roleId,
-                    title: dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.viewRoles,
-                    employeeId: row.original.employeeId
-                  }}
-                />
-              </span>
-            </Tooltip>
+        cell: ({ row }) => {
+          const isAssignmentEnded = !!row.original.endedAt
 
-            <Tooltip title={dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.endAssignment}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    children: <i className={`ri-close-circle-line text-error`} />
-                  }}
-                  dialog={GlobalConfirmationDialog} //confirmatio ndialog
-                  dialogProps={{
-                    type: 'delete',
-                    id: roleId,
-                    title: dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.endAssignment,
-                    actionService: () => employeeSafetyService.endAssignment(row.original.id!),
-                    refetch
-                  }}
-                />
-              </span>
-            </Tooltip>
-          </div>
-        )
+          return (
+            <div className='flex gap-2' onClick={e => e.stopPropagation()}>
+              <Tooltip title={dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.viewRoles}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: <i className={`ri-eye-line`} />
+                    }}
+                    dialog={EmployeeRolesView}
+                    dialogProps={{
+                      type: 'delete',
+                      id: roleId,
+                      title: dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.viewRoles,
+                      employeeId: row.original.employeeId
+                    }}
+                  />
+                </span>
+              </Tooltip>
+
+              <Tooltip
+                title={
+                  isAssignmentEnded
+                    ? ''
+                    : dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.endAssignment
+                }
+              >
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: (
+                        <i
+                          className={`ri-close-circle-line ${isAssignmentEnded ? 'text-textDisabled' : 'text-error'}`}
+                        />
+                      ),
+                      disabled: isAssignmentEnded
+                    }}
+                    dialog={GlobalConfirmationDialog}
+                    dialogProps={{
+                      type: 'delete',
+                      id: roleId,
+                      title: dictionary['module_1'].safetyRoles.Employees_List_Details.tooltips.endAssignment,
+                      actionService: () => employeeSafetyService.endAssignment(row.original.id!),
+                      refetch
+                    }}
+                  />
+                </span>
+              </Tooltip>
+            </div>
+          )
+        }
       })
     ],
     [dictionary]
@@ -412,30 +427,45 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
                             </td>
                           </tr>
                         ) : (
-                          table.getRowModel().rows.map(row => (
-                            <tr
-                              key={row.id}
-                              style={{
-                                borderBottom: '1px solid var(--mui-palette-divider)',
-                                transition: 'background 0.15s'
-                              }}
-                              onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
-                              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                            >
-                              {row.getVisibleCells().map(cell => (
-                                <td
-                                  key={cell.id}
-                                  onClick={e => {
-                                    if (cell.column.id === 'actions') {
-                                      e.stopPropagation()
-                                    }
-                                  }}
-                                >
-                                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                </td>
-                              ))}
-                            </tr>
-                          ))
+                          table.getRowModel().rows.map(row => {
+                            const isRowEnded = !!row.original?.endedAt
+
+                            return (
+                              <tr
+                                key={row.id}
+                                style={{
+                                  borderBottom: '1px solid var(--mui-palette-divider)',
+                                  transition: 'background 0.15s',
+
+                                  background: isRowEnded ? 'var(--mui-palette-action-selected)' : 'transparent',
+                                  opacity: isRowEnded ? 0.85 : 1
+                                }}
+                                onMouseEnter={e => {
+                                  e.currentTarget.style.background = isRowEnded
+                                    ? 'rgba(0, 0, 0, 0.04)'
+                                    : 'var(--mui-palette-action-hover)'
+                                }}
+                                onMouseLeave={e => {
+                                  e.currentTarget.style.background = isRowEnded
+                                    ? 'var(--mui-palette-action-selected)'
+                                    : 'transparent'
+                                }}
+                              >
+                                {row.getVisibleCells().map(cell => (
+                                  <td
+                                    key={cell.id}
+                                    onClick={e => {
+                                      if (cell.column.id === 'actions') {
+                                        e.stopPropagation()
+                                      }
+                                    }}
+                                  >
+                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                  </td>
+                                ))}
+                              </tr>
+                            )
+                          })
                         )}
                       </tbody>
                     </table>

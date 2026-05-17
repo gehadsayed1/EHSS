@@ -234,7 +234,7 @@ const SafetyPolicyFormTabs = ({
                 sectionsData[`${dynamicKey}Ar`] = section.contentAr || ''
                 sectionsData[`attachments.${dynamicKey}`] =
                   (section.attachments &&
-                    `${process.env.NEXT_PUBLIC_DATABASE_URL}${formatAttachmentUrl(section.attachments)}`) ||
+                    `${formatAttachmentUrl(section.attachments)?.startsWith('https') ? '' : process.env.NEXT_PUBLIC_DATABASE_URL}${formatAttachmentUrl(section.attachments)}`) ||
                   ''
                 sectionsData[`${dynamicKey}.id`] = section.id || ''
 
@@ -939,7 +939,7 @@ const SafetyPolicyFormTabs = ({
                                     <GlobalFileUploader
                                       value={
                                         attachedFiles[baseName]
-                                          ? `${process.env.NEXT_PUBLIC_DATABASE_URL + attachedFiles[baseName].fileUrl}`
+                                          ? `${(attachedFiles[baseName].fileUrl.startsWith('http') ? '' : process.env.NEXT_PUBLIC_DATABASE_URL) + attachedFiles[baseName].fileUrl}`
                                           : field.value
                                       }
                                       onChange={newFile => {

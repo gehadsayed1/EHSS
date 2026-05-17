@@ -9,7 +9,7 @@ import { Provider } from 'react-redux'
 import { signOut } from 'next-auth/react'
 
 import { store } from '@/redux-store'
-import { fetchUserWithPermissions, setUser } from './slices/userSlice'
+import { fetchUserData, fetchUserWithPermissions, setUser } from './slices/userSlice'
 
 const ReduxProvider = ({ children, session }: { children: ReactNode; session?: any }) => {
   const lastFetchedUserId = useRef<string | null>(null)
@@ -22,7 +22,9 @@ const ReduxProvider = ({ children, session }: { children: ReactNode; session?: a
 
       lastFetchedUserId.current = userId
 
-      Promise.all([store.dispatch(setUser(session)), store.dispatch(fetchUserWithPermissions(userId))])
+      store.dispatch(setUser(session?.user || session))
+
+      Promise.all([store.dispatch(fetchUserData(userId)), store.dispatch(fetchUserWithPermissions(userId))])
     }
 
     if (session?.error === 'RefreshAccessTokenError') {

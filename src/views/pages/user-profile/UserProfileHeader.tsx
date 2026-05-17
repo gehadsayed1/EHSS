@@ -22,10 +22,9 @@ import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 
 const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
   const { data: session } = useSession()
-
   const { lang: locale } = useParams()
 
-  const user = useSelector(selectCurrentUser)?.user
+  const user = useSelector(selectCurrentUser)
 
   const fallbackUser = {
     fullName: '-- Guest User',
@@ -36,12 +35,16 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
     siteNameAr: 'الفرع الرئيسي--',
     departmentName: '--IT Department',
     departmentNameAr: 'قسم تكنولوجيا المعلومات--',
-    gender: '--Male',
+    gender: 'Male',
     roles: ['Admin--', 'SafetyManager--']
   }
 
+  console.log('User from Redux:', user)
+
   const displayUser = user || fallbackUser
   const userRoles = displayUser.roles && displayUser.roles.length > 0 ? displayUser.roles : fallbackUser.roles
+
+  const currentGender = displayUser.gender || 'Male'
 
   return (
     <Card>
@@ -56,11 +59,11 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
             alt='Profile Background'
           />
         </div>
-        <div className='flex is-full justify-center  flex-col items-center sm:flex-row sm:justify-between sm:items-end gap-5'>
+        <div className='flex is-full justify-center flex-col items-center sm:flex-row sm:justify-between sm:items-end gap-5'>
           <div className='flex flex-col items-center sm:items-start gap-2'>
             <Typography variant='h4'>
               {locale === 'ar'
-                ? displayUser.fullNameAr || fallbackUser.fullNameAr
+                ? displayUser.fullNameAr || displayUser.fullName || fallbackUser.fullNameAr
                 : displayUser.fullName || fallbackUser.fullName}
             </Typography>
 
@@ -69,7 +72,7 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
                 <i className='ri-briefcase-line text-textSecondary' />
                 <Typography className='font-medium'>
                   {locale === 'ar'
-                    ? displayUser.jobTitleAr || fallbackUser.jobTitleAr
+                    ? displayUser.jobTitleAr || displayUser.jobTitle || fallbackUser.jobTitleAr
                     : displayUser.jobTitle || fallbackUser.jobTitle}
                 </Typography>
               </div>
@@ -78,7 +81,7 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
                 <i className='ri-map-pin-2-line text-textSecondary' />
                 <Typography className='font-medium'>
                   {locale === 'ar'
-                    ? displayUser.siteNameAr || fallbackUser.siteNameAr
+                    ? displayUser.siteNameAr || displayUser.siteName || fallbackUser.siteNameAr
                     : displayUser.siteName || fallbackUser.siteName}
                 </Typography>
               </div>
@@ -87,19 +90,15 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
                 <i className='ri-building-line text-textSecondary' />
                 <Typography className='font-medium'>
                   {locale === 'ar'
-                    ? displayUser.departmentNameAr || fallbackUser.departmentNameAr
+                    ? displayUser.departmentNameAr || displayUser.departmentName || fallbackUser.departmentNameAr
                     : displayUser.departmentName || fallbackUser.departmentName}
                 </Typography>
               </div>
 
               <div className='flex items-center gap-2'>
-                <i
-                  className={
-                    (displayUser.gender === 'Female' ? 'ri-women-line' : 'ri-men-line') + ' text-textSecondary'
-                  }
-                />
+                <i className={(currentGender === 'Female' ? 'ri-women-line' : 'ri-men-line') + ' text-textSecondary'} />
                 <Typography className='font-medium'>
-                  {locale === 'ar' ? (displayUser.gender === 'Female' ? 'أنثى' : 'ذكر') : displayUser.gender || 'Male'}
+                  {locale === 'ar' ? (currentGender === 'Female' ? 'أنثى' : 'ذكر') : currentGender}
                 </Typography>
               </div>
               <div className='flex flex-wrap gap-2 justify-center sm:justify-start'>
@@ -124,10 +123,6 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
               </div>
             </div>
           </div>
-          {/* <Button variant='contained' className='flex gap-2'>
-            <i className='ri-user-follow-line text-base'></i>
-            <span>Connected</span>
-          </Button> */}
         </div>
       </CardContent>
     </Card>

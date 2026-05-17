@@ -15,6 +15,12 @@ export const fetchUserWithPermissions = createAsyncThunk('user/fetchWithPermissi
   return response.data
 })
 
+export const fetchUserData = createAsyncThunk('user/fetchUserData', async (userId: string) => {
+  const response = await axiosInstance.get(`/Users/${userId}`)
+
+  return response.data
+})
+
 const initialState: UserState = {
   data: null,
   permissions: [],
@@ -46,6 +52,17 @@ export const userSlice = createSlice({
         state.permissions = action.payload
       })
       .addCase(fetchUserWithPermissions.rejected, state => {
+        state.status = 'failed'
+      })
+
+      .addCase(fetchUserData.pending, state => {
+        state.status = 'loading'
+      })
+      .addCase(fetchUserData.fulfilled, (state, action) => {
+        state.status = 'succeeded'
+        state.data = action.payload
+      })
+      .addCase(fetchUserData.rejected, state => {
         state.status = 'failed'
       })
   }
@@ -81,8 +98,8 @@ export const selectPermissionsSet = createSelector([selectCurrentUserPermissions
   }
 
   // Ensure it's an array of strings and clean them
-  const cleanPerms = Array.isArray(perms) 
-    ? perms.filter(p => typeof p === 'string').map((p: string) => p.trim().toLowerCase()) 
+  const cleanPerms = Array.isArray(perms)
+    ? perms.filter(p => typeof p === 'string').map((p: string) => p.trim().toLowerCase())
     : []
 
   return new Set(cleanPerms)

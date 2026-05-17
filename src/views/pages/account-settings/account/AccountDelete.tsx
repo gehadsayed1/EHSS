@@ -30,7 +30,7 @@ import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 const AccountDelete = () => {
   const dictionary = useDictionary()
   const t = dictionary.userSettings
-  const user = useSelector(selectCurrentUser)?.user
+  const user = useSelector(selectCurrentUser)
   const router = useRouter()
 
   // States

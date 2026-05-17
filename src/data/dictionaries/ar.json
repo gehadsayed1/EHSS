@@ -348,6 +348,10 @@
     }
   },
   "shared": {
+    "addUser": "إضافة مستخدم",
+    "myProfile": "حسابي",
+    "settings": "الإعدادت",
+    "logOut": "تسجيل الخروج",
     "clickToUpload": "إضغط لرفع ملف",
     "next": "التالي",
     "list": "قائمة البرامج",
@@ -1971,7 +1975,9 @@
     "deleteAccount": "حذف الحساب",
     "deleteConfirmationLabel": "أؤكد رغبتي في إلغاء تنشيط حسابي",
     "deleteErrorMessage": "يرجى التأكيد للمتابعة في حذف الحساب",
-    "deactivateBtn": "إلغاء تنشيط الحساب"
+    "deactivateBtn": "إلغاء تنشيط الحساب",
+    "phoneNumber2": "رقم الهاتف الثانى",
+    "preferredLanguage": "اللغة المفضلة"
   },
   "module_2": {
     "inspections": {

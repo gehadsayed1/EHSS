@@ -80,7 +80,7 @@ const renderList = (list: ProfileCommonType[], locale: string) => {
 }
 
 const AboutOverview = ({ data }: { data?: ProfileTabType }) => {
-  const user = useSelector(selectCurrentUser)?.user
+  const user = useSelector(selectCurrentUser)
 
   const params = useParams()
   const { lang: locale } = params

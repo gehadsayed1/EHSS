@@ -108,10 +108,10 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
               <Autocomplete
                 multiple
                 options={employees || []}
-                getOptionKey={(option: any) => option.userId}
+                getOptionKey={(option: any) => option.id}
                 getOptionLabel={(option: any) => (locale == 'ar' ? option.nameAr : option.name) || ''}
-                isOptionEqualToValue={(option, value) => option.userId === value.userId}
-                onChange={(_, data) => field.onChange(data.map(i => i.userId))}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                onChange={(_, data) => field.onChange(data.map(i => i.id))}
                 renderInput={params => (
                   <TextField
                     {...params}
