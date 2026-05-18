@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -13,8 +13,9 @@ import {
   Typography,
   Alert,
   CircularProgress,
-  FormControlLabel,
-  Switch
+  IconButton,
+  Chip,
+  Tooltip
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -24,6 +25,23 @@ import { useParams } from 'next/navigation'
 import { createEvacuationAction } from '@/server/actions/evacuationActions'
 import type { TeamAssignmentDto } from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface UserOption {
+  id: string
+  fullName: string
+  fullNameAr: string
+  userName: string
+}
+
+interface SelectedMember {
+  userId: string
+  fullName: string
+  fullNameAr: string
+  roleName: string
+  roleNameAr: string
+}
 
 // ─── Field style ──────────────────────────────────────────────────────────────
 
@@ -84,8 +102,6 @@ type CreateEvacuationFormValues = {
   description: string
   scheduledDate: string
   targetTimeMinutes: string
-  teamMemberIds: string[]
-  teamMemberRoles: string[]
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -94,10 +110,11 @@ type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   ssrTeamAssignments?: TeamAssignmentDto[]
+  ssrUsers?: UserOption[]
   onSuccess?: () => void
 }
 
-const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSuccess }: Props) => {
+const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], ssrUsers = [], onSuccess }: Props) => {
   const { lang } = useParams() as { lang: 'ar' | 'en' }
   const isAr = lang === 'ar'
   const t = useEvacuationTranslations()
@@ -108,18 +125,32 @@ const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSucces
     location: v.pipe(v.string(), v.minLength(1, val?.locationRequired ?? 'Location is required')),
     description: v.pipe(v.string(), v.minLength(1, val?.descriptionRequired ?? 'Description is required')),
     scheduledDate: v.pipe(v.string(), v.minLength(1, val?.scheduledDateRequired ?? 'Scheduled date is required')),
-    targetTimeMinutes: v.string(),
-    teamMemberIds: v.array(v.string()),
-    teamMemberRoles: v.array(v.string())
+    targetTimeMinutes: v.string()
   })
 
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [selectedMembers, setSelectedMembers] = useState<TeamAssignmentDto[]>([])
+  const [users, setUsers] = useState<UserOption[]>(ssrUsers)
+  const [usersLoading, setUsersLoading] = useState(false)
+
+  // Selected members: each has userId, names, roleName, roleNameAr
+  const [selectedMembers, setSelectedMembers] = useState<SelectedMember[]>([])
+
+  // The user currently being added (before role is assigned)
+  const [pendingUser, setPendingUser] = useState<UserOption | null>(null)
+  const [pendingRoleName, setPendingRoleName] = useState('')
+  const [pendingRoleNameAr, setPendingRoleNameAr] = useState('')
+  const [roleError, setRoleError] = useState('')
 
   const TYPE_OPTIONS = [
     { value: '0', label: t.type.drill },
     { value: '1', label: t.type.actual }
   ]
+
+  // Role suggestions from team assignments
+  const roleSuggestions = ssrTeamAssignments
+    .filter(a => a.isActive)
+    .map(a => ({ roleName: a.roleName, roleNameAr: a.roleNameAr }))
+    .filter((r, i, arr) => arr.findIndex(x => x.roleName === r.roleName) === i)
 
   const {
     control,
@@ -134,27 +165,44 @@ const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSucces
       location: '',
       description: '',
       scheduledDate: '',
-      targetTimeMinutes: '',
-      teamMemberIds: [],
-      teamMemberRoles: []
+      targetTimeMinutes: ''
     }
   })
 
   const watchedType = watch('type')
   const isDrill = watchedType === '0'
 
+  // Fetch users from API if SSR didn't provide them
+  useEffect(() => {
+    if (open && ssrUsers.length === 0) {
+      setUsersLoading(true)
+      import('@/libs/axios')
+        .then(({ default: axiosInstance }) => axiosInstance.get('/Users/paged?Page=1&PageSize=500'))
+        .then(res => {
+          const raw = res.data?.data ?? res.data?.items ?? res.data ?? []
+          const mapped: UserOption[] = (Array.isArray(raw) ? raw : []).map((u: any) => ({
+            id: u.id,
+            fullName: u.fullName || u.userName || u.id,
+            fullNameAr: u.fullNameAr || u.fullName || u.userName || u.id,
+            userName: u.userName || u.id
+          }))
+          setUsers(mapped)
+        })
+        .catch(() => {})
+        .finally(() => setUsersLoading(false))
+    } else if (ssrUsers.length > 0) {
+      setUsers(ssrUsers)
+    }
+  }, [open, ssrUsers])
+
   useEffect(() => {
     if (open) {
-      reset({
-        type: '',
-        location: '',
-        description: '',
-        scheduledDate: '',
-        targetTimeMinutes: '',
-        teamMemberIds: [],
-        teamMemberRoles: []
-      })
+      reset({ type: '', location: '', description: '', scheduledDate: '', targetTimeMinutes: '' })
       setSelectedMembers([])
+      setPendingUser(null)
+      setPendingRoleName('')
+      setPendingRoleNameAr('')
+      setRoleError('')
       setSubmitError(null)
     }
   }, [open, reset])
@@ -162,6 +210,35 @@ const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSucces
   const handleClose = () => {
     if (!isSubmitting) setOpen(false)
   }
+
+  // IDs of already-selected users (to exclude from dropdown)
+  const selectedUserIds = new Set(selectedMembers.map(m => m.userId))
+
+  const handleAddMember = useCallback(() => {
+    if (!pendingUser) return
+    if (!pendingRoleName.trim()) {
+      setRoleError(isAr ? 'الدور مطلوب' : 'Role is required')
+      return
+    }
+    setRoleError('')
+    setSelectedMembers(prev => [
+      ...prev,
+      {
+        userId: pendingUser.id,
+        fullName: pendingUser.fullName,
+        fullNameAr: pendingUser.fullNameAr,
+        roleName: pendingRoleName.trim(),
+        roleNameAr: pendingRoleNameAr.trim() || pendingRoleName.trim()
+      }
+    ])
+    setPendingUser(null)
+    setPendingRoleName('')
+    setPendingRoleNameAr('')
+  }, [pendingUser, pendingRoleName, pendingRoleNameAr, isAr])
+
+  const handleRemoveMember = useCallback((userId: string) => {
+    setSelectedMembers(prev => prev.filter(m => m.userId !== userId))
+  }, [])
 
   const onSubmit = async (data: CreateEvacuationFormValues) => {
     setSubmitError(null)
@@ -188,7 +265,8 @@ const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSucces
     }
   }
 
-  const activeAssignments = ssrTeamAssignments.filter(a => a.isActive)
+  // Available users = all users minus already-selected ones
+  const availableUsers = users.filter(u => !selectedUserIds.has(u.id))
 
   return (
     <Dialog
@@ -245,7 +323,7 @@ const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSucces
           )}
 
           <form onSubmit={handleSubmit(onSubmit)}>
-            {/* Section 1: Basic Info */}
+            {/* ── Section 1: Basic Info ─────────────────────────────────── */}
             <Box sx={{ mb: 4 }}>
               <SectionHeader
                 icon='ri-information-line'
@@ -337,7 +415,7 @@ const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSucces
                   />
                 </Grid>
 
-                {/* Target Time — only for drills */}
+                {/* Target Time — drills only */}
                 {isDrill && (
                   <Grid size={{ xs: 12, md: 6 }}>
                     <Controller
@@ -361,27 +439,250 @@ const CreateEvacuationForm = ({ open, setOpen, ssrTeamAssignments = [], onSucces
               </Grid>
             </Box>
 
-            {/* Section 2: Team Members */}
-            {activeAssignments.length > 0 && (
-              <Box sx={{ mb: 4 }}>
-                <SectionHeader
-                  icon='ri-team-line'
-                  title={t.form.sections.teamMembers}
-                  subtitle={t.form.sections.teamMembersSubtitle}
-                />
-                <Autocomplete
-                  multiple
-                  options={activeAssignments}
-                  getOptionLabel={opt => `${isAr ? opt.roleNameAr || opt.roleName : opt.roleName} — ${opt.userName}`}
-                  value={selectedMembers}
-                  onChange={(_, newVal) => setSelectedMembers(newVal)}
-                  isOptionEqualToValue={(o, v) => o.id === v.id}
-                  renderInput={params => (
-                    <TextField {...params} fullWidth label={t.form.fields.teamMembers} sx={fieldSx} />
-                  )}
-                />
+            {/* ── Section 2: Team Members ───────────────────────────────── */}
+            <Box sx={{ mb: 4 }}>
+              <SectionHeader
+                icon='ri-team-line'
+                title={t.form.sections.teamMembers}
+                subtitle={t.form.sections.teamMembersSubtitle}
+              />
+
+              {/* Add member row */}
+              <Box
+                sx={{
+                  p: 2.5,
+                  borderRadius: '12px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: 'action.hover',
+                  mb: 2
+                }}
+              >
+                <Typography
+                  variant='caption'
+                  fontWeight={700}
+                  color='text.secondary'
+                  sx={{ display: 'block', mb: 1.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
+                >
+                  {isAr ? 'إضافة عضو' : 'Add Member'}
+                </Typography>
+
+                <Grid container spacing={2} alignItems='flex-start'>
+                  {/* User picker — full users list */}
+                  <Grid size={{ xs: 12, md: 5 }}>
+                    <Autocomplete
+                      size='small'
+                      options={availableUsers}
+                      loading={usersLoading}
+                      getOptionLabel={opt =>
+                        isAr ? `${opt.fullNameAr} (${opt.fullName})` : `${opt.fullName} (${opt.fullNameAr})`
+                      }
+                      isOptionEqualToValue={(o, v) => o.id === v.id}
+                      value={pendingUser}
+                      onChange={(_, newVal) => {
+                        setPendingUser(newVal)
+                        setRoleError('')
+                      }}
+                      renderOption={(props, opt) => (
+                        <li {...props} key={opt.id}>
+                          <Box>
+                            <Typography variant='body2' fontWeight={600}>
+                              {isAr ? opt.fullNameAr : opt.fullName}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary'>
+                              {isAr ? opt.fullName : opt.fullNameAr}
+                            </Typography>
+                          </Box>
+                        </li>
+                      )}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label={isAr ? 'اختر الموظف' : 'Select Employee'}
+                          sx={fieldSx}
+                          slotProps={{
+                            input: {
+                              ...params.InputProps,
+                              endAdornment: (
+                                <>
+                                  {usersLoading ? <CircularProgress size={16} /> : null}
+                                  {params.InputProps.endAdornment}
+                                </>
+                              )
+                            }
+                          }}
+                        />
+                      )}
+                    />
+                  </Grid>
+
+                  {/* Role EN */}
+                  <Grid size={{ xs: 12, md: 3 }}>
+                    <Autocomplete
+                      size='small'
+                      freeSolo
+                      options={roleSuggestions.map(r => r.roleName)}
+                      value={pendingRoleName}
+                      onInputChange={(_, val) => {
+                        setPendingRoleName(val)
+                        setRoleError('')
+                      }}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label={isAr ? 'الدور (EN)' : 'Role (EN)'}
+                          error={!!roleError}
+                          helperText={roleError}
+                          sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'ltr' } }}
+                        />
+                      )}
+                    />
+                  </Grid>
+
+                  {/* Role AR */}
+                  <Grid size={{ xs: 12, md: 3 }}>
+                    <Autocomplete
+                      size='small'
+                      freeSolo
+                      options={roleSuggestions.map(r => r.roleNameAr)}
+                      value={pendingRoleNameAr}
+                      onInputChange={(_, val) => setPendingRoleNameAr(val)}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label={isAr ? 'الدور (AR)' : 'Role (AR)'}
+                          sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'rtl' } }}
+                        />
+                      )}
+                    />
+                  </Grid>
+
+                  {/* Add button */}
+                  <Grid size={{ xs: 12, md: 1 }}>
+                    <Tooltip title={isAr ? 'إضافة' : 'Add'} arrow>
+                      <span>
+                        <Button
+                          variant='contained'
+                          color='warning'
+                          disabled={!pendingUser || !pendingRoleName.trim()}
+                          onClick={handleAddMember}
+                          sx={{ borderRadius: '10px', minWidth: 0, width: '100%', height: 40, p: 0 }}
+                        >
+                          <i className='ri-add-line' style={{ fontSize: 18 }} />
+                        </Button>
+                      </span>
+                    </Tooltip>
+                  </Grid>
+                </Grid>
               </Box>
-            )}
+
+              {/* Selected members list */}
+              {selectedMembers.length > 0 ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  {selectedMembers.map((member, idx) => (
+                    <Box
+                      key={member.userId}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        p: 1.5,
+                        borderRadius: '10px',
+                        border: '1px solid',
+                        borderColor: 'success.light',
+                        bgcolor: 'success.lighter'
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1, minWidth: 0 }}>
+                        {/* Index badge */}
+                        <Box
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: '50%',
+                            bgcolor: 'success.main',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                          }}
+                        >
+                          <Typography variant='caption' fontWeight={700} sx={{ color: 'white', fontSize: '0.65rem' }}>
+                            {idx + 1}
+                          </Typography>
+                        </Box>
+
+                        {/* Name */}
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant='body2' fontWeight={700} noWrap>
+                            {isAr ? member.fullNameAr : member.fullName}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary' noWrap>
+                            {isAr ? member.fullName : member.fullNameAr}
+                          </Typography>
+                        </Box>
+
+                        {/* Role chips */}
+                        <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', ml: 'auto' }}>
+                          <Chip
+                            size='small'
+                            label={isAr ? member.roleNameAr || member.roleName : member.roleName}
+                            sx={{
+                              height: 22,
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              bgcolor: 'success.light',
+                              color: 'success.dark'
+                            }}
+                          />
+                          {member.roleNameAr && member.roleNameAr !== member.roleName && (
+                            <Chip
+                              size='small'
+                              label={isAr ? member.roleName : member.roleNameAr}
+                              sx={{
+                                height: 22,
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                bgcolor: 'action.hover',
+                                color: 'text.secondary'
+                              }}
+                            />
+                          )}
+                        </Box>
+                      </Box>
+
+                      {/* Remove */}
+                      <Tooltip title={isAr ? 'إزالة' : 'Remove'} arrow>
+                        <IconButton
+                          size='small'
+                          color='error'
+                          onClick={() => handleRemoveMember(member.userId)}
+                          sx={{ flexShrink: 0 }}
+                        >
+                          <i className='ri-close-line' style={{ fontSize: 16 }} />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: 3,
+                    border: '1px dashed',
+                    borderColor: 'divider',
+                    borderRadius: '10px'
+                  }}
+                >
+                  <i className='ri-team-line' style={{ fontSize: 28, opacity: 0.2 }} />
+                  <Typography variant='body2' color='text.disabled' sx={{ mt: 0.5 }}>
+                    {isAr ? 'لم يتم إضافة أعضاء بعد' : 'No members added yet'}
+                  </Typography>
+                </Box>
+              )}
+            </Box>
 
             <Divider sx={{ mb: 3 }} />
 

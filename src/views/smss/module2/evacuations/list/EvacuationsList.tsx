@@ -7,6 +7,7 @@ import { Box, Typography, Button, Alert, Snackbar } from '@mui/material'
 import EvacuationFiltersPanel from '../components/EvacuationFilters'
 import EvacuationTable from '../components/EvacuationTable'
 import CreateEvacuationForm from '../create/CreateEvacuationForm'
+import TriggerEmergencyButton from '../components/TriggerEmergencyButton'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 
 import type { EvacuationListItemDto, EvacuationListResponse, TeamAssignmentDto } from '../types/evacuation-contracts'
@@ -14,16 +15,25 @@ import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pa
 import type { EvacuationFilters } from '../components/EvacuationFilters'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
+interface UserOption {
+  id: string
+  fullName: string
+  fullNameAr: string
+  userName: string
+}
+
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 const EmptyState = ({
   hasFilters,
   ssrTeamAssignments,
+  ssrUsers,
   t,
   onCreateSuccess
 }: {
   hasFilters: boolean
   ssrTeamAssignments: TeamAssignmentDto[]
+  ssrUsers: UserOption[]
   t: ReturnType<typeof useEvacuationTranslations>
   onCreateSuccess: () => void
 }) => (
@@ -58,7 +68,7 @@ const EmptyState = ({
           children: t.list.empty.createFirst
         }}
         dialog={CreateEvacuationForm}
-        dialogProps={{ ssrTeamAssignments, onSuccess: onCreateSuccess }}
+        dialogProps={{ ssrTeamAssignments, ssrUsers, onSuccess: onCreateSuccess }}
       />
     )}
   </Box>
@@ -69,9 +79,10 @@ const EmptyState = ({
 type Props = {
   initialEvacuations: EvacuationListResponse | undefined
   initialTeamAssignments: TeamAssignmentDto[]
+  initialUsers: UserOption[]
 }
 
-const EvacuationsList = ({ initialEvacuations, initialTeamAssignments }: Props) => {
+const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUsers }: Props) => {
   const router = useRouter()
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
@@ -200,67 +211,59 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments }: Props) 
           </Typography>
         </Box>
 
-        {/* Right-side actions */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-          {/* Dashboard shortcut */}
+        {/* Right-side actions — single row */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'nowrap' }}>
+          {/* Team Assignments */}
           <Button
             component='a'
-            href={`/${langValue}/evacuations/dashboard`}
+            href={`/${langValue}/evacuation/team-assignments`}
             variant='outlined'
-            color='inherit'
             size='small'
-            startIcon={<i className='ri-dashboard-line' />}
+            startIcon={<i className='ri-team-line' style={{ fontSize: 15 }} />}
             sx={{
               textTransform: 'none',
               fontWeight: 600,
               borderRadius: '10px',
-              height: 36,
-              px: 2,
+              height: 38,
+              px: 1.75,
+              fontSize: '0.82rem',
               borderColor: 'divider',
               color: 'text.secondary',
-              '&:hover': { borderColor: 'warning.main', color: 'warning.main', bgcolor: 'warning.lighter' }
-            }}
-          >
-            {t.dashboard.title}
-          </Button>
-
-          {/* Team Assignments shortcut */}
-          <Button
-            component='a'
-            href={`/${langValue}/evacuations/team-assignments`}
-            variant='outlined'
-            color='inherit'
-            size='small'
-            startIcon={<i className='ri-team-line' />}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              borderRadius: '10px',
-              height: 36,
-              px: 2,
-              borderColor: 'divider',
-              color: 'text.secondary',
-              '&:hover': { borderColor: 'warning.main', color: 'warning.main', bgcolor: 'warning.lighter' }
+              whiteSpace: 'nowrap',
+              '&:hover': { borderColor: 'warning.main', color: 'warning.dark', bgcolor: 'warning.lighter' }
             }}
           >
             {t.teamAssignments.page.title}
           </Button>
 
-          {/* Divider */}
-          <Box sx={{ width: 1, height: 28, bgcolor: 'divider' }} />
+          {/* Trigger Emergency */}
+          <TriggerEmergencyButton onSuccess={handleCreateSuccess} />
 
-          {/* Create evacuation */}
+          {/* Add Evacuation */}
           <OpenDialogOnElementClick
             element={Button}
             elementProps={{
               variant: 'contained',
               color: 'warning',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+              size: 'small',
+              startIcon: <i className='ri-add-line' style={{ fontSize: 15 }} />,
+              sx: {
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: '10px',
+                height: 38,
+                px: 1.75,
+                fontSize: '0.82rem',
+                whiteSpace: 'nowrap'
+              },
               children: t.list.newEvacuation
             }}
             dialog={CreateEvacuationForm}
-            dialogProps={{ ssrTeamAssignments: initialTeamAssignments, onSuccess: handleCreateSuccess }}
+            dialogProps={{
+              ssrTeamAssignments: initialTeamAssignments,
+              ssrUsers: initialUsers,
+              onSuccess: handleCreateSuccess
+            }}
           />
         </Box>
       </Box>
@@ -277,6 +280,7 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments }: Props) 
         <EmptyState
           hasFilters={hasFilters}
           ssrTeamAssignments={initialTeamAssignments}
+          ssrUsers={initialUsers}
           t={t}
           onCreateSuccess={handleCreateSuccess}
         />
@@ -288,6 +292,9 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments }: Props) 
           pagination={{ pageIndex: page, pageSize }}
           totalCount={totalRows}
           langValue={langValue}
+          ssrTeamAssignments={initialTeamAssignments}
+          ssrUsers={initialUsers}
+          onEditSuccess={handleCreateSuccess}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
         />

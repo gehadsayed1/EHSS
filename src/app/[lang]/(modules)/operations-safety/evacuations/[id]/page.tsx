@@ -15,6 +15,7 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import EvacuationDetail from '@/views/smss/module2/evacuations/detail/EvacuationDetail'
 import { fetchEvacuationById, fetchTeamAssignments } from '@/server/queries/evacuationQueries'
+import { fetchUsers } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
 
 type Props = {
@@ -24,11 +25,22 @@ type Props = {
 export default async function EvacuationDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  const [dictionaryResult, evacuationResult, teamAssignmentsResult] = await Promise.allSettled([
+  const [dictionaryResult, evacuationResult, teamAssignmentsResult, usersResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchEvacuationById(id),
-    fetchTeamAssignments()
+    fetchTeamAssignments(),
+    fetchUsers()
   ])
+
+  const ssrUsers =
+    usersResult.status === 'fulfilled'
+      ? usersResult.value.map(u => ({
+          id: u.id,
+          fullName: u.fullName || u.userName || u.id,
+          fullNameAr: u.fullNameAr || u.fullName || u.userName || u.id,
+          userName: u.userName || u.id
+        }))
+      : []
 
   if (process.env.NODE_ENV === 'development') {
     if (evacuationResult.status === 'rejected') {
@@ -55,6 +67,7 @@ export default async function EvacuationDetailPage({ params }: Props) {
         <EvacuationDetail
           initialEvacuation={evacuationResult.value}
           ssrTeamAssignments={teamAssignmentsResult.status === 'fulfilled' ? teamAssignmentsResult.value : []}
+          ssrUsers={ssrUsers}
         />
       </LocaleProvider>
     </DictionaryProvider>

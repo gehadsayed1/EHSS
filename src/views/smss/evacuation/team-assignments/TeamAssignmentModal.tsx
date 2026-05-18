@@ -200,6 +200,12 @@ const TeamAssignmentModal = ({ open, setOpen, ssrUsers = [], onSuccess }: Props)
                       getOptionLabel={opt => opt.name}
                       value={ssrUsers.find(u => u.id === value) || null}
                       onChange={(_, newVal) => onChange(newVal ? newVal.id : '')}
+                      isOptionEqualToValue={(opt, val) => opt.id === val.id}
+                      renderOption={(props, opt) => (
+                        <li {...props} key={opt.id}>
+                          {opt.name}
+                        </li>
+                      )}
                       renderInput={params => (
                         <TextField
                           {...params}

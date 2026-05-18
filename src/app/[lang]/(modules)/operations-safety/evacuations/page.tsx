@@ -16,6 +16,7 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import EvacuationsList from '@/views/smss/module2/evacuations/list/EvacuationsList'
 import { fetchEvacuations, fetchTeamAssignments } from '@/server/queries/evacuationQueries'
+import { fetchUsers } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EvacuationQueryParams } from '@/server/queries/evacuationQueries'
@@ -39,14 +40,24 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
     search: typeof sp.search === 'string' ? sp.search : undefined
   }
 
-  const [dictionaryResult, evacuationsResult, teamAssignmentsResult] = await Promise.allSettled([
+  const [dictionaryResult, evacuationsResult, teamAssignmentsResult, usersResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchEvacuations(queryParams),
-    fetchTeamAssignments()
+    fetchTeamAssignments(),
+    fetchUsers()
   ])
 
   const initialEvacuations = evacuationsResult.status === 'fulfilled' ? evacuationsResult.value : undefined
   const initialTeamAssignments = teamAssignmentsResult.status === 'fulfilled' ? teamAssignmentsResult.value : []
+  const initialUsers =
+    usersResult.status === 'fulfilled'
+      ? usersResult.value.map(u => ({
+          id: u.id,
+          fullName: u.fullName || u.userName || u.id,
+          fullNameAr: u.fullNameAr || u.fullName || u.userName || u.id,
+          userName: u.userName || u.id
+        }))
+      : []
 
   if (process.env.NODE_ENV === 'development') {
     if (evacuationsResult.status === 'rejected') {
@@ -55,12 +66,19 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
     if (teamAssignmentsResult.status === 'rejected') {
       console.warn('[EvacuationsPage] Failed to fetch team assignments:', teamAssignmentsResult.reason)
     }
+    if (usersResult.status === 'rejected') {
+      console.warn('[EvacuationsPage] Failed to fetch users:', usersResult.reason)
+    }
   }
 
   return (
     <DictionaryProvider dictionary={dictionaryResult.status === 'fulfilled' ? dictionaryResult.value : ({} as any)}>
       <LocaleProvider locale={lang as 'ar' | 'en'}>
-        <EvacuationsList initialEvacuations={initialEvacuations} initialTeamAssignments={initialTeamAssignments} />
+        <EvacuationsList
+          initialEvacuations={initialEvacuations}
+          initialTeamAssignments={initialTeamAssignments}
+          initialUsers={initialUsers}
+        />
       </LocaleProvider>
     </DictionaryProvider>
   )

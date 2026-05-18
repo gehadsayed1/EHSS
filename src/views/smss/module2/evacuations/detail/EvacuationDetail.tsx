@@ -32,6 +32,7 @@ import { EvacuationDetailProvider } from './EvacuationDetailContext'
 import EvacuationOverview from './EvacuationOverview'
 import TeamMembersPanel from '../components/TeamMembersPanel'
 import EvacuationStatusBadge from '../components/EvacuationStatusBadge'
+import EditEvacuationForm from './EditEvacuationForm'
 
 import { startEvacuationAction, endEvacuationAction, cancelEvacuationAction } from '@/server/actions/evacuationActions'
 import type { EvacuationDetailDto, TeamAssignmentDto } from '../types/evacuation-contracts'
@@ -223,9 +224,10 @@ const EvacuationTimeline = ({
 type Props = {
   initialEvacuation: EvacuationDetailDto
   ssrTeamAssignments?: TeamAssignmentDto[]
+  ssrUsers?: { id: string; fullName: string; fullNameAr: string; userName: string }[]
 }
 
-const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [] }: Props) => {
+const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [], ssrUsers = [] }: Props) => {
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
@@ -253,6 +255,9 @@ const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [] }: Props)
   const [cancelReason, setCancelReason] = useState('')
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState('')
+
+  // Edit dialog
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -406,6 +411,18 @@ const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [] }: Props)
 
                 {/* Lifecycle action buttons */}
                 <Stack direction='row' spacing={1} flexWrap='wrap'>
+                  {/* Edit — only when Planned */}
+                  {isPlanned && (
+                    <Button
+                      variant='outlined'
+                      color='warning'
+                      startIcon={<i className='ri-edit-line' style={{ fontSize: 16 }} />}
+                      onClick={() => setEditDialogOpen(true)}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {isAr ? 'تعديل' : 'Edit'}
+                    </Button>
+                  )}
                   {isPlanned && (
                     <Button
                       variant='contained'
@@ -526,6 +543,19 @@ const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [] }: Props)
           </Card>
         </Grid>
       </Grid>
+
+      {/* Edit Dialog */}
+      <EditEvacuationForm
+        open={editDialogOpen}
+        setOpen={setEditDialogOpen}
+        evacuation={evacuation}
+        ssrTeamAssignments={ssrTeamAssignments}
+        ssrUsers={ssrUsers}
+        onSuccess={async () => {
+          showSnackbar(t.list.snackbar.updateSuccess, 'success')
+          await refreshEvacuation()
+        }}
+      />
 
       {/* Start Dialog */}
       <Dialog open={startDialogOpen} onClose={() => !starting && setStartDialogOpen(false)} fullWidth maxWidth='sm'>

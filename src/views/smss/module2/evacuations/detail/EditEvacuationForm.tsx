@@ -1,0 +1,683 @@
+'use client'
+
+import { useEffect, useState, useCallback } from 'react'
+import {
+  Dialog,
+  DialogContent,
+  Grid,
+  TextField,
+  Button,
+  Box,
+  Divider,
+  Autocomplete,
+  Typography,
+  Alert,
+  CircularProgress,
+  IconButton,
+  Chip,
+  Tooltip
+} from '@mui/material'
+import { Controller, useForm } from 'react-hook-form'
+import { valibotResolver } from '@hookform/resolvers/valibot'
+import * as v from 'valibot'
+import { useParams } from 'next/navigation'
+
+import { updateEvacuationAction } from '@/server/actions/evacuationActions'
+import type { EvacuationDetailDto, TeamAssignmentDto } from '../types/evacuation-contracts'
+import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface UserOption {
+  id: string
+  fullName: string
+  fullNameAr: string
+  userName: string
+}
+
+interface SelectedMember {
+  userId: string
+  fullName: string
+  fullNameAr: string
+  roleName: string
+  roleNameAr: string
+}
+
+// ─── Field style ──────────────────────────────────────────────────────────────
+
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '12px',
+    '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' }
+  },
+  '& .MuiInputLabel-root': { fontSize: '0.875rem' },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
+}
+
+const SectionHeader = ({ icon, title, subtitle }: { icon: string; title: string; subtitle: string }) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+      mb: 3,
+      pb: 2,
+      borderBottom: '1.5px solid',
+      borderColor: 'divider'
+    }}
+  >
+    <Box
+      sx={{
+        width: 38,
+        height: 38,
+        borderRadius: '12px',
+        background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        boxShadow: '0 4px 12px rgba(var(--mui-palette-warning-mainChannel) / 0.3)'
+      }}
+    >
+      <i className={icon} style={{ fontSize: 17, color: 'white' }} />
+    </Box>
+    <Box>
+      <Typography variant='subtitle1' fontWeight={700} color='text.primary' sx={{ lineHeight: 1.2 }}>
+        {title}
+      </Typography>
+      <Typography variant='caption' color='text.secondary'>
+        {subtitle}
+      </Typography>
+    </Box>
+  </Box>
+)
+
+// ─── Form values ──────────────────────────────────────────────────────────────
+
+type EditEvacuationFormValues = {
+  location: string
+  description: string
+  scheduledDate: string
+  targetTimeMinutes: string
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
+type Props = {
+  open: boolean
+  setOpen: (open: boolean) => void
+  evacuation: EvacuationDetailDto
+  ssrTeamAssignments?: TeamAssignmentDto[]
+  ssrUsers?: UserOption[]
+  onSuccess: () => Promise<void>
+}
+
+const EditEvacuationForm = ({
+  open,
+  setOpen,
+  evacuation,
+  ssrTeamAssignments = [],
+  ssrUsers = [],
+  onSuccess
+}: Props) => {
+  const { lang } = useParams() as { lang: 'ar' | 'en' }
+  const isAr = lang === 'ar'
+  const t = useEvacuationTranslations()
+  const val = t?.form?.validation
+
+  const EditSchema = v.object({
+    location: v.pipe(v.string(), v.minLength(1, val?.locationRequired ?? 'Location is required')),
+    description: v.pipe(v.string(), v.minLength(1, val?.descriptionRequired ?? 'Description is required')),
+    scheduledDate: v.pipe(v.string(), v.minLength(1, val?.scheduledDateRequired ?? 'Scheduled date is required')),
+    targetTimeMinutes: v.string()
+  })
+
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [users, setUsers] = useState<UserOption[]>(ssrUsers)
+  const [usersLoading, setUsersLoading] = useState(false)
+  const [selectedMembers, setSelectedMembers] = useState<SelectedMember[]>([])
+  const [pendingUser, setPendingUser] = useState<UserOption | null>(null)
+  const [pendingRoleName, setPendingRoleName] = useState('')
+  const [pendingRoleNameAr, setPendingRoleNameAr] = useState('')
+  const [roleError, setRoleError] = useState('')
+
+  const isDrill = evacuation.type === 0
+
+  const roleSuggestions = ssrTeamAssignments
+    .filter(a => a.isActive)
+    .map(a => ({ roleName: a.roleName, roleNameAr: a.roleNameAr }))
+    .filter((r, i, arr) => arr.findIndex(x => x.roleName === r.roleName) === i)
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<EditEvacuationFormValues>({
+    resolver: valibotResolver(EditSchema),
+    defaultValues: {
+      location: '',
+      description: '',
+      scheduledDate: '',
+      targetTimeMinutes: ''
+    }
+  })
+
+  // Seed form with current evacuation data when dialog opens
+  useEffect(() => {
+    if (open) {
+      // Format triggeredAt to datetime-local format
+      const scheduledRaw = evacuation.triggeredAt
+      const scheduledFormatted = scheduledRaw ? new Date(scheduledRaw).toISOString().slice(0, 16) : ''
+
+      reset({
+        location: evacuation.location || '',
+        description: evacuation.description || '',
+        scheduledDate: scheduledFormatted,
+        targetTimeMinutes: evacuation.targetTimeMinutes ? String(evacuation.targetTimeMinutes) : ''
+      })
+
+      // Seed existing team members from the evacuation
+      const existing: SelectedMember[] = (evacuation.teamMembers ?? []).map(m => ({
+        userId: m.memberId,
+        fullName: m.memberName,
+        fullNameAr: m.memberNameAr || m.memberName,
+        roleName: m.roleName,
+        roleNameAr: m.roleNameAr || m.roleName
+      }))
+      setSelectedMembers(existing)
+
+      setPendingUser(null)
+      setPendingRoleName('')
+      setPendingRoleNameAr('')
+      setRoleError('')
+      setSubmitError(null)
+    }
+  }, [open, evacuation, reset])
+
+  // Fetch users from API if SSR didn't provide them
+  useEffect(() => {
+    if (open && ssrUsers.length === 0) {
+      setUsersLoading(true)
+      import('@/libs/axios')
+        .then(({ default: axiosInstance }) => axiosInstance.get('/Users/paged?Page=1&PageSize=500'))
+        .then(res => {
+          const raw = res.data?.data ?? res.data?.items ?? res.data ?? []
+          const mapped: UserOption[] = (Array.isArray(raw) ? raw : []).map((u: any) => ({
+            id: u.id,
+            fullName: u.fullName || u.userName || u.id,
+            fullNameAr: u.fullNameAr || u.fullName || u.userName || u.id,
+            userName: u.userName || u.id
+          }))
+          setUsers(mapped)
+        })
+        .catch(() => {})
+        .finally(() => setUsersLoading(false))
+    } else if (ssrUsers.length > 0) {
+      setUsers(ssrUsers)
+    }
+  }, [open, ssrUsers])
+
+  const handleClose = () => {
+    if (!isSubmitting) setOpen(false)
+  }
+
+  const selectedUserIds = new Set(selectedMembers.map(m => m.userId))
+  const availableUsers = users.filter(u => !selectedUserIds.has(u.id))
+
+  const handleAddMember = useCallback(() => {
+    if (!pendingUser) return
+    if (!pendingRoleName.trim()) {
+      setRoleError(isAr ? 'الدور مطلوب' : 'Role is required')
+      return
+    }
+    setRoleError('')
+    setSelectedMembers(prev => [
+      ...prev,
+      {
+        userId: pendingUser.id,
+        fullName: pendingUser.fullName,
+        fullNameAr: pendingUser.fullNameAr,
+        roleName: pendingRoleName.trim(),
+        roleNameAr: pendingRoleNameAr.trim() || pendingRoleName.trim()
+      }
+    ])
+    setPendingUser(null)
+    setPendingRoleName('')
+    setPendingRoleNameAr('')
+  }, [pendingUser, pendingRoleName, pendingRoleNameAr, isAr])
+
+  const handleRemoveMember = useCallback((userId: string) => {
+    setSelectedMembers(prev => prev.filter(m => m.userId !== userId))
+  }, [])
+
+  const onSubmit = async (data: EditEvacuationFormValues) => {
+    setSubmitError(null)
+    try {
+      const result = await updateEvacuationAction(evacuation.id, {
+        id: evacuation.id,
+        location: data.location,
+        description: data.description,
+        scheduledDate: data.scheduledDate,
+        targetTimeMinutes: data.targetTimeMinutes ? Number(data.targetTimeMinutes) : 0,
+        teamMemberIds: selectedMembers.map(m => m.userId),
+        teamMemberRoles: selectedMembers.map(m => m.roleName)
+      })
+
+      if (!result.success) {
+        setSubmitError(result.error || t.form.errors.updateFailed)
+        return
+      }
+
+      await onSuccess()
+      handleClose()
+    } catch {
+      setSubmitError(t.form.errors.unexpectedError)
+    }
+  }
+
+  return (
+    <Dialog
+      fullWidth
+      open={open}
+      onClose={handleClose}
+      maxWidth='md'
+      scroll='body'
+      PaperProps={{ sx: { borderRadius: '16px', overflow: 'hidden', bgcolor: 'background.paper' } }}
+    >
+      {/* Header */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 2,
+          p: 4,
+          borderBottom: '1px solid',
+          borderColor: 'divider'
+        }}
+      >
+        <Box
+          sx={{
+            width: 50,
+            height: 50,
+            borderRadius: '14px',
+            background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            boxShadow: '0 4px 12px rgba(var(--mui-palette-warning-mainChannel) / 0.35)'
+          }}
+        >
+          <i className='ri-edit-line' style={{ fontSize: 24, color: 'white' }} />
+        </Box>
+        <Box sx={{ textAlign: 'center' }}>
+          <Typography variant='h5' fontWeight={700} sx={{ lineHeight: 1.2 }}>
+            {t.form.editTitle}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+            {evacuation.evacuationNumber}
+          </Typography>
+        </Box>
+      </Box>
+
+      <DialogContent sx={{ p: 0 }}>
+        <Box sx={{ p: 4 }}>
+          {submitError && (
+            <Alert severity='error' sx={{ mb: 3, borderRadius: '10px' }} onClose={() => setSubmitError(null)}>
+              {submitError}
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {/* ── Section 1: Basic Info ─────────────────────────────────── */}
+            <Box sx={{ mb: 4 }}>
+              <SectionHeader
+                icon='ri-information-line'
+                title={t.form.sections.basicInfo}
+                subtitle={t.form.sections.basicInfoSubtitle}
+              />
+              <Grid container spacing={3}>
+                {/* Scheduled Date */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Controller
+                    name='scheduledDate'
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        fullWidth
+                        type='datetime-local'
+                        label={t.form.fields.scheduledDate}
+                        error={!!errors.scheduledDate}
+                        helperText={errors.scheduledDate?.message}
+                        slotProps={{ inputLabel: { shrink: true } }}
+                        sx={fieldSx}
+                      />
+                    )}
+                  />
+                </Grid>
+
+                {/* Target Time — drills only */}
+                {isDrill && (
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Controller
+                      name='targetTimeMinutes'
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          fullWidth
+                          type='number'
+                          label={t.form.fields.targetTimeMinutes}
+                          error={!!errors.targetTimeMinutes}
+                          helperText={errors.targetTimeMinutes?.message}
+                          slotProps={{ input: { inputProps: { min: 1 } } }}
+                          sx={fieldSx}
+                        />
+                      )}
+                    />
+                  </Grid>
+                )}
+
+                {/* Location */}
+                <Grid size={{ xs: 12 }}>
+                  <Controller
+                    name='location'
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        fullWidth
+                        label={t.form.fields.location}
+                        error={!!errors.location}
+                        helperText={errors.location?.message}
+                        sx={fieldSx}
+                      />
+                    )}
+                  />
+                </Grid>
+
+                {/* Description */}
+                <Grid size={{ xs: 12 }}>
+                  <Controller
+                    name='description'
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        fullWidth
+                        multiline
+                        rows={3}
+                        label={t.form.fields.description}
+                        error={!!errors.description}
+                        helperText={errors.description?.message}
+                        sx={fieldSx}
+                      />
+                    )}
+                  />
+                </Grid>
+              </Grid>
+            </Box>
+
+            {/* ── Section 2: Team Members ───────────────────────────────── */}
+            <Box sx={{ mb: 4 }}>
+              <SectionHeader
+                icon='ri-team-line'
+                title={t.form.sections.teamMembers}
+                subtitle={t.form.sections.teamMembersSubtitle}
+              />
+
+              {/* Add member row */}
+              <Box
+                sx={{
+                  p: 2.5,
+                  borderRadius: '12px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: 'action.hover',
+                  mb: 2
+                }}
+              >
+                <Typography
+                  variant='caption'
+                  fontWeight={700}
+                  color='text.secondary'
+                  sx={{ display: 'block', mb: 1.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
+                >
+                  {isAr ? 'إضافة عضو' : 'Add Member'}
+                </Typography>
+                <Grid container spacing={2} alignItems='flex-start'>
+                  {/* User picker */}
+                  <Grid size={{ xs: 12, md: 5 }}>
+                    <Autocomplete
+                      size='small'
+                      options={availableUsers}
+                      loading={usersLoading}
+                      getOptionLabel={opt =>
+                        isAr ? `${opt.fullNameAr} (${opt.fullName})` : `${opt.fullName} (${opt.fullNameAr})`
+                      }
+                      isOptionEqualToValue={(o, v) => o.id === v.id}
+                      value={pendingUser}
+                      onChange={(_, newVal) => {
+                        setPendingUser(newVal)
+                        setRoleError('')
+                      }}
+                      renderOption={(props, opt) => (
+                        <li {...props} key={opt.id}>
+                          <Box>
+                            <Typography variant='body2' fontWeight={600}>
+                              {isAr ? opt.fullNameAr : opt.fullName}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary'>
+                              {isAr ? opt.fullName : opt.fullNameAr}
+                            </Typography>
+                          </Box>
+                        </li>
+                      )}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label={isAr ? 'اختر الموظف' : 'Select Employee'}
+                          sx={fieldSx}
+                          slotProps={{
+                            input: {
+                              ...params.InputProps,
+                              endAdornment: (
+                                <>
+                                  {usersLoading ? <CircularProgress size={16} /> : null}
+                                  {params.InputProps.endAdornment}
+                                </>
+                              )
+                            }
+                          }}
+                        />
+                      )}
+                    />
+                  </Grid>
+
+                  {/* Role EN */}
+                  <Grid size={{ xs: 12, md: 3 }}>
+                    <Autocomplete
+                      size='small'
+                      freeSolo
+                      options={roleSuggestions.map(r => r.roleName)}
+                      value={pendingRoleName}
+                      onInputChange={(_, val) => {
+                        setPendingRoleName(val)
+                        setRoleError('')
+                      }}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label={isAr ? 'الدور (EN)' : 'Role (EN)'}
+                          error={!!roleError}
+                          helperText={roleError}
+                          sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'ltr' } }}
+                        />
+                      )}
+                    />
+                  </Grid>
+
+                  {/* Role AR */}
+                  <Grid size={{ xs: 12, md: 3 }}>
+                    <Autocomplete
+                      size='small'
+                      freeSolo
+                      options={roleSuggestions.map(r => r.roleNameAr)}
+                      value={pendingRoleNameAr}
+                      onInputChange={(_, val) => setPendingRoleNameAr(val)}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label={isAr ? 'الدور (AR)' : 'Role (AR)'}
+                          sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'rtl' } }}
+                        />
+                      )}
+                    />
+                  </Grid>
+
+                  {/* Add button */}
+                  <Grid size={{ xs: 12, md: 1 }}>
+                    <Tooltip title={isAr ? 'إضافة' : 'Add'} arrow>
+                      <span>
+                        <Button
+                          variant='contained'
+                          color='warning'
+                          disabled={!pendingUser || !pendingRoleName.trim()}
+                          onClick={handleAddMember}
+                          sx={{ borderRadius: '10px', minWidth: 0, width: '100%', height: 40, p: 0 }}
+                        >
+                          <i className='ri-add-line' style={{ fontSize: 18 }} />
+                        </Button>
+                      </span>
+                    </Tooltip>
+                  </Grid>
+                </Grid>
+              </Box>
+
+              {/* Selected members */}
+              {selectedMembers.length > 0 ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  {selectedMembers.map((member, idx) => (
+                    <Box
+                      key={member.userId}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        p: 1.5,
+                        borderRadius: '10px',
+                        border: '1px solid',
+                        borderColor: 'success.light',
+                        bgcolor: 'success.lighter'
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1, minWidth: 0 }}>
+                        <Box
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: '50%',
+                            bgcolor: 'success.main',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                          }}
+                        >
+                          <Typography variant='caption' fontWeight={700} sx={{ color: 'white', fontSize: '0.65rem' }}>
+                            {idx + 1}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant='body2' fontWeight={700} noWrap>
+                            {isAr ? member.fullNameAr : member.fullName}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary' noWrap>
+                            {isAr ? member.fullName : member.fullNameAr}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', ml: 'auto' }}>
+                          <Chip
+                            size='small'
+                            label={isAr ? member.roleNameAr || member.roleName : member.roleName}
+                            sx={{
+                              height: 22,
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              bgcolor: 'success.light',
+                              color: 'success.dark'
+                            }}
+                          />
+                        </Box>
+                      </Box>
+                      <Tooltip title={isAr ? 'إزالة' : 'Remove'} arrow>
+                        <IconButton
+                          size='small'
+                          color='error'
+                          onClick={() => handleRemoveMember(member.userId)}
+                          sx={{ flexShrink: 0 }}
+                        >
+                          <i className='ri-close-line' style={{ fontSize: 16 }} />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: 3,
+                    border: '1px dashed',
+                    borderColor: 'divider',
+                    borderRadius: '10px'
+                  }}
+                >
+                  <i className='ri-team-line' style={{ fontSize: 28, opacity: 0.2 }} />
+                  <Typography variant='body2' color='text.disabled' sx={{ mt: 0.5 }}>
+                    {isAr ? 'لم يتم إضافة أعضاء بعد' : 'No members added yet'}
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+
+            <Divider sx={{ mb: 3 }} />
+
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+              <Button
+                type='button'
+                variant='outlined'
+                color='secondary'
+                onClick={handleClose}
+                disabled={isSubmitting}
+                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}
+              >
+                {t.form.actions.cancel}
+              </Button>
+              <Button
+                type='submit'
+                variant='contained'
+                color='warning'
+                disabled={isSubmitting}
+                startIcon={
+                  isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-save-line' />
+                }
+                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}
+              >
+                {isSubmitting ? t.form.actions.saving : t.form.actions.save}
+              </Button>
+            </Box>
+          </form>
+        </Box>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export default EditEvacuationForm

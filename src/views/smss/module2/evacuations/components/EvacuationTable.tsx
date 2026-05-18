@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import {
   Box,
@@ -15,13 +16,21 @@ import {
   TableRow,
   Paper,
   Card,
+  Chip,
   Divider,
-  TablePagination
+  TablePagination,
+  CircularProgress
 } from '@mui/material'
 import { useParams } from 'next/navigation'
-import type { EvacuationListItemDto } from '../types/evacuation-contracts'
+import type { EvacuationListItemDto, EvacuationDetailDto, TeamAssignmentDto } from '../types/evacuation-contracts'
 import EvacuationStatusBadge from './EvacuationStatusBadge'
+import EditEvacuationForm from '../detail/EditEvacuationForm'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+
+// ─── Edit condition — mirrors EvacuationDetail exactly ───────────────────────
+// Edit is only allowed when status === 0 (Planned)
+const canEdit = (status: number) => status === 0
 
 interface EvacuationTableProps {
   data: EvacuationListItemDto[]
@@ -30,6 +39,9 @@ interface EvacuationTableProps {
   pagination: { pageIndex: number; pageSize: number }
   totalCount: number
   langValue: string
+  ssrTeamAssignments?: TeamAssignmentDto[]
+  ssrUsers?: { id: string; fullName: string; fullNameAr: string; userName: string }[]
+  onEditSuccess?: () => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
 }
@@ -41,12 +53,40 @@ const EvacuationTable = ({
   pagination,
   totalCount,
   langValue,
+  ssrTeamAssignments = [],
+  ssrUsers = [],
+  onEditSuccess,
   onPageChange,
   onPageSizeChange
 }: EvacuationTableProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const t = useEvacuationTranslations()
+
+  // Edit state — fetch full detail on demand, then open form
+  const [editTarget, setEditTarget] = useState<EvacuationDetailDto | null>(null)
+  const [editLoading, setEditLoading] = useState<string | null>(null) // stores id being fetched
+  const [editOpen, setEditOpen] = useState(false)
+
+  const handleEditClick = async (id: string) => {
+    setEditLoading(id)
+    try {
+      const { default: axiosInstance } = await import('@/libs/axios')
+      const res = await axiosInstance.get(ENDPOINT_PATHS.evacuation.byId(id))
+      setEditTarget(res.data)
+      setEditOpen(true)
+    } catch {
+      // silently fail — user can navigate to detail page instead
+    } finally {
+      setEditLoading(null)
+    }
+  }
+
+  const handleEditSuccess = async () => {
+    setEditOpen(false)
+    setEditTarget(null)
+    onEditSuccess?.()
+  }
 
   const columns = [
     { key: 'evacuationNumber', label: t.table.columns.evacuationNumber },
@@ -110,7 +150,7 @@ const EvacuationTable = ({
                   py: 1.5,
                   px: 2,
                   whiteSpace: 'nowrap',
-                  width: 100,
+                  width: 120,
                   position: 'sticky',
                   right: 0,
                   zIndex: 1,
@@ -194,24 +234,21 @@ const EvacuationTable = ({
                     </Box>
                     {ev.isEmergency && (
                       <Box sx={{ mt: 0.5 }}>
-                        <Box
-                          component='span'
+                        <Chip
+                          size='small'
+                          icon={<i className='ri-alarm-warning-line' style={{ fontSize: 10, marginLeft: 6 }} />}
+                          label={isAr ? 'طارئ' : 'Emergency'}
                           sx={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 0.5,
-                            px: 1,
-                            py: 0.25,
-                            borderRadius: '6px',
+                            height: 20,
                             fontSize: '0.68rem',
                             fontWeight: 700,
                             color: 'error.dark',
-                            bgcolor: 'error.lighter'
+                            bgcolor: 'error.lighter',
+                            border: 'none',
+                            '& .MuiChip-label': { px: 0.75 },
+                            '& .MuiChip-icon': { color: 'error.dark', ml: 0.5 }
                           }}
-                        >
-                          <i className='ri-alarm-warning-line' style={{ fontSize: 10 }} />
-                          {isAr ? 'طارئ' : 'Emergency'}
-                        </Box>
+                        />
                       </Box>
                     )}
                   </TableCell>
@@ -280,8 +317,30 @@ const EvacuationTable = ({
                     onClick={e => e.stopPropagation()}
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                      {/* Edit — only when Planned (status === 0), mirrors detail page condition */}
+                      {canEdit(ev.status) && (
+                        <Tooltip title={t.common.edit} arrow>
+                          <IconButton
+                            size='small'
+                            sx={{ color: 'warning.main' }}
+                            disabled={editLoading === ev.id}
+                            onClick={() => handleEditClick(ev.id)}
+                          >
+                            {editLoading === ev.id ? (
+                              <CircularProgress size={14} color='inherit' />
+                            ) : (
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                      )}
+
+                      {/* View */}
                       <Tooltip title={t.common.view} arrow>
-                        <Link href={`/${langValue}/operations-safety/evacuations/${ev.id}`}>
+                        <Link
+                          href={`/${langValue}/operations-safety/evacuations/${ev.id}`}
+                          style={{ textDecoration: 'none' }}
+                        >
                           <IconButton size='small' sx={{ color: 'primary.main' }}>
                             <i className='ri-eye-line' style={{ fontSize: 16 }} />
                           </IconButton>
@@ -310,6 +369,21 @@ const EvacuationTable = ({
         labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${t.common.of} ${count}`}
         sx={{ borderTop: 0 }}
       />
+
+      {/* Edit form — mounted once, opened on demand */}
+      {editTarget && (
+        <EditEvacuationForm
+          open={editOpen}
+          setOpen={open => {
+            setEditOpen(open)
+            if (!open) setEditTarget(null)
+          }}
+          evacuation={editTarget}
+          ssrTeamAssignments={ssrTeamAssignments}
+          ssrUsers={ssrUsers}
+          onSuccess={handleEditSuccess}
+        />
+      )}
     </Card>
   )
 }
