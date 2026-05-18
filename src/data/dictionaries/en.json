@@ -153,6 +153,9 @@
       "equipment-dashboard": "Equipment Dashboard",
       "confined_spaces": "Confined Spaces Management",
       "emergency_evacuation": "Emergency & Evacuation Management",
+      "evacuations-list": "Evacuations",
+      "evacuation-dashboard": "Evacuation Dashboard",
+      "evacuation-team-assignments": "Team Assignments",
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
       "employee_observations": "Employee Observations & Feedback",
       "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
@@ -7298,6 +7301,230 @@
       "loadFailed": "Failed to load audit data",
       "uploading": "Uploading Answers...",
       "finalizing": "Finalizing audit..."
+    }
+  },
+  "evacuationModule": {
+    "list": {
+      "title": "Evacuations",
+      "subtitle": "Manage evacuation drills and actual emergencies",
+      "newEvacuation": "New Evacuation",
+      "empty": {
+        "noResults": "No results found",
+        "noResultsHint": "Try adjusting your filters",
+        "noEvacuations": "No evacuations yet",
+        "noEvacuationsHint": "Create your first evacuation drill or emergency record",
+        "createFirst": "Create Evacuation"
+      },
+      "snackbar": {
+        "createSuccess": "Evacuation created successfully",
+        "updateSuccess": "Evacuation updated successfully",
+        "deleteSuccess": "Evacuation deleted successfully",
+        "startSuccess": "Evacuation started",
+        "endSuccess": "Evacuation completed",
+        "cancelSuccess": "Evacuation cancelled"
+      }
+    },
+    "status": {
+      "planned": "Planned",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "type": {
+      "drill": "Drill",
+      "actual": "Actual"
+    },
+    "filter": {
+      "label": "Filters",
+      "search": "Search",
+      "searchPlaceholder": "Search evacuations...",
+      "status": "Status",
+      "type": "Type",
+      "fromDate": "From",
+      "toDate": "To",
+      "allStatuses": "All Statuses",
+      "allTypes": "All Types",
+      "clearAll": "Clear All",
+      "chips": {
+        "search": "Search",
+        "status": "Status",
+        "type": "Type",
+        "from": "From",
+        "to": "To"
+      }
+    },
+    "table": {
+      "columns": {
+        "evacuationNumber": "Evacuation #",
+        "type": "Type",
+        "status": "Status",
+        "location": "Location",
+        "startTime": "Start Time",
+        "endTime": "End Time",
+        "actions": "Actions"
+      },
+      "empty": "No evacuations found"
+    },
+    "form": {
+      "createTitle": "New Evacuation",
+      "createSubtitle": "Create a new evacuation drill or actual emergency",
+      "editTitle": "Edit Evacuation",
+      "sections": {
+        "basicInfo": "Basic Information",
+        "basicInfoSubtitle": "Enter evacuation details",
+        "teamMembers": "Team Members",
+        "teamMembersSubtitle": "Assign team members and roles"
+      },
+      "fields": {
+        "type": "Type",
+        "location": "Location",
+        "description": "Description",
+        "scheduledDate": "Scheduled Date",
+        "targetTimeMinutes": "Target Time (minutes)",
+        "teamMembers": "Team Members"
+      },
+      "actions": {
+        "cancel": "Cancel",
+        "create": "Create",
+        "creating": "Creating...",
+        "save": "Save",
+        "saving": "Saving..."
+      },
+      "errors": {
+        "createFailed": "Failed to create evacuation",
+        "updateFailed": "Failed to update evacuation",
+        "unexpectedError": "An unexpected error occurred"
+      },
+      "validation": {
+        "typeRequired": "Type is required",
+        "locationRequired": "Location is required",
+        "descriptionRequired": "Description is required",
+        "scheduledDateRequired": "Scheduled date is required",
+        "targetTimeRequired": "Target time is required for drills"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "teamMembers": "Team Members",
+        "timeline": "Timeline"
+      },
+      "overview": {
+        "evacuationNumber": "Evacuation Number",
+        "type": "Type",
+        "status": "Status",
+        "location": "Location",
+        "scheduledDate": "Scheduled Date",
+        "startTime": "Start Time",
+        "endTime": "End Time",
+        "actualTime": "Actual Time",
+        "targetTime": "Target Time",
+        "findings": "Findings",
+        "hasInjuries": "Injuries Reported",
+        "injuryDetails": "Injury Details",
+        "createdBy": "Created By",
+        "createdAt": "Created At"
+      },
+      "timeline": {
+        "title": "Activity Timeline",
+        "subtitle": "Full history of this evacuation",
+        "created": "Evacuation Created",
+        "started": "Evacuation Started",
+        "ended": "Evacuation Completed",
+        "cancelled": "Evacuation Cancelled"
+      },
+      "noTeamMembers": "No team members assigned to this evacuation"
+    },
+    "lifecycle": {
+      "start": {
+        "button": "Start Evacuation",
+        "dialogTitle": "Start Evacuation",
+        "dialogSubtitle": "Confirm the start time for this evacuation. The current time will be recorded.",
+        "confirm": "Start",
+        "starting": "Starting...",
+        "success": "Evacuation started successfully",
+        "failed": "Failed to start evacuation"
+      },
+      "end": {
+        "button": "End Evacuation",
+        "dialogTitle": "End Evacuation",
+        "findings": "Findings & Observations",
+        "hasInjuries": "Were there any injuries?",
+        "injuryDetails": "Injury Details",
+        "confirm": "Complete",
+        "ending": "Completing...",
+        "success": "Evacuation completed successfully",
+        "failed": "Failed to complete evacuation"
+      },
+      "cancel": {
+        "button": "Cancel",
+        "dialogTitle": "Cancel Evacuation",
+        "reason": "Cancellation Reason",
+        "confirm": "Cancel Evacuation",
+        "cancelling": "Cancelling...",
+        "success": "Evacuation cancelled",
+        "failed": "Failed to cancel evacuation"
+      }
+    },
+    "teamAssignments": {
+      "page": {
+        "title": "Team Assignments",
+        "subtitle": "Manage default evacuation team roles and assignments"
+      },
+      "table": {
+        "columns": {
+          "role": "Role",
+          "user": "User",
+          "priority": "Priority",
+          "status": "Status",
+          "actions": "Actions"
+        }
+      },
+      "form": {
+        "createTitle": "New Team Assignment",
+        "fields": {
+          "roleEn": "Role (English)",
+          "roleAr": "Role (Arabic)",
+          "user": "User",
+          "priority": "Priority"
+        },
+        "actions": {
+          "cancel": "Cancel",
+          "create": "Create",
+          "creating": "Creating..."
+        }
+      },
+      "snackbar": {
+        "createSuccess": "Assignment created successfully",
+        "deleteSuccess": "Assignment deleted",
+        "toggleSuccess": "Assignment status updated"
+      }
+    },
+    "dashboard": {
+      "title": "Evacuation Dashboard",
+      "subtitle": "Statistics and KPIs for evacuation management",
+      "stats": {
+        "total": "Total Evacuations",
+        "drills": "Drills",
+        "actual": "Actual Emergencies",
+        "completed": "Completed",
+        "inProgress": "In Progress",
+        "planned": "Planned",
+        "injuries": "Total Injuries",
+        "avgTime": "Avg. Time (min)"
+      }
+    },
+    "common": {
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "rowsPerPage": "Rows per page",
+      "of": "of",
+      "active": "Active",
+      "inactive": "Inactive",
+      "minutes": "min",
+      "yes": "Yes",
+      "no": "No"
     }
   }
 }

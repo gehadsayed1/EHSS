@@ -306,9 +306,11 @@ export const ENDPOINT_PATHS = {
         reject: (id: string) => `/Audits/findings/${id}/reject`,
         complete: (id: string) => `/Audits/findings/${id}/complete`,
         assignUser: (findingId: string, userId: string) => `/Audits/findings/${findingId}/assign-user/${userId}`,
-        assignDepartment: (findingId: string, departmentId: string) => `/Audits/findings/${findingId}/assign-department/${departmentId}`,
+        assignDepartment: (findingId: string, departmentId: string) =>
+          `/Audits/findings/${findingId}/assign-department/${departmentId}`,
         attachments: (id: string | number) => `/Audits/findings/${id}/attachments`,
-        deleteAttachment: (id: string | number, filePath: string) => `/Audits/findings/${id}/attachments?filePath=${encodeURIComponent(filePath)}`
+        deleteAttachment: (id: string | number, filePath: string) =>
+          `/Audits/findings/${id}/attachments?filePath=${encodeURIComponent(filePath)}`
       },
       types: {
         base: '/Audits/types',
@@ -504,6 +506,69 @@ export const ENDPOINT_PATHS = {
 
   accidentRate: {
     calculate: '/AccidentRate/calculate'
+  },
+
+  // ── Evacuation Module ────────────────────────────────────────────────────────
+  // SOURCE OF TRUTH for all /Evacuation/* endpoints.
+  // ALL services and server actions MUST import from here.
+  // NO raw string URLs allowed anywhere else in the Evacuation domain.
+  evacuation: {
+    /** GET /Evacuation — list (may return array or paginated wrapper) */
+    list: '/Evacuation',
+
+    /** GET /Evacuation/{id} — full detail */
+    byId: (id: string) => `/Evacuation/${id}`,
+
+    /** POST /Evacuation — create */
+    create: '/Evacuation',
+
+    /** PUT /Evacuation/{id} — update */
+    update: (id: string) => `/Evacuation/${id}`,
+
+    /** DELETE /Evacuation/{id} */
+    delete: (id: string) => `/Evacuation/${id}`,
+
+    /** GET /Evacuation/generate-number */
+    generateNumber: '/Evacuation/generate-number',
+
+    // Lifecycle
+    /** POST /Evacuation/{id}/start — body: ISO date string */
+    start: (id: string) => `/Evacuation/${id}/start`,
+
+    /** POST /Evacuation/{id}/end — body: EndEvacuationPayload */
+    end: (id: string) => `/Evacuation/${id}/end`,
+
+    /** POST /Evacuation/{id}/cancel — body: reason string */
+    cancel: (id: string) => `/Evacuation/${id}/cancel`,
+
+    // Team Members
+    /** GET /Evacuation/{evacuationId}/team-members */
+    teamMembers: (evacuationId: string) => `/Evacuation/${evacuationId}/team-members`,
+
+    /** POST /Evacuation/{evacuationId}/team-members/{memberId}/complete */
+    completeMember: (evacuationId: string, memberId: string) =>
+      `/Evacuation/${evacuationId}/team-members/${memberId}/complete`,
+
+    // Team Assignments (Admin)
+    /** GET /Evacuation/team-assignments */
+    teamAssignments: '/Evacuation/team-assignments',
+
+    /** POST /Evacuation/team-assignments */
+    createTeamAssignment: '/Evacuation/team-assignments',
+
+    /** PATCH /Evacuation/team-assignments/{id}?isActive={boolean} */
+    patchTeamAssignment: (id: string, isActive: boolean) => `/Evacuation/team-assignments/${id}?isActive=${isActive}`,
+
+    /** DELETE /Evacuation/team-assignments/{id} */
+    deleteTeamAssignment: (id: string) => `/Evacuation/team-assignments/${id}`,
+
+    // Statistics
+    /** GET /Evacuation/statistics */
+    statistics: '/Evacuation/statistics',
+
+    // Emergency trigger
+    /** POST /Evacuation/emergency */
+    emergency: '/Evacuation/emergency'
   },
 
   auditLogs: {

@@ -10,7 +10,8 @@ import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
-import type { EvacuationStatistics } from '@/server/queries/dashboardStatisticsQueries'
+import type { EvacuationStatisticsDto } from '../module2/evacuations/types/evacuation-contracts'
+import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
 const ProgressRow = ({
   label,
@@ -50,7 +51,9 @@ const ProgressRow = ({
 }
 
 const EvacuationDashboard = () => {
-  const [data, setData] = useState<EvacuationStatistics | null>(null)
+  const t = useEvacuationTranslations()
+  const db = t.dashboard
+  const [data, setData] = useState<EvacuationStatisticsDto | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -63,7 +66,8 @@ const EvacuationDashboard = () => {
     )
   }, [])
 
-  const drillTotal = (data?.completedDrills ?? 0) + (data?.pendingDrills ?? 0) || 1
+  const total = data?.totalEvacuations || 1
+  const avgTime = data?.averageEvacuationTimeMinutes ?? 0
 
   return (
     <Box sx={{ pb: 6 }}>
@@ -75,71 +79,90 @@ const EvacuationDashboard = () => {
               width: 48,
               height: 48,
               borderRadius: 2,
-              bgcolor: '#FEB01915',
+              bgcolor: 'warning.lighter',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}
           >
-            <i className='ri-run-line' style={{ fontSize: 26, color: '#FEB019' }} />
+            <i className='ri-run-line' style={{ fontSize: 26, color: 'var(--mui-palette-warning-main)' }} />
           </Box>
           <Box>
             <Typography variant='h4' fontWeight={800}>
-              Evacuation Management
+              {db.title}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              Drill scheduling, execution, and participant tracking
+              {db.subtitle}
             </Typography>
           </Box>
         </Box>
       </Box>
 
-      {/* KPI Row */}
+      {/* Stat cards */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: 'Total Drills', value: data?.totalDrills ?? 0, icon: 'ri-run-line', color: '#FEB019' },
+          { label: db.stats.total, value: data?.totalEvacuations ?? 0, icon: 'ri-run-line', color: '#FEB019' },
+          { label: db.stats.drills, value: data?.drills ?? 0, icon: 'ri-shield-check-line', color: '#008FFB' },
           {
-            label: 'Completed Drills',
-            value: data?.completedDrills ?? 0,
-            icon: 'ri-check-double-line',
-            color: '#00E396'
+            label: db.stats.actual,
+            value: data?.actualEmergencies ?? 0,
+            icon: 'ri-alarm-warning-line',
+            color: '#FF4560'
           },
-          { label: 'Pending Drills', value: data?.pendingDrills ?? 0, icon: 'ri-time-line', color: '#FF4560' },
-          { label: 'Total Participants', value: data?.totalParticipants ?? 0, icon: 'ri-group-line', color: '#008FFB' },
-          {
-            label: 'Avg. Evacuation Time',
-            value: `${data?.averageEvacuationTime ?? 0} min`,
-            icon: 'ri-timer-line',
-            color: '#775DD0'
-          }
+          { label: db.stats.completed, value: data?.completed ?? 0, icon: 'ri-checkbox-circle-line', color: '#00E396' }
         ].map(card => (
-          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
             <ModuleStatCard {...card} loading={loading} />
           </Grid>
         ))}
       </Grid>
 
-      {/* Drill Health + Time Metric */}
+      <Grid container spacing={4} sx={{ mb: 4 }}>
+        {[
+          { label: db.stats.inProgress, value: data?.inProgress ?? 0, icon: 'ri-loader-4-line', color: '#775DD0' },
+          { label: db.stats.planned, value: data?.planned ?? 0, icon: 'ri-time-line', color: '#FEB019' },
+          {
+            label: db.stats.injuries,
+            value: data?.totalInjuries ?? 0,
+            icon: 'ri-first-aid-kit-line',
+            color: '#FF4560'
+          },
+          {
+            label: db.stats.avgTime,
+            value: Math.round(avgTime),
+            icon: 'ri-timer-line',
+            color: '#00BFA6'
+          }
+        ].map(card => (
+          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
+            <ModuleStatCard {...card} loading={loading} />
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Status breakdown */}
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 6 }}>
-          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardHeader title='Drill Completion Rate' />
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+            <CardHeader title={`${t.filter.status} Breakdown`} />
             <CardContent>
               {loading ? (
-                [1, 2].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
+                [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
+                  <ProgressRow label={t.status.planned} value={data?.planned ?? 0} total={total} color='#FEB019' />
                   <ProgressRow
-                    label='Completed Drills'
-                    value={data?.completedDrills ?? 0}
-                    total={drillTotal}
-                    color='#00E396'
+                    label={t.status.inProgress}
+                    value={data?.inProgress ?? 0}
+                    total={total}
+                    color='#008FFB'
                   />
+                  <ProgressRow label={t.status.completed} value={data?.completed ?? 0} total={total} color='#00E396' />
                   <ProgressRow
-                    label='Pending Drills'
-                    value={data?.pendingDrills ?? 0}
-                    total={drillTotal}
-                    color='#FF4560'
+                    label={t.status.cancelled}
+                    value={total - (data?.planned ?? 0) - (data?.inProgress ?? 0) - (data?.completed ?? 0)}
+                    total={total}
+                    color='#8A8D93'
                   />
                 </>
               )}
@@ -149,54 +172,39 @@ const EvacuationDashboard = () => {
 
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Key Metrics' />
+            <CardHeader title={`${t.type.drill} vs ${t.type.actual}`} />
             <CardContent>
-              <Grid container spacing={3}>
-                {[
-                  {
-                    label: 'Total Participants',
-                    value: data?.totalParticipants ?? 0,
-                    color: '#008FFB',
-                    icon: 'ri-group-line'
-                  },
-                  {
-                    label: 'Avg. Evacuation Time (min)',
-                    value: data?.averageEvacuationTime ?? 0,
-                    color: '#775DD0',
-                    icon: 'ri-timer-line'
-                  }
-                ].map(m => (
-                  <Grid key={m.label} size={{ xs: 6 }}>
-                    <Box sx={{ p: 3, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
-                      <Box
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: 2,
-                          bgcolor: `${m.color}15`,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          mx: 'auto',
-                          mb: 1
-                        }}
-                      >
-                        <i className={m.icon} style={{ fontSize: 20, color: m.color }} />
-                      </Box>
-                      {loading ? (
-                        <Skeleton width={60} height={32} sx={{ mx: 'auto' }} />
-                      ) : (
-                        <Typography variant='h4' fontWeight={700} color={m.color}>
-                          {m.value}
-                        </Typography>
-                      )}
-                      <Typography variant='caption' color='text.secondary'>
-                        {m.label}
+              {loading ? (
+                [1, 2].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
+              ) : (
+                <>
+                  <ProgressRow label={t.type.drill} value={data?.drills ?? 0} total={total} color='#008FFB' />
+                  <ProgressRow
+                    label={t.type.actual}
+                    value={data?.actualEmergencies ?? 0}
+                    total={total}
+                    color='#FF4560'
+                  />
+
+                  {/* Emergency type breakdown */}
+                  {data?.evacuationsByEmergencyType && Object.keys(data.evacuationsByEmergencyType).length > 0 && (
+                    <Box sx={{ mt: 3 }}>
+                      <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 2 }}>
+                        Emergency Types
                       </Typography>
+                      {Object.entries(data.evacuationsByEmergencyType).map(([type, count]) => (
+                        <ProgressRow
+                          key={type}
+                          label={type}
+                          value={count}
+                          total={data.actualEmergencies || 1}
+                          color='#FF4560'
+                        />
+                      ))}
                     </Box>
-                  </Grid>
-                ))}
-              </Grid>
+                  )}
+                </>
+              )}
             </CardContent>
           </Card>
         </Grid>

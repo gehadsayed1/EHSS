@@ -1,0 +1,670 @@
+'use client'
+
+import { useState, useCallback } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  Grid,
+  Tab,
+  CircularProgress,
+  Button,
+  IconButton,
+  Stack,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  FormControlLabel,
+  Switch,
+  Alert,
+  Chip,
+  Snackbar
+} from '@mui/material'
+import { TabContext, TabList, TabPanel } from '@mui/lab'
+import { useTheme, alpha } from '@mui/material/styles'
+import { ArrowLeft, ArrowRight, Play, Square, X, Activity, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react'
+
+import { EvacuationDetailProvider } from './EvacuationDetailContext'
+import EvacuationOverview from './EvacuationOverview'
+import TeamMembersPanel from '../components/TeamMembersPanel'
+import EvacuationStatusBadge from '../components/EvacuationStatusBadge'
+
+import { startEvacuationAction, endEvacuationAction, cancelEvacuationAction } from '@/server/actions/evacuationActions'
+import type { EvacuationDetailDto, TeamAssignmentDto } from '../types/evacuation-contracts'
+import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+
+// ─── Timeline ─────────────────────────────────────────────────────────────────
+
+const EvacuationTimeline = ({
+  evacuation,
+  isAr,
+  t
+}: {
+  evacuation: EvacuationDetailDto
+  isAr: boolean
+  t: ReturnType<typeof useEvacuationTranslations>
+}) => {
+  const theme = useTheme()
+  const tl = t.detail.timeline
+
+  type TimelineEvent = {
+    key: string
+    icon: React.ElementType
+    color: 'success' | 'info' | 'warning' | 'error' | 'primary'
+    title: string
+    timestamp: string
+    description: string
+  }
+
+  const events: TimelineEvent[] = []
+
+  // 1. Created
+  events.push({
+    key: 'created',
+    icon: Activity,
+    color: 'primary',
+    title: tl.created,
+    timestamp: evacuation.createdAt,
+    description: isAr
+      ? `تم إنشاء ${evacuation.evacuationNumber} بواسطة ${evacuation.createdByName}`
+      : `${evacuation.evacuationNumber} created by ${evacuation.createdByName}`
+  })
+
+  // 2. Started
+  if (evacuation.startTime) {
+    events.push({
+      key: 'started',
+      icon: Play,
+      color: 'warning',
+      title: tl.started,
+      timestamp: evacuation.startTime,
+      description: isAr ? 'بدأت عملية الإخلاء' : 'Evacuation started'
+    })
+  }
+
+  // 3. Ended / Completed
+  if (evacuation.endTime && evacuation.status === 2) {
+    events.push({
+      key: 'ended',
+      icon: CheckCircle2,
+      color: 'success',
+      title: tl.ended,
+      timestamp: evacuation.endTime,
+      description: evacuation.findings
+        ? `${isAr ? 'الملاحظات: ' : 'Findings: '}${evacuation.findings}`
+        : isAr
+          ? 'اكتملت عملية الإخلاء'
+          : 'Evacuation completed'
+    })
+  }
+
+  // 4. Cancelled
+  if (evacuation.status === 3) {
+    events.push({
+      key: 'cancelled',
+      icon: XCircle,
+      color: 'error',
+      title: tl.cancelled,
+      timestamp: evacuation.updatedAt ?? evacuation.createdAt,
+      description: isAr ? 'تم إلغاء عملية الإخلاء' : 'Evacuation was cancelled'
+    })
+  }
+
+  return (
+    <Box sx={{ pb: 2 }}>
+      <Box sx={{ mb: 4, textAlign: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, mb: 1 }}>
+          <Activity size={22} style={{ color: theme.palette.warning.main }} />
+          <Typography variant='h6' fontWeight={700} color='warning.dark'>
+            {tl.title}
+          </Typography>
+        </Box>
+        <Typography variant='body2' color='text.secondary'>
+          {tl.subtitle}
+        </Typography>
+      </Box>
+
+      {events.map((ev, idx) => {
+        const Icon = ev.icon
+        const accentMain = theme.palette[ev.color].main
+        const isLast = idx === events.length - 1
+
+        return (
+          <Box key={ev.key} sx={{ position: 'relative', mb: isLast ? 0 : 4 }}>
+            {!isLast && (
+              <Box
+                sx={{
+                  position: 'absolute',
+                  left: 27,
+                  top: 56,
+                  bottom: -32,
+                  width: 2,
+                  background: `linear-gradient(to bottom, ${accentMain}40, transparent)`,
+                  zIndex: 0
+                }}
+              />
+            )}
+
+            <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+              <Box
+                sx={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 56,
+                  height: 56,
+                  borderRadius: '14px',
+                  background: `linear-gradient(135deg, ${accentMain}18, ${accentMain}06)`,
+                  border: `2px solid ${alpha(accentMain, 0.25)}`,
+                  boxShadow: `0 4px 12px ${alpha(accentMain, 0.15)}`
+                }}
+              >
+                <Icon size={22} style={{ color: accentMain }} />
+              </Box>
+
+              <Box
+                sx={{
+                  flex: 1,
+                  p: 2.5,
+                  borderRadius: '14px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: 'background.paper',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: '3px',
+                    background: `linear-gradient(90deg, ${accentMain}, ${alpha(accentMain, 0.3)})`
+                  }
+                }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.75 }}>
+                  <Typography variant='subtitle2' fontWeight={700} color={`${ev.color}.dark`}>
+                    {ev.title}
+                  </Typography>
+                  <Typography
+                    variant='caption'
+                    color='text.disabled'
+                    sx={{ whiteSpace: 'nowrap', ml: 2, flexShrink: 0 }}
+                  >
+                    {new Date(ev.timestamp).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </Typography>
+                </Box>
+                <Typography variant='body2' color='text.secondary'>
+                  {ev.description}
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+        )
+      })}
+    </Box>
+  )
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
+
+type Props = {
+  initialEvacuation: EvacuationDetailDto
+  ssrTeamAssignments?: TeamAssignmentDto[]
+}
+
+const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [] }: Props) => {
+  const { lang } = useParams()
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
+  const isAr = langValue === 'ar'
+  const router = useRouter()
+  const theme = useTheme()
+  const t = useEvacuationTranslations()
+
+  const [evacuation, setEvacuation] = useState<EvacuationDetailDto>(initialEvacuation)
+  const [activeTab, setActiveTab] = useState('overview')
+
+  // Start dialog
+  const [startDialogOpen, setStartDialogOpen] = useState(false)
+  const [starting, setStarting] = useState(false)
+
+  // End dialog
+  const [endDialogOpen, setEndDialogOpen] = useState(false)
+  const [endFindings, setEndFindings] = useState('')
+  const [endHasInjuries, setEndHasInjuries] = useState(false)
+  const [endInjuryDetails, setEndInjuryDetails] = useState('')
+  const [ending, setEnding] = useState(false)
+  const [endError, setEndError] = useState('')
+
+  // Cancel dialog
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState('')
+
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
+
+  const showSnackbar = (message: string, severity: 'success' | 'error') =>
+    setSnackbar({ open: true, message, severity })
+
+  const refreshEvacuation = useCallback(async () => {
+    try {
+      const { default: axiosInstance } = await import('@/libs/axios')
+      const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
+      const res = await axiosInstance.get(ENDPOINT_PATHS.evacuation.byId(evacuation.id))
+      setEvacuation(res.data)
+    } catch {
+      // Silent background refresh
+    }
+  }, [evacuation.id])
+
+  // ── Lifecycle handlers ────────────────────────────────────────────────────
+
+  const handleStart = async () => {
+    setStarting(true)
+    try {
+      const result = await startEvacuationAction(evacuation.id, new Date().toISOString())
+      if (!result.success) {
+        showSnackbar(result.error || t.lifecycle.start.failed, 'error')
+        return
+      }
+      setStartDialogOpen(false)
+      showSnackbar(t.lifecycle.start.success, 'success')
+      await refreshEvacuation()
+    } catch {
+      showSnackbar(t.lifecycle.start.failed, 'error')
+    } finally {
+      setStarting(false)
+    }
+  }
+
+  const handleEnd = async () => {
+    setEndError('')
+    setEnding(true)
+    try {
+      const result = await endEvacuationAction(evacuation.id, {
+        evacuationId: evacuation.id,
+        endTime: new Date().toISOString(),
+        findings: endFindings,
+        hasInjuries: endHasInjuries,
+        injuryDetails: endInjuryDetails
+      })
+      if (!result.success) {
+        setEndError(result.error || t.lifecycle.end.failed)
+        return
+      }
+      setEndDialogOpen(false)
+      showSnackbar(t.lifecycle.end.success, 'success')
+      await refreshEvacuation()
+    } catch {
+      setEndError(t.lifecycle.end.failed)
+    } finally {
+      setEnding(false)
+    }
+  }
+
+  const handleCancel = async () => {
+    setCancelError('')
+    if (!cancelReason.trim()) {
+      setCancelError(isAr ? 'سبب الإلغاء مطلوب' : 'Cancellation reason is required')
+      return
+    }
+    setCancelling(true)
+    try {
+      const result = await cancelEvacuationAction(evacuation.id, cancelReason)
+      if (!result.success) {
+        setCancelError(result.error || t.lifecycle.cancel.failed)
+        return
+      }
+      setCancelDialogOpen(false)
+      showSnackbar(t.lifecycle.cancel.success, 'success')
+      await refreshEvacuation()
+    } catch {
+      setCancelError(t.lifecycle.cancel.failed)
+    } finally {
+      setCancelling(false)
+    }
+  }
+
+  const isPlanned = evacuation.status === 0
+  const isInProgress = evacuation.status === 1
+  const isCompleted = evacuation.status === 2
+  const isCancelled = evacuation.status === 3
+
+  const completedMembers = evacuation.teamMembers?.filter(m => m.proceduresCompleted).length ?? 0
+  const totalMembers = evacuation.teamMembers?.length ?? 0
+
+  return (
+    <EvacuationDetailProvider evacuation={evacuation} refreshEvacuation={refreshEvacuation}>
+      <Grid container spacing={3}>
+        {/* Header */}
+        <Grid size={{ xs: 12 }}>
+          <Card sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <CardContent>
+              <Stack direction='row' justifyContent='space-between' alignItems='center' spacing={2} flexWrap='wrap'>
+                <Stack direction='row' alignItems='center' spacing={2}>
+                  <IconButton
+                    onClick={() => router.back()}
+                    sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
+                  >
+                    {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
+                  </IconButton>
+                  <Box
+                    sx={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: '50%',
+                      bgcolor: 'warning.main',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <i className='ri-run-line' style={{ fontSize: 24, color: 'white' }} />
+                  </Box>
+                  <Box>
+                    <Typography variant='h5' fontWeight={700}>
+                      {evacuation.evacuationNumber}
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                      <Chip
+                        size='small'
+                        label={evacuation.type === 0 ? t.type.drill : t.type.actual}
+                        sx={{
+                          height: 20,
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          ...(evacuation.type === 0
+                            ? { color: 'info.dark', bgcolor: 'info.lighter' }
+                            : { color: 'error.dark', bgcolor: 'error.lighter' })
+                        }}
+                      />
+                      <EvacuationStatusBadge
+                        status={evacuation.status}
+                        statusName={evacuation.statusName}
+                        size='small'
+                      />
+                    </Box>
+                  </Box>
+                </Stack>
+
+                {/* Lifecycle action buttons */}
+                <Stack direction='row' spacing={1} flexWrap='wrap'>
+                  {isPlanned && (
+                    <Button
+                      variant='contained'
+                      color='success'
+                      startIcon={<Play size={16} />}
+                      onClick={() => setStartDialogOpen(true)}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.lifecycle.start.button}
+                    </Button>
+                  )}
+                  {isInProgress && (
+                    <Button
+                      variant='contained'
+                      color='primary'
+                      startIcon={<Square size={16} />}
+                      onClick={() => {
+                        setEndFindings('')
+                        setEndHasInjuries(false)
+                        setEndInjuryDetails('')
+                        setEndError('')
+                        setEndDialogOpen(true)
+                      }}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.lifecycle.end.button}
+                    </Button>
+                  )}
+                  {(isPlanned || isInProgress) && (
+                    <Button
+                      variant='outlined'
+                      color='error'
+                      startIcon={<X size={16} />}
+                      onClick={() => {
+                        setCancelReason('')
+                        setCancelError('')
+                        setCancelDialogOpen(true)
+                      }}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.lifecycle.cancel.button}
+                    </Button>
+                  )}
+                </Stack>
+              </Stack>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Tabs */}
+        <Grid size={{ xs: 12 }}>
+          <Card sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <CardContent>
+              <TabContext value={activeTab}>
+                <TabList onChange={(_, v) => setActiveTab(v)} variant='scrollable' scrollButtons='auto'>
+                  <Tab
+                    icon={<i className='ri-file-info-line' />}
+                    iconPosition='start'
+                    label={t.detail.tabs.overview}
+                    value='overview'
+                  />
+                  <Tab
+                    icon={<i className='ri-team-line' />}
+                    iconPosition='start'
+                    label={
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {t.detail.tabs.teamMembers}
+                        {totalMembers > 0 && (
+                          <Chip
+                            size='small'
+                            label={`${completedMembers}/${totalMembers}`}
+                            sx={{
+                              height: 18,
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              bgcolor:
+                                completedMembers === totalMembers && totalMembers > 0
+                                  ? 'success.lighter'
+                                  : 'action.hover',
+                              color:
+                                completedMembers === totalMembers && totalMembers > 0
+                                  ? 'success.dark'
+                                  : 'text.secondary',
+                              '& .MuiChip-label': { px: 0.75 }
+                            }}
+                          />
+                        )}
+                      </Box>
+                    }
+                    value='teamMembers'
+                  />
+                  <Tab
+                    icon={<i className='ri-history-line' />}
+                    iconPosition='start'
+                    label={t.detail.tabs.timeline}
+                    value='timeline'
+                  />
+                </TabList>
+
+                <TabPanel value='overview' sx={{ px: 0 }}>
+                  <EvacuationOverview />
+                </TabPanel>
+
+                <TabPanel value='teamMembers' sx={{ px: 0 }}>
+                  <TeamMembersPanel
+                    teamMembers={evacuation.teamMembers ?? []}
+                    evacuationId={evacuation.id}
+                    evacuationStatus={evacuation.status}
+                    onSuccess={refreshEvacuation}
+                  />
+                </TabPanel>
+
+                <TabPanel value='timeline' sx={{ px: 0 }}>
+                  <EvacuationTimeline evacuation={evacuation} isAr={isAr} t={t} />
+                </TabPanel>
+              </TabContext>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* Start Dialog */}
+      <Dialog open={startDialogOpen} onClose={() => !starting && setStartDialogOpen(false)} fullWidth maxWidth='sm'>
+        <DialogTitle sx={{ fontWeight: 700, bgcolor: alpha(theme.palette.success.main, 0.05) }}>
+          {t.lifecycle.start.dialogTitle}
+        </DialogTitle>
+        <DialogContent dividers sx={{ py: 3 }}>
+          <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'center' }}>
+            {t.lifecycle.start.dialogSubtitle}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 3, gap: 1 }}>
+          <Button onClick={() => setStartDialogOpen(false)} disabled={starting} color='inherit'>
+            {t.form.actions.cancel}
+          </Button>
+          <Button
+            onClick={handleStart}
+            variant='contained'
+            color='success'
+            disabled={starting}
+            startIcon={starting ? <CircularProgress size={16} color='inherit' /> : <Play size={16} />}
+          >
+            {starting ? t.lifecycle.start.starting : t.lifecycle.start.confirm}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* End Dialog */}
+      <Dialog open={endDialogOpen} onClose={() => !ending && setEndDialogOpen(false)} fullWidth maxWidth='sm'>
+        <DialogTitle sx={{ fontWeight: 700, bgcolor: alpha(theme.palette.primary.main, 0.05) }}>
+          {t.lifecycle.end.dialogTitle}
+        </DialogTitle>
+        <DialogContent dividers sx={{ py: 3 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+            {endError && (
+              <Alert severity='error' sx={{ borderRadius: '10px' }}>
+                {endError}
+              </Alert>
+            )}
+            <TextField
+              fullWidth
+              multiline
+              rows={3}
+              label={t.lifecycle.end.findings}
+              value={endFindings}
+              onChange={e => setEndFindings(e.target.value)}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+            />
+            <FormControlLabel
+              control={
+                <Switch checked={endHasInjuries} onChange={e => setEndHasInjuries(e.target.checked)} color='error' />
+              }
+              label={t.lifecycle.end.hasInjuries}
+            />
+            {endHasInjuries && (
+              <TextField
+                fullWidth
+                multiline
+                rows={2}
+                label={t.lifecycle.end.injuryDetails}
+                value={endInjuryDetails}
+                onChange={e => setEndInjuryDetails(e.target.value)}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+              />
+            )}
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ p: 3, gap: 1 }}>
+          <Button onClick={() => setEndDialogOpen(false)} disabled={ending} color='inherit'>
+            {t.form.actions.cancel}
+          </Button>
+          <Button
+            onClick={handleEnd}
+            variant='contained'
+            color='primary'
+            disabled={ending}
+            startIcon={ending ? <CircularProgress size={16} color='inherit' /> : <Square size={16} />}
+          >
+            {ending ? t.lifecycle.end.ending : t.lifecycle.end.confirm}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Cancel Dialog */}
+      <Dialog open={cancelDialogOpen} onClose={() => !cancelling && setCancelDialogOpen(false)} fullWidth maxWidth='sm'>
+        <DialogTitle sx={{ fontWeight: 700, bgcolor: alpha(theme.palette.error.main, 0.05) }}>
+          {t.lifecycle.cancel.dialogTitle}
+        </DialogTitle>
+        <DialogContent dividers sx={{ py: 3 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {cancelError && (
+              <Alert severity='error' sx={{ borderRadius: '10px' }}>
+                {cancelError}
+              </Alert>
+            )}
+            <TextField
+              fullWidth
+              multiline
+              rows={3}
+              label={t.lifecycle.cancel.reason}
+              value={cancelReason}
+              onChange={e => setCancelReason(e.target.value)}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ p: 3, gap: 1 }}>
+          <Button onClick={() => setCancelDialogOpen(false)} disabled={cancelling} color='inherit'>
+            {t.form.actions.cancel}
+          </Button>
+          <Button
+            onClick={handleCancel}
+            variant='contained'
+            color='error'
+            disabled={cancelling}
+            startIcon={cancelling ? <CircularProgress size={16} color='inherit' /> : <X size={16} />}
+          >
+            {cancelling ? t.lifecycle.cancel.cancelling : t.lifecycle.cancel.confirm}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={5000}
+        onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          severity={snackbar.severity}
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </EvacuationDetailProvider>
+  )
+}
+
+export default EvacuationDetail

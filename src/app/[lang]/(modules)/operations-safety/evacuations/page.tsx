@@ -1,0 +1,67 @@
+/**
+ * Evacuations List Page — Server Component (SSR entry point)
+ *
+ * SSR CONTRACT:
+ *   1. Server reads searchParams → builds query params
+ *   2. fetchEvacuations + fetchTeamAssignments run in parallel via Promise.allSettled
+ *   3. Results passed as props to EvacuationsList (client container)
+ *   4. Client container seeds state from SSR props (hasHydratedRef pattern)
+ *
+ * CACHE TAGS:
+ *   - CACHE_TAGS.evacuations         → invalidated by create/delete/lifecycle actions
+ *   - CACHE_TAGS.evacuationAssignments → invalidated by team assignment mutations
+ */
+
+import DictionaryProvider from '@/contexts/DictionaryContext'
+import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
+import EvacuationsList from '@/views/smss/module2/evacuations/list/EvacuationsList'
+import { fetchEvacuations, fetchTeamAssignments } from '@/server/queries/evacuationQueries'
+import { parsePage, parsePageSize } from '@/lib/pagination'
+import { getDictionary } from '@/utils/getDictionary'
+import type { EvacuationQueryParams } from '@/server/queries/evacuationQueries'
+
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+  params: Promise<{ lang: string }>
+}
+
+export default async function EvacuationsPage({ searchParams, params }: Props) {
+  const sp = await searchParams
+  const { lang } = await params
+
+  const queryParams: EvacuationQueryParams = {
+    Page: parsePage(sp),
+    PageSize: parsePageSize(sp),
+    status: typeof sp.status === 'string' ? sp.status : undefined,
+    type: typeof sp.type === 'string' ? sp.type : undefined,
+    from: typeof sp.from === 'string' ? sp.from : undefined,
+    to: typeof sp.to === 'string' ? sp.to : undefined,
+    search: typeof sp.search === 'string' ? sp.search : undefined
+  }
+
+  const [dictionaryResult, evacuationsResult, teamAssignmentsResult] = await Promise.allSettled([
+    getDictionary(lang as 'ar' | 'en'),
+    fetchEvacuations(queryParams),
+    fetchTeamAssignments()
+  ])
+
+  const initialEvacuations = evacuationsResult.status === 'fulfilled' ? evacuationsResult.value : undefined
+  const initialTeamAssignments = teamAssignmentsResult.status === 'fulfilled' ? teamAssignmentsResult.value : []
+
+  if (process.env.NODE_ENV === 'development') {
+    if (evacuationsResult.status === 'rejected') {
+      console.warn('[EvacuationsPage] Failed to fetch evacuations:', evacuationsResult.reason)
+    }
+    if (teamAssignmentsResult.status === 'rejected') {
+      console.warn('[EvacuationsPage] Failed to fetch team assignments:', teamAssignmentsResult.reason)
+    }
+  }
+
+  return (
+    <DictionaryProvider dictionary={dictionaryResult.status === 'fulfilled' ? dictionaryResult.value : ({} as any)}>
+      <LocaleProvider locale={lang as 'ar' | 'en'}>
+        <EvacuationsList initialEvacuations={initialEvacuations} initialTeamAssignments={initialTeamAssignments} />
+      </LocaleProvider>
+    </DictionaryProvider>
+  )
+}

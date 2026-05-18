@@ -7237,5 +7237,229 @@
       "uploading": "جاري رفع الإجابات...",
       "finalizing": "جاري إنهاء التدقيق..."
     }
+  },
+  "evacuationModule": {
+    "list": {
+      "title": "الإخلاء",
+      "subtitle": "إدارة تدريبات الإخلاء وحالات الطوارئ الفعلية",
+      "newEvacuation": "إخلاء جديد",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل الفلاتر",
+        "noEvacuations": "لا توجد عمليات إخلاء بعد",
+        "noEvacuationsHint": "أنشئ أول تدريب إخلاء أو سجل حالة طوارئ",
+        "createFirst": "إنشاء إخلاء"
+      },
+      "snackbar": {
+        "createSuccess": "تم إنشاء الإخلاء بنجاح",
+        "updateSuccess": "تم تحديث الإخلاء بنجاح",
+        "deleteSuccess": "تم حذف الإخلاء بنجاح",
+        "startSuccess": "تم بدء الإخلاء",
+        "endSuccess": "تم إكمال الإخلاء",
+        "cancelSuccess": "تم إلغاء الإخلاء"
+      }
+    },
+    "status": {
+      "planned": "مخطط",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "cancelled": "ملغي"
+    },
+    "type": {
+      "drill": "تدريب",
+      "actual": "فعلي"
+    },
+    "filter": {
+      "label": "الفلاتر",
+      "search": "بحث",
+      "searchPlaceholder": "البحث في عمليات الإخلاء...",
+      "status": "الحالة",
+      "type": "النوع",
+      "fromDate": "من",
+      "toDate": "إلى",
+      "allStatuses": "جميع الحالات",
+      "allTypes": "جميع الأنواع",
+      "clearAll": "مسح الكل",
+      "chips": {
+        "search": "بحث",
+        "status": "الحالة",
+        "type": "النوع",
+        "from": "من",
+        "to": "إلى"
+      }
+    },
+    "table": {
+      "columns": {
+        "evacuationNumber": "رقم الإخلاء",
+        "type": "النوع",
+        "status": "الحالة",
+        "location": "الموقع",
+        "startTime": "وقت البدء",
+        "endTime": "وقت الانتهاء",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد عمليات إخلاء"
+    },
+    "form": {
+      "createTitle": "إخلاء جديد",
+      "createSubtitle": "إنشاء تدريب إخلاء جديد أو حالة طوارئ فعلية",
+      "editTitle": "تعديل الإخلاء",
+      "sections": {
+        "basicInfo": "المعلومات الأساسية",
+        "basicInfoSubtitle": "أدخل تفاصيل الإخلاء",
+        "teamMembers": "أعضاء الفريق",
+        "teamMembersSubtitle": "تعيين أعضاء الفريق وأدوارهم"
+      },
+      "fields": {
+        "type": "النوع",
+        "location": "الموقع",
+        "description": "الوصف",
+        "scheduledDate": "التاريخ المجدول",
+        "targetTimeMinutes": "الوقت المستهدف (دقائق)",
+        "teamMembers": "أعضاء الفريق"
+      },
+      "actions": {
+        "cancel": "إلغاء",
+        "create": "إنشاء",
+        "creating": "جاري الإنشاء...",
+        "save": "حفظ",
+        "saving": "جاري الحفظ..."
+      },
+      "errors": {
+        "createFailed": "فشل في إنشاء الإخلاء",
+        "updateFailed": "فشل في تحديث الإخلاء",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      },
+      "validation": {
+        "typeRequired": "النوع مطلوب",
+        "locationRequired": "الموقع مطلوب",
+        "descriptionRequired": "الوصف مطلوب",
+        "scheduledDateRequired": "التاريخ المجدول مطلوب",
+        "targetTimeRequired": "الوقت المستهدف مطلوب للتدريبات"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "teamMembers": "أعضاء الفريق",
+        "timeline": "الجدول الزمني"
+      },
+      "overview": {
+        "evacuationNumber": "رقم الإخلاء",
+        "type": "النوع",
+        "status": "الحالة",
+        "location": "الموقع",
+        "scheduledDate": "التاريخ المجدول",
+        "startTime": "وقت البدء",
+        "endTime": "وقت الانتهاء",
+        "actualTime": "الوقت الفعلي",
+        "targetTime": "الوقت المستهدف",
+        "findings": "الملاحظات",
+        "hasInjuries": "إصابات مُبلَّغ عنها",
+        "injuryDetails": "تفاصيل الإصابات",
+        "createdBy": "أنشئ بواسطة",
+        "createdAt": "تاريخ الإنشاء"
+      },
+      "timeline": {
+        "title": "الجدول الزمني للنشاط",
+        "subtitle": "السجل الكامل لعملية الإخلاء",
+        "created": "تم إنشاء الإخلاء",
+        "started": "بدأ الإخلاء",
+        "ended": "اكتمل الإخلاء",
+        "cancelled": "تم إلغاء الإخلاء"
+      },
+      "noTeamMembers": "لم يتم تعيين أعضاء فريق لهذا الإخلاء"
+    },
+    "lifecycle": {
+      "start": {
+        "button": "بدء الإخلاء",
+        "dialogTitle": "بدء الإخلاء",
+        "dialogSubtitle": "تأكيد وقت بدء الإخلاء. سيتم تسجيل الوقت الحالي.",
+        "confirm": "بدء",
+        "starting": "جاري البدء...",
+        "success": "تم بدء الإخلاء بنجاح",
+        "failed": "فشل في بدء الإخلاء"
+      },
+      "end": {
+        "button": "إنهاء الإخلاء",
+        "dialogTitle": "إنهاء الإخلاء",
+        "findings": "الملاحظات والمشاهدات",
+        "hasInjuries": "هل كانت هناك إصابات؟",
+        "injuryDetails": "تفاصيل الإصابات",
+        "confirm": "إكمال",
+        "ending": "جاري الإكمال...",
+        "success": "تم إكمال الإخلاء بنجاح",
+        "failed": "فشل في إكمال الإخلاء"
+      },
+      "cancel": {
+        "button": "إلغاء",
+        "dialogTitle": "إلغاء الإخلاء",
+        "reason": "سبب الإلغاء",
+        "confirm": "إلغاء الإخلاء",
+        "cancelling": "جاري الإلغاء...",
+        "success": "تم إلغاء الإخلاء",
+        "failed": "فشل في إلغاء الإخلاء"
+      }
+    },
+    "teamAssignments": {
+      "page": {
+        "title": "تعيينات الفريق",
+        "subtitle": "إدارة أدوار وتعيينات فريق الإخلاء الافتراضية"
+      },
+      "table": {
+        "columns": {
+          "role": "الدور",
+          "user": "المستخدم",
+          "priority": "الأولوية",
+          "status": "الحالة",
+          "actions": "الإجراءات"
+        }
+      },
+      "form": {
+        "createTitle": "تعيين فريق جديد",
+        "fields": {
+          "roleEn": "الدور (إنجليزي)",
+          "roleAr": "الدور (عربي)",
+          "user": "المستخدم",
+          "priority": "الأولوية"
+        },
+        "actions": {
+          "cancel": "إلغاء",
+          "create": "إنشاء",
+          "creating": "جاري الإنشاء..."
+        }
+      },
+      "snackbar": {
+        "createSuccess": "تم إنشاء التعيين بنجاح",
+        "deleteSuccess": "تم حذف التعيين",
+        "toggleSuccess": "تم تحديث حالة التعيين"
+      }
+    },
+    "dashboard": {
+      "title": "لوحة تحكم الإخلاء",
+      "subtitle": "إحصائيات ومؤشرات الأداء لإدارة الإخلاء",
+      "stats": {
+        "total": "إجمالي عمليات الإخلاء",
+        "drills": "التدريبات",
+        "actual": "حالات الطوارئ الفعلية",
+        "completed": "مكتملة",
+        "inProgress": "قيد التنفيذ",
+        "planned": "مخططة",
+        "injuries": "إجمالي الإصابات",
+        "avgTime": "متوسط الوقت (دقيقة)"
+      }
+    },
+    "common": {
+      "view": "عرض",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "rowsPerPage": "صفوف في الصفحة",
+      "of": "من",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "minutes": "دقيقة",
+      "yes": "نعم",
+      "no": "لا"
+    }
   }
 }
