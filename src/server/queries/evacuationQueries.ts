@@ -33,8 +33,8 @@ export type { EvacuationListResponse, EvacuationDetailDto, TeamAssignmentDto, Ev
 export interface EvacuationQueryParams {
   Page?: number
   PageSize?: number
-  status?: string
-  type?: string
+  status?: number
+  type?: number
   from?: string
   to?: string
   search?: string
@@ -52,7 +52,7 @@ export async function fetchEvacuations(params: EvacuationQueryParams = {}): Prom
     type: params.type,
     from: params.from,
     to: params.to,
-    search: params.search
+    SearchTerm: params.search
   })
 
   const raw = await serverFetch<EvacuationListResponse | EvacuationDetailDto[]>(`${EP.list}${query}`, {

@@ -19,18 +19,30 @@ import {
   Chip,
   Divider,
   TablePagination,
-  CircularProgress
+  CircularProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Alert
 } from '@mui/material'
 import { useParams } from 'next/navigation'
+import { useTheme, alpha } from '@mui/material/styles'
 import type { EvacuationListItemDto, EvacuationDetailDto, TeamAssignmentDto } from '../types/evacuation-contracts'
 import EvacuationStatusBadge from './EvacuationStatusBadge'
 import EditEvacuationForm from '../detail/EditEvacuationForm'
+import { deleteEvacuationAction } from '@/server/actions/evacuationActions'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 // ─── Edit condition — mirrors EvacuationDetail exactly ───────────────────────
 // Edit is only allowed when status === 0 (Planned)
 const canEdit = (status: number) => status === 0
+
+// ─── Delete condition ─────────────────────────────────────────────────────────
+// Delete is only allowed when status === 0 (Planned) — cannot delete active/completed
+const canDelete = (status: number) => status === 0
 
 interface EvacuationTableProps {
   data: EvacuationListItemDto[]
@@ -42,6 +54,7 @@ interface EvacuationTableProps {
   ssrTeamAssignments?: TeamAssignmentDto[]
   ssrUsers?: { id: string; fullName: string; fullNameAr: string; userName: string }[]
   onEditSuccess?: () => void
+  onDeleteSuccess?: () => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
 }
@@ -56,17 +69,25 @@ const EvacuationTable = ({
   ssrTeamAssignments = [],
   ssrUsers = [],
   onEditSuccess,
+  onDeleteSuccess,
   onPageChange,
   onPageSizeChange
 }: EvacuationTableProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const t = useEvacuationTranslations()
+  const theme = useTheme()
 
-  // Edit state — fetch full detail on demand, then open form
+  // Edit state
   const [editTarget, setEditTarget] = useState<EvacuationDetailDto | null>(null)
-  const [editLoading, setEditLoading] = useState<string | null>(null) // stores id being fetched
+  const [editLoading, setEditLoading] = useState<string | null>(null)
   const [editOpen, setEditOpen] = useState(false)
+
+  // Delete state
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; number: string } | null>(null)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   const handleEditClick = async (id: string) => {
     setEditLoading(id)
@@ -86,6 +107,32 @@ const EvacuationTable = ({
     setEditOpen(false)
     setEditTarget(null)
     onEditSuccess?.()
+  }
+
+  const handleDeleteClick = (id: string, evacuationNumber: string) => {
+    setDeleteTarget({ id, number: evacuationNumber })
+    setDeleteError('')
+    setDeleteConfirmOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      const result = await deleteEvacuationAction(deleteTarget.id)
+      if (!result.success) {
+        setDeleteError(result.error || (isAr ? 'فشل في حذف الإخلاء' : 'Failed to delete evacuation'))
+        return
+      }
+      setDeleteConfirmOpen(false)
+      setDeleteTarget(null)
+      onDeleteSuccess?.()
+    } catch {
+      setDeleteError(isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred')
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const columns = [
@@ -335,6 +382,19 @@ const EvacuationTable = ({
                         </Tooltip>
                       )}
 
+                      {/* Delete — only when Planned (status === 0) */}
+                      {canDelete(ev.status) && (
+                        <Tooltip title={t.common.delete} arrow>
+                          <IconButton
+                            size='small'
+                            sx={{ color: 'error.main' }}
+                            onClick={() => handleDeleteClick(ev.id, ev.evacuationNumber)}
+                          >
+                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+
                       {/* View */}
                       <Tooltip title={t.common.view} arrow>
                         <Link
@@ -384,6 +444,67 @@ const EvacuationTable = ({
           onSuccess={handleEditSuccess}
         />
       )}
+
+      {/* Delete confirmation dialog */}
+      <Dialog
+        open={deleteConfirmOpen}
+        onClose={() => !deleting && setDeleteConfirmOpen(false)}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ sx: { borderRadius: '14px' } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: alpha(theme.palette.error.main, 0.1),
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i className='ri-delete-bin-line' style={{ fontSize: 18, color: theme.palette.error.main }} />
+            </Box>
+            {isAr ? 'حذف الإخلاء' : 'Delete Evacuation'}
+          </Box>
+        </DialogTitle>
+        <DialogContent>
+          {deleteError && (
+            <Alert severity='error' sx={{ mb: 2, borderRadius: '10px' }}>
+              {deleteError}
+            </Alert>
+          )}
+          <Typography variant='body2' color='text.secondary'>
+            {isAr
+              ? `هل أنت متأكد من حذف ${deleteTarget?.number}؟ لا يمكن التراجع عن هذا الإجراء.`
+              : `Are you sure you want to delete ${deleteTarget?.number}? This action cannot be undone.`}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
+          <Button
+            onClick={() => setDeleteConfirmOpen(false)}
+            disabled={deleting}
+            color='inherit'
+            sx={{ borderRadius: '10px' }}
+          >
+            {isAr ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button
+            onClick={handleDeleteConfirm}
+            variant='contained'
+            color='error'
+            disabled={deleting}
+            startIcon={deleting ? <CircularProgress size={14} color='inherit' /> : <i className='ri-delete-bin-line' />}
+            sx={{ borderRadius: '10px', fontWeight: 700 }}
+          >
+            {deleting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : isAr ? 'حذف' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Card>
   )
 }

@@ -33,11 +33,12 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
   const queryParams: EvacuationQueryParams = {
     Page: parsePage(sp),
     PageSize: parsePageSize(sp),
-    status: typeof sp.status === 'string' ? sp.status : undefined,
-    type: typeof sp.type === 'string' ? sp.type : undefined,
-    from: typeof sp.from === 'string' ? sp.from : undefined,
-    to: typeof sp.to === 'string' ? sp.to : undefined,
-    search: typeof sp.search === 'string' ? sp.search : undefined
+    // Only pass numeric values when the param is a non-empty string
+    status: typeof sp.status === 'string' && sp.status !== '' ? Number(sp.status) : undefined,
+    type: typeof sp.type === 'string' && sp.type !== '' ? Number(sp.type) : undefined,
+    from: typeof sp.from === 'string' && sp.from !== '' ? sp.from : undefined,
+    to: typeof sp.to === 'string' && sp.to !== '' ? sp.to : undefined,
+    search: typeof sp.search === 'string' && sp.search !== '' ? sp.search : undefined
   }
 
   const [dictionaryResult, evacuationsResult, teamAssignmentsResult, usersResult] = await Promise.allSettled([

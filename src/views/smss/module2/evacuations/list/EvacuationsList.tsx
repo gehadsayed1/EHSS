@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Box, Typography, Button, Alert, Snackbar } from '@mui/material'
 
@@ -94,17 +94,21 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUs
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
 
-  const [filters, setFilters] = useState<EvacuationFilters>(() => {
-    if (typeof window === 'undefined') return { search: '', status: '', type: '', from: '', to: '' }
+  const [filters, setFilters] = useState<EvacuationFilters>({ search: '', status: '', type: '', from: '', to: '' })
+  const hydrated = useRef(false)
+
+  useEffect(() => {
+    if (hydrated.current) return
+    hydrated.current = true
     const p = new URLSearchParams(window.location.search)
-    return {
+    setFilters({
       search: p.get('search') || '',
       status: p.get('status') || '',
       type: p.get('type') || '',
       from: p.get('from') || '',
       to: p.get('to') || ''
-    }
-  })
+    })
+  }, [])
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -295,6 +299,7 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUs
           ssrTeamAssignments={initialTeamAssignments}
           ssrUsers={initialUsers}
           onEditSuccess={handleCreateSuccess}
+          onDeleteSuccess={handleCreateSuccess}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
         />

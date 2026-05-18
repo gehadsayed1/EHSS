@@ -82,6 +82,14 @@ interface EvacuationFiltersProps {
 const EvacuationFiltersPanel = ({ filters, onFiltersChange, onClearFilters }: EvacuationFiltersProps) => {
   const t = useEvacuationTranslations()
 
+  // ── Hydration guard ───────────────────────────────────────────────────────
+  // activeCount depends on filters which is seeded from URL on client only.
+  // Render the count chip only after mount to avoid SSR/client mismatch.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
   const STATUS_OPTIONS = [
     { value: '', label: t.filter.allStatuses },
     { value: '0', label: t.status.planned },
@@ -163,7 +171,7 @@ const EvacuationFiltersPanel = ({ filters, onFiltersChange, onClearFilters }: Ev
           >
             {t.filter.label}
           </Typography>
-          {activeCount > 0 && (
+          {mounted && activeCount > 0 && (
             <Chip
               label={activeCount}
               size='small'
@@ -316,8 +324,8 @@ const EvacuationFiltersPanel = ({ filters, onFiltersChange, onClearFilters }: Ev
         </Box>
       </Box>
 
-      {/* Active filter chips */}
-      {activeCount > 0 && (
+      {/* Active filter chips — only after mount to avoid hydration mismatch */}
+      {mounted && activeCount > 0 && (
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', px: 2.5, pb: 1.5, pt: 0 }}>
           {filters.search && (
             <Chip

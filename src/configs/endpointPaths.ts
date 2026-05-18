@@ -513,8 +513,8 @@ export const ENDPOINT_PATHS = {
   // ALL services and server actions MUST import from here.
   // NO raw string URLs allowed anywhere else in the Evacuation domain.
   evacuation: {
-    /** GET /Evacuation — list (may return array or paginated wrapper) */
-    list: '/Evacuation',
+    /** GET /Evacuation/paged — paginated list with filters */
+    list: '/Evacuation/paged',
 
     /** GET /Evacuation/{id} — full detail */
     byId: (id: string) => `/Evacuation/${id}`,
