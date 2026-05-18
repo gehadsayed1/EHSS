@@ -20,11 +20,9 @@ import { Chip } from '@mui/material'
 import type { ProfileHeaderType } from '@/types/pages/profileTypes'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 
-const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
+const UserProfileHeader = ({ user, data }: { user?: any; data?: ProfileHeaderType }) => {
   const { data: session } = useSession()
   const { lang: locale } = useParams()
-
-  const user = useSelector(selectCurrentUser)
 
   const fallbackUser = {
     fullName: '-- Guest User',
@@ -38,8 +36,6 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
     gender: 'Male',
     roles: ['Admin--', 'SafetyManager--']
   }
-
-  console.log('User from Redux:', user)
 
   const displayUser = user || fallbackUser
   const userRoles = displayUser.roles && displayUser.roles.length > 0 ? displayUser.roles : fallbackUser.roles
@@ -62,27 +58,21 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
         <div className='flex is-full justify-center flex-col items-center sm:flex-row sm:justify-between sm:items-end gap-5'>
           <div className='flex flex-col items-center sm:items-start gap-2'>
             <Typography variant='h4'>
-              {locale === 'ar'
-                ? displayUser.fullNameAr || displayUser.fullName || fallbackUser.fullNameAr
-                : displayUser.fullName || fallbackUser.fullName}
+              {locale === 'ar' ? displayUser.fullNameAr || displayUser.fullName : displayUser.fullName}
             </Typography>
 
             <div className='flex flex-wrap gap-3 justify-center items-center sm:justify-normal'>
               <div className='flex items-center gap-2'>
                 <i className='ri-briefcase-line text-textSecondary' />
                 <Typography className='font-medium'>
-                  {locale === 'ar'
-                    ? displayUser.jobTitleAr || displayUser.jobTitle || fallbackUser.jobTitleAr
-                    : displayUser.jobTitle || fallbackUser.jobTitle}
+                  {locale === 'ar' ? displayUser.jobTitleAr || displayUser.jobTitle : displayUser.jobTitle}
                 </Typography>
               </div>
 
               <div className='flex items-center gap-2'>
                 <i className='ri-map-pin-2-line text-textSecondary' />
                 <Typography className='font-medium'>
-                  {locale === 'ar'
-                    ? displayUser.siteNameAr || displayUser.siteName || fallbackUser.siteNameAr
-                    : displayUser.siteName || fallbackUser.siteName}
+                  {locale === 'ar' ? displayUser.siteNameAr || displayUser.siteName : displayUser.siteName}
                 </Typography>
               </div>
 
@@ -90,8 +80,8 @@ const UserProfileHeader = ({ data }: { data?: ProfileHeaderType }) => {
                 <i className='ri-building-line text-textSecondary' />
                 <Typography className='font-medium'>
                   {locale === 'ar'
-                    ? displayUser.departmentNameAr || displayUser.departmentName || fallbackUser.departmentNameAr
-                    : displayUser.departmentName || fallbackUser.departmentName}
+                    ? displayUser.departmentNameAr || displayUser.departmentName
+                    : displayUser.departmentName}
                 </Typography>
               </div>
 

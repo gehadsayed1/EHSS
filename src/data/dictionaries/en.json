@@ -1929,7 +1929,9 @@
     "viewDetails": "View Details",
     "download": "Download File",
     "archive": "Archive",
-    "progress": "Progress"
+    "progress": "Progress",
+    "training_sessions": "Training Sessions",
+    "training_certificates": "Training Certificates"
   },
   "userSettings": {
     "account_settings": "Account Settings",
@@ -2082,9 +2084,9 @@
           "inspector": "Inspector",
           "department": "Department",
           "type": "Type",
-      "typeFilter": "Report Type",
-      "allTypes": "All Types",
-      "fromDate": "From Date",
+          "typeFilter": "Report Type",
+          "allTypes": "All Types",
+          "fromDate": "From Date",
           "toDate": "To Date",
           "allStatuses": "All Statuses",
           "allInspectors": "All Inspectors",

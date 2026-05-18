@@ -1923,7 +1923,9 @@
     "viewDetails": "عرض التفاصيل",
     "download": "تحميل الملف",
     "archive": "أرشفة",
-    "progress": "الإنجاز"
+    "progress": "الإنجاز",
+    "training_sessions": "الدورات التدريبية",
+    "training_certificates": "شهادات التدريب"
   },
   "userSettings": {
     "account_settings": "إعدادات الحساب",
