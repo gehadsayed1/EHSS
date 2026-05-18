@@ -17,6 +17,9 @@ import { getProfileData } from '@/app/server/actions'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { authOptions } from '@/libs/auth'
 import UserDocuments from '@/views/pages/user-profile/profile/UserDocuments'
+import { getUserWithId } from '@/services/userService'
+import { getCertificatesPaged } from '@/services/training/certificates'
+import { getSessionsPaged } from '@/services/training/sessions'
 
 const ProfileTab = dynamic(() => import('@views/pages/user-profile/profile/index'))
 const TeamsTab = dynamic(() => import('@views/pages/user-profile/teams/index'))
@@ -26,8 +29,12 @@ const ConnectionsTab = dynamic(() => import('@views/pages/user-profile/connectio
 // Vars
 const tabContentList = (data?: any): { [key: string]: ReactElement } => ({
   profile: <ProfileTab data={data?.user} />,
-  certifications: <UserDocuments typefor='certifications' data={data?.certifications?.items} />,
-  trainings: <UserDocuments typefor='trainings' data={data?.trainings?.items} />,
+  certifications: (
+    <UserDocuments typefor='certifications' data={data?.certifications?.items} additionalData={data?.newCertificates} />
+  ),
+  trainings: (
+    <UserDocuments typefor='trainings' data={data?.trainings?.items} additionalData={data?.newSessionsTrainings} />
+  ),
   violations: <UserDocuments typefor='violations' data={data?.violations?.items} />
 
   //teams: <TeamsTab data={data?.users.teams} />,
@@ -53,7 +60,11 @@ const tabContentList = (data?: any): { [key: string]: ReactElement } => ({
   return res.json()
 } */
 
-const ProfilePage = async () => {
+const ProfilePage = async ({
+  searchParams
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) => {
   // Vars
   //let data = await getProfileData()
   const session = await getServerSession(authOptions)
@@ -63,22 +74,48 @@ const ProfilePage = async () => {
   }
 
   const userId = session.user.id
+
   let data = {} as any
+  const resolvedParams = await searchParams
+  const certPage = Number(resolvedParams.certifications_page) || 1
+  const trainingPage = Number(resolvedParams.trainings_page) || 1
 
   try {
-    const [certifications, trainings, violations] = await Promise.all([
-      employeesService.getEmployeeCertifications(userId),
-      employeesService.getEmployeeTrainings(userId),
-      employeesService.getEmployeeViolations(userId)
-    ])
+    let getUser = await getUserWithId(userId)
+
+    const employeeId = getUser?.employeeId || ''
+    let certifications = { items: [] }
+    let trainings = { items: [] }
+    let violations = { items: [] }
+    let newCertificatesRes = {}
+    let newSessionsRes = {}
+
+    if (employeeId) {
+      ;[certifications, trainings, violations, newCertificatesRes as any, newSessionsRes as any] = await Promise.all([
+        employeesService.getEmployeeCertifications(employeeId),
+        employeesService.getEmployeeTrainings(employeeId),
+        employeesService.getEmployeeViolations(employeeId),
+        getCertificatesPaged({
+          page: certPage,
+          pageSize: 10,
+          employeeId: employeeId
+        }),
+        getSessionsPaged({
+          page: trainingPage,
+          pageSize: 10,
+          employeeId: '' //employeeId
+        })
+      ])
+    }
 
     data = {
       user: session.user,
       certifications: certifications || [],
+      newCertificates: newCertificatesRes || [],
       trainings: trainings || [],
+      newSessionsTrainings: newSessionsRes || [],
       violations: violations || []
     }
-    console.log(data)
     if (!data.user) return <div>Loading user data...</div>
 
     return <UserProfile data={data} tabContentList={tabContentList(data)} />

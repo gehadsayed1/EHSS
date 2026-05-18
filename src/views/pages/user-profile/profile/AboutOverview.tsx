@@ -15,8 +15,11 @@ import classnames from 'classnames'
 // Type Imports
 import { useSelector } from 'react-redux'
 
+import { Box } from '@mui/material'
+
 import type { ProfileTeamsType, ProfileCommonType, ProfileTabType } from '@/types/pages/profileTypes'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
+import { useDictionary } from '@/contexts/DictionaryContext'
 
 const renderListdef = (list: ProfileCommonType[]) => {
   return (
@@ -81,7 +84,7 @@ const renderList = (list: ProfileCommonType[], locale: string) => {
 
 const AboutOverview = ({ data }: { data?: ProfileTabType }) => {
   const user = useSelector(selectCurrentUser)
-
+  const dictionary = useDictionary()
   const params = useParams()
   const { lang: locale } = params
 
@@ -133,7 +136,36 @@ const AboutOverview = ({ data }: { data?: ProfileTabType }) => {
                 {locale == 'ar' ? 'معلومات المستخدم' : 'About'}
               </Typography>
               {/* {data?.about && renderList(data?.about)} */}
-              {renderList(aboutList, locale as string)}
+              {user ? (
+                renderList(aboutList, locale as string)
+              ) : (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 2,
+                    justifyContent: 'center',
+                    minHeight: '200px'
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: '50%',
+                      border: '3px solid',
+                      borderColor: 'primary.main',
+                      borderTopColor: 'transparent',
+                      animation: 'spin 0.8s linear infinite',
+                      '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                    }}
+                  />
+                  <Typography variant='body2' color='text.secondary'>
+                    {dictionary['shared'].Loading} {/* تأكد أن dictionary معرفة ومتاحة في هذا الملف */}
+                  </Typography>
+                </Box>
+              )}
             </div>
             {/* <div className='flex flex-col gap-4'>
               <Typography variant='caption' className='uppercase'>
