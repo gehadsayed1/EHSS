@@ -52,6 +52,8 @@ export interface EvacuationQueryParams {
 /**
  * Fetch a paginated, filtered list of evacuations — returns EvacuationListResponse.
  * Tagged with CACHE_TAGS.evacuations — invalidated by create/delete/lifecycle actions.
+ *
+ * API: GET /Evacuation/paged — supports Page, PageSize, SearchTerm, status, type, from, to
  */
 export async function fetchEvacuations(params: EvacuationQueryParams = {}): Promise<EvacuationListResponse> {
   const query = buildQuery({
@@ -119,7 +121,8 @@ export async function fetchEvacuationStatistics(): Promise<EvacuationStatisticsD
 }
 
 /**
- * Fetch all evacuation templates (full list) for the admin page.
+ * Fetch evacuation templates (paginated) for the admin page.
+ * API: GET /Evacuation/templates/paged — supports Page, PageSize, SearchTerm, isActive, emergencyType
  * Tagged with CACHE_TAGS.evacuationTemplates.
  */
 export async function fetchEvacuationTemplates(
@@ -127,7 +130,7 @@ export async function fetchEvacuationTemplates(
 ): Promise<EvacuationTemplateListResponse> {
   const query = buildQuery(params as Record<string, string | number | boolean | undefined | null>)
   const raw = await serverFetch<EvacuationTemplateListResponse | EvacuationTemplateDto[]>(
-    `${EP.templates.list}${query}`,
+    `${EP.templates.list}/paged${query}`,
     { next: { tags: [CACHE_TAGS.evacuationTemplates] } }
   )
   if (Array.isArray(raw)) {

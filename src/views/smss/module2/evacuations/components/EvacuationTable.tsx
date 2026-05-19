@@ -53,6 +53,8 @@ interface EvacuationTableProps {
   langValue: string
   ssrTeamAssignments?: TeamAssignmentDto[]
   ssrUsers?: { id: string; fullName: string; fullNameAr: string; userName: string }[]
+  ssrSites?: { id: string; name: string; nameAr: string }[]
+  ssrDepartments?: { id: string; name: string; nameAr?: string }[]
   onEditSuccess?: () => void
   onDeleteSuccess?: () => void
   onPageChange: (page: number) => void
@@ -68,6 +70,8 @@ const EvacuationTable = ({
   langValue,
   ssrTeamAssignments = [],
   ssrUsers = [],
+  ssrSites = [],
+  ssrDepartments = [],
   onEditSuccess,
   onDeleteSuccess,
   onPageChange,
@@ -441,6 +445,8 @@ const EvacuationTable = ({
           evacuation={editTarget}
           ssrTeamAssignments={ssrTeamAssignments}
           ssrUsers={ssrUsers}
+          ssrSites={ssrSites}
+          ssrDepartments={ssrDepartments}
           onSuccess={handleEditSuccess}
         />
       )}

@@ -12,8 +12,11 @@ import {
   DialogTitle,
   DialogContent,
   DialogContentText,
-  DialogActions
+  DialogActions,
+  Drawer,
+  IconButton
 } from '@mui/material'
+import EvacuationTemplateOverview from './EvacuationTemplateOverview'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import type {
   EvacuationTemplateDto,
@@ -24,7 +27,7 @@ import {
   toggleEvacuationTemplateAction
 } from '@/server/actions/evacuationTemplateActions'
 import EvacuationTemplatesTable from './EvacuationTemplatesTable'
-import EvacuationTemplatesFilters, { type TemplateFilters } from './EvacuationTemplatesFilters'
+import EvacuationTemplatesFilters from './EvacuationTemplatesFilters'
 import AddEvacuationTemplateModal from './AddEvacuationTemplateModal'
 
 type Props = {
@@ -38,17 +41,34 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
   const tl = t.templates.list
   const tc = t.common
 
+  // ── Hydration guard — TablePagination generates IDs that differ SSR vs CSR ──
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
   // ── Data state ──
   const [data, setData] = useState<EvacuationTemplateDto[]>(initialData?.items ?? [])
   const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
   const [loading, setLoading] = useState(false)
   const [togglingId, setTogglingId] = useState<string | null>(null)
 
-  // ── Pagination + filter state ──
+  // ── Overview drawer state ──
+  const [overviewItem, setOverviewItem] = useState<EvacuationTemplateDto | null>(null)
+  const [overviewOpen, setOverviewOpen] = useState(false)
+
+  // ── Pagination + search + isActive filter ──
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [search, setSearch] = useState('')
-  const [filters, setFilters] = useState<TemplateFilters>({ isActive: '' })
+  const [isActive, setIsActive] = useState<'' | 'true' | 'false'>('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+
+  // Debounce search — wait 400ms after user stops typing before fetching
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 400)
+    return () => clearTimeout(timer)
+  }, [search])
 
   // ── Modal + dialog state ──
   const [createOpen, setCreateOpen] = useState(false)
@@ -80,23 +100,32 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
     }
   }, [initialData])
 
-  // ── Fetch data (CSR) ──
+  // ── Refs for stable async reads ──
+  const searchRef = useRef(debouncedSearch)
+  searchRef.current = debouncedSearch
+  const isActiveRef = useRef(isActive)
+  isActiveRef.current = isActive
+  const pageRef = useRef(page)
+  pageRef.current = page
+  const pageSizeRef = useRef(pageSize)
+  pageSizeRef.current = pageSize
+
+  // ── Fetch data (CSR) — SearchTerm + isActive ──
   const fetchData = async () => {
     setLoading(true)
     try {
       const { default: axiosInstance } = await import('@/libs/axios')
       const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
-      const params: Record<string, unknown> = { Page: page + 1, PageSize: pageSize }
-      if (search) params.SearchTerm = search
-      if (filters.isActive !== '') params.isActive = filters.isActive === 'true'
 
-      const qs = new URLSearchParams(
-        Object.entries(params)
-          .filter(([, v]) => v !== undefined && v !== '')
-          .map(([k, v]) => [k, String(v)])
-      ).toString()
+      const urlParams = new URLSearchParams()
+      urlParams.set('Page', String(pageRef.current + 1))
+      urlParams.set('PageSize', String(pageSizeRef.current))
+      if (searchRef.current) urlParams.set('SearchTerm', searchRef.current)
+      // isActive: only send when a specific value is selected
+      if (isActiveRef.current === 'true') urlParams.set('isActive', 'true')
+      if (isActiveRef.current === 'false') urlParams.set('isActive', 'false')
 
-      const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}?${qs}`)
+      const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}/paged?${urlParams.toString()}`)
       const raw = res.data
       if (Array.isArray(raw)) {
         setData(raw)
@@ -119,12 +148,16 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
     }
     fetchData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize, search, filters])
+  }, [page, pageSize, debouncedSearch, isActive])
 
   // ── Handlers ──
   const handleEdit = (item: EvacuationTemplateDto) => {
     setSelectedItem(item)
     setCreateOpen(true)
+  }
+  const handleView = (item: EvacuationTemplateDto) => {
+    setOverviewItem(item)
+    setOverviewOpen(true)
   }
 
   const handleToggle = async (item: EvacuationTemplateDto) => {
@@ -147,9 +180,7 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
     if (result.success) {
       showSnackbar(tl.delete.success, 'success')
       fetchData()
-    } else {
-      showSnackbar(tl.delete.failed, 'error')
-    }
+    } else showSnackbar(tl.delete.failed, 'error')
   }
 
   const handleModalSuccess = () => {
@@ -207,39 +238,48 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
         </Button>
       </Box>
 
-      {/* Filters */}
-      <EvacuationTemplatesFilters
-        search={search}
-        filters={filters}
-        loading={loading}
-        onSearchChange={v => {
-          setSearch(v)
-          setPage(0)
-        }}
-        onFiltersChange={f => {
-          setFilters(f)
-          setPage(0)
-        }}
-        onRefresh={fetchData}
-      />
+      {/* Filters + Table — only render after mount to avoid TablePagination ID mismatch */}
+      {mounted ? (
+        <>
+          <EvacuationTemplatesFilters
+            search={search}
+            isActive={isActive}
+            loading={loading}
+            onSearchChange={v => {
+              setSearch(v)
+              setPage(0)
+            }}
+            onIsActiveChange={v => {
+              setIsActive(v)
+              setPage(0)
+            }}
+            onRefresh={fetchData}
+          />
 
-      {/* Table */}
-      <EvacuationTemplatesTable
-        data={data}
-        totalRows={totalRows}
-        page={page}
-        pageSize={pageSize}
-        loading={loading}
-        togglingId={togglingId}
-        onPageChange={p => setPage(p)}
-        onPageSizeChange={s => {
-          setPageSize(s)
-          setPage(0)
-        }}
-        onEdit={handleEdit}
-        onDelete={item => setDeleteDialog({ open: true, item, deleting: false })}
-        onToggle={handleToggle}
-      />
+          <EvacuationTemplatesTable
+            data={data}
+            totalRows={totalRows}
+            page={page}
+            pageSize={pageSize}
+            loading={loading}
+            togglingId={togglingId}
+            onPageChange={p => setPage(p)}
+            onPageSizeChange={s => {
+              setPageSize(s)
+              setPage(0)
+            }}
+            onView={handleView}
+            onEdit={handleEdit}
+            onDelete={item => setDeleteDialog({ open: true, item, deleting: false })}
+            onToggle={handleToggle}
+          />
+        </>
+      ) : (
+        /* Skeleton placeholder while hydrating */
+        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '16px', p: 4, textAlign: 'center' }}>
+          <i className='ri-loader-4-line' style={{ fontSize: 28, opacity: 0.2 }} />
+        </Box>
+      )}
 
       {/* Create / Edit modal */}
       <AddEvacuationTemplateModal
@@ -320,6 +360,56 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      {/* Overview Drawer */}
+      <Drawer
+        anchor='right'
+        open={overviewOpen}
+        onClose={() => setOverviewOpen(false)}
+        slotProps={{ paper: { sx: { width: { xs: '100%', sm: 680, md: 780 }, p: 0 } } }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            px: 3,
+            py: 2,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            position: 'sticky',
+            top: 0,
+            zIndex: 1
+          }}
+        >
+          <Typography variant='h6' fontWeight={700}>
+            {t.templates.page.title}
+          </Typography>
+          <IconButton
+            onClick={() => setOverviewOpen(false)}
+            size='small'
+            sx={{ bgcolor: 'action.hover', borderRadius: '8px' }}
+          >
+            <i className='ri-close-line' style={{ fontSize: 18 }} />
+          </IconButton>
+        </Box>
+        <Box sx={{ p: 3, overflowY: 'auto' }}>
+          {overviewItem && (
+            <EvacuationTemplateOverview
+              template={overviewItem}
+              onRefresh={() => {
+                fetchData()
+                setOverviewOpen(false)
+              }}
+              onDelete={() => {
+                fetchData()
+                setOverviewOpen(false)
+              }}
+            />
+          )}
+        </Box>
+      </Drawer>
     </Box>
   )
 }

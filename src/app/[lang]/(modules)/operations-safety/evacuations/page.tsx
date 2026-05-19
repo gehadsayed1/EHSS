@@ -15,8 +15,12 @@
 import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import EvacuationsList from '@/views/smss/module2/evacuations/list/EvacuationsList'
-import { fetchEvacuations, fetchTeamAssignments } from '@/server/queries/evacuationQueries'
-import { fetchUsers } from '@/server/queries/lookupQueries'
+import {
+  fetchEvacuations,
+  fetchTeamAssignments,
+  fetchActiveEvacuationTemplates
+} from '@/server/queries/evacuationQueries'
+import { fetchUsers, fetchSites, fetchDepartments } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EvacuationQueryParams } from '@/server/queries/evacuationQueries'
@@ -41,11 +45,22 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
     search: typeof sp.search === 'string' && sp.search !== '' ? sp.search : undefined
   }
 
-  const [dictionaryResult, evacuationsResult, teamAssignmentsResult, usersResult] = await Promise.allSettled([
+  const [
+    dictionaryResult,
+    evacuationsResult,
+    teamAssignmentsResult,
+    usersResult,
+    sitesResult,
+    departmentsResult,
+    templatesResult
+  ] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchEvacuations(queryParams),
     fetchTeamAssignments(),
-    fetchUsers()
+    fetchUsers(),
+    fetchSites(),
+    fetchDepartments(),
+    fetchActiveEvacuationTemplates()
   ])
 
   const initialEvacuations = evacuationsResult.status === 'fulfilled' ? evacuationsResult.value : undefined
@@ -59,6 +74,15 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
           userName: u.userName || u.id
         }))
       : []
+  const initialSites =
+    sitesResult.status === 'fulfilled'
+      ? sitesResult.value.map(s => ({ id: s.id, name: s.name || s.id, nameAr: s.nameAr || s.name || s.id }))
+      : []
+  const initialDepartments =
+    departmentsResult.status === 'fulfilled'
+      ? departmentsResult.value.map(d => ({ id: d.id, name: d.name || d.id, nameAr: d.nameAr || d.name }))
+      : []
+  const initialTemplates = templatesResult.status === 'fulfilled' ? templatesResult.value : []
 
   if (process.env.NODE_ENV === 'development') {
     if (evacuationsResult.status === 'rejected') {
@@ -79,6 +103,9 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
           initialEvacuations={initialEvacuations}
           initialTeamAssignments={initialTeamAssignments}
           initialUsers={initialUsers}
+          initialSites={initialSites}
+          initialDepartments={initialDepartments}
+          initialTemplates={initialTemplates}
         />
       </LocaleProvider>
     </DictionaryProvider>

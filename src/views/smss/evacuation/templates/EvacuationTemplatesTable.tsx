@@ -29,6 +29,7 @@ type Props = {
   togglingId: string | null
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  onView: (item: EvacuationTemplateDto) => void
   onEdit: (item: EvacuationTemplateDto) => void
   onDelete: (item: EvacuationTemplateDto) => void
   onToggle: (item: EvacuationTemplateDto) => void
@@ -43,6 +44,7 @@ const EvacuationTemplatesTable = ({
   togglingId,
   onPageChange,
   onPageSizeChange,
+  onView,
   onEdit,
   onDelete,
   onToggle
@@ -202,6 +204,11 @@ const EvacuationTemplatesTable = ({
                   {/* Actions */}
                   <TableCell sx={{ py: 1.5 }} align='right'>
                     <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
+                      <Tooltip title={tc.view}>
+                        <IconButton size='small' color='primary' onClick={() => onView(row)}>
+                          <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                        </IconButton>
+                      </Tooltip>
                       <Tooltip title={tc.edit}>
                         <IconButton size='small' color='warning' onClick={() => onEdit(row)}>
                           <i className='ri-edit-line' style={{ fontSize: 16 }} />

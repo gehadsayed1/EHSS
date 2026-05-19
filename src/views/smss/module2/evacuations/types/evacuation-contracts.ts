@@ -123,6 +123,7 @@ export interface EvacuationListResponse {
 // ─── Request Payloads ─────────────────────────────────────────────────────────
 
 export interface CreateEvacuationPayload {
+  templateId?: string | null
   type: number
   location: string
   description: string

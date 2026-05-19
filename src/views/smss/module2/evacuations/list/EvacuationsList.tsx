@@ -10,7 +10,12 @@ import CreateEvacuationForm from '../create/CreateEvacuationForm'
 import TriggerEmergencyButton from '../components/TriggerEmergencyButton'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 
-import type { EvacuationListItemDto, EvacuationListResponse, TeamAssignmentDto } from '../types/evacuation-contracts'
+import type {
+  EvacuationListItemDto,
+  EvacuationListResponse,
+  TeamAssignmentDto,
+  EvacuationTemplateDto
+} from '../types/evacuation-contracts'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { EvacuationFilters } from '../components/EvacuationFilters'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
@@ -22,18 +27,35 @@ interface UserOption {
   userName: string
 }
 
+interface SiteOption {
+  id: string
+  name: string
+  nameAr: string
+}
+interface DepartmentOption {
+  id: string
+  name: string
+  nameAr?: string
+}
+
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 const EmptyState = ({
   hasFilters,
   ssrTeamAssignments,
   ssrUsers,
+  ssrSites,
+  ssrDepartments,
+  ssrTemplates,
   t,
   onCreateSuccess
 }: {
   hasFilters: boolean
   ssrTeamAssignments: TeamAssignmentDto[]
   ssrUsers: UserOption[]
+  ssrSites: SiteOption[]
+  ssrDepartments: DepartmentOption[]
+  ssrTemplates: EvacuationTemplateDto[]
   t: ReturnType<typeof useEvacuationTranslations>
   onCreateSuccess: () => void
 }) => (
@@ -68,7 +90,14 @@ const EmptyState = ({
           children: t.list.empty.createFirst
         }}
         dialog={CreateEvacuationForm}
-        dialogProps={{ ssrTeamAssignments, ssrUsers, onSuccess: onCreateSuccess }}
+        dialogProps={{
+          ssrTeamAssignments,
+          ssrUsers,
+          ssrSites,
+          ssrDepartments,
+          ssrTemplates,
+          onSuccess: onCreateSuccess
+        }}
       />
     )}
   </Box>
@@ -80,9 +109,19 @@ type Props = {
   initialEvacuations: EvacuationListResponse | undefined
   initialTeamAssignments: TeamAssignmentDto[]
   initialUsers: UserOption[]
+  initialSites?: SiteOption[]
+  initialDepartments?: DepartmentOption[]
+  initialTemplates?: EvacuationTemplateDto[]
 }
 
-const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUsers }: Props) => {
+const EvacuationsList = ({
+  initialEvacuations,
+  initialTeamAssignments,
+  initialUsers,
+  initialSites = [],
+  initialDepartments = [],
+  initialTemplates = []
+}: Props) => {
   const router = useRouter()
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
@@ -289,6 +328,9 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUs
             dialogProps={{
               ssrTeamAssignments: initialTeamAssignments,
               ssrUsers: initialUsers,
+              ssrSites: initialSites,
+              ssrDepartments: initialDepartments,
+              ssrTemplates: initialTemplates,
               onSuccess: handleCreateSuccess
             }}
           />
@@ -308,6 +350,9 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUs
           hasFilters={hasFilters}
           ssrTeamAssignments={initialTeamAssignments}
           ssrUsers={initialUsers}
+          ssrSites={initialSites}
+          ssrDepartments={initialDepartments}
+          ssrTemplates={initialTemplates}
           t={t}
           onCreateSuccess={handleCreateSuccess}
         />
@@ -321,6 +366,8 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUs
           langValue={langValue}
           ssrTeamAssignments={initialTeamAssignments}
           ssrUsers={initialUsers}
+          ssrSites={initialSites}
+          ssrDepartments={initialDepartments}
           onEditSuccess={handleCreateSuccess}
           onDeleteSuccess={handleCreateSuccess}
           onPageChange={handlePageChange}

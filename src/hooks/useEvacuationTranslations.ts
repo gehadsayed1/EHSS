@@ -305,6 +305,9 @@ export interface EvacuationTranslations {
     view: string
     edit: string
     delete: string
+    deleting?: string
+    cancel?: string
+    saving?: string
     rowsPerPage: string
     of: string
     active: string
@@ -614,6 +617,9 @@ const FALLBACK: EvacuationTranslations = {
     view: 'View',
     edit: 'Edit',
     delete: 'Delete',
+    deleting: 'Deleting...',
+    cancel: 'Cancel',
+    saving: 'Saving...',
     rowsPerPage: 'Rows per page',
     of: 'of',
     active: 'Active',

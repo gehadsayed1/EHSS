@@ -225,9 +225,17 @@ type Props = {
   initialEvacuation: EvacuationDetailDto
   ssrTeamAssignments?: TeamAssignmentDto[]
   ssrUsers?: { id: string; fullName: string; fullNameAr: string; userName: string }[]
+  ssrSites?: { id: string; name: string; nameAr: string }[]
+  ssrDepartments?: { id: string; name: string; nameAr?: string }[]
 }
 
-const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [], ssrUsers = [] }: Props) => {
+const EvacuationDetail = ({
+  initialEvacuation,
+  ssrTeamAssignments = [],
+  ssrUsers = [],
+  ssrSites = [],
+  ssrDepartments = []
+}: Props) => {
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
@@ -551,6 +559,8 @@ const EvacuationDetail = ({ initialEvacuation, ssrTeamAssignments = [], ssrUsers
         evacuation={evacuation}
         ssrTeamAssignments={ssrTeamAssignments}
         ssrUsers={ssrUsers}
+        ssrSites={ssrSites}
+        ssrDepartments={ssrDepartments}
         onSuccess={async () => {
           showSnackbar(t.list.snackbar.updateSuccess, 'success')
           await refreshEvacuation()

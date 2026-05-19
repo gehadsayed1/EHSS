@@ -1,10 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Button,
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   TextField,
@@ -12,38 +11,15 @@ import {
   Typography,
   Alert,
   CircularProgress,
-  Autocomplete
+  Autocomplete,
+  Chip,
+  Paper
 } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
 import { useParams, useRouter } from 'next/navigation'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-
-// ─── Emergency cause options (from docs) ─────────────────────────────────────
-
-const EMERGENCY_CAUSES_EN = [
-  'Fire',
-  'Earthquake',
-  'Gas Leak',
-  'Hazard Spill',
-  'Explosion',
-  'Building Collapse',
-  'Natural Disaster',
-  'Major Accident',
-  'Security Threat'
-]
-
-const EMERGENCY_CAUSES_AR = [
-  'حريق',
-  'زلزال',
-  'تسرب غاز',
-  'انسكاب مواد خطرة',
-  'انفجار',
-  'انهيار مبنى',
-  'كارثة طبيعية',
-  'حادث كبير',
-  'تهديد أمني'
-]
+import type { EvacuationTemplateDto } from '../types/evacuation-contracts'
 
 const fieldSx = {
   '& .MuiOutlinedInput-root': {
@@ -70,16 +46,35 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
   const t = useEvacuationTranslations()
 
   const [open, setOpen] = useState(false)
-  const [emergencyType, setEmergencyType] = useState('')
+  const [selectedTemplate, setSelectedTemplate] = useState<EvacuationTemplateDto | null>(null)
+  const [templates, setTemplates] = useState<EvacuationTemplateDto[]>([])
+  const [templatesLoading, setTemplatesLoading] = useState(false)
+  const [templateError, setTemplateError] = useState('')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
-  const causes = isAr ? EMERGENCY_CAUSES_AR : EMERGENCY_CAUSES_EN
+  // Fetch active templates when dialog opens
+  useEffect(() => {
+    if (!open) return
+    setTemplatesLoading(true)
+    import('@/libs/axios').then(({ default: ax }) =>
+      ax
+        .get(ENDPOINT_PATHS.evacuation.templates.active)
+        .then(res => {
+          const raw = res.data
+          setTemplates(Array.isArray(raw) ? raw : (raw?.items ?? []))
+        })
+        .catch(() => {})
+        .finally(() => setTemplatesLoading(false))
+    )
+  }, [open])
 
   const handleOpen = () => {
-    setEmergencyType('')
+    setSelectedTemplate(null)
+    setTemplates([])
+    setTemplateError('')
     setLocation('')
     setDescription('')
     setError('')
@@ -90,9 +85,21 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
     if (!submitting) setOpen(false)
   }
 
+  const handleTemplateSelect = (template: EvacuationTemplateDto | null) => {
+    setSelectedTemplate(template)
+    setTemplateError('')
+    if (template) {
+      // Auto-fill description from template emergency type
+      const desc = isAr ? template.emergencyTypeAr || template.emergencyType : template.emergencyType
+      setDescription(desc)
+    } else {
+      setDescription('')
+    }
+  }
+
   const handleTrigger = async () => {
-    if (!emergencyType.trim()) {
-      setError(isAr ? 'نوع الطارئ مطلوب' : 'Emergency type is required')
+    if (!selectedTemplate) {
+      setTemplateError(isAr ? 'يجب اختيار قالب الطوارئ' : 'Emergency template is required')
       return
     }
     if (!location.trim()) {
@@ -105,12 +112,14 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
     }
 
     setError('')
+    setTemplateError('')
     setSubmitting(true)
 
     try {
       const { default: axiosInstance } = await import('@/libs/axios')
       const res = await axiosInstance.post(ENDPOINT_PATHS.evacuation.emergency, {
-        emergencyType: emergencyType.trim(),
+        templateId: selectedTemplate.id,
+        emergencyType: selectedTemplate.emergencyType,
         location: location.trim(),
         description: description.trim()
       })
@@ -120,7 +129,6 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
       setOpen(false)
 
       if (evacuationId) {
-        // Navigate directly to the new emergency evacuation detail
         router.push(`/${lang}/operations-safety/evacuations/${evacuationId}`)
       } else {
         onSuccess?.()
@@ -221,31 +229,109 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
               </Alert>
             )}
 
-            {/* Emergency Type */}
+            {/* Template Selector */}
             <Autocomplete
-              freeSolo
-              options={causes}
-              value={emergencyType}
-              onInputChange={(_, val) => {
-                setEmergencyType(val)
-                setError('')
-              }}
+              options={templates}
+              loading={templatesLoading}
+              getOptionLabel={opt => (isAr ? opt.nameAr || opt.name : opt.name)}
+              isOptionEqualToValue={(o, v) => o.id === v.id}
+              value={selectedTemplate}
+              onChange={(_, v) => handleTemplateSelect(v)}
               renderOption={(props, opt) => (
-                <li {...props} key={opt}>
-                  {opt}
+                <li {...props} key={opt.id}>
+                  <Box>
+                    <Typography variant='body2' fontWeight={700}>
+                      {isAr ? opt.nameAr || opt.name : opt.name}
+                    </Typography>
+                    <Typography variant='caption' color='text.secondary'>
+                      {isAr ? opt.emergencyTypeAr || opt.emergencyType : opt.emergencyType}
+                    </Typography>
+                  </Box>
                 </li>
               )}
               renderInput={params => (
                 <TextField
                   {...params}
                   fullWidth
-                  label={isAr ? 'نوع الطارئ' : 'Emergency Type'}
-                  placeholder={isAr ? 'مثال: حريق، تسرب غاز...' : 'e.g. Fire, Gas Leak...'}
                   required
+                  label={isAr ? 'قالب الطوارئ' : 'Emergency Template'}
+                  placeholder={isAr ? 'اختر قالب الطوارئ...' : 'Select emergency template...'}
+                  error={!!templateError}
+                  helperText={templateError}
                   sx={fieldSx}
+                  slotProps={{
+                    input: {
+                      ...params.InputProps,
+                      startAdornment: (
+                        <>
+                          <i
+                            className='ri-file-list-3-line'
+                            style={{ fontSize: 15, opacity: 0.5, marginLeft: 8, marginRight: 4 }}
+                          />
+                          {params.InputProps.startAdornment}
+                        </>
+                      ),
+                      endAdornment: (
+                        <>
+                          {templatesLoading ? <CircularProgress size={16} color='inherit' /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      )
+                    }
+                  }}
                 />
               )}
             />
+
+            {/* Template preview chips */}
+            {selectedTemplate && (
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 1.5,
+                  borderRadius: '10px',
+                  border: `1px solid ${alpha(theme.palette.error.main, 0.25)}`,
+                  bgcolor: alpha(theme.palette.error.main, 0.05),
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 0.75,
+                  alignItems: 'center'
+                }}
+              >
+                <Chip
+                  size='small'
+                  label={
+                    isAr
+                      ? selectedTemplate.emergencyTypeAr || selectedTemplate.emergencyType
+                      : selectedTemplate.emergencyType
+                  }
+                  color='error'
+                  variant='outlined'
+                  sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+                />
+                {selectedTemplate.generalProcedures?.length > 0 && (
+                  <Chip
+                    size='small'
+                    label={`${selectedTemplate.generalProcedures.length} ${isAr ? 'إجراء' : 'procedures'}`}
+                    sx={{ fontSize: '0.72rem' }}
+                  />
+                )}
+                {selectedTemplate.assemblyPoints?.length > 0 && (
+                  <Chip
+                    size='small'
+                    label={`${selectedTemplate.assemblyPoints.length} ${isAr ? 'نقطة تجمع' : 'assembly pts'}`}
+                    sx={{ fontSize: '0.72rem' }}
+                  />
+                )}
+                {selectedTemplate.roles?.length > 0 && (
+                  <Chip
+                    size='small'
+                    label={`${selectedTemplate.roles.length} ${isAr ? 'دور' : 'roles'}`}
+                    sx={{ fontSize: '0.72rem' }}
+                  />
+                )}
+              </Paper>
+            )}
 
             {/* Location */}
             <TextField

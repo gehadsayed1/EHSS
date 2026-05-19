@@ -15,7 +15,7 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import EvacuationDetail from '@/views/smss/module2/evacuations/detail/EvacuationDetail'
 import { fetchEvacuationById, fetchTeamAssignments } from '@/server/queries/evacuationQueries'
-import { fetchUsers } from '@/server/queries/lookupQueries'
+import { fetchUsers, fetchSites, fetchDepartments } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
 
 type Props = {
@@ -25,12 +25,15 @@ type Props = {
 export default async function EvacuationDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  const [dictionaryResult, evacuationResult, teamAssignmentsResult, usersResult] = await Promise.allSettled([
-    getDictionary(lang as 'ar' | 'en'),
-    fetchEvacuationById(id),
-    fetchTeamAssignments(),
-    fetchUsers()
-  ])
+  const [dictionaryResult, evacuationResult, teamAssignmentsResult, usersResult, sitesResult, departmentsResult] =
+    await Promise.allSettled([
+      getDictionary(lang as 'ar' | 'en'),
+      fetchEvacuationById(id),
+      fetchTeamAssignments(),
+      fetchUsers(),
+      fetchSites(),
+      fetchDepartments()
+    ])
 
   const ssrUsers =
     usersResult.status === 'fulfilled'
@@ -40,6 +43,14 @@ export default async function EvacuationDetailPage({ params }: Props) {
           fullNameAr: u.fullNameAr || u.fullName || u.userName || u.id,
           userName: u.userName || u.id
         }))
+      : []
+  const ssrSites =
+    sitesResult.status === 'fulfilled'
+      ? sitesResult.value.map(s => ({ id: s.id, name: s.name || s.id, nameAr: s.nameAr || s.name || s.id }))
+      : []
+  const ssrDepartments =
+    departmentsResult.status === 'fulfilled'
+      ? departmentsResult.value.map(d => ({ id: d.id, name: d.name || d.id, nameAr: d.nameAr || d.name }))
       : []
 
   if (process.env.NODE_ENV === 'development') {
@@ -68,6 +79,8 @@ export default async function EvacuationDetailPage({ params }: Props) {
           initialEvacuation={evacuationResult.value}
           ssrTeamAssignments={teamAssignmentsResult.status === 'fulfilled' ? teamAssignmentsResult.value : []}
           ssrUsers={ssrUsers}
+          ssrSites={ssrSites}
+          ssrDepartments={ssrDepartments}
         />
       </LocaleProvider>
     </DictionaryProvider>

@@ -15,7 +15,8 @@ import {
   CircularProgress,
   IconButton,
   Chip,
-  Tooltip
+  Tooltip,
+  Paper
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -23,7 +24,7 @@ import * as v from 'valibot'
 import { useParams } from 'next/navigation'
 
 import { createEvacuationAction } from '@/server/actions/evacuationActions'
-import type { TeamAssignmentDto } from '../types/evacuation-contracts'
+import type { TeamAssignmentDto, EvacuationTemplateDto } from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -124,6 +125,7 @@ type Props = {
   ssrUsers?: UserOption[]
   ssrSites?: SiteOption[]
   ssrDepartments?: DepartmentOption[]
+  ssrTemplates?: EvacuationTemplateDto[]
   onSuccess?: () => void
 }
 
@@ -134,6 +136,7 @@ const CreateEvacuationForm = ({
   ssrUsers = [],
   ssrSites = [],
   ssrDepartments = [],
+  ssrTemplates = [],
   onSuccess
 }: Props) => {
   const { lang } = useParams() as { lang: 'ar' | 'en' }
@@ -149,6 +152,11 @@ const CreateEvacuationForm = ({
   })
 
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  // Templates — SSR-seeded, CSR fallback
+  const [templates, setTemplates] = useState<EvacuationTemplateDto[]>(ssrTemplates)
+  const [templatesLoading, setTemplatesLoading] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState<EvacuationTemplateDto | null>(null)
 
   // Sites & Departments — SSR-seeded, CSR fallback
   const [sites, setSites] = useState<SiteOption[]>(ssrSites)
@@ -192,6 +200,26 @@ const CreateEvacuationForm = ({
 
   const watchedType = watch('type')
   const isDrill = watchedType === '0'
+
+  // Fetch active templates if SSR didn't provide them
+  useEffect(() => {
+    if (!open) return
+    if (ssrTemplates.length > 0) {
+      setTemplates(ssrTemplates)
+    } else {
+      setTemplatesLoading(true)
+      import('@/libs/axios').then(({ default: ax }) =>
+        ax
+          .get('/Evacuation/templates/active')
+          .then(res => {
+            const raw = res.data
+            setTemplates(Array.isArray(raw) ? raw : (raw?.items ?? []))
+          })
+          .catch(() => {})
+          .finally(() => setTemplatesLoading(false))
+      )
+    }
+  }, [open, ssrTemplates])
 
   // Fetch Sites + Departments if SSR didn't provide them
   useEffect(() => {
@@ -256,6 +284,7 @@ const CreateEvacuationForm = ({
   useEffect(() => {
     if (open) {
       reset({ type: '', description: '', scheduledDate: '', targetTimeMinutes: '' })
+      setSelectedTemplate(null)
       setSelectedSite(null)
       setSelectedDepartment(null)
       setLocationError('')
@@ -271,6 +300,19 @@ const CreateEvacuationForm = ({
   const handleClose = () => {
     if (!isSubmitting) setOpen(false)
   }
+
+  // When a template is selected, auto-fill description from template name/type
+  const handleTemplateSelect = useCallback(
+    (template: EvacuationTemplateDto | null) => {
+      setSelectedTemplate(template)
+      if (template) {
+        // Pre-fill description with the template's emergency type
+        const desc = isAr ? template.emergencyTypeAr || template.emergencyType : template.emergencyType
+        reset(prev => ({ ...prev, description: desc }))
+      }
+    },
+    [isAr, reset]
+  )
 
   const selectedUserIds = new Set(selectedMembers.map(m => m.userId))
   const availableUsers = users.filter(u => !selectedUserIds.has(u.id))
@@ -317,6 +359,7 @@ const CreateEvacuationForm = ({
           : selectedSite.name
 
       const result = await createEvacuationAction({
+        templateId: selectedTemplate?.id ?? null,
         type: Number(data.type),
         location: locationStr,
         description: data.description,
@@ -399,6 +442,122 @@ const CreateEvacuationForm = ({
                 subtitle={t.form.sections.basicInfoSubtitle}
               />
               <Grid container spacing={3}>
+                {/* Template Selector */}
+                <Grid size={{ xs: 12 }}>
+                  <Autocomplete
+                    options={templates}
+                    loading={templatesLoading}
+                    getOptionLabel={opt => (isAr ? opt.nameAr || opt.name : opt.name)}
+                    isOptionEqualToValue={(o, v) => o.id === v.id}
+                    value={selectedTemplate}
+                    onChange={(_, v) => handleTemplateSelect(v)}
+                    renderOption={(props, opt) => (
+                      <li {...props} key={opt.id}>
+                        <Box>
+                          <Typography variant='body2' fontWeight={700}>
+                            {isAr ? opt.nameAr || opt.name : opt.name}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {isAr ? opt.emergencyTypeAr || opt.emergencyType : opt.emergencyType}
+                          </Typography>
+                        </Box>
+                      </li>
+                    )}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        fullWidth
+                        label={isAr ? 'القالب (اختياري)' : 'Template (optional)'}
+                        placeholder={
+                          isAr ? 'اختر قالباً لتعبئة الحقول تلقائياً...' : 'Select a template to auto-fill fields...'
+                        }
+                        sx={fieldSx}
+                        slotProps={{
+                          input: {
+                            ...params.InputProps,
+                            startAdornment: (
+                              <>
+                                <i
+                                  className='ri-file-list-3-line'
+                                  style={{ fontSize: 15, opacity: 0.5, marginLeft: 8, marginRight: 4 }}
+                                />
+                                {params.InputProps.startAdornment}
+                              </>
+                            ),
+                            endAdornment: (
+                              <>
+                                {templatesLoading ? <CircularProgress size={16} /> : null}
+                                {params.InputProps.endAdornment}
+                              </>
+                            )
+                          }
+                        }}
+                      />
+                    )}
+                  />
+                  {selectedTemplate && (
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        mt: 1.5,
+                        p: 2,
+                        borderRadius: '12px',
+                        border: '1.5px solid',
+                        borderColor: 'warning.light',
+                        bgcolor: 'warning.lighter',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 1,
+                        alignItems: 'center'
+                      }}
+                    >
+                      <i className='ri-check-line' style={{ fontSize: 16, color: 'var(--mui-palette-warning-dark)' }} />
+                      <Typography variant='caption' fontWeight={700} color='warning.dark'>
+                        {isAr ? 'تم تطبيق القالب:' : 'Template applied:'}
+                      </Typography>
+                      <Chip
+                        size='small'
+                        label={
+                          isAr
+                            ? selectedTemplate.emergencyTypeAr || selectedTemplate.emergencyType
+                            : selectedTemplate.emergencyType
+                        }
+                        sx={{
+                          height: 20,
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          bgcolor: 'warning.light',
+                          color: 'warning.dark'
+                        }}
+                      />
+                      {selectedTemplate.generalProcedures?.length > 0 && (
+                        <Chip
+                          size='small'
+                          icon={<i className='ri-list-ordered' style={{ fontSize: 11 }} />}
+                          label={`${selectedTemplate.generalProcedures.length} ${isAr ? 'إجراء' : 'procedures'}`}
+                          sx={{ height: 20, fontSize: '0.72rem' }}
+                        />
+                      )}
+                      {selectedTemplate.assemblyPoints?.length > 0 && (
+                        <Chip
+                          size='small'
+                          icon={<i className='ri-map-pin-2-line' style={{ fontSize: 11 }} />}
+                          label={`${selectedTemplate.assemblyPoints.length} ${isAr ? 'نقطة تجمع' : 'assembly points'}`}
+                          sx={{ height: 20, fontSize: '0.72rem' }}
+                        />
+                      )}
+                      {selectedTemplate.roles?.length > 0 && (
+                        <Chip
+                          size='small'
+                          icon={<i className='ri-team-line' style={{ fontSize: 11 }} />}
+                          label={`${selectedTemplate.roles.length} ${isAr ? 'دور' : 'roles'}`}
+                          sx={{ height: 20, fontSize: '0.72rem' }}
+                        />
+                      )}
+                    </Paper>
+                  )}
+                </Grid>
+
                 {/* Type */}
                 <Grid size={{ xs: 12, md: 6 }}>
                   <Controller
