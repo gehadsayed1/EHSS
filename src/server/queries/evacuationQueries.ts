@@ -22,13 +22,22 @@ import type {
   EvacuationListResponse,
   EvacuationDetailDto,
   TeamAssignmentDto,
-  EvacuationStatisticsDto
+  EvacuationStatisticsDto,
+  EvacuationTemplateDto,
+  EvacuationTemplateListResponse
 } from '@/views/smss/module2/evacuations/types/evacuation-contracts'
 
 const EP = ENDPOINT_PATHS.evacuation
 
 // Re-export types consumed by page.tsx files so they don't need a second import
-export type { EvacuationListResponse, EvacuationDetailDto, TeamAssignmentDto, EvacuationStatisticsDto }
+export type {
+  EvacuationListResponse,
+  EvacuationDetailDto,
+  TeamAssignmentDto,
+  EvacuationStatisticsDto,
+  EvacuationTemplateDto,
+  EvacuationTemplateListResponse
+}
 
 export interface EvacuationQueryParams {
   Page?: number
@@ -106,5 +115,54 @@ export async function fetchTeamAssignments(): Promise<TeamAssignmentDto[]> {
 export async function fetchEvacuationStatistics(): Promise<EvacuationStatisticsDto> {
   return serverFetch<EvacuationStatisticsDto>(EP.statistics, {
     next: { tags: [CACHE_TAGS.evacuationStats] }
+  })
+}
+
+/**
+ * Fetch all evacuation templates (full list) for the admin page.
+ * Tagged with CACHE_TAGS.evacuationTemplates.
+ */
+export async function fetchEvacuationTemplates(
+  params: Record<string, unknown> = {}
+): Promise<EvacuationTemplateListResponse> {
+  const query = buildQuery(params as Record<string, string | number | boolean | undefined | null>)
+  const raw = await serverFetch<EvacuationTemplateListResponse | EvacuationTemplateDto[]>(
+    `${EP.templates.list}${query}`,
+    { next: { tags: [CACHE_TAGS.evacuationTemplates] } }
+  )
+  if (Array.isArray(raw)) {
+    return {
+      items: raw,
+      totalCount: raw.length,
+      page: 1,
+      pageSize: raw.length || 10,
+      totalPages: 1,
+      hasPreviousPage: false,
+      hasNextPage: false
+    }
+  }
+  return raw as EvacuationTemplateListResponse
+}
+
+/**
+ * Fetch only active evacuation templates — used in the Create Evacuation form dropdown.
+ * Tagged with CACHE_TAGS.evacuationTemplates.
+ */
+export async function fetchActiveEvacuationTemplates(): Promise<EvacuationTemplateDto[]> {
+  const raw = await serverFetch<EvacuationTemplateDto[] | EvacuationTemplateListResponse>(EP.templates.active, {
+    next: { tags: [CACHE_TAGS.evacuationTemplates] }
+  })
+  if (Array.isArray(raw)) return raw
+  if ('items' in raw) return raw.items
+  return []
+}
+
+/**
+ * Fetch a single evacuation template by ID.
+ * Tagged with CACHE_TAGS.evacuationTemplateById(id).
+ */
+export async function fetchEvacuationTemplateById(id: string): Promise<EvacuationTemplateDto> {
+  return serverFetch<EvacuationTemplateDto>(EP.templates.detail(id), {
+    next: { tags: [CACHE_TAGS.evacuationTemplateById(id)] }
   })
 }

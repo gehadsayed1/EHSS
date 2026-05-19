@@ -1,0 +1,327 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import {
+  Box,
+  Typography,
+  Button,
+  CircularProgress,
+  Alert,
+  Snackbar,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
+} from '@mui/material'
+import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import type {
+  EvacuationTemplateDto,
+  EvacuationTemplateListResponse
+} from '../module2/evacuations/types/evacuation-contracts'
+import {
+  deleteEvacuationTemplateAction,
+  toggleEvacuationTemplateAction
+} from '@/server/actions/evacuationTemplateActions'
+import EvacuationTemplatesTable from './EvacuationTemplatesTable'
+import EvacuationTemplatesFilters, { type TemplateFilters } from './EvacuationTemplatesFilters'
+import AddEvacuationTemplateModal from './AddEvacuationTemplateModal'
+
+type Props = {
+  initialData?: EvacuationTemplateListResponse
+}
+
+const DEFAULT_PAGE_SIZE = 10
+
+const EvacuationTemplatesListTable = ({ initialData }: Props) => {
+  const t = useEvacuationTranslations()
+  const tl = t.templates.list
+  const tc = t.common
+
+  // ── Data state ──
+  const [data, setData] = useState<EvacuationTemplateDto[]>(initialData?.items ?? [])
+  const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
+  const [loading, setLoading] = useState(false)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
+
+  // ── Pagination + filter state ──
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
+  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState<TemplateFilters>({ isActive: '' })
+
+  // ── Modal + dialog state ──
+  const [createOpen, setCreateOpen] = useState(false)
+  const [selectedItem, setSelectedItem] = useState<EvacuationTemplateDto | null>(null)
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean
+    item: EvacuationTemplateDto | null
+    deleting: boolean
+  }>({ open: false, item: null, deleting: false })
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
+
+  const showSnackbar = (message: string, severity: 'success' | 'error') =>
+    setSnackbar({ open: true, message, severity })
+
+  // ── Hydration guard ──
+  const hasHydratedRef = useRef(initialData !== undefined)
+  const prevInitialDataRef = useRef(initialData)
+
+  useEffect(() => {
+    if (initialData && initialData !== prevInitialDataRef.current) {
+      prevInitialDataRef.current = initialData
+      setData(initialData.items ?? [])
+      setTotalRows(initialData.totalCount ?? 0)
+      hasHydratedRef.current = false
+    }
+  }, [initialData])
+
+  // ── Fetch data (CSR) ──
+  const fetchData = async () => {
+    setLoading(true)
+    try {
+      const { default: axiosInstance } = await import('@/libs/axios')
+      const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
+      const params: Record<string, unknown> = { Page: page + 1, PageSize: pageSize }
+      if (search) params.SearchTerm = search
+      if (filters.isActive !== '') params.isActive = filters.isActive === 'true'
+
+      const qs = new URLSearchParams(
+        Object.entries(params)
+          .filter(([, v]) => v !== undefined && v !== '')
+          .map(([k, v]) => [k, String(v)])
+      ).toString()
+
+      const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}?${qs}`)
+      const raw = res.data
+      if (Array.isArray(raw)) {
+        setData(raw)
+        setTotalRows(raw.length)
+      } else {
+        setData(raw.items ?? [])
+        setTotalRows(raw.totalCount ?? 0)
+      }
+    } catch {
+      showSnackbar(tl.snackbar.loadFailed, 'error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (hasHydratedRef.current) {
+      hasHydratedRef.current = false
+      return
+    }
+    fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize, search, filters])
+
+  // ── Handlers ──
+  const handleEdit = (item: EvacuationTemplateDto) => {
+    setSelectedItem(item)
+    setCreateOpen(true)
+  }
+
+  const handleToggle = async (item: EvacuationTemplateDto) => {
+    setTogglingId(item.id)
+    const result = await toggleEvacuationTemplateAction(item.id, !item.isActive)
+    setTogglingId(null)
+    if (result.success) {
+      setData(prev => prev.map(d => (d.id === item.id ? { ...d, isActive: !item.isActive } : d)))
+      showSnackbar(tl.snackbar.toggled, 'success')
+    } else {
+      showSnackbar(result.error ?? tl.snackbar.toggleFailed, 'error')
+    }
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteDialog.item) return
+    setDeleteDialog(d => ({ ...d, deleting: true }))
+    const result = await deleteEvacuationTemplateAction(deleteDialog.item.id)
+    setDeleteDialog({ open: false, item: null, deleting: false })
+    if (result.success) {
+      showSnackbar(tl.delete.success, 'success')
+      fetchData()
+    } else {
+      showSnackbar(tl.delete.failed, 'error')
+    }
+  }
+
+  const handleModalSuccess = () => {
+    showSnackbar(selectedItem ? tl.snackbar.updated : tl.snackbar.created, 'success')
+    fetchData()
+  }
+
+  return (
+    <Box sx={{ p: { xs: 2, sm: 3 } }}>
+      {/* Header */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
+        <Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'warning.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <i className='ri-file-list-3-line' style={{ fontSize: 18, color: 'var(--mui-palette-warning-main)' }} />
+            </Box>
+            <Typography variant='h5' fontWeight={700} color='text.primary'>
+              {tl.title}
+            </Typography>
+          </Box>
+          <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
+            {tl.subtitle}
+          </Typography>
+        </Box>
+        <Button
+          variant='contained'
+          color='warning'
+          startIcon={<i className='ri-add-line' />}
+          onClick={() => {
+            setSelectedItem(null)
+            setCreateOpen(true)
+          }}
+          sx={{ borderRadius: '12px', fontWeight: 700, height: 40, px: 2.5 }}
+        >
+          {tl.addNew}
+        </Button>
+      </Box>
+
+      {/* Filters */}
+      <EvacuationTemplatesFilters
+        search={search}
+        filters={filters}
+        loading={loading}
+        onSearchChange={v => {
+          setSearch(v)
+          setPage(0)
+        }}
+        onFiltersChange={f => {
+          setFilters(f)
+          setPage(0)
+        }}
+        onRefresh={fetchData}
+      />
+
+      {/* Table */}
+      <EvacuationTemplatesTable
+        data={data}
+        totalRows={totalRows}
+        page={page}
+        pageSize={pageSize}
+        loading={loading}
+        togglingId={togglingId}
+        onPageChange={p => setPage(p)}
+        onPageSizeChange={s => {
+          setPageSize(s)
+          setPage(0)
+        }}
+        onEdit={handleEdit}
+        onDelete={item => setDeleteDialog({ open: true, item, deleting: false })}
+        onToggle={handleToggle}
+      />
+
+      {/* Create / Edit modal */}
+      <AddEvacuationTemplateModal
+        open={createOpen}
+        item={selectedItem}
+        onClose={() => {
+          setCreateOpen(false)
+          setSelectedItem(null)
+        }}
+        onSuccess={handleModalSuccess}
+      />
+
+      {/* Delete confirmation */}
+      <Dialog
+        open={deleteDialog.open}
+        onClose={() => !deleteDialog.deleting && setDeleteDialog({ open: false, item: null, deleting: false })}
+        maxWidth='xs'
+        fullWidth
+        slotProps={{ paper: { sx: { borderRadius: '16px' } } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>{tl.delete.title}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>{tl.delete.message}</DialogContentText>
+          {deleteDialog.item && (
+            <Box
+              sx={{
+                mt: 2,
+                p: 1.5,
+                borderRadius: '10px',
+                bgcolor: 'warning.lighter',
+                border: '1px solid',
+                borderColor: 'warning.light'
+              }}
+            >
+              <Typography variant='body2' color='warning.dark' fontWeight={600}>
+                ⚠ {deleteDialog.item.name}
+              </Typography>
+              <Typography variant='caption' color='text.secondary'>
+                {deleteDialog.item.emergencyType}
+              </Typography>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button
+            variant='outlined'
+            onClick={() => setDeleteDialog({ open: false, item: null, deleting: false })}
+            disabled={deleteDialog.deleting}
+            sx={{ borderRadius: '10px' }}
+          >
+            {tc.cancel ?? 'Cancel'}
+          </Button>
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleDeleteConfirm}
+            disabled={deleteDialog.deleting}
+            startIcon={deleteDialog.deleting ? <CircularProgress size={14} color='inherit' /> : undefined}
+            sx={{ borderRadius: '10px' }}
+          >
+            {deleteDialog.deleting ? (tc.deleting ?? 'Deleting...') : (tc.delete ?? 'Delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          sx={{ borderRadius: '12px' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  )
+}
+
+export default EvacuationTemplatesListTable

@@ -285,5 +285,11 @@ export const CACHE_TAGS = {
   evacuationAssignments: 'evacuation-assignments',
 
   /** Invalidate: any mutation that changes evacuation aggregate counts */
-  evacuationStats: 'evacuation-stats'
+  evacuationStats: 'evacuation-stats',
+
+  /** Invalidate: create, update, delete, toggle of evacuation templates */
+  evacuationTemplates: 'evacuation-templates',
+
+  /** Invalidate: update of a specific evacuation template */
+  evacuationTemplateById: (id: string) => `evacuation-template-${id}`
 } as const

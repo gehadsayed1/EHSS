@@ -568,7 +568,32 @@ export const ENDPOINT_PATHS = {
 
     // Emergency trigger
     /** POST /Evacuation/emergency */
-    emergency: '/Evacuation/emergency'
+    emergency: '/Evacuation/emergency',
+
+    // ── Evacuation Templates ──────────────────────────────────────────────────
+    // SOURCE OF TRUTH for all /Evacuation/templates/* endpoints.
+    templates: {
+      /** GET /Evacuation/templates — full list (all templates) */
+      list: '/Evacuation/templates',
+
+      /** GET /Evacuation/templates/active — active templates only (used in create form dropdown) */
+      active: '/Evacuation/templates/active',
+
+      /** GET /Evacuation/templates/{id} — full template detail */
+      detail: (id: string) => `/Evacuation/templates/${id}`,
+
+      /** POST /Evacuation/templates — create template */
+      create: '/Evacuation/templates',
+
+      /** PUT /Evacuation/templates/{id} — update template */
+      update: (id: string) => `/Evacuation/templates/${id}`,
+
+      /** DELETE /Evacuation/templates/{id} — delete template */
+      delete: (id: string) => `/Evacuation/templates/${id}`,
+
+      /** PATCH /Evacuation/templates/{id}/toggle?isActive={boolean} — toggle active */
+      toggle: (id: string, isActive: boolean) => `/Evacuation/templates/${id}/toggle?isActive=${isActive}`
+    }
   },
 
   auditLogs: {

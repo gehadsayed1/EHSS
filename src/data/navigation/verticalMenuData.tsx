@@ -326,6 +326,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   href: '/evacuation/dashboard',
                   icon: 'ri-dashboard-line',
                   color: MENU_COLORS.teal
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['evacuation-templates'] ||
+                    'Evacuation Templates',
+                  href: '/evacuation/templates',
+                  icon: 'ri-file-list-3-line',
+                  color: MENU_COLORS.teal
                 }
               ]
             },

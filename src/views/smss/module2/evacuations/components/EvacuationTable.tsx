@@ -41,8 +41,8 @@ import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 const canEdit = (status: number) => status === 0
 
 // ─── Delete condition ─────────────────────────────────────────────────────────
-// Delete is only allowed when status === 0 (Planned) — cannot delete active/completed
-const canDelete = (status: number) => status === 0
+// Admin can delete any evacuation regardless of status
+const canDelete = (_status: number) => true
 
 interface EvacuationTableProps {
   data: EvacuationListItemDto[]

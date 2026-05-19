@@ -55,9 +55,150 @@ export const metadataa = {
     'Materio - Material Design Next.js Admin Dashboard Template - is the most developer friendly & highly customizable Admin Dashboard Template based on MUI v5.'
 }
 
-export const metadata = {
-  title: 'SSMS',
-  description: 'SSMS Project'
+// ─── Route → title map ────────────────────────────────────────────────────────
+// Keys are URL path segments (after stripping the lang prefix and UUIDs).
+// Checked in order — first match wins.
+// Format: [urlPattern, titleEn, titleAr]
+const ROUTE_TITLES: [string, string, string][] = [
+  // Dashboards
+  ['dashboards/dashboard', 'Company Dashboard', 'لوحة التحكم الرئيسية'],
+  ['dashboards/landing', 'Home', 'الرئيسية'],
+
+  // Operations Safety — Evacuations
+  ['operations-safety/evacuations', 'Evacuations', 'الإخلاء'],
+  ['evacuation/dashboard', 'Evacuation Dashboard', 'لوحة تحكم الإخلاء'],
+  ['evacuation/team-assignments', 'Team Assignments', 'تعيينات الفريق'],
+
+  // Operations Safety — Environmental
+  ['operations-safety/environmental-cases', 'Environmental Cases', 'الحالات البيئية'],
+  ['environmental/dashboard', 'EHS Dashboard', 'لوحة تحكم البيئة والصحة'],
+  ['environmental/templates', 'Case Templates', 'قوالب الحالات'],
+  ['environmental/case-types', 'Case Types', 'أنواع الحالات'],
+
+  // Operations Safety — Equipment
+  ['operations-safety/equipment/dashboard', 'Equipment Dashboard', 'لوحة تحكم المعدات'],
+  ['operations-safety/equipment/inspections', 'Equipment Inspections', 'فحوصات المعدات'],
+  ['operations-safety/equipment/ppms', 'PPMs', 'الصيانة الوقائية'],
+  ['operations-safety/equipment/calibrations', 'Calibrations', 'المعايرات'],
+  ['operations-safety/equipment', 'Equipment', 'المعدات'],
+
+  // Operations Safety — Inspections
+  ['operations-safety/inspections-statistics', 'Inspection Statistics', 'إحصائيات الفحص'],
+  ['operations-safety/corrective-lists', 'Corrective Lists', 'قوائم التصحيح'],
+  ['operations-safety/inspections', 'Inspections', 'الفحوصات'],
+  ['operations-safety/settings', 'Inspection Settings', 'إعدادات الفحص'],
+
+  // Operations Safety — Audits
+  ['operations-safety/audits/settings', 'Audit Types', 'أنواع التدقيق'],
+  ['operations-safety/audits/templates', 'Audit Templates', 'قوالب التدقيق'],
+  ['operations-safety/audits/findings', 'Audit Findings', 'نتائج التدقيق'],
+  ['operations-safety/audits/my-findings', 'My Findings', 'نتائجي'],
+  ['operations-safety/audits', 'Audits', 'التدقيق'],
+
+  // Operations Safety — Work Permits
+  ['operations-safety/work-permits-settings', 'Work Permit Settings', 'إعدادات تصاريح العمل'],
+  ['operations-safety/work-permits', 'Work Permits', 'تصاريح العمل'],
+
+  // Incidents
+  ['incidents/dashboard', 'Incidents Dashboard', 'لوحة تحكم الحوادث'],
+  ['incidents/actions', 'Corrective Actions', 'الإجراءات التصحيحية'],
+  ['incidents', 'Incidents', 'الحوادث'],
+
+  // Risk Management
+  ['risk-management/risk-listing', 'Risk Register', 'سجل المخاطر'],
+  ['risk-management/job-risk-analysis', 'Job Safety Analysis', 'تحليل سلامة العمل'],
+  ['risk-management/hazard-identification', 'Hazard Identification', 'تحديد المخاطر'],
+  ['risk-management/controls-management', 'Controls Management', 'إدارة الضوابط'],
+  ['risk-management/statistics', 'Risk Statistics', 'إحصائيات المخاطر'],
+
+  // Training
+  ['training/dashboard', 'Training Dashboard', 'لوحة تحكم التدريب'],
+  ['training/programs', 'Training Programs', 'برامج التدريب'],
+  ['training/plans', 'Training Plans', 'خطط التدريب'],
+  ['training/sessions', 'Training Sessions', 'جلسات التدريب'],
+  ['training/certificates', 'Certificates', 'الشهادات'],
+  ['training/employees', 'Training Record', 'سجل التدريب'],
+
+  // Reports
+  ['reports/dashboard', 'Reports Dashboard', 'لوحة تحكم التقارير'],
+  ['reports/generate', 'Generate Report', 'إنشاء تقرير'],
+  ['reports/reports-list', 'Reports List', 'قائمة التقارير'],
+  ['reports/templates', 'Report Templates', 'قوالب التقارير'],
+  ['reports/schedules', 'Report Schedules', 'جداول التقارير'],
+  ['reports/kpis', 'KPIs', 'مؤشرات الأداء'],
+  ['reports/prebuilt', 'Prebuilt Reports', 'التقارير الجاهزة'],
+
+  // First Aid
+  ['first-aid/dashboard', 'First Aid Dashboard', 'لوحة تحكم الإسعافات'],
+  ['first-aid/boxes', 'First Aid Boxes', 'صناديق الإسعافات'],
+  ['first-aid/alerts', 'First Aid Alerts', 'تنبيهات الإسعافات'],
+
+  // Document Library
+  ['document-library/categories', 'Document Categories', 'تصنيفات المستندات'],
+  ['document-library/dashboard', 'Document Dashboard', 'لوحة تحكم المستندات'],
+  ['document-library', 'Document Library', 'مكتبة المستندات'],
+
+  // Master Data
+  ['master-data-compliance-management/company-info', 'Company Profile', 'ملف الشركة'],
+  ['master-data-compliance-management/employees', 'Employees', 'الموظفون'],
+  ['master-data-compliance-management/departments-sites', 'Departments & Sites', 'الأقسام والمواقع'],
+  ['master-data-compliance-management/users-permissions', 'Users & Permissions', 'المستخدمون والصلاحيات'],
+  ['master-data-compliance-management/licenses', 'Licenses', 'التراخيص'],
+  ['master-data-compliance-management/contracts', 'Contracts', 'العقود'],
+  ['master-data-compliance-management/external-entities', 'External Entities', 'الجهات الخارجية'],
+  ['master-data-compliance-management', 'Master Data', 'البيانات الرئيسية'],
+
+  // Lookups
+  ['lookups/statistics', 'Lookup Statistics', 'إحصائيات البيانات المرجعية'],
+  ['lookups', 'Lookups', 'البيانات المرجعية'],
+
+  // Audit Logs
+  ['audit-logs/dashboard', 'Audit Logs Dashboard', 'لوحة تحكم سجلات التدقيق'],
+  ['audit-logs/list', 'Activity Logs', 'سجلات النشاط'],
+
+  // NIOSH
+  ['niosh', 'NIOSH Analysis', 'تحليل NIOSH']
+]
+
+const APP_NAME = 'SSMS'
+
+export async function generateMetadata(props: { params: Promise<{ lang: string }> }): Promise<import('next').Metadata> {
+  const { lang } = await props.params
+  const isAr = lang === 'ar'
+
+  // Read the current pathname from request headers
+  const headersList = await headers()
+  const pathname = headersList.get('x-pathname') ?? headersList.get('x-invoke-path') ?? ''
+
+  // Strip the lang prefix (e.g. /ar/ or /en/) and trailing slashes
+  const stripped = pathname.replace(/^\/(ar|en)\//, '').replace(/\/$/, '')
+
+  // Find the first matching route — strip UUIDs before matching
+  const normalized = stripped.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')
+
+  let titleEn = 'SSMS'
+  let titleAr = 'SSMS'
+
+  for (const [pattern, en, ar] of ROUTE_TITLES) {
+    if (normalized.startsWith(pattern) || normalized.includes(pattern)) {
+      titleEn = en
+      titleAr = ar
+      break
+    }
+  }
+
+  const title = isAr ? titleAr : titleEn
+  const fullTitle = title === APP_NAME ? APP_NAME : `${title} | ${APP_NAME}`
+
+  return {
+    title: fullTitle,
+    description: isAr ? `${titleAr} - نظام إدارة السلامة والأمن` : `${titleEn} - Safety & Security Management System`,
+    openGraph: {
+      title: fullTitle,
+      locale: isAr ? 'ar_SA' : 'en_US',
+      siteName: APP_NAME
+    }
+  }
 }
 
 const RootLayout = async (props: ChildrenType & { params: Promise<{ lang: string }> }) => {

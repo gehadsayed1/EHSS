@@ -236,3 +236,56 @@ export interface EvacuationFormEvents {
   onSuccess?: () => void
   onError?: (error: Error) => void
 }
+
+// ─── Template DTOs ────────────────────────────────────────────────────────────
+
+export interface EvacuationTemplateRole {
+  roleName: string
+  roleNameAr: string
+  displayOrder: number
+  procedures: ProcedureDto[]
+}
+
+export interface EvacuationTemplateDto {
+  id: string
+  name: string
+  nameAr: string
+  emergencyType: string
+  emergencyTypeAr: string
+  generalProcedures: ProcedureDto[]
+  assemblyPoints: AssemblyPointDto[]
+  communicationChannels: CommunicationChannelDto[]
+  roles: EvacuationTemplateRole[]
+  isActive: boolean
+  createdAt: string
+}
+
+// ─── Template Payload Types ───────────────────────────────────────────────────
+
+export interface CreateEvacuationTemplatePayload {
+  name: string
+  nameAr: string
+  emergencyType: string
+  emergencyTypeAr: string
+  generalProcedures: ProcedureDto[]
+  assemblyPoints: AssemblyPointDto[]
+  communicationChannels: CommunicationChannelDto[]
+  roles: EvacuationTemplateRole[]
+}
+
+export interface UpdateEvacuationTemplatePayload extends CreateEvacuationTemplatePayload {
+  id: string
+  isActive: boolean
+}
+
+// ─── Template List Response ───────────────────────────────────────────────────
+
+export interface EvacuationTemplateListResponse {
+  items: EvacuationTemplateDto[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}

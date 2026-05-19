@@ -217,6 +217,29 @@ const EvacuationsList = ({ initialEvacuations, initialTeamAssignments, initialUs
 
         {/* Right-side actions — single row */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'nowrap' }}>
+          {/* Templates shortcut */}
+          <Button
+            component='a'
+            href={`/${langValue}/evacuation/templates`}
+            variant='outlined'
+            size='small'
+            startIcon={<i className='ri-file-list-3-line' style={{ fontSize: 15 }} />}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: '10px',
+              height: 38,
+              px: 1.75,
+              fontSize: '0.82rem',
+              borderColor: 'divider',
+              color: 'text.secondary',
+              whiteSpace: 'nowrap',
+              '&:hover': { borderColor: 'warning.main', color: 'warning.dark', bgcolor: 'warning.lighter' }
+            }}
+          >
+            {t.templates.list.title}
+          </Button>
+
           {/* Team Assignments */}
           <Button
             component='a'

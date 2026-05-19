@@ -156,6 +156,7 @@
       "evacuations-list": "عمليات الإخلاء",
       "evacuation-dashboard": "لوحة تحكم الإخلاء",
       "evacuation-team-assignments": "تعيينات الفريق",
+      "evacuation-templates": "قوالب الإخلاء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
       "employee_observations": "مرئيات ومشاركات العاملين",
       "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين",
@@ -7402,6 +7403,93 @@
         "cancelling": "جاري الإلغاء...",
         "success": "تم إلغاء الإخلاء",
         "failed": "فشل في إلغاء الإخلاء"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "قوالب الإخلاء",
+        "subtitle": "إدارة قوالب إجراءات الإخلاء"
+      },
+      "list": {
+        "title": "قوالب الإخلاء",
+        "subtitle": "تحديد القوالب التي تُعبئ الإجراءات والأدوار ونقاط التجمع تلقائياً",
+        "addNew": "إضافة قالب",
+        "noItems": "لا توجد قوالب",
+        "noItemsHint": "ابدأ بإنشاء أول قالب إخلاء",
+        "columns": {
+          "name": "الاسم",
+          "emergencyType": "نوع الطارئ",
+          "procedures": "الإجراءات",
+          "assemblyPoints": "نقاط التجمع",
+          "channels": "قنوات الاتصال",
+          "roles": "الأدوار",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "filter": {
+          "label": "الفلاتر",
+          "searchLabel": "البحث في القوالب...",
+          "allStatuses": "جميع الحالات",
+          "clearAll": "مسح الكل"
+        },
+        "delete": {
+          "title": "حذف القالب",
+          "message": "هل أنت متأكد من حذف هذا القالب؟",
+          "success": "تم حذف القالب بنجاح",
+          "failed": "فشل حذف القالب"
+        },
+        "snackbar": {
+          "created": "تم إنشاء القالب بنجاح",
+          "updated": "تم تحديث القالب بنجاح",
+          "loadFailed": "فشل تحميل القوالب",
+          "toggled": "تم تحديث حالة القالب",
+          "toggleFailed": "فشل تحديث حالة القالب"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة قالب",
+        "editTitle": "تعديل القالب",
+        "basicSection": "المعلومات الأساسية",
+        "basicSectionSubtitle": "اسم القالب ونوع الطارئ",
+        "name": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "emergencyType": "نوع الطارئ (إنجليزي)",
+        "emergencyTypeAr": "نوع الطارئ (عربي)",
+        "proceduresSection": "الإجراءات العامة",
+        "proceduresSectionSubtitle": "الخطوات المنفذة أثناء الإخلاء",
+        "stepLabel": "خطوة",
+        "stepEn": "الخطوة (إنجليزي)",
+        "stepAr": "الخطوة (عربي)",
+        "addStep": "إضافة خطوة",
+        "assemblySection": "نقاط التجمع",
+        "assemblySectionSubtitle": "مواقع التجمع المخصصة",
+        "assemblyPointLabel": "نقطة",
+        "apNameEn": "الاسم (إنجليزي)",
+        "apNameAr": "الاسم (عربي)",
+        "apLocation": "الموقع / الوصف",
+        "addAssemblyPoint": "إضافة نقطة تجمع",
+        "channelsSection": "قنوات الاتصال",
+        "channelsSectionSubtitle": "وسائل الاتصال في حالات الطوارئ",
+        "channelLabel": "قناة",
+        "channelEn": "القناة (إنجليزي)",
+        "channelAr": "القناة (عربي)",
+        "channelContact": "جهة الاتصال / الرقم",
+        "addChannel": "إضافة قناة",
+        "rolesSection": "الأدوار",
+        "rolesSectionSubtitle": "أدوار الفريق مع الإجراءات المسندة",
+        "roleLabel": "دور",
+        "roleNameEn": "اسم الدور (إنجليزي)",
+        "roleNameAr": "اسم الدور (عربي)",
+        "roleProcedures": "إجراءات الدور",
+        "addRoleProcedure": "إضافة إجراء",
+        "addRole": "إضافة دور",
+        "validation": {
+          "nameRequired": "الاسم (إنجليزي) مطلوب",
+          "nameArRequired": "الاسم (عربي) مطلوب",
+          "emergencyTypeRequired": "نوع الطارئ (إنجليزي) مطلوب",
+          "emergencyTypeArRequired": "نوع الطارئ (عربي) مطلوب"
+        }
       }
     },
     "teamAssignments": {

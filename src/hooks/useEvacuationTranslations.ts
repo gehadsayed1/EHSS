@@ -180,6 +180,79 @@ export interface EvacuationTranslations {
       failed: string
     }
   }
+  templates: {
+    page: { title: string; subtitle: string }
+    list: {
+      title: string
+      subtitle: string
+      addNew: string
+      noItems: string
+      noItemsHint: string
+      columns: {
+        name: string
+        emergencyType: string
+        procedures: string
+        assemblyPoints: string
+        channels: string
+        roles: string
+        status: string
+        createdAt: string
+        actions: string
+      }
+      filter: {
+        label: string
+        searchLabel: string
+        allStatuses: string
+        clearAll: string
+      }
+      delete: { title: string; message: string; success: string; failed: string }
+      snackbar: { created: string; updated: string; loadFailed: string; toggled: string; toggleFailed: string }
+    }
+    form: {
+      addTitle: string
+      editTitle: string
+      basicSection: string
+      basicSectionSubtitle: string
+      name: string
+      nameAr: string
+      emergencyType: string
+      emergencyTypeAr: string
+      proceduresSection: string
+      proceduresSectionSubtitle: string
+      stepLabel: string
+      stepEn: string
+      stepAr: string
+      addStep: string
+      assemblySection: string
+      assemblySectionSubtitle: string
+      assemblyPointLabel: string
+      apNameEn: string
+      apNameAr: string
+      apLocation: string
+      addAssemblyPoint: string
+      channelsSection: string
+      channelsSectionSubtitle: string
+      channelLabel: string
+      channelEn: string
+      channelAr: string
+      channelContact: string
+      addChannel: string
+      rolesSection: string
+      rolesSectionSubtitle: string
+      roleLabel: string
+      roleNameEn: string
+      roleNameAr: string
+      roleProcedures: string
+      addRoleProcedure: string
+      addRole: string
+      validation: {
+        nameRequired: string
+        nameArRequired: string
+        emergencyTypeRequired: string
+        emergencyTypeArRequired: string
+      }
+    }
+  }
   teamAssignments: {
     page: {
       title: string
@@ -403,6 +476,90 @@ const FALLBACK: EvacuationTranslations = {
       cancelling: 'Cancelling...',
       success: 'Evacuation cancelled',
       failed: 'Failed to cancel evacuation'
+    }
+  },
+  templates: {
+    page: { title: 'Evacuation Templates', subtitle: 'Manage evacuation procedure templates' },
+    list: {
+      title: 'Evacuation Templates',
+      subtitle: 'Define templates that auto-populate procedures, roles, and assembly points',
+      addNew: 'Add Template',
+      noItems: 'No templates found',
+      noItemsHint: 'Start by creating your first evacuation template',
+      columns: {
+        name: 'Name',
+        emergencyType: 'Emergency Type',
+        procedures: 'Procedures',
+        assemblyPoints: 'Assembly Points',
+        channels: 'Channels',
+        roles: 'Roles',
+        status: 'Status',
+        createdAt: 'Created At',
+        actions: 'Actions'
+      },
+      filter: {
+        label: 'Filters',
+        searchLabel: 'Search templates...',
+        allStatuses: 'All Statuses',
+        clearAll: 'Clear All'
+      },
+      delete: {
+        title: 'Delete Template',
+        message: 'Are you sure you want to delete this template?',
+        success: 'Template deleted successfully',
+        failed: 'Failed to delete template'
+      },
+      snackbar: {
+        created: 'Template created successfully',
+        updated: 'Template updated successfully',
+        loadFailed: 'Failed to load templates',
+        toggled: 'Template status updated',
+        toggleFailed: 'Failed to update template status'
+      }
+    },
+    form: {
+      addTitle: 'Add Template',
+      editTitle: 'Edit Template',
+      basicSection: 'Basic Information',
+      basicSectionSubtitle: 'Template name and emergency type',
+      name: 'Name (EN)',
+      nameAr: 'Name (AR)',
+      emergencyType: 'Emergency Type (EN)',
+      emergencyTypeAr: 'Emergency Type (AR)',
+      proceduresSection: 'General Procedures',
+      proceduresSectionSubtitle: 'Steps executed during evacuation',
+      stepLabel: 'Step',
+      stepEn: 'Step (EN)',
+      stepAr: 'Step (AR)',
+      addStep: 'Add Step',
+      assemblySection: 'Assembly Points',
+      assemblySectionSubtitle: 'Designated gathering locations',
+      assemblyPointLabel: 'Point',
+      apNameEn: 'Name (EN)',
+      apNameAr: 'Name (AR)',
+      apLocation: 'Location / Description',
+      addAssemblyPoint: 'Add Assembly Point',
+      channelsSection: 'Communication Channels',
+      channelsSectionSubtitle: 'Emergency communication methods',
+      channelLabel: 'Channel',
+      channelEn: 'Channel (EN)',
+      channelAr: 'Channel (AR)',
+      channelContact: 'Contact / Number',
+      addChannel: 'Add Channel',
+      rolesSection: 'Roles',
+      rolesSectionSubtitle: 'Team roles with assigned procedures',
+      roleLabel: 'Role',
+      roleNameEn: 'Role Name (EN)',
+      roleNameAr: 'Role Name (AR)',
+      roleProcedures: 'Role Procedures',
+      addRoleProcedure: 'Add Procedure',
+      addRole: 'Add Role',
+      validation: {
+        nameRequired: 'Name (EN) is required',
+        nameArRequired: 'Name (AR) is required',
+        emergencyTypeRequired: 'Emergency Type (EN) is required',
+        emergencyTypeArRequired: 'Emergency Type (AR) is required'
+      }
     }
   },
   teamAssignments: {
