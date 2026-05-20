@@ -423,6 +423,7 @@ const CreateEvacuationForm = ({
         description: data.description,
         scheduledDate: data.scheduledDate,
         targetTimeMinutes: data.targetTimeMinutes ? Number(data.targetTimeMinutes) : 0,
+        templateId: selectedTemplate?.id ?? null,
         generalProcedures,
         assemblyPoints,
         communicationChannels,

@@ -36,7 +36,7 @@ type Props = {
 }
 
 const StyledBoxForShadow = styled('div')(({ theme }) => ({
-  top: 150,
+  top: 190,
   left: -8,
   zIndex: 2,
   opacity: 0,
@@ -116,8 +116,8 @@ const Navigation = (props: Props) => {
     >
       {/* Nav Header including Logo & nav toggle icons  */}
       <NavHeader>
-        <Link href={getLocalizedUrl('/dashboards/landing', locale as Locale)}>
-          <Logo />
+        <Link href={getLocalizedUrl('/dashboards/landing', locale as Locale)} className='flex-1 flex justify-center'>
+          <Logo width={240} height={160} />
         </Link>
         {!(isCollapsed && !isHovered) && (
           <NavCollapseIcons

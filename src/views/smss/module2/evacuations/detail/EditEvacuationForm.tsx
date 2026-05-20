@@ -374,6 +374,7 @@ const EditEvacuationForm = ({
         description: data.description,
         scheduledDate: data.scheduledDate,
         targetTimeMinutes: data.targetTimeMinutes ? Number(data.targetTimeMinutes) : 0,
+        templateId: evacuation.templateId,
         generalProcedures: editProcedures.map((p, i) => ({ ...p, order: i })),
         assemblyPoints: editAssemblyPoints,
         communicationChannels: editCommunicationChannels,

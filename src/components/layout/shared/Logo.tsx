@@ -53,7 +53,7 @@ const LogoText = styled.span<LogoTextProps>`
 
 const Logo = ({
   color,
-  width = 200,
+  width = 220,
   height = 120
 }: {
   color?: CSSProperties['color']
