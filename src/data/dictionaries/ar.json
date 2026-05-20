@@ -914,6 +914,15 @@
     "navigateUp": "للأعلى",
     "accessDenied": "ليس لديك صلاحية لعرض هذه الصفحة"
   },
+  "AttachmentsDialog": {
+    "viewAttachments": "عرض المرفقات",
+    "title": "المرفقات",
+    "noFiles": "لا توجد ملفات لعرضها",
+    "printPdf": "طباعة ملف PDF",
+    "downloadOrOpen": "تحميل / فتح الملف الخارجي",
+    "close": "إغلاق",
+    "fileNumber": "ملف رقم"
+  },
   "module_1": {
     "companyInfo": {
       "title": "معلومات الشركة",
