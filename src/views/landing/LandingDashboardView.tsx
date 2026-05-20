@@ -432,13 +432,14 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
             <Typography
               variant='overline'
               sx={{ color: 'rgba(255,255,255,0.65)', letterSpacing: 3, fontSize: '0.7rem' }}
+              suppressHydrationWarning
             >
               {th.overline ?? 'Enterprise Safety Platform'}
             </Typography>
-            <Typography variant='h3' fontWeight={800} sx={{ color: '#fff', lineHeight: 1.2 }}>
+            <Typography variant='h3' fontWeight={800} sx={{ color: '#fff', lineHeight: 1.2 }} suppressHydrationWarning>
               {th.title ?? 'Enterprise Intelligence Center'}
             </Typography>
-            <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }}>
+            <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }} suppressHydrationWarning>
               {th.subtitle ?? 'Unified executive overview across all safety, risk, compliance, and operations domains'}
             </Typography>
           </Box>

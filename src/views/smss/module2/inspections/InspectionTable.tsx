@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import { Box, Typography, IconButton, Tooltip, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Card, Divider, TablePagination } from '@mui/material'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
@@ -57,6 +58,7 @@ const InspectionTable = ({
   const { formatDate, formatTime } = useSSRSafeDate()
   const dictionary = useDictionary()
   const locale = useLocale()
+  const router = useRouter()
   
   // Build lookup maps for fast O(1) resolution
   const templateMap = useMemo(() => new Map(templates.map(t => [t.id, t])), [templates])
@@ -211,7 +213,7 @@ const InspectionTable = ({
                     key={inspection.id}
                     hover
                     sx={{ cursor: 'pointer', '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}
-                    onClick={() => onView(inspection)}
+                    onClick={() => router.push(`/${langValue}/operations-safety/inspections/${inspection.id}`)}
                   >
                     {/* Inspection number - sticky column */}
                     <TableCell
