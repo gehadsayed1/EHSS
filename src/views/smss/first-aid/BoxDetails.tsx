@@ -26,7 +26,6 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import TextField from '@mui/material/TextField'
-import MenuItem from '@mui/material/MenuItem'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
@@ -51,6 +50,9 @@ import {
 } from '@/services/firstAidService'
 
 import { getUsers, type User } from '@/services/usersService'
+import EditBoxDialog from './EditBoxDialog'
+import BoxExportDialog from './BoxExportDialog'
+import SearchableSelect from './SearchableSelect'
 
 type Props = { id: string }
 
@@ -461,20 +463,17 @@ const RecordUsageDialog = ({
               name='employeeId'
               control={control}
               render={({ field }) => (
-                <TextField
-                  select
-                  fullWidth
+                <SearchableSelect
+                  options={employees.map(e => ({
+                    value: e.id,
+                    label: locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName
+                  }))}
+                  value={field.value}
+                  onChange={field.onChange}
                   label={t.usage.fields.employee}
                   error={!!errors.employeeId}
                   helperText={errors.employeeId?.message}
-                  {...field}
-                >
-                  {employees.map(e => (
-                    <MenuItem key={e.id} value={e.id}>
-                      {locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                />
               )}
             />
           ) : (
@@ -536,25 +535,21 @@ const RecordUsageDialog = ({
                     name={`itemsUsed.${index}.itemId`}
                     control={control}
                     render={({ field: f }) => (
-                      <TextField
-                        select
-                        fullWidth
-                        size='small'
-                        label={t.usage.fields.item}
-                        {...f}
-                        onChange={e => {
-                          f.onChange(e.target.value)
-                          const found = items.find(i => i.id === e.target.value)
+                      <SearchableSelect
+                        options={items.map(i => ({
+                          value: i.id,
+                          label: locale === 'ar' ? (i.nameAr || i.name) : i.name
+                        }))}
+                        value={f.value}
+                        onChange={f.onChange}
+                        onSelect={option => {
+                          const found = items.find(i => i.id === option?.value)
 
                           if (found) setValue(`itemsUsed.${index}.itemName`, locale === 'ar' ? (found.nameAr || found.name) : found.name)
                         }}
-                      >
-                        {items.map(i => (
-                          <MenuItem key={i.id} value={i.id}>
-                            {locale === 'ar' ? (i.nameAr || i.name) : i.name}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                        label={t.usage.fields.item}
+                        size='small'
+                      />
                     )}
                   />
                   <Controller
@@ -725,6 +720,12 @@ const BoxDetails = ({ id }: Props) => {
   const [resolveDialogOpen, setResolveDialogOpen] = useState(false)
   const [selectedAlert, setSelectedAlert] = useState<FirstAidAlert | null>(null)
 
+  // Edit box dialog state
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
+
+  // Export dialog state
+  const [exportDialogOpen, setExportDialogOpen] = useState(false)
+
   const reloadBox = useCallback(() => {
     getBox(id)
       .then(setBox)
@@ -861,18 +862,26 @@ const BoxDetails = ({ id }: Props) => {
                   </Typography>
                 </div>
               </div>
-              {canManageBox && (
-                <div className='flex gap-2'>
+              <div className='flex gap-2'>
+                <Button
+                  variant='outlined'
+                  color='secondary'
+                  startIcon={<i className='ri-printer-line' />}
+                  onClick={() => setExportDialogOpen(true)}
+                >
+                  {(dictionary['shared'] as any).Export ?? 'Export'}
+                </Button>
+                {canManageBox && (
                   <Button
                     variant='outlined'
                     color='primary'
                     startIcon={<i className='ri-edit-box-line' />}
-                    onClick={() => router.push(`/${locale}/first-aid/boxes/${id}/edit`)}
+                    onClick={() => setEditDialogOpen(true)}
                   >
                     {t.boxes.actions.edit}
                   </Button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
 
@@ -1199,6 +1208,19 @@ const BoxDetails = ({ id }: Props) => {
       </div>
 
       {/* Dialogs */}
+      <BoxExportDialog
+        open={exportDialogOpen}
+        box={box}
+        onClose={() => setExportDialogOpen(false)}
+      />
+
+      <EditBoxDialog
+        open={editDialogOpen}
+        id={id}
+        onClose={() => setEditDialogOpen(false)}
+        onSuccess={reloadBox}
+      />
+
       <ItemDialog
         open={itemDialogOpen}
         onClose={() => {

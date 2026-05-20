@@ -240,7 +240,7 @@ const UsageHistory = ({ boxId }: Props) => {
                       elementProps={{
                         variant: 'outlined',
                         color: 'secondary',
-                        startIcon: <i className='ri-upload-2-line' />,
+                        startIcon: <i className='ri-printer-line' />,
                         className: 'min-w-[120px]',
                         children: dictionary['shared'].Export
                       }}
