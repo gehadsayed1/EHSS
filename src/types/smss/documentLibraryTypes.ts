@@ -61,6 +61,7 @@ export interface MostUsedDocument {
   fileName: string
   fileNameAr?: string
   categoryName: string
+  categoryNameAr?: string
   usageCount: number
 }
 
