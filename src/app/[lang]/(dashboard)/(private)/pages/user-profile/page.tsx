@@ -103,7 +103,7 @@ const ProfilePage = async ({
         getSessionsPaged({
           page: trainingPage,
           pageSize: 10,
-          employeeId: '' //employeeId
+          employeeId: employeeId
         })
       ])
     }

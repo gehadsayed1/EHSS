@@ -916,6 +916,15 @@
     "navigateUp": "Up",
     "accessDenied": "You do not have permission to view this page"
   },
+  "AttachmentsDialog": {
+    "viewAttachments": "View Attachments",
+    "title": "Attachments",
+    "noFiles": "No files to display",
+    "printPdf": "Print PDF File",
+    "downloadOrOpen": "Download / Open External File",
+    "close": "Close",
+    "fileNumber": "File No."
+  },
   "module_1": {
     "companyInfo": {
       "title": "Company Profile",

@@ -1,11 +1,21 @@
 'use client'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
-import { Grid, Card, CardContent, Typography, Divider, Chip, LinearProgress, Pagination } from '@mui/material'
+import type { ButtonProps } from '@mui/material'
+import { Grid, Card, CardContent, Typography, Divider, Chip, LinearProgress, Pagination, Button } from '@mui/material'
 
 import CustomAvatar from '@core/components/mui/Avatar'
 import OptionMenu from '@core/components/option-menu'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import type { ThemeColor } from '@/@core/types'
+import { ShowAttachmentDialog } from '@/views/smss/module1/ShowAttachmentsDialog'
+
+const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
+  children,
+  color,
+  variant
+})
 
 const UserDocuments = ({ typefor, data, additionalData }: { typefor: string; data: any[]; additionalData?: any }) => {
   const dictionary = useDictionary()
@@ -13,8 +23,6 @@ const UserDocuments = ({ typefor, data, additionalData }: { typefor: string; dat
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-
-  console.log(data, additionalData)
 
   const config = {
     certifications: {
@@ -54,6 +62,16 @@ const UserDocuments = ({ typefor, data, additionalData }: { typefor: string; dat
     router.push(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
+  const getAttachmentFromItem = (item: any): string | any[] | null => {
+    if (!item) return null
+    if (item.attachments && item.attachments.length > 0) return item.attachments
+    if (item.fileUrl) return item.fileUrl
+    if (item.documentUrl) return item.documentUrl
+    if (item.certificateUrl) return item.certificateUrl
+
+    return null
+  }
+
   return (
     <>
       <Grid container spacing={6}>
@@ -82,6 +100,8 @@ const UserDocuments = ({ typefor, data, additionalData }: { typefor: string; dat
             date2 = item.expiryDate
             desc = item.notes
           }
+
+          const hasAttachment = getAttachmentFromItem(item)
 
           return (
             <Grid size={{ xs: 12, md: 6, lg: 4 }} key={index}>
@@ -156,6 +176,27 @@ const UserDocuments = ({ typefor, data, additionalData }: { typefor: string; dat
                     <Chip size='small' variant='tonal' color={current.color} label={current.label} />
                   </div>
 
+                  {hasAttachment && (
+                    <OpenDialogOnElementClick
+                      element={Button}
+                      elementProps={{
+                        variant: 'outlined',
+                        color: 'primary',
+                        size: 'small',
+                        fullWidth: true,
+
+                        children: dictionary.AttachmentsDialog.viewAttachments || 'عرض المرفقات',
+                        startIcon: <i className='ri-eye-line' />
+                      }}
+                      dialog={ShowAttachmentDialog}
+                      dialogProps={{
+                        attachments:
+                          item.attachments && item.attachments.length > 0
+                            ? item.attachments
+                            : item.fileUrl || item.documentUrl || item.certificateUrl || null
+                      }}
+                    />
+                  )}
                   {/* <div>
                   <div className='flex items-center justify-between mbe-2'>
                     <Typography variant='caption' className='text-textSecondary'>
@@ -216,6 +257,7 @@ const UserDocuments = ({ typefor, data, additionalData }: { typefor: string; dat
             }
 
             if (typefor === 'violations') return null
+            const hasAdditionalAttachment = getAttachmentFromItem(item)
 
             return (
               <Grid size={{ xs: 12, md: 6, lg: 4 }} key={`additional-${index}`}>
@@ -274,6 +316,27 @@ const UserDocuments = ({ typefor, data, additionalData }: { typefor: string; dat
                       </div>
                       <Chip size='small' variant='tonal' color={current.color} label={current.label} />
                     </div>
+                    {hasAdditionalAttachment && (
+                      <OpenDialogOnElementClick
+                        element={Button}
+                        elementProps={{
+                          variant: 'outlined',
+                          color: 'primary',
+                          size: 'small',
+                          fullWidth: true,
+
+                          children: dictionary.AttachmentsDialog.viewAttachments || 'عرض المرفقات',
+                          startIcon: <i className='ri-eye-line' />
+                        }}
+                        dialog={ShowAttachmentDialog}
+                        dialogProps={{
+                          attachments:
+                            item.attachments && item.attachments.length > 0
+                              ? item.attachments
+                              : item.fileUrl || item.documentUrl || item.certificateUrl || null
+                        }}
+                      />
+                    )}
                   </CardContent>
                 </Card>
               </Grid>

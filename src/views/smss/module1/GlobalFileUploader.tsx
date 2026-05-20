@@ -9,6 +9,7 @@ import Chip from '@mui/material/Chip'
 import { useDropzone, type Accept } from 'react-dropzone'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { ShowAttachmentDialog } from './ShowAttachmentsDialog'
 
 export type FileType = 'image' | 'pdf' | 'excel' | 'all'
 
@@ -95,6 +96,21 @@ const GlobalFileUploader = ({
 }: Props) => {
   const dictionary = useDictionary()
 
+  const [isAttachmentDialogOpen, setIsAttachmentDialogOpen] = useState(false)
+  const [selectedAttachments, setSelectedAttachments] = useState<any>(null)
+
+  const handleFileClick = (file: File | string) => {
+    if (file instanceof File) {
+      const url = URL.createObjectURL(file)
+
+      window.open(url, '_blank')
+      setTimeout(() => URL.revokeObjectURL(url), 10000)
+    } else {
+      setSelectedAttachments([file])
+      setIsAttachmentDialogOpen(true)
+    }
+  }
+
   const initialFiles = useMemo(() => {
     if (!value) return []
 
@@ -160,7 +176,7 @@ const GlobalFileUploader = ({
     onChange?.(updatedFiles.length ? updatedFiles : null)
   }
 
-  const handleFileClick = (file: File | string) => {
+  const handleFileClick2 = (file: File | string) => {
     const url = typeof file === 'string' ? file : URL.createObjectURL(file)
 
     window.open(url, '_blank')
@@ -286,6 +302,12 @@ const GlobalFileUploader = ({
           }
         }
       `}</style>
+
+      <ShowAttachmentDialog
+        open={isAttachmentDialogOpen}
+        setOpen={setIsAttachmentDialogOpen}
+        attachments={selectedAttachments}
+      />
     </Box>
   )
 }
