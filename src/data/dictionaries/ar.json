@@ -153,6 +153,10 @@
       "equipment-dashboard": "لوحة تحكم المعدات",
       "confined_spaces": "إدارة الأماكن المغلقة",
       "emergency_evacuation": "الطوارئ والإخلاء",
+      "evacuations-list": "عمليات الإخلاء",
+      "evacuation-dashboard": "لوحة تحكم الإخلاء",
+      "evacuation-team-assignments": "تعيينات الفريق",
+      "evacuation-templates": "قوالب الإخلاء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
       "employee_observations": "مرئيات ومشاركات العاملين",
       "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين",
@@ -7236,6 +7240,420 @@
       "loadFailed": "فشل في تحميل بيانات التدقيق",
       "uploading": "جاري رفع الإجابات...",
       "finalizing": "جاري إنهاء التدقيق..."
+    }
+  },
+  "evacuationModule": {
+    "list": {
+      "title": "الإخلاء",
+      "subtitle": "إدارة تدريبات الإخلاء وحالات الطوارئ الفعلية",
+      "newEvacuation": "إخلاء جديد",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل الفلاتر",
+        "noEvacuations": "لا توجد عمليات إخلاء بعد",
+        "noEvacuationsHint": "أنشئ أول تدريب إخلاء أو سجل حالة طوارئ",
+        "createFirst": "إنشاء إخلاء"
+      },
+      "snackbar": {
+        "createSuccess": "تم إنشاء الإخلاء بنجاح",
+        "updateSuccess": "تم تحديث الإخلاء بنجاح",
+        "deleteSuccess": "تم حذف الإخلاء بنجاح",
+        "startSuccess": "تم بدء الإخلاء",
+        "endSuccess": "تم إكمال الإخلاء",
+        "cancelSuccess": "تم إلغاء الإخلاء"
+      }
+    },
+    "status": {
+      "planned": "مخطط",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "cancelled": "ملغي"
+    },
+    "type": {
+      "drill": "تدريب",
+      "actual": "فعلي"
+    },
+    "filter": {
+      "label": "الفلاتر",
+      "search": "بحث",
+      "searchPlaceholder": "البحث في عمليات الإخلاء...",
+      "status": "الحالة",
+      "type": "النوع",
+      "fromDate": "من",
+      "toDate": "إلى",
+      "allStatuses": "جميع الحالات",
+      "allTypes": "جميع الأنواع",
+      "clearAll": "مسح الكل",
+      "chips": {
+        "search": "بحث",
+        "status": "الحالة",
+        "type": "النوع",
+        "from": "من",
+        "to": "إلى"
+      }
+    },
+    "table": {
+      "columns": {
+        "evacuationNumber": "رقم الإخلاء",
+        "type": "النوع",
+        "status": "الحالة",
+        "location": "الموقع",
+        "startTime": "وقت البدء",
+        "endTime": "وقت الانتهاء",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد عمليات إخلاء",
+      "deleteDialog": {
+        "title": "حذف الإخلاء",
+        "message": "هل أنت متأكد من حذف {number}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "confirm": "حذف",
+        "deleting": "جاري الحذف...",
+        "failed": "فشل في حذف الإخلاء"
+      },
+      "typeLabel": {
+        "emergency": "طارئ"
+      }
+    },
+    "form": {
+      "createTitle": "إخلاء جديد",
+      "createSubtitle": "إنشاء تدريب إخلاء جديد أو حالة طوارئ فعلية",
+      "editTitle": "تعديل الإخلاء",
+      "sections": {
+        "basicInfo": "المعلومات الأساسية",
+        "basicInfoSubtitle": "أدخل تفاصيل الإخلاء",
+        "teamMembers": "أعضاء الفريق",
+        "teamMembersSubtitle": "تعيين أعضاء الفريق وأدوارهم"
+      },
+      "fields": {
+        "type": "النوع",
+        "location": "الموقع",
+        "description": "الوصف",
+        "scheduledDate": "التاريخ المجدول",
+        "targetTimeMinutes": "الوقت المستهدف (دقائق)",
+        "teamMembers": "أعضاء الفريق",
+        "template": "القالب (اختياري)",
+        "templatePlaceholder": "اختر قالباً لتعبئة الحقول تلقائياً...",
+        "site": "الموقع (الموقع)",
+        "department": "القسم (اختياري)"
+      },
+      "templateSection": {
+        "templateApplied": "تم تطبيق القالب:",
+        "templateDetails": "تفاصيل القالب",
+        "autoPopulated": "تم تعبئة الحقول تلقائياً من القالب المحدد",
+        "countProcedures": "إجراء",
+        "countAssemblyPoints": "نقطة تجمع",
+        "countRoles": "دور"
+      },
+      "procedures": {
+        "title": "الإجراءات العامة",
+        "subtitle": "تعديل إجراءات الإخلاء العامة",
+        "empty": "لا توجد إجراءات عامة",
+        "add": "إضافة إجراء",
+        "step": "خطوة",
+        "stepEn": "الخطوة (EN)",
+        "stepAr": "الخطوة (AR)"
+      },
+      "assemblyPoints": {
+        "title": "نقاط التجمع",
+        "subtitle": "تعديل نقاط التجمع المحددة",
+        "empty": "لا توجد نقاط تجمع",
+        "add": "إضافة نقطة تجمع",
+        "point": "نقطة",
+        "nameEn": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "location": "الموقع"
+      },
+      "channels": {
+        "title": "قنوات الاتصال",
+        "subtitle": "تعديل قنوات الاتصال للطوارئ",
+        "empty": "لا توجد قنوات اتصال",
+        "add": "إضافة قناة اتصال",
+        "label": "قناة",
+        "channelEn": "القناة (EN)",
+        "channelAr": "القناة (AR)",
+        "contact": "جهة الاتصال"
+      },
+      "members": {
+        "add": "إضافة عضو",
+        "selectEmployee": "اختر الموظف",
+        "roleEn": "الدور (EN)",
+        "roleAr": "الدور (AR)",
+        "addBtn": "إضافة",
+        "remove": "إزالة",
+        "noMembers": "لم يتم إضافة أعضاء بعد"
+      },
+      "actions": {
+        "cancel": "إلغاء",
+        "create": "إنشاء",
+        "creating": "جاري الإنشاء...",
+        "save": "حفظ",
+        "saving": "جاري الحفظ..."
+      },
+      "errors": {
+        "createFailed": "فشل في إنشاء الإخلاء",
+        "updateFailed": "فشل في تحديث الإخلاء",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      },
+      "validation": {
+        "typeRequired": "النوع مطلوب",
+        "locationRequired": "الموقع مطلوب",
+        "descriptionRequired": "الوصف مطلوب",
+        "scheduledDateRequired": "التاريخ المجدول مطلوب",
+        "targetTimeRequired": "الوقت المستهدف مطلوب للتدريبات",
+        "roleRequired": "الدور مطلوب"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "teamMembers": "أعضاء الفريق",
+        "timeline": "الجدول الزمني"
+      },
+      "overview": {
+        "evacuationNumber": "رقم الإخلاء",
+        "type": "النوع",
+        "status": "الحالة",
+        "location": "الموقع",
+        "description": "الوصف",
+        "scheduledDate": "التاريخ المجدول",
+        "startTime": "وقت البدء",
+        "endTime": "وقت الانتهاء",
+        "actualTime": "الوقت الفعلي",
+        "targetTime": "الوقت المستهدف",
+        "findings": "الملاحظات",
+        "hasInjuries": "إصابات مُبلَّغ عنها",
+        "injuryDetails": "تفاصيل الإصابات",
+        "createdBy": "أنشئ بواسطة",
+        "createdAt": "تاريخ الإنشاء"
+      },
+      "timeline": {
+        "title": "الجدول الزمني للنشاط",
+        "subtitle": "السجل الكامل لعملية الإخلاء",
+        "created": "تم إنشاء الإخلاء",
+        "started": "بدأ الإخلاء",
+        "ended": "اكتمل الإخلاء",
+        "cancelled": "تم إلغاء الإخلاء",
+        "findingsPrefix": "الملاحظات: ",
+        "createdDescription": "تم إنشاء {number} بواسطة {name}",
+        "startedDescription": "بدأت عملية الإخلاء",
+        "endedDescription": "اكتملت عملية الإخلاء",
+        "cancelledDescription": "تم إلغاء عملية الإخلاء"
+      },
+      "noTeamMembers": "لم يتم تعيين أعضاء فريق لهذا الإخلاء",
+      "teamMembers": {
+        "assignedProcedures": "الإجراءات المسندة",
+        "markCompleted": "تحديد كمكتمل",
+        "complete": "إتمام",
+        "statusPending": "قيد التنفيذ",
+        "statusCompleted": "مكتمل",
+        "proceduresCompleted": "تم تحديد الإجراءات كمكتملة"
+      },
+      "validation": {
+        "cancelReasonRequired": "سبب الإلغاء مطلوب"
+      },
+      "actions": {
+        "edit": "تعديل"
+      }
+    },
+    "lifecycle": {
+      "start": {
+        "button": "بدء الإخلاء",
+        "dialogTitle": "بدء الإخلاء",
+        "dialogSubtitle": "تأكيد وقت بدء الإخلاء. سيتم تسجيل الوقت الحالي.",
+        "confirm": "بدء",
+        "starting": "جاري البدء...",
+        "success": "تم بدء الإخلاء بنجاح",
+        "failed": "فشل في بدء الإخلاء"
+      },
+      "end": {
+        "button": "إنهاء الإخلاء",
+        "dialogTitle": "إنهاء الإخلاء",
+        "findings": "الملاحظات والمشاهدات",
+        "hasInjuries": "هل كانت هناك إصابات؟",
+        "injuryDetails": "تفاصيل الإصابات",
+        "confirm": "إكمال",
+        "ending": "جاري الإكمال...",
+        "success": "تم إكمال الإخلاء بنجاح",
+        "failed": "فشل في إكمال الإخلاء"
+      },
+      "cancel": {
+        "button": "إلغاء",
+        "dialogTitle": "إلغاء الإخلاء",
+        "reason": "سبب الإلغاء",
+        "confirm": "إلغاء الإخلاء",
+        "cancelling": "جاري الإلغاء...",
+        "success": "تم إلغاء الإخلاء",
+        "failed": "فشل في إلغاء الإخلاء"
+      },
+      "emergency": {
+        "button": "تشغيل الطوارئ",
+        "dialogTitle": "تشغيل إخلاء طارئ",
+        "dialogSubtitle": "سيتم إنشاء إخلاء طارئ فوري وتعيين الفريق تلقائياً",
+        "warningNote": "سيتم تعيين الفريق المدرب تلقائياً وإرسال الإجراءات ونقاط التجمع. لا يمكن التراجع عن هذا الإجراء.",
+        "template": "قالب الطوارئ",
+        "templatePlaceholder": "اختر قالب الطوارئ...",
+        "templateRequired": "يجب اختيار قالب الطوارئ",
+        "location": "الموقع",
+        "locationPlaceholder": "أدخل موقع الطارئ",
+        "descriptionPlaceholder": "وصف موجز للحادثة...",
+        "triggering": "جاري التشغيل...",
+        "failed": "فشل في تشغيل الطوارئ"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "قوالب الإخلاء",
+        "subtitle": "إدارة قوالب إجراءات الإخلاء"
+      },
+      "list": {
+        "title": "قوالب الإخلاء",
+        "subtitle": "تحديد القوالب التي تُعبئ الإجراءات والأدوار ونقاط التجمع تلقائياً",
+        "addNew": "إضافة قالب",
+        "noItems": "لا توجد قوالب",
+        "noItemsHint": "ابدأ بإنشاء أول قالب إخلاء",
+        "columns": {
+          "name": "الاسم",
+          "emergencyType": "نوع الطارئ",
+          "procedures": "الإجراءات",
+          "assemblyPoints": "نقاط التجمع",
+          "channels": "قنوات الاتصال",
+          "roles": "الأدوار",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "filter": {
+          "label": "الفلاتر",
+          "searchLabel": "البحث في القوالب...",
+          "allStatuses": "جميع الحالات",
+          "clearAll": "مسح الكل"
+        },
+        "delete": {
+          "title": "حذف القالب",
+          "message": "هل أنت متأكد من حذف هذا القالب؟",
+          "success": "تم حذف القالب بنجاح",
+          "failed": "فشل حذف القالب"
+        },
+        "snackbar": {
+          "created": "تم إنشاء القالب بنجاح",
+          "updated": "تم تحديث القالب بنجاح",
+          "loadFailed": "فشل تحميل القوالب",
+          "toggled": "تم تحديث حالة القالب",
+          "toggleFailed": "فشل تحديث حالة القالب"
+        },
+        "activate": "تفعيل",
+        "deactivate": "تعطيل"
+      },
+      "form": {
+        "addTitle": "إضافة قالب",
+        "editTitle": "تعديل القالب",
+        "basicSection": "المعلومات الأساسية",
+        "basicSectionSubtitle": "اسم القالب ونوع الطارئ",
+        "name": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "emergencyType": "نوع الطارئ (إنجليزي)",
+        "emergencyTypeAr": "نوع الطارئ (عربي)",
+        "proceduresSection": "الإجراءات العامة",
+        "proceduresSectionSubtitle": "الخطوات المنفذة أثناء الإخلاء",
+        "stepLabel": "خطوة",
+        "stepEn": "الخطوة (إنجليزي)",
+        "stepAr": "الخطوة (عربي)",
+        "addStep": "إضافة خطوة",
+        "assemblySection": "نقاط التجمع",
+        "assemblySectionSubtitle": "مواقع التجمع المخصصة",
+        "assemblyPointLabel": "نقطة",
+        "apNameEn": "الاسم (إنجليزي)",
+        "apNameAr": "الاسم (عربي)",
+        "apLocation": "الموقع / الوصف",
+        "addAssemblyPoint": "إضافة نقطة تجمع",
+        "channelsSection": "قنوات الاتصال",
+        "channelsSectionSubtitle": "وسائل الاتصال في حالات الطوارئ",
+        "channelLabel": "قناة",
+        "channelEn": "القناة (إنجليزي)",
+        "channelAr": "القناة (عربي)",
+        "channelContact": "جهة الاتصال / الرقم",
+        "addChannel": "إضافة قناة",
+        "rolesSection": "الأدوار",
+        "rolesSectionSubtitle": "أدوار الفريق مع الإجراءات المسندة",
+        "roleLabel": "دور",
+        "roleNameEn": "اسم الدور (إنجليزي)",
+        "roleNameAr": "اسم الدور (عربي)",
+        "roleProcedures": "إجراءات الدور",
+        "addRoleProcedure": "إضافة إجراء",
+        "addRole": "إضافة دور",
+        "validation": {
+          "nameRequired": "الاسم (إنجليزي) مطلوب",
+          "nameArRequired": "الاسم (عربي) مطلوب",
+          "emergencyTypeRequired": "نوع الطارئ (إنجليزي) مطلوب",
+          "emergencyTypeArRequired": "نوع الطارئ (عربي) مطلوب"
+        }
+      }
+    },
+    "teamAssignments": {
+      "page": {
+        "title": "تعيينات الفريق",
+        "subtitle": "إدارة أدوار وتعيينات فريق الإخلاء الافتراضية"
+      },
+      "table": {
+        "columns": {
+          "role": "الدور",
+          "user": "المستخدم",
+          "priority": "الأولوية",
+          "status": "الحالة",
+          "actions": "الإجراءات"
+        },
+        "emptyState": "لا توجد تعيينات بعد"
+      },
+      "form": {
+        "createTitle": "تعيين فريق جديد",
+        "fields": {
+          "roleEn": "الدور (إنجليزي)",
+          "roleAr": "الدور (عربي)",
+          "user": "المستخدم",
+          "priority": "الأولوية"
+        },
+        "actions": {
+          "cancel": "إلغاء",
+          "create": "إنشاء",
+          "creating": "جاري الإنشاء..."
+        }
+      },
+      "snackbar": {
+        "createSuccess": "تم إنشاء التعيين بنجاح",
+        "deleteSuccess": "تم حذف التعيين",
+        "toggleSuccess": "تم تحديث حالة التعيين"
+      }
+    },
+    "dashboard": {
+      "title": "لوحة تحكم الإخلاء",
+      "subtitle": "إحصائيات ومؤشرات الأداء لإدارة الإخلاء",
+      "stats": {
+        "total": "إجمالي عمليات الإخلاء",
+        "drills": "التدريبات",
+        "actual": "حالات الطوارئ الفعلية",
+        "completed": "مكتملة",
+        "inProgress": "قيد التنفيذ",
+        "planned": "مخططة",
+        "injuries": "إجمالي الإصابات",
+        "avgTime": "متوسط الوقت (دقيقة)"
+      }
+    },
+    "common": {
+      "view": "عرض",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "rowsPerPage": "صفوف في الصفحة",
+      "of": "من",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "minutes": "دقيقة",
+      "yes": "نعم",
+      "no": "لا",
+      "add": "إضافة",
+      "remove": "إزالة",
+      "deleteConfirmation": "حذف",
+      "success": "نجاح",
+      "failed": "فشل"
     }
   }
 }

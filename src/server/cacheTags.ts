@@ -167,7 +167,6 @@ export const CACHE_TAGS = {
   //   server/actions/environmentalActions.ts  → updateTag(CACHE_TAGS.envCases)
   //   NO inline tag strings anywhere else.
 
-
   /** Invalidate: create, delete, status change — busts the paginated list */
   envCases: 'env-cases',
 
@@ -209,7 +208,6 @@ export const CACHE_TAGS = {
   //   server/queries/equipmentQueries.ts  → tags: [CACHE_TAGS.equipment]
   //   server/actions/equipmentActions.ts  → updateTag(CACHE_TAGS.equipment)
   //   NO inline tag strings anywhere else.
-
 
   /** Invalidate: create, delete — busts the paginated equipment list */
   equipment: 'equipment',
@@ -262,5 +260,36 @@ export const CACHE_TAGS = {
   auditById: (id: string) => `audit-${id}`,
 
   /** Invalidate: user management changes affecting auditors */
-  auditors: 'auditors'
+  auditors: 'auditors',
+
+  // ── Evacuation domain ──────────────────────────────────────────────────────
+  //
+  // Invalidation rules:
+  //   evacuations              → create, delete, status change (list-level)
+  //   evacuationById(id)       → update, lifecycle of a specific evacuation
+  //   evacuationAssignments    → create, update, delete of team assignments
+  //   evacuationStats          → any mutation that changes aggregate counts
+  //
+  // Usage contract:
+  //   server/queries/evacuationQueries.ts  → tags: [CACHE_TAGS.evacuations]
+  //   server/actions/evacuationActions.ts  → updateTag(CACHE_TAGS.evacuations)
+  //   NO inline tag strings anywhere else.
+
+  /** Invalidate: create, delete, lifecycle change — busts the paginated list */
+  evacuations: 'evacuations',
+
+  /** Invalidate: update or lifecycle of a specific evacuation — busts the detail page */
+  evacuationById: (id: string) => `evacuation-${id}`,
+
+  /** Invalidate: create, update, delete, toggle of team assignments */
+  evacuationAssignments: 'evacuation-assignments',
+
+  /** Invalidate: any mutation that changes evacuation aggregate counts */
+  evacuationStats: 'evacuation-stats',
+
+  /** Invalidate: create, update, delete, toggle of evacuation templates */
+  evacuationTemplates: 'evacuation-templates',
+
+  /** Invalidate: update of a specific evacuation template */
+  evacuationTemplateById: (id: string) => `evacuation-template-${id}`
 } as const
