@@ -1,0 +1,242 @@
+'use server'
+
+/**
+ * Evacuation Sub-Module — Server Actions (Mutation Boundary)
+ *
+ * RULES (enforced by architecture):
+ *   ✔ 'use server' directive on every action
+ *   ✔ serverFetch for all API calls (never axiosInstance)
+ *   ✔ updateTag(CACHE_TAGS.*) after every mutation — NO inline strings
+ *   ✔ Returns { success: true, data } | { success: false, error: string }
+ *   ✔ Client components call these actions — they NEVER call axios for mutations
+ *
+ * Invalidation map:
+ *   createEvacuationAction      → evacuations
+ *   updateEvacuationAction      → evacuations, evacuationById(id)
+ *   deleteEvacuationAction      → evacuations
+ *   startEvacuationAction       → evacuations, evacuationById(id)
+ *   endEvacuationAction         → evacuations, evacuationById(id), evacuationStats
+ *   cancelEvacuationAction      → evacuations, evacuationById(id)
+ *   completeTeamMemberAction    → evacuationById(id)
+ *   createTeamAssignmentAction  → evacuationAssignments
+ *   patchTeamAssignmentAction   → evacuationAssignments
+ *   deleteTeamAssignmentAction  → evacuationAssignments
+ */
+
+import { updateTag } from 'next/cache'
+import { serverFetch } from '@/server/fetchWithAuth'
+import { CACHE_TAGS } from '@/server/cacheTags'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import type {
+  EvacuationDetailDto,
+  TeamAssignmentDto,
+  CreateEvacuationPayload,
+  UpdateEvacuationPayload,
+  EndEvacuationPayload,
+  CreateTeamAssignmentPayload
+} from '@/views/smss/module2/evacuations/types/evacuation-contracts'
+
+const EP = ENDPOINT_PATHS.evacuation
+
+// ─── Core CRUD Actions ────────────────────────────────────────────────────────
+
+/**
+ * Create a new evacuation.
+ */
+export async function createEvacuationAction(payload: CreateEvacuationPayload) {
+  try {
+    const result = await serverFetch<EvacuationDetailDto>(EP.create, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    })
+
+    updateTag(CACHE_TAGS.evacuations)
+    updateTag(CACHE_TAGS.evacuationStats)
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('[evacuationActions] createEvacuationAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * Update evacuation metadata (location, description, team members).
+ */
+export async function updateEvacuationAction(id: string, payload: UpdateEvacuationPayload) {
+  try {
+    const result = await serverFetch<EvacuationDetailDto>(EP.update(id), {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    })
+
+    updateTag(CACHE_TAGS.evacuations)
+    updateTag(CACHE_TAGS.evacuationById(id))
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('[evacuationActions] updateEvacuationAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * Delete an evacuation.
+ */
+export async function deleteEvacuationAction(id: string) {
+  try {
+    await serverFetch(EP.delete(id), { method: 'DELETE' })
+
+    updateTag(CACHE_TAGS.evacuations)
+    updateTag(CACHE_TAGS.evacuationStats)
+
+    return { success: true }
+  } catch (error) {
+    console.error('[evacuationActions] deleteEvacuationAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+// ─── Lifecycle Actions ────────────────────────────────────────────────────────
+
+/**
+ * Start an evacuation.
+ * Body: ISO date string (startTime).
+ */
+export async function startEvacuationAction(id: string, startTime: string) {
+  try {
+    const result = await serverFetch<EvacuationDetailDto>(EP.start(id), {
+      method: 'POST',
+      body: JSON.stringify(startTime)
+    })
+
+    updateTag(CACHE_TAGS.evacuations)
+    updateTag(CACHE_TAGS.evacuationById(id))
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('[evacuationActions] startEvacuationAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * End an evacuation (mark as completed).
+ * Body: EndEvacuationPayload with findings and injury info.
+ */
+export async function endEvacuationAction(id: string, payload: EndEvacuationPayload) {
+  try {
+    const result = await serverFetch<EvacuationDetailDto>(EP.end(id), {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    })
+
+    updateTag(CACHE_TAGS.evacuations)
+    updateTag(CACHE_TAGS.evacuationById(id))
+    updateTag(CACHE_TAGS.evacuationStats)
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('[evacuationActions] endEvacuationAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * Cancel an evacuation.
+ * Body: reason string.
+ */
+export async function cancelEvacuationAction(id: string, reason: string) {
+  try {
+    await serverFetch(EP.cancel(id), {
+      method: 'POST',
+      body: JSON.stringify(reason)
+    })
+
+    updateTag(CACHE_TAGS.evacuations)
+    updateTag(CACHE_TAGS.evacuationById(id))
+    updateTag(CACHE_TAGS.evacuationStats)
+
+    return { success: true }
+  } catch (error) {
+    console.error('[evacuationActions] cancelEvacuationAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+// ─── Team Member Actions ──────────────────────────────────────────────────────
+
+/**
+ * Mark a team member's procedures as completed.
+ */
+export async function completeTeamMemberAction(evacuationId: string, memberId: string) {
+  try {
+    await serverFetch(EP.completeMember(evacuationId, memberId), {
+      method: 'POST'
+    })
+
+    updateTag(CACHE_TAGS.evacuationById(evacuationId))
+
+    return { success: true }
+  } catch (error) {
+    console.error('[evacuationActions] completeTeamMemberAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+// ─── Team Assignment Admin Actions ────────────────────────────────────────────
+
+/**
+ * Create a new team assignment (admin).
+ */
+export async function createTeamAssignmentAction(payload: CreateTeamAssignmentPayload) {
+  try {
+    const result = await serverFetch<TeamAssignmentDto>(EP.createTeamAssignment, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    })
+
+    updateTag(CACHE_TAGS.evacuationAssignments)
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('[evacuationActions] createTeamAssignmentAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * Toggle a team assignment active/inactive (PATCH).
+ */
+export async function patchTeamAssignmentAction(id: string, isActive: boolean) {
+  try {
+    await serverFetch(EP.patchTeamAssignment(id, isActive), {
+      method: 'PATCH'
+    })
+
+    updateTag(CACHE_TAGS.evacuationAssignments)
+
+    return { success: true }
+  } catch (error) {
+    console.error('[evacuationActions] patchTeamAssignmentAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * Delete a team assignment (admin).
+ */
+export async function deleteTeamAssignmentAction(id: string) {
+  try {
+    await serverFetch(EP.deleteTeamAssignment(id), {
+      method: 'DELETE'
+    })
+
+    updateTag(CACHE_TAGS.evacuationAssignments)
+
+    return { success: true }
+  } catch (error) {
+    console.error('[evacuationActions] deleteTeamAssignmentAction failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}

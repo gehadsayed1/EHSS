@@ -308,9 +308,34 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
-              href: '/operations-safety/emergency-evacuation',
               icon: 'ri-run-line',
-              color: MENU_COLORS.teal
+              color: MENU_COLORS.teal,
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['evacuations-list'] || 'Evacuations',
+                  href: '/operations-safety/evacuations',
+                  icon: 'ri-list-check',
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: ['/operations-safety/evacuations']
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['evacuation-dashboard'] ||
+                    'Evacuation Dashboard',
+                  href: '/evacuation/dashboard',
+                  icon: 'ri-dashboard-line',
+                  color: MENU_COLORS.teal
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['evacuation-templates'] ||
+                    'Evacuation Templates',
+                  href: '/evacuation/templates',
+                  icon: 'ri-file-list-3-line',
+                  color: MENU_COLORS.teal
+                }
+              ]
             },
             {
               label:
