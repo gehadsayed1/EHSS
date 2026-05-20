@@ -34,7 +34,7 @@ import type {
   ProcedureDto,
   AssemblyPointDto,
   CommunicationChannelDto
-} from '../module2/evacuations/types/evacuation-contracts'
+} from '../../module2/evacuations/types/evacuation-contracts'
 
 // ─── Field style ──────────────────────────────────────────────────────────────
 const fieldSx = {
@@ -655,16 +655,26 @@ const AddEvacuationTemplateModal = ({ open, item, onClose, onSuccess }: Props) =
                   <Box sx={{ ml: 'auto' }}>
                     {roles.length > 1 && (
                       <Tooltip title={tc.delete}>
-                        <IconButton
-                          size='small'
-                          color='error'
+                        <Box
+                          component='span'
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 28,
+                            height: 28,
+                            borderRadius: '50%',
+                            cursor: 'pointer',
+                            color: 'error.main',
+                            '&:hover': { bgcolor: 'error.lighter' }
+                          }}
                           onClick={e => {
                             e.stopPropagation()
                             removeRole(ri)
                           }}
                         >
                           <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                        </IconButton>
+                        </Box>
                       </Tooltip>
                     )}
                   </Box>
@@ -791,7 +801,7 @@ const AddEvacuationTemplateModal = ({ open, item, onClose, onSuccess }: Props) =
           startIcon={saving ? <CircularProgress size={14} color='inherit' /> : undefined}
           sx={{ borderRadius: '10px', fontWeight: 700 }}
         >
-          {saving ? (tc.saving ?? 'Saving...') : (tc.save ?? 'Save')}
+          {saving ? (t.form.actions.saving ?? 'Saving...') : (t.form.actions.save ?? 'Save')}
         </Button>
       </DialogActions>
     </Dialog>

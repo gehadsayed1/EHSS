@@ -15,7 +15,8 @@ import {
   CircularProgress,
   IconButton,
   Chip,
-  Tooltip
+  Tooltip,
+  Paper
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -23,7 +24,13 @@ import * as v from 'valibot'
 import { useParams } from 'next/navigation'
 
 import { updateEvacuationAction } from '@/server/actions/evacuationActions'
-import type { EvacuationDetailDto, TeamAssignmentDto } from '../types/evacuation-contracts'
+import type {
+  EvacuationDetailDto,
+  TeamAssignmentDto,
+  ProcedureDto,
+  AssemblyPointDto,
+  CommunicationChannelDto
+} from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
 interface UserOption {
@@ -147,6 +154,9 @@ const EditEvacuationForm = ({
   const [pendingRoleName, setPendingRoleName] = useState('')
   const [pendingRoleNameAr, setPendingRoleNameAr] = useState('')
   const [roleError, setRoleError] = useState('')
+  const [editProcedures, setEditProcedures] = useState<ProcedureDto[]>([])
+  const [editAssemblyPoints, setEditAssemblyPoints] = useState<AssemblyPointDto[]>([])
+  const [editCommunicationChannels, setEditCommunicationChannels] = useState<CommunicationChannelDto[]>([])
 
   const isDrill = evacuation.type === 0
 
@@ -255,6 +265,9 @@ const EditEvacuationForm = ({
       roleNameAr: m.roleNameAr || m.roleName
     }))
     setSelectedMembers(existing)
+    setEditProcedures(evacuation.generalProcedures || [])
+    setEditAssemblyPoints(evacuation.assemblyPoints || [])
+    setEditCommunicationChannels(evacuation.communicationChannels || [])
     setPendingUser(null)
     setPendingRoleName('')
     setPendingRoleNameAr('')
@@ -271,7 +284,7 @@ const EditEvacuationForm = ({
   const handleAddMember = useCallback(() => {
     if (!pendingUser) return
     if (!pendingRoleName.trim()) {
-      setRoleError(isAr ? 'الدور مطلوب' : 'Role is required')
+      setRoleError(t.form.validation.roleRequired)
       return
     }
     setRoleError('')
@@ -288,15 +301,62 @@ const EditEvacuationForm = ({
     setPendingUser(null)
     setPendingRoleName('')
     setPendingRoleNameAr('')
-  }, [pendingUser, pendingRoleName, pendingRoleNameAr, isAr])
+  }, [pendingUser, pendingRoleName, pendingRoleNameAr, t])
 
   const handleRemoveMember = useCallback((userId: string) => {
     setSelectedMembers(prev => prev.filter(m => m.userId !== userId))
   }, [])
 
+  // ─── Editable template field helpers ──────────────────────────────────
+
+  const handleAddProcedure = useCallback(() => {
+    setEditProcedures(prev => [...prev, { step: '', stepAr: '', order: prev.length }])
+  }, [])
+
+  const handleRemoveProcedure = useCallback((index: number) => {
+    setEditProcedures(prev => prev.filter((_, i) => i !== index))
+  }, [])
+
+  const handleProcedureChange = useCallback(
+    (index: number, field: 'step' | 'stepAr', value: string) => {
+      setEditProcedures(prev => prev.map((p, i) => (i === index ? { ...p, [field]: value } : p)))
+    },
+    []
+  )
+
+  const handleAddAssemblyPoint = useCallback(() => {
+    setEditAssemblyPoints(prev => [...prev, { name: '', nameAr: '', location: '' }])
+  }, [])
+
+  const handleRemoveAssemblyPoint = useCallback((index: number) => {
+    setEditAssemblyPoints(prev => prev.filter((_, i) => i !== index))
+  }, [])
+
+  const handleAssemblyPointChange = useCallback(
+    (index: number, field: 'name' | 'nameAr' | 'location', value: string) => {
+      setEditAssemblyPoints(prev => prev.map((p, i) => (i === index ? { ...p, [field]: value } : p)))
+    },
+    []
+  )
+
+  const handleAddChannel = useCallback(() => {
+    setEditCommunicationChannels(prev => [...prev, { channel: '', channelAr: '', contact: '' }])
+  }, [])
+
+  const handleRemoveChannel = useCallback((index: number) => {
+    setEditCommunicationChannels(prev => prev.filter((_, i) => i !== index))
+  }, [])
+
+  const handleChannelChange = useCallback(
+    (index: number, field: 'channel' | 'channelAr' | 'contact', value: string) => {
+      setEditCommunicationChannels(prev => prev.map((c, i) => (i === index ? { ...c, [field]: value } : c)))
+    },
+    []
+  )
+
   const onSubmit = async (data: EditEvacuationFormValues) => {
     if (!selectedSite) {
-      setLocationError(isAr ? 'الموقع مطلوب' : 'Location is required')
+      setLocationError(t.form.validation.locationRequired)
       return
     }
     setLocationError('')
@@ -314,6 +374,9 @@ const EditEvacuationForm = ({
         description: data.description,
         scheduledDate: data.scheduledDate,
         targetTimeMinutes: data.targetTimeMinutes ? Number(data.targetTimeMinutes) : 0,
+        generalProcedures: editProcedures.map((p, i) => ({ ...p, order: i })),
+        assemblyPoints: editAssemblyPoints,
+        communicationChannels: editCommunicationChannels,
         teamMemberIds: selectedMembers.map(m => m.userId),
         teamMemberRoles: selectedMembers.map(m => m.roleName)
       })
@@ -459,7 +522,7 @@ const EditEvacuationForm = ({
                       <TextField
                         {...params}
                         fullWidth
-                        label={isAr ? 'الموقع (الموقع)' : 'Location (Site)'}
+                        label={t.form.fields.site}
                         error={!!locationError}
                         helperText={locationError}
                         sx={fieldSx}
@@ -509,7 +572,7 @@ const EditEvacuationForm = ({
                       <TextField
                         {...params}
                         fullWidth
-                        label={isAr ? 'القسم (اختياري)' : 'Department (optional)'}
+                        label={t.form.fields.department}
                         sx={fieldSx}
                         slotProps={{
                           input: {
@@ -552,6 +615,305 @@ const EditEvacuationForm = ({
               </Grid>
             </Box>
 
+            {/* ── General Procedures (editable) ───────────────────────── */}
+            <Box sx={{ mb: 4 }}>
+              <SectionHeader
+                icon='ri-list-ordered'
+                title={t.form.procedures.title}
+                subtitle={t.form.procedures.subtitle}
+              />
+              {editProcedures.length === 0 ? (
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: 3,
+                    border: '1px dashed',
+                    borderColor: 'divider',
+                    borderRadius: '10px',
+                    mb: 2
+                  }}
+                >
+                  <Typography variant='body2' color='text.disabled'>
+                    {t.form.procedures.empty}
+                  </Typography>
+                </Box>
+              ) : (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
+                  {editProcedures.map((proc, idx) => (
+                    <Paper
+                      key={idx}
+                      elevation={0}
+                      sx={{
+                        p: 2,
+                        borderRadius: '10px',
+                        border: '1px solid',
+                        borderColor: 'divider'
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                        <Chip
+                          label={`${t.form.procedures.step} ${idx + 1}`}
+                          size='small'
+                          color='primary'
+                          variant='outlined'
+                          sx={{ fontWeight: 700 }}
+                        />
+                        <Box sx={{ ml: 'auto' }}>
+                          <Tooltip title={t.common.delete}>
+                            <IconButton
+                              size='small'
+                              color='error'
+                              onClick={() => handleRemoveProcedure(idx)}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      </Box>
+                      <Grid container spacing={2}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={`${t.form.procedures.stepEn} ${idx + 1}`}
+                            value={proc.step}
+                            onChange={e => handleProcedureChange(idx, 'step', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={`${t.form.procedures.stepAr} ${idx + 1}`}
+                            value={proc.stepAr}
+                            onChange={e => handleProcedureChange(idx, 'stepAr', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                      </Grid>
+                    </Paper>
+                  ))}
+                </Box>
+              )}
+              <Button
+                variant='outlined'
+                size='small'
+                color='primary'
+                startIcon={<i className='ri-add-line' />}
+                onClick={handleAddProcedure}
+                sx={{ borderRadius: '8px' }}
+              >
+                {t.form.procedures.add}
+              </Button>
+            </Box>
+
+            {/* ── Assembly Points (editable) ──────────────────────────── */}
+            <Box sx={{ mb: 4 }}>
+              <SectionHeader
+                icon='ri-map-pin-2-line'
+                title={t.form.assemblyPoints.title}
+                subtitle={t.form.assemblyPoints.subtitle}
+              />
+              {editAssemblyPoints.length === 0 ? (
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: 3,
+                    border: '1px dashed',
+                    borderColor: 'divider',
+                    borderRadius: '10px',
+                    mb: 2
+                  }}
+                >
+                  <Typography variant='body2' color='text.disabled'>
+                    {t.form.assemblyPoints.empty}
+                  </Typography>
+                </Box>
+              ) : (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
+                  {editAssemblyPoints.map((pt, idx) => (
+                    <Paper
+                      key={idx}
+                      elevation={0}
+                      sx={{
+                        p: 2,
+                        borderRadius: '10px',
+                        border: '1px solid',
+                        borderColor: 'divider'
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                        <Chip
+                          label={`${t.form.assemblyPoints.point} ${idx + 1}`}
+                          size='small'
+                          color='warning'
+                          variant='outlined'
+                          sx={{ fontWeight: 700 }}
+                        />
+                        <Box sx={{ ml: 'auto' }}>
+                          <Tooltip title={t.common.delete}>
+                            <IconButton
+                              size='small'
+                              color='error'
+                              onClick={() => handleRemoveAssemblyPoint(idx)}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      </Box>
+                      <Grid container spacing={2}>
+                        <Grid size={{ xs: 12, sm: 4 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={t.form.assemblyPoints.nameEn}
+                            value={pt.name}
+                            onChange={e => handleAssemblyPointChange(idx, 'name', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 4 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={t.form.assemblyPoints.nameAr}
+                            value={pt.nameAr}
+                            onChange={e => handleAssemblyPointChange(idx, 'nameAr', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 4 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={t.form.assemblyPoints.location}
+                            value={pt.location || ''}
+                            onChange={e => handleAssemblyPointChange(idx, 'location', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                      </Grid>
+                    </Paper>
+                  ))}
+                </Box>
+              )}
+              <Button
+                variant='outlined'
+                size='small'
+                color='warning'
+                startIcon={<i className='ri-add-line' />}
+                onClick={handleAddAssemblyPoint}
+                sx={{ borderRadius: '8px' }}
+              >
+                {t.form.assemblyPoints.add}
+              </Button>
+            </Box>
+
+            {/* ── Communication Channels (editable) ───────────────────── */}
+            <Box sx={{ mb: 4 }}>
+              <SectionHeader
+                icon='ri-community-line'
+                title={t.form.channels.title}
+                subtitle={t.form.channels.subtitle}
+              />
+              {editCommunicationChannels.length === 0 ? (
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: 3,
+                    border: '1px dashed',
+                    borderColor: 'divider',
+                    borderRadius: '10px',
+                    mb: 2
+                  }}
+                >
+                  <Typography variant='body2' color='text.disabled'>
+                    {t.form.channels.empty}
+                  </Typography>
+                </Box>
+              ) : (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
+                  {editCommunicationChannels.map((ch, idx) => (
+                    <Paper
+                      key={idx}
+                      elevation={0}
+                      sx={{
+                        p: 2,
+                        borderRadius: '10px',
+                        border: '1px solid',
+                        borderColor: 'divider'
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                        <Chip
+                          label={`${t.form.channels.label} ${idx + 1}`}
+                          size='small'
+                          color='secondary'
+                          variant='outlined'
+                          sx={{ fontWeight: 700 }}
+                        />
+                        <Box sx={{ ml: 'auto' }}>
+                          <Tooltip title={t.common.delete}>
+                            <IconButton
+                              size='small'
+                              color='error'
+                              onClick={() => handleRemoveChannel(idx)}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      </Box>
+                      <Grid container spacing={2}>
+                        <Grid size={{ xs: 12, sm: 4 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={t.form.channels.channelEn}
+                            value={ch.channel}
+                            onChange={e => handleChannelChange(idx, 'channel', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 4 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={t.form.channels.channelAr}
+                            value={ch.channelAr}
+                            onChange={e => handleChannelChange(idx, 'channelAr', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 4 }}>
+                          <TextField
+                            fullWidth
+                            size='small'
+                            label={t.form.channels.contact}
+                            value={ch.contact || ''}
+                            onChange={e => handleChannelChange(idx, 'contact', e.target.value)}
+                            sx={fieldSx}
+                          />
+                        </Grid>
+                      </Grid>
+                    </Paper>
+                  ))}
+                </Box>
+              )}
+              <Button
+                variant='outlined'
+                size='small'
+                color='secondary'
+                startIcon={<i className='ri-add-line' />}
+                onClick={handleAddChannel}
+                sx={{ borderRadius: '8px' }}
+              >
+                {t.form.channels.add}
+              </Button>
+            </Box>
+
             {/* Team Members */}
             <Box sx={{ mb: 4 }}>
               <SectionHeader
@@ -575,7 +937,7 @@ const EditEvacuationForm = ({
                   color='text.secondary'
                   sx={{ display: 'block', mb: 1.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
                 >
-                  {isAr ? 'إضافة عضو' : 'Add Member'}
+                  {t.form.members.add}
                 </Typography>
                 <Grid container spacing={2} alignItems='flex-start'>
                   <Grid size={{ xs: 12, md: 5 }}>
@@ -607,7 +969,7 @@ const EditEvacuationForm = ({
                       renderInput={params => (
                         <TextField
                           {...params}
-                          label={isAr ? 'اختر الموظف' : 'Select Employee'}
+                          label={t.form.members.selectEmployee}
                           sx={fieldSx}
                           slotProps={{
                             input: {
@@ -637,7 +999,7 @@ const EditEvacuationForm = ({
                       renderInput={params => (
                         <TextField
                           {...params}
-                          label={isAr ? 'الدور (EN)' : 'Role (EN)'}
+                          label={t.form.members.roleEn}
                           error={!!roleError}
                           helperText={roleError}
                           sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'ltr' } }}
@@ -655,14 +1017,14 @@ const EditEvacuationForm = ({
                       renderInput={params => (
                         <TextField
                           {...params}
-                          label={isAr ? 'الدور (AR)' : 'Role (AR)'}
+                          label={t.form.members.roleAr}
                           sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'rtl' } }}
                         />
                       )}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 1 }}>
-                    <Tooltip title={isAr ? 'إضافة' : 'Add'} arrow>
+                    <Tooltip title={t.form.members.addBtn} arrow>
                       <span>
                         <Button
                           variant='contained'
@@ -735,7 +1097,7 @@ const EditEvacuationForm = ({
                           />
                         </Box>
                       </Box>
-                      <Tooltip title={isAr ? 'إزالة' : 'Remove'} arrow>
+                      <Tooltip title={t.form.members.remove} arrow>
                         <IconButton
                           size='small'
                           color='error'
@@ -760,7 +1122,7 @@ const EditEvacuationForm = ({
                 >
                   <i className='ri-team-line' style={{ fontSize: 28, opacity: 0.2 }} />
                   <Typography variant='body2' color='text.disabled' sx={{ mt: 0.5 }}>
-                    {isAr ? 'لم يتم إضافة أعضاء بعد' : 'No members added yet'}
+                    {t.form.members.noMembers}
                   </Typography>
                 </Box>
               )}

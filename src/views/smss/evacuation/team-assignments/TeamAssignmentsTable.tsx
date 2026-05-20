@@ -137,7 +137,7 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
               color: 'warning',
               startIcon: <i className='ri-add-line' />,
               sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: isAr ? 'إضافة تعيين' : 'Add Assignment'
+              children: ta.form.createTitle
             }}
             dialog={TeamAssignmentModal}
             dialogProps={{ ssrUsers, onSuccess: handleCreateSuccess }}
@@ -186,7 +186,7 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
                       <Box sx={{ textAlign: 'center', py: 6 }}>
                         <i className='ri-team-line' style={{ fontSize: 40, opacity: 0.2 }} />
                         <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
-                          {isAr ? 'لا توجد تعيينات بعد' : 'No assignments yet'}
+                          {ta.table.emptyState}
                         </Typography>
                       </Box>
                     </TableCell>

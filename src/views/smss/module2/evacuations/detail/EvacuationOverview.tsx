@@ -142,7 +142,7 @@ const EvacuationOverview = () => {
           color='text.secondary'
           sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.7rem', display: 'block', mb: 1 }}
         >
-          {isAr ? 'الوصف' : 'Description'}
+          {ov.description}
         </Typography>
         <Typography variant='body2' color='text.primary' sx={{ lineHeight: 1.7 }}>
           {evacuation.description || '—'}
@@ -194,60 +194,8 @@ const EvacuationOverview = () => {
         </>
       )}
 
-      {/* Assembly Points */}
-      {evacuation.assemblyPoints && evacuation.assemblyPoints.filter(ap => ap && ap.name).length > 0 && (
-        <>
-          <Divider />
-          <Box>
-            <Typography
-              variant='caption'
-              fontWeight={600}
-              color='text.secondary'
-              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.7rem', display: 'block', mb: 1.5 }}
-            >
-              {isAr ? 'نقاط التجمع' : 'Assembly Points'}
-            </Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {evacuation.assemblyPoints
-                .filter(ap => ap && ap.name)
-                .map((ap, idx) => (
-                  <Box
-                    key={idx}
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 0.75,
-                      px: 1.5,
-                      py: 0.75,
-                      borderRadius: '8px',
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: 'action.hover'
-                    }}
-                  >
-                    <i
-                      className='ri-map-pin-2-line'
-                      style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)' }}
-                    />
-                    <Box>
-                      <Typography variant='body2' fontWeight={600}>
-                        {isAr ? ap.nameAr || ap.name : ap.name}
-                      </Typography>
-                      {ap.location && (
-                        <Typography variant='caption' color='text.secondary'>
-                          {ap.location}
-                        </Typography>
-                      )}
-                    </Box>
-                  </Box>
-                ))}
-            </Box>
-          </Box>
-        </>
-      )}
-
       {/* General Procedures */}
-      {evacuation.generalProcedures && evacuation.generalProcedures.filter(p => p && p.step).length > 0 && (
+      {evacuation.generalProcedures && evacuation.generalProcedures.length > 0 && (
         <>
           <Divider />
           <Box>
@@ -257,11 +205,15 @@ const EvacuationOverview = () => {
               color='text.secondary'
               sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.7rem', display: 'block', mb: 1.5 }}
             >
-              {isAr ? 'الإجراءات العامة' : 'General Procedures'}
+              {t.form.procedures.title}
+              <Chip
+                size='small'
+                label={evacuation.generalProcedures.length}
+                sx={{ ml: 1, height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+              />
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               {evacuation.generalProcedures
-                .filter(p => p && p.step)
                 .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
                 .map((proc, idx) => (
                   <Box key={idx} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
@@ -283,10 +235,120 @@ const EvacuationOverview = () => {
                       </Typography>
                     </Box>
                     <Typography variant='body2' color='text.primary' sx={{ lineHeight: 1.6 }}>
-                      {isAr ? proc.stepAr || proc.step : proc.step}
+                      {isAr ? proc.stepAr || proc.step || `—` : proc.step || proc.stepAr || `—`}
                     </Typography>
                   </Box>
                 ))}
+            </Box>
+          </Box>
+        </>
+      )}
+
+      {/* Assembly Points */}
+      {evacuation.assemblyPoints && evacuation.assemblyPoints.length > 0 && (
+        <>
+          <Divider />
+          <Box>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.7rem', display: 'block', mb: 1.5 }}
+            >
+              {t.form.assemblyPoints.title}
+              <Chip
+                size='small'
+                label={evacuation.assemblyPoints.length}
+                sx={{ ml: 1, height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+              />
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {evacuation.assemblyPoints.map((ap, idx) => (
+                <Box
+                  key={idx}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.75,
+                    px: 1.5,
+                    py: 0.75,
+                    borderRadius: '8px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'action.hover'
+                  }}
+                >
+                  <i
+                    className='ri-map-pin-2-line'
+                    style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)' }}
+                  />
+                  <Box>
+                    <Typography variant='body2' fontWeight={600}>
+                      {isAr ? ap.nameAr || ap.name || `—` : ap.name || ap.nameAr || `—`}
+                    </Typography>
+                    {ap.location && (
+                      <Typography variant='caption' color='text.secondary'>
+                        {ap.location}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        </>
+      )}
+
+      {/* Communication Channels */}
+      {evacuation.communicationChannels && evacuation.communicationChannels.length > 0 && (
+        <>
+          <Divider />
+          <Box>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.7rem', display: 'block', mb: 1.5 }}
+            >
+              {t.form.channels.title}
+              <Chip
+                size='small'
+                label={evacuation.communicationChannels.length}
+                sx={{ ml: 1, height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+              />
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {evacuation.communicationChannels.map((ch, idx) => (
+                <Box
+                  key={idx}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.75,
+                    px: 1.5,
+                    py: 0.75,
+                    borderRadius: '8px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'action.hover'
+                  }}
+                >
+                  <i
+                    className='ri-community-line'
+                    style={{ fontSize: 13, color: 'var(--mui-palette-primary-main)' }}
+                  />
+                  <Box>
+                    <Typography variant='body2' fontWeight={600}>
+                      {isAr ? ch.channelAr || ch.channel || `—` : ch.channel || ch.channelAr || `—`}
+                    </Typography>
+                    {ch.contact && (
+                      <Typography variant='caption' color='text.secondary'>
+                        {ch.contact}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+              ))}
             </Box>
           </Box>
         </>

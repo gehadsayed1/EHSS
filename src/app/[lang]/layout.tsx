@@ -1,6 +1,9 @@
 // Next Imports
 import { headers } from 'next/headers'
+
 import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google'
+
+import type { Metadata } from 'next'
 
 // MUI Imports
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript'
@@ -27,8 +30,6 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
 // Type Imports
 import { Toaster } from 'react-hot-toast'
 
-import { getServerSession } from 'next-auth'
-
 import type { ChildrenType } from '@core/types'
 import type { Locale } from '@configs/i18n'
 
@@ -48,12 +49,6 @@ import '@/app/globals.css'
 
 // Generated Icon CSS Imports
 import '@assets/iconify-icons/generated-icons.css'
-
-export const metadataa = {
-  title: 'Materio - Material Design Next.js Admin Template',
-  description:
-    'Materio - Material Design Next.js Admin Dashboard Template - is the most developer friendly & highly customizable Admin Dashboard Template based on MUI v5.'
-}
 
 // ─── Route → title map ────────────────────────────────────────────────────────
 // Keys are URL path segments (after stripping the lang prefix and UUIDs).
@@ -162,7 +157,7 @@ const ROUTE_TITLES: [string, string, string][] = [
 
 const APP_NAME = 'SSMS'
 
-export async function generateMetadata(props: { params: Promise<{ lang: string }> }): Promise<import('next').Metadata> {
+export async function generateMetadata(props: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await props.params
   const isAr = lang === 'ar'
 

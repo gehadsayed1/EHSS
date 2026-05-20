@@ -7302,7 +7302,17 @@
         "endTime": "وقت الانتهاء",
         "actions": "الإجراءات"
       },
-      "empty": "لا توجد عمليات إخلاء"
+      "empty": "لا توجد عمليات إخلاء",
+      "deleteDialog": {
+        "title": "حذف الإخلاء",
+        "message": "هل أنت متأكد من حذف {number}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "confirm": "حذف",
+        "deleting": "جاري الحذف...",
+        "failed": "فشل في حذف الإخلاء"
+      },
+      "typeLabel": {
+        "emergency": "طارئ"
+      }
     },
     "form": {
       "createTitle": "إخلاء جديد",
@@ -7320,7 +7330,57 @@
         "description": "الوصف",
         "scheduledDate": "التاريخ المجدول",
         "targetTimeMinutes": "الوقت المستهدف (دقائق)",
-        "teamMembers": "أعضاء الفريق"
+        "teamMembers": "أعضاء الفريق",
+        "template": "القالب (اختياري)",
+        "templatePlaceholder": "اختر قالباً لتعبئة الحقول تلقائياً...",
+        "site": "الموقع (الموقع)",
+        "department": "القسم (اختياري)"
+      },
+      "templateSection": {
+        "templateApplied": "تم تطبيق القالب:",
+        "templateDetails": "تفاصيل القالب",
+        "autoPopulated": "تم تعبئة الحقول تلقائياً من القالب المحدد",
+        "countProcedures": "إجراء",
+        "countAssemblyPoints": "نقطة تجمع",
+        "countRoles": "دور"
+      },
+      "procedures": {
+        "title": "الإجراءات العامة",
+        "subtitle": "تعديل إجراءات الإخلاء العامة",
+        "empty": "لا توجد إجراءات عامة",
+        "add": "إضافة إجراء",
+        "step": "خطوة",
+        "stepEn": "الخطوة (EN)",
+        "stepAr": "الخطوة (AR)"
+      },
+      "assemblyPoints": {
+        "title": "نقاط التجمع",
+        "subtitle": "تعديل نقاط التجمع المحددة",
+        "empty": "لا توجد نقاط تجمع",
+        "add": "إضافة نقطة تجمع",
+        "point": "نقطة",
+        "nameEn": "الاسم (EN)",
+        "nameAr": "الاسم (AR)",
+        "location": "الموقع"
+      },
+      "channels": {
+        "title": "قنوات الاتصال",
+        "subtitle": "تعديل قنوات الاتصال للطوارئ",
+        "empty": "لا توجد قنوات اتصال",
+        "add": "إضافة قناة اتصال",
+        "label": "قناة",
+        "channelEn": "القناة (EN)",
+        "channelAr": "القناة (AR)",
+        "contact": "جهة الاتصال"
+      },
+      "members": {
+        "add": "إضافة عضو",
+        "selectEmployee": "اختر الموظف",
+        "roleEn": "الدور (EN)",
+        "roleAr": "الدور (AR)",
+        "addBtn": "إضافة",
+        "remove": "إزالة",
+        "noMembers": "لم يتم إضافة أعضاء بعد"
       },
       "actions": {
         "cancel": "إلغاء",
@@ -7339,7 +7399,8 @@
         "locationRequired": "الموقع مطلوب",
         "descriptionRequired": "الوصف مطلوب",
         "scheduledDateRequired": "التاريخ المجدول مطلوب",
-        "targetTimeRequired": "الوقت المستهدف مطلوب للتدريبات"
+        "targetTimeRequired": "الوقت المستهدف مطلوب للتدريبات",
+        "roleRequired": "الدور مطلوب"
       }
     },
     "detail": {
@@ -7353,6 +7414,7 @@
         "type": "النوع",
         "status": "الحالة",
         "location": "الموقع",
+        "description": "الوصف",
         "scheduledDate": "التاريخ المجدول",
         "startTime": "وقت البدء",
         "endTime": "وقت الانتهاء",
@@ -7370,9 +7432,28 @@
         "created": "تم إنشاء الإخلاء",
         "started": "بدأ الإخلاء",
         "ended": "اكتمل الإخلاء",
-        "cancelled": "تم إلغاء الإخلاء"
+        "cancelled": "تم إلغاء الإخلاء",
+        "findingsPrefix": "الملاحظات: ",
+        "createdDescription": "تم إنشاء {number} بواسطة {name}",
+        "startedDescription": "بدأت عملية الإخلاء",
+        "endedDescription": "اكتملت عملية الإخلاء",
+        "cancelledDescription": "تم إلغاء عملية الإخلاء"
       },
-      "noTeamMembers": "لم يتم تعيين أعضاء فريق لهذا الإخلاء"
+      "noTeamMembers": "لم يتم تعيين أعضاء فريق لهذا الإخلاء",
+      "teamMembers": {
+        "assignedProcedures": "الإجراءات المسندة",
+        "markCompleted": "تحديد كمكتمل",
+        "complete": "إتمام",
+        "statusPending": "قيد التنفيذ",
+        "statusCompleted": "مكتمل",
+        "proceduresCompleted": "تم تحديد الإجراءات كمكتملة"
+      },
+      "validation": {
+        "cancelReasonRequired": "سبب الإلغاء مطلوب"
+      },
+      "actions": {
+        "edit": "تعديل"
+      }
     },
     "lifecycle": {
       "start": {
@@ -7403,6 +7484,20 @@
         "cancelling": "جاري الإلغاء...",
         "success": "تم إلغاء الإخلاء",
         "failed": "فشل في إلغاء الإخلاء"
+      },
+      "emergency": {
+        "button": "تشغيل الطوارئ",
+        "dialogTitle": "تشغيل إخلاء طارئ",
+        "dialogSubtitle": "سيتم إنشاء إخلاء طارئ فوري وتعيين الفريق تلقائياً",
+        "warningNote": "سيتم تعيين الفريق المدرب تلقائياً وإرسال الإجراءات ونقاط التجمع. لا يمكن التراجع عن هذا الإجراء.",
+        "template": "قالب الطوارئ",
+        "templatePlaceholder": "اختر قالب الطوارئ...",
+        "templateRequired": "يجب اختيار قالب الطوارئ",
+        "location": "الموقع",
+        "locationPlaceholder": "أدخل موقع الطارئ",
+        "descriptionPlaceholder": "وصف موجز للحادثة...",
+        "triggering": "جاري التشغيل...",
+        "failed": "فشل في تشغيل الطوارئ"
       }
     },
     "templates": {
@@ -7445,7 +7540,9 @@
           "loadFailed": "فشل تحميل القوالب",
           "toggled": "تم تحديث حالة القالب",
           "toggleFailed": "فشل تحديث حالة القالب"
-        }
+        },
+        "activate": "تفعيل",
+        "deactivate": "تعطيل"
       },
       "form": {
         "addTitle": "إضافة قالب",
@@ -7504,7 +7601,8 @@
           "priority": "الأولوية",
           "status": "الحالة",
           "actions": "الإجراءات"
-        }
+        },
+        "emptyState": "لا توجد تعيينات بعد"
       },
       "form": {
         "createTitle": "تعيين فريق جديد",
@@ -7550,7 +7648,12 @@
       "inactive": "غير نشط",
       "minutes": "دقيقة",
       "yes": "نعم",
-      "no": "لا"
+      "no": "لا",
+      "add": "إضافة",
+      "remove": "إزالة",
+      "deleteConfirmation": "حذف",
+      "success": "نجاح",
+      "failed": "فشل"
     }
   }
 }

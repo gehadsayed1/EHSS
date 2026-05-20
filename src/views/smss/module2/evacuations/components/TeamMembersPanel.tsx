@@ -50,14 +50,14 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
       }
       setSnackbar({
         open: true,
-        message: isAr ? 'تم تحديد الإجراءات كمكتملة' : 'Procedures marked as completed',
+        message: t.detail.teamMembers.proceduresCompleted,
         severity: 'success'
       })
       onSuccess()
     } catch {
       setSnackbar({
         open: true,
-        message: isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred',
+        message: t.form.errors.unexpectedError,
         severity: 'error'
       })
     } finally {
@@ -145,7 +145,7 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
                         color='text.secondary'
                         sx={{ display: 'block', mb: 0.75 }}
                       >
-                        {isAr ? 'الإجراءات المسندة' : 'Assigned Procedures'}
+                        {t.detail.teamMembers.assignedProcedures}
                       </Typography>
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                         {member.assignedProcedures
@@ -201,7 +201,7 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
                   <Chip
                     size='small'
                     label={
-                      member.proceduresCompleted ? (isAr ? 'مكتمل' : 'Completed') : isAr ? 'قيد التنفيذ' : 'Pending'
+                      member.proceduresCompleted ? t.detail.teamMembers.statusCompleted : t.detail.teamMembers.statusPending
                     }
                     sx={{
                       height: 22,
@@ -213,7 +213,7 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
                     }}
                   />
                   {canComplete && !member.proceduresCompleted && (
-                    <Tooltip title={isAr ? 'تحديد كمكتمل' : 'Mark as completed'} arrow>
+                    <Tooltip title={t.detail.teamMembers.markCompleted} arrow>
                       <Button
                         size='small'
                         variant='outlined'
@@ -229,7 +229,7 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
                         }
                         sx={{ borderRadius: '8px', fontSize: '0.75rem', py: 0.5, px: 1.5 }}
                       >
-                        {isAr ? 'إتمام' : 'Complete'}
+                        {t.detail.teamMembers.complete}
                       </Button>
                     </Tooltip>
                   )}

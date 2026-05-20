@@ -123,12 +123,14 @@ export interface EvacuationListResponse {
 // ─── Request Payloads ─────────────────────────────────────────────────────────
 
 export interface CreateEvacuationPayload {
-  templateId?: string | null
   type: number
   location: string
   description: string
   scheduledDate: string
   targetTimeMinutes: number
+  generalProcedures: ProcedureDto[]
+  assemblyPoints: AssemblyPointDto[]
+  communicationChannels: CommunicationChannelDto[]
   teamMemberIds: string[]
   teamMemberRoles: string[]
 }
@@ -139,6 +141,9 @@ export interface UpdateEvacuationPayload {
   description: string
   scheduledDate: string
   targetTimeMinutes: number
+  generalProcedures: ProcedureDto[]
+  assemblyPoints: AssemblyPointDto[]
+  communicationChannels: CommunicationChannelDto[]
   teamMemberIds: string[]
   teamMemberRoles: string[]
 }

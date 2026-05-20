@@ -70,9 +70,9 @@ const EvacuationTimeline = ({
     color: 'primary',
     title: tl.created,
     timestamp: evacuation.createdAt,
-    description: isAr
-      ? `تم إنشاء ${evacuation.evacuationNumber} بواسطة ${evacuation.createdByName}`
-      : `${evacuation.evacuationNumber} created by ${evacuation.createdByName}`
+    description: tl.createdDescription
+      .replace('{number}', evacuation.evacuationNumber)
+      .replace('{name}', evacuation.createdByName)
   })
 
   // 2. Started
@@ -83,7 +83,7 @@ const EvacuationTimeline = ({
       color: 'warning',
       title: tl.started,
       timestamp: evacuation.startTime,
-      description: isAr ? 'بدأت عملية الإخلاء' : 'Evacuation started'
+      description: tl.startedDescription
     })
   }
 
@@ -96,10 +96,8 @@ const EvacuationTimeline = ({
       title: tl.ended,
       timestamp: evacuation.endTime,
       description: evacuation.findings
-        ? `${isAr ? 'الملاحظات: ' : 'Findings: '}${evacuation.findings}`
-        : isAr
-          ? 'اكتملت عملية الإخلاء'
-          : 'Evacuation completed'
+        ? `${tl.findingsPrefix}${evacuation.findings}`
+        : tl.endedDescription
     })
   }
 
@@ -111,7 +109,7 @@ const EvacuationTimeline = ({
       color: 'error',
       title: tl.cancelled,
       timestamp: evacuation.updatedAt ?? evacuation.createdAt,
-      description: isAr ? 'تم إلغاء عملية الإخلاء' : 'Evacuation was cancelled'
+      description: tl.cancelledDescription
     })
   }
 
@@ -335,7 +333,7 @@ const EvacuationDetail = ({
   const handleCancel = async () => {
     setCancelError('')
     if (!cancelReason.trim()) {
-      setCancelError(isAr ? 'سبب الإلغاء مطلوب' : 'Cancellation reason is required')
+      setCancelError(t.detail.validation.cancelReasonRequired)
       return
     }
     setCancelling(true)
@@ -428,7 +426,7 @@ const EvacuationDetail = ({
                       onClick={() => setEditDialogOpen(true)}
                       sx={{ borderRadius: '10px', fontWeight: 600 }}
                     >
-                      {isAr ? 'تعديل' : 'Edit'}
+                      {t.detail.actions.edit}
                     </Button>
                   )}
                   {isPlanned && (

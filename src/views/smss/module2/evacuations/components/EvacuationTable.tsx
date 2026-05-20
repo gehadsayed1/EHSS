@@ -126,14 +126,14 @@ const EvacuationTable = ({
     try {
       const result = await deleteEvacuationAction(deleteTarget.id)
       if (!result.success) {
-        setDeleteError(result.error || (isAr ? 'فشل في حذف الإخلاء' : 'Failed to delete evacuation'))
+        setDeleteError(result.error || t.table.deleteDialog.failed)
         return
       }
       setDeleteConfirmOpen(false)
       setDeleteTarget(null)
       onDeleteSuccess?.()
     } catch {
-      setDeleteError(isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred')
+      setDeleteError(t.form.errors.unexpectedError)
     } finally {
       setDeleting(false)
     }
@@ -288,7 +288,7 @@ const EvacuationTable = ({
                         <Chip
                           size='small'
                           icon={<i className='ri-alarm-warning-line' style={{ fontSize: 10, marginLeft: 6 }} />}
-                          label={isAr ? 'طارئ' : 'Emergency'}
+                          label={t.table.typeLabel.emergency}
                           sx={{
                             height: 20,
                             fontSize: '0.68rem',
@@ -475,7 +475,7 @@ const EvacuationTable = ({
             >
               <i className='ri-delete-bin-line' style={{ fontSize: 18, color: theme.palette.error.main }} />
             </Box>
-            {isAr ? 'حذف الإخلاء' : 'Delete Evacuation'}
+            {t.table.deleteDialog.title}
           </Box>
         </DialogTitle>
         <DialogContent>
@@ -485,9 +485,7 @@ const EvacuationTable = ({
             </Alert>
           )}
           <Typography variant='body2' color='text.secondary'>
-            {isAr
-              ? `هل أنت متأكد من حذف ${deleteTarget?.number}؟ لا يمكن التراجع عن هذا الإجراء.`
-              : `Are you sure you want to delete ${deleteTarget?.number}? This action cannot be undone.`}
+            {t.table.deleteDialog.message.replace('{number}', deleteTarget?.number ?? '')}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
@@ -497,7 +495,7 @@ const EvacuationTable = ({
             color='inherit'
             sx={{ borderRadius: '10px' }}
           >
-            {isAr ? 'إلغاء' : 'Cancel'}
+            {t.form.actions.cancel}
           </Button>
           <Button
             onClick={handleDeleteConfirm}
@@ -507,7 +505,7 @@ const EvacuationTable = ({
             startIcon={deleting ? <CircularProgress size={14} color='inherit' /> : <i className='ri-delete-bin-line' />}
             sx={{ borderRadius: '10px', fontWeight: 700 }}
           >
-            {deleting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : isAr ? 'حذف' : 'Delete'}
+            {deleting ? t.table.deleteDialog.deleting : t.table.deleteDialog.confirm}
           </Button>
         </DialogActions>
       </Dialog>

@@ -24,7 +24,13 @@ import * as v from 'valibot'
 import { useParams } from 'next/navigation'
 
 import { createEvacuationAction } from '@/server/actions/evacuationActions'
-import type { TeamAssignmentDto, EvacuationTemplateDto } from '../types/evacuation-contracts'
+import type {
+  TeamAssignmentDto,
+  EvacuationTemplateDto,
+  ProcedureDto,
+  AssemblyPointDto,
+  CommunicationChannelDto
+} from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -157,6 +163,9 @@ const CreateEvacuationForm = ({
   const [templates, setTemplates] = useState<EvacuationTemplateDto[]>(ssrTemplates)
   const [templatesLoading, setTemplatesLoading] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState<EvacuationTemplateDto | null>(null)
+  const [generalProcedures, setGeneralProcedures] = useState<ProcedureDto[]>([])
+  const [assemblyPoints, setAssemblyPoints] = useState<AssemblyPointDto[]>([])
+  const [communicationChannels, setCommunicationChannels] = useState<CommunicationChannelDto[]>([])
 
   // Sites & Departments — SSR-seeded, CSR fallback
   const [sites, setSites] = useState<SiteOption[]>(ssrSites)
@@ -204,6 +213,7 @@ const CreateEvacuationForm = ({
   // Fetch active templates if SSR didn't provide them
   useEffect(() => {
     if (!open) return
+
     if (ssrTemplates.length > 0) {
       setTemplates(ssrTemplates)
     } else {
@@ -213,6 +223,10 @@ const CreateEvacuationForm = ({
           .get('/Evacuation/templates/active')
           .then(res => {
             const raw = res.data
+
+
+
+
             setTemplates(Array.isArray(raw) ? raw : (raw?.items ?? []))
           })
           .catch(() => {})
@@ -285,6 +299,9 @@ const CreateEvacuationForm = ({
     if (open) {
       reset({ type: '', description: '', scheduledDate: '', targetTimeMinutes: '' })
       setSelectedTemplate(null)
+      setGeneralProcedures([])
+      setAssemblyPoints([])
+      setCommunicationChannels([])
       setSelectedSite(null)
       setSelectedDepartment(null)
       setLocationError('')
@@ -301,17 +318,59 @@ const CreateEvacuationForm = ({
     if (!isSubmitting) setOpen(false)
   }
 
-  // When a template is selected, auto-fill description from template name/type
+  // Auto-populate team members from template roles matched against team assignments
+  const autoPopulateTeamMembers = useCallback(
+    (template: EvacuationTemplateDto) => {
+      if (!template.roles?.length || !ssrTeamAssignments?.length || !users?.length) return
+      const activeAssignments = ssrTeamAssignments.filter(a => a.isActive)
+      const members: SelectedMember[] = []
+      const addedUserIds = new Set<string>()
+
+      for (const role of template.roles) {
+        const assignment = activeAssignments.find(
+          a => a.roleName.toLowerCase() === role.roleName.toLowerCase()
+        )
+
+        if (assignment) {
+          const user = users.find(u => u.id === assignment.userId)
+
+          if (user && !addedUserIds.has(user.id)) {
+            addedUserIds.add(user.id)
+            members.push({
+              userId: user.id,
+              fullName: user.fullName,
+              fullNameAr: user.fullNameAr,
+              roleName: assignment.roleName,
+              roleNameAr: assignment.roleNameAr || assignment.roleName
+            })
+          }
+        }
+      }
+
+      if (members.length > 0) setSelectedMembers(members)
+    },
+    [ssrTeamAssignments, users]
+  )
+
+  // When a template is selected, auto-fill all fields from template data
   const handleTemplateSelect = useCallback(
     (template: EvacuationTemplateDto | null) => {
       setSelectedTemplate(template)
       if (template) {
-        // Pre-fill description with the template's emergency type
-        const desc = isAr ? template.emergencyTypeAr || template.emergencyType : template.emergencyType
+        const desc = template.emergencyType
         reset(prev => ({ ...prev, description: desc }))
+        setGeneralProcedures(template.generalProcedures || [])
+        setAssemblyPoints(template.assemblyPoints || [])
+        setCommunicationChannels(template.communicationChannels || [])
+        autoPopulateTeamMembers(template)
+      } else {
+        setGeneralProcedures([])
+        setAssemblyPoints([])
+        setCommunicationChannels([])
+        setSelectedMembers([])
       }
     },
-    [isAr, reset]
+    [reset, autoPopulateTeamMembers]
   )
 
   const selectedUserIds = new Set(selectedMembers.map(m => m.userId))
@@ -320,7 +379,7 @@ const CreateEvacuationForm = ({
   const handleAddMember = useCallback(() => {
     if (!pendingUser) return
     if (!pendingRoleName.trim()) {
-      setRoleError(isAr ? 'الدور مطلوب' : 'Role is required')
+      setRoleError(t.form.validation.roleRequired)
       return
     }
     setRoleError('')
@@ -337,7 +396,7 @@ const CreateEvacuationForm = ({
     setPendingUser(null)
     setPendingRoleName('')
     setPendingRoleNameAr('')
-  }, [pendingUser, pendingRoleName, pendingRoleNameAr, isAr])
+  }, [pendingUser, pendingRoleName, pendingRoleNameAr, t])
 
   const handleRemoveMember = useCallback((userId: string) => {
     setSelectedMembers(prev => prev.filter(m => m.userId !== userId))
@@ -345,7 +404,7 @@ const CreateEvacuationForm = ({
 
   const onSubmit = async (data: CreateEvacuationFormValues) => {
     if (!selectedSite) {
-      setLocationError(isAr ? 'الموقع مطلوب' : 'Location is required')
+      setLocationError(t.form.validation.locationRequired)
       return
     }
     setLocationError('')
@@ -359,12 +418,14 @@ const CreateEvacuationForm = ({
           : selectedSite.name
 
       const result = await createEvacuationAction({
-        templateId: selectedTemplate?.id ?? null,
         type: Number(data.type),
         location: locationStr,
         description: data.description,
         scheduledDate: data.scheduledDate,
         targetTimeMinutes: data.targetTimeMinutes ? Number(data.targetTimeMinutes) : 0,
+        generalProcedures,
+        assemblyPoints,
+        communicationChannels,
         teamMemberIds: selectedMembers.map(m => m.userId),
         teamMemberRoles: selectedMembers.map(m => m.roleName)
       })
@@ -467,10 +528,8 @@ const CreateEvacuationForm = ({
                       <TextField
                         {...params}
                         fullWidth
-                        label={isAr ? 'القالب (اختياري)' : 'Template (optional)'}
-                        placeholder={
-                          isAr ? 'اختر قالباً لتعبئة الحقول تلقائياً...' : 'Select a template to auto-fill fields...'
-                        }
+                        label={t.form.fields.template}
+                        placeholder={t.form.fields.templatePlaceholder}
                         sx={fieldSx}
                         slotProps={{
                           input: {
@@ -513,7 +572,7 @@ const CreateEvacuationForm = ({
                     >
                       <i className='ri-check-line' style={{ fontSize: 16, color: 'var(--mui-palette-warning-dark)' }} />
                       <Typography variant='caption' fontWeight={700} color='warning.dark'>
-                        {isAr ? 'تم تطبيق القالب:' : 'Template applied:'}
+                        {t.form.templateSection.templateApplied}
                       </Typography>
                       <Chip
                         size='small'
@@ -534,7 +593,7 @@ const CreateEvacuationForm = ({
                         <Chip
                           size='small'
                           icon={<i className='ri-list-ordered' style={{ fontSize: 11 }} />}
-                          label={`${selectedTemplate.generalProcedures.length} ${isAr ? 'إجراء' : 'procedures'}`}
+                          label={`${selectedTemplate.generalProcedures.length} ${t.form.templateSection.countProcedures}`}
                           sx={{ height: 20, fontSize: '0.72rem' }}
                         />
                       )}
@@ -542,7 +601,7 @@ const CreateEvacuationForm = ({
                         <Chip
                           size='small'
                           icon={<i className='ri-map-pin-2-line' style={{ fontSize: 11 }} />}
-                          label={`${selectedTemplate.assemblyPoints.length} ${isAr ? 'نقطة تجمع' : 'assembly points'}`}
+                          label={`${selectedTemplate.assemblyPoints.length} ${t.form.templateSection.countAssemblyPoints}`}
                           sx={{ height: 20, fontSize: '0.72rem' }}
                         />
                       )}
@@ -550,7 +609,7 @@ const CreateEvacuationForm = ({
                         <Chip
                           size='small'
                           icon={<i className='ri-team-line' style={{ fontSize: 11 }} />}
-                          label={`${selectedTemplate.roles.length} ${isAr ? 'دور' : 'roles'}`}
+                          label={`${selectedTemplate.roles.length} ${t.form.templateSection.countRoles}`}
                           sx={{ height: 20, fontSize: '0.72rem' }}
                         />
                       )}
@@ -632,7 +691,7 @@ const CreateEvacuationForm = ({
                       <TextField
                         {...params}
                         fullWidth
-                        label={isAr ? 'الموقع (الموقع)' : 'Location (Site)'}
+                        label={t.form.fields.site}
                         error={!!locationError}
                         helperText={locationError}
                         sx={fieldSx}
@@ -682,7 +741,7 @@ const CreateEvacuationForm = ({
                       <TextField
                         {...params}
                         fullWidth
-                        label={isAr ? 'القسم (اختياري)' : 'Department (optional)'}
+                        label={t.form.fields.department}
                         sx={fieldSx}
                         slotProps={{
                           input: {
@@ -747,7 +806,185 @@ const CreateEvacuationForm = ({
               </Grid>
             </Box>
 
-            {/* ── Section 2: Team Members ───────────────────────────────── */}
+            {/* ── Section 2: Template Details ────────────────────────────── */}
+            {(generalProcedures.length > 0 || assemblyPoints.length > 0 || communicationChannels.length > 0) && (
+              <Box sx={{ mb: 4 }}>
+                <SectionHeader
+                  icon='ri-file-list-3-line'
+                  title={t.form.templateSection.templateDetails}
+                  subtitle={t.form.templateSection.autoPopulated}
+                />
+
+                {generalProcedures.length > 0 && (
+                  <Box sx={{ mb: 3 }}>
+                    <Typography
+                      variant='subtitle2'
+                      fontWeight={700}
+                      color='text.primary'
+                      sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}
+                    >
+                      <i className='ri-list-ordered' style={{ fontSize: 16 }} />
+                      {t.form.procedures.title}
+                      <Chip
+                        size='small'
+                        label={generalProcedures.length}
+                        sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+                      />
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      {generalProcedures.map((proc, idx) => (
+                        <Paper
+                          key={idx}
+                          elevation={0}
+                          sx={{
+                            p: 1.5,
+                            borderRadius: '10px',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 1.5
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              width: 24,
+                              height: 24,
+                              borderRadius: '50%',
+                              bgcolor: 'primary.lighter',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                              mt: 0.25
+                            }}
+                          >
+                            <Typography variant='caption' fontWeight={700} color='primary.main' sx={{ fontSize: '0.7rem' }}>
+                              {proc.order || idx + 1}
+                            </Typography>
+                          </Box>
+                          <Typography variant='body2' color='text.primary'>
+                            {isAr ? proc.stepAr || proc.step : proc.step}
+                          </Typography>
+                        </Paper>
+                      ))}
+                    </Box>
+                  </Box>
+                )}
+
+                {assemblyPoints.length > 0 && (
+                  <Box sx={{ mb: 3 }}>
+                    <Typography
+                      variant='subtitle2'
+                      fontWeight={700}
+                      color='text.primary'
+                      sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}
+                    >
+                      <i className='ri-map-pin-2-line' style={{ fontSize: 16 }} />
+                      {t.form.assemblyPoints.title}
+                      <Chip
+                        size='small'
+                        label={assemblyPoints.length}
+                        sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+                      />
+                    </Typography>
+                    <Grid container spacing={1.5}>
+                      {assemblyPoints.map((pt, idx) => (
+                        <Grid key={idx} size={{ xs: 12, md: 6 }}>
+                          <Paper
+                            elevation={0}
+                            sx={{
+                              p: 1.5,
+                              borderRadius: '10px',
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              gap: 1.5
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 28,
+                                height: 28,
+                                borderRadius: '8px',
+                                bgcolor: 'warning.lighter',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0
+                              }}
+                            >
+                              <Typography variant='caption' fontWeight={700} color='warning.dark' sx={{ fontSize: '0.7rem' }}>
+                                {idx + 1}
+                              </Typography>
+                            </Box>
+                            <Box>
+                              <Typography variant='body2' fontWeight={600}>
+                                {isAr ? pt.nameAr || pt.name : pt.name}
+                              </Typography>
+                              {pt.location && (
+                                <Typography variant='caption' color='text.secondary'>
+                                  {pt.location}
+                                </Typography>
+                              )}
+                            </Box>
+                          </Paper>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </Box>
+                )}
+
+                {communicationChannels.length > 0 && (
+                  <Box>
+                    <Typography
+                      variant='subtitle2'
+                      fontWeight={700}
+                      color='text.primary'
+                      sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}
+                    >
+                      <i className='ri-community-line' style={{ fontSize: 16 }} />
+                      {t.form.channels.title}
+                      <Chip
+                        size='small'
+                        label={communicationChannels.length}
+                        sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+                      />
+                    </Typography>
+                    <Grid container spacing={1.5}>
+                      {communicationChannels.map((ch, idx) => (
+                        <Grid key={idx} size={{ xs: 12, md: 6 }}>
+                          <Paper
+                            elevation={0}
+                            sx={{
+                              p: 1.5,
+                              borderRadius: '10px',
+                              border: '1px solid',
+                              borderColor: 'divider'
+                            }}
+                          >
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                              <i className='ri-chat-3-line' style={{ fontSize: 14, opacity: 0.6 }} />
+                              <Typography variant='body2' fontWeight={600}>
+                                {isAr ? ch.channelAr || ch.channel : ch.channel}
+                              </Typography>
+                            </Box>
+                            {ch.contact && (
+                              <Typography variant='caption' color='text.secondary' sx={{ display: 'block', pl: 3 }}>
+                                {ch.contact}
+                              </Typography>
+                            )}
+                          </Paper>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </Box>
+                )}
+              </Box>
+            )}
+
+            {/* ── Section 3: Team Members ───────────────────────────────── */}
             <Box sx={{ mb: 4 }}>
               <SectionHeader
                 icon='ri-team-line'
@@ -770,7 +1007,7 @@ const CreateEvacuationForm = ({
                   color='text.secondary'
                   sx={{ display: 'block', mb: 1.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
                 >
-                  {isAr ? 'إضافة عضو' : 'Add Member'}
+                  {t.form.members.add}
                 </Typography>
                 <Grid container spacing={2} alignItems='flex-start'>
                   <Grid size={{ xs: 12, md: 5 }}>
@@ -802,7 +1039,7 @@ const CreateEvacuationForm = ({
                       renderInput={params => (
                         <TextField
                           {...params}
-                          label={isAr ? 'اختر الموظف' : 'Select Employee'}
+                          label={t.form.members.selectEmployee}
                           sx={fieldSx}
                           slotProps={{
                             input: {
@@ -832,7 +1069,7 @@ const CreateEvacuationForm = ({
                       renderInput={params => (
                         <TextField
                           {...params}
-                          label={isAr ? 'الدور (EN)' : 'Role (EN)'}
+                          label={t.form.members.roleEn}
                           error={!!roleError}
                           helperText={roleError}
                           sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'ltr' } }}
@@ -850,14 +1087,14 @@ const CreateEvacuationForm = ({
                       renderInput={params => (
                         <TextField
                           {...params}
-                          label={isAr ? 'الدور (AR)' : 'Role (AR)'}
+                          label={t.form.members.roleAr}
                           sx={{ ...fieldSx, '& .MuiOutlinedInput-input': { direction: 'rtl' } }}
                         />
                       )}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 1 }}>
-                    <Tooltip title={isAr ? 'إضافة' : 'Add'} arrow>
+                    <Tooltip title={t.form.members.addBtn} arrow>
                       <span>
                         <Button
                           variant='contained'
@@ -930,7 +1167,7 @@ const CreateEvacuationForm = ({
                           />
                         </Box>
                       </Box>
-                      <Tooltip title={isAr ? 'إزالة' : 'Remove'} arrow>
+                      <Tooltip title={t.form.members.remove} arrow>
                         <IconButton
                           size='small'
                           color='error'
@@ -955,7 +1192,7 @@ const CreateEvacuationForm = ({
                 >
                   <i className='ri-team-line' style={{ fontSize: 28, opacity: 0.2 }} />
                   <Typography variant='body2' color='text.disabled' sx={{ mt: 0.5 }}>
-                    {isAr ? 'لم يتم إضافة أعضاء بعد' : 'No members added yet'}
+                    {t.form.members.noMembers}
                   </Typography>
                 </Box>
               )}

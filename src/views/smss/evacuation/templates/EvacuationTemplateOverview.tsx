@@ -27,7 +27,7 @@ import {
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useTheme, alpha } from '@mui/material/styles'
 import { useParams } from 'next/navigation'
-import type { EvacuationTemplateDto } from '../module2/evacuations/types/evacuation-contracts'
+import type { EvacuationTemplateDto } from '../../module2/evacuations/types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import {
   deleteEvacuationTemplateAction,
@@ -93,11 +93,11 @@ const SectionCard = ({
 
 // ─── Empty section ────────────────────────────────────────────────────────────
 
-const EmptySection = ({ isAr }: { isAr: boolean }) => (
+const EmptySection = ({ message }: { message: string }) => (
   <Box sx={{ textAlign: 'center', py: 3 }}>
     <i className='ri-inbox-line' style={{ fontSize: 28, opacity: 0.2 }} />
     <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mt: 0.5 }}>
-      {isAr ? 'لا توجد عناصر' : 'No items'}
+      {message}
     </Typography>
   </Box>
 )
@@ -227,7 +227,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
 
             {/* Actions */}
             <Box sx={{ display: 'flex', gap: 1 }}>
-              <Tooltip title={template.isActive ? (isAr ? 'تعطيل' : 'Deactivate') : isAr ? 'تفعيل' : 'Activate'} arrow>
+              <Tooltip title={template.isActive ? t.templates.list.deactivate : t.templates.list.activate} arrow>
                 <IconButton
                   size='small'
                   onClick={handleToggle}
@@ -272,24 +272,24 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
           <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
             {[
               {
-                label: isAr ? 'الإجراءات' : 'Procedures',
+                label: t.templates.form.proceduresSection,
                 value: procedures.length,
                 color: 'info.main',
                 icon: 'ri-list-ordered'
               },
               {
-                label: isAr ? 'نقاط التجمع' : 'Assembly Points',
+                label: t.templates.form.assemblySection,
                 value: assemblyPoints.length,
                 color: 'success.main',
                 icon: 'ri-map-pin-2-line'
               },
               {
-                label: isAr ? 'قنوات الاتصال' : 'Channels',
+                label: t.templates.form.channelsSection,
                 value: channels.length,
                 color: 'secondary.main',
                 icon: 'ri-phone-line'
               },
-              { label: isAr ? 'الأدوار' : 'Roles', value: roles.length, color: 'warning.main', icon: 'ri-team-line' }
+              { label: t.templates.form.rolesSection, value: roles.length, color: 'warning.main', icon: 'ri-team-line' }
             ].map(stat => (
               <Box key={stat.label} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <i
@@ -316,25 +316,25 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
               <Tab
                 icon={<i className='ri-list-ordered' />}
                 iconPosition='start'
-                label={`${isAr ? 'الإجراءات' : 'Procedures'} (${procedures.length})`}
+                label={`${t.templates.form.proceduresSection} (${procedures.length})`}
                 value='procedures'
               />
               <Tab
                 icon={<i className='ri-map-pin-2-line' />}
                 iconPosition='start'
-                label={`${isAr ? 'نقاط التجمع' : 'Assembly Points'} (${assemblyPoints.length})`}
+                label={`${t.templates.form.assemblySection} (${assemblyPoints.length})`}
                 value='assembly'
               />
               <Tab
                 icon={<i className='ri-phone-line' />}
                 iconPosition='start'
-                label={`${isAr ? 'قنوات الاتصال' : 'Channels'} (${channels.length})`}
+                label={`${t.templates.form.channelsSection} (${channels.length})`}
                 value='channels'
               />
               <Tab
                 icon={<i className='ri-team-line' />}
                 iconPosition='start'
-                label={`${isAr ? 'الأدوار' : 'Roles'} (${roles.length})`}
+                label={`${t.templates.form.rolesSection} (${roles.length})`}
                 value='roles'
               />
             </TabList>
@@ -342,7 +342,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
             {/* General Procedures */}
             <TabPanel value='procedures' sx={{ px: 0 }}>
               {procedures.length === 0 ? (
-                <EmptySection isAr={isAr} />
+                <EmptySection message={t.templates.list.noItems} />
               ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                   {procedures
@@ -394,7 +394,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
             {/* Assembly Points */}
             <TabPanel value='assembly' sx={{ px: 0 }}>
               {assemblyPoints.length === 0 ? (
-                <EmptySection isAr={isAr} />
+                <EmptySection message={t.templates.list.noItems} />
               ) : (
                 <Grid container spacing={2}>
                   {assemblyPoints.map((ap, i) => (
@@ -438,7 +438,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
             {/* Communication Channels */}
             <TabPanel value='channels' sx={{ px: 0 }}>
               {channels.length === 0 ? (
-                <EmptySection isAr={isAr} />
+                <EmptySection message={t.templates.list.noItems} />
               ) : (
                 <Grid container spacing={2}>
                   {channels.map((ch, i) => (
@@ -482,7 +482,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
             {/* Roles */}
             <TabPanel value='roles' sx={{ px: 0 }}>
               {roles.length === 0 ? (
-                <EmptySection isAr={isAr} />
+                <EmptySection message={t.templates.list.noItems} />
               ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                   {roles
@@ -529,14 +529,14 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
                             </Box>
                             <Chip
                               size='small'
-                              label={`${(role.procedures ?? []).filter(p => p && p.step).length} ${isAr ? 'إجراء' : 'procedures'}`}
+                              label={`${(role.procedures ?? []).filter(p => p && p.step).length} ${t.form.templateSection.countProcedures}`}
                               sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600, ml: 1 }}
                             />
                           </Box>
                         </AccordionSummary>
                         <AccordionDetails sx={{ p: 2 }}>
                           {(role.procedures ?? []).filter(p => p && p.step).length === 0 ? (
-                            <EmptySection isAr={isAr} />
+                            <EmptySection message={t.templates.list.noItems} />
                           ) : (
                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                               {(role.procedures ?? [])
@@ -648,7 +648,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
             color='inherit'
             sx={{ borderRadius: '10px' }}
           >
-            {t.common.cancel ?? 'Cancel'}
+            {t.common.cancel}
           </Button>
           <Button
             onClick={handleDelete}
@@ -658,7 +658,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
             startIcon={deleting ? <CircularProgress size={14} color='inherit' /> : <i className='ri-delete-bin-line' />}
             sx={{ borderRadius: '10px', fontWeight: 700 }}
           >
-            {deleting ? (t.common.deleting ?? 'Deleting...') : (t.common.delete ?? 'Delete')}
+            {deleting ? t.common.deleting : t.common.delete}
           </Button>
         </DialogActions>
       </Dialog>

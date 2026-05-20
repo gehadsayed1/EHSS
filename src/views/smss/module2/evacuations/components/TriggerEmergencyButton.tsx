@@ -90,7 +90,7 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
     setTemplateError('')
     if (template) {
       // Auto-fill description from template emergency type
-      const desc = isAr ? template.emergencyTypeAr || template.emergencyType : template.emergencyType
+      const desc = template.emergencyType
       setDescription(desc)
     } else {
       setDescription('')
@@ -99,15 +99,15 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
 
   const handleTrigger = async () => {
     if (!selectedTemplate) {
-      setTemplateError(isAr ? 'يجب اختيار قالب الطوارئ' : 'Emergency template is required')
+      setTemplateError(t.lifecycle.emergency.templateRequired)
       return
     }
     if (!location.trim()) {
-      setError(isAr ? 'الموقع مطلوب' : 'Location is required')
+      setError(t.form.validation.locationRequired)
       return
     }
     if (!description.trim()) {
-      setError(isAr ? 'الوصف مطلوب' : 'Description is required')
+      setError(t.form.validation.descriptionRequired)
       return
     }
 
@@ -136,7 +136,7 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
       }
     } catch (err: any) {
       const msg =
-        err?.response?.data?.message || err?.message || (isAr ? 'فشل في تشغيل الطوارئ' : 'Failed to trigger emergency')
+        err?.response?.data?.message || err?.message || t.lifecycle.emergency.failed
       setError(msg)
     } finally {
       setSubmitting(false)
@@ -166,7 +166,7 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
           }
         }}
       >
-        {isAr ? 'تشغيل الطوارئ' : 'Trigger Emergency'}
+        {t.lifecycle.emergency.button}
       </Button>
 
       {/* Emergency dialog */}
@@ -211,12 +211,10 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
           </Box>
           <Box>
             <Typography variant='h6' fontWeight={800} color='error.dark'>
-              {isAr ? 'تشغيل إخلاء طارئ' : 'Trigger Emergency Evacuation'}
+              {t.lifecycle.emergency.dialogTitle}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {isAr
-                ? 'سيتم إنشاء إخلاء طارئ فوري وتعيين الفريق تلقائياً'
-                : 'An emergency evacuation will be created immediately with auto-assigned team'}
+              {t.lifecycle.emergency.dialogSubtitle}
             </Typography>
           </Box>
         </Box>
@@ -254,8 +252,8 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
                   {...params}
                   fullWidth
                   required
-                  label={isAr ? 'قالب الطوارئ' : 'Emergency Template'}
-                  placeholder={isAr ? 'اختر قالب الطوارئ...' : 'Select emergency template...'}
+                  label={t.lifecycle.emergency.template}
+                  placeholder={t.lifecycle.emergency.templatePlaceholder}
                   error={!!templateError}
                   helperText={templateError}
                   sx={fieldSx}
@@ -312,21 +310,21 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
                 {selectedTemplate.generalProcedures?.length > 0 && (
                   <Chip
                     size='small'
-                    label={`${selectedTemplate.generalProcedures.length} ${isAr ? 'إجراء' : 'procedures'}`}
+                    label={`${selectedTemplate.generalProcedures.length} ${t.form.templateSection.countProcedures}`}
                     sx={{ fontSize: '0.72rem' }}
                   />
                 )}
                 {selectedTemplate.assemblyPoints?.length > 0 && (
                   <Chip
                     size='small'
-                    label={`${selectedTemplate.assemblyPoints.length} ${isAr ? 'نقطة تجمع' : 'assembly pts'}`}
+                    label={`${selectedTemplate.assemblyPoints.length} ${t.form.templateSection.countAssemblyPoints}`}
                     sx={{ fontSize: '0.72rem' }}
                   />
                 )}
                 {selectedTemplate.roles?.length > 0 && (
                   <Chip
                     size='small'
-                    label={`${selectedTemplate.roles.length} ${isAr ? 'دور' : 'roles'}`}
+                    label={`${selectedTemplate.roles.length} ${t.form.templateSection.countRoles}`}
                     sx={{ fontSize: '0.72rem' }}
                   />
                 )}
@@ -336,8 +334,8 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
             {/* Location */}
             <TextField
               fullWidth
-              label={isAr ? 'الموقع' : 'Location'}
-              placeholder={isAr ? 'أدخل موقع الطارئ' : 'Enter emergency location'}
+              label={t.form.fields.location}
+              placeholder={t.lifecycle.emergency.locationPlaceholder}
               value={location}
               onChange={e => {
                 setLocation(e.target.value)
@@ -352,8 +350,8 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
               fullWidth
               multiline
               rows={3}
-              label={isAr ? 'الوصف' : 'Description'}
-              placeholder={isAr ? 'وصف موجز للحادثة...' : 'Brief description of the incident...'}
+              label={t.form.fields.description}
+              placeholder={t.lifecycle.emergency.descriptionPlaceholder}
               value={description}
               onChange={e => {
                 setDescription(e.target.value)
@@ -380,9 +378,7 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
                 style={{ fontSize: 16, color: theme.palette.warning.dark, marginTop: 2, flexShrink: 0 }}
               />
               <Typography variant='caption' color='warning.dark' sx={{ lineHeight: 1.6 }}>
-                {isAr
-                  ? 'سيتم تعيين الفريق المدرب تلقائياً وإرسال الإجراءات ونقاط التجمع. لا يمكن التراجع عن هذا الإجراء.'
-                  : 'The trained team will be auto-assigned with procedures and assembly points. This action cannot be undone.'}
+                {t.lifecycle.emergency.warningNote}
               </Typography>
             </Box>
           </Box>
@@ -390,7 +386,7 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
 
         <DialogActions sx={{ p: 3, gap: 1 }}>
           <Button onClick={handleClose} disabled={submitting} color='inherit' sx={{ borderRadius: '10px' }}>
-            {isAr ? 'إلغاء' : 'Cancel'}
+            {t.form.actions.cancel}
           </Button>
           <Button
             onClick={handleTrigger}
@@ -407,7 +403,7 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
               boxShadow: `0 4px 14px ${alpha(theme.palette.error.main, 0.4)}`
             }}
           >
-            {submitting ? (isAr ? 'جاري التشغيل...' : 'Triggering...') : isAr ? 'تشغيل الطوارئ' : 'Trigger Emergency'}
+            {submitting ? t.lifecycle.emergency.triggering : t.lifecycle.emergency.button}
           </Button>
         </DialogActions>
       </Dialog>

@@ -17,7 +17,7 @@ import {
   Paper,
   Switch
 } from '@mui/material'
-import type { EvacuationTemplateDto } from '../module2/evacuations/types/evacuation-contracts'
+import type { EvacuationTemplateDto } from '../../module2/evacuations/types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
 type Props = {

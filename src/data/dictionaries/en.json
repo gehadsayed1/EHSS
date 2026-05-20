@@ -7364,7 +7364,17 @@
         "endTime": "End Time",
         "actions": "Actions"
       },
-      "empty": "No evacuations found"
+      "empty": "No evacuations found",
+      "deleteDialog": {
+        "title": "Delete Evacuation",
+        "message": "Are you sure you want to delete {number}? This action cannot be undone.",
+        "confirm": "Delete",
+        "deleting": "Deleting...",
+        "failed": "Failed to delete evacuation"
+      },
+      "typeLabel": {
+        "emergency": "Emergency"
+      }
     },
     "form": {
       "createTitle": "New Evacuation",
@@ -7382,7 +7392,57 @@
         "description": "Description",
         "scheduledDate": "Scheduled Date",
         "targetTimeMinutes": "Target Time (minutes)",
-        "teamMembers": "Team Members"
+        "teamMembers": "Team Members",
+        "template": "Template (optional)",
+        "templatePlaceholder": "Select a template to auto-fill fields...",
+        "site": "Location (Site)",
+        "department": "Department (optional)"
+      },
+      "templateSection": {
+        "templateApplied": "Template applied:",
+        "templateDetails": "Template Details",
+        "autoPopulated": "Fields auto-populated from the selected template",
+        "countProcedures": "procedures",
+        "countAssemblyPoints": "assembly points",
+        "countRoles": "roles"
+      },
+      "procedures": {
+        "title": "General Procedures",
+        "subtitle": "Edit the general evacuation procedures",
+        "empty": "No general procedures",
+        "add": "Add Procedure",
+        "step": "Step",
+        "stepEn": "Step (EN)",
+        "stepAr": "Step (AR)"
+      },
+      "assemblyPoints": {
+        "title": "Assembly Points",
+        "subtitle": "Edit the designated assembly points",
+        "empty": "No assembly points",
+        "add": "Add Assembly Point",
+        "point": "Point",
+        "nameEn": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "location": "Location"
+      },
+      "channels": {
+        "title": "Communication Channels",
+        "subtitle": "Edit the emergency communication channels",
+        "empty": "No communication channels",
+        "add": "Add Channel",
+        "label": "Channel",
+        "channelEn": "Channel (EN)",
+        "channelAr": "Channel (AR)",
+        "contact": "Contact"
+      },
+      "members": {
+        "add": "Add Member",
+        "selectEmployee": "Select Employee",
+        "roleEn": "Role (EN)",
+        "roleAr": "Role (AR)",
+        "addBtn": "Add",
+        "remove": "Remove",
+        "noMembers": "No members added yet"
       },
       "actions": {
         "cancel": "Cancel",
@@ -7401,7 +7461,8 @@
         "locationRequired": "Location is required",
         "descriptionRequired": "Description is required",
         "scheduledDateRequired": "Scheduled date is required",
-        "targetTimeRequired": "Target time is required for drills"
+        "targetTimeRequired": "Target time is required for drills",
+        "roleRequired": "Role is required"
       }
     },
     "detail": {
@@ -7415,6 +7476,7 @@
         "type": "Type",
         "status": "Status",
         "location": "Location",
+        "description": "Description",
         "scheduledDate": "Scheduled Date",
         "startTime": "Start Time",
         "endTime": "End Time",
@@ -7432,9 +7494,28 @@
         "created": "Evacuation Created",
         "started": "Evacuation Started",
         "ended": "Evacuation Completed",
-        "cancelled": "Evacuation Cancelled"
+        "cancelled": "Evacuation Cancelled",
+        "findingsPrefix": "Findings: ",
+        "createdDescription": "{number} created by {name}",
+        "startedDescription": "Evacuation started",
+        "endedDescription": "Evacuation completed",
+        "cancelledDescription": "Evacuation was cancelled"
       },
-      "noTeamMembers": "No team members assigned to this evacuation"
+      "noTeamMembers": "No team members assigned to this evacuation",
+      "teamMembers": {
+        "assignedProcedures": "Assigned Procedures",
+        "markCompleted": "Mark as completed",
+        "complete": "Complete",
+        "statusPending": "Pending",
+        "statusCompleted": "Completed",
+        "proceduresCompleted": "Procedures marked as completed"
+      },
+      "validation": {
+        "cancelReasonRequired": "Cancellation reason is required"
+      },
+      "actions": {
+        "edit": "Edit"
+      }
     },
     "lifecycle": {
       "start": {
@@ -7465,6 +7546,20 @@
         "cancelling": "Cancelling...",
         "success": "Evacuation cancelled",
         "failed": "Failed to cancel evacuation"
+      },
+      "emergency": {
+        "button": "Trigger Emergency",
+        "dialogTitle": "Trigger Emergency Evacuation",
+        "dialogSubtitle": "An emergency evacuation will be created immediately with auto-assigned team",
+        "warningNote": "The trained team will be auto-assigned with procedures and assembly points. This action cannot be undone.",
+        "template": "Emergency Template",
+        "templatePlaceholder": "Select emergency template...",
+        "templateRequired": "Emergency template is required",
+        "location": "Location",
+        "locationPlaceholder": "Enter emergency location",
+        "descriptionPlaceholder": "Brief description of the incident...",
+        "triggering": "Triggering...",
+        "failed": "Failed to trigger emergency"
       }
     },
     "templates": {
@@ -7507,7 +7602,9 @@
           "loadFailed": "Failed to load templates",
           "toggled": "Template status updated",
           "toggleFailed": "Failed to update template status"
-        }
+        },
+        "activate": "Activate",
+        "deactivate": "Deactivate"
       },
       "form": {
         "addTitle": "Add Template",
@@ -7566,7 +7663,8 @@
           "priority": "Priority",
           "status": "Status",
           "actions": "Actions"
-        }
+        },
+        "emptyState": "No assignments yet"
       },
       "form": {
         "createTitle": "New Team Assignment",
@@ -7612,7 +7710,12 @@
       "inactive": "Inactive",
       "minutes": "min",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "add": "Add",
+      "remove": "Remove",
+      "deleteConfirmation": "Delete",
+      "success": "Success",
+      "failed": "Failed"
     }
   }
 }

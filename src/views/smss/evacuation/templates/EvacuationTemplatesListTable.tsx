@@ -21,7 +21,7 @@ import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import type {
   EvacuationTemplateDto,
   EvacuationTemplateListResponse
-} from '../module2/evacuations/types/evacuation-contracts'
+} from '../../module2/evacuations/types/evacuation-contracts'
 import {
   deleteEvacuationTemplateAction,
   toggleEvacuationTemplateAction
