@@ -128,6 +128,7 @@ export interface CreateEvacuationPayload {
   description: string
   scheduledDate: string
   targetTimeMinutes: number
+  templateId: string | null
   generalProcedures: ProcedureDto[]
   assemblyPoints: AssemblyPointDto[]
   communicationChannels: CommunicationChannelDto[]
@@ -141,6 +142,7 @@ export interface UpdateEvacuationPayload {
   description: string
   scheduledDate: string
   targetTimeMinutes: number
+  templateId: string | null
   generalProcedures: ProcedureDto[]
   assemblyPoints: AssemblyPointDto[]
   communicationChannels: CommunicationChannelDto[]

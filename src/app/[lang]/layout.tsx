@@ -189,7 +189,7 @@ export async function generateMetadata(props: { params: Promise<{ lang: string }
     title: fullTitle,
     description: isAr ? `${titleAr} - نظام إدارة السلامة والأمن` : `${titleEn} - Safety & Security Management System`,
     icons: {
-      icon: '/images/icons/favicon.png'
+      icon: [{ url: '/images/icons/favicon.png', type: 'image/png', sizes: '55x55' }]
     },
     openGraph: {
       title: fullTitle,
