@@ -8,8 +8,8 @@ import { Card, CardHeader, CardContent, Typography, CircularProgress, Grid, Line
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
-import { getLibraryStatistics } from '@/services/documentLibraryService'
-import type { LibraryStatistics } from '@/types/smss/documentLibraryTypes'
+import { getLibraryStatistics, getCategoriesTree } from '@/services/documentLibraryService'
+import type { LibraryStatistics, DocumentCategory } from '@/types/smss/documentLibraryTypes'
 
 interface StatCardProps {
   icon: string
@@ -67,6 +67,16 @@ const FileTypeBar = ({
   )
 }
 
+// Flatten nested categories tree into a flat id→nameAr map (defined outside to avoid hook dependency issues)
+const flattenCategories = (cats: DocumentCategory[], map: Record<string, string> = {}): Record<string, string> => {
+  for (const cat of cats) {
+    map[cat.id] = cat.nameAr
+    if (cat.subCategories?.length) flattenCategories(cat.subCategories, map)
+  }
+
+  return map
+}
+
 const LibraryDashboard = () => {
   const dictionary = useDictionary()
   const dl = dictionary['documentLibrary']
@@ -75,15 +85,17 @@ const LibraryDashboard = () => {
   const { hasPermission } = useAppPermission()
 
   const [stats, setStats] = useState<LibraryStatistics | null>(null)
+  const [categoryArMap, setCategoryArMap] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
 
   const loadStats = useCallback(async () => {
     setLoading(true)
 
     try {
-      const data = await getLibraryStatistics()
+      const [data, cats] = await Promise.all([getLibraryStatistics(), getCategoriesTree()])
 
       setStats(data)
+      setCategoryArMap(flattenCategories(cats))
     } catch {
       // errors handled silently on dashboard
     } finally {
@@ -212,6 +224,9 @@ const LibraryDashboard = () => {
                       <Typography variant='body2' className='font-medium truncate'>
                         {isAr ? doc.fileNameAr || doc.fileName : doc.fileName}
                       </Typography>
+                      <Typography variant='caption' color='text.secondary' className='truncate'>
+                        {isAr ? doc.categoryNameAr || doc.categoryName : doc.categoryName}
+                      </Typography>
                     </div>
                     <div className='text-end shrink-0'>
                       <Typography variant='body2' className='font-bold' color='primary'>
@@ -262,7 +277,7 @@ const LibraryDashboard = () => {
                           <div className='flex items-center gap-2'>
                             <i className='ri-folder-2-line text-warning' />
                             <Typography variant='body2'>
-                              {isAr ? (cat.categoryNameAr || cat.categoryName) : cat.categoryName}
+                              {isAr ? (cat.categoryNameAr || categoryArMap[cat.categoryId] || cat.categoryName) : cat.categoryName}
                             </Typography>
                           </div>
                         </td>
