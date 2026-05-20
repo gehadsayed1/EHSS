@@ -96,7 +96,8 @@ const getFieldInvestigationSchema = (dictionary: any, isArabic: boolean) => {
         )
       })
     ),
-    attachments: v.array(v.any())
+    attachments: v.array(v.any()),
+    attachmentDescription: v.optional(v.string(), '')
   })
 }
 

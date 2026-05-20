@@ -27,7 +27,6 @@ import type {
 import { saveInvestigationInterview } from '@/services/incident/investigations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { W5H_SECTIONS, PREDEFINED_QUESTIONS } from '../constants'
-import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 import { useAppPermission } from '@/hooks/usePermissions'
 
 type Props = {
@@ -413,27 +412,6 @@ return {
             if (!q.question.trim() || !q.questionAr.trim() || !q.answer.trim() || !q.answerAr.trim()) {
                hasValidationErrors = true
                langError = locale === 'ar' ? 'يرجى ملء جميع الحقول بالعربية والإنجليزية للحقول المعبأة' : 'Please fill all fields in both Arabic and English for the filled questions'
-            }
-
-            // Regex Check
-            if (q.question && !ENGLISH_REGEX.test(q.question)) {
-              hasValidationErrors = true
-              langError = locale === 'ar' ? 'الأسئلة (EN) يجب أن تكون بالإنجليزية فقط' : 'Questions (EN) must be in English characters only'
-            }
-
-            if (q.questionAr && !ARABIC_REGEX.test(q.questionAr)) {
-              hasValidationErrors = true
-              langError = locale === 'ar' ? 'الأسئلة (AR) يجب أن تكون بالعربية فقط' : 'Questions (AR) must be in Arabic characters only'
-            }
-
-            if (q.answer && !ENGLISH_REGEX.test(q.answer)) {
-              hasValidationErrors = true
-              langError = locale === 'ar' ? 'الأجوبة (EN) يجب أن تكون بالإنجليزية فقط' : 'Answers (EN) must be in English characters only'
-            }
-
-            if (q.answerAr && !ARABIC_REGEX.test(q.answerAr)) {
-              hasValidationErrors = true
-              langError = locale === 'ar' ? 'الأجوبة (AR) يجب أن تكون بالعربية فقط' : 'Answers (AR) must be in Arabic characters only'
             }
 
             validQuestions.push({

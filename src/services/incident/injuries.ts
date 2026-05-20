@@ -2,6 +2,22 @@ import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { Injury, InjuryPayload } from '@/types/incidents'
 
+export const uploadInjuryImage = async (incidentId: string, file: File): Promise<string> => {
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await axiosInstance.post(
+      ENDPOINT_PATHS.incidents.attachments.replace('{incidentId}', incidentId),
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    )
+    return response.data.fileUrl
+  } catch (error) {
+    console.error('Error uploading injury image:', error)
+    throw error
+  }
+}
+
 export const getInjuries = async (incidentId: string): Promise<Injury[]> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.injuries.replace('{incidentId}', incidentId))

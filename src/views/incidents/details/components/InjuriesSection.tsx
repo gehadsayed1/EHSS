@@ -1,23 +1,39 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
 import * as v from 'valibot'
-import { Chip, Typography, Box, Button, Tooltip } from '@mui/material'
+import {
+  Autocomplete,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogContent,
+  FormControlLabel,
+  IconButton,
+  Switch,
+  TextField,
+  Tooltip,
+  Typography,
+  createFilterOptions
+} from '@mui/material'
 import { useWatch, type Control } from 'react-hook-form'
+import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useInjuries } from '@/hooks/useInjuries'
-import { createInjury, deleteInjury, updateInjury } from '@/services/incident'
+import { createInjury, deleteInjury, updateInjury, uploadInjuryImage } from '@/services/incident'
 import type { Injury, InjuryPayload } from '@/types/incidents'
 import IncidentCrudSection, {
   type CrudColumn,
   type CrudFieldConfig
 } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import UserPicker from '@/components/ssmsComponents/UserPicker'
+import BilingualField from '@/components/form/BilingualField'
 import { BODY_PARTS_MAP_AR, BODY_PARTS_MAP_EN, BODY_PARTS_REVERSE_MAP_ALL } from '@/data/bodyPartsData'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
-
 import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
 
 type Props = {
@@ -74,12 +90,313 @@ const BodyAreaSummary = ({
   )
 }
 
+const PersonNameField = ({
+  field,
+  control,
+  setValue,
+  errors,
+  locale,
+  dictionary
+}: {
+  field: any
+  control: Control<any>
+  setValue: any
+  errors: any
+  locale: string
+  dictionary: any
+}) => {
+  const isEmployee = useWatch({ control, name: 'isEmployee' })
+  const shared = (dictionary['shared'] as any) || {}
+
+  if (isEmployee) {
+    return (
+      <UserPicker
+        label={shared.PersonName || 'Person Name'}
+        value={field.value || ''}
+        error={Boolean(errors?.personName)}
+        helperText={(errors?.personName as any)?.message}
+        locale={locale}
+        onChange={(name, jobTitle, id, nameAr, jobTitleAr) => {
+          field.onChange(name)
+          if (nameAr !== undefined) setValue('personNameAr', nameAr || '')
+          if (jobTitle !== undefined) setValue('jobTitle', jobTitle || '')
+          if (jobTitleAr !== undefined) setValue('jobTitleAr', jobTitleAr || '')
+          setValue('employeeId', id || '')
+        }}
+      />
+    )
+  }
+
+  return (
+    <BilingualField
+      label={shared.PersonName || 'Person Name'}
+      enName='personName'
+      arName='personNameAr'
+      control={control}
+      enError={(errors?.personName as any)?.message}
+      arError={(errors?.personNameAr as any)?.message}
+    />
+  )
+}
+
+const JobTitleField = ({
+  control,
+  errors,
+  label
+}: {
+  control: Control<any>
+  errors: any
+  label: string
+}) => {
+  const isEmployee = useWatch({ control, name: 'isEmployee' })
+
+  if (isEmployee) return null
+
+  return (
+    <BilingualField
+      label={label}
+      enName='jobTitle'
+      arName='jobTitleAr'
+      control={control}
+      enError={(errors?.jobTitle as any)?.message}
+      arError={(errors?.jobTitleAr as any)?.message}
+    />
+  )
+}
+
+type CreatableOption = SelectOption & { inputValue?: string }
+
+const creatableFilter = createFilterOptions<CreatableOption>()
+
+const CreatableSelect = ({
+  value,
+  onChange,
+  options,
+  onAddOption,
+  label,
+  error,
+  helperText,
+  isArabic
+}: {
+  value: number
+  onChange: (val: number) => void
+  options: SelectOption[]
+  onAddOption: (opt: SelectOption) => void
+  label: string
+  error?: boolean
+  helperText?: string
+  isArabic?: boolean
+}) => {
+  const selected = (options as CreatableOption[]).find(o => o.value === value) || null
+
+  return (
+    <Autocomplete<CreatableOption, false, false, true>
+      value={selected}
+      options={options as CreatableOption[]}
+      selectOnFocus
+      clearOnBlur
+      handleHomeEndKeys
+      freeSolo
+      onChange={(_, newValue) => {
+        if (!newValue || typeof newValue === 'string') return
+        if (newValue.inputValue) {
+          const maxVal = Math.max(0, ...options.map(o => o.value))
+          const newOpt: SelectOption = { value: maxVal + 1, label: newValue.inputValue }
+
+          onAddOption(newOpt)
+          onChange(newOpt.value)
+        } else {
+          onChange(newValue.value)
+        }
+      }}
+      filterOptions={(opts, params) => {
+        const filtered = creatableFilter(opts, params)
+        const input = params.inputValue.trim()
+        const exists = opts.some(o => o.label.toLowerCase() === input.toLowerCase())
+
+        if (input && !exists) {
+          filtered.push({
+            inputValue: input,
+            value: -1,
+            label: isArabic ? `إضافة "${input}"` : `Add "${input}"`
+          })
+        }
+
+        return filtered
+      }}
+      getOptionLabel={opt => {
+        if (typeof opt === 'string') return opt
+        if (opt.inputValue) return opt.inputValue
+
+        return opt.label
+      }}
+      renderOption={(props, opt) => {
+        const { key, ...rest } = props as any
+
+        return (
+          <li key={key} {...rest}>
+            {opt.inputValue ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'primary.main', fontStyle: 'italic' }}>
+                <i className='ri-add-circle-line' style={{ fontSize: '1rem' }} />
+                {opt.label}
+              </Box>
+            ) : (
+              opt.label
+            )}
+          </li>
+        )
+      }}
+      renderInput={params => (
+        <TextField
+          {...params}
+          variant='filled'
+          label={label}
+          error={error}
+          helperText={helperText}
+        />
+      )}
+    />
+  )
+}
+
+const InjuryImageUpload = ({
+  control,
+  setValue,
+  incidentId,
+  isArabic
+}: {
+  control: Control<any>
+  setValue: any
+  incidentId: string
+  isArabic: boolean
+}) => {
+  const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const injuryImageUrl = useWatch({ control, name: 'injuryImageUrl' })
+
+  const fullImageUrl = injuryImageUrl
+    ? injuryImageUrl.startsWith('http')
+      ? injuryImageUrl
+      : `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/api$/, '')}${injuryImageUrl}`
+    : ''
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+
+    if (!file) return
+    setUploading(true)
+
+    try {
+      const url = await uploadInjuryImage(incidentId, file)
+
+      setValue('injuryImageUrl', url)
+      toast.success(isArabic ? 'تم رفع الصورة بنجاح' : 'Image uploaded successfully')
+    } catch {
+      toast.error(isArabic ? 'فشل رفع الصورة' : 'Image upload failed')
+    } finally {
+      setUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <input
+        type='file'
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        accept='image/*'
+        style={{ display: 'none' }}
+      />
+      {fullImageUrl ? (
+        <Box
+          sx={{
+            position: 'relative',
+            width: '100%',
+            height: 200,
+            overflow: 'hidden',
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'action.hover'
+          }}
+        >
+          <img src={fullImageUrl} alt='Injury' style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              display: 'flex',
+              gap: 1
+            }}
+          >
+            <Button
+              variant='contained'
+              color='error'
+              size='small'
+              onClick={() => setValue('injuryImageUrl', '')}
+              sx={{ minWidth: 0, px: 1 }}
+            >
+              <i className='ri-delete-bin-line' />
+            </Button>
+            <Button
+              variant='contained'
+              color='primary'
+              size='small'
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              sx={{ minWidth: 0, px: 1 }}
+            >
+              {uploading ? <CircularProgress size={14} color='inherit' /> : <i className='ri-refresh-line' />}
+            </Button>
+          </Box>
+        </Box>
+      ) : (
+        <Box
+          onClick={() => !uploading && fileInputRef.current?.click()}
+          sx={{
+            width: '100%',
+            height: 120,
+            border: '2px dashed',
+            borderColor: 'divider',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1,
+            cursor: uploading ? 'not-allowed' : 'pointer',
+            color: 'text.secondary',
+            transition: 'border-color 0.2s',
+            '&:hover': { borderColor: 'primary.main', color: 'primary.main' }
+          }}
+        >
+          {uploading ? (
+            <CircularProgress size={28} />
+          ) : (
+            <>
+              <i className='ri-image-add-line' style={{ fontSize: '2rem' }} />
+              <Typography variant='caption'>
+                {isArabic ? 'اضغط لرفع صورة الإصابة' : 'Click to upload injury image'}
+              </Typography>
+            </>
+          )}
+        </Box>
+      )}
+    </Box>
+  )
+}
+
 const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   const { lang: locale } = useParams()
   const dictionary = useDictionary()
   const isArabic = locale === 'ar'
   const { data: injuries } = useInjuries(incidentId)
   const shared = (dictionary['shared'] as any) || {}
+
+  const [extraInjuryTypeOptions, setExtraInjuryTypeOptions] = useState<SelectOption[]>([])
+  const [extraFirstAidTypeOptions, setExtraFirstAidTypeOptions] = useState<SelectOption[]>([])
+  const [extraHealthStatusOptions, setExtraHealthStatusOptions] = useState<SelectOption[]>([])
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
 
   const injuryFormSchema = v.object({
     personName: v.pipe(
@@ -90,34 +407,49 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
         isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
       )
     ),
+    personNameAr: v.optional(v.string(), ''),
     jobTitle: v.optional(v.string(), ''),
+    jobTitleAr: v.optional(v.string(), ''),
+    companyName: v.optional(v.string(), ''),
+    idNumber: v.optional(v.string(), ''),
     injuryType: v.pipe(
       v.number(isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required'),
       v.minValue(1, isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required')
     ),
     bodyArea: v.pipe(v.string(), v.nonEmpty(isArabic ? 'منطقة الجسم مطلوبة' : 'Body area is required')),
+    bodyAreaAr: v.optional(v.string(), ''),
+    injuryImageUrl: v.optional(v.string(), ''),
     firstAidType: v.pipe(
       v.number(isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required'),
       v.minValue(1, isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required')
     ),
+    firstAidDetails: v.optional(v.string(), ''),
+    medicalFacility: v.optional(v.string(), ''),
     healthStatus: v.pipe(
       v.number(isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required'),
       v.minValue(1, isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required')
     ),
-    classification: v.pipe(
-      v.number(isArabic ? 'تصنيف الإصابة مطلوب' : 'Injury classification is required'),
-      v.minValue(1, isArabic ? 'تصنيف الإصابة مطلوب' : 'Injury classification is required')
-    )
+    isEmployee: v.optional(v.boolean(), false),
+    employeeId: v.optional(v.string(), '')
   })
 
   const defaultFormValues: InjuryPayload = {
     personName: '',
+    personNameAr: '',
     jobTitle: '',
+    jobTitleAr: '',
+    companyName: '',
+    idNumber: '',
     injuryType: 0,
     bodyArea: '',
+    bodyAreaAr: '',
+    injuryImageUrl: '',
     firstAidType: 0,
+    firstAidDetails: '',
+    medicalFacility: '',
     healthStatus: 0,
-    classification: 0
+    isEmployee: false,
+    employeeId: ''
   }
 
   const defaultInjuryTypeOptions: SelectOption[] = [
@@ -139,13 +471,6 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     { value: 2, label: shared.UnderObservation || 'Under Observation' },
     { value: 3, label: shared.Serious || 'Serious' },
     { value: 4, label: shared.Critical || 'Critical' }
-  ]
-
-  const defaultClassificationOptions: SelectOption[] = [
-    { value: 1, label: shared.LTI || 'LTI - Lost Time Injury' },
-    { value: 2, label: shared.MTC || 'MTC - Medical Treatment Case' },
-    { value: 3, label: shared.RWC || 'RWC - Restricted Work Case' },
-    { value: 4, label: shared.FAC || 'FAC - First Aid Case' }
   ]
 
   const mergeSelectOptions = (
@@ -171,72 +496,66 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   }
 
   const injuryTypeOptions = useMemo(
-    () =>
-      mergeSelectOptions(
-        defaultInjuryTypeOptions,
-        injuries,
-        injury => injury.injuryType,
-        injury => injury.injuryTypeName
-      ),
-    [injuries, defaultInjuryTypeOptions]
+    () => mergeSelectOptions([...defaultInjuryTypeOptions, ...extraInjuryTypeOptions], injuries, i => i.injuryType, i => i.injuryTypeName),
+    [injuries, defaultInjuryTypeOptions, extraInjuryTypeOptions]
   )
 
   const firstAidTypeOptions = useMemo(
-    () =>
-      mergeSelectOptions(
-        defaultFirstAidTypeOptions,
-        injuries,
-        injury => injury.firstAidType,
-        injury => injury.firstAidTypeName
-      ),
-    [injuries, defaultFirstAidTypeOptions]
+    () => mergeSelectOptions([...defaultFirstAidTypeOptions, ...extraFirstAidTypeOptions], injuries, i => i.firstAidType, i => i.firstAidTypeName),
+    [injuries, defaultFirstAidTypeOptions, extraFirstAidTypeOptions]
   )
 
   const healthStatusOptions = useMemo(
-    () =>
-      mergeSelectOptions(
-        defaultHealthStatusOptions,
-        injuries,
-        injury => injury.healthStatus,
-        injury => injury.healthStatusName
-      ),
-    [injuries, defaultHealthStatusOptions]
-  )
-
-  const classificationOptions = useMemo(
-    () =>
-      mergeSelectOptions(
-        defaultClassificationOptions,
-        injuries,
-        injury => injury.classification,
-        injury => injury.classificationName
-      ),
-    [injuries, defaultClassificationOptions]
+    () => mergeSelectOptions([...defaultHealthStatusOptions, ...extraHealthStatusOptions], injuries, i => i.healthStatus, i => i.healthStatusName),
+    [injuries, defaultHealthStatusOptions, extraHealthStatusOptions]
   )
 
   const columns: CrudColumn<Injury>[] = [
     {
-      header: shared.PersonName || 'Person Name',
-      render: injury => (
-        <Typography variant='body2' fontWeight={600} color='text.primary'>
-          {injury.personName}
-        </Typography>
-      )
+      header: isArabic ? 'الصورة' : 'Image',
+      render: injury => {
+        if (!injury.injuryImageUrl) return null
+
+        const fullUrl = injury.injuryImageUrl.startsWith('http')
+          ? injury.injuryImageUrl
+          : `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/api$/, '')}${injury.injuryImageUrl}`
+
+        return (
+          <Tooltip title={isArabic ? 'عرض الصورة' : 'View Image'}>
+            <IconButton size='small' onClick={() => setLightboxUrl(fullUrl)} color='primary'>
+              <i className='ri-image-2-line' style={{ fontSize: '1.2rem' }} />
+            </IconButton>
+          </Tooltip>
+        )
+      }
     },
     {
-      header: isArabic ? 'تصنيف EHS' : 'EHS Classification',
+      header: shared.PersonName || 'Person Name',
       render: injury => (
-        <Chip
-          label={injury.classificationName || (isArabic ? 'غير محدد' : 'N/A')}
-          size='small'
-          variant='tonal'
-          color={
-            injury.classification === 1 ? 'error' : 
-            injury.classification === 2 ? 'warning' : 
-            injury.classification === 3 ? 'info' : 'success'
-          }
-          sx={{ borderRadius: '4px', fontWeight: 700 }}
-        />
+        <Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant='body2' fontWeight={600} color='text.primary'>
+              {injury.personName}
+            </Typography>
+            <Chip
+              label={injury.isEmployee ? (isArabic ? 'موظف' : 'Employee') : (isArabic ? 'خارجي' : 'External')}
+              size='small'
+              color={injury.isEmployee ? 'primary' : 'default'}
+              variant='tonal'
+              sx={{ borderRadius: '4px', fontSize: '0.65rem' }}
+            />
+          </Box>
+          {injury.jobTitle && (
+            <Typography variant='caption' color='text.secondary'>
+              {injury.jobTitle}
+            </Typography>
+          )}
+          {!injury.isEmployee && injury.companyName && (
+            <Typography variant='caption' color='text.disabled' sx={{ display: 'block' }}>
+              {injury.companyName}
+            </Typography>
+          )}
+        </Box>
       )
     },
     {
@@ -282,6 +601,19 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
       }
     },
     {
+      header: shared.FirstAid || 'First Aid',
+      render: injury => (
+        <Box>
+          <Chip label={injury.firstAidTypeName} size='small' variant='outlined' sx={{ borderRadius: '4px' }} />
+          {injury.medicalFacility && (
+            <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.5 }}>
+              {injury.medicalFacility}
+            </Typography>
+          )}
+        </Box>
+      )
+    },
+    {
       header: shared.HealthStatus || 'Health Status',
       render: injury => (
         <Chip
@@ -303,55 +635,145 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
 
   const fields: CrudFieldConfig<InjuryPayload>[] = [
     {
-      name: 'personName',
-      label: shared.PersonName || 'Person Name / اسم الشخص المصاب',
+      name: 'isEmployee',
+      label: isArabic ? 'موظف في الشركة؟' : 'Is Company Employee?',
       type: 'custom',
       gridCols: 12,
-      render: (field, { setValue }, errors) => (
-        <UserPicker
-          label={shared.PersonName || 'Person Name'}
-          value={field.value || ''}
-          error={Boolean(errors?.personName)}
-          helperText={(errors?.personName as any)?.message}
-          locale={locale as string}
-          onChange={(name, jobTitle) => {
-            field.onChange(name)
-
-            if (jobTitle) {
-              setValue('jobTitle', jobTitle)
-            }
-          }}
+      render: (field, { setValue }) => (
+        <FormControlLabel
+          control={
+            <Switch
+              checked={Boolean(field.value)}
+              onChange={e => {
+                field.onChange(e.target.checked)
+                if (!e.target.checked) setValue('employeeId', '')
+              }}
+            />
+          }
+          label={isArabic ? 'موظف في الشركة' : 'Company Employee'}
         />
       )
     },
-    { name: 'jobTitle', label: shared.JobTitle || 'Job Title', type: 'text', gridCols: 12 },
+    {
+      name: 'personName',
+      label: shared.PersonName || 'Person Name',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, { setValue, control }, errors) => (
+        <PersonNameField
+          field={field}
+          control={control as any}
+          setValue={setValue}
+          errors={errors}
+          locale={locale as string}
+          dictionary={dictionary}
+        />
+      )
+    },
+    {
+      name: 'jobTitle',
+      label: shared.JobTitle || 'Job Title',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, { control }, errors) => (
+        <JobTitleField
+          control={control as any}
+          errors={errors}
+          label={shared.JobTitle || 'Job Title'}
+        />
+      )
+    },
+    {
+      name: 'companyName',
+      label: isArabic ? 'اسم الشركة' : 'Company Name',
+      type: 'text',
+      gridCols: 12
+    },
+    {
+      name: 'idNumber',
+      label: isArabic ? 'رقم الهوية' : 'ID Number',
+      type: 'text',
+      gridCols: 12
+    },
     {
       name: 'injuryType',
       label: shared.InjuryType || 'Injury Type',
-      type: 'select',
-      options: injuryTypeOptions,
-      gridCols: 12
-    },
-    {
-      name: 'classification',
-      label: isArabic ? 'تصنيف الإصابة (EHS)' : 'Injury Classification (EHS)',
-      type: 'select',
-      options: classificationOptions,
-      gridCols: 12
-    },
-    {
-      name: 'firstAidType',
-      label: shared.FirstAid || 'First Aid Type',
-      type: 'select',
-      options: firstAidTypeOptions,
-      gridCols: 12
+      type: 'custom',
+      gridCols: 12,
+      render: (field, _, errors) => (
+        <CreatableSelect
+          value={field.value as number}
+          onChange={field.onChange}
+          options={injuryTypeOptions}
+          onAddOption={opt => setExtraInjuryTypeOptions(prev => [...prev, opt])}
+          label={shared.InjuryType || 'Injury Type'}
+          error={Boolean((errors as any)?.injuryType)}
+          helperText={((errors as any)?.injuryType as any)?.message}
+          isArabic={isArabic}
+        />
+      )
     },
     {
       name: 'healthStatus',
       label: shared.HealthStatus || 'Health Status',
-      type: 'select',
-      options: healthStatusOptions,
+      type: 'custom',
+      gridCols: 12,
+      render: (field, _, errors) => (
+        <CreatableSelect
+          value={field.value as number}
+          onChange={field.onChange}
+          options={healthStatusOptions}
+          onAddOption={opt => setExtraHealthStatusOptions(prev => [...prev, opt])}
+          label={shared.HealthStatus || 'Health Status'}
+          error={Boolean((errors as any)?.healthStatus)}
+          helperText={((errors as any)?.healthStatus as any)?.message}
+          isArabic={isArabic}
+        />
+      )
+    },
+    {
+      name: 'firstAidType',
+      label: shared.FirstAid || 'First Aid Type',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, _, errors) => (
+        <CreatableSelect
+          value={field.value as number}
+          onChange={field.onChange}
+          options={firstAidTypeOptions}
+          onAddOption={opt => setExtraFirstAidTypeOptions(prev => [...prev, opt])}
+          label={shared.FirstAid || 'First Aid Type'}
+          error={Boolean((errors as any)?.firstAidType)}
+          helperText={((errors as any)?.firstAidType as any)?.message}
+          isArabic={isArabic}
+        />
+      )
+    },
+    {
+      name: 'medicalFacility',
+      label: isArabic ? 'المنشأة الطبية' : 'Medical Facility',
+      type: 'text',
       gridCols: 12
+    },
+    {
+      name: 'firstAidDetails',
+      label: isArabic ? 'تفاصيل الإسعافات الأولية' : 'First Aid Details',
+      type: 'text',
+      gridCols: 12
+    },
+    {
+      name: 'injuryImageUrl',
+      label: isArabic ? 'صورة الإصابة' : 'Injury Image',
+      type: 'custom',
+      gridCols: 12,
+      render: (field, { setValue, control }) => (
+        <InjuryImageUpload
+          control={control as any}
+          setValue={setValue}
+          incidentId={incidentId}
+          isArabic={isArabic}
+        />
+      )
     },
     {
       name: 'bodyArea',
@@ -376,10 +798,11 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
               value={slugsValue}
               onChange={val => {
                 const selectedSlugs = val.split(',').filter(Boolean)
-                const mapping = isArabic ? BODY_PARTS_MAP_AR : BODY_PARTS_MAP_EN
-                const labels = selectedSlugs.map((slug: string) => mapping[slug] || slug)
+                const enLabels = selectedSlugs.map((slug: string) => BODY_PARTS_MAP_EN[slug] || slug)
+                const arLabels = selectedSlugs.map((slug: string) => BODY_PARTS_MAP_AR[slug] || slug)
 
-                field.onChange(labels.join(','))
+                field.onChange(enLabels.join(','))
+                setValue('bodyAreaAr', arLabels.join(','))
               }}
             />
             {errors?.bodyArea && (
@@ -404,6 +827,21 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   ]
 
   return (
+    <>
+    <Dialog open={Boolean(lightboxUrl)} onClose={() => setLightboxUrl(null)} maxWidth='sm' PaperProps={{ sx: { width: 480 } }}>
+      <DialogContent sx={{ p: 2, position: 'relative', bgcolor: 'rgba(0,0,0,0.04)' }}>
+        <IconButton
+          onClick={() => setLightboxUrl(null)}
+          size='small'
+          sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1, bgcolor: 'background.paper', '&:hover': { bgcolor: 'action.hover' } }}
+        >
+          <i className='ri-close-line' />
+        </IconButton>
+        {lightboxUrl && (
+          <img src={lightboxUrl} alt='injury' style={{ width: '100%', maxHeight: '60vh', objectFit: 'contain', display: 'block', borderRadius: 4 }} />
+        )}
+      </DialogContent>
+    </Dialog>
     <IncidentCrudSection<Injury, InjuryPayload>
       incidentId={incidentId}
       title={shared.RecordedInjuries || 'Recorded Injuries'}
@@ -430,14 +868,24 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
       exporting={exporting}
       mapItemToFormValues={item => ({
         personName: item.personName,
-        jobTitle: item.jobTitle,
+        personNameAr: item.personNameAr || '',
+        jobTitle: item.jobTitle || '',
+        jobTitleAr: item.jobTitleAr || '',
+        companyName: item.companyName || '',
+        idNumber: item.idNumber || '',
         injuryType: item.injuryType,
         bodyArea: item.bodyArea,
+        bodyAreaAr: item.bodyAreaAr || '',
+        injuryImageUrl: item.injuryImageUrl || '',
         firstAidType: item.firstAidType,
+        firstAidDetails: item.firstAidDetails || '',
+        medicalFacility: item.medicalFacility || '',
         healthStatus: item.healthStatus,
-        classification: item.classification
+        isEmployee: item.isEmployee || false,
+        employeeId: item.employeeId || ''
       })}
     />
+    </>
   )
 }
 
