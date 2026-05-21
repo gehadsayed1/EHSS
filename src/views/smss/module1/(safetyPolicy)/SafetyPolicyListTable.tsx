@@ -619,7 +619,12 @@ const SafetyPolicyListTable = () => {
                   className: 'h-full min-w-[140px]'
                 }}
                 dialog={SafetyPolicyFormTabs}
-                dialogProps={{ refetch: refetch, depsOptions: Options?.departments, rolesOptions: Options?.roles }}
+                dialogProps={{
+                  refetch: refetch,
+                  depsOptions: Options?.departments,
+                  rolesOptions: Options?.roles,
+                  mode: 'view'
+                }}
               />
               {/* <OpenDialogOnElementClick
                 element={Button}

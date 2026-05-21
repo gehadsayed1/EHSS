@@ -1050,6 +1050,7 @@
       "safetyAddApproval": "إضافة اعتماد",
       "chooseJob": "اختر الوظيفة",
       "currentSignature": "التوقيع الحالي",
+      "viewPdf": "عرض ملف PDF",
       "policyApproval": {
         "dialogTitle": "إضافة اعتماد للسياسة",
         "approverName": "اسم المعتمد",
@@ -1081,6 +1082,7 @@
         }
       },
       "safetyPolicyView": {
+        "externalEntities": "الجهات الخارجية",
         "title": "عرض السياسة",
         "basicInfo": "المعلومات الأساسية",
         "policyNumber": "رقم السياسة",
@@ -1115,7 +1117,8 @@
         "mainInfo": "السياسة الرئيسية",
         "risks": "المخاطر والخطط",
         "operations": "متطلبات التشغيل",
-        "signatures": "التوقيعات"
+        "signatures": "التوقيعات",
+        "sections": "الاقسام"
       },
       "fields": {
         "companyName": "اسم الشركة",

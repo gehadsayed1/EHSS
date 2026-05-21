@@ -1028,6 +1028,7 @@
     },
     "safetyPolicy": {
       "policyNumber": "Policy Number",
+      "viewPdf": "View Pdf ",
       "version": "Version",
       "effectiveDate": "Effective Date",
       "nextReviewDate": "Next Review Date",
@@ -1087,6 +1088,7 @@
         }
       },
       "safetyPolicyView": {
+        "externalEntities": "External Entities",
         "title": "View Policy",
         "basicInfo": "Basic Information",
         "policyNumber": "Policy Number",
@@ -1121,7 +1123,8 @@
         "mainInfo": "Main Policy",
         "risks": "Risks & Plans",
         "operations": "Operational Requirements",
-        "signatures": "Signatures"
+        "signatures": "Signatures",
+        "sections": "Sections"
       },
       "fields": {
         "companyName": "Company Name",
