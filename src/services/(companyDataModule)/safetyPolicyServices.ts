@@ -24,6 +24,9 @@ const safetyPolicyService = {
   getPolicySections: (activityId: string, params: any) => {
     return axiosInstance.get(`${API_BASE_URL}/${activityId}/sections/paged`, { params })
   },
+  getPolicyDistributions: (activityId: string, params: any) => {
+    return axiosInstance.get(`${API_BASE_URL}/${activityId}/distributions/paged`, { params })
+  },
 
   // POST /api/SafetyPolicy
   createPolicy: (data: SafetyPolicy) => {
@@ -102,6 +105,17 @@ const safetyPolicyService = {
   },
   deleteSectionAttachment: (id: any, attachmentUrl: any) => {
     return axiosInstance.delete(`${API_BASE_URL}/section/${id}/attachment?attachmentUrl=${attachmentUrl}`)
+  },
+
+  getPolicyApprovals: (activityId: string, params: any) => {
+    return axiosInstance.get(`${API_BASE_URL}/${activityId}/approvals/paged`, { params })
+  },
+
+  updateApprovalById: (id: any, data: any) => {
+    return axiosInstance.put(`${API_BASE_URL}/approvals/${id}`, data)
+  },
+  deleteApproval: (id: any) => {
+    return axiosInstance.delete(`${API_BASE_URL}/approvals/${id}`)
   }
 }
 

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import {
   Card,
   CardContent,
@@ -59,7 +59,7 @@ type SafetyPolicyFormTabsProps = {
   policyId: string
 }
 
-const SafetyPolicyFormTabs = ({
+const AddSafetyPolicy = ({
   open,
   setOpen,
   refetch,
@@ -1065,7 +1065,11 @@ const SafetyPolicyFormTabs = ({
                                 control={control}
                                 render={({ field }) => (
                                   <GlobalFileUploader
-                                    value={attachedFiles[baseName] ? attachedFiles[baseName].fileUrl : field.value}
+                                    value={
+                                      attachedFiles[baseName]
+                                        ? `${(attachedFiles[baseName].fileUrl.startsWith('http') ? '' : process.env.NEXT_PUBLIC_DATABASE_URL) + attachedFiles[baseName].fileUrl}`
+                                        : field.value
+                                    }
                                     onChange={newFile => {
                                       field.onChange(newFile)
 
@@ -1259,6 +1263,842 @@ const SafetyPolicyFormTabs = ({
         sourceModule='SafetyPolicy'
       />
     </Dialog>
+  )
+}
+
+const EditSafetyPolicy = ({
+  open,
+  setOpen,
+  refetch,
+  policyId,
+  depsOptions,
+  rolesOptions,
+  mode = 'edit'
+}: SafetyPolicyFormTabsProps) => {
+  const params = useParams()
+  const { lang: locale } = params
+  const dictionary = useDictionary()
+
+  const [loading, setLoading] = useState(true)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [tabValue, setTabValue] = useState('basic')
+
+  const [originalSections, setOriginalSections] = useState<any[]>([])
+  const [originalApprovals, setOriginalApprovals] = useState<any[]>([])
+
+  // Library Picker state
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerTarget, setPickerTarget] = useState<string>('')
+  const [attachedFiles, setAttachedFiles] = useState<any>({})
+
+  const openPickerFor = (fieldKey: string) => {
+    setPickerTarget(fieldKey)
+    setPickerOpen(true)
+  }
+
+  const {
+    control,
+    handleSubmit,
+    getValues,
+    setValue,
+    watch,
+    reset,
+    formState: { errors, isDirty }
+  } = useForm<any>({
+    mode: 'onChange',
+    defaultValues: {
+      sections: originalSections,
+      approvals: originalApprovals
+    }
+  })
+
+  const toCamelCase = (str: string) => {
+    return str
+      .toLowerCase()
+      .replace(/[^a-zA-Z0-9 ]/g, '')
+      .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => (index === 0 ? word.toLowerCase() : word.toUpperCase()))
+      .replace(/\s+/g, '')
+  }
+
+  const handlePickerSelect = (item: LibraryDocument | any) => {
+    setAttachedFiles((prev: any) => ({ ...prev, [pickerTarget]: item }))
+
+    /* setValue(`attachments.${pickerTarget}` as any, null) */
+    setValue(`attachments.${pickerTarget}` as any, item.fileUrl, {
+      shouldValidate: true,
+      shouldDirty: true
+    })
+  }
+
+  useEffect(() => {
+    const fetchFullPolicyData = async (id: string) => {
+      setLoading(true)
+
+      try {
+        const [policyRes, sectionsRes, approvalsRes] = await Promise.all([
+          safetyPolicyService.getPolicyById(id),
+          safetyPolicyService.getPolicySections(id, { PageSize: 1000 }),
+          safetyPolicyService.getPolicyApprovals(id, { PageSize: 1000 })
+        ])
+
+        const policyData = policyRes?.data || {}
+        const sectionsList = sectionsRes?.data?.items || []
+        const approvalsList = approvalsRes?.data?.items || []
+
+        console.log('Fetched Data:', { policyData, sectionsList, approvalsList })
+
+        setOriginalSections(sectionsList)
+        setOriginalApprovals(approvalsList)
+
+        const sectionsFormValues: any = {}
+
+        sectionsList.forEach((section: any) => {
+          const dynamicKey = toCamelCase(section.title)
+
+          sectionsFormValues[`section_content_${dynamicKey}`] = section.content || ''
+          sectionsFormValues[`section_contentAr_${dynamicKey}`] = section.contentAr || ''
+          sectionsFormValues[`section_attachments_${dynamicKey}`] = section.attachments || ''
+        })
+
+        const approvalsFormValues = approvalsList.map((app: any) => {
+          let displayImage = ''
+
+          if (app.biometricData && app.biometricData.startsWith('data:image')) {
+            displayImage = app.biometricData
+          } else if (app.biometricData) {
+            displayImage = `data:image/png;base64,${app.biometricData}`
+          } else if (app.signatureImageUrl) {
+            displayImage = app.signatureImageUrl.startsWith('http')
+              ? app.signatureImageUrl
+              : `${process.env.NEXT_PUBLIC_DATABASE_URL}${app.signatureImageUrl}`
+          }
+
+          return {
+            id: app.id,
+            approverName: app.approverName || '',
+            approverRole: app.approverRole || '',
+            approverRoleAr: app.approverRoleAr || '',
+            approverTitle: app.approverTitle || '',
+            displayOrder: app.displayOrder || 0,
+
+            signatureImageUrl: displayImage,
+            biometricData: app.biometricData || ''
+          }
+        })
+
+        reset({
+          policyNumber: policyData.policyNumber || '',
+          version: policyData.version || '',
+          status: policyData.status || '',
+          ownerDepartmentId: policyData.ownerDepartmentId || '',
+          effectiveDate: policyData.effectiveDate ? new Date(policyData.effectiveDate).toISOString().split('T')[0] : '',
+          reviewDate: policyData.reviewDate ? new Date(policyData.reviewDate).toISOString().split('T')[0] : '',
+          pdfUrl: policyData.pdfUrl || '',
+
+          ...sectionsFormValues,
+
+          sections: sectionsList,
+
+          approvals: approvalsFormValues
+        })
+      } catch (error) {
+        console.error('Failed to fetch full policy data', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    if (policyId && open) {
+      fetchFullPolicyData(policyId)
+    }
+  }, [open, policyId, reset])
+
+  const convertFileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+
+      reader.readAsDataURL(file)
+
+      reader.onload = () => {
+        const base64String = reader.result as string
+
+        resolve(base64String)
+      }
+
+      reader.onerror = error => reject(error)
+    })
+  }
+
+  const onSubmit = async (formData: any) => {
+    setIsSubmitting(true)
+
+    try {
+      // 1. تحديث البيانات الأساسية للسياسة
+      const basicData = {
+        policyNumber: formData.policyNumber,
+        version: formData.version,
+        status: formData.status,
+        ownerDepartmentId: formData.ownerDepartmentId,
+        effectiveDate: formData.effectiveDate,
+        reviewDate: formData.reviewDate,
+        pdfUrl: formData.pdfUrl,
+        id: policyId ?? ''
+      }
+
+      await safetyPolicyService.updatePolicy(policyId, basicData as any)
+
+      const sectionPromises = (formData.sections || []).map(async (sectionItem: any) => {
+        if (!sectionItem.id) return
+
+        let attachmentUrl = sectionItem.attachments
+
+        if (sectionItem.attachments && typeof sectionItem.attachments !== 'string') {
+          try {
+            const fileFormData = new FormData()
+
+            fileFormData.append('file', sectionItem.attachments)
+
+            const uploadResult = await safetyPolicyService.uploadSectionFile(sectionItem.id, fileFormData)
+
+            console.log(sectionItem.attachments, sectionItem.id, uploadResult)
+            attachmentUrl = uploadResult?.attachmentUrl || uploadResult?.data?.attachmentUrl || ''
+
+            toast.success(dictionary.shared.messages.success)
+          } catch (uploadError) {
+            console.error(`فشل رفع ملف القسم رقم ${sectionItem.sectionNumber}:`, uploadError)
+          }
+        }
+
+        const updatedSectionBody = {
+          content: sectionItem.content,
+          contentAr: sectionItem.contentAr,
+          attachments: attachmentUrl,
+          sectionId: sectionItem.id
+        }
+
+        return safetyPolicyService.updateSection(sectionItem.id, updatedSectionBody)
+      })
+
+      const approvalPromises = (formData.approvals || []).map(async (appFormValue: any) => {
+        if (!appFormValue.id) return
+
+        let base64Result = appFormValue.biometricData || ''
+
+        if (appFormValue.signatureImageUrl instanceof File) {
+          try {
+            base64Result = await convertFileToBase64(appFormValue.signatureImageUrl)
+          } catch (e) {
+            console.error('فشل تحويل الملف المرفوع إلى Base64', e)
+          }
+        } else if (
+          typeof appFormValue.signatureImageUrl === 'string' &&
+          appFormValue.signatureImageUrl.startsWith('data:image')
+        ) {
+          base64Result = appFormValue.signatureImageUrl
+        }
+
+        const updatedApprovalBody = {
+          approverName: appFormValue.approverName || '',
+          approverRole: appFormValue.approverRole || '',
+          approverRoleAr: appFormValue.approverRoleAr || '',
+          approverTitle: appFormValue.approverTitle || '',
+          approvedAt: new Date().toISOString(),
+
+          signatureImageBase64: base64Result || null,
+          biometricData: base64Result || null,
+
+          signatureUrl: '',
+          displayOrder: appFormValue.displayOrder || 0
+        }
+
+        return safetyPolicyService.updateApprovalById(appFormValue.id, updatedApprovalBody)
+      })
+
+      await Promise.all([...sectionPromises.filter(Boolean), ...approvalPromises.filter(Boolean)])
+
+      refetch()
+      setOpen(false)
+    } catch (error) {
+      console.error('Error during saving policy entities:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const { fields: sectionFields, remove: removeSection } = useFieldArray({
+    control,
+    name: 'sections'
+  })
+
+  const { fields: approvalFields, remove: removeApproval } = useFieldArray({
+    control,
+    name: 'approvals'
+  })
+
+  const handleDeleteSection = async (index: number) => {
+    const sectionItem = sectionFields[index]
+
+    if (sectionItem?.id) {
+      try {
+        await safetyPolicyService.deleteSection(sectionItem.id)
+
+        setOriginalSections(prev => prev.filter(sec => sec.id !== sectionItem?.id))
+
+        const sectionIndex = sectionFields.findIndex(sec => sec.id === sectionItem?.id)
+
+        if (sectionIndex !== -1) {
+          removeSection(sectionIndex)
+        }
+      } catch (error) {
+        console.error('فشل حذف القسم من السيرفر:', error)
+
+        return
+      }
+    }
+
+    removeSection(index)
+  }
+
+  const handleDeleteApproval = async (index: number) => {
+    const approvalItem = approvalFields[index]
+
+    if (approvalItem?.id) {
+      try {
+        await safetyPolicyService.deleteApproval(approvalItem.id)
+      } catch (error) {
+        console.error('فشل حذف الاعتماد من السيرفر:', error)
+
+        return
+      }
+    }
+
+    removeApproval(index)
+  }
+
+  const handleClose = () => setOpen(false)
+  const handleTabChange = (_: any, newValue: string) => setTabValue(newValue)
+
+  return (
+    <Dialog fullWidth open={open} onClose={handleClose} maxWidth='md' scroll='body'>
+      <div className='[background:var(--c1-bg-linear)]'>
+        <DialogTitle sx={{ paddingTop: '40px' }} variant='h4' className='flex gap-2 justify-center items-center'>
+          <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
+            <Shield className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+          </div>
+          <div>{dictionary['module_1'].safetyPolicy.Edit_New_Policy}</div>
+        </DialogTitle>
+
+        <DialogContent sx={{ boxShadow: 0 }}>
+          <TabContext value={tabValue}>
+            <TabList onChange={handleTabChange} variant='scrollable' scrollButtons={false} sx={{ mb: 4 }}>
+              <Tab
+                icon={<i className='ri-shield-check-line' />}
+                iconPosition='start'
+                label={dictionary.module_1.safetyPolicy.tabs.mainInfo}
+                value='basic'
+              />
+              <Tab
+                icon={<i className='ri-file-list-3-line' />}
+                iconPosition='start'
+                label={dictionary.module_1.safetyPolicy.tabs.sections}
+                value='sections'
+              />
+              <Tab
+                icon={<i className='ri-checkbox-circle-line' />}
+                iconPosition='start'
+                label={dictionary.module_1.safetyPolicy.tabs.signatures}
+                value='approvals'
+              />
+            </TabList>
+
+            <form onSubmit={handleSubmit(onSubmit)} className='grid grid-cols-1 gap-5 p-6 w-full'>
+              <CardContent>
+                {/* التاب الأول: المعلومات الأساسية */}
+                <TabPanel value='basic'>
+                  <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+                    {/* رقم السياسة */}
+                    <Controller
+                      name='policyNumber'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          {...field}
+                          value={field.value ?? ''}
+                          fullWidth
+                          label={dictionary['module_1'].safetyPolicy.policyNumber}
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                        />
+                      )}
+                    />
+
+                    {/* الإصدار */}
+                    <Controller
+                      name='version'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          {...field}
+                          value={field.value ?? ''}
+                          fullWidth
+                          label={dictionary['module_1'].safetyPolicy.version}
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                        />
+                      )}
+                    />
+
+                    {/* تاريخ التفعيل */}
+                    <Controller
+                      name='effectiveDate'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <AppReactDatepicker
+                          selected={field.value ? new Date(field.value) : null}
+                          onChange={date => field.onChange(date?.toISOString())}
+                          customInput={
+                            <TextField
+                              fullWidth
+                              label={dictionary['module_1'].safetyPolicy.effectiveDate}
+                              error={!!fieldState.error}
+                              helperText={fieldState.error?.message}
+                            />
+                          }
+                        />
+                      )}
+                    />
+
+                    {/* تاريخ المراجعة */}
+                    <Controller
+                      name='reviewDate'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <AppReactDatepicker
+                          selected={field.value ? new Date(field.value) : null}
+                          onChange={date => field.onChange(date?.toISOString())}
+                          customInput={
+                            <TextField
+                              fullWidth
+                              label={dictionary['module_1'].safetyPolicy.reviewDate}
+                              error={!!fieldState.error}
+                              helperText={fieldState.error?.message}
+                            />
+                          }
+                        />
+                      )}
+                    />
+
+                    {/* الحالة */}
+                    <Controller
+                      name='status'
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          {...field}
+                          select
+                          fullWidth
+                          value={field.value ?? ''}
+                          label={dictionary['module_1'].safetyPolicy.status}
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                        >
+                          <MenuItem value='Draft'>{dictionary['module_1'].safetyPolicy.statusDraft}</MenuItem>
+                          <MenuItem value='Active'>{dictionary['module_1'].safetyPolicy.statusActive}</MenuItem>
+                        </TextField>
+                      )}
+                    />
+
+                    {/* القسم المسؤول */}
+                    <Controller
+                      name='ownerDepartmentId'
+                      control={control}
+                      render={({ field: { onChange, value, ...field }, fieldState }) => {
+                        const selectedDepartment = depsOptions?.find((dep: any) => dep.id === value) || null
+
+                        return (
+                          <Autocomplete
+                            {...field}
+                            options={depsOptions || []}
+                            getOptionKey={option => option.id}
+                            getOptionLabel={option => (locale === 'ar' ? option.nameAr || '' : option.name || '')}
+                            isOptionEqualToValue={(option, val) => option.id === val.id}
+                            value={selectedDepartment}
+                            onChange={(_, newValue) => {
+                              onChange(newValue ? newValue.id : '')
+                            }}
+                            renderInput={params => (
+                              <TextField
+                                {...params}
+                                fullWidth
+                                label={dictionary['register'].department}
+                                placeholder={locale === 'ar' ? 'اختر القسم' : 'Select department'}
+                                error={!!fieldState.error}
+                                helperText={fieldState.error?.message}
+                              />
+                            )}
+                          />
+                        )
+                      }}
+                    />
+
+                    {/* رفع ملف الـ PDF */}
+                    <div className='md:col-span-2'>
+                      <Controller
+                        name='pdfUrl'
+                        key='pdf-uploader-field'
+                        control={control}
+                        render={({ field, fieldState }) => {
+                          const currentValue = field.value ?? getValues('pdfUrl')
+
+                          const displayValue =
+                            typeof currentValue === 'string' &&
+                            currentValue !== '' &&
+                            currentValue.startsWith('http') === false
+                              ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${currentValue}`
+                              : currentValue
+
+                          return (
+                            <GlobalFileUploader
+                              value={displayValue}
+                              onChange={field.onChange}
+                              acceptType='pdf'
+                              label={dictionary['module_1'].safetyPolicy.policyPdf}
+                              error={fieldState.error?.message}
+                            />
+                          )
+                        }}
+                      />
+                    </div>
+                  </div>
+                </TabPanel>
+
+                <TabPanel value='sections'>
+                  <div className='grid grid-cols-1 gap-6'>
+                    {sectionFields.map((fieldItem: any, index) => {
+                      const originalTitle = originalSections[index]?.title || fieldItem.title
+                      const baseName = toCamelCase(originalTitle)
+                      const key = fieldItem.id
+
+                      return (
+                        <div
+                          key={key}
+                          className='p-4 border rounded-lg bg-[var(--mui-palette-action-hover)] grid grid-cols-1 md:grid-cols-2 gap-4 relative group'
+                        >
+                          {/* زر حذف القسم */}
+                          <Button
+                            variant='text'
+                            color='error'
+                            size='small'
+                            className='absolute top-2 left-2 min-w-fit p-1'
+                            onClick={() => handleDeleteSection(index)}
+                          >
+                            <i className='ri-delete-bin-line text-lg' />
+                          </Button>
+
+                          <div className='md:col-span-2 font-bold text-[var(--mui-palette-primary-main)] pl-8'>
+                            {dictionary['module_1']?.safetyPolicy?.fields[
+                              baseName as keyof typeof dictionary.module_1.safetyPolicy.fields
+                            ] || originalTitle}
+                          </div>
+
+                          <Controller
+                            name={`sections.${index}.contentAr` as any}
+                            control={control}
+                            defaultValue={fieldItem.contentAr || ''}
+                            render={({ field, fieldState }) => (
+                              <TextField
+                                {...field}
+                                fullWidth
+                                value={field.value ?? ''}
+                                multiline
+                                rows={2}
+                                label={dictionary['shared']?.DescriptionAr}
+                                error={!!fieldState.error}
+                                helperText={fieldState.error?.message}
+                              />
+                            )}
+                          />
+
+                          <Controller
+                            name={`sections.${index}.content` as any}
+                            control={control}
+                            defaultValue={fieldItem.content || ''}
+                            render={({ field, fieldState }) => (
+                              <TextField
+                                {...field}
+                                fullWidth
+                                value={field.value ?? ''}
+                                multiline
+                                rows={2}
+                                label={dictionary['shared']?.DescriptionEn}
+                                error={!!fieldState.error}
+                                helperText={fieldState.error?.message}
+                              />
+                            )}
+                          />
+
+                          {/* المرفقات والرفع من المكتبة */}
+                          <div className='md:col-span-2'>
+                            <div className='flex items-center gap-2 mt-2'>
+                              <div className='flex-1'>
+                                <Controller
+                                  name={`sections.${index}.attachments` as any}
+                                  control={control}
+                                  defaultValue={fieldItem.attachments || ''}
+                                  render={({ field }) => (
+                                    <GlobalFileUploader
+                                      value={
+                                        fieldItem.attachments
+                                          ? `${(fieldItem.attachments.startsWith('http') ? '' : process.env.NEXT_PUBLIC_DATABASE_URL) + fieldItem.attachments}`
+                                          : fieldItem.attachments
+                                      }
+                                      onChange={newFile => {
+                                        field.onChange(newFile)
+
+                                        if (attachedFiles[baseName]) {
+                                          setAttachedFiles((prev: any) => {
+                                            const next = { ...prev }
+
+                                            delete next[baseName]
+
+                                            return next
+                                          })
+                                        }
+                                      }}
+                                      label={dictionary['module_1']?.safetyPolicy?.fields?.uploadFile}
+                                      acceptType='all'
+                                    />
+                                  )}
+                                />
+                              </div>
+                              <Button
+                                variant='outlined'
+                                size='small'
+                                startIcon={<i className='ri-book-open-line' />}
+                                onClick={() => openPickerFor(baseName)}
+                                sx={{ mt: '24px', whiteSpace: 'nowrap', borderRadius: 1 }}
+                              >
+                                من المكتبة
+                              </Button>
+                            </div>
+
+                            {/* عرض الملف المرفق المختار من المكتبة */}
+                            {attachedFiles[baseName] && (
+                              <div className='flex items-center gap-2 mt-1 p-2 rounded bg-[var(--mui-palette-action-hover)] border'>
+                                <i className='ri-file-line text-primary' />
+                                <Typography variant='caption' className='flex-1 truncate'>
+                                  {attachedFiles[baseName].fileName}
+                                </Typography>
+                                <i
+                                  className='ri-close-line text-error cursor-pointer'
+                                  onClick={() =>
+                                    setAttachedFiles((prev: any) => {
+                                      const next = { ...prev }
+
+                                      delete next[baseName]
+
+                                      return next
+                                    })
+                                  }
+                                />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </TabPanel>
+
+                <TabPanel value='approvals'>
+                  <div className='grid grid-cols-1 gap-5'>
+                    {approvalFields.map((appField: any, index) => {
+                      const originalApproverTitle = originalApprovals[index]?.approverTitle || appField.approverTitle
+                      const key = toCamelCase(originalApproverTitle || '')
+                      const keyId = appField.id
+
+                      return (
+                        <div key={keyId} className='p-4 border border-dashed rounded-lg space-y-4 relative group'>
+                          {/* زر حذف الموافقة */}
+                          <Button
+                            variant='text'
+                            color='error'
+                            size='small'
+                            className='absolute top-2 left-2 min-w-fit p-1'
+                            onClick={() => handleDeleteApproval(index)}
+                          >
+                            <i className='ri-delete-bin-line text-lg' />
+                          </Button>
+
+                          {/* عنوان القسم */}
+                          <Typography variant='h6' color='primary' className='mb-2 pl-8'>
+                            {dictionary['module_1']?.safetyPolicy?.fields[
+                              key as keyof typeof dictionary.module_1.safetyPolicy.fields
+                            ] || originalApproverTitle}
+                          </Typography>
+
+                          {/* حقل الاسم */}
+                          <Controller
+                            name={`approvals.${index}.approverName` as any}
+                            control={control}
+                            defaultValue={appField.approverName || ''}
+                            render={({ field, fieldState }) => (
+                              <TextField
+                                {...field}
+                                fullWidth
+                                label={dictionary['module_1']?.safetyPolicy?.approverName}
+                                error={!!fieldState.error}
+                                helperText={fieldState.error?.message}
+                              />
+                            )}
+                          />
+
+                          {/* حقل الوظيفة / الدور */}
+                          <Controller
+                            name={`approvals.${index}.approverRole` as any}
+                            control={control}
+                            defaultValue={appField.approverRole || ''}
+                            render={({ field, fieldState }) => (
+                              <Autocomplete
+                                fullWidth
+                                options={rolesOptions || []}
+                                getOptionLabel={option => (typeof option === 'string' ? option : option.name || '')}
+                                value={rolesOptions.find((r: any) => r.name === field.value) || field.value || null}
+                                freeSolo
+                                renderOption={(props, option) => (
+                                  <li {...props} key={option.id || option.name}>
+                                    {option.name}
+                                  </li>
+                                )}
+                                onChange={(_, data) => {
+                                  const role = typeof data === 'string' ? { name: data } : data
+
+                                  if (role.name) field.onChange(role.name)
+                                  setValue(`approvals.${index}.approverRoleAr`, role.name, { shouldValidate: true })
+                                }}
+                                renderInput={params => (
+                                  <TextField
+                                    {...params}
+                                    label={dictionary['module_1']?.safetyPolicy?.chooseJob}
+                                    error={!!fieldState.error}
+                                    helperText={fieldState.error?.message}
+                                  />
+                                )}
+                              />
+                            )}
+                          />
+
+                          {/* حقل التوقيع الإلكتروني */}
+                          <Controller
+                            name={`approvals.${index}.signatureImageBase64` as any}
+                            control={control}
+                            defaultValue={appField.signatureImageBase64 || ''}
+                            render={({ field, fieldState }) => {
+                              const existingImageUrl = watch(`approvals.${index}.signatureImageUrl` as any)
+
+                              return (
+                                <div className='space-y-2'>
+                                  <Typography variant='caption' sx={{ mb: 1, display: 'block' }}>
+                                    {dictionary['module_1']?.safetyPolicy?.signature}
+                                  </Typography>
+
+                                  {existingImageUrl && (
+                                    <div className='mb-2 p-2 border rounded bg-gray-50/50 max-w-xs'>
+                                      <Typography
+                                        variant='overline'
+                                        color='textSecondary'
+                                        display='block'
+                                        sx={{ mb: 0.5 }}
+                                      >
+                                        {dictionary['module_1']?.safetyPolicy?.currentSignature}:
+                                      </Typography>
+                                      <img
+                                        src={existingImageUrl}
+                                        alt='Current Signature'
+                                        className='object-contain bg-white border p-1 rounded'
+                                        style={{ maxHeight: '80px', display: 'block' }}
+                                      />
+                                    </div>
+                                  )}
+
+                                  <SignaturePadField
+                                    value={field.value}
+                                    onChange={data => {
+                                      field.onChange(data)
+                                      setValue(`approvals.${index}.biometricData` as any, data)
+                                    }}
+                                  />
+
+                                  {fieldState.error && (
+                                    <FormHelperText error>{fieldState.error.message}</FormHelperText>
+                                  )}
+                                </div>
+                              )
+                            }}
+                          />
+                        </div>
+                      )
+                    })}
+                  </div>
+                </TabPanel>
+              </CardContent>
+
+              <div className='flex justify-end gap-2 mt-4 border-t pt-4'>
+                <Button variant='outlined' onClick={handleClose}>
+                  إلغاء
+                </Button>
+                <Button variant='contained' type='submit' disabled={isSubmitting}>
+                  {isSubmitting ? 'جاري الحفظ...' : 'حفظ التعديلات'}
+                </Button>
+              </div>
+            </form>
+          </TabContext>
+        </DialogContent>
+      </div>
+
+      <LibraryPickerModal
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onSelect={handlePickerSelect}
+        sourceModule='SafetyPolicy'
+      />
+    </Dialog>
+  )
+}
+
+const SafetyPolicyFormTabs = ({
+  open,
+  setOpen,
+  refetch,
+  policyId,
+  depsOptions,
+  rolesOptions,
+  mode = 'edit'
+}: SafetyPolicyFormTabsProps) => {
+  const isView = mode === 'view'
+
+  return (
+    <>
+      {isView ? (
+        <AddSafetyPolicy
+          open={open}
+          setOpen={setOpen}
+          refetch={refetch}
+          policyId={policyId}
+          depsOptions={depsOptions}
+          rolesOptions={rolesOptions}
+        />
+      ) : (
+        <EditSafetyPolicy
+          open={open}
+          setOpen={setOpen}
+          refetch={refetch}
+          policyId={policyId}
+          depsOptions={depsOptions}
+          rolesOptions={rolesOptions}
+        />
+      )}
+    </>
   )
 }
 
