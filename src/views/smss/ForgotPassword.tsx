@@ -80,7 +80,7 @@ const Login = ({ mode }: { mode: Mode }) => {
   const onSubmit: SubmitHandler<FormData> = async (data: FormData) => {}
 
   return (
-    <div className='flex bs-full justify-center bg-[var(--c1-bg-color)]'>
+    <div className='flex bs-full min-bs-dvh max-bs-dvh overflow-hidden justify-center bg-[var(--c1-bg-color)]'>
       <div
         className={classnames(
           'flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:!min-is-[unset] ',
@@ -111,8 +111,11 @@ const Login = ({ mode }: { mode: Mode }) => {
           </div>
         </div>
       </div>
-      <div className='flex justify-center flex-1 items-center bs-full  !min-is-full p-6 md:!min-is-[unset] md:p-12 '>
-        <div className='flex flex-col gap-5 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset]'>
+      <div className='flex justify-center flex-1 bs-full !min-is-full p-6 md:!min-is-[unset] md:p-12 overflow-y-auto'>
+        <div className='flex flex-col gap-5 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] my-auto'>
+          <div>
+            <Logo width={300} height={200} />
+          </div>
           <div>
             <Typography variant='h4'>{dictionary['forgotPassword'].title} 🔒</Typography>
             <Typography className='mbs-1'>{dictionary['forgotPassword'].description}</Typography>

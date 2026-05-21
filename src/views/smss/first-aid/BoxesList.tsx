@@ -37,7 +37,9 @@ import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 
 import type { FirstAidBox } from '@/services/firstAidService'
-import { getBoxesPaged, deleteBox } from '@/services/firstAidService'
+import { getBoxesPaged, deleteBox, getBox } from '@/services/firstAidService'
+import EditBoxDialog from './EditBoxDialog'
+import BoxExportDialog from './BoxExportDialog'
 
 const DebouncedInput = ({
   value: initialValue,
@@ -99,6 +101,10 @@ const BoxesList = () => {
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [totalCount, setTotalCount] = useState(0)
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
+  const [editBoxId, setEditBoxId] = useState<string | null>(null)
+  const [exportDialogOpen, setExportDialogOpen] = useState(false)
+  const [exportBox, setExportBox] = useState<FirstAidBox | null>(null)
 
   const loadBoxes = useCallback(() => {
     const isActive = activeFilter === 'active' ? true : activeFilter === 'inactive' ? false : undefined
@@ -195,11 +201,26 @@ const BoxesList = () => {
             >
               <i className='ri-eye-line text-[20px]' />
             </IconButton>
+            <IconButton
+              className='text-secondary'
+              size='small'
+              title={dictionary['shared'].Export}
+              onClick={async () => {
+                const fullBox = await getBox(row.original.id)
+                setExportBox(fullBox)
+                setExportDialogOpen(true)
+              }}
+            >
+              <i className='ri-printer-line text-[20px]' />
+            </IconButton>
             {canEditBox && (
               <IconButton
                 className='text-warning'
                 size='small'
-                onClick={() => router.push(`/${locale}/first-aid/boxes/${row.original.id}/edit`)}
+                onClick={() => {
+                  setEditBoxId(row.original.id)
+                  setEditDialogOpen(true)
+                }}
               >
                 <i className='ri-edit-box-line text-[20px]' />
               </IconButton>
@@ -382,19 +403,50 @@ const BoxesList = () => {
         </div>
       </div>
 
+      <BoxExportDialog
+        open={exportDialogOpen}
+        box={exportBox}
+        onClose={() => {
+          setExportDialogOpen(false)
+          setExportBox(null)
+        }}
+      />
+
+      <EditBoxDialog
+        open={editDialogOpen}
+        id={editBoxId}
+        onClose={() => {
+          setEditDialogOpen(false)
+          setEditBoxId(null)
+        }}
+        onSuccess={loadBoxes}
+      />
+
       {/* Hidden print-friendly content for
        */}
       <div style={{ position: 'absolute', left: '-9999px', top: 0, overflow: 'hidden', height: 0 }}>
         <div ref={printRef} style={{ width: '100%', direction: locale === 'ar' ? 'rtl' : 'ltr', padding: '20px', fontFamily: 'Cairo, sans-serif', boxSizing: 'border-box' }}>
           <style>{`html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box; }`}</style>
-          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div>
-              <h2 style={{ margin: 0, color: '#32475c', fontSize: '22px', fontWeight: 700 }}>{t.boxes.title}</h2>
-              <p style={{ margin: '6px 0 0', color: '#666', fontSize: '14px' }}>
+          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {/* Logo + brand */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <img src='/images/logos/SSMS_Logo.png' alt='Logo' style={{ height: '50px', width: 'auto' }} />
+              <div style={{ width: '2px', height: '48px', background: '#32475c', margin: '0 4px' }} />
+              <div>
+                <p style={{ margin: 0, fontWeight: 900, color: '#32475c', fontSize: '18px', lineHeight: '1' }}>EHSS</p>
+                <p style={{ margin: 0, color: '#666', fontSize: '12px', fontWeight: 600 }}>
+                  {locale === 'ar' ? 'نظام إدارة السلامة الذكي' : 'Safety Management Smart System'}
+                </p>
+              </div>
+            </div>
+            {/* Title + date + count */}
+            <div style={{ textAlign: locale === 'ar' ? 'left' : 'right' }}>
+              <p style={{ margin: 0, fontWeight: 800, color: '#000', fontSize: '15px' }}>{t.boxes.title}</p>
+              <p style={{ margin: '4px 0 0', color: '#666', fontSize: '13px' }}>
                 {new Date().toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
+              <p style={{ margin: '2px 0 0', color: '#888', fontSize: '12px' }}>{`${t.boxes.list_title} — ${totalCount}`}</p>
             </div>
-            <p style={{ margin: 0, color: '#888', fontSize: '13px' }}>{`${t.boxes.list_title} — ${totalCount}`}</p>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '15px', tableLayout: 'fixed' }}>
             <thead>

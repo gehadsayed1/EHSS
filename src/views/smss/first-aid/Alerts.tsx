@@ -349,7 +349,7 @@ const Alerts = () => {
                       elementProps={{
                         variant: 'outlined',
                         color: 'secondary',
-                        startIcon: <i className='ri-upload-2-line' />,
+                        startIcon: <i className='ri-printer-line' />,
                         className: 'min-w-[120px]',
                         children: dictionary['shared'].Export
                       }}
@@ -439,14 +439,26 @@ const Alerts = () => {
       <div style={{ position: 'absolute', left: '-9999px', top: 0, overflow: 'hidden', height: 0 }}>
         <div ref={printRef} style={{ width: '100%', direction: locale === 'ar' ? 'rtl' : 'ltr', padding: '20px', fontFamily: 'Cairo, sans-serif', boxSizing: 'border-box' }}>
           <style>{`html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box; }`}</style>
-          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div>
-              <h2 style={{ margin: 0, color: '#32475c', fontSize: '22px', fontWeight: 700 }}>{t.alerts.title}</h2>
-              <p style={{ margin: '6px 0 0', color: '#666', fontSize: '14px' }}>
+          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {/* Logo + brand */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <img src='/images/logos/SSMS_Logo.png' alt='Logo' style={{ height: '50px', width: 'auto' }} />
+              <div style={{ width: '2px', height: '48px', background: '#32475c', margin: '0 4px' }} />
+              <div>
+                <p style={{ margin: 0, fontWeight: 900, color: '#32475c', fontSize: '18px', lineHeight: '1' }}>EHSS</p>
+                <p style={{ margin: 0, color: '#666', fontSize: '12px', fontWeight: 600 }}>
+                  {locale === 'ar' ? 'نظام إدارة السلامة الذكي' : 'Safety Management Smart System'}
+                </p>
+              </div>
+            </div>
+            {/* Title + date + count */}
+            <div style={{ textAlign: locale === 'ar' ? 'left' : 'right' }}>
+              <p style={{ margin: 0, fontWeight: 800, color: '#000', fontSize: '15px' }}>{t.alerts.title}</p>
+              <p style={{ margin: '4px 0 0', color: '#666', fontSize: '13px' }}>
                 {new Date().toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
+              <p style={{ margin: '2px 0 0', color: '#888', fontSize: '12px' }}>{`${t.alerts.list_title} — ${totalCount}`}</p>
             </div>
-            <p style={{ margin: 0, color: '#888', fontSize: '13px' }}>{`${t.alerts.list_title} — ${totalCount}`}</p>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '15px', tableLayout: 'fixed' }}>
             <thead>

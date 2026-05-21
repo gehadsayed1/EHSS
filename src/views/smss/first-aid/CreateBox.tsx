@@ -11,7 +11,6 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
 import TextField from '@mui/material/TextField'
-import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
@@ -27,6 +26,7 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import { generateBoxNumber, createBox } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { getUsers, type User } from '@/services/usersService'
+import SearchableSelect from './SearchableSelect'
 
 const createBoxSchema = (t: any) =>
   v.object({
@@ -164,20 +164,17 @@ const CreateBox = () => {
                     name='locationId'
                     control={control}
                     render={({ field }) => (
-                      <TextField
-                        select
-                        fullWidth
+                      <SearchableSelect
+                        options={sites.map(s => ({
+                          value: s.id,
+                          label: locale === 'ar' ? (s.nameAr || s.name) : s.name
+                        }))}
+                        value={field.value}
+                        onChange={field.onChange}
                         label={t.boxes.fields.location}
                         error={!!errors.locationId}
                         helperText={errors.locationId?.message}
-                        {...field}
-                      >
-                        {sites.map(s => (
-                          <MenuItem key={s.id} value={s.id}>
-                            {locale === 'ar' ? (s.nameAr || s.name) : s.name}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                      />
                     )}
                   />
 
@@ -185,20 +182,17 @@ const CreateBox = () => {
                     name='responsibleUserId'
                     control={control}
                     render={({ field }) => (
-                      <TextField
-                        select
-                        fullWidth
+                      <SearchableSelect
+                        options={users.map(e => ({
+                          value: e.id,
+                          label: locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName
+                        }))}
+                        value={field.value}
+                        onChange={field.onChange}
                         label={t.boxes.fields.responsible_user}
                         error={!!errors.responsibleUserId}
                         helperText={errors.responsibleUserId?.message}
-                        {...field}
-                      >
-                        {users.map(e => (
-                          <MenuItem key={e.id} value={e.id}>
-                            {locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                      />
                     )}
                   />
 
@@ -224,19 +218,7 @@ const CreateBox = () => {
             {/* Items Card */}
             <Card sx={{ boxShadow: 0 }}>
               <CardContent>
-                <div className='flex justify-between items-center mb-4'>
-                  <Typography variant='h6'>{t.items.list_title}</Typography>
-                  <Button
-                    variant='outlined'
-                    size='small'
-                    startIcon={<Plus size={16} />}
-                    onClick={() =>
-                      append({ name: '', nameAr: '', requiredQuantity: 1, availableQuantity: 1, expiryDate: '' })
-                    }
-                  >
-                    {t.items.actions.add}
-                  </Button>
-                </div>
+                <Typography variant='h6' className='mb-4'>{t.items.list_title}</Typography>
 
                 <div className='flex flex-col gap-4'>
                   {fields.map((field, index) => (
@@ -329,6 +311,19 @@ const CreateBox = () => {
                       </div>
                     </div>
                   ))}
+                </div>
+
+                <div className='mt-4'>
+                  <Button
+                    variant='outlined'
+                    size='small'
+                    startIcon={<Plus size={16} />}
+                    onClick={() =>
+                      append({ name: '', nameAr: '', requiredQuantity: 1, availableQuantity: 1, expiryDate: '' })
+                    }
+                  >
+                    {t.items.actions.add}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
