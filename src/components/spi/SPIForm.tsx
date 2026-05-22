@@ -68,7 +68,7 @@ const SPIForm = ({ dictionary, formulaDescription, fields, dateRangeField, dateR
     )
   )
 
-  const { control, handleSubmit, formState: { errors }, setValue } = useForm({
+  const { control, handleSubmit, formState: { errors }, setValue } = useForm<Record<string, any>>({
     resolver: valibotResolver(schema),
     defaultValues: fields.reduce((acc, f) => ({ ...acc, [f.name]: '' }), {})
   })
@@ -92,7 +92,7 @@ const SPIForm = ({ dictionary, formulaDescription, fields, dateRangeField, dateR
         }, {} as Record<string, any>)
       }
       if (dateRangeField && calcMode === 'auto' && calculatedValue !== null) {
-        parsed[dateRangeField as keyof SPIFormInputs] = calculatedValue as any
+        ;(parsed as any)[dateRangeField] = calculatedValue
       }
       await onSubmit(parsed)
     },
@@ -103,7 +103,7 @@ const SPIForm = ({ dictionary, formulaDescription, fields, dateRangeField, dateR
     <form onSubmit={handleSubmit(onSubmitForm)} noValidate>
       <Grid container spacing={2}>
         {fields.map(field => (
-          <Grid item xs={12} sm={6} key={field.name}>
+          <Grid size={{ xs: 12, sm: 6 }} key={field.name}>
             {field.name === dateRangeField ? (
               <>
                 <Box className='mb-1.5'>

@@ -69,7 +69,7 @@ const SPIDashboard = () => {
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
 
           return (
-            <Grid item xs={12} sm={6} lg={3} key={mod.type}>
+            <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={mod.type}>
               <Card
                 className='cursor-pointer hover:shadow-lg transition-shadow'
                 onClick={() => router.push(`/${locale}${mod.route}`)}
@@ -107,7 +107,7 @@ const SPIDashboard = () => {
           )
         })}
 
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <Card>
             <CardContent>
               <Typography variant='subtitle2' className='mb-3 text-textSecondary'>

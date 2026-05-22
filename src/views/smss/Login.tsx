@@ -132,8 +132,12 @@ const Login = ({ mode }: { mode: Mode }) => {
       let redirectURL: string
 
       if (redirectTo && redirectTo.startsWith(`/${localeValue}/`) && redirectTo.length > `/${localeValue}/`.length) {
-        // Valid custom redirect URL
-        redirectURL = redirectTo
+        // Normalize legacy dashboard callbackUrl to landing
+        if (redirectTo === `/${localeValue}/dashboards/dashboard`) {
+          redirectURL = `/${localeValue}/dashboards/landing`
+        } else {
+          redirectURL = redirectTo
+        }
       } else if (localeValue && (localeValue === 'en' || localeValue === 'ar')) {
         // Fallback to landing page with validated locale
         redirectURL = `/${localeValue}/dashboards/landing`
