@@ -660,6 +660,46 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               color: MENU_COLORS.pink
             }
           ]
+        },
+
+        // SPI — Service Performance Indicators
+        {
+          label: (dictionary['navigation'] as any)?.spi_title || 'Service Performance Indicators',
+          icon: 'ri-donut-chart-line',
+          color: MENU_COLORS.purple,
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.spi_dashboard || 'SPI Dashboard',
+              href: '/spi',
+              icon: 'ri-dashboard-line',
+              color: MENU_COLORS.purple,
+              exactMatch: true
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_accidentRate || 'Accident Rate',
+              href: '/spi/accident-rate',
+              icon: 'ri-bar-chart-line',
+              color: MENU_COLORS.purple
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_ltir || 'LTIR',
+              href: '/spi/ltir',
+              icon: 'ri-health-book-line',
+              color: MENU_COLORS.purple
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_ltifr || 'LTIFR',
+              href: '/spi/ltifr',
+              icon: 'ri-line-chart-line',
+              color: MENU_COLORS.purple
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_accidentCostRate || 'Accident Cost Rate',
+              href: '/spi/accident-cost-rate',
+              icon: 'ri-money-dollar-circle-line',
+              color: MENU_COLORS.purple
+            }
+          ]
         }
       ]
     }

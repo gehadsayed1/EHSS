@@ -504,8 +504,41 @@ export const ENDPOINT_PATHS = {
     }
   },
 
+  // ── Accident Rate (standalone, used by safety components) ────────────────
   accidentRate: {
+    /** POST /AccidentRate/calculate */
     calculate: '/AccidentRate/calculate'
+  },
+
+  // ── SPI Module ──────────────────────────────────────────────────────────────
+  // SOURCE OF TRUTH for all /SPI/* endpoints.
+  spi: {
+    /** POST /SPI/accident-rate/calculate */
+    accidentRateCalculate: '/SPI/accident-rate/calculate',
+
+    /** POST /SPI/ltir/calculate */
+    ltirCalculate: '/SPI/ltir/calculate',
+
+    /** POST /SPI/ltifr/calculate */
+    ltifrCalculate: '/SPI/ltifr/calculate',
+
+    /** POST /SPI/accident-cost-rate/calculate */
+    accidentCostRateCalculate: '/SPI/accident-cost-rate/calculate',
+
+    /** GET /SPI/history */
+    history: '/SPI/history',
+
+    /** GET /SPI/history/{type} */
+    historyByType: (type: string) => `/SPI/history/${type}`,
+
+    /** POST /SPI/history */
+    saveHistory: '/SPI/history',
+
+    /** DELETE /SPI/history/{id} */
+    deleteHistory: (id: string) => `/SPI/history/${id}`,
+
+    /** GET /SPI/statistics */
+    statistics: '/SPI/statistics'
   },
 
   // ── Evacuation Module ────────────────────────────────────────────────────────
