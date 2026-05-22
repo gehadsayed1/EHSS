@@ -53,7 +53,7 @@ const schema = object({
   email: pipe(string(), minLength(1, 'This field is required'), email('Please enter a valid email address'))
 })
 
-const Login = ({ mode }: { mode: Mode }) => {
+const Forgetpassword = ({ mode }: { mode: Mode }) => {
   let dictionary = useDictionary()
   const { lang: locale } = useParams()
 
@@ -147,4 +147,4 @@ const Login = ({ mode }: { mode: Mode }) => {
   )
 }
 
-export default Login
+export default Forgetpassword

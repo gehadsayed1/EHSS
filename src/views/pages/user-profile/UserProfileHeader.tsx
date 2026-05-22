@@ -38,6 +38,7 @@ const UserProfileHeader = ({ user, data }: { user?: any; data?: ProfileHeaderTyp
   }
 
   const displayUser = user || fallbackUser
+
   const userRoles = displayUser.roles && displayUser.roles.length > 0 ? displayUser.roles : fallbackUser.roles
 
   const currentGender = displayUser.gender || 'Male'

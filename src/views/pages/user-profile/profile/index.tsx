@@ -15,7 +15,7 @@ import type { TasksType } from '@/types/smss/userProfileTypes'
 import CorrectiveActionsListView from '@/views/incidents/actions/CorrectiveActionsListView'
 import Corrector from '@/views/smss/module2/inspections/inspection-corrective-actions/Corrector'
 
-const ProfileTab = ({ data, locale }: { data?: ProfileTabType; locale?: string }) => {
+const ProfileTab = ({ data, locale }: { data?: any; locale?: string }) => {
   const tasksDummy: TasksType[] = [
     {
       id: 1,

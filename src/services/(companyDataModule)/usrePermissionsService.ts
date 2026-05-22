@@ -18,6 +18,11 @@ export const usersService = {
     const { data } = await axiosInstance.patch(`${API_BASE_URL_Users}/${id}/deactivate`, { id })
 
     return data
+  },
+  deleteUser: async (id: any) => {
+    const { data } = await axiosInstance.delete(`${API_BASE_URL_Users}/${id}`)
+
+    return data
   }
 }
 

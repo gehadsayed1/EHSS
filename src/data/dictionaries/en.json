@@ -1,4 +1,5 @@
 {
+  "lang": "en",
   "navigation": {
     "companyGlobalDashboard": "Company Statistics",
     "companyProfile": "Company Profile",
@@ -1811,6 +1812,9 @@
       }
     },
     "usersPermissions": {
+      "titlePage": "Users",
+      "list_title": "Users List",
+      "searchUsers": "Search Users",
       "site": "Site",
       "status": "User Status",
       "activate": "Activate User",
@@ -1827,6 +1831,9 @@
       "resetBtn": "Reset Permissions",
       "cancelBtn": "Cancel",
       "saveBtn": "Save Changes",
+      "editRoles": "Edit User Roles",
+      "deleteUser": "Remove User",
+      "deleteUserDesc": "Are you sure you want to remove user ?",
       "legend": {
         "role": "In Role",
         "custom": "Custom Addition",
@@ -1927,6 +1934,22 @@
           "Sign": "Sign",
           "Comment": "Comment"
         }
+      },
+      "rolesDialog": {
+        "title": "Update User Roles",
+        "description": "Manage roles assigned to the user: ",
+        "selectLabel": "User Roles",
+        "placeholder": "Select Roles",
+        "requiredError": "You must select at least one role",
+        "submit": "Save Changes",
+        "cancel": "Cancel",
+        "successMessage": "Roles updated successfully",
+        "roles": {
+          "Admin": "Admin",
+          "External": "External",
+          "Manager": "Manager",
+          "Employee": "Employee"
+        }
       }
     }
   },
@@ -1950,6 +1973,7 @@
     "training_certificates": "Training Certificates"
   },
   "userSettings": {
+    "updateUserTitle": "Update User Settings",
     "account_settings": "Account Settings",
     "account": "Account",
     "security": "Security",

@@ -3,7 +3,7 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
 
 // TanStack Table Imports
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 import {
   createColumnHelper,
@@ -38,6 +38,8 @@ import {
 import classNames from 'classnames'
 import { Trash2, UserPlus, FileText, Download } from 'lucide-react'
 
+import { useSelector } from 'react-redux'
+
 import tableStyles from '@core/styles/table.module.css'
 
 // Custom Project Components & Contexts
@@ -58,6 +60,10 @@ import { userPermissionService, usersService } from '@/services/(companyDataModu
 import type { User } from '@/types/smss/companyDataModule/userPermissionsTypes'
 import UpdateUserPermissionDialog from './UpdateUserPermissionDialog'
 import { getRoles } from '@/services/rolesService'
+import { UpdateUser } from './UpdateUser'
+import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
+import { useAppPermission } from '@/hooks/usePermissions'
+import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 
 // --- Table Configurations ---
 
@@ -116,6 +122,7 @@ const UsersTableList = () => {
   const { settings } = useSettings()
   const params = useParams()
   const { lang: locale } = params
+  const router = useRouter()
 
   const {
     data,
@@ -127,11 +134,28 @@ const UsersTableList = () => {
   } = useGlobalSearch<User, any>(usersService.getPagedUsers, {
     Page: 1,
     PageSize: 10,
-    SortBy: 'id',
-    SortOrder: 'desc'
+    SortBy: 'createdAt',
+    SortOrder: 'asc'
   })
 
   const [allPermissions, setAllPermissions] = useState<string[]>([])
+  const { hasPermission, permissions: userPermissionsArray } = useAppPermission()
+
+  const currentUser = useSelector(selectCurrentUser)
+
+  let isAdmin = currentUser?.roles?.includes('Admin')
+
+  const [Options, setOptions] = useState<{
+    departments: any
+    sites: any
+    roles: any
+    employeesIds: any
+  }>({
+    departments: [],
+    sites: [],
+    roles: [],
+    employeesIds: []
+  })
 
   useEffect(() => {
     const fetchAllPerms = async () => {
@@ -157,9 +181,9 @@ const UsersTableList = () => {
         header: t.table.fullName,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <Avatar src={row.original.fullName} alt={row.original.fullName} sx={{ width: 35, height: 35 }}>
+            {/* <Avatar src={row.original.fullName} alt={row.original.fullName} sx={{ width: 35, height: 35 }}>
               {(locale == 'ar' ? row.original.fullNameAr?.charAt(0) : row.original.fullName?.charAt(0)) || 'U'}
-            </Avatar>
+            </Avatar> */}
 
             <div className='flex flex-col'>
               <Typography className='font-medium text-primary leading-none' variant='body2'>
@@ -222,19 +246,22 @@ const UsersTableList = () => {
 
       /* ================= ACTIONS ================= */
 
-      columnHelper.accessor('id', {
+      {
+        id: 'actions',
         header: t.table.actions,
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
-            {/* EDIT */}
-
-            <Tooltip title={tUserPerm.editPermissions}>
+            {/* EDIT PERMISSIONS */}
+            {/* EDIT PERMISSIONS */}
+            <Tooltip title={isAdmin ? tUserPerm.editPermissions : ''}>
               <span>
                 <OpenDialogOnElementClick
                   element={IconButton}
                   elementProps={{
                     size: 'small',
                     className: 'text-primary',
+
+                    disabled: !isAdmin,
                     children: <i className='ri-shield-user-line' />
                   }}
                   dialogProps={{
@@ -248,7 +275,29 @@ const UsersTableList = () => {
               </span>
             </Tooltip>
 
-            {/* ACTIVATE */}
+            {/* EDIT ROLES */}
+            <Tooltip title={isAdmin ? dictionary.userSettings.updateUserTitle : ''}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-primary',
+
+                    disabled: !isAdmin,
+                    children: <i className='ri-user-settings-line' />
+                  }}
+                  dialog={UpdateUser}
+                  dialogProps={{
+                    userData: row.original,
+                    options: Options,
+                    refetch: refetch
+                  }}
+                />
+              </span>
+            </Tooltip>
+
+            {/* ACTIVATE / DEACTIVATE */}
             <Tooltip title={row.original.isActive ? tUserPerm.deactivate : tUserPerm.activate}>
               <span>
                 <OpenDialogOnElementClick
@@ -256,15 +305,8 @@ const UsersTableList = () => {
                   elementProps={{
                     size: 'small',
                     className: row.original.isActive ? 'text-error' : 'text-success',
-                    children: (
-                      <i
-                        className={
-                          row.original.isActive
-                            ? 'ri-user-unfollow-line' // deactivate
-                            : 'ri-user-follow-line' // activate
-                        }
-                      />
-                    )
+                    children: <i className={row.original.isActive ? 'ri-user-unfollow-line' : 'ri-user-follow-line'} />,
+                    disabled: !isAdmin
                   }}
                   dialog={ConfirmDialog}
                   dialogProps={{
@@ -279,11 +321,33 @@ const UsersTableList = () => {
                 />
               </span>
             </Tooltip>
+
+            {/* DELETE USER */}
+            {/* <Tooltip title={tUserPerm.deleteUser || 'حذف المستخدم'}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-error',
+                    children: <i className='ri-delete-bin-7-line' />
+                  }}
+                  dialog={GlobalConfirmationDialog}
+                  dialogProps={{
+                    type: 'delete',
+                    title: tUserPerm.deleteUser || 'حذف المستخدم',
+                    description: tUserPerm.deleteUserDesc || 'هل أنت متأكد من حذف هذا المستخدم نهائيًا؟',
+                    refetch: refetch,
+                    actionService: () => usersService.deleteUser(row.original?.id)
+                  }}
+                />
+              </span>
+            </Tooltip> */}
           </div>
         )
-      })
+      }
     ],
-    [t, allPermissions]
+    [t, allPermissions, locale, Options, isAdmin]
   )
 
   const table = useReactTable({
@@ -301,26 +365,22 @@ const UsersTableList = () => {
     getPaginationRowModel: getPaginationRowModel()
   })
 
-  const [Options, setOptions] = useState<{
-    departments: any
-    sites: any
-    roles: any
-  }>({
-    departments: [],
-    sites: [],
-    roles: []
-  })
-
   useEffect(() => {
     const fetchAllOptions = async () => {
       try {
-        const [depsRes, sitesRes, rolesRes] = await Promise.all([getDepartments(), getSites(), getRoles()])
+        const [depsRes, sitesRes, rolesRes, employeeIdsRes] = await Promise.all([
+          getDepartments(),
+          getSites(),
+          getRoles(),
+          employeesService.getPagedEmployees({ PageSize: 1000 })
+        ])
 
         console.log(rolesRes)
         setOptions({
           departments: depsRes || [],
           sites: sitesRes || [],
-          roles: rolesRes || []
+          roles: rolesRes || [],
+          employeesIds: employeeIdsRes?.items || []
         })
       } catch (error) {
         console.error('Error fetching form options:', error)
@@ -333,7 +393,7 @@ const UsersTableList = () => {
   const filterFields: FilterField[] = [
     {
       name: 'SearchTerm',
-      label: t.searchparams.searchUsers,
+      label: tUserPerm.searchUsers,
       type: 'text',
       size: { xs: 12, md: 4 }
     },
@@ -408,7 +468,7 @@ const UsersTableList = () => {
               </div>
               <div>
                 <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
-                  {dictionary['module_1'].employees.title}
+                  {dictionary['module_1'].usersPermissions.titlePage}
                 </h1>
               </div>
             </div>
@@ -417,7 +477,7 @@ const UsersTableList = () => {
           <div className='grid grid-cols-1 gap-5 p-6 pt-0 m-auto flex-1 w-full'>
             <Card sx={{ boxShadow: 0, width: '100%' }}>
               <CardHeader
-                title={dictionary['module_1'].employees.list_title}
+                title={dictionary['module_1'].usersPermissions.list_title}
                 className='flex flex-wrap gap-4'
                 action={
                   <div className='flex items-center gap-2'>
@@ -534,7 +594,11 @@ const UsersTableList = () => {
                             key={row.id}
                             style={{
                               borderBottom: '1px solid var(--mui-palette-divider)',
-                              transition: 'background 0.15s'
+                              transition: 'background 0.15s',
+                              cursor: 'pointer'
+                            }}
+                            onClick={() => {
+                              router.push(`/pages/user-profile/${row.original.id}`)
                             }}
                             onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
                             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
