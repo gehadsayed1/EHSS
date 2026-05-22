@@ -223,7 +223,8 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
                   dialogProps={{
                     id: row.original.id,
                     externalEntityUserdata: row.original,
-                    title: tUsers.tooltips.edit
+                    title: tUsers.tooltips.edit,
+                    refetch
                   }}
                 />
               </span>
@@ -268,7 +269,7 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
               </span>
             </Tooltip>
             {/* Delete */}
-            <Tooltip
+            {/* <Tooltip
               title={
                 row.original.isPrimary
                   ? locale == 'ar'
@@ -294,7 +295,7 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
                   }}
                 />
               </span>
-            </Tooltip>
+            </Tooltip> */}
           </div>
         )
       })

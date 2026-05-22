@@ -25,9 +25,10 @@ import CustomTabList from '@core/components/mui/TabList'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 
-const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]: ReactElement }; data?: Data }) => {
+const UserProfile = ({ tabContentList, data }: { tabContentList: { [key: string]: ReactElement }; data?: any }) => {
   const dictionary = useDictionary()
-  const user = useSelector(selectCurrentUser)
+  let user = data.user
+
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()

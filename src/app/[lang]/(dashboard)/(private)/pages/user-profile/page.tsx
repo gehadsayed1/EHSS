@@ -27,7 +27,7 @@ const ProjectsTab = dynamic(() => import('@views/pages/user-profile/projects/ind
 const ConnectionsTab = dynamic(() => import('@views/pages/user-profile/connections/index'))
 
 // Vars
-const tabContentList = (data?: any): { [key: string]: ReactElement } => ({
+export const tabContentList = (data?: any): { [key: string]: ReactElement } => ({
   profile: <ProfileTab data={data?.user} />,
   certifications: (
     <UserDocuments typefor='certifications' data={data?.certifications?.items} additionalData={data?.newCertificates} />
@@ -109,7 +109,8 @@ const ProfilePage = async ({
     }
 
     data = {
-      user: session.user,
+      user: getUser,
+
       certifications: certifications || [],
       newCertificates: newCertificatesRes || [],
       trainings: trainings || [],

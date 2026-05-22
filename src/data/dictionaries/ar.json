@@ -1,4 +1,5 @@
 {
+  "lang": "ar",
   "navigation": {
     "companyGlobalDashboard": "إحصائيات الشركة",
     "companyProfile": "ملف الشركة",
@@ -1805,6 +1806,9 @@
       }
     },
     "usersPermissions": {
+      "titlePage": "المستخدمين",
+      "list_title": "قائمة المستخدمين",
+      "searchUsers": "البحث عن مستخدم",
       "site": "الموقع",
       "status": "حالة المستخدم",
       "activate": "تفعيل المستخدم",
@@ -1821,6 +1825,9 @@
       "resetBtn": "إعادة ضبط الصلاحيات",
       "cancelBtn": "إلغاء",
       "saveBtn": "حفظ التغييرات",
+      "editRoles": "تعديل الأدوار",
+      "deleteUser": "حذف المستخدم",
+      "deleteUserDesc": "هل أنت متأكد من حذف هذا المستخدم نهائيًا؟",
       "legend": {
         "role": "ضمن صلاحيات الدور",
         "custom": "مضافة",
@@ -1921,6 +1928,22 @@
           "Sign": "توقيع",
           "Comment": "تعليق"
         }
+      },
+      "rolesDialog": {
+        "title": "تعديل أدوار المستخدم",
+        "description": "إدارة الأدوار المعينة للمستخدم: ",
+        "selectLabel": "أدوار المستخدم",
+        "placeholder": "اختر الأدوار",
+        "requiredError": "يجب اختيار دور واحد على الأقل",
+        "submit": "حفظ التغييرات",
+        "cancel": "إلغاء",
+        "successMessage": "تم تحديث الأدوار بنجاح",
+        "roles": {
+          "Admin": "مدير نظام",
+          "External": "خارجي",
+          "Manager": "مدير",
+          "Employee": "موظف"
+        }
       }
     }
   },
@@ -1944,6 +1967,7 @@
     "training_certificates": "شهادات التدريب"
   },
   "userSettings": {
+    "updateUserTitle": "تحديث بيانات المستخدم",
     "account_settings": "إعدادات الحساب",
     "account": "الحساب",
     "security": "الحماية",
