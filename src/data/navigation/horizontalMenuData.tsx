@@ -332,6 +332,39 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               href: '/document-library/dashboard'
             }
           ]
+        },
+
+        // SPI — Service Performance Indicators
+        {
+          label: (dictionary['navigation'] as any)?.spi_title || 'Service Performance Indicators',
+          icon: 'ri-donut-chart-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.spi_dashboard || 'SPI Dashboard',
+              href: '/spi',
+              icon: 'ri-dashboard-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_accidentRate || 'Accident Rate',
+              href: '/spi/accident-rate',
+              icon: 'ri-bar-chart-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_ltir || 'LTIR',
+              href: '/spi/ltir',
+              icon: 'ri-health-book-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_ltifr || 'LTIFR',
+              href: '/spi/ltifr',
+              icon: 'ri-line-chart-line'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.spi_accidentCostRate || 'Accident Cost Rate',
+              href: '/spi/accident-cost-rate',
+              icon: 'ri-money-dollar-circle-line'
+            }
+          ]
         }
       ]
     }

@@ -216,7 +216,7 @@ const Register = ({ mode }: { mode: Mode }) => {
         return
       } */
 
-      const redirectURL = searchParams.get('redirectTo') ?? '/dashboards/dashboard'
+      const redirectURL = searchParams.get('redirectTo') ?? '/dashboards/landing'
 
       router.replace(getLocalizedUrl(redirectURL, locale as Locale))
 

@@ -7,21 +7,21 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/',
-        destination: '/ar/dashboards/dashboard',
+        destination: '/ar/dashboards/landing',
         permanent: false,
         locale: false
       },
 
       {
         source: '/:lang(ar|en)',
-        destination: '/:lang/dashboards/dashboard',
+        destination: '/:lang/dashboards/landing',
         permanent: false,
         locale: false
       },
 
       {
         source: '/:lang(ar|en)/dashboard',
-        destination: '/:lang/dashboards/dashboard',
+        destination: '/:lang/dashboards/landing',
         permanent: false,
         locale: false
       },
