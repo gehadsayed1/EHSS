@@ -8,7 +8,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import type { ButtonProps } from '@mui/material'
 import { Autocomplete, Button, CircularProgress, TextField } from '@mui/material'
-import { Building2 } from 'lucide-react'
+import { Building2, Download } from 'lucide-react'
 import * as v from 'valibot'
 
 import classNames from 'classnames'
@@ -16,6 +16,8 @@ import classNames from 'classnames'
 import { useMap } from 'react-leaflet'
 
 import { toast } from 'react-toastify'
+
+import { useSelector } from 'react-redux'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useSettings } from '@/@core/hooks/useSettings'
@@ -32,8 +34,13 @@ import {
   updateCompany,
   uploadCompanyLogo
 } from '@/services/(companyDataModule)/companyInfoService'
-import { companyInfoSchema, type CompanyInfoSchemaType } from '@/types/smss/companyDataModule/companyInfoTypes'
+import type { Company, CompanyInfoSchemaType } from '@/types/smss/companyDataModule/companyInfoTypes'
+import { companyInfoSchema } from '@/types/smss/companyDataModule/companyInfoTypes'
+
 import GlobalFileUploader from './GlobalFileUploader'
+import ExportCompanyInfoModal from '@/components/ssmsComponents/ExportCompanyInfoModal'
+import { selectCompany } from '@/redux-store/slices/companySlice'
+import { buttonProps } from './(employees)/UserRelatedDataDialog'
 
 export default function CompanyInfo() {
   const [activityOptions, setActivityOptions] = useState<{ label: string; value: number }[]>([])
@@ -45,32 +52,39 @@ export default function CompanyInfo() {
   const dictionary = useDictionary()
   const { settings } = useSettings()
   const schema = companyInfoSchema(dictionary.module_1.companyInfo.validation)
+  const company = useSelector(selectCompany)
 
   // CHECK IF THERE'S COMPANY
   useEffect(() => {
+    function updateCompanyInfo(company: Company) {
+      company.id && setExistingCompanyId(company.id)
+      setCompanyData(company)
+      console.log(company)
+      if (company.latitude && company.longitude) setPos([company.latitude, company.longitude])
+      reset({
+        ...company,
+        totalEmployees: String(company.totalEmployees ?? '0'),
+        activityId: company.activityId,
+        regionId: company.regionId,
+        cityId: company.cityId
+      })
+    }
+
     const loadCompanyData = async () => {
       try {
         const companyData = await getCompany()
 
         if (companyData && companyData.id) {
-          setExistingCompanyId(companyData.id)
-          setCompanyData(companyData)
-          console.log(companyData)
-          if (companyData.latitude && companyData.longitude) setPos([companyData.latitude, companyData.longitude])
-          reset({
-            ...companyData,
-            totalEmployees: String(companyData.totalEmployees ?? '0'),
-            activityId: companyData.activityId,
-            regionId: companyData.regionId,
-            cityId: companyData.cityId
-          })
+          updateCompanyInfo(companyData)
         }
       } catch (error) {
         console.error('No existing company found or error occurred')
       }
     }
 
-    loadCompanyData()
+    if (company?.id) {
+      updateCompanyInfo(company)
+    } else loadCompanyData()
   }, [])
 
   const {
@@ -266,14 +280,35 @@ export default function CompanyInfo() {
       >
         <div className='flex flex-1 flex-col'>
           <div className='text-center px-8 py-4 mb-8 bg-[var(--mui-palette-primary-lighterOpacity)]'>
-            <div className='flex justify-start items-center gap-[8px]'>
+            <div className='flex justify-between items-center gap-[8px]'>
               <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
                 <Building2 className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
               </div>
-              <div>
+              <div className='flex flex-auto items-center justify-between gap-3'>
                 <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
                   {dictionary['module_1'].companyInfo.title}
                 </h1>
+                <OpenDialogOnElementClick
+                  element={Button}
+                  elementProps={{
+                    ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+
+                    startIcon: <Download />,
+                    children: dictionary.shared?.Print || 'Print',
+                    className: 'h-full min-w-[140px]'
+                  }}
+                  dialog={ExportCompanyInfoModal}
+                  dialogProps={{
+                    data: companyData as any,
+                    logoSrc:
+                      companyData?.logoUrl &&
+                      (typeof companyData.logoUrl === 'string' && !companyData.logoUrl.startsWith('http')
+                        ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${companyData.logoUrl}`
+                        : companyData.logoUrl),
+                    isRtl: locale === 'ar',
+                    title: dictionary['module_1'].companyInfo.companyInformation || 'Company Information'
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -286,9 +321,11 @@ export default function CompanyInfo() {
             <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
               <div className='relative md:col-span-2 flex py-1 items-center'>
                 <div className='flex-grow border-t border-gray-300'></div>
-                <span className='flex-shrink mx-4 text-gray-400 text-sm font-medium uppercase tracking-wider'>
-                  {dictionary['module_1'].companyInfo.companyInformation || 'Company Information'}
-                </span>
+                <div className='flex-shrink mx-4 flex items-center gap-3'>
+                  <span className='text-gray-400 text-sm font-medium uppercase tracking-wider'>
+                    {dictionary['module_1'].companyInfo.companyInformation || 'Company Information'}
+                  </span>
+                </div>
                 <div className='flex-grow border-t border-gray-300'></div>
               </div>
 

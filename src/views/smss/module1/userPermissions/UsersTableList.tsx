@@ -308,12 +308,13 @@ const UsersTableList = () => {
                     children: <i className={row.original.isActive ? 'ri-user-unfollow-line' : 'ri-user-follow-line'} />,
                     disabled: !isAdmin
                   }}
-                  dialog={ConfirmDialog}
+                  dialog={GlobalConfirmationDialog}
                   dialogProps={{
+                    type: row.original.isActive ? 'delete' : '',
                     title: row.original.isActive ? tUserPerm.deactivate : tUserPerm.activate,
                     description: row.original.isActive ? tUserPerm.deactivateDesc : tUserPerm.activateDesc,
                     refetch: refetch,
-                    onConfirm: () =>
+                    actionService: () =>
                       row.original.isActive
                         ? usersService.deactivateUser(row.original?.id)
                         : usersService.activateUser(row.original?.id)
@@ -354,15 +355,22 @@ const UsersTableList = () => {
     data,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
-    state: { globalFilter },
+    state: {
+      globalFilter,
+      pagination: {
+        pageIndex: meta.page - 1,
+        pageSize: meta.pageSize
+      }
+    },
 
     getRowId: row => row.id ?? '',
 
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel()
+    getSortedRowModel: getSortedRowModel()
+
+    //getPaginationRowModel: getPaginationRowModel()
   })
 
   useEffect(() => {

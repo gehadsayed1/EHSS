@@ -30,7 +30,7 @@ export const GlobalConfirmationDialog = ({ open, setOpen, type, title, refetch, 
       handleClose()
       toast.success(shared.messages.success)
     } catch (error: any) {
-      console.error('Action failed', error)
+      console.log('Action failed', error)
       toast.error(shared.messages.error + ': ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)

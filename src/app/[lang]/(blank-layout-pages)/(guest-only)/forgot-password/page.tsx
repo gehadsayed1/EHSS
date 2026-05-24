@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 
 // Server Action Imports
 import { getServerMode } from '@core/utils/serverHelpers'
-import ForgotPasswordV2 from '@/views/smss/ForgotPassword'
+import ForgotPassword from '@/views/smss/ForgotPassword'
 
 export const metadata: Metadata = {
   title: 'Forgot Password',
@@ -16,7 +16,7 @@ const ForgotPasswordPage = async () => {
   // Vars
   const mode = await getServerMode()
 
-  return <ForgotPasswordV2 mode={mode} />
+  return <ForgotPassword mode={mode} />
 }
 
 export default ForgotPasswordPage

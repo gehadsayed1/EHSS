@@ -18,8 +18,14 @@ axiosInstance.interceptors.request.use(async config => {
   if (typeof window !== 'undefined') {
     const raw = config.url ?? ''
     const path = raw.startsWith('/') ? raw : `/${raw}`
+
     config.baseURL = ''
-    config.url = `/api${path}`
+
+    if (path.toLowerCase().includes('register')) {
+      config.url = `/api/register-proxy`
+    } else {
+      config.url = `/api${path}`
+    }
   }
 
   let session

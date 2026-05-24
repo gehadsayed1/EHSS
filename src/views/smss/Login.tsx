@@ -94,7 +94,7 @@ const Login = ({ mode }: { mode: Mode }) => {
     resolver: valibotResolver(schema),
     defaultValues: {
       email: 'admin@ehss.com',
-      password: 'Admin@123456'
+      password: '' //Admin@123456
 
       /* email: 'admin@materio.com',
       password: 'admin' */
@@ -168,37 +168,19 @@ const Login = ({ mode }: { mode: Mode }) => {
     <div className='flex bs-full min-bs-dvh max-bs-dvh overflow-hidden justify-center bg-(--c1-bg-color)'>
       <div
         className={classnames(
-          'flex bs-full items-center justify-center flex-1 min-bs-dvh relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:min-is-[unset]! ',
+          'flex bs-full items-center justify-center flex-1 bg-(--mui-palette-primary-lighterOpacity) min-bs-dvh relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:min-is-[unset]! ',
           {
             'border-ie': settings.skin === 'bordered'
           }
         )}
       >
-        <div className='absolute inset-0 p-4'>
-          <div className='relative w-full h-full rounded-[24px] overflow-hidden'>
-            {/* الصورة */}
-            <img src='/images/smss/imgs/login.png' alt='auth image' className='w-full h-full object-cover' />
-
-            {/* gradient overlay */}
-            <div
-              className={`absolute inset-0 ${
-                isDark
-                  ? 'bg-[linear-gradient(159deg,#0c062f_0%,#a3a6ff4d_40%,#0000_70%)]'
-                  : 'bg-[linear-gradient(159deg,#1d4769bf_0%,rgba(163,214,255,0.3)_40%,transparent_70%)]'
-              }`}
-            ></div>
-
-            {/* النص فوق الصورة */}
-            <div className='absolute top-20 left-10 right-10 text-white z-10'>
-              <h2 className='text-[2.4rem] font-bold mb-2'>{dictionary['login'].welcomeBack}</h2>
-              <p className='text-[1rem] opacity-90'>{dictionary['login'].title}</p>
-            </div>
-          </div>
+        <div className='flex items-center justify-center w-full h-full '>
+          <Logo height={460} />
         </div>
       </div>
       <div className='flex justify-center flex-1 bs-full min-is-full! p-2 md:min-is-[unset]! md:p-4 overflow-y-auto'>
-        <div className='flex flex-col gap-3 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] my-auto'>
-          <div>
+        <div className='flex flex-col gap-3 p-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] my-auto'>
+          <div className='min-md:hidden'>
             <Logo width={300} height={180} />
           </div>
           <div>
@@ -302,12 +284,12 @@ const Login = ({ mode }: { mode: Mode }) => {
             <Button fullWidth variant='contained' type='submit' disabled={isSubmitting}>
               {isSubmitting && <CircularProgress size={24} color='inherit' />} {dictionary['login'].loginButton}
             </Button>
-            <div className='flex justify-center items-center flex-wrap gap-2'>
+            {/* <div className='flex justify-center items-center flex-wrap gap-2'>
               <Typography>{dictionary['login'].joinOurSystem}</Typography>
               <Typography component={Link} href={`/${locale}/register`} color='primary.main'>
                 {dictionary['login'].createAccount}
               </Typography>
-            </div>
+            </div> */}
           </form>
         </div>
       </div>

@@ -10,9 +10,24 @@ import { signOut } from 'next-auth/react'
 
 import { store } from '@/redux-store'
 import { fetchUserData, fetchUserWithPermissions, setUser } from './slices/userSlice'
+import { setCompany } from './slices/companySlice'
 
-const ReduxProvider = ({ children, session }: { children: ReactNode; session?: any }) => {
+const ReduxProvider = ({
+  children,
+  session,
+  companyData
+}: {
+  children: ReactNode
+  session?: any
+  companyData?: any
+}) => {
   const lastFetchedUserId = useRef<string | null>(null)
+  const isCompanyInitialized = useRef(false)
+
+  if (!isCompanyInitialized.current && companyData) {
+    store.dispatch(setCompany(companyData))
+    isCompanyInitialized.current = true
+  }
 
   useEffect(() => {
     const userId = session?.user?.id

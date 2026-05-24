@@ -9,6 +9,7 @@ import emailReducer from '@/redux-store/slices/email'
 import userReducer from '@/redux-store/slices/userSlice'
 import notificationSliceReducer from '@/redux-store/slices/notification'
 import incidentReducer from '@/redux-store/slices/incident'
+import companyReducer from '@/redux-store/slices/companySlice'
 import auditLogReducer from '@/views/audit-logs/state/auditLogSlice'
 
 export const store = configureStore({
@@ -20,6 +21,7 @@ export const store = configureStore({
     user: userReducer,
     notifications: notificationSliceReducer,
     incident: incidentReducer,
+    company: companyReducer,
     auditLog: auditLogReducer
   },
   middleware: getDefaultMiddleware => getDefaultMiddleware({ serializableCheck: false })

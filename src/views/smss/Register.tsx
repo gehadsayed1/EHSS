@@ -21,7 +21,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import classnames from 'classnames'
 
 // Type Imports
-import { Autocomplete, Chip, MenuItem } from '@mui/material'
+import { Autocomplete, Chip, CircularProgress, MenuItem } from '@mui/material'
 
 import type { InferInput, InferOutput } from 'valibot'
 import {
@@ -132,7 +132,11 @@ const Register = ({ mode }: { mode: Mode }) => {
   let isDark = mode.toLowerCase() == 'dark' ? true : false
   const [errorState, setErrorState] = useState<ErrorType | null>(null)
 
-  const { control, handleSubmit } = useForm({
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting }
+  } = useForm({
     resolver: valibotResolver(schema),
     defaultValues: {
       fullName: '',
@@ -233,38 +237,19 @@ const Register = ({ mode }: { mode: Mode }) => {
     <div className='flex bs-full min-bs-dvh max-bs-dvh overflow-hidden justify-center bg-[var(--c1-bg-color)]'>
       <div
         className={classnames(
-          'flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:!min-is-[unset] ',
+          'flex bs-full items-center justify-center flex-1 bg-(--mui-palette-primary-lighterOpacity) min-bs-[100dvh] relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:!min-is-[unset] ',
           {
             'border-ie': settings.skin === 'bordered'
           }
         )}
       >
-        <div className='absolute inset-0 p-4'>
-          <div className='relative w-full h-full rounded-[24px] overflow-hidden'>
-            {/* الصورة */}
-            <img src='/images/smss/imgs/login.png' alt='auth image' className='w-full h-full object-cover' />
-
-            {/* gradient overlay */}
-            <div
-              className={`absolute inset-0 ${
-                isDark
-                  ? 'bg-[linear-gradient(159deg,#0c062f_0%,#a3a6ff4d_40%,#0000_70%)]'
-                  : 'bg-[linear-gradient(159deg,#1d4769bf_0%,rgba(163,214,255,0.3)_40%,transparent_70%)]'
-              }`}
-            ></div>
-
-            {/* النص فوق الصورة */}
-            <div className='absolute top-[5rem] left-10 right-10 text-white z-10'>
-              <p className='text-[1.4rem] opacity-90'>{dictionary['register'].title}</p>
-            </div>
-          </div>
+        <div className='flex items-center justify-center w-full h-full '>
+          <Logo height={460} />
         </div>
       </div>
       <div className='flex justify-center flex-1 bs-full !min-is-full p-6 md:!min-is-[unset] md:p-12 overflow-y-auto'>
         <div className='flex flex-col gap-5 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] my-auto'>
-          <Link
-            href={getLocalizedUrl('/', locale as Locale)}
-          >
+          <Link href={getLocalizedUrl('/', locale as Locale)} className='min-md:hidden'>
             <Logo width={300} height={200} />
           </Link>
           <div>
@@ -504,8 +489,8 @@ const Register = ({ mode }: { mode: Mode }) => {
               }
             />
 
-            <Button fullWidth variant='contained' type='submit'>
-              {dictionary['register'].createAccount}
+            <Button fullWidth variant='contained' disabled={isSubmitting} type='submit'>
+              {isSubmitting && <CircularProgress size={24} color='inherit' />} {dictionary['register'].createAccount}
             </Button>
             <div className='flex justify-center items-center flex-wrap gap-2'>
               <Typography>{dictionary['register'].alreadyHaveAccount}</Typography>
