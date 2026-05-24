@@ -2,19 +2,27 @@
 
 import { useState, useCallback, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Box, Typography, Button, Alert, Snackbar, Tooltip } from '@mui/material'
+import {
+  Box, Typography, Button, Alert, Snackbar, Tooltip,
+  Dialog, DialogTitle, DialogContent, DialogActions, CircularProgress
+} from '@mui/material'
 import { DoorOpen } from 'lucide-react'
 
 import PermitFiltersComponent from '../components/PermitFilters'
 import PermitTable from '../components/PermitTable'
 import CreatePermitForm from '../create/CreatePermitForm'
+import EditPermitDialog from '../detail/EditPermitDialog'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { deletePermitAction } from '@/server/actions/confinedSpaceActions'
+import { getPermitById } from '@/services/operations-safety-services/confinedSpace'
 
 import type {
   ConfinedSpacePermitListItemDTO,
+  ConfinedSpacePermitDetailType,
   ConfinedSpacePermitListResponse,
   ConfinedSpaceTemplateListItemDTO
 } from '@/services/operations-safety-services/confinedSpace'
+import type { User } from '@/services/usersService'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { PermitFilters } from '../components/PermitFilters'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
@@ -22,11 +30,13 @@ import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslatio
 const EmptyState = ({
   hasFilters,
   ssrTemplates,
+  ssrUsers,
   t,
   onCreateSuccess
 }: {
   hasFilters: boolean
   ssrTemplates: ConfinedSpaceTemplateListItemDTO[]
+  ssrUsers: User[]
   t: ReturnType<typeof useConfinedSpaceTranslations>
   onCreateSuccess: () => void
 }) => (
@@ -61,7 +71,7 @@ const EmptyState = ({
           children: t?.list?.empty?.createFirst ?? 'Create New Permit'
         }}
         dialog={CreatePermitForm}
-        dialogProps={{ ssrTemplates, onSuccess: onCreateSuccess }}
+        dialogProps={{ ssrTemplates, ssrUsers, onSuccess: onCreateSuccess }}
       />
     )}
   </Box>
@@ -70,12 +80,14 @@ const EmptyState = ({
 type Props = {
   initialPermits: ConfinedSpacePermitListResponse | undefined
   initialTemplates: ConfinedSpaceTemplateListItemDTO[]
+  ssrUsers?: User[]
 }
 
-const ConfinedSpacesList = ({ initialPermits, initialTemplates }: Props) => {
+const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }: Props) => {
   const router = useRouter()
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
+  const isAr = langValue === 'ar'
   const t = useConfinedSpaceTranslations()
 
   const data: ConfinedSpacePermitListItemDTO[] = initialPermits?.items ?? []
@@ -160,10 +172,57 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates }: Props) => {
     [filters, syncUrl]
   )
 
+  const [deleteTarget, setDeleteTarget] = useState<ConfinedSpacePermitListItemDTO | null>(null)
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false)
+
+  const [editPermitData, setEditPermitData] = useState<ConfinedSpacePermitDetailType | null>(null)
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
+
   const handleCreateSuccess = useCallback(() => {
     showSnackbar(t?.list?.snackbar?.createSuccess ?? 'Permit created successfully', 'success')
     routerRef.current.refresh()
   }, [showSnackbar, t?.list?.snackbar])
+
+  const handleEdit = useCallback(async (permit: ConfinedSpacePermitListItemDTO) => {
+    try {
+      const fullPermit = await getPermitById(permit.id)
+      setEditPermitData(fullPermit)
+      setEditDialogOpen(true)
+    } catch {
+      showSnackbar('Failed to load permit details', 'error')
+    }
+  }, [showSnackbar])
+
+  const handleEditSuccess = useCallback(() => {
+    showSnackbar('Permit updated successfully', 'success')
+    setEditDialogOpen(false)
+    setEditPermitData(null)
+    routerRef.current.refresh()
+  }, [showSnackbar])
+
+  const handleEditClose = useCallback(() => {
+    setEditDialogOpen(false)
+    setEditPermitData(null)
+  }, [])
+
+  const handleDeleteConfirm = useCallback(async () => {
+    if (!deleteTarget) return
+    setDeleteSubmitting(true)
+    try {
+      const result = await deletePermitAction(deleteTarget.id)
+      if (!result.success) {
+        showSnackbar(result.error || 'Failed to delete permit', 'error')
+        return
+      }
+      setDeleteTarget(null)
+      showSnackbar(t?.list?.snackbar?.deleteSuccess ?? 'Permit deleted successfully', 'success')
+      routerRef.current.refresh()
+    } catch {
+      showSnackbar('An unexpected error occurred', 'error')
+    } finally {
+      setDeleteSubmitting(false)
+    }
+  }, [deleteTarget, showSnackbar, t?.list?.snackbar])
 
   const hasFilters = !!(filters.searchTerm || filters.status || filters.from || filters.to)
 
@@ -229,7 +288,7 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates }: Props) => {
               children: t?.list?.newPermit ?? 'New Permit'
             }}
             dialog={CreatePermitForm}
-            dialogProps={{ ssrTemplates: initialTemplates, onSuccess: handleCreateSuccess }}
+            dialogProps={{ ssrTemplates: initialTemplates, ssrUsers, onSuccess: handleCreateSuccess }}
           />
         </Box>
       </Box>
@@ -244,6 +303,7 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates }: Props) => {
         <EmptyState
           hasFilters={hasFilters}
           ssrTemplates={initialTemplates}
+          ssrUsers={ssrUsers}
           t={t}
           onCreateSuccess={handleCreateSuccess}
         />
@@ -257,8 +317,48 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates }: Props) => {
           langValue={langValue}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
+          onEdit={handleEdit}
+          onDelete={setDeleteTarget}
         />
       )}
+
+      {/* Edit Permit Dialog */}
+      {editPermitData && (
+        <EditPermitDialog
+          open={editDialogOpen}
+          setOpen={v => { setEditDialogOpen(v); if (!v) setEditPermitData(null) }}
+          permit={editPermitData}
+          ssrUsers={ssrUsers}
+          onSuccess={handleEditSuccess}
+        />
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteTarget !== null} onClose={() => !deleteSubmitting && setDeleteTarget(null)} maxWidth='xs' fullWidth>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t?.common?.delete ?? 'Delete Permit'}</DialogTitle>
+        <DialogContent>
+          <Typography variant='body2'>
+            {isAr
+              ? `هل أنت متأكد من حذف التصريح ${deleteTarget?.permitNumber ?? ''}?`
+              : `Are you sure you want to delete permit ${deleteTarget?.permitNumber ?? ''}?`
+            }
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button variant='outlined' onClick={() => setDeleteTarget(null)} disabled={deleteSubmitting} sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
+            {isAr ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button
+            variant='contained' color='error'
+            onClick={handleDeleteConfirm}
+            disabled={deleteSubmitting}
+            startIcon={deleteSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined}
+            sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}
+          >
+            {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Snackbar
         open={snackbar.open}

@@ -47,6 +47,7 @@ export async function deletePermitAction(id: string) {
   try {
     await serverFetch<void>(EP.permits.delete(id), { method: 'DELETE' })
     updateTag(CACHE_TAGS.confinedSpaces)
+    updateTag(CACHE_TAGS.confinedSpaceById(id))
     return { success: true }
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }

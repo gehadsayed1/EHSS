@@ -2,6 +2,7 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import ConfinedSpacesList from '@/views/smss/module2/confined-spaces/list/ConfinedSpacesList'
 import { fetchConfinedSpacePermits, fetchConfinedSpaceTemplates } from '@/server/queries/confinedSpacesQueries'
+import { fetchUsers } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { ConfinedSpacePermitParams } from '@/server/queries/confinedSpacesQueries'
@@ -24,10 +25,11 @@ export default async function ConfinedSpacesPage({ searchParams, params }: Props
     to: typeof sp.to === 'string' ? sp.to : undefined
   }
 
-  const [dictionaryResult, permitsResult, templatesResult] = await Promise.allSettled([
+  const [dictionaryResult, permitsResult, templatesResult, usersResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchConfinedSpacePermits(queryParams),
-    fetchConfinedSpaceTemplates()
+    fetchConfinedSpaceTemplates(),
+    fetchUsers()
   ])
 
   const initialPermits = permitsResult.status === 'fulfilled' ? permitsResult.value : undefined
@@ -39,6 +41,7 @@ export default async function ConfinedSpacesPage({ searchParams, params }: Props
         <ConfinedSpacesList
           initialPermits={initialPermits}
           initialTemplates={initialTemplates}
+          ssrUsers={usersResult.status === 'fulfilled' ? usersResult.value : []}
         />
       </LocaleProvider>
     </DictionaryProvider>

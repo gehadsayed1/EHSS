@@ -1,22 +1,35 @@
+import DictionaryProvider from '@/contexts/DictionaryContext'
+import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import { fetchConfinedSpaceTemplates } from '@/server/queries/confinedSpacesQueries'
 import ConfinedSpaceTemplateListTable from '@/views/smss/confined-space/templates/ConfinedSpaceTemplateListTable'
+import { getDictionary } from '@/utils/getDictionary'
 
-const ConfinedSpaceTemplatesPage = async () => {
-  let initialData: Awaited<ReturnType<typeof fetchConfinedSpaceTemplates>> | undefined
+type Props = {
+  params: Promise<{ lang: string }>
+}
 
-  try {
-    const templates = await fetchConfinedSpaceTemplates()
-    initialData = templates as unknown as Awaited<ReturnType<typeof fetchConfinedSpaceTemplates>>
-  } catch (error) {
-    console.warn('[ConfinedSpaceTemplatesPage] Failed to fetch templates:', error)
-    initialData = undefined
-  }
+const ConfinedSpaceTemplatesPage = async ({ params }: Props) => {
+  const { lang } = await params
 
-  const normalizedData = Array.isArray(initialData)
-    ? { items: initialData, totalCount: initialData.length, page: 1, pageSize: initialData.length || 10, totalPages: 1, hasPreviousPage: false, hasNextPage: false }
-    : (initialData as unknown as { items: typeof initialData; totalCount: number; page: number; pageSize: number; totalPages: number; hasPreviousPage: boolean; hasNextPage: boolean } | undefined)
+  const [dictionaryResult, templatesResult] = await Promise.allSettled([
+    getDictionary(lang as 'ar' | 'en'),
+    fetchConfinedSpaceTemplates()
+  ])
 
-  return <ConfinedSpaceTemplateListTable initialData={normalizedData} />
+  const raw = templatesResult.status === 'fulfilled' ? templatesResult.value : undefined
+  const normalizedData = raw
+    ? Array.isArray(raw)
+      ? { items: raw as any[], totalCount: raw.length, page: 1, pageSize: raw.length || 10, totalPages: 1, hasPreviousPage: false, hasNextPage: false }
+      : raw as any
+    : undefined
+
+  return (
+    <DictionaryProvider dictionary={dictionaryResult.status === 'fulfilled' ? dictionaryResult.value : ({} as any)}>
+      <LocaleProvider locale={lang as 'ar' | 'en'}>
+        <ConfinedSpaceTemplateListTable initialData={normalizedData} />
+      </LocaleProvider>
+    </DictionaryProvider>
+  )
 }
 
 export default ConfinedSpaceTemplatesPage

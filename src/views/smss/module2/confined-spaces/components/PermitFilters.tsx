@@ -83,9 +83,7 @@ const STATUS_OPTIONS = [
   { value: '2', label: '' },
   { value: '3', label: '' },
   { value: '4', label: '' },
-  { value: '5', label: '' },
-  { value: '6', label: '' },
-  { value: '7', label: '' }
+  { value: '5', label: '' }
 ]
 
 const PermitFiltersComponent = ({ filters, onFiltersChange, onClearFilters }: PermitFiltersProps) => {
@@ -94,12 +92,10 @@ const PermitFiltersComponent = ({ filters, onFiltersChange, onClearFilters }: Pe
   STATUS_OPTIONS[0].label = t?.filter?.allStatuses ?? 'All Statuses'
   STATUS_OPTIONS[1].label = t?.status?.draft ?? 'Draft'
   STATUS_OPTIONS[2].label = t?.status?.pendingApproval ?? 'Pending Approval'
-  STATUS_OPTIONS[3].label = t?.status?.revisionRequired ?? 'Revision Required'
-  STATUS_OPTIONS[4].label = t?.status?.approved ?? 'Approved'
-  STATUS_OPTIONS[5].label = t?.status?.readyToStart ?? 'Ready To Start'
-  STATUS_OPTIONS[6].label = t?.status?.inProgress ?? 'In Progress'
-  STATUS_OPTIONS[7].label = t?.status?.completed ?? 'Completed'
-  STATUS_OPTIONS[8].label = t?.status?.closed ?? 'Closed'
+  STATUS_OPTIONS[3].label = t?.status?.approved ?? 'Approved'
+  STATUS_OPTIONS[4].label = t?.status?.inProgress ?? 'In Progress'
+  STATUS_OPTIONS[5].label = t?.status?.completed ?? 'Completed'
+  STATUS_OPTIONS[6].label = t?.status?.closed ?? 'Closed'
 
   const selectedStatus = STATUS_OPTIONS.find(o => o.value === filters.status) ?? STATUS_OPTIONS[0]
 
@@ -238,6 +234,7 @@ const PermitFiltersComponent = ({ filters, onFiltersChange, onClearFilters }: Pe
           </Typography>
           <Autocomplete
             size='small'
+            id='cs-status-autocomplete'
             options={STATUS_OPTIONS}
             getOptionLabel={o => o.label}
             isOptionEqualToValue={(o, v) => o.value === v.value}
@@ -247,7 +244,6 @@ const PermitFiltersComponent = ({ filters, onFiltersChange, onClearFilters }: Pe
             renderInput={params => (
               <TextField
                 {...params}
-                id='cs-status'
                 placeholder={t?.filter?.allStatuses ?? 'All Statuses'}
                 sx={makeFieldSx(!!filters.status)}
               />

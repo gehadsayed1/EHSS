@@ -9,7 +9,11 @@ import type {
   ConfinedSpacePermitParams,
   ConfinedSpaceTemplatesParams,
   ConfinedSpaceStatistics,
-  ConfinedSpaceTemplateListItemDTO
+  ConfinedSpaceTemplateListItemDTO,
+  ConfinedSpaceWorker,
+  ConfinedSpaceGasReading,
+  ConfinedSpaceWorkersParams,
+  ConfinedSpaceGasReadingsParams
 } from '@/services/operations-safety-services/confinedSpace'
 
 const EP = ENDPOINT_PATHS.operationsSafety.confinedSpace
@@ -94,6 +98,54 @@ export async function fetchConfinedSpaceTemplatesPaged(params: ConfinedSpaceTemp
 export async function fetchConfinedSpaceTemplateById(id: string): Promise<ConfinedSpaceTemplateDetailType> {
   return serverFetch<ConfinedSpaceTemplateDetailType>(EP.templates.detail(id), {
     next: { tags: [CACHE_TAGS.confinedSpaceTemplates] }
+  })
+}
+
+export async function fetchConfinedSpaceWorkers(permitId: string): Promise<ConfinedSpaceWorker[]> {
+  return serverFetch<ConfinedSpaceWorker[]>(EP.workers.list(permitId), {
+    next: { tags: [CACHE_TAGS.confinedSpaceById(permitId)] }
+  })
+}
+
+export async function fetchConfinedSpaceWorkersPaged(
+  permitId: string,
+  params: ConfinedSpaceWorkersParams = {}
+): Promise<ConfinedSpacePermitListResponse> {
+  const query = buildQuery(params as Record<string, string | number | boolean | undefined | null>)
+  return serverFetch<ConfinedSpacePermitListResponse>(`${EP.workers.listPaged(permitId)}${query}`, {
+    next: { tags: [CACHE_TAGS.confinedSpaceById(permitId)] }
+  })
+}
+
+export async function fetchConfinedSpaceGasReadings(permitId: string): Promise<ConfinedSpaceGasReading[]> {
+  return serverFetch<ConfinedSpaceGasReading[]>(EP.gasReadings.list(permitId), {
+    next: { tags: [CACHE_TAGS.confinedSpaceById(permitId)] }
+  })
+}
+
+export async function fetchConfinedSpaceGasReadingsPaged(
+  permitId: string,
+  params: ConfinedSpaceGasReadingsParams = {}
+): Promise<{
+  items: ConfinedSpaceGasReading[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}> {
+  const query = buildQuery(params as Record<string, string | number | boolean | undefined | null>)
+  return serverFetch<{
+    items: ConfinedSpaceGasReading[]
+    totalCount: number
+    page: number
+    pageSize: number
+    totalPages: number
+    hasPreviousPage: boolean
+    hasNextPage: boolean
+  }>(`${EP.gasReadings.listPaged(permitId)}${query}`, {
+    next: { tags: [CACHE_TAGS.confinedSpaceById(permitId)] }
   })
 }
 

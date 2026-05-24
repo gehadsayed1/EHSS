@@ -153,6 +153,7 @@
       "equipment-calibrations": "Calibrations",
       "equipment-dashboard": "Equipment Dashboard",
       "confined_spaces": "Confined Spaces Management",
+      "confined-spaces-statistics": "Confined Spaces Statistics",
       "emergency_evacuation": "Emergency & Evacuation Management",
       "evacuations-list": "Evacuations",
       "evacuation-dashboard": "Evacuation Dashboard",
@@ -7840,9 +7841,7 @@
     "status": {
       "draft": "Draft",
       "pendingApproval": "Pending Approval",
-      "revisionRequired": "Revision Required",
       "approved": "Approved",
-      "readyToStart": "Ready To Start",
       "inProgress": "In Progress",
       "completed": "Completed",
       "closed": "Closed",

@@ -19,6 +19,7 @@ import {
 import { useTheme, alpha } from '@mui/material/styles'
 import { CheckCircle, User, UserCheck } from 'lucide-react'
 import { useParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import {
@@ -51,6 +52,9 @@ const fieldSx = {
 const WorkerWorkflow = ({ worker: w, permitId, onSuccess }: WorkerWorkflowProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
+  const { data: session } = useSession()
+  const user = session?.user as { roles?: string[] } | undefined
+  const isAdmin = user?.roles?.includes('Admin') ?? false
   const theme = useTheme()
   const { showToast, ToastElement } = useToast()
   const t = useConfinedSpaceTranslations()
@@ -63,8 +67,8 @@ const WorkerWorkflow = ({ worker: w, permitId, onSuccess }: WorkerWorkflowProps)
   const [error, setError] = useState('')
   const [signature, setSignature] = useState<string | null>(null)
 
-  const canAcknowledge = !w.hasAcknowledged
-  const canComplete = w.hasAcknowledged && !w.hasCompleted
+  const canAcknowledge = isAdmin || !w.hasAcknowledged
+  const canComplete = isAdmin ? !w.hasCompleted : w.hasAcknowledged && !w.hasCompleted
 
   const openDialog = (mode: DialogMode) => {
     setDialogMode(mode)

@@ -24,6 +24,7 @@ import { deleteConfinedSpaceTemplateAction } from '@/server/actions/confinedSpac
 import ConfinedSpaceTemplateTable from './ConfinedSpaceTemplateTable'
 import ConfinedSpaceTemplateFilters from './ConfinedSpaceTemplateFilters'
 import ConfinedSpaceAddTemplateModal from './ConfinedSpaceAddTemplateModal'
+import ViewTemplateDialog from './ViewTemplateDialog'
 
 type Props = {
   initialData?: {
@@ -56,6 +57,7 @@ const ConfinedSpaceTemplateListTable = ({ initialData }: Props) => {
 
   const [createOpen, setCreateOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<ConfinedSpaceTemplateListItemDTO | null>(null)
+  const [viewItem, setViewItem] = useState<ConfinedSpaceTemplateListItemDTO | null>(null)
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item: ConfinedSpaceTemplateListItemDTO | null; deleting: boolean }>({ open: false, item: null, deleting: false })
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({ open: false, message: '', severity: 'success' })
 
@@ -125,9 +127,11 @@ const ConfinedSpaceTemplateListTable = ({ initialData }: Props) => {
 
       <ConfinedSpaceTemplateTable data={data} totalRows={totalRows} page={page} pageSize={pageSize} loading={loading}
         onPageChange={p => setPage(p)} onPageSizeChange={s => { setPageSize(s); setPage(0) }}
-        onEdit={handleEdit} onDelete={item => setDeleteDialog({ open: true, item, deleting: false })} />
+        onView={item => setViewItem(item)} onEdit={handleEdit} onDelete={item => setDeleteDialog({ open: true, item, deleting: false })} />
 
       <ConfinedSpaceAddTemplateModal open={createOpen} item={selectedItem} onClose={() => { setCreateOpen(false); setSelectedItem(null) }} onSuccess={handleModalSuccess} />
+
+      <ViewTemplateDialog open={!!viewItem} item={viewItem} onClose={() => setViewItem(null)} />
 
       <Dialog open={deleteDialog.open} onClose={() => !deleteDialog.deleting && setDeleteDialog({ open: false, item: null, deleting: false })} maxWidth='xs' fullWidth
         slotProps={{ paper: { sx: { borderRadius: '16px' } } }}>

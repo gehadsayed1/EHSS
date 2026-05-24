@@ -32,6 +32,8 @@ interface PermitTableProps {
   langValue: string
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  onEdit?: (permit: ConfinedSpacePermitListItemDTO) => void
+  onDelete?: (permit: ConfinedSpacePermitListItemDTO) => void
 }
 
 const PermitTable = ({
@@ -42,7 +44,9 @@ const PermitTable = ({
   totalCount,
   langValue,
   onPageChange,
-  onPageSizeChange
+  onPageSizeChange,
+  onEdit,
+  onDelete
 }: PermitTableProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
@@ -230,6 +234,20 @@ const PermitTable = ({
                           </IconButton>
                         </Link>
                       </Tooltip>
+                      {onEdit && (
+                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                          <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(p)}>
+                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                      {onDelete && (
+                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                          <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(p)}>
+                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                     </Box>
                   </TableCell>
                 </TableRow>

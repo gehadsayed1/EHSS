@@ -74,9 +74,7 @@ export interface ConfinedSpaceTranslations {
   status: {
     draft: string
     pendingApproval: string
-    revisionRequired: string
     approved: string
-    readyToStart: string
     inProgress: string
     completed: string
     closed: string

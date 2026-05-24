@@ -156,12 +156,12 @@ const PermitTimeline = () => {
       </Box>
 
       <Box sx={{ pl: 1 }}>
-        {events.length === 1 && !events[0].isLast && (
-          <TimelineEvent {...events[0]} isLast={false} />
-        )}
-        {events.map((ev, idx) => (
-          <TimelineEvent key={ev.key} {...ev} isLast={idx === events.length - 1} />
-        ))}
+        {events.map((ev, idx) => {
+          const { key: _key, ...evProps } = ev
+          return (
+            <TimelineEvent key={_key} {...evProps} isLast={idx === events.length - 1} />
+          )
+        })}
         {events.length === 0 && (
           <Typography variant='body2' color='text.secondary' sx={{ py: 4, textAlign: 'center' }}>
             {t?.detail?.timeline?.empty ?? 'No activity recorded yet'}

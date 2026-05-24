@@ -29,6 +29,7 @@ interface ConfinedSpaceTemplateTableProps {
   loading: boolean
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  onView: (item: ConfinedSpaceTemplateListItemDTO) => void
   onEdit: (item: ConfinedSpaceTemplateListItemDTO) => void
   onDelete: (item: ConfinedSpaceTemplateListItemDTO) => void
 }
@@ -41,6 +42,7 @@ const ConfinedSpaceTemplateTable = ({
   loading,
   onPageChange,
   onPageSizeChange,
+  onView,
   onEdit,
   onDelete
 }: ConfinedSpaceTemplateTableProps) => {
@@ -147,6 +149,11 @@ const ConfinedSpaceTemplateTable = ({
                   </TableCell>
                   <TableCell sx={{ py: 1.5, px: 2 }} align='center'>
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                      <Tooltip title={tc?.view ?? 'View'} arrow>
+                        <IconButton size='small' color='info' onClick={() => onView(item)}>
+                          <i className='ri-eye-line' style={{ fontSize: 15 }} />
+                        </IconButton>
+                      </Tooltip>
                       <Tooltip title={tc?.edit ?? 'Edit'} arrow>
                         <IconButton size='small' color='primary' onClick={() => onEdit(item)}>
                           <i className='ri-pencil-line' style={{ fontSize: 15 }} />

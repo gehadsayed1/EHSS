@@ -6,19 +6,10 @@ const EP = ENDPOINT_PATHS.operationsSafety.confinedSpace
 export enum PermitStatus {
   Draft = 0,
   PendingApproval = 1,
-  RevisionRequired = 2,
-  Approved = 3,
-  ReadyToStart = 4,
-  InProgress = 5,
-  Completed = 6,
-  Closed = 7
-}
-
-export enum HazardSeverity {
-  Low = 0,
-  Medium = 1,
-  High = 2,
-  Critical = 3
+  Approved = 2,
+  InProgress = 3,
+  Completed = 4,
+  Closed = 5
 }
 
 export interface ConfinedSpaceHazard {
@@ -26,7 +17,7 @@ export interface ConfinedSpaceHazard {
   nameAr: string
   source: string
   sourceAr: string | null
-  severity: number
+  severity: string
   severityName?: string
   control: string
   controlAr: string | null
@@ -245,13 +236,31 @@ export interface CreateGasReadingPayload {
   notes: string
 }
 
+export interface CreateTemplateHazardPayload {
+  name: string
+  nameAr: string
+  source: string
+  sourceAr: string
+  severity: string
+  control: string
+  controlAr: string
+}
+
+export interface CreateTemplateConditionPayload {
+  condition: string
+  conditionAr: string
+  requirement: string
+  requirementAr: string
+  isRequired: boolean
+}
+
 export interface CreateTemplatePayload {
   name: string
   nameAr: string
   description: string
   descriptionAr: string
-  hazards: ConfinedSpaceHazard[]
-  entryConditions: ConfinedSpaceEntryCondition[]
+  hazards: CreateTemplateHazardPayload[]
+  entryConditions: CreateTemplateConditionPayload[]
   requiredPpe: string[]
   safetyRequirements: string[]
 }
@@ -343,6 +352,60 @@ export const getTemplatesPaged = async (params?: {
     return response.data
   } catch (error) {
     console.error('[confinedSpace] getTemplatesPaged error:', error)
+    throw error
+  }
+}
+
+export const getWorkers = async (permitId: string): Promise<ConfinedSpaceWorker[]> => {
+  try {
+    const response = await axiosInstance.get(EP.workers.list(permitId))
+    return response.data
+  } catch (error) {
+    console.error('[confinedSpace] getWorkers error:', error)
+    throw error
+  }
+}
+
+export const getWorkersPaged = async (
+  permitId: string,
+  params?: ConfinedSpaceWorkersParams
+): Promise<ConfinedSpacePermitListResponse> => {
+  try {
+    const response = await axiosInstance.get(EP.workers.listPaged(permitId), { params })
+    return response.data
+  } catch (error) {
+    console.error('[confinedSpace] getWorkersPaged error:', error)
+    throw error
+  }
+}
+
+export const getGasReadings = async (permitId: string): Promise<ConfinedSpaceGasReading[]> => {
+  try {
+    const response = await axiosInstance.get(EP.gasReadings.list(permitId))
+    return response.data
+  } catch (error) {
+    console.error('[confinedSpace] getGasReadings error:', error)
+    throw error
+  }
+}
+
+export const getGasReadingsPaged = async (
+  permitId: string,
+  params?: ConfinedSpaceGasReadingsParams
+): Promise<{
+  items: ConfinedSpaceGasReading[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}> => {
+  try {
+    const response = await axiosInstance.get(EP.gasReadings.listPaged(permitId), { params })
+    return response.data
+  } catch (error) {
+    console.error('[confinedSpace] getGasReadingsPaged error:', error)
     throw error
   }
 }

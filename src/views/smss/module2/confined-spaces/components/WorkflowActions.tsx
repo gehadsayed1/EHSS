@@ -1,81 +1,69 @@
 'use client'
 
-import { Box, Button } from '@mui/material'
+import { Box, Button, Tooltip, Typography } from '@mui/material'
+import { useSession } from 'next-auth/react'
+
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
-import { PermitStatus } from '@/services/operations-safety-services/confinedSpace'
+import {
+  getAvailableActions,
+  getActionConfig,
+  getGuardDisabledReason
+} from '../workflow/confinedSpaceStateMachine'
+import type { WorkflowAction } from '../workflow/confinedSpaceStateMachine'
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 
 interface WorkflowActionsProps {
   permit: ConfinedSpacePermitDetailType | null
-  onAction: (action: string) => void
-  isAdmin?: boolean
-}
-
-type ActionStyle = {
-  variant: 'contained' | 'outlined'
-  color:
-    | 'warning'
-    | 'success'
-    | 'error'
-    | 'primary'
-    | 'inherit'
-  icon: string
-}
-
-const ACTION_STYLES: Record<string, ActionStyle> = {
-  signSafetySupervisor: { variant: 'contained', color: 'warning', icon: 'ri-verified-badge-line' },
-  startWork: { variant: 'contained', color: 'success', icon: 'ri-play-circle-line' },
-  completeWork: { variant: 'contained', color: 'primary', icon: 'ri-check-circle-line' },
-  closePermit: { variant: 'contained', color: 'error', icon: 'ri-lock-line' },
-  edit: { variant: 'outlined', color: 'inherit', icon: 'ri-pencil-line' },
-  delete: { variant: 'outlined', color: 'error', icon: 'ri-delete-bin-line' },
-}
-
-const STATUS_ACTIONS: Record<number, string[]> = {
-  [PermitStatus.Draft]: ['signSafetySupervisor'],
-  [PermitStatus.PendingApproval]: [],
-  [PermitStatus.RevisionRequired]: ['edit'],
-  [PermitStatus.Approved]: ['startWork'],
-  [PermitStatus.ReadyToStart]: ['startWork'],
-  [PermitStatus.InProgress]: ['completeWork'],
-  [PermitStatus.Completed]: ['closePermit'],
-  [PermitStatus.Closed]: [],
+  onAction: (action: WorkflowAction) => void
 }
 
 const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
   const t = useConfinedSpaceTranslations()
+  const { data: session } = useSession()
+  const user = session?.user as { roles?: string[] } | undefined
+  const isAdmin = user?.roles?.includes('Admin') ?? false
 
   if (!permit) return null
 
-  const displayActions = STATUS_ACTIONS[permit.status] ?? []
-
-  if (displayActions.length === 0) return null
+  const actions = getAvailableActions(permit.status, isAdmin)
+  if (actions.length === 0) return null
 
   return (
     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-      {displayActions.map(action => {
-        const style = ACTION_STYLES[action]
-        if (!style) return null
+      {actions.map(action => {
+        const config = getActionConfig(action)
+        const guardReason = getGuardDisabledReason(action, permit)
+        const isDisabled = (!isAdmin) && guardReason !== null
 
-        const label =
-          t?.workflow?.[action as keyof typeof t.workflow] ?? action
+        const label = t?.workflow?.[config.labelKey as keyof typeof t.workflow] ?? action
 
-        return (
+        const btn = (
           <Button
             key={action}
-            variant={style.variant}
-            color={style.color}
-            startIcon={<i className={style.icon} />}
+            variant={config.variant}
+            color={config.color}
+            disabled={isDisabled}
+            startIcon={<i className={config.icon} />}
             onClick={() => onAction(action)}
-            sx={{
-              textTransform: 'none',
-              borderRadius: '10px',
-              fontWeight: 600
-            }}
+            sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 600 }}
           >
             {label}
           </Button>
         )
+
+        if (guardReason) {
+          return (
+            <Tooltip
+              key={action}
+              title={<Typography variant='caption' sx={{ display: 'block', maxWidth: 220 }}>{guardReason}</Typography>}
+              arrow
+            >
+              <span>{btn}</span>
+            </Tooltip>
+          )
+        }
+
+        return btn
       })}
     </Box>
   )

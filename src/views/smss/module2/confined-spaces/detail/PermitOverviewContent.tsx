@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation'
 
-import { Box, Typography, Card, CardContent, Grid } from '@mui/material'
+import { Box, Typography, Card, CardContent, Grid, Chip, Stack } from '@mui/material'
 
 import { usePermitDetail } from './PermitDetailContext'
 import PermitStatusBadge from '../components/PermitStatusBadge'
@@ -24,6 +24,15 @@ const DetailItem = ({ icon, label, value }: { icon: string; label: string; value
   </Box>
 )
 
+const SectionTitle = ({ icon, label }: { icon: string; label: string }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, mt: 3 }}>
+    <Box sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: 'warning.lighter', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <i className={icon} style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)' }} />
+    </Box>
+    <Typography variant='subtitle2' fontWeight={700}>{label}</Typography>
+  </Box>
+)
+
 const PermitOverviewContent = () => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
@@ -36,52 +45,153 @@ const PermitOverviewContent = () => {
   const f = ov?.fields
 
   return (
-    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-      <CardContent>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <Box>
-            <Typography variant='h4' fontWeight={700} sx={{ fontFamily: 'monospace', color: 'warning.main', mb: 0.5 }}>
-              {p.permitNumber}
-            </Typography>
-            <Typography variant='body1' color='text.secondary' sx={{ mb: 1 }}>
-              {p.templateName}
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <PermitStatusBadge status={p.status} statusName={p.statusName} size='small' />
-              <Typography variant='caption' color='text.secondary'>
-                {f?.created ?? 'Created'}: {new Date(p.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
-                  year: 'numeric', month: 'long', day: 'numeric'
-                })}
+    <Stack spacing={3}>
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
+        <CardContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <Box>
+              <Typography variant='h4' fontWeight={700} sx={{ fontFamily: 'monospace', color: 'warning.main', mb: 0.5 }}>
+                {p.permitNumber}
               </Typography>
+              <Typography variant='body1' color='text.secondary' sx={{ mb: 1 }}>
+                {p.templateName}
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <PermitStatusBadge status={p.status} statusName={p.statusName} size='small' />
+                <Typography variant='caption' color='text.secondary'>
+                  {f?.created ?? 'Created'}: {new Date(p.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+                    year: 'numeric', month: 'long', day: 'numeric'
+                  })}
+                </Typography>
+              </Box>
             </Box>
-          </Box>
 
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <DetailItem icon='ri-map-pin-line' label={f?.location ?? 'Location'} value={isAr ? p.locationAr || p.location : p.location} />
+              </Grid>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <DetailItem icon='ri-flag-2-line' label={f?.status ?? 'Status'} value={<PermitStatusBadge status={p.status} statusName={p.statusName} size='small' />} />
+              </Grid>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <DetailItem icon='ri-user-star-line' label={f?.supervisor ?? 'Supervisor'} value={p.supervisorName ?? '\u2014'} />
+              </Grid>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <DetailItem icon='ri-shield-user-line' label={f?.safetySupervisor ?? 'Safety Supervisor'} value={p.safetySupervisorName ?? '\u2014'} />
+              </Grid>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <DetailItem icon='ri-calendar-event-line' label={f?.startDate ?? 'Start Date'} value={new Date(p.startDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })} />
+              </Grid>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <DetailItem icon='ri-calendar-close-line' label={f?.endDate ?? 'End Date'} value={new Date(p.endDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })} />
+              </Grid>
+              <Grid size={{ xs: 12 }}>
+                <DetailItem icon='ri-map-pin-2-line' label={f?.boundaries ?? 'Boundaries'} value={isAr ? p.boundariesAr || p.boundaries : p.boundaries ?? '\u2014'} />
+              </Grid>
+            </Grid>
+          </Box>
+        </CardContent>
+      </Card>
+
+      {/* Hazards */}
+      {p.hazards.length > 0 && (
+        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
+          <CardContent>
+            <SectionTitle icon='ri-flask-line' label='Hazards' />
+            <Grid container spacing={2}>
+              {p.hazards.map((h, idx) => (
+                <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
+                  <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
+                    <Typography variant='body2' fontWeight={700}>{isAr && h.nameAr ? h.nameAr : h.name}</Typography>
+                    <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5, flexWrap: 'wrap' }}>
+                      <Chip size='small' label={h.severity} color={h.severity === 'Critical' ? 'error' : h.severity === 'High' ? 'warning' : 'info'} variant='outlined' sx={{ height: 20, fontSize: '0.7rem' }} />
+                      {h.source && <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>Source: {isAr && h.sourceAr ? h.sourceAr : h.source}</Typography>}
+                    </Box>
+                    {h.control && <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>Control: {isAr && h.controlAr ? h.controlAr : h.control}</Typography>}
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Entry Conditions */}
+      {p.entryConditions.length > 0 && (
+        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
+          <CardContent>
+            <SectionTitle icon='ri-checkbox-line' label='Entry Conditions' />
+            <Grid container spacing={2}>
+              {p.entryConditions.map((ec, idx) => (
+                <Grid key={idx} size={{ xs: 12, sm: 6 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1.5, borderRadius: '10px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
+                    <Box sx={{ width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: ec.isMet ? 'success.lighter' : 'error.lighter', color: ec.isMet ? 'success.main' : 'error.main', flexShrink: 0 }}>
+                      <i className={ec.isMet ? 'ri-check-line' : 'ri-close-line'} style={{ fontSize: 12 }} />
+                    </Box>
+                    <Box>
+                      <Typography variant='body2' fontWeight={600}>{isAr && ec.conditionAr ? ec.conditionAr : ec.condition}</Typography>
+                      {ec.requirement && <Typography variant='caption' color='text.secondary'>{isAr && ec.requirementAr ? ec.requirementAr : ec.requirement}</Typography>}
+                    </Box>
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Required PPE */}
+      {p.requiredPpe.length > 0 && (
+        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
+          <CardContent>
+            <SectionTitle icon='ri-shield-user-line' label='Required PPE' />
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              {p.requiredPpe.map((item, idx) => (
+                <Chip key={idx} label={item} size='small' color='warning' variant='outlined' sx={{ borderRadius: '8px', fontWeight: 600 }} />
+              ))}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Safety Requirements */}
+      {p.safetyRequirements.length > 0 && (
+        <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
+          <CardContent>
+            <SectionTitle icon='ri-safe-line' label='Safety Requirements' />
+            <Stack spacing={1}>
+              {p.safetyRequirements.map((item, idx) => (
+                <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <i className='ri-checkbox-circle-line' style={{ fontSize: 16, color: 'var(--mui-palette-success-main)', opacity: 0.6 }} />
+                  <Typography variant='body2'>{item}</Typography>
+                </Box>
+              ))}
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Workers Stats */}
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
+        <CardContent>
+          <SectionTitle icon='ri-team-line' label='Workers' />
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <DetailItem icon='ri-map-pin-line' label={f?.location ?? 'Location'} value={isAr ? p.locationAr || p.location : p.location} />
+            <Grid size={{ xs: 4 }}>
+              <Typography variant='h6' fontWeight={700} color='text.primary'>{p.totalWorkers}</Typography>
+              <Typography variant='caption' color='text.secondary'>{t?.detail?.workersStats?.total ?? 'Total'}</Typography>
             </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <DetailItem icon='ri-flag-2-line' label={f?.status ?? 'Status'} value={<PermitStatusBadge status={p.status} statusName={p.statusName} size='small' />} />
+            <Grid size={{ xs: 4 }}>
+              <Typography variant='h6' fontWeight={700} color='primary.main'>{p.acknowledgedWorkers}</Typography>
+              <Typography variant='caption' color='text.secondary'>{t?.detail?.workersStats?.acknowledged ?? 'Acknowledged'}</Typography>
             </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <DetailItem icon='ri-user-star-line' label={f?.supervisor ?? 'Supervisor'} value={p.supervisorName ?? '\u2014'} />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <DetailItem icon='ri-shield-user-line' label={f?.safetySupervisor ?? 'Safety Supervisor'} value={p.safetySupervisorName ?? '\u2014'} />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <DetailItem icon='ri-calendar-event-line' label={f?.startDate ?? 'Start Date'} value={new Date(p.startDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })} />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <DetailItem icon='ri-calendar-close-line' label={f?.endDate ?? 'End Date'} value={new Date(p.endDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })} />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-              <DetailItem icon='ri-map-pin-2-line' label={f?.boundaries ?? 'Boundaries'} value={isAr ? p.boundariesAr || p.boundaries : p.boundaries ?? '\u2014'} />
+            <Grid size={{ xs: 4 }}>
+              <Typography variant='h6' fontWeight={700} color='success.main'>{p.completedWorkers}</Typography>
+              <Typography variant='caption' color='text.secondary'>{t?.detail?.workersStats?.completed ?? 'Completed'}</Typography>
             </Grid>
           </Grid>
-        </Box>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </Stack>
   )
 }
 

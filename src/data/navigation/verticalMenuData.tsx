@@ -302,9 +302,26 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
-              href: '/operations-safety/confined-spaces',
               icon: 'ri-door-closed-line',
-              color: MENU_COLORS.teal
+              color: MENU_COLORS.teal,
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
+                  href: '/operations-safety/confined-spaces',
+                  icon: 'ri-list-check',
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: ['/operations-safety/confined-spaces']
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['confined-spaces-statistics'] ||
+                    'Confined Spaces Statistics',
+                  href: '/confined-space/dashboard',
+                  icon: 'ri-dashboard-line',
+                  color: MENU_COLORS.teal
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
