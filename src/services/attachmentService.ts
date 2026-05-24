@@ -20,7 +20,7 @@ import axiosInstance from '@/libs/axios'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type AttachmentSourceType = 'Hazard' | 'Control'
+export type AttachmentSourceType = 'Hazard' | 'Control' | 'Equipment'
 
 export interface Attachment {
   id: string
@@ -106,6 +106,7 @@ export function resolveFileUrl(fileUrl: string): string {
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
@@ -116,11 +117,15 @@ export function formatFileSize(bytes: number): string {
 export function isImageFile(fileName: string, fileType?: string): boolean {
   if (fileType) {
     if (fileType.startsWith('image/')) return true
+
     // Bare extension from API (e.g. "png", "jpg", "jpeg")
     const ft = fileType.toLowerCase()
+
     if (ft === 'png' || ft === 'jpg' || ft === 'jpeg') return true
   }
+
   const ext = fileName.split('.').pop()?.toLowerCase()
+
   return ext === 'jpg' || ext === 'jpeg' || ext === 'png'
 }
 
@@ -130,16 +135,21 @@ export function isImageFile(fileName: string, fileType?: string): boolean {
  */
 export function getFileIcon(fileName: string, fileType?: string): string {
   if (isImageFile(fileName, fileType)) return 'ri-image-line'
+
   // Check bare extension in fileType first (API returns e.g. "pdf", "docx")
   const ft = fileType?.toLowerCase()
+
   if (ft === 'pdf') return 'ri-file-pdf-line'
   if (ft === 'doc' || ft === 'docx') return 'ri-file-word-line'
   if (ft === 'xls' || ft === 'xlsx') return 'ri-file-excel-line'
+
   // Fall back to fileName extension
   const ext = fileName.split('.').pop()?.toLowerCase()
+
   if (ext === 'pdf') return 'ri-file-pdf-line'
   if (ext === 'doc' || ext === 'docx') return 'ri-file-word-line'
   if (ext === 'xls' || ext === 'xlsx') return 'ri-file-excel-line'
+
   return 'ri-file-line'
 }
 
@@ -151,6 +161,7 @@ export function getFileIcon(fileName: string, fileType?: string): string {
 export async function getHazardAttachments(hazardId: string): Promise<Attachment[]> {
   const response = await axiosInstance.get(`/Risk/hazards/${hazardId}/attachments`)
   const items: Attachment[] = Array.isArray(response.data) ? response.data : (response.data?.items ?? [])
+
   return items.map(a => ({ ...a, fileUrl: resolveFileUrl(a.fileUrl) }))
 }
 
@@ -160,6 +171,7 @@ export async function getHazardAttachments(hazardId: string): Promise<Attachment
  */
 export async function uploadHazardAttachment(hazardId: string, payload: UploadAttachmentPayload): Promise<Attachment> {
   const formData = new FormData()
+
   formData.append('file', payload.file)
   if (payload.description) formData.append('description', payload.description)
   if (payload.descriptionAr) formData.append('descriptionAr', payload.descriptionAr)
@@ -167,7 +179,9 @@ export async function uploadHazardAttachment(hazardId: string, payload: UploadAt
   const response = await axiosInstance.post(`/Risk/hazards/${hazardId}/attachments`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   })
+
   const a: Attachment = response.data
+
   return { ...a, fileUrl: resolveFileUrl(a.fileUrl) }
 }
 
@@ -186,6 +200,7 @@ export async function deleteHazardAttachment(attachmentId: string): Promise<void
 export async function getControlAttachments(controlId: string): Promise<Attachment[]> {
   const response = await axiosInstance.get(`/Risk/controls/${controlId}/attachments`)
   const items: Attachment[] = Array.isArray(response.data) ? response.data : (response.data?.items ?? [])
+
   return items.map(a => ({ ...a, fileUrl: resolveFileUrl(a.fileUrl) }))
 }
 
@@ -198,6 +213,7 @@ export async function uploadControlAttachment(
   payload: UploadAttachmentPayload
 ): Promise<Attachment> {
   const formData = new FormData()
+
   formData.append('file', payload.file)
   if (payload.description) formData.append('description', payload.description)
   if (payload.descriptionAr) formData.append('descriptionAr', payload.descriptionAr)
@@ -205,7 +221,9 @@ export async function uploadControlAttachment(
   const response = await axiosInstance.post(`/Risk/controls/${controlId}/attachments`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   })
+
   const a: Attachment = response.data
+
   return { ...a, fileUrl: resolveFileUrl(a.fileUrl) }
 }
 

@@ -307,8 +307,7 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
           labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${t?.common?.of ?? 'of'} ${count}`}
           sx={{ borderTop: 0 }}
           slotProps={{
-            select: { inputProps: { id: 'eq-types-pagination-select' } },
-            labelRowsPerPage: { id: 'eq-types-pagination-label' }
+            select: { inputProps: { id: 'eq-types-pagination-select' } }
           }}
         />
       </Card>
