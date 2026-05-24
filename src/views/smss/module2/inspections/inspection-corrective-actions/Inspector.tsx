@@ -292,7 +292,7 @@ const Inspector = ({
         const uploadPromises = pendingFiles.map(file => InspectionsUpload(file))
         const uploadResults = await Promise.all(uploadPromises)
 
-        finalImageUrls = [...finalImageUrls, ...uploadResults.map(res => res.fileUrl)]
+        finalImageUrls = [...finalImageUrls, ...uploadResults.map(res => res.fileUrl).filter(Boolean)]
       }
 
       const payload = { ...form, imageUrls: finalImageUrls }
@@ -311,7 +311,7 @@ const Inspector = ({
 
       await loadData(true) // ✅ تحديث صامت
     } catch (error) {
-      showToast(t?.messages?.approved || 'Approved successfully', 'success')
+      showToast(t?.messages?.error ?? 'Failed to create finding', 'error')
     } finally {
       setIsSaveAndAdopt(null)
     }

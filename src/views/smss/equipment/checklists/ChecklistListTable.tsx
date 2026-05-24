@@ -41,7 +41,8 @@ type Props = {
 const ChecklistListTable = ({ initialChecklists }: Props) => {
   const router = useRouter()
   const { lang } = useParams()
-  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
+  const isAr = langValue === 'ar'
   const t = useEquipmentTranslations()
 
   const [page, setPage] = useState(0)
@@ -97,17 +98,68 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
             {t?.checklists?.page?.subtitle ?? 'Manage inspection checklist templates'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditTarget(null)
-            setModalOpen(true)
-          }}
-          sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
-        >
-          {t?.checklists?.list?.addNew ?? 'Add Checklist'}
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          {/* Admin shortcut: Equipment */}
+          <Tooltip title={t?.list?.title ?? 'Equipment'}>
+            <Button
+              component='a'
+              href={`/${langValue}/operations-safety/equipment`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-tools-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'primary.lighter' }
+              }}
+            >
+              {t?.list?.title ?? 'Equipment'}
+            </Button>
+          </Tooltip>
+
+          {/* Admin shortcut: Types */}
+          <Tooltip title={t?.types?.page?.title ?? 'Equipment Types'}>
+            <Button
+              component='a'
+              href={`/${langValue}/operations-safety/equipment/types`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-price-tag-3-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'primary.lighter' }
+              }}
+            >
+              {t?.types?.page?.title ?? 'Types'}
+            </Button>
+          </Tooltip>
+
+          {/* Add Checklist */}
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditTarget(null)
+              setModalOpen(true)
+            }}
+            sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+          >
+            {t?.checklists?.list?.addNew ?? 'Add Checklist'}
+          </Button>
+        </Box>
       </Box>
 
       {/* Table */}
@@ -125,9 +177,10 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
                   t?.checklists?.list?.columns?.itemsCount ?? 'Items',
                   t?.checklists?.list?.columns?.status ?? 'Status',
                   t?.checklists?.list?.columns?.actions ?? 'Actions'
-                ].map(col => (
+                ].map((col, idx) => (
                   <TableCell
-                    key={col}
+                    key={`${col}-${idx}`}
+                    align={idx === 4 ? 'right' : undefined}
                     sx={{
                       fontWeight: 700,
                       fontSize: '0.72rem',
@@ -192,8 +245,8 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
                         sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
                       />
                     </TableCell>
-                    <TableCell sx={{ py: 2, px: 2 }}>
-                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    <TableCell sx={{ py: 2, px: 2 }} align='right'>
+                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                         <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
                           <IconButton
                             size='small'
