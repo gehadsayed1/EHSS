@@ -282,6 +282,96 @@ export const ENDPOINT_PATHS = {
         file: '/Environmental/upload'
       }
     },
+
+    // ── Confined Spaces ─────────────────────────────────────────────────────
+    // SOURCE OF TRUTH for all /ConfinedSpace/* endpoints.
+    // ALL services and server actions MUST import from here.
+    // NO raw string URLs allowed anywhere else.
+    confinedSpace: {
+      permits: {
+        /** GET /ConfinedSpace/permits/paged — paginated list */
+        list: '/ConfinedSpace/permits/paged',
+
+        /** GET /ConfinedSpace/permits — flat list */
+        listFlat: '/ConfinedSpace/permits',
+
+        /** GET /ConfinedSpace/permits/{id} — full detail */
+        detail: (id: string) => `/ConfinedSpace/permits/${id}`,
+
+        /** POST /ConfinedSpace/permits — template-based creation */
+        create: '/ConfinedSpace/permits',
+
+        /** PUT /ConfinedSpace/permits/{id} — update permit */
+        update: (id: string) => `/ConfinedSpace/permits/${id}`,
+
+        /** DELETE /ConfinedSpace/permits/{id} — delete permit */
+        delete: (id: string) => `/ConfinedSpace/permits/${id}`,
+
+        /** POST /ConfinedSpace/permits/{id}/sign-safety-supervisor */
+        signSafetySupervisor: (id: string) => `/ConfinedSpace/permits/${id}/sign-safety-supervisor`,
+
+        /** POST /ConfinedSpace/permits/{id}/start-work */
+        startWork: (id: string) => `/ConfinedSpace/permits/${id}/start-work`,
+
+        /** POST /ConfinedSpace/permits/{id}/complete-work */
+        completeWork: (id: string) => `/ConfinedSpace/permits/${id}/complete-work`,
+
+        /** POST /ConfinedSpace/permits/{id}/close */
+        close: (id: string) => `/ConfinedSpace/permits/${id}/close`,
+
+        /** GET /ConfinedSpace/permits/generate-number */
+        generateNumber: '/ConfinedSpace/permits/generate-number'
+      },
+      workers: {
+        /** GET /ConfinedSpace/permits/{permitId}/workers — all workers */
+        list: (permitId: string) => `/ConfinedSpace/permits/${permitId}/workers`,
+
+        /** GET /ConfinedSpace/permits/{permitId}/workers/paged — paginated */
+        listPaged: (permitId: string) => `/ConfinedSpace/permits/${permitId}/workers/paged`,
+
+        /** POST /ConfinedSpace/permits/{permitId}/workers/acknowledge */
+        acknowledge: (permitId: string) => `/ConfinedSpace/permits/${permitId}/workers/acknowledge`,
+
+        /** POST /ConfinedSpace/permits/{permitId}/workers/complete */
+        complete: (permitId: string) => `/ConfinedSpace/permits/${permitId}/workers/complete`
+      },
+      gasReadings: {
+        /** GET /ConfinedSpace/permits/{permitId}/gas-readings — all readings */
+        list: (permitId: string) => `/ConfinedSpace/permits/${permitId}/gas-readings`,
+
+        /** GET /ConfinedSpace/permits/{permitId}/gas-readings/paged — paginated */
+        listPaged: (permitId: string) => `/ConfinedSpace/permits/${permitId}/gas-readings/paged`,
+
+        /** POST /ConfinedSpace/gas-readings — create reading */
+        create: '/ConfinedSpace/gas-readings'
+      },
+      templates: {
+        /** GET /ConfinedSpace/templates/paged — paginated admin list */
+        listPaged: '/ConfinedSpace/templates/paged',
+
+        /** GET /ConfinedSpace/templates — all active templates */
+        list: '/ConfinedSpace/templates',
+
+        /** GET /ConfinedSpace/templates/{id} — single template detail */
+        detail: (id: string) => `/ConfinedSpace/templates/${id}`,
+
+        /** POST /ConfinedSpace/templates — create new template */
+        create: '/ConfinedSpace/templates',
+
+        /** PUT /ConfinedSpace/templates/{id} — update template */
+        update: (id: string) => `/ConfinedSpace/templates/${id}`,
+
+        /** DELETE /ConfinedSpace/templates/{id} — delete template */
+        delete: (id: string) => `/ConfinedSpace/templates/${id}`,
+
+        /** PATCH /ConfinedSpace/templates/{id}/toggle — activate/deactivate */
+        toggle: (id: string) => `/ConfinedSpace/templates/${id}/toggle`
+      },
+      statistics: {
+        /** GET /ConfinedSpace/statistics — aggregate counts */
+        overview: '/ConfinedSpace/statistics'
+      }
+    },
     audits: {
       base: '/Audits',
       paged: '/Audits/paged',

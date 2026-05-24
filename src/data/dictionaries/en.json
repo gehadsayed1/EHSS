@@ -7768,7 +7768,361 @@
       "failed": "Failed"
     }
   },
-  "spi": {
+    "confinedSpaceModule": {
+    "common": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "view": "View",
+      "refresh": "Refresh",
+      "noResults": "No Results Found",
+      "unexpectedError": "An unexpected error occurred",
+      "approved": "approved",
+      "active": "Active",
+      "inactive": "Inactive",
+      "rowsPerPage": "Rows per page",
+      "of": "of",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "list": {
+      "title": "Confined Spaces",
+      "subtitle": "Manage confined space entry permits",
+      "newPermit": "New Permit",
+      "empty": {
+        "noResults": "No Results Found",
+        "noResultsHint": "Try adjusting your filters",
+        "noPermits": "No Confined Space Permits",
+        "noPermitsHint": "Create your first confined space permit to get started",
+        "createFirst": "Create New Permit"
+      },
+      "snackbar": {
+        "deleteSuccess": "Permit deleted successfully",
+        "deleteFailed": "Failed to delete permit",
+        "createSuccess": "Permit created successfully"
+      }
+    },
+    "table": {
+      "columns": {
+        "permitNumber": "Permit #",
+        "template": "Template",
+        "location": "Location",
+        "supervisor": "Supervisor",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "empty": "No permits found"
+    },
+    "filter": {
+      "label": "Filters",
+      "clearAll": "Clear All",
+      "search": "Search",
+      "searchPlaceholder": "Search permits...",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "location": "Location",
+      "allLocations": "All Locations",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "chips": {
+        "search": "Search",
+        "status": "Status",
+        "location": "Location",
+        "from": "From",
+        "to": "To"
+      }
+    },
+    "status": {
+      "draft": "Draft",
+      "pendingApproval": "Pending Approval",
+      "revisionRequired": "Revision Required",
+      "approved": "Approved",
+      "readyToStart": "Ready To Start",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "closed": "Closed",
+      "all": "All Statuses"
+    },
+    "workflow": {
+      "signSafetySupervisor": "Sign Safety Supervisor",
+      "startWork": "Start Work",
+      "completeWork": "Complete Work",
+      "closePermit": "Close Permit",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "hazardSeverity": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "form": {
+      "createTitle": "Create New Confined Space Permit",
+      "createSubtitle": "Select a template and enter permit details",
+      "sections": {
+        "templateTitle": "Template Selection",
+        "templateSubtitle": "Template defines hazards, entry conditions, and safety requirements",
+        "locationTitle": "Location & Boundaries",
+        "locationSubtitle": "Enter permit details in both languages",
+        "assignmentTitle": "Assignment",
+        "assignmentSubtitle": "Assign supervisor and safety supervisor",
+        "workersTitle": "Workers",
+        "workersSubtitle": "Assign workers to this permit"
+      },
+      "fields": {
+        "template": "Template",
+        "locationEn": "Location (English)",
+        "locationAr": "Location (Arabic)",
+        "boundariesEn": "Boundaries (English)",
+        "boundariesAr": "Boundaries (Arabic)",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "supervisor": "Supervisor",
+        "safetySupervisor": "Safety Supervisor",
+        "workers": "Workers"
+      },
+      "templatePreview": {
+        "autoHazards": "hazards",
+        "autoConditions": "conditions"
+      },
+      "actions": {
+        "create": "Create Permit",
+        "creating": "Creating...",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "createFailed": "Failed to create permit",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "workers": "Workers",
+        "gasReadings": "Gas Readings",
+        "timeline": "Timeline"
+      },
+      "overview": {
+        "title": "Overview",
+        "fields": {
+          "permitNumber": "Permit Number",
+          "template": "Template",
+          "location": "Location",
+          "supervisor": "Supervisor",
+          "safetySupervisor": "Safety Supervisor",
+          "createdBy": "Created by",
+          "created": "Created",
+          "status": "Status",
+          "boundaries": "Boundaries",
+          "startDate": "Start Date",
+          "endDate": "End Date"
+        },
+        "closedOn": "Closed on:",
+        "closedBy": "by:"
+      },
+      "timeline": {
+        "title": "Activity Timeline",
+        "subtitle": "Track all actions performed on this permit",
+        "permitCreated": "Permit Created",
+        "permitCreatedDesc": "Permit {number} created by {name}",
+        "permitClosed": "Permit Closed",
+        "permitClosedDesc": "Permit closed by {name}",
+        "workStarted": "Work Started",
+        "workStartedDesc": "Work has commenced",
+        "workCompleted": "Work Completed",
+        "workCompletedDesc": "Work has been completed",
+        "supervisorSigned": "Safety Supervisor Signed",
+        "supervisorSignedDesc": "Safety supervisor signed the permit",
+        "empty": "No activity recorded yet"
+      },
+      "workersStats": {
+        "total": "Total",
+        "acknowledged": "Acknowledged",
+        "completed": "Completed"
+      },
+      "noWorkers": "No workers assigned to this permit"
+    },
+    "closePermit": {
+      "button": "Close Permit",
+      "dialogTitle": "Close Permit",
+      "warning": "Warning: Cannot close permit without completing all requirements.",
+      "signaturePrompt": "By signing, you confirm the closure of this permit.",
+      "signatureRequired": "Signature is required",
+      "closing": "Closing...",
+      "cancel": "Cancel",
+      "success": "Permit closed successfully",
+      "failed": "Failed to close permit",
+      "unexpectedError": "An unexpected error occurred"
+    },
+    "workers": {
+      "status": {
+        "assigned": "Assigned",
+        "acknowledged": "Acknowledged",
+        "completed": "Completed"
+      },
+      "actions": {
+        "acknowledge": "Acknowledge",
+        "complete": "Complete"
+      },
+      "dialogs": {
+        "acknowledgeTitle": "Acknowledge Worker",
+        "completeTitle": "Complete Worker",
+        "signatureLabel": "Digital Signature",
+        "acknowledgePrompt": "By signing, you acknowledge the permit and its safety requirements.",
+        "completePrompt": "By signing, you confirm completion of the assigned work.",
+        "confirm": "Confirm",
+        "saving": "Saving...",
+        "cancel": "Cancel"
+      },
+      "labels": {
+        "signatureRequired": "Signature is required"
+      },
+      "errors": {
+        "acknowledgeFailed": "Failed to acknowledge worker",
+        "completeFailed": "Failed to complete worker",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "gasReadings": {
+      "title": "Gas Readings",
+      "subtitle": "Record atmospheric gas readings",
+      "addReading": "Add Reading",
+      "fields": {
+        "oxygenLevel": "Oxygen Level (%)",
+        "flammableGas": "Flammable Gas (%LEL)",
+        "carbonMonoxide": "CO (ppm)",
+        "hydrogenSulfide": "H\u2082S (ppm)",
+        "notes": "Notes"
+      },
+      "table": {
+        "columns": {
+          "readingTime": "Reading Time",
+          "oxygenLevel": "O\u2082%",
+          "flammableGas": "LEL%",
+          "carbonMonoxide": "CO (ppm)",
+          "hydrogenSulfide": "H\u2082S (ppm)",
+          "recordedBy": "Recorded By",
+          "notes": "Notes"
+        },
+        "empty": "No gas readings recorded"
+      },
+      "form": {
+        "title": "Add Gas Reading",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "success": "Reading added successfully",
+        "failed": "Failed to add reading"
+      },
+      "errors": {
+        "oxygenRequired": "Oxygen level is required",
+        "flammableRequired": "Flammable gas is required"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "Templates",
+        "subtitle": "Manage confined space entry templates"
+      },
+      "list": {
+        "title": "Templates",
+        "subtitle": "Define the blueprints for confined space entry permits",
+        "addNew": "Add Template",
+        "noItems": "No templates found",
+        "noItemsHint": "Create your first template to get started",
+        "columns": {
+          "name": "Name",
+          "hazards": "Hazards",
+          "conditions": "Conditions",
+          "status": "Status",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        },
+        "filter": {
+          "searchLabel": "Search templates...",
+          "allStatuses": "All Statuses",
+          "label": "Filters",
+          "clearAll": "Clear all"
+        },
+        "delete": {
+          "title": "Delete Template",
+          "message": "Are you sure you want to delete this template? Existing permits will not be affected.",
+          "success": "Template deleted successfully",
+          "failed": "Failed to delete template"
+        },
+        "snackbar": {
+          "created": "Template created successfully",
+          "updated": "Template updated successfully",
+          "loadFailed": "Failed to load templates"
+        }
+      },
+      "form": {
+        "addTitle": "Add Template",
+        "editTitle": "Edit Template",
+        "subtitle": "Fill in the template details in both languages",
+        "name": "Name (EN)",
+        "nameAr": "Name (AR)",
+        "description": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "isActive": "Active",
+        "identitySection": "Identity",
+        "identitySectionSubtitle": "Template name and details",
+        "descriptionSection": "Description",
+        "descriptionSectionSubtitle": "Optional description in both languages",
+        "hazardsSection": "Hazards",
+        "hazardsSectionSubtitle": "Define hazards associated with this confined space",
+        "entryConditionsSection": "Entry Conditions",
+        "entryConditionsSectionSubtitle": "Define conditions required for safe entry",
+        "ppeSection": "Required PPE",
+        "ppeSectionSubtitle": "Specify required personal protective equipment",
+        "safetyRequirementsSection": "Safety Requirements",
+        "safetyRequirementsSectionSubtitle": "Define additional safety requirements",
+        "addHazard": "Add Hazard",
+        "addCondition": "Add Condition",
+        "addPpe": "Add PPE",
+        "addSafetyRequirement": "Add Requirement",
+        "hazard": "Hazard (EN)",
+        "hazardAr": "Hazard (AR)",
+        "condition": "Condition (EN)",
+        "conditionAr": "Condition (AR)",
+        "requirement": "Requirement (EN)",
+        "requirementAr": "Requirement (AR)",
+        "source": "Source (EN)",
+        "sourceAr": "Source (AR)",
+        "severity": "Severity",
+        "control": "Control (EN)",
+        "controlAr": "Control (AR)",
+        "ppeItem": "PPE Item",
+        "safetyItem": "Safety Requirement",
+        "noHazards": "No hazards added yet",
+        "noConditions": "No conditions added yet",
+        "noPpe": "No PPE items added yet",
+        "noSafetyRequirements": "No safety requirements added yet",
+        "hazardNumber": "Hazard #",
+        "conditionNumber": "Condition #"
+      }
+    },
+    "validation": {
+      "required": "Required",
+      "nameRequired": "Name (EN) is required",
+      "nameArRequired": "Name (AR) is required",
+      "templateRequired": "Template is required",
+      "locationRequired": "Location (EN) is required",
+      "locationArRequired": "Location (AR) is required",
+      "boundariesRequired": "Boundaries (EN) is required",
+      "boundariesArRequired": "Boundaries (AR) is required",
+      "supervisorRequired": "Supervisor is required",
+      "safetySupervisorRequired": "Safety supervisor is required",
+      "startDateRequired": "Start date is required",
+      "endDateRequired": "End date is required"
+    }
+  },"spi": {
     "title": "Service Performance Indicators",
     "accidentRate": "Accident Rate",
     "ltir": "Lost Time Injury Rate (LTIR)",
