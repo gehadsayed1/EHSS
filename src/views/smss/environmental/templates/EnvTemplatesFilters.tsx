@@ -134,6 +134,7 @@ const EnvTemplatesFilters = ({
       {/* Filter fields */}
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
         <TextField
+          id='env-templates-search'
           size='small'
           placeholder={f?.searchLabel ?? 'Search templates...'}
           value={search}

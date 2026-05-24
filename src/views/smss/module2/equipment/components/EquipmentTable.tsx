@@ -109,7 +109,7 @@ const EquipmentTable = ({
                 </TableCell>
               ))}
               <TableCell
-                align='center'
+                align='right'
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.72rem',
@@ -283,7 +283,7 @@ const EquipmentTable = ({
 
                   {/* Actions — sticky */}
                   <TableCell
-                    align='center'
+                    align='right'
                     sx={{
                       py: 2,
                       px: 1,
@@ -298,7 +298,7 @@ const EquipmentTable = ({
                     }}
                     onClick={e => e.stopPropagation()}
                   >
-                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
                       <Tooltip title={t?.common?.view ?? 'View'} arrow>
                         <Link href={`/${langValue}/operations-safety/equipment/${eq.id}`}>
                           <IconButton size='small' sx={{ color: 'primary.main' }}>

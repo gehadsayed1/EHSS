@@ -31,7 +31,7 @@ import type { NotificationItem } from '../types/notification.types'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const APP_BASE = (process.env.NEXT_PUBLIC_DATABASE_URL ?? '').replace(/\/$/, '')
+const APP_BASE = (process.env.NEXT_PUBLIC_DATABASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '')
 const NOTIFICATION_HUB_URL = `${APP_BASE}/notificationHub`
 const HUB_METHOD = 'ReceiveNotification'
 

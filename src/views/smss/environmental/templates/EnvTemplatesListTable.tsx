@@ -6,6 +6,9 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -17,8 +20,10 @@ import {
   DialogTitle,
   DialogContent,
   DialogContentText,
-  DialogActions
+  DialogActions,
+  Tooltip
 } from '@mui/material'
+
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import { getTemplatesPaged, getCaseTypes } from '@/services/operations-safety-services/environmental'
 import type { EnvironmentalTemplateListItemDTO, CaseTypeDTO } from '@/services/operations-safety-services/environmental'
@@ -42,6 +47,8 @@ type Props = {
 const DEFAULT_PAGE_SIZE = 10
 
 const EnvTemplatesListTable = ({ initialData }: Props) => {
+  const { lang } = useParams()
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'ar'
   const t = useEnvironmentalTranslations()
   const tl = t?.templates?.list
   const tc = t?.common
@@ -173,22 +180,73 @@ const EnvTemplatesListTable = ({ initialData }: Props) => {
             {tl?.subtitle ?? 'Manage case generation blueprints'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedItem(null)
-            setCreateOpen(true)
-          }}
-          sx={{
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, var(--mui-palette-success-light), var(--mui-palette-success-dark))',
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-success-mainChannel) / 0.35)',
-            '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-success-mainChannel) / 0.45)' }
-          }}
-        >
-          {tl?.addNew ?? 'Add Template'}
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          {/* Admin shortcut: Case Types */}
+          <Tooltip title={t?.caseTypes?.page?.title ?? 'Case Types'}>
+            <Button
+              component='a'
+              href={`/${langValue}/environmental/case-types`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-price-tag-3-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'primary.lighter' }
+              }}
+            >
+              {t?.caseTypes?.page?.title ?? 'Case Types'}
+            </Button>
+          </Tooltip>
+
+          {/* Admin shortcut: Cases */}
+          <Tooltip title={t?.list?.title ?? 'Environmental Cases'}>
+            <Button
+              component='a'
+              href={`/${langValue}/operations-safety/environmental-cases`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-leaf-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'primary.lighter' }
+              }}
+            >
+              {t?.list?.title ?? 'Cases'}
+            </Button>
+          </Tooltip>
+
+          {/* Add Template */}
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedItem(null)
+              setCreateOpen(true)
+            }}
+            sx={{
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, var(--mui-palette-success-light), var(--mui-palette-success-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-success-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-success-mainChannel) / 0.45)' }
+            }}
+          >
+            {tl?.addNew ?? 'Add Template'}
+          </Button>
+        </Box>
       </Box>
 
       {/* ── Filters ── */}

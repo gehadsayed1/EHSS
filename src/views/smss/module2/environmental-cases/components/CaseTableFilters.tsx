@@ -58,11 +58,11 @@ const DebouncedInput = ({
 
   return (
     <TextField
+      id='env-cases-search'
       {...props}
       value={value}
       onChange={e => setValue(e.target.value)}
       size='small'
-      suppressHydrationWarning
     />
   )
 }
@@ -272,7 +272,7 @@ const CaseTableFilters = ({
             onChange={handleStatusChange}
             disableClearable
             renderInput={params => (
-              <TextField {...params} placeholder={t.filter.allStatuses} sx={makeFieldSx(!!filters.status)} />
+              <TextField {...params} id='env-cases-status' placeholder={t.filter.allStatuses} sx={makeFieldSx(!!filters.status)} />
             )}
           />
         </Box>
@@ -296,7 +296,7 @@ const CaseTableFilters = ({
             onChange={handleCaseTypeChange}
             disableClearable
             renderInput={params => (
-              <TextField {...params} placeholder={t.filter.allTypes} sx={makeFieldSx(!!filters.caseTypeId)} />
+              <TextField {...params} id='env-cases-type' placeholder={t.filter.allTypes} sx={makeFieldSx(!!filters.caseTypeId)} />
             )}
           />
         </Box>
@@ -312,6 +312,7 @@ const CaseTableFilters = ({
             {t.filter.fromDate}
           </Typography>
           <TextField
+            id='env-cases-from'
             size='small'
             type='date'
             value={filters.from}
@@ -332,6 +333,7 @@ const CaseTableFilters = ({
             {t.filter.toDate}
           </Typography>
           <TextField
+            id='env-cases-to'
             size='small'
             type='date'
             value={filters.to}

@@ -255,9 +255,6 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
             </Button>
           </Tooltip>
 
-          {/* Divider */}
-          <Box sx={{ width: 1, height: 28, bgcolor: 'divider' }} />
-
           {/* Create case */}
           <OpenDialogOnElementClick
             element={Button}
