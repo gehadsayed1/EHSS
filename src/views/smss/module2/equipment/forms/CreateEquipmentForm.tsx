@@ -18,9 +18,9 @@ import {
   Alert
 } from '@mui/material'
 import { useParams } from 'next/navigation'
-import type { EquipmentTypeDTO } from '@/types/equipment'
+import type { EquipmentTypeDTO, EquipmentDTO } from '@/types/equipment'
 import type { CreateEquipmentPayload } from '@/types/equipment'
-import { createEquipmentAction } from '@/server/actions/equipmentActions'
+import { createEquipmentAction, updateEquipmentAction } from '@/server/actions/equipmentActions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 
 interface CreateEquipmentFormProps {
@@ -32,6 +32,7 @@ interface CreateEquipmentFormProps {
   onSuccess: () => void
   ssrTypes: EquipmentTypeDTO[]
   ssrDepartments?: Array<{ id: string; name: string; nameAr?: string }>
+  editTarget?: EquipmentDTO | null
 }
 
 const EMPTY_FORM: CreateEquipmentPayload = {
@@ -56,7 +57,8 @@ const CreateEquipmentForm = ({
   onClose,
   onSuccess,
   ssrTypes,
-  ssrDepartments = []
+  ssrDepartments = [],
+  editTarget
 }: CreateEquipmentFormProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
@@ -75,11 +77,29 @@ const CreateEquipmentForm = ({
 
   useEffect(() => {
     if (open) {
-      setForm(EMPTY_FORM)
+      if (editTarget) {
+        setForm({
+          name: editTarget.name,
+          nameAr: editTarget.nameAr,
+          equipmentTypeId: editTarget.equipmentTypeId,
+          departmentId: editTarget.departmentId,
+          location: editTarget.location,
+          locationAr: editTarget.locationAr,
+          manufacturer: editTarget.manufacturer,
+          model: editTarget.model,
+          serialNumber: editTarget.serialNumber,
+          inServiceDate: editTarget.inServiceDate,
+          isUnderWarranty: editTarget.isUnderWarranty,
+          notes: editTarget.notes ?? '',
+          notesAr: editTarget.notesAr ?? ''
+        })
+      } else {
+        setForm(EMPTY_FORM)
+      }
       setErrors({})
       setServerError('')
     }
-  }, [open])
+  }, [open, editTarget])
 
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof CreateEquipmentPayload, string>> = {}
@@ -105,12 +125,22 @@ const CreateEquipmentForm = ({
     setSaving(true)
     setServerError('')
     try {
-      const result = await createEquipmentAction(form)
+      let result
+      if (editTarget) {
+        result = await updateEquipmentAction(editTarget.id, { ...form, id: editTarget.id })
+      } else {
+        result = await createEquipmentAction(form)
+      }
       if (result.success) {
         onSuccess()
         handleClose()
       } else {
-        setServerError(result.error ?? t?.form?.errors?.createFailed ?? 'Failed to create equipment')
+        setServerError(
+          result.error ??
+          (editTarget
+            ? (t?.form?.errors?.updateFailed ?? 'Failed to update equipment')
+            : (t?.form?.errors?.createFailed ?? 'Failed to create equipment'))
+        )
       }
     } catch {
       setServerError(t?.form?.errors?.unexpectedError ?? 'An unexpected error occurred')
@@ -149,7 +179,9 @@ const CreateEquipmentForm = ({
           >
             <i className='ri-tools-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
           </Box>
-          {t?.form?.createTitle ?? 'Create Equipment'}
+          {editTarget
+            ? (t?.form?.editTitle ?? 'Edit Equipment')
+            : (t?.form?.createTitle ?? 'Create Equipment')}
         </Box>
       </DialogTitle>
 
@@ -373,9 +405,15 @@ const CreateEquipmentForm = ({
           onClick={handleSubmit}
           variant='contained'
           disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : editTarget ? undefined : <i className='ri-add-line' />}
         >
-          {saving ? (t?.form?.actions?.creating ?? 'Creating...') : (t?.form?.actions?.create ?? 'Create Equipment')}
+          {saving
+            ? (editTarget
+              ? (t?.form?.actions?.updating ?? 'Updating...')
+              : (t?.form?.actions?.creating ?? 'Creating...'))
+            : (editTarget
+              ? (t?.form?.actions?.update ?? 'Update Equipment')
+              : (t?.form?.actions?.create ?? 'Create Equipment'))}
         </Button>
       </DialogActions>
     </Dialog>

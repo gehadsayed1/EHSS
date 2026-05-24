@@ -2,13 +2,26 @@
 
 import { useState, useCallback, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Box, Typography, Button, Alert, Snackbar, Tooltip } from '@mui/material'
+import {
+  Box,
+  Typography,
+  Button,
+  Alert,
+  Snackbar,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  CircularProgress
+} from '@mui/material'
 import { Wrench } from 'lucide-react'
 
 import EquipmentFilters, { type EquipmentFiltersState } from '../components/EquipmentFilters'
 import EquipmentTable from '../components/EquipmentTable'
 import CreateEquipmentForm from '../forms/CreateEquipmentForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { deleteEquipmentAction } from '@/server/actions/equipmentActions'
 
 import type { EquipmentDTO, EquipmentTypeDTO, PagedResult } from '@/types/equipment'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
@@ -114,6 +127,10 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
     severity: 'success'
   })
 
+  const [editTarget, setEditTarget] = useState<EquipmentDTO | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<EquipmentDTO | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
   const routerRef = useRef(router)
   routerRef.current = router
@@ -173,6 +190,43 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
     showSnackbar(t?.list?.snackbar?.createSuccess ?? 'Equipment created successfully', 'success')
     routerRef.current.refresh()
   }, [showSnackbar, t?.list?.snackbar])
+
+  const handleEdit = useCallback((eq: EquipmentDTO) => {
+    setEditTarget(eq)
+  }, [])
+
+  const handleEditSuccess = useCallback(() => {
+    showSnackbar(t?.list?.snackbar?.updateSuccess ?? 'Equipment updated successfully', 'success')
+    setEditTarget(null)
+    routerRef.current.refresh()
+  }, [showSnackbar, t?.list?.snackbar])
+
+  const handleDelete = useCallback((eq: EquipmentDTO) => {
+    setDeleteTarget(eq)
+  }, [])
+
+  const handleDeleteConfirm = useCallback(async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      const result = await deleteEquipmentAction(deleteTarget.id)
+      if (result.success) {
+        showSnackbar(t?.list?.snackbar?.deleteSuccess ?? 'Equipment deleted successfully', 'success')
+        setDeleteTarget(null)
+        routerRef.current.refresh()
+      } else {
+        showSnackbar(result.error ?? t?.list?.snackbar?.deleteFailed ?? 'Failed to delete equipment', 'error')
+        setDeleteTarget(null)
+      }
+    } catch {
+      showSnackbar(t?.common?.unexpectedError ?? 'An unexpected error occurred', 'error')
+      setDeleteTarget(null)
+    } finally {
+      setDeleting(false)
+    }
+  }, [deleteTarget, showSnackbar, t?.list?.snackbar, t?.common])
+
+  const isAr = langValue === 'ar'
 
   const hasFilters = !!(filters.searchTerm || filters.status || filters.typeId)
 
@@ -310,8 +364,48 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
           langValue={langValue}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
         />
       )}
+
+      {/* Edit form */}
+      {editTarget && (
+        <CreateEquipmentForm
+          open={!!editTarget}
+          onClose={() => setEditTarget(null)}
+          onSuccess={handleEditSuccess}
+          ssrTypes={initialTypes}
+          ssrDepartments={ssrDepartments}
+          editTarget={editTarget}
+        />
+      )}
+
+      {/* Delete confirmation */}
+      <Dialog open={!!deleteTarget} onClose={() => !deleting && setDeleteTarget(null)} maxWidth='xs' fullWidth>
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          {t?.common?.delete ?? 'Delete Equipment'}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant='body2' color='text.secondary'>
+            {`Are you sure you want to delete "${deleteTarget ? (isAr ? deleteTarget.nameAr : deleteTarget.name) : ''}"? This action cannot be undone.`}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2, gap: 1 }}>
+          <Button onClick={() => setDeleteTarget(null)} disabled={deleting} color='inherit'>
+            {t?.common?.cancel ?? 'Cancel'}
+          </Button>
+          <Button
+            onClick={handleDeleteConfirm}
+            variant='contained'
+            color='error'
+            disabled={deleting}
+            startIcon={deleting ? <CircularProgress size={16} color='inherit' /> : undefined}
+          >
+            {deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Snackbar */}
       <Snackbar

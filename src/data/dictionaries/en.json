@@ -6969,7 +6969,8 @@
         "button": "Mark Complete",
         "completing": "Completing...",
         "success": "PPM completed successfully",
-        "failed": "Failed to complete PPM"
+        "failed": "Failed to complete PPM",
+        "nextPpmDate": "Next PPM Date"
       },
       "types": {
         "preventive": "Preventive",
