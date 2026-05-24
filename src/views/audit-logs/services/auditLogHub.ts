@@ -27,9 +27,8 @@ import * as signalR from '@microsoft/signalr'
 import type { HubConnection } from '@microsoft/signalr'
 
 // ─── Hub endpoint ─────────────────────────────────────────────────────────────
-// NEXT_PUBLIC_DATABASE_URL = https://project.demo.uvix10.com/SSMS
 // Strip trailing slash defensively.
-const APP_BASE = (process.env.NEXT_PUBLIC_DATABASE_URL ?? '').replace(/\/$/, '')
+const APP_BASE = (process.env.NEXT_PUBLIC_DATABASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '')
 export const AUDIT_LOG_HUB_URL = `${APP_BASE}/notificationHub`
 
 /**

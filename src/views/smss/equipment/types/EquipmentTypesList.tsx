@@ -42,7 +42,8 @@ type Props = {
 const EquipmentTypesList = ({ initialTypes }: Props) => {
   const router = useRouter()
   const { lang } = useParams()
-  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
+  const isAr = langValue === 'ar'
   const t = useEquipmentTranslations()
 
   const [page, setPage] = useState(0)
@@ -116,17 +117,68 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
             {t?.types?.page?.subtitle ?? 'Manage equipment classification and lifecycle rules'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditTarget(null)
-            setModalOpen(true)
-          }}
-          sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
-        >
-          {t?.types?.list?.addNew ?? 'Add Type'}
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          {/* Admin shortcut: Equipment */}
+          <Tooltip title={t?.list?.title ?? 'Equipment'}>
+            <Button
+              component='a'
+              href={`/${langValue}/operations-safety/equipment`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-tools-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'primary.lighter' }
+              }}
+            >
+              {t?.list?.title ?? 'Equipment'}
+            </Button>
+          </Tooltip>
+
+          {/* Admin shortcut: Checklists */}
+          <Tooltip title={t?.checklists?.page?.title ?? 'Checklists'}>
+            <Button
+              component='a'
+              href={`/${langValue}/operations-safety/equipment/checklists`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-list-check-2' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'primary.lighter' }
+              }}
+            >
+              {t?.checklists?.page?.title ?? 'Checklists'}
+            </Button>
+          </Tooltip>
+
+          {/* Add Type */}
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditTarget(null)
+              setModalOpen(true)
+            }}
+            sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+          >
+            {t?.types?.list?.addNew ?? 'Add Type'}
+          </Button>
+        </Box>
       </Box>
 
       {/* Table */}
@@ -145,9 +197,10 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
                   t?.types?.list?.columns?.requiresInspection ?? 'Requires Inspection',
                   t?.types?.list?.columns?.status ?? 'Status',
                   t?.types?.list?.columns?.actions ?? 'Actions'
-                ].map(col => (
+                ].map((col, idx) => (
                   <TableCell
-                    key={col}
+                    key={`${col}-${idx}`}
+                    align={idx === 5 ? 'right' : undefined}
                     sx={{
                       fontWeight: 700,
                       fontSize: '0.72rem',
@@ -211,8 +264,8 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
                         color='success'
                       />
                     </TableCell>
-                    <TableCell sx={{ py: 2, px: 2 }}>
-                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    <TableCell sx={{ py: 2, px: 2 }} align='right'>
+                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                         <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
                           <IconButton
                             size='small'
@@ -253,6 +306,9 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
           labelRowsPerPage={t?.common?.rowsPerPage ?? 'Rows per page:'}
           labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${t?.common?.of ?? 'of'} ${count}`}
           sx={{ borderTop: 0 }}
+          slotProps={{
+            select: { inputProps: { id: 'eq-types-pagination-select' } }
+          }}
         />
       </Card>
 

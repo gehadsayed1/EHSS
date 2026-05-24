@@ -57,11 +57,11 @@ const DebouncedInput = ({
 
   return (
     <TextField
+      id='equipment-search'
       {...props}
       value={value}
       onChange={e => setValue(e.target.value)}
       size='small'
-      suppressHydrationWarning
     />
   )
 }
@@ -241,6 +241,7 @@ const EquipmentFilters = ({ filters, types, langValue, onFiltersChange, onClearF
             renderInput={params => (
               <TextField
                 {...params}
+                id='equipment-status'
                 placeholder={t?.filter?.allStatuses ?? 'All Statuses'}
                 sx={makeFieldSx(!!filters.status)}
               />
@@ -269,6 +270,7 @@ const EquipmentFilters = ({ filters, types, langValue, onFiltersChange, onClearF
             renderInput={params => (
               <TextField
                 {...params}
+                id='equipment-type'
                 placeholder={t?.filter?.allTypes ?? 'All Types'}
                 sx={makeFieldSx(!!filters.typeId)}
               />

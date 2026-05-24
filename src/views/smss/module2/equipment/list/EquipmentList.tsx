@@ -263,33 +263,6 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
             </Button>
           </Tooltip>
 
-          {/* Admin shortcut: Dashboard */}
-          <Tooltip title={t?.dashboard?.title ?? 'Dashboard'}>
-            <Button
-              component='a'
-              href={`/${langValue}/operations-safety/equipment/dashboard`}
-              variant='outlined'
-              color='inherit'
-              size='small'
-              startIcon={<i className='ri-dashboard-line' />}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 600,
-                borderRadius: '10px',
-                height: 36,
-                px: 2,
-                borderColor: 'divider',
-                color: 'text.secondary',
-                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'primary.lighter' }
-              }}
-            >
-              {t?.dashboard?.title ?? 'Dashboard'}
-            </Button>
-          </Tooltip>
-
-          {/* Divider */}
-          <Box sx={{ width: 1, height: 28, bgcolor: 'divider' }} />
-
           {/* Create equipment */}
           <OpenDialogOnElementClick
             element={Button}
