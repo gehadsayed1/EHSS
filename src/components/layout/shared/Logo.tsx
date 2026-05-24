@@ -54,11 +54,13 @@ const LogoText = styled.span<LogoTextProps>`
 const Logo = ({
   color,
   width = 220,
-  height = 120
+  height = 120,
+  companyLogo
 }: {
   color?: CSSProperties['color']
   width?: number
   height?: number
+  companyLogo?: string
 }) => {
   // Refs
   const logoTextRef = useRef<HTMLSpanElement>(null)
@@ -99,7 +101,7 @@ const Logo = ({
 
       <Image
         className='object-contain transition-all duration-300 ease-in-out w-auto'
-        src={isSystemDark ? '/images/logos/SSMS_Logo.png' : '/images/logos/SSMS_Logo.png'}
+        src={companyLogo ? companyLogo : isSystemDark ? '/images/logos/SSMS_Logo.png' : '/images/logos/SSMS_Logo.png'}
         width={logoWidth}
         height={logoHeight}
         alt='EHSS Logo'

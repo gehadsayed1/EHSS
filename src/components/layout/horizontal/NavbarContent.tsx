@@ -1,4 +1,8 @@
+'use client'
+
 // Next Imports
+import { useEffect } from 'react'
+
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
@@ -25,6 +29,8 @@ import useHorizontalNav from '@menu/hooks/useHorizontalNav'
 // Util Imports
 import { horizontalLayoutClasses } from '@layouts/utils/layoutClasses'
 import { getLocalizedUrl } from '@/utils/i18n'
+import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
+import { fetchCompany, selectCompanyLogoUrl } from '@/redux-store/slices/companySlice'
 
 // Vars
 const shortcuts: ShortcutsType[] = [
@@ -70,6 +76,15 @@ const NavbarContent = () => {
   // Hooks
   const { isBreakpointReached } = useHorizontalNav()
   const { lang: locale } = useParams()
+  const logoUrl = useAppSelector(selectCompanyLogoUrl)
+  const dispatch = useAppDispatch()
+
+  console.log(logoUrl)
+
+  useEffect(() => {
+    // Fetch company data on component mount
+    if (!logoUrl) dispatch(fetchCompany())
+  }, [dispatch])
 
   return (
     <div
@@ -80,7 +95,11 @@ const NavbarContent = () => {
         {/* Hide Logo on Smaller screens */}
         {!isBreakpointReached && (
           <Link href={getLocalizedUrl('/dashboards/landing', locale as Locale)}>
-            <Logo />
+            {logoUrl ? (
+              <Logo width={140} height={120} companyLogo={`${process.env.NEXT_PUBLIC_DATABASE_URL}` + logoUrl} />
+            ) : (
+              <Logo width={240} height={160} />
+            )}
           </Link>
         )}
       </div>

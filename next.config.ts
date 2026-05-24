@@ -2,7 +2,15 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   basePath: process.env.BASEPATH,
-
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'project.demo.uvix10.com',
+        pathname: '/**'
+      }
+    ]
+  },
   async redirects() {
     return [
       {

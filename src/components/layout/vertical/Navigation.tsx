@@ -29,6 +29,8 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import navigationCustomStyles from '@core/styles/vertical/navigationCustomStyles'
+import { useAppSelector, useAppDispatch } from '@/libs/redux/hooks'
+import { selectCompanyLogoUrl, fetchCompany } from '@/redux-store/slices/companySlice'
 
 type Props = {
   dictionary: Awaited<ReturnType<typeof getDictionary>>
@@ -63,6 +65,7 @@ const Navigation = (props: Props) => {
   const { lang: locale } = useParams()
   const { mode: muiMode, systemMode: muiSystemMode } = useColorScheme()
   const theme = useTheme()
+  const dispatch = useAppDispatch()
 
   // Refs
   const shadowRef = useRef(null)
@@ -90,6 +93,15 @@ const Navigation = (props: Props) => {
     }
   }
 
+  const logoUrl = useAppSelector(selectCompanyLogoUrl)
+
+  console.log(logoUrl)
+
+  useEffect(() => {
+    // Fetch company data on component mount
+    if (!logoUrl) dispatch(fetchCompany())
+  }, [dispatch])
+
   useEffect(() => {
     if (settings.layout === 'collapsed') {
       collapseVerticalNav(true)
@@ -116,8 +128,15 @@ const Navigation = (props: Props) => {
     >
       {/* Nav Header including Logo & nav toggle icons  */}
       <NavHeader>
-        <Link href={getLocalizedUrl('/dashboards/landing', locale as Locale)} className='flex-1 flex justify-center'>
-          <Logo width={240} height={160} />
+        <Link
+          href={getLocalizedUrl('/dashboards/landing', locale as Locale)}
+          className='flex-1 flex justify-center items-center gap-3'
+        >
+          {logoUrl ? (
+            <Logo width={140} height={120} companyLogo={`${process.env.NEXT_PUBLIC_DATABASE_URL}` + logoUrl} />
+          ) : (
+            <Logo width={240} height={160} />
+          )}
         </Link>
         {!(isCollapsed && !isHovered) && (
           <NavCollapseIcons
