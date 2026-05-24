@@ -6177,7 +6177,7 @@
         "caseNumber": "رقم الحالة",
         "type": "النوع",
         "location": "الموقع",
-        "specialist": "المختص",
+        "createdBy": "تم الإنشاء بواسطة",
         "requirements": "المتطلبات",
         "status": "الحالة",
         "actions": "الإجراءات"
@@ -6249,7 +6249,7 @@
           "caseType": "نوع الحالة",
           "template": "القالب",
           "location": "الموقع",
-          "specialist": "المختص",
+          "createdBy": "تم الإنشاء بواسطة",
           "created": "تاريخ الإنشاء",
           "status": "الحالة",
           "description": "الوصف"
