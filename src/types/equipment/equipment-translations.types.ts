@@ -349,6 +349,7 @@ export interface EquipmentTranslations {
     complete: {
       dialogTitle: string
       completedDate: string
+      nextPpmDate: string
       partsReplaced: string
       notes: string
       signature: string
