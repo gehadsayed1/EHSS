@@ -53,7 +53,7 @@ const CaseTable = ({
     { key: 'caseNumber', label: t.table.columns.caseNumber },
     { key: 'type', label: t.table.columns.type },
     { key: 'location', label: t.table.columns.location },
-    { key: 'specialist', label: t.table.columns.specialist },
+    { key: 'createdBy', label: t.table.columns.createdBy },
     { key: 'requirements', label: t.table.columns.requirements },
     { key: 'status', label: t.table.columns.status }
   ]

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import {
   Box,
@@ -87,6 +87,39 @@ const EquipmentDetail = ({
     message: '',
     severity: 'success'
   })
+
+  // Derive nextPpmDate — prefer API value, fall back to PPM data if null
+  const derivedNextPpmDate = useMemo(() => {
+    if (equipment.nextPpmDate) return equipment.nextPpmDate
+
+    if (!ppms || ppms.length === 0) return undefined
+
+    const now = new Date()
+
+    const upcoming = [...ppms]
+      .filter(p => !p.isCompleted && new Date(p.scheduledDate) >= now)
+      .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime())
+
+    if (upcoming.length > 0) return upcoming[0].scheduledDate
+
+    const completed = [...ppms]
+      .filter(p => p.isCompleted && p.nextPpmDate)
+      .sort(
+        (a, b) =>
+          new Date(b.completedDate || b.scheduledDate).getTime() -
+          new Date(a.completedDate || a.scheduledDate).getTime()
+      )
+
+    if (completed.length > 0) return completed[0].nextPpmDate
+
+    return undefined
+  }, [ppms, equipment.nextPpmDate])
+
+  const derivedNextInspectionDate = useMemo(() => {
+    if (equipment.nextInspectionDate) return equipment.nextInspectionDate
+
+    return undefined
+  }, [equipment.nextInspectionDate])
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
@@ -302,7 +335,7 @@ const EquipmentDetail = ({
                       },
                       {
                         label: t?.detail?.overview?.fields?.nextPpm ?? 'Next PPM',
-                        value: formatDate(equipment.nextPpmDate)
+                        value: formatDate(derivedNextPpmDate)
                       },
                       {
                         label: t?.detail?.overview?.fields?.nextCalibration ?? 'Next Calibration',
@@ -310,7 +343,7 @@ const EquipmentDetail = ({
                       },
                       {
                         label: t?.detail?.overview?.fields?.nextInspection ?? 'Next Inspection',
-                        value: formatDate(equipment.nextInspectionDate)
+                        value: formatDate(derivedNextInspectionDate)
                       }
                     ].map(item => (
                       <Grid key={item.label} size={{ xs: 12, sm: 6, md: 4 }}>

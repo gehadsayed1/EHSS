@@ -94,7 +94,7 @@ const CaseOverviewContent = () => {
               label={ov.fields.location}
               value={isAr ? c.locationAr || c.location : c.location}
             />
-            <DetailItem icon='ri-user-star-line' label={ov.fields.specialist} value={c.createdByName ?? '—'} />
+            <DetailItem icon='ri-user-star-line' label={ov.fields.createdBy} value={c.createdByName ?? '—'} />
             <DetailItem
               icon='ri-calendar-event-line'
               label={ov.fields.created}

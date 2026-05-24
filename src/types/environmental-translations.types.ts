@@ -55,7 +55,7 @@ export interface EnvironmentalTranslations {
       caseNumber: string
       type: string
       location: string
-      specialist: string
+      createdBy: string
       requirements: string
       status: string
       actions: string
@@ -131,7 +131,7 @@ export interface EnvironmentalTranslations {
         caseType: string
         template: string
         location: string
-        specialist: string
+        createdBy: string
         created: string
         status: string
         description: string

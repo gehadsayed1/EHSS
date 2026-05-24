@@ -31,7 +31,9 @@ const CompletePPMDialog = ({ open, ppm, equipmentId, onClose, onSuccess }: Compl
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const t = useEquipmentTranslations()
 
-  const [completedDate, setCompletedDate] = useState(new Date().toISOString().split('T')[0])
+  const today = new Date().toISOString().split('T')[0]
+  const [completedDate, setCompletedDate] = useState(today)
+  const [nextPpmDate, setNextPpmDate] = useState('')
   const [partsReplaced, setPartsReplaced] = useState('')
   const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -53,6 +55,7 @@ const CompletePPMDialog = ({ open, ppm, equipmentId, onClose, onSuccess }: Compl
     const payload: CompletePPMPayload = {
       ppmId: ppm.id,
       completedDate,
+      nextPpmDate: nextPpmDate || undefined,
       partsReplaced: partsReplaced || undefined,
       notes: notes || undefined
     }
@@ -101,6 +104,18 @@ const CompletePPMDialog = ({ open, ppm, equipmentId, onClose, onSuccess }: Compl
               slotProps={{ inputLabel: { shrink: true } }}
               error={!!errors.completedDate}
               helperText={errors.completedDate}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <TextField
+              fullWidth
+              size='small'
+              type='date'
+              label={t?.ppms?.complete?.nextPpmDate ?? 'Next PPM Date'}
+              value={nextPpmDate}
+              onChange={e => setNextPpmDate(e.target.value)}
+              slotProps={{ inputLabel: { shrink: true } }}
             />
           </Grid>
 
