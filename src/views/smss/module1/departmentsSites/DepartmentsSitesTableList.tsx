@@ -72,6 +72,8 @@ import type {
 import { departmentsService, sitesService } from '@/services/(companyDataModule)/departmentsSitesService'
 import SiteRegisterDialog from './SiteRegisterDialog'
 import EntityUsersDialog from './EntityUsersDialog'
+import DepartmentViewDialog from './DepartmentViewDialog'
+import SiteViewDialog from './SiteViewDialog'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 
@@ -227,6 +229,19 @@ const DepartmentsSitesTableList = () => {
         header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
+            {/* View */}
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-info',
+                title: t.departments.actions.view,
+                children: <i className='ri-file-info-line text-[22px]' />
+              }}
+              dialog={DepartmentViewDialog}
+              dialogProps={{
+                departmentData: row.original
+              }}
+            />
             {/* Edit */}
             <OpenDialogOnElementClick
               element={IconButton}
@@ -315,6 +330,19 @@ const DepartmentsSitesTableList = () => {
         header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
+            {/* View */}
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-info',
+                title: t.sites.actions.view,
+                children: <i className='ri-file-info-line text-[22px]' />
+              }}
+              dialog={SiteViewDialog}
+              dialogProps={{
+                siteData: row.original
+              }}
+            />
             {/* Edit */}
             <OpenDialogOnElementClick
               element={IconButton}

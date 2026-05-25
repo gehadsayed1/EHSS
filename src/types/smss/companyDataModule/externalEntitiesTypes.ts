@@ -62,6 +62,8 @@ export type ExternalEntitiesSchemaType = v.InferOutput<ReturnType<typeof externa
 // Interface
 export interface ExternalEntity extends ExternalEntitiesSchemaType {
   id?: string
+  usersCount?: any
+  createdAt?: any
 }
 
 /////////////// USERS

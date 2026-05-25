@@ -1314,6 +1314,7 @@
         "saving": "Saving...",
         "cancel": "Cancel",
         "edit": "Edit",
+        "view": "View Details",
         "view_attachments": "View Attachments",
         "renew_license": "Renew License"
       },
@@ -1411,6 +1412,7 @@
         "save": "Save Contract",
         "cancel": "Cancel",
         "edit": "Edit Cotract",
+        "view": "View Details",
         "view_attachments": "View Attachments",
         "renew_contract": "renew Contract"
       },
@@ -1492,6 +1494,7 @@
         "register": "Register Entity",
         "save": "Save Entity",
         "edit_entity": "Edit Entity",
+        "view": "View Details",
         "deleteTitle": "Delete Entity",
         "deleteDescription": "Are you sure you want to delete this entity? This action cannot be undone."
       },
@@ -1677,6 +1680,7 @@
         "register": "Register New Employee",
         "save": "Save Employee Data",
         "edit": "Edit Employee",
+        "view": "View Details",
         "deleteTitle": "Delete Employee Record",
         "deleteDescription": "Are you sure you want to delete this employee? This will remove all related records.",
         "assign_task": "Assign Task",
@@ -1789,6 +1793,7 @@
         },
         "actions": {
           "edit": "Edit Department",
+          "view": "View Details",
           "deleteTitle": "Delete Department",
           "deleteDescription": "Are you sure you want to delete this department? This action cannot be undone."
         }
@@ -1808,6 +1813,7 @@
         },
         "actions": {
           "edit": "Edit Site",
+          "view": "View Details",
           "deleteTitle": "Delete Site",
           "deleteDescription": "Are you sure you want to delete this site?"
         }

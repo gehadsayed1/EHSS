@@ -57,6 +57,7 @@ import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import ContractRegisterDialog from './ContractRegisterDialog'
 import ViewContractAttachmentsDialog from './ViewContractAttachmentsDialog'
 import RenewContractDialog from './RenewContractDialog'
+import ContractViewDialog from './ContractViewDialog'
 import { contractsService } from '@/services/(companyDataModule)/contractService'
 import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
 import type { Contract, ContractDataType, ContractParams } from '@/types/smss/companyDataModule/contractsTypes'
@@ -214,6 +215,19 @@ const ContractssTableList = () => {
         header: dictionary['shared'].Actions,
         cell: ({ row }) => (
           <div className='flex items-center'>
+            {/* View */}
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-info',
+                title: dictionary['module_1'].contracts.actions.view,
+                children: <i className='ri-file-info-line text-[22px]' />
+              }}
+              dialog={ContractViewDialog}
+              dialogProps={{
+                contractData: row.original
+              }}
+            />
             {/* Edit */}
             <OpenDialogOnElementClick
               element={IconButton}

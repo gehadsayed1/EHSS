@@ -47,6 +47,7 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import ExternalEntitiesRegisterDialog from './ExternalEntitiesRegisterDialog'
+import ExternalEntityViewDialog from './ExternalEntityViewDialog'
 import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
 import type { ExternalEntity, ExternalEntityParams } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
@@ -197,6 +198,18 @@ const ExternalEntitiesTableList = () => {
         header: dictionary['module_1'].entities.fields.action,
         cell: ({ row }) => (
           <div className='flex items-center' onClick={e => e.stopPropagation()}>
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-info',
+                title: dictionary['module_1'].entities.actions.view,
+                children: <i className='ri-file-info-line text-[22px]' />
+              }}
+              dialog={ExternalEntityViewDialog}
+              dialogProps={{
+                externalEntityData: row.original
+              }}
+            />
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{

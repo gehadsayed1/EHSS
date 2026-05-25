@@ -54,6 +54,7 @@ import { useLicenses } from '@/hooks/companyDataModule/useLicenses'
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
 import RenewLicenseDialog from './RenewLicenseDialog'
 import ViewAttachmentsDialog from './ViewAttachmentsDialog'
+import LicenseViewDialog from './LicenseViewDialog'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
@@ -215,6 +216,19 @@ const LicensesTableList = () => {
 
         cell: ({ row }) => (
           <div className='flex items-center'>
+            {/* View */}
+            <OpenDialogOnElementClick
+              element={IconButton}
+              elementProps={{
+                className: 'text-info',
+                title: dictionary['module_1'].licenses.actions.view,
+                children: <i className='ri-file-info-line text-[22px]' />
+              }}
+              dialog={LicenseViewDialog}
+              dialogProps={{
+                licenseData: row.original
+              }}
+            />
             {/* Edit */}
             <OpenDialogOnElementClick
               element={IconButton}
