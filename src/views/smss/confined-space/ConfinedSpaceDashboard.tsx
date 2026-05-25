@@ -10,7 +10,7 @@ import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
-import type { ConfinedSpaceStatistics } from '@/server/queries/dashboardStatisticsQueries'
+import type { ConfinedSpaceStatistics } from '@/services/operations-safety-services/confinedSpace'
 
 const ProgressRow = ({
   label,
@@ -67,7 +67,6 @@ const ConfinedSpaceDashboard = () => {
 
   return (
     <Box sx={{ pb: 6 }}>
-      {/* Header */}
       <Box sx={{ mb: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
           <Box
@@ -75,13 +74,13 @@ const ConfinedSpaceDashboard = () => {
               width: 48,
               height: 48,
               borderRadius: 2,
-              bgcolor: '#008FFB15',
+              bgcolor: '#FEB01915',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}
           >
-            <i className='ri-file-shield-2-line' style={{ fontSize: 26, color: '#008FFB' }} />
+            <i className='ri-door-open-line' style={{ fontSize: 26, color: '#FEB019' }} />
           </Box>
           <Box>
             <Typography variant='h4' fontWeight={800}>
@@ -94,38 +93,19 @@ const ConfinedSpaceDashboard = () => {
         </Box>
       </Box>
 
-      {/* KPI Row */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: 'Total Permits', value: data?.totalPermits ?? 0, icon: 'ri-file-shield-2-line', color: '#008FFB' },
-          {
-            label: 'Active Permits',
-            value: data?.activePermits ?? 0,
-            icon: 'ri-checkbox-circle-line',
-            color: '#00E396'
-          },
-          { label: 'Pending Permits', value: data?.pendingPermits ?? 0, icon: 'ri-time-line', color: '#FEB019' },
-          {
-            label: 'Expired Permits',
-            value: data?.expiredPermits ?? 0,
-            icon: 'ri-close-circle-line',
-            color: '#FF4560'
-          },
-          {
-            label: 'Completed Permits',
-            value: data?.completedPermits ?? 0,
-            icon: 'ri-check-double-line',
-            color: '#775DD0'
-          },
-          { label: 'Total Entries', value: data?.totalEntries ?? 0, icon: 'ri-door-open-line', color: '#008FFB' }
+          { label: 'Total Permits', value: data?.totalPermits ?? 0, icon: 'ri-door-open-line', color: '#FEB019' },
+          { label: 'Active Permits', value: data?.activePermits ?? 0, icon: 'ri-play-circle-line', color: '#008FFB' },
+          { label: 'In Progress', value: data?.inProgressPermits ?? 0, icon: 'ri-time-line', color: '#775DD0' },
+          { label: 'Completed', value: data?.completedPermits ?? 0, icon: 'ri-check-double-line', color: '#00E396' }
         ].map(card => (
-          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
             <ModuleStatCard {...card} loading={loading} />
           </Grid>
         ))}
       </Grid>
 
-      {/* Permit Status Breakdown */}
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
@@ -135,10 +115,10 @@ const ConfinedSpaceDashboard = () => {
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
-                  <ProgressRow label='Active' value={data?.activePermits ?? 0} total={total} color='#00E396' />
-                  <ProgressRow label='Pending' value={data?.pendingPermits ?? 0} total={total} color='#FEB019' />
-                  <ProgressRow label='Completed' value={data?.completedPermits ?? 0} total={total} color='#775DD0' />
-                  <ProgressRow label='Expired' value={data?.expiredPermits ?? 0} total={total} color='#FF4560' />
+                  <ProgressRow label='Draft' value={total - data?.inProgressPermits! - data?.completedPermits! - data?.closedPermits! || 0} total={total} color='#FEB019' />
+                  <ProgressRow label='In Progress' value={data?.inProgressPermits ?? 0} total={total} color='#008FFB' />
+                  <ProgressRow label='Completed' value={data?.completedPermits ?? 0} total={total} color='#00E396' />
+                  <ProgressRow label='Closed' value={data?.closedPermits ?? 0} total={total} color='#775DD0' />
                 </>
               )}
             </CardContent>
@@ -147,68 +127,23 @@ const ConfinedSpaceDashboard = () => {
 
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Entry Summary' />
+            <CardHeader title='Worker Summary' />
             <CardContent>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                <Box
-                  sx={{ p: 3, bgcolor: 'action.hover', borderRadius: 2, display: 'flex', alignItems: 'center', gap: 3 }}
-                >
-                  <Box
-                    sx={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 2,
-                      bgcolor: '#008FFB15',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <i className='ri-door-open-line' style={{ fontSize: 22, color: '#008FFB' }} />
-                  </Box>
-                  <Box>
-                    {loading ? (
-                      <Skeleton width={60} height={32} />
-                    ) : (
-                      <Typography variant='h4' fontWeight={700}>
-                        {data?.totalEntries ?? 0}
-                      </Typography>
-                    )}
-                    <Typography variant='body2' color='text.secondary'>
-                      Total Entries Recorded
+              {loading ? (
+                [1, 2, 3].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
+              ) : (
+                <>
+                  <ProgressRow label='Total Workers' value={data?.totalWorkers ?? 0} total={data?.totalWorkers || 1} color='#008FFB' />
+                  <ProgressRow label='Acknowledged' value={data?.workersAcknowledged ?? 0} total={data?.totalWorkers || 1} color='#FEB019' />
+                  <ProgressRow label='Completed' value={data?.workersCompleted ?? 0} total={data?.totalWorkers || 1} color='#00E396' />
+                  <Box sx={{ textAlign: 'center', mt: 3 }}>
+                    <Typography variant='h3' fontWeight={800} color={data?.completionRate && data.completionRate >= 80 ? '#00E396' : '#FEB019'}>
+                      {data?.completionRate ?? 0}%
                     </Typography>
+                    <Typography variant='body2' color='text.secondary'>Completion Rate</Typography>
                   </Box>
-                </Box>
-                <Box
-                  sx={{ p: 3, bgcolor: 'action.hover', borderRadius: 2, display: 'flex', alignItems: 'center', gap: 3 }}
-                >
-                  <Box
-                    sx={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 2,
-                      bgcolor: '#00E39615',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <i className='ri-shield-check-line' style={{ fontSize: 22, color: '#00E396' }} />
-                  </Box>
-                  <Box>
-                    {loading ? (
-                      <Skeleton width={60} height={32} />
-                    ) : (
-                      <Typography variant='h4' fontWeight={700}>
-                        {data?.activePermits ?? 0}
-                      </Typography>
-                    )}
-                    <Typography variant='body2' color='text.secondary'>
-                      Currently Active Permits
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
+                </>
+              )}
             </CardContent>
           </Card>
         </Grid>

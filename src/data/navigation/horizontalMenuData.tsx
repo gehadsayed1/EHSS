@@ -145,7 +145,19 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
-              href: '/operations-safety/confined-spaces'
+              icon: 'ri-door-closed-line',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
+                  href: '/operations-safety/confined-spaces'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['confined-spaces-statistics'] ||
+                    'Confined Spaces Statistics',
+                  href: '/confined-space/dashboard'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',

@@ -153,6 +153,7 @@
       "equipment-calibrations": "المعايرات",
       "equipment-dashboard": "لوحة تحكم المعدات",
       "confined_spaces": "إدارة الأماكن المغلقة",
+      "confined-spaces-statistics": "إحصائيات الأماكن المغلقة",
       "emergency_evacuation": "الطوارئ والإخلاء",
       "evacuations-list": "عمليات الإخلاء",
       "evacuation-dashboard": "لوحة تحكم الإخلاء",
@@ -7706,7 +7707,359 @@
       "failed": "فشل"
     }
   },
-  "spi": {
+    "confinedSpaceModule": {
+    "common": {
+      "loading": "جارٍ التحميل...",
+      "saving": "جارٍ الحفظ...",
+      "deleting": "جارٍ الحذف...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
+      "view": "عرض",
+      "refresh": "تحديث",
+      "noResults": "لا توجد نتائج للبحث",
+      "unexpectedError": "خطأ غير متوقع",
+      "approved": "معتمد",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "rowsPerPage": "عدد الصفوف في الصفحة",
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "list": {
+      "title": "المساحات المغلقة",
+      "subtitle": "إدارة تصاريح دخول المساحات المغلقة",
+      "newPermit": "تصريح جديد",
+      "empty": {
+        "noResults": "لا توجد نتائج للبحث",
+        "noResultsHint": "حاول تعديل عوامل التصفية",
+        "noPermits": "لا توجد تصاريح للمساحات المغلقة",
+        "noPermitsHint": "قم بإنشاء أول تصريح للمساحات المغلقة للبدء",
+        "createFirst": "إنشاء أول تصريح"
+      },
+      "snackbar": {
+        "deleteSuccess": "تم حذف التصريح بنجاح",
+        "deleteFailed": "فشل حذف التصريح",
+        "createSuccess": "تم إنشاء التصريح بنجاح"
+      }
+    },
+    "table": {
+      "columns": {
+        "permitNumber": "رقم التصريح",
+        "template": "القالب",
+        "location": "الموقع",
+        "supervisor": "المشرف",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد تصاريح للعرض"
+    },
+    "filter": {
+      "label": "التصفية",
+      "clearAll": "مسح الكل",
+      "search": "بحث",
+      "searchPlaceholder": "بحث في التصاريح...",
+      "status": "الحالة",
+      "allStatuses": "جميع الحالات",
+      "location": "الموقع",
+      "allLocations": "جميع المواقع",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "chips": {
+        "search": "بحث",
+        "status": "الحالة",
+        "location": "الموقع",
+        "from": "من",
+        "to": "إلى"
+      }
+    },
+    "status": {
+      "draft": "مسودة",
+      "pendingApproval": "قيد المراجعة",
+      "approved": "معتمد",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "closed": "مغلق",
+      "all": "جميع الحالات"
+    },
+    "workflow": {
+      "signSafetySupervisor": "توقيع مشرف السلامة",
+      "startWork": "بدء العمل",
+      "completeWork": "إنهاء العمل",
+      "closePermit": "إغلاق التصريح",
+      "edit": "تعديل",
+      "delete": "حذف"
+    },
+    "hazardSeverity": {
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "عالي",
+      "critical": "حرج"
+    },
+    "form": {
+      "createTitle": "إنشاء تصريح دخول مساحة مغلقة",
+      "createSubtitle": "املأ المعلومات الأساسية للتصريح",
+      "sections": {
+        "templateTitle": "اختيار القالب",
+        "templateSubtitle": "اختر قالباً مناسباً ليتم ملء بيانات التصريح تلقائياً",
+        "locationTitle": "موقع التصريح",
+        "locationSubtitle": "حدد موقع المساحة المغلقة وحدودها",
+        "assignmentTitle": "التعيينات",
+        "assignmentSubtitle": "تعيين المشرف ومشرف السلامة والعمال",
+        "workersTitle": "العمال",
+        "workersSubtitle": "تعيين أفراد طاقم العمل"
+      },
+      "fields": {
+        "template": "القالب",
+        "locationEn": "الموقع (إنجليزي)",
+        "locationAr": "الموقع (عربي)",
+        "boundariesEn": "الحدود (إنجليزي)",
+        "boundariesAr": "الحدود (عربي)",
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "supervisor": "المشرف",
+        "safetySupervisor": "مشرف السلامة",
+        "workers": "العمال"
+      },
+      "templatePreview": {
+        "autoHazards": "مخاطر",
+        "autoConditions": "شروط"
+      },
+      "actions": {
+        "create": "إنشاء تصريح",
+        "creating": "جارٍ الإنشاء...",
+        "cancel": "إلغاء"
+      },
+      "errors": {
+        "createFailed": "فشل إنشاء التصريح",
+        "unexpectedError": "خطأ غير متوقع"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "workers": "العمال",
+        "gasReadings": "قراءات الغاز",
+        "timeline": "الجدول الزمني"
+      },
+      "overview": {
+        "title": "نظرة عامة",
+        "fields": {
+          "permitNumber": "رقم التصريح",
+          "template": "القالب",
+          "location": "الموقع",
+          "supervisor": "المشرف",
+          "safetySupervisor": "مشرف السلامة",
+          "createdBy": "تم الإنشاء بواسطة",
+          "created": "تاريخ الإنشاء",
+          "status": "الحالة",
+          "boundaries": "الحدود",
+          "startDate": "تاريخ البداية",
+          "endDate": "تاريخ النهاية"
+        },
+        "closedOn": "تاريخ الإغلاق:",
+        "closedBy": "المغلق بواسطة:"
+      },
+      "timeline": {
+        "title": "سجل النشاط الزمني",
+        "subtitle": "جميع الأحداث المتعلقة بهذا التصريح مرتبة زمنياً",
+        "permitCreated": "تم إنشاء التصريح",
+        "permitCreatedDesc": "تم إنشاء التصريح {number} بواسطة {name}",
+        "permitClosed": "تم إغلاق التصريح",
+        "permitClosedDesc": "تم إغلاق التصريح بواسطة {name}",
+        "workStarted": "بدء العمل",
+        "workStartedDesc": "بدأ العمل في الموقع",
+        "workCompleted": "إنهاء العمل",
+        "workCompletedDesc": "تم إنهاء العمل",
+        "supervisorSigned": "توقيع مشرف السلامة",
+        "supervisorSignedDesc": "تم توقيع مشرف السلامة على التصريح",
+        "empty": "لا توجد أحداث لعرضها"
+      },
+      "workersStats": {
+        "total": "الإجمالي",
+        "acknowledged": "تم الإقرار",
+        "completed": "مكتمل"
+      },
+      "noWorkers": "لا يوجد عمال معينون لهذا التصريح"
+    },
+    "closePermit": {
+      "button": "إغلاق التصريح",
+      "dialogTitle": "إغلاق التصريح",
+      "warning": "تحذير: لن تتمكن من تعديل التصريح بعد إغلاقه. يرجى التأكد من جميع البيانات.",
+      "signaturePrompt": "يرجى تقديم توقيعك الرقمي للمتابعة.",
+      "signatureRequired": "التوقيع مطلوب",
+      "closing": "جارٍ الإغلاق...",
+      "cancel": "إلغاء",
+      "success": "تم إغلاق التصريح بنجاح",
+      "failed": "فشل إغلاق التصريح",
+      "unexpectedError": "خطأ غير متوقع"
+    },
+    "workers": {
+      "status": {
+        "assigned": "معين",
+        "acknowledged": "تم الإقرار",
+        "completed": "مكتمل"
+      },
+      "actions": {
+        "acknowledge": "إقرار",
+        "complete": "إنهاء"
+      },
+      "dialogs": {
+        "acknowledgeTitle": "إقرار العامل",
+        "completeTitle": "إنهاء العامل",
+        "signatureLabel": "التوقيع الرقمي",
+        "acknowledgePrompt": "يرجى التوقيع للإقرار بأن العامل قد استلم التعليمات والمتطلبات.",
+        "completePrompt": "يرجى التوقيع لتأكيد إنهاء العامل للمهمة.",
+        "confirm": "تأكيد",
+        "saving": "جارٍ الحفظ...",
+        "cancel": "إلغاء"
+      },
+      "labels": {
+        "signatureRequired": "التوقيع مطلوب"
+      },
+      "errors": {
+        "acknowledgeFailed": "فشل إقرار العامل",
+        "completeFailed": "فشل إنهاء العامل",
+        "unexpectedError": "خطأ غير متوقع"
+      }
+    },
+    "gasReadings": {
+      "title": "قراءات الغاز",
+      "subtitle": "مراقبة مستويات الغاز الخطرة",
+      "addReading": "إضافة قراءة",
+      "fields": {
+        "oxygenLevel": "مستوى الأكسجين (%)",
+        "flammableGas": "غاز قابل للاشتعال (%LEL)",
+        "carbonMonoxide": "أول أكسيد الكربون (ppm)",
+        "hydrogenSulfide": "كبريتيد الهيدروجين (ppm)",
+        "notes": "ملاحظات"
+      },
+      "table": {
+        "columns": {
+          "readingTime": "وقت القراءة",
+          "oxygenLevel": "O₂%",
+          "flammableGas": "LEL%",
+          "carbonMonoxide": "CO (ppm)",
+          "hydrogenSulfide": "H₂S (ppm)",
+          "recordedBy": "تم التسجيل بواسطة",
+          "notes": "ملاحظات"
+        },
+        "empty": "لا توجد قراءات غاز بعد"
+      },
+      "form": {
+        "title": "إضافة قراءة جديدة",
+        "save": "حفظ",
+        "saving": "جارٍ الحفظ...",
+        "cancel": "إلغاء",
+        "success": "تم حفظ قراءة الغاز بنجاح",
+        "failed": "فشل حفظ قراءة الغاز"
+      },
+      "errors": {
+        "oxygenRequired": "مستوى الأكسجين مطلوب",
+        "flammableRequired": "غاز قابل للاشتعال مطلوب"
+      }
+    },
+    "templates": {
+      "page": {
+        "title": "القوالب",
+        "subtitle": "إدارة قوالب تصاريح المساحات المغلقة"
+      },
+      "list": {
+        "title": "القوالب",
+        "subtitle": "إدارة القوالب المستخدمة لإنشاء تصاريح المساحات المغلقة",
+        "addNew": "إضافة قالب",
+        "noItems": "لا توجد نتائج للبحث",
+        "noItemsHint": "حاول تعديل البحث",
+        "columns": {
+          "name": "الاسم",
+          "hazards": "المخاطر",
+          "conditions": "الشروط",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "filter": {
+          "searchLabel": "بحث في القوالب...",
+          "allStatuses": "جميع الحالات",
+          "label": "تصفية",
+          "clearAll": "مسح الكل"
+        },
+        "delete": {
+          "title": "حذف القالب",
+          "message": "هل أنت متأكد من رغبتك في حذف هذا القالب؟ لا يمكن التراجع عن هذا الإجراء.",
+          "success": "تم حذف القالب بنجاح",
+          "failed": "فشل حذف القالب"
+        },
+        "snackbar": {
+          "created": "تم إنشاء القالب بنجاح",
+          "updated": "تم تحديث القالب بنجاح",
+          "loadFailed": "فشل تحميل القوالب"
+        }
+      },
+      "form": {
+        "addTitle": "إضافة قالب",
+        "editTitle": "تعديل القالب",
+        "subtitle": "تعبئة معلومات القالب الأساسية",
+        "name": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "isActive": "نشط",
+        "identitySection": "الهوية",
+        "identitySectionSubtitle": "معلومات تعريف القالب",
+        "descriptionSection": "الوصف",
+        "descriptionSectionSubtitle": "معلومات وصف القالب",
+        "hazardsSection": "المخاطر",
+        "hazardsSectionSubtitle": "تحديد المخاطر المرتبطة بهذا النوع من المساحات",
+        "entryConditionsSection": "شروط الدخول",
+        "entryConditionsSectionSubtitle": "تحديد الشروط المطلوبة لدخول المساحة",
+        "ppeSection": "معدات الحماية الشخصية",
+        "ppeSectionSubtitle": "تحديد معدات الحماية المطلوبة",
+        "safetyRequirementsSection": "متطلبات السلامة",
+        "safetyRequirementsSectionSubtitle": "تحديد متطلبات السلامة الإضافية",
+        "addHazard": "إضافة خطر",
+        "addCondition": "إضافة شرط",
+        "addPpe": "إضافة مهمات وقاية",
+        "addSafetyRequirement": "إضافة متطلب",
+        "hazard": "الخطر (إنجليزي)",
+        "hazardAr": "الخطر (عربي)",
+        "condition": "الشرط (إنجليزي)",
+        "conditionAr": "الشرط (عربي)",
+        "requirement": "المتطلب (إنجليزي)",
+        "requirementAr": "المتطلب (عربي)",
+        "source": "المصدر (إنجليزي)",
+        "sourceAr": "المصدر (عربي)",
+        "severity": "الشدة",
+        "control": "السيطرة (إنجليزي)",
+        "controlAr": "السيطرة (عربي)",
+        "ppeItem": "مهمات الوقاية",
+        "safetyItem": "متطلبات السلامة",
+        "noHazards": "لا توجد مخاطر مضافة بعد",
+        "noConditions": "لا توجد شروط مضافة بعد",
+        "noPpe": "لا توجد مهمات وقاية مضافة بعد",
+        "noSafetyRequirements": "لا توجد متطلبات سلامة مضافة بعد",
+        "hazardNumber": "خطر #",
+        "conditionNumber": "شرط #"
+      }
+    },
+    "validation": {
+      "required": "مطلوب",
+      "nameRequired": "الاسم (إنجليزي) مطلوب",
+      "nameArRequired": "الاسم (عربي) مطلوب",
+      "templateRequired": "القالب مطلوب",
+      "locationRequired": "الموقع (إنجليزي) مطلوب",
+      "locationArRequired": "الموقع (عربي) مطلوب",
+      "boundariesRequired": "الحدود (إنجليزي) مطلوبة",
+      "boundariesArRequired": "الحدود (عربي) مطلوبة",
+      "supervisorRequired": "المشرف مطلوب",
+      "safetySupervisorRequired": "مشرف السلامة مطلوب",
+      "startDateRequired": "تاريخ البداية مطلوب",
+      "endDateRequired": "تاريخ النهاية مطلوب"
+    }
+  },"spi": {
     "title": "مؤشرات أداء السلامة",
     "accidentRate": "معدل الحوادث",
     "ltir": "معدل الإصابات المفقودة للوقت",

@@ -291,5 +291,34 @@ export const CACHE_TAGS = {
   evacuationTemplates: 'evacuation-templates',
 
   /** Invalidate: update of a specific evacuation template */
-  evacuationTemplateById: (id: string) => `evacuation-template-${id}`
+  evacuationTemplateById: (id: string) => `evacuation-template-${id}`,
+
+  // ── Confined Spaces domain ────────────────────────────────────────────────
+  //
+  // Invalidation rules:
+  //   confinedSpaces                   → create, delete, status change (list-level)
+  //   confinedSpaceById(id)            → update, workflow of a specific permit (detail-level)
+  //   confinedSpaceTemplates           → create, update, delete, toggle of templates
+  //   confinedSpacePermitTypes         → create, update, delete of permit types
+  //   confinedSpaceStatistics          → any mutation that changes aggregate counts
+  //
+  // Usage contract:
+  //   server/queries/confinedSpacesQueries.ts  → tags: [CACHE_TAGS.confinedSpaces]
+  //   server/actions/confinedSpaceActions.ts  → updateTag(CACHE_TAGS.confinedSpaces)
+  //   NO inline tag strings anywhere else.
+
+  /** Invalidate: create, delete, status change — busts the paginated list */
+  confinedSpaces: 'confined-spaces',
+
+  /** Invalidate: update or workflow of a specific permit — busts the detail page */
+  confinedSpaceById: (id: string) => `confined-space-${id}`,
+
+  /** Invalidate: create, update, delete, toggle of confined space templates */
+  confinedSpaceTemplates: 'confined-space-templates',
+
+  /** Invalidate: create, update, delete of confined space permit types */
+  confinedSpacePermitTypes: 'confined-space-permit-types',
+
+  /** Invalidate: any mutation that changes confined space aggregate counts */
+  confinedSpaceStatistics: 'confined-space-statistics'
 } as const
