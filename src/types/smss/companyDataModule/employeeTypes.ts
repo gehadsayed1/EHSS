@@ -114,6 +114,8 @@ export interface Employee extends employeeFormSchemaType {
   profilePictureUrl?: string
   departmentName?: string
   departmentNameAr?: string
+  siteName?: string
+  siteNameAr?: string
   employeeNumber?: string
   employmentStatus?: string
   certificationsCount?: number

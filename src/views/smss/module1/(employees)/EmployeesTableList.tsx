@@ -54,6 +54,7 @@ import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import EmployeeExtraDialog from './EmployeeExtraDialog'
+import EmployeeViewDialog from './EmployeeViewDialog'
 import EmployeeUserSettingsDialog from './EmployeeUserSettingsDialog'
 import UserRelatedDataDialog from './UserRelatedDataDialog'
 import { getDepartments } from '@/services/departmentService'
@@ -311,6 +312,21 @@ const EmployeeTableList = () => {
         header: t.table.actions,
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
+            {/* VIEW */}
+            <Tooltip title={t.actions.view}>
+              <span>
+                <OpenDialogOnElementClick
+                  element={IconButton}
+                  elementProps={{
+                    size: 'small',
+                    className: 'text-info',
+                    children: <i className='ri-file-info-line' />
+                  }}
+                  dialogProps={{ employeeData: row.original }}
+                  dialog={EmployeeViewDialog}
+                />
+              </span>
+            </Tooltip>
             {/* EDIT */}
             <Tooltip title={t.actions.edit}>
               <span>
