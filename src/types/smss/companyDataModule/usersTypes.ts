@@ -29,7 +29,7 @@ export const createAdminUpdateUserSchema = (t: any) =>
     departmentId: v.pipe(v.string(), v.minLength(1, t.required)),
     siteId: v.pipe(v.string(), v.minLength(1, t.required)),
 
-    employeeId: v.pipe(v.string(), v.minLength(1, t.required)),
+    employeeId: v.nullish(v.string()),
 
     roles: v.array(v.string())
   })

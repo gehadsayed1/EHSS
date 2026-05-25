@@ -492,12 +492,12 @@ const Register = ({ mode }: { mode: Mode }) => {
             <Button fullWidth variant='contained' disabled={isSubmitting} type='submit'>
               {isSubmitting && <CircularProgress size={24} color='inherit' />} {dictionary['register'].createAccount}
             </Button>
-            <div className='flex justify-center items-center flex-wrap gap-2'>
+            {/* <div className='flex justify-center items-center flex-wrap gap-2'>
               <Typography>{dictionary['register'].alreadyHaveAccount}</Typography>
               <Typography component={Link} href={`/${locale}/login`} color='primary.main'>
                 {dictionary['register'].signInInstead}
               </Typography>
-            </div>
+            </div> */}
             <div className='flex justify-center items-center flex-wrap gap-2'>
               <Typography component={Link} href={`/${locale}/login`} color='primary.main'>
                 {dictionary['shared'].mainPage}

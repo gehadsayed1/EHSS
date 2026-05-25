@@ -1006,7 +1006,8 @@
       "deleteRole": "Delete Role",
       "tooltips": {
         "edit": "Edit Role",
-        "employeeAssign": "Assign Employee to Role"
+        "employeeAssign": "Assign Employee to Role",
+        "view": "View"
       },
       "Employees_List_Details": {
         "employee": "Employee",

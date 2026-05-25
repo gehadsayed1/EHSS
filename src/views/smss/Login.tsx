@@ -180,18 +180,25 @@ const Login = ({ mode }: { mode: Mode }) => {
       </div>
       <div className='flex justify-center flex-1 bs-full min-is-full! p-2 md:min-is-[unset]! md:p-4 overflow-y-auto'>
         <div className='flex flex-col gap-3 p-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] my-auto'>
+          <div>
+            <div className=' mb-6'>
+              <h2 className='text-[2.4rem] font-bold mb-2'>{dictionary['login'].welcomeBack} 👋🏻</h2>
+              <p className='text-[1rem] opacity-90'>{dictionary['login'].title}</p>
+            </div>
+          </div>
           <div className='min-md:hidden'>
             <Logo width={300} height={180} />
           </div>
+
           <div>
-            <Typography variant='h4'>
+            {/* <Typography variant='h4'>
               {locale == 'en'
                 ? `Welcome to ${themeConfig.templateName}!👋🏻`
-                : locale == 'er'
-                  ? `مرحبا في ${themeConfig.templateName}!👋🏻`
+                : locale == 'ar'
+                  ? `مرحبا في ${themeConfig.templateName}!`
                   : ''}
-            </Typography>
-            <Typography>{dictionary['login'].subtitle}</Typography>
+            </Typography> */}
+            {/* <Typography>{dictionary['login'].subtitle}</Typography> */}
           </div>
 
           <form

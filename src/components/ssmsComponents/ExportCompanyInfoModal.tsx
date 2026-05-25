@@ -1,25 +1,14 @@
 'use client'
 
-import React, { useRef, useEffect, useState } from 'react'
+import React, { useRef } from 'react'
 
 import { Dialog, DialogContent, DialogActions, Button, Box, Typography, Divider, IconButton } from '@mui/material'
-import {
-  X,
-  Download,
-  BriefcaseBusiness,
-  LocationEditIcon,
-  Phone,
-  Map,
-  Users,
-  Globe,
-  Mail,
-  MapPin,
-  Building2
-} from 'lucide-react'
+import { X, Download, BriefcaseBusiness, Phone, Map, Users, Globe, Mail, MapPin, Building2 } from 'lucide-react'
 
 import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
 import type { Company } from '@/types/smss/companyDataModule/companyInfoTypes'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 type ExportCompanyInfoModalProps = {
   open: boolean
@@ -28,25 +17,6 @@ type ExportCompanyInfoModalProps = {
   isRtl?: boolean
   logoSrc?: string | null
   title?: string
-}
-
-const convertUrlToBase64 = async (url: any) => {
-  try {
-    const response = await fetch(url)
-    const blob = await response.blob()
-
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-
-      reader.onloadend = () => resolve(reader.result)
-      reader.onerror = reject
-      reader.readAsDataURL(blob)
-    })
-  } catch (error) {
-    console.error('Error converting image to Base64:', error)
-
-    return null
-  }
 }
 
 const ExportCompanyInfoModal = ({
@@ -59,33 +29,7 @@ const ExportCompanyInfoModal = ({
 }: ExportCompanyInfoModalProps) => {
   const reportRef = useRef<HTMLDivElement | null>(null)
   const dictionary = useDictionary()
-
-  const [base64Logo, setBase64Logo] = useState<any>('')
-
-  useEffect(() => {
-    if (logoSrc) {
-      if (logoSrc.startsWith('http')) {
-        fetch(`/api/imageToBase64?url=${encodeURIComponent(logoSrc)}`)
-          .then(res => {
-            if (!res.ok) {
-              throw new Error(`Server responded with status: ${res.status}`)
-            }
-
-            return res.json()
-          })
-          .then(data => {
-            if (data && data.base64) {
-              setBase64Logo(data.base64)
-            }
-          })
-          .catch(err => {
-            console.error('Error fetching base64 from proxy:', err)
-
-            setBase64Logo('/images/logos/SSMS_Logo.png')
-          })
-      }
-    }
-  }, [logoSrc])
+  const { base64: base64Logo } = useBase64Img(logoSrc || undefined)
 
   const handleExport = async () => {
     const fileName = `${(title || 'company-info').replace(/\s+/g, '-').toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`
@@ -169,20 +113,12 @@ const ExportCompanyInfoModal = ({
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             {/* الجانب الأيسر: اللوجو والاسم */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              {logoSrc ? (
-                <img
-                  src={base64Logo}
-                  alt='Company Logo'
-                  crossOrigin='anonymous'
-                  style={{ height: 60, width: 'auto', objectFit: 'contain' }}
-                />
-              ) : (
-                <img
-                  src='/images/logos/SSMS_Logo.png'
-                  alt='Logo'
-                  style={{ height: 60, width: 'auto', objectFit: 'contain' }}
-                />
-              )}
+              <img
+                src={base64Logo}
+                alt='Company Logo'
+                crossOrigin='anonymous'
+                style={{ height: 60, width: 'auto', objectFit: 'contain' }}
+              />
 
               <Box
                 sx={{
@@ -307,7 +243,7 @@ const ExportCompanyInfoModal = ({
 
       <DialogActions sx={{ p: 3 }}>
         <Button onClick={() => setOpen(false)} color='inherit'>
-          Close
+          {dictionary.shared.Cancel}
         </Button>
         <Button variant='contained' startIcon={<Download />} onClick={handleExport}>
           {dictionary.shared?.Print || 'Export PDF'}
