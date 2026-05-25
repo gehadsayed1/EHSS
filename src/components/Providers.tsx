@@ -38,7 +38,7 @@ const Providers = async (props: Props) => {
   let companyData = null
 
   try {
-    companyData = await getCompany()
+    if (session) companyData = await getCompany()
   } catch (error) {
     console.error('Failed to fetch company on server:', error)
   }

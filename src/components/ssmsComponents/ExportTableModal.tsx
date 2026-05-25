@@ -22,7 +22,11 @@ import {
 import { X, Download } from 'lucide-react'
 import type { AxiosResponse } from 'axios'
 
+import { useSelector } from 'react-redux'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import { selectCompanyLogoUrl } from '@/redux-store/slices/companySlice'
 
 export const exportToPdfWithFileName = async (element: HTMLElement | null, fileName: string) => {
   if (!element) return
@@ -31,21 +35,15 @@ export const exportToPdfWithFileName = async (element: HTMLElement | null, fileN
     const html2canvas = (await import('html2canvas')).default
     const { jsPDF } = await import('jspdf')
 
-    const canvas = await html2canvas(element, {
+    const canvasOptions = {
       scale: 2,
       useCORS: true,
       logging: false,
       allowTaint: true,
       backgroundColor: '#ffffff',
       windowWidth: element.scrollWidth,
-
-      //windowHeight: element.scrollHeight,
-
-      // Critical for Arabic: prevent character-by-character rendering which breaks ligatures
-      // @ts-ignore - letterRendering might not be in the latest types but helps with some browser versions
       letterRendering: false,
       onclone: (clonedDoc: Document) => {
-        // Ensure the cloned document also has explicit font settings if needed
         const root = clonedDoc.getElementById('pdf-root')
 
         if (root) {
@@ -59,39 +57,96 @@ export const exportToPdfWithFileName = async (element: HTMLElement | null, fileN
           allText.forEach(el => {
             el.style.letterSpacing = '0px'
             el.style.wordSpacing = 'normal'
-
-            // ميزة تقنية لتحسين رسم الخطوط العربية على الـ Canvas
             el.style.fontFeatureSettings = '"kern" 0'
           })
         }
       }
-    } as any)
+    } as any
 
-    const imgData = canvas.toDataURL('image/png')
+    const headerElement = element.querySelector('[data-pdf-header]') as HTMLElement | null
+    const contentElement = element.querySelector('[data-pdf-content]') as HTMLElement | null
 
-    //const imgWidth = 210
-    const pageHeight = 297
+    const pdf = new jsPDF({
+      orientation: 'p',
+      unit: 'mm',
+      format: 'a4',
+      compress: true
+    })
 
-    //const imgHeight = (canvas.height * imgWidth) / canvas.width
-    //let heightLeft = imgHeight
-
-    const pdf = new jsPDF('p', 'mm', 'a4')
     const pdfWidth = pdf.internal.pageSize.getWidth()
     const pdfHeight = pdf.internal.pageSize.getHeight()
 
+    if (headerElement && contentElement) {
+      const headerCanvas = await html2canvas(headerElement, canvasOptions)
+      const contentCanvas = await html2canvas(contentElement, canvasOptions)
+
+      const imgHeaderData = headerCanvas.toDataURL('image/jpeg', 0.85)
+
+      const headerHeight = (headerCanvas.height * pdfWidth) / headerCanvas.width
+      const contentPageHeight = pdfHeight - headerHeight
+      const scale = pdfWidth / contentCanvas.width
+      const contentPageHeightPx = contentPageHeight / scale
+
+      let offsetPx = 0
+      let pageIndex = 0
+
+      while (offsetPx < contentCanvas.height) {
+        if (pageIndex > 0) {
+          pdf.addPage()
+        }
+
+        pdf.addImage(imgHeaderData, 'PNG', 0, 0, pdfWidth, headerHeight)
+
+        const sliceHeightPx = Math.min(Math.ceil(contentPageHeightPx), contentCanvas.height - offsetPx)
+        const sliceCanvas = document.createElement('canvas')
+
+        sliceCanvas.width = contentCanvas.width
+        sliceCanvas.height = sliceHeightPx
+
+        const sliceContext = sliceCanvas.getContext('2d')
+
+        if (sliceContext) {
+          sliceContext.drawImage(
+            contentCanvas,
+            0,
+            offsetPx,
+            contentCanvas.width,
+            sliceHeightPx,
+            0,
+            0,
+            contentCanvas.width,
+            sliceHeightPx
+          )
+        }
+
+        const sliceImgData = sliceCanvas.toDataURL('image/jpeg', 0.85)
+        const sliceHeightMm = (sliceHeightPx * pdfWidth) / sliceCanvas.width
+
+        pdf.addImage(sliceImgData, 'PNG', 0, headerHeight, pdfWidth, sliceHeightMm)
+
+        offsetPx += sliceHeightPx
+        pageIndex += 1
+      }
+
+      pdf.save(fileName)
+
+      return
+    }
+
+    const canvas = await html2canvas(element, canvasOptions)
+    const imgData = canvas.toDataURL('image/jpeg', 0.85)
     const imgWidth = pdfWidth
     const imgHeight = (canvas.height * imgWidth) / canvas.width
-
     let heightLeft = imgHeight
     let position = 0
 
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST')
     heightLeft -= pdfHeight
 
     while (heightLeft > 2) {
       position = heightLeft - imgHeight
       pdf.addPage()
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST')
       heightLeft -= pdfHeight
     }
 
@@ -124,9 +179,13 @@ const ExporTableModal = ({
   isRtl,
   logoSrc = '/images/logos/SSMS_Logo.png'
 }: ExporTableModalProps) => {
+  //
+
+  const { base64: base64Logo } = useBase64Img()
+
   const dictionary = useDictionary()
   const reportRef = useRef<HTMLDivElement>(null)
-  const [fullData, setFullData] = useState<any[]>(data || []) // ابدأ بالبيانات المتاحة إن وجدت
+  const [fullData, setFullData] = useState<any[]>(data || [])
   const [isLoading, setIsLoading] = useState(false)
 
   const handleExport = async () => {
@@ -248,13 +307,57 @@ const ExporTableModal = ({
             </style>
             {/* --- Report Header --- */}
             <Box sx={{ mb: 4 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <img src={logoSrc} alt='Logo' style={{ height: 50, width: 'auto' }} />
-                  <Divider
-                    orientation='vertical'
-                    flexItem
-                    sx={{ mx: 1, borderRightWidth: 2, borderColor: '#32475c' }}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <img src={base64Logo} alt='Logo' style={{ height: 50, width: 'auto' }} />
+                    <Box
+                      sx={{
+                        height: 45,
+                        borderRight: isRtl ? 'none' : '2px solid #e0e0e0',
+                        borderLeft: isRtl ? '2px solid #e0e0e0' : 'none',
+                        mx: 1
+                      }}
+                    />
+                  </Box>
+
+                  <Box sx={{ textAlign: isRtl ? 'left' : 'right' }}>
+                    <Typography
+                      variant='subtitle1'
+                      sx={{
+                        fontWeight: 800,
+                        color: 'primary.main',
+                        fontFamily: "'Cairo', sans-serif",
+                        lineHeight: 1.2
+                      }}
+                    >
+                      {title}
+                    </Typography>
+                    <Typography variant='caption' sx={{ display: 'block', color: '#666', mt: 0.5 }}>
+                      {new Date().toLocaleDateString(isRtl ? 'ar-EG' : 'en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      })}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box
+                  sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: isRtl ? 'row-reverse' : 'row' }}
+                >
+                  <img
+                    src='/images/logos/SSMS_Logo.png'
+                    alt='System Main Logo'
+                    style={{ height: 50, width: 'auto', objectFit: 'contain' }}
+                  />
+                  <Box
+                    sx={{
+                      height: 45,
+                      borderRight: isRtl ? 'none' : '2px solid #e0e0e0',
+                      borderLeft: isRtl ? '2px solid #e0e0e0' : 'none',
+                      mx: 1
+                    }}
                   />
                   <Box>
                     <Typography variant='h6' sx={{ fontWeight: 900, color: '#32475c', lineHeight: 1 }}>
@@ -264,18 +367,6 @@ const ExporTableModal = ({
                       {isRtl ? 'نظام إدارة السلامة الذكي' : 'Safety Management Smart System'}
                     </Typography>
                   </Box>
-                </Box>
-                <Box sx={{ textAlign: isRtl ? 'left' : 'right' }}>
-                  <Typography variant='subtitle2' sx={{ fontWeight: 800, color: '#000' }}>
-                    {title}
-                  </Typography>
-                  <Typography variant='caption' sx={{ display: 'block', color: '#666' }}>
-                    {new Date().toLocaleDateString(isRtl ? 'ar-EG' : 'en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
-                  </Typography>
                 </Box>
               </Box>
               <Divider sx={{ borderBottomWidth: 2, borderColor: '#32475c', mb: 4 }} />

@@ -1000,7 +1000,8 @@
       "deleteRole": "حذف الدور",
       "tooltips": {
         "edit": "تعديل الدور",
-        "employeeAssign": "تعيين موظف للدور "
+        "employeeAssign": "تعيين موظف للدور ",
+        "view": "عرض"
       },
       "Employees_List_Details": {
         "employee": "الموظف",

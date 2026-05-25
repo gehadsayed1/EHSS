@@ -6,8 +6,6 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
-import Image from 'next/image'
-
 import Typography from '@mui/material/Typography'
 
 import TextField from '@mui/material/TextField'
@@ -24,30 +22,14 @@ import {
   getCoreRowModel,
   useReactTable,
   getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
-  getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
+import type { FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { ButtonProps } from '@mui/material'
-import {
-  Button,
-  FormControl,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
-  TablePagination,
-  Tooltip,
-  Box
-} from '@mui/material'
-
-import { Trash2 } from 'lucide-react'
+import { Button, IconButton, TablePagination, Tooltip, Box } from '@mui/material'
 
 import type { ThemeColor } from '@core/types'
 
@@ -56,13 +38,8 @@ import tableStyles from '@core/styles/table.module.css'
 
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import CustomAvatar from '@/@core/components/mui/Avatar'
-import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import type { SafetyRole } from '@/types/smss/companyDataModule/safetyStructureTypes'
-import OptionMenu from '@/@core/components/option-menu'
 import { useSafetyRoles } from '@/hooks/useSafetyRoles'
-import SafetyStructure from './SafetyStructure'
 import { useAppPermission } from '@/hooks/usePermissions'
 import AddSafetyRoleDialog from './AddSafetyRoleDialog'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
@@ -71,8 +48,9 @@ import AssignEmployeeToRoleDialog from './AssignEmployeeToRoleDialog'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { FilterField } from '../SearchFilterBar'
-import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import AllSafetyStructureView from './AllSafetyStructureView'
 import SearchFilterBar from '../SearchFilterBar'
+import SafetyRoleView from './SafetyRoleView'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -96,67 +74,16 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  const hasMounted = useRef(false)
-
-  useEffect(() => {
-    if (!hasMounted.current) {
-      hasMounted.current = true
-
-      return
-    }
-
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-  }, [value])
-
-  return (
-    <TextField
-      {...props}
-      value={value}
-      onChange={e => setValue(e.target.value)}
-      size='small'
-      suppressHydrationWarning
-    />
-  )
-}
-
 // Column Definitions
 
 const columnHelper = createColumnHelper<SafetyRole>()
 
 const SafetyStructureListTable = () => {
-  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [EmployeesList, setEmployeesList] = useState<Employee[]>([])
+  const [isStructureViewOpen, setIsStructureViewOpen] = useState(false)
   const params = useParams()
   const { lang: locale } = params
   const router = useRouter()
-  const localeValue = Array.isArray(locale) ? locale[0] : locale
-
-  const handleOpenDialog = (id: string, setter: (val: boolean) => void) => {
-    setSelectedRoleId(id)
-    setter(true)
-  }
 
   const fetchEmployees = async () => {
     try {
@@ -199,10 +126,6 @@ const SafetyStructureListTable = () => {
   })
 
   // States
-  const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [globalFilter, setGlobalFilter] = useState('')
-
   const columns = useMemo(
     () => [
       columnHelper.accessor('name', {
@@ -247,6 +170,18 @@ const SafetyStructureListTable = () => {
 
           return (
             <div className='flex items-center gap-1' onClick={e => e.stopPropagation()}>
+              <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.view || 'عرض'}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: <i className='ri-eye-line text-textSecondary' />
+                    }}
+                    dialog={SafetyRoleView}
+                    dialogProps={{ mode: 'view', roleId }}
+                  />
+                </span>
+              </Tooltip>
               {/* تعديل الدور */}
               <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.edit}>
                 <span>
@@ -323,7 +258,7 @@ const SafetyStructureListTable = () => {
         enableSorting: false
       })
     ],
-    [dictionary, EmployeesList]
+    [dictionary, EmployeesList, locale, refetch]
   )
 
   const sorting = useMemo(() => {
@@ -362,13 +297,6 @@ const SafetyStructureListTable = () => {
     getSortedRowModel: getSortedRowModel()
   })
 
-  const handleSearch = useCallback(
-    (value: string | number) => {
-      updateParams({ SearchTerm: String(value), Page: 1 })
-    },
-    [updateParams]
-  )
-
   const filterFields: FilterField[] = [
     {
       name: 'SearchTerm',
@@ -389,23 +317,20 @@ const SafetyStructureListTable = () => {
     }
   ]
 
-  const printableColumns = useMemo(() => {
-    return columns.filter(col => col.id !== 'actions')
-  }, [columns])
-
   return (
-    <Card sx={{ boxShadow: 0, width: '100%' }}>
-      {/* {hasPermission('Users.Create') && 'can create'} */}
-      <CardHeader
-        title={dictionary['module_1'].safetyRoles.Employees_List}
-        className='flex flex-wrap gap-4'
-        action={
-          <div className='flex flex-wrap items-center gap-4'>
-            {/* فلتر البحث بالاسم - Search Term */}
-            {/* <DebouncedInput value={queryParams.SearchTerm ?? ''} onChange={handleSearch} /> */}
+    <>
+      <Card sx={{ boxShadow: 0, width: '100%' }}>
+        {/* {hasPermission('Users.Create') && 'can create'} */}
+        <CardHeader
+          title={dictionary['module_1'].safetyRoles.Employees_List}
+          className='flex flex-wrap gap-4'
+          action={
+            <div className='flex flex-wrap items-center gap-4'>
+              {/* فلتر البحث بالاسم - Search Term */}
+              {/* <DebouncedInput value={queryParams.SearchTerm ?? ''} onChange={handleSearch} /> */}
 
-            {/* فلتر الحالة - Active Status */}
-            {/* <FormControl size='small' className='min-w-[150px]'>
+              {/* فلتر الحالة - Active Status */}
+              {/* <FormControl size='small' className='min-w-[150px]'>
               <InputLabel>{dictionary['module_1'].safetyRoles.status}</InputLabel>
               <Select
                 label={dictionary['module_1'].safetyRoles.status}
@@ -425,136 +350,144 @@ const SafetyStructureListTable = () => {
               </Select>
             </FormControl> */}
 
-            <div className='flex items-center max-sm:flex-col gap-2 max-sm:is-full is-auto'>
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(dictionary['module_1'].safetyRoles.Add_New_Role, 'primary', 'contained'),
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={AddSafetyRoleDialog}
-                dialogProps={{ mode: 'add', refetch }}
-              />
+              <div className='flex items-center max-sm:flex-col gap-2 max-sm:is-full is-auto'>
+                <OpenDialogOnElementClick
+                  element={Button}
+                  elementProps={{
+                    ...buttonProps(dictionary['module_1'].safetyRoles.Add_New_Role, 'primary', 'contained'),
+                    className: 'h-full min-w-[140px]'
+                  }}
+                  dialog={AddSafetyRoleDialog}
+                  dialogProps={{ mode: 'add', refetch }}
+                />
 
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                  startIcon: <i className='ri-upload-2-line' />,
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={ExporTableModal}
-                dialogProps={{
-                  data: null,
-                  dataFn: () => safetyRolesService.getRolesPaged({ PageSize: 1000 }),
-                  columns: printableColumns,
-                  title: locale == 'ar' ? 'تقرير أدوار السلامة' : 'Safety Roles Report',
-                  isRtl: locale == 'ar' ? true : false
-                }}
-              />
+                <Button
+                  {...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined')}
+                  startIcon={<i className='ri-upload-2-line' />}
+                  className='h-full min-w-[140px]'
+                  onClick={() => setIsStructureViewOpen(true)}
+                />
+              </div>
             </div>
-          </div>
-        }
-      />
-      <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
+          }
+        />
+        <SearchFilterBar params={queryParams} onChange={updateParams} fields={filterFields} />
 
-      <Box
-        sx={{
-          borderRadius: 0.2,
-          border: '1px solid',
-          borderColor: 'divider',
+        <Box
+          sx={{
+            borderRadius: 0.2,
+            border: '1px solid',
+            borderColor: 'divider',
 
-          overflow: 'hidden'
-        }}
-      >
-        <div className='overflow-x-auto' ref={tableRef}>
-          <table className={tableStyles.table}>
-            <thead>
-              {table.getHeaderGroups().map(headerGroup => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <th key={header.id}>
-                      {header.isPlaceholder ? null : (
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='ri-arrow-up-s-line text-xl' />,
-                            desc: <i className='ri-arrow-down-s-line text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
-                    {/* يمكنك وضع Loader هنا */}
-                    <Typography>{dictionary['shared'].loading}</Typography>
-                  </td>
-                </tr>
-              ) : data.length === 0 ? (
-                <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
-                    {dictionary['shared'].No_data_available}
-                  </td>
-                </tr>
-              ) : (
-                table.getRowModel().rows.map(row => (
-                  <tr
-                    key={row.id}
-                    style={{
-                      borderBottom: '1px solid var(--mui-palette-divider)',
-                      transition: 'background 0.15s',
-                      cursor: 'pointer'
-                    }}
-                    className={classnames({ selected: row.getIsSelected() })}
-                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
-                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                    onClick={() => {
-                      router.push(`${window.location.pathname}/${row.original.id}`)
-                    }}
-                  >
-                    {row.getVisibleCells().map(cell => (
-                      <td
-                        key={cell.id}
-                        onClick={e => {
-                          if (cell.column.id === 'actions') {
-                            e.stopPropagation()
-                          }
-                        }}
-                      >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
+            overflow: 'hidden'
+          }}
+        >
+          <div className='overflow-x-auto' ref={tableRef}>
+            <table className={tableStyles.table}>
+              <thead>
+                {table.getHeaderGroups().map(headerGroup => (
+                  <tr key={headerGroup.id}>
+                    {headerGroup.headers.map(header => (
+                      <th key={header.id}>
+                        {header.isPlaceholder ? null : (
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='ri-arrow-up-s-line text-xl' />,
+                              desc: <i className='ri-arrow-down-s-line text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        )}
+                      </th>
                     ))}
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                        <Box
+                          sx={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: '50%',
+                            border: '3px solid',
+                            borderColor: 'primary.main',
+                            borderTopColor: 'transparent',
+                            animation: 'spin 0.8s linear infinite',
+                            '@keyframes spin': { to: { transform: 'rotate(360deg)' } }
+                          }}
+                        />
+                        <Typography variant='body2' color='text.secondary'>
+                          {dictionary['shared'].Loading}
+                        </Typography>
+                      </Box>
+                    </td>
+                  </tr>
+                ) : data.length === 0 ? (
+                  <tr>
+                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-10'>
+                      {dictionary['shared'].No_data_available}
+                    </td>
+                  </tr>
+                ) : (
+                  table.getRowModel().rows.map(row => (
+                    <tr
+                      key={row.id}
+                      style={{
+                        borderBottom: '1px solid var(--mui-palette-divider)',
+                        transition: 'background 0.15s',
+                        cursor: 'pointer'
+                      }}
+                      className={classnames({ selected: row.getIsSelected() })}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'var(--mui-palette-action-hover)')}
+                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                      onClick={() => {
+                        router.push(`${window.location.pathname}/${row.original.id}`)
+                      }}
+                    >
+                      {row.getVisibleCells().map(cell => (
+                        <td
+                          key={cell.id}
+                          onClick={e => {
+                            if (cell.column.id === 'actions') {
+                              e.stopPropagation()
+                            }
+                          }}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
 
-        <TablePagination
-          component='div'
-          count={meta.totalCount}
-          page={meta.page - 1}
-          rowsPerPage={meta.pageSize}
-          onPageChange={(_, page) => updateParams({ Page: page + 1 })}
-          onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
-          labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
-        />
-      </Box>
-    </Card>
+          <TablePagination
+            component='div'
+            count={meta.totalCount}
+            page={meta.page - 1}
+            rowsPerPage={meta.pageSize}
+            onPageChange={(_, page) => updateParams({ Page: page + 1 })}
+            onRowsPerPageChange={e => updateParams({ PageSize: Number(e.target.value), Page: 1 })}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${dictionary['shared'].of} ${count}`}
+            labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+          />
+        </Box>
+      </Card>
+
+      <AllSafetyStructureView open={isStructureViewOpen} onClose={() => setIsStructureViewOpen(false)} />
+    </>
   )
 }
 

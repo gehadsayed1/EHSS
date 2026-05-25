@@ -43,7 +43,7 @@ const createSchema = (t: any) =>
     siteId: v.pipe(v.string(), v.minLength(1, t.required)),
     jobTitle: v.pipe(v.string(), v.minLength(1, t.required)),
     jobTitleAr: v.pipe(v.string(), v.minLength(1, t.required)),
-    employeeId: v.pipe(v.string(), v.minLength(1, t.required)),
+    employeeId: v.nullish(v.string()),
     gender: v.string(),
     phoneNumber: v.pipe(v.string(), v.minLength(1, t.required)),
     phoneNumber2: v.union([v.literal(''), v.pipe(v.string(), v.minLength(1, t.required))]),
