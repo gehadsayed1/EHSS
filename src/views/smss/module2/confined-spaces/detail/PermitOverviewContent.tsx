@@ -1,12 +1,14 @@
 'use client'
 
+import { useState, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 
-import { Box, Typography, Card, CardContent, Grid, Chip, Stack } from '@mui/material'
+import { Box, Typography, Card, CardContent, Grid, Chip, Stack, CircularProgress, Tooltip } from '@mui/material'
 
 import { usePermitDetail } from './PermitDetailContext'
 import PermitStatusBadge from '../components/PermitStatusBadge'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
+import { updatePermitAction } from '@/server/actions/confinedSpaceActions'
 
 const DetailItem = ({ icon, label, value }: { icon: string; label: string; value: React.ReactNode }) => (
   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, py: 1 }}>
@@ -36,10 +38,40 @@ const SectionTitle = ({ icon, label }: { icon: string; label: string }) => (
 const PermitOverviewContent = () => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
-  const { permit: p } = usePermitDetail()
+  const { permit: p, refreshPermit } = usePermitDetail()
   const t = useConfinedSpaceTranslations()
+  const [togglingIdx, setTogglingIdx] = useState<number | null>(null)
+  const [ppeMet, setPpeMet] = useState<Record<number, boolean>>({})
+  const [safetyMet, setSafetyMet] = useState<Record<number, boolean>>({})
+
+  const togglePpeItem = (idx: number) => setPpeMet(prev => ({ ...prev, [idx]: !prev[idx] }))
+  const toggleSafetyItem = (idx: number) => setSafetyMet(prev => ({ ...prev, [idx]: !prev[idx] }))
 
   if (!p) return null
+
+  const handleToggleCondition = useCallback(async (idx: number) => {
+    if (!p || togglingIdx !== null) return
+    setTogglingIdx(idx)
+    const updated = p.entryConditions.map((c, i) =>
+      i === idx ? { ...c, isMet: !c.isMet } : c
+    )
+    const result = await updatePermitAction(p.id, {
+      id: p.id,
+      location: p.location,
+      locationAr: p.locationAr,
+      boundaries: p.boundaries,
+      boundariesAr: p.boundariesAr,
+      startDate: p.startDate,
+      endDate: p.endDate,
+      supervisorId: p.supervisorId,
+      safetySupervisorId: p.safetySupervisorId,
+      workerIds: p.workers?.map(w => w.workerId) ?? [],
+      hazards: p.hazards,
+      entryConditions: updated,
+    })
+    setTogglingIdx(null)
+    if (result.success) refreshPermit()
+  }, [p, togglingIdx, refreshPermit])
 
   const ov = t?.detail?.overview
   const f = ov?.fields
@@ -120,21 +152,46 @@ const PermitOverviewContent = () => {
       {p.entryConditions.length > 0 && (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <CardContent>
-            <SectionTitle icon='ri-checkbox-line' label='Entry Conditions' />
+            <SectionTitle icon='ri-checkbox-line' label={t?.detail?.overview?.fields?.entryConditions ?? 'Entry Conditions'} />
             <Grid container spacing={2}>
-              {p.entryConditions.map((ec, idx) => (
-                <Grid key={idx} size={{ xs: 12, sm: 6 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1.5, borderRadius: '10px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
-                    <Box sx={{ width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: ec.isMet ? 'success.lighter' : 'error.lighter', color: ec.isMet ? 'success.main' : 'error.main', flexShrink: 0 }}>
-                      <i className={ec.isMet ? 'ri-check-line' : 'ri-close-line'} style={{ fontSize: 12 }} />
-                    </Box>
-                    <Box>
-                      <Typography variant='body2' fontWeight={600}>{isAr && ec.conditionAr ? ec.conditionAr : ec.condition}</Typography>
-                      {ec.requirement && <Typography variant='caption' color='text.secondary'>{isAr && ec.requirementAr ? ec.requirementAr : ec.requirement}</Typography>}
-                    </Box>
-                  </Box>
-                </Grid>
-              ))}
+              {p.entryConditions.map((ec, idx) => {
+                const isToggling = togglingIdx === idx
+                return (
+                  <Grid key={idx} size={{ xs: 12, sm: 6 }}>
+                    <Tooltip title={ec.isMet ? (isAr ? 'تعليم كغير محقق' : 'Mark as not met') : (isAr ? 'تعليم كمحقق' : 'Mark as met')} arrow>
+                      <Box
+                        onClick={() => handleToggleCondition(idx)}
+                        sx={{
+                          display: 'flex', alignItems: 'center', gap: 1, p: 1.5, borderRadius: '10px',
+                          bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider',
+                          cursor: 'pointer',
+                          transition: 'all 0.2s',
+                          '&:hover': { bgcolor: 'action.selected', borderColor: 'primary.light' },
+                          opacity: isToggling ? 0.6 : 1,
+                        }}
+                      >
+                        {isToggling ? (
+                          <CircularProgress size={20} sx={{ flexShrink: 0 }} />
+                        ) : (
+                          <Box sx={{
+                            width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center',
+                            justifyContent: 'center', flexShrink: 0,
+                            bgcolor: ec.isMet ? 'success.lighter' : 'error.lighter',
+                            color: ec.isMet ? 'success.main' : 'error.main',
+                            transition: 'all 0.2s',
+                          }}>
+                            <i className={ec.isMet ? 'ri-check-line' : 'ri-close-line'} style={{ fontSize: 12 }} />
+                          </Box>
+                        )}
+                        <Box>
+                          <Typography variant='body2' fontWeight={600}>{isAr && ec.conditionAr ? ec.conditionAr : ec.condition}</Typography>
+                          {ec.requirement && <Typography variant='caption' color='text.secondary'>{isAr && ec.requirementAr ? ec.requirementAr : ec.requirement}</Typography>}
+                        </Box>
+                      </Box>
+                    </Tooltip>
+                  </Grid>
+                )
+              })}
             </Grid>
           </CardContent>
         </Card>
@@ -145,11 +202,34 @@ const PermitOverviewContent = () => {
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <CardContent>
             <SectionTitle icon='ri-shield-user-line' label='Required PPE' />
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              {p.requiredPpe.map((item, idx) => (
-                <Chip key={idx} label={item} size='small' color='warning' variant='outlined' sx={{ borderRadius: '8px', fontWeight: 600 }} />
-              ))}
-            </Box>
+            <Stack spacing={1}>
+              {p.requiredPpe.map((item, idx) => {
+                const met = ppeMet[idx] ?? false
+                return (
+                  <Box
+                    key={idx}
+                    onClick={() => togglePpeItem(idx)}
+                    sx={{
+                      display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '8px',
+                      cursor: 'pointer', transition: 'all 0.2s',
+                      '&:hover': { bgcolor: 'action.hover' },
+                    }}
+                  >
+                    <Box sx={{
+                      width: 22, height: 22, borderRadius: '4px', display: 'flex', alignItems: 'center',
+                      justifyContent: 'center', flexShrink: 0,
+                      bgcolor: met ? 'success.main' : 'action.disabledBackground',
+                      color: '#fff',
+                    }}>
+                      {met && <i className='ri-check-line' style={{ fontSize: 14 }} />}
+                    </Box>
+                    <Typography variant='body2' sx={{ color: met ? 'success.main' : 'text.primary', fontWeight: met ? 600 : 400 }}>
+                      {item}
+                    </Typography>
+                  </Box>
+                )
+              })}
+            </Stack>
           </CardContent>
         </Card>
       )}
@@ -160,12 +240,32 @@ const PermitOverviewContent = () => {
           <CardContent>
             <SectionTitle icon='ri-safe-line' label='Safety Requirements' />
             <Stack spacing={1}>
-              {p.safetyRequirements.map((item, idx) => (
-                <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <i className='ri-checkbox-circle-line' style={{ fontSize: 16, color: 'var(--mui-palette-success-main)', opacity: 0.6 }} />
-                  <Typography variant='body2'>{item}</Typography>
-                </Box>
-              ))}
+              {p.safetyRequirements.map((item, idx) => {
+                const met = safetyMet[idx] ?? false
+                return (
+                  <Box
+                    key={idx}
+                    onClick={() => toggleSafetyItem(idx)}
+                    sx={{
+                      display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '8px',
+                      cursor: 'pointer', transition: 'all 0.2s',
+                      '&:hover': { bgcolor: 'action.hover' },
+                    }}
+                  >
+                    <Box sx={{
+                      width: 22, height: 22, borderRadius: '4px', display: 'flex', alignItems: 'center',
+                      justifyContent: 'center', flexShrink: 0,
+                      bgcolor: met ? 'success.main' : 'action.disabledBackground',
+                      color: '#fff',
+                    }}>
+                      {met && <i className='ri-check-line' style={{ fontSize: 14 }} />}
+                    </Box>
+                    <Typography variant='body2' sx={{ color: met ? 'success.main' : 'text.primary', fontWeight: met ? 600 : 400 }}>
+                      {item}
+                    </Typography>
+                  </Box>
+                )
+              })}
             </Stack>
           </CardContent>
         </Card>

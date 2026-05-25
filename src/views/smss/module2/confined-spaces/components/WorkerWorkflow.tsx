@@ -1,6 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Card,
   CardContent,
@@ -18,7 +21,6 @@ import {
 } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
 import { CheckCircle, User, UserCheck } from 'lucide-react'
-import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
@@ -67,8 +69,8 @@ const WorkerWorkflow = ({ worker: w, permitId, onSuccess }: WorkerWorkflowProps)
   const [error, setError] = useState('')
   const [signature, setSignature] = useState<string | null>(null)
 
-  const canAcknowledge = isAdmin || !w.hasAcknowledged
-  const canComplete = isAdmin ? !w.hasCompleted : w.hasAcknowledged && !w.hasCompleted
+  const canAcknowledge = !w.hasAcknowledged
+  const canComplete = !w.hasCompleted && (isAdmin || w.hasAcknowledged)
 
   const openDialog = (mode: DialogMode) => {
     setDialogMode(mode)
@@ -83,30 +85,38 @@ const WorkerWorkflow = ({ worker: w, permitId, onSuccess }: WorkerWorkflowProps)
   const handleConfirm = async () => {
     if (!signature) {
       setError(labels?.signatureRequired ?? 'Signature is required')
-      return
+      
+return
     }
+
     setError('')
     setSubmitting(true)
+
     try {
       if (dialogMode === 'acknowledge') {
         const result = await acknowledgeWorkerAction(permitId, {
           workerId: w.workerId,
           signature
         })
+
         if (!result.success) {
           showToast(result.error || (errors?.acknowledgeFailed ?? 'Failed to acknowledge worker'), 'error')
-          return
+          
+return
         }
       } else if (dialogMode === 'complete') {
         const result = await completeWorkerAction(permitId, {
           workerId: w.workerId,
           signature
         })
+
         if (!result.success) {
           showToast(result.error || (errors?.completeFailed ?? 'Failed to complete worker'), 'error')
-          return
+          
+return
         }
       }
+
       closeDialog()
       onSuccess?.()
     } catch {

@@ -90,6 +90,18 @@ export interface ConfinedSpaceTranslations {
     edit: string
     delete: string
   }
+  guardReasons: {
+    guardEntryConditionsNotMet: string
+    guardNoHazards: string
+    guardNoRequiredPpe: string
+    guardWorkersNotAcknowledged: string
+    guardWorkersNotCompleted: string
+    guardSafetySupervisorNotSigned: string
+    guardNotPendingApproval: string
+    guardNotApproved: string
+    guardNotInProgress: string
+    guardNotCompleted: string
+  }
   hazardSeverity: {
     low: string
     medium: string

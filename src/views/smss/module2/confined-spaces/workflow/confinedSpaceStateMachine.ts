@@ -1,4 +1,5 @@
 import { PermitStatus } from '@/services/operations-safety-services/confinedSpace'
+
 export { PermitStatus }
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 
@@ -79,7 +80,8 @@ export const STATUS_ACTIONS: Record<PermitStatus, WorkflowAction[]> = {
 
 export function getAvailableActions(status: PermitStatus, isAdmin = false): WorkflowAction[] {
   if (isAdmin) return Object.keys(ACTION_CONFIGS) as WorkflowAction[]
-  return STATUS_ACTIONS[status] ?? []
+  
+return STATUS_ACTIONS[status] ?? []
 }
 
 export function getActionConfig(action: WorkflowAction): ActionConfig {
@@ -94,38 +96,82 @@ export function getStatusConfig(status: PermitStatus): StatusConfig {
   return STATUS_CONFIG[status] ?? STATUS_CONFIG[PermitStatus.Closed]
 }
 
-export function getReadyToStartDisabledReason(permit: ConfinedSpacePermitDetailType): string | null {
+export type GuardReasonKey =
+  | 'guardEntryConditionsNotMet'
+  | 'guardNoHazards'
+  | 'guardNoRequiredPpe'
+  | 'guardWorkersNotAcknowledged'
+  | 'guardWorkersNotCompleted'
+  | 'guardSafetySupervisorNotSigned'
+  | 'guardNotPendingApproval'
+  | 'guardNotApproved'
+  | 'guardNotInProgress'
+  | 'guardNotCompleted'
+
+export function getReadyToStartDisabledReason(permit: ConfinedSpacePermitDetailType): GuardReasonKey | null {
   if (permit.entryConditions.length > 0 && !permit.entryConditions.every(x => x.isMet === true)) {
-    return 'Not all entry conditions are met'
+    return 'guardEntryConditionsNotMet'
   }
+
   if (permit.hazards.length === 0) {
-    return 'No hazards defined'
+    return 'guardNoHazards'
   }
+
   if (permit.requiredPpe.length === 0) {
-    return 'No required PPE defined'
+    return 'guardNoRequiredPpe'
   }
-  return null
+
+  
+return null
 }
 
-export function getCloseDisabledReason(permit: ConfinedSpacePermitDetailType): string | null {
+export function getCloseDisabledReason(permit: ConfinedSpacePermitDetailType): GuardReasonKey | null {
   if (!permit.allWorkersAcknowledged) {
-    return 'Not all workers have acknowledged'
+    return 'guardWorkersNotAcknowledged'
   }
+
   if (!permit.allWorkersCompleted) {
-    return 'Not all workers have completed'
+    return 'guardWorkersNotCompleted'
   }
+
   if (!permit.safetySupervisorSignedAt) {
-    return 'Safety supervisor has not signed'
+    return 'guardSafetySupervisorNotSigned'
   }
-  return null
+
+  
+return null
 }
 
-export function getGuardDisabledReason(action: WorkflowAction, permit: ConfinedSpacePermitDetailType): string | null {
+export function getGuardDisabledReason(action: WorkflowAction, permit: ConfinedSpacePermitDetailType): GuardReasonKey | null {
   switch (action) {
+    case 'signSafetySupervisor':
+      if (permit.status !== PermitStatus.PendingApproval) {
+        return 'guardNotPendingApproval'
+      }
+
+      
+return getReadyToStartDisabledReason(permit)
     case 'startWork':
-      return getReadyToStartDisabledReason(permit)
+      if (permit.status !== PermitStatus.Approved) {
+        return 'guardNotApproved'
+      }
+
+      
+return getReadyToStartDisabledReason(permit)
+    case 'completeWork':
+      if (permit.status !== PermitStatus.InProgress) {
+        return 'guardNotInProgress'
+      }
+
+      
+return null
     case 'closePermit':
-      return getCloseDisabledReason(permit)
+      if (permit.status !== PermitStatus.Completed) {
+        return 'guardNotCompleted'
+      }
+
+      
+return getCloseDisabledReason(permit)
     default:
       return null
   }

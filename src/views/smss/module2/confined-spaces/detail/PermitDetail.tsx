@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import {
   Box, Typography, IconButton, Paper,
   Dialog, DialogTitle, DialogContent, DialogActions, Button,
@@ -18,11 +20,7 @@ import WorkerWorkflow from '../components/WorkerWorkflow'
 import GasReadingsTable from '../components/GasReadingsTable'
 import PermitTimeline from '../components/PermitTimeline'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import { getGasReadings } from '@/services/operations-safety-services/confinedSpace'
-import type {
-  ConfinedSpacePermitDetailType,
-  ConfinedSpaceGasReading
-} from '@/services/operations-safety-services/confinedSpace'
+import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 import {
   signSafetySupervisorAction,
   startWorkAction,
@@ -30,6 +28,7 @@ import {
   closePermitAction
 } from '@/server/actions/confinedSpaceActions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
+import { useGasReadings } from '@/hooks/useGasReadings'
 
 interface Props {
   initialPermit: ConfinedSpacePermitDetailType | undefined
@@ -45,10 +44,8 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
   const router = useRouter()
   const t = useConfinedSpaceTranslations()
 
-  const [permitData, setPermitData] = useState<ConfinedSpacePermitDetailType | null>(initialPermit ?? null)
   const [activeTab, setActiveTab] = useState(0)
-  const [gasReadings, setGasReadings] = useState<ConfinedSpaceGasReading[]>([])
-  const [gasReadingsLoading, setGasReadingsLoading] = useState(false)
+  const { readings: gasReadings, status: gasReadingsStatus, reload: reloadGasReadings } = useGasReadings(initialPermit?.id ?? '')
 
   const [dialogMode, setDialogMode] = useState<WorkflowDialogMode>(null)
   const [signature, setSignature] = useState<string | null>(null)
@@ -67,29 +64,8 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
     router.refresh()
   }, [router])
 
-  const loadGasReadings = useCallback(async () => {
-    if (!permitData) return
-    setGasReadingsLoading(true)
-    try {
-      const data = await getGasReadings(permitData.id)
-      setGasReadings(Array.isArray(data) ? data : [])
-    } catch {
-      setGasReadings([])
-    } finally {
-      setGasReadingsLoading(false)
-    }
-  }, [permitData])
-
-  useEffect(() => {
-    if (activeTab === 2) loadGasReadings()
-  }, [activeTab, loadGasReadings])
-
-  useEffect(() => {
-    if (initialPermit) setPermitData(initialPermit)
-  }, [initialPermit])
-
-  const workerTotal = permitData?.workers?.length ?? 0
-  const workerAcked = permitData?.acknowledgedWorkers ?? 0
+  const workerTotal = initialPermit?.workers?.length ?? 0
+  const workerAcked = initialPermit?.acknowledgedWorkers ?? 0
   const gasCount = gasReadings.length
 
   const openSignatureDialog = useCallback((mode: WorkflowDialogMode) => {
@@ -105,27 +81,30 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
   const handleSignatureConfirm = useCallback(async () => {
     if (!signature) {
       setDialogError('Signature is required')
-      return
+      
+return
     }
-    if (!permitData) return
+
+    if (!initialPermit) return
 
     setSubmitting(true)
     setDialogError('')
 
     try {
       let result
+
       switch (dialogMode) {
         case 'signSafetySupervisor':
-          result = await signSafetySupervisorAction(permitData.id, { signature })
+          result = await signSafetySupervisorAction(initialPermit.id, signature!)
           break
         case 'startWork':
-          result = await startWorkAction(permitData.id, { signature })
+          result = await startWorkAction(initialPermit.id, signature!)
           break
         case 'completeWork':
-          result = await completeWorkAction(permitData.id, { signature })
+          result = await completeWorkAction(initialPermit.id, signature!)
           break
         case 'closePermit':
-          result = await closePermitAction(permitData.id, { signature })
+          result = await closePermitAction(initialPermit.id, signature!)
           break
         default:
           return
@@ -133,7 +112,8 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
 
       if (!result.success) {
         setDialogError(result.error || 'Action failed')
-        return
+        
+return
       }
 
       showSnackbar('Action completed successfully', 'success')
@@ -144,7 +124,7 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
     } finally {
       setSubmitting(false)
     }
-  }, [signature, permitData, dialogMode, showSnackbar, closeSignatureDialog, refreshPermit])
+  }, [signature, initialPermit, dialogMode, showSnackbar, closeSignatureDialog, refreshPermit])
 
   const handleWorkflowAction = useCallback((action: string) => {
     openSignatureDialog(action as WorkflowDialogMode)
@@ -170,10 +150,8 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
     )
   }
 
-  if (!permitData) return null
-
   return (
-    <PermitDetailProvider permit={permitData} refreshPermit={refreshPermit}>
+    <PermitDetailProvider permit={initialPermit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         <Paper sx={{ p: 3, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -184,17 +162,17 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
               <DoorOpen size={26} color='white' />
             </Box>
             <Box>
-              <Typography variant='h5' fontWeight={700}>{permitData.permitNumber}</Typography>
+              <Typography variant='h5' fontWeight={700}>{initialPermit.permitNumber}</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                <Typography variant='body2' color='text.secondary'>{permitData.templateName}</Typography>
-                <PermitStatusBadge status={permitData.status} statusName={permitData.statusName} size='small' />
+                <Typography variant='body2' color='text.secondary'>{initialPermit.templateName}</Typography>
+                <PermitStatusBadge status={initialPermit.status} statusName={initialPermit.statusName} size='small' />
               </Box>
             </Box>
           </Box>
         </Paper>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <WorkflowActions permit={permitData} onAction={handleWorkflowAction} />
+          <WorkflowActions permit={initialPermit} onAction={handleWorkflowAction} />
         </Box>
 
         <Paper sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
@@ -232,7 +210,7 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
                 label={
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     {t?.detail?.tabs?.gasReadings ?? 'Gas Readings'}
-                    {gasCount > 0 && <Chip size='small' label={gasCount} sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }} />}
+                    {gasReadingsStatus === 'loaded' && <Chip size='small' label={gasCount} sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, color: gasCount > 0 ? 'success.dark' : 'text.secondary', bgcolor: gasCount > 0 ? 'success.lighter' : 'action.hover', '& .MuiChip-label': { px: 0.75 } }} />}
                   </Box>
                 }
                 value='2'
@@ -250,25 +228,23 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
             </TabPanel>
             <TabPanel value='1' sx={{ px: 3, py: 3 }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {!permitData.workers || permitData.workers.length === 0 ? (
+                {!initialPermit.workers || initialPermit.workers.length === 0 ? (
                   <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'center', py: 4 }}>
                     {t?.detail?.noWorkers ?? 'No workers assigned'}
                   </Typography>
                 ) : (
-                  permitData.workers.map(w => (
-                    <WorkerWorkflow key={w.id} worker={w} permitId={permitData.id} onSuccess={refreshPermit} />
+                  initialPermit.workers.map(w => (
+                    <WorkerWorkflow key={w.id} worker={w} permitId={initialPermit.id} onSuccess={refreshPermit} />
                   ))
                 )}
               </Box>
             </TabPanel>
             <TabPanel value='2' sx={{ px: 3, py: 3 }}>
-              {permitData && (
-                <GasReadingsTable
-                  readings={gasReadings}
-                  permitId={permitData.id}
-                  onSuccess={loadGasReadings}
-                />
-              )}
+              <GasReadingsTable
+                readings={gasReadings}
+                permitId={initialPermit.id}
+                onSuccess={reloadGasReadings}
+              />
             </TabPanel>
             <TabPanel value='3' sx={{ px: 3, py: 3 }}>
               <PermitTimeline />

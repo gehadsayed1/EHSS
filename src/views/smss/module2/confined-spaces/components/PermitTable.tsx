@@ -18,6 +18,7 @@ import {
   Divider,
   TablePagination
 } from '@mui/material'
+import { useId } from 'react'
 import { useParams } from 'next/navigation'
 import type { ConfinedSpacePermitListItemDTO } from '@/services/operations-safety-services/confinedSpace'
 import PermitStatusBadge from './PermitStatusBadge'
@@ -51,6 +52,8 @@ const PermitTable = ({
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const t = useConfinedSpaceTranslations()
+  const paginationLabelId = useId()
+  const paginationSelectId = useId()
 
   const columns = [
     { key: 'permitNumber', label: t?.table?.columns?.permitNumber ?? 'Permit #' },
@@ -271,6 +274,12 @@ const PermitTable = ({
         labelDisplayedRows={({ from, to, count }) =>
           `${from}-${to} ${t?.common?.of ?? 'of'} ${count}`
         }
+        slotProps={{
+          select: {
+            labelId: paginationLabelId,
+            id: paginationSelectId,
+          }
+        }}
         sx={{ borderTop: 0 }}
       />
     </Card>

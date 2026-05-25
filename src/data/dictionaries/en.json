@@ -7855,6 +7855,18 @@
       "edit": "Edit",
       "delete": "Delete"
     },
+    "guardReasons": {
+      "guardEntryConditionsNotMet": "Not all entry conditions are met",
+      "guardNoHazards": "No hazards defined",
+      "guardNoRequiredPpe": "No required PPE defined",
+      "guardWorkersNotAcknowledged": "Not all workers have acknowledged",
+      "guardWorkersNotCompleted": "Not all workers have completed",
+      "guardSafetySupervisorNotSigned": "Safety supervisor has not signed",
+      "guardNotPendingApproval": "Permit is not in pending approval status",
+      "guardNotApproved": "Permit is not approved",
+      "guardNotInProgress": "Permit is not in progress",
+      "guardNotCompleted": "Permit is not completed"
+    },
     "hazardSeverity": {
       "low": "Low",
       "medium": "Medium",

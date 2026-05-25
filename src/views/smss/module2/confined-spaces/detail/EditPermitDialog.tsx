@@ -4,7 +4,7 @@ import { useState, useMemo, useCallback } from 'react'
 import {
   Dialog, DialogContent, DialogActions, Button,
   Grid, TextField, Box, Autocomplete, Chip, CircularProgress, Divider,
-  Typography, IconButton, Alert
+  Typography, IconButton, Alert, Switch, FormControlLabel
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -281,6 +281,11 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
                     <TextField size='small' label={isAr ? 'الشرط (EN)' : 'Condition (EN)'} value={c.condition} onChange={e => updateCondition(idx, 'condition', e.target.value)} sx={{ minWidth: 170, flex: 1, ...fieldSx }} />
                     <TextField size='small' label={isAr ? 'الشرط (AR)' : 'Condition (AR)'} value={c.conditionAr} onChange={e => updateCondition(idx, 'conditionAr', e.target.value)} sx={{ minWidth: 170, flex: 1, ...fieldSx }} dir='rtl' />
                     <TextField size='small' label={isAr ? 'المتطلب' : 'Requirement'} value={c.requirement} onChange={e => updateCondition(idx, 'requirement', e.target.value)} sx={{ minWidth: 200, flex: 1, ...fieldSx }} />
+                    <FormControlLabel
+                      control={<Switch size='small' checked={c.isMet} onChange={e => updateCondition(idx, 'isMet', e.target.checked)} />}
+                      label={<Typography variant='caption' fontWeight={600} color={c.isMet ? 'success.main' : 'text.secondary'}>{isAr ? 'محقق' : 'Met'}</Typography>}
+                      sx={{ ml: 0, mr: 0, alignSelf: 'center' }}
+                    />
                   </Box>
                   <IconButton size='small' color='error' onClick={() => removeCondition(idx)} sx={{ mt: 0.5, flexShrink: 0 }}>
                     <X size={18} />
