@@ -17,19 +17,24 @@ import PermitStatusBadge from '../components/PermitStatusBadge'
 import WorkerWorkflow from '../components/WorkerWorkflow'
 import GasReadingsTable from '../components/GasReadingsTable'
 import PermitTimeline from '../components/PermitTimeline'
-import SignatureDialog from './SignatureDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import { getGasReadings } from '@/services/operations-safety-services/confinedSpace'
 import type {
   ConfinedSpacePermitDetailType,
   ConfinedSpaceGasReading
 } from '@/services/operations-safety-services/confinedSpace'
+import {
+  signSafetySupervisorAction,
+  startWorkAction,
+  completeWorkAction,
+  closePermitAction
+} from '@/server/actions/confinedSpaceActions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 
 interface Props {
   initialPermit: ConfinedSpacePermitDetailType | undefined
   ssrUsers?: Array<{ id: string; fullName: string; fullNameAr: string }>
-  ssrDepartments?: Array<{ id: string; name: string; nameAr: string }>
+  ssrDepartments?: Array<{ id: string; name: string; nameAr?: string }>
 }
 
 type WorkflowDialogMode = 'signSafetySupervisor' | 'startWork' | 'completeWork' | 'closePermit' | null
@@ -165,6 +170,8 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
     )
   }
 
+  if (!permitData) return null
+
   return (
     <PermitDetailProvider permit={permitData} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -275,7 +282,7 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
         <DialogTitle sx={{ fontWeight: 700 }}>{dialogTitle}</DialogTitle>
         <DialogContent dividers sx={{ py: 3 }}>
           <Typography variant='body2' color='text.secondary' sx={{ mb: 3, textAlign: 'center' }}>
-            {t?.detail?.signaturePrompt ?? 'Please provide your digital signature to proceed'}
+            {t?.closePermit?.signaturePrompt ?? 'Please provide your digital signature to proceed'}
           </Typography>
           <SignaturePadField
             value={signature ?? undefined}

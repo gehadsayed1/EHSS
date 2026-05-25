@@ -9,7 +9,6 @@ import type {
   ConfinedSpacePermitParams,
   ConfinedSpaceTemplatesParams,
   ConfinedSpaceStatistics,
-  ConfinedSpaceTemplateListItemDTO,
   ConfinedSpaceWorker,
   ConfinedSpaceGasReading,
   ConfinedSpaceWorkersParams,

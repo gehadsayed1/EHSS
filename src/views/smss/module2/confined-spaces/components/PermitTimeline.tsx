@@ -73,7 +73,7 @@ const PermitTimeline = () => {
 
   if (!permit) return null
 
-  const events = [
+  const events: { key: string; icon: string; title: string; description: string; date: string | null; active: boolean; isLast?: boolean }[] = [
     {
       key: 'created',
       icon: 'ri-add-circle-line',
@@ -157,9 +157,9 @@ const PermitTimeline = () => {
 
       <Box sx={{ pl: 1 }}>
         {events.map((ev, idx) => {
-          const { key: _key, ...evProps } = ev
+          const { key: _key, active, ...evProps } = ev
           return (
-            <TimelineEvent key={_key} {...evProps} isLast={idx === events.length - 1} />
+            <TimelineEvent key={_key} {...evProps} isActive={active} isLast={idx === events.length - 1} />
           )
         })}
         {events.length === 0 && (

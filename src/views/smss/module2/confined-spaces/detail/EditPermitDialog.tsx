@@ -175,7 +175,7 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
             <Grid container spacing={3} sx={{ mb: 4 }}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Controller name='location' control={control} render={({ field }) => (
-                  <TextField {...field} fullWidth label={t?.form?.fields?.location ?? 'Location (EN)'} error={!!errors.location} helperText={errors.location?.message} sx={fieldSx} />
+                  <TextField {...field} fullWidth label={t?.form?.fields?.locationEn ?? 'Location (EN)'} error={!!errors.location} helperText={errors.location?.message} sx={fieldSx} />
                 )} />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
@@ -185,7 +185,7 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Controller name='boundaries' control={control} render={({ field }) => (
-                  <TextField {...field} fullWidth label={t?.form?.fields?.boundaries ?? 'Boundaries (EN)'} sx={fieldSx} />
+                  <TextField {...field} fullWidth label={t?.form?.fields?.boundariesEn ?? 'Boundaries (EN)'} sx={fieldSx} />
                 )} />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>

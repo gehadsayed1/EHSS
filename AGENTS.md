@@ -25,20 +25,45 @@ npm run clear        # rm -rf node_modules .next
 ## Architecture
 ### App routing
 - All routes are under `src/app/[lang]/` with i18n locale prefix (`ar` default, `en`).
-- `next.config.ts` redirects `/` → `/ar/dashboards/dashboard`.
+- `next.config.ts` redirects `/` → `/ar/dashboards/landing`, and `/:lang/dashboard` → `/:lang/dashboards/landing`. Unmatched paths default to `/ar/:path*`.
 - Route groups:
   - `(dashboard)/(private)/` — authenticated dashboard pages
-  - `(modules)/` — feature modules: `training`, `incidents`, `risk-management`, `operations-safety`, `environmental`, `reports`, `document-library`, `audit-logs`, `niosh`, `lookups`, `master-data-compliance-management`, `first-aid`, `equipment`, `evacuation`, `observation`, `task`, `confined-space`
-  - `(blank-layout-pages)/` — login, register, forgot-password (guest pages)
-  - `front-pages/` — public-facing pages (pricing, help-center)
+  - `(modules)/` — feature modules (19 total):
+    - `training`, `incidents`, `risk-management`, `operations-safety`, `environmental`, `reports`, `document-library`, `audit-logs`, `niosh`, `lookups`, `master-data-compliance-management`, `first-aid`, `equipment`, `evacuation`, `observation`, `task`, `confined-space`, `spi`
+  - `(blank-layout-pages)/` — login, register, forgot-password (guest-only group)
+  - `front-pages/` — public-facing pages: pricing, help-center, landing-page, payment, checkout
+- **Landing page**: `src/views/landing/LandingDashboardView.tsx` — main dashboard after login.
 
 ### Code organization
-- `src/services/` — API client modules grouped by domain (training/, incident/, operations-safety-services/, (companyDataModule)/)
-- `src/configs/endpointPaths.ts` — **single source of truth** for all API endpoint paths. Never use raw URL strings for API calls; import from here.
-- `src/configs/i18n.ts` — locales: `['en', 'ar']`, default `ar`, direction map
-- `src/views/` — page-level view components, organized by feature
-- `src/types/` — TypeScript types grouped by domain (training/, incidents/, risk/, smss/)
-- `src/prisma/schema.prisma` — local SQLite schema (used by next-auth)
+- `src/services/` — API client modules: training/, incident/, operations-safety-services/, (companyDataModule)/, spi/, plus standalone files (firstAidService, nioshService, reportService, documentLibraryService, jsaService, risk* services).
+- `src/configs/endpointPaths.ts` — **single source of truth** for all API endpoint paths. Nested modules: training, auth, departments, sites, employees, incidents, users, Risk, operationsSafety (inspections, work permits, environmental cases, confined space permits, audits), documentLibrary, companyData, lookup, notifications, equipment, accidentRate, spi, evacuation, auditLogs, niosh, reports.
+- `src/configs/i18n.ts` — locales: `['en', 'ar']`, default `ar`, direction map.
+- `src/views/` — page-level view components:
+  - `smss/module1/` — Company info, safety policy/structure, employees, contracts, licenses, external entities, user permissions
+  - `smss/module2/` — inspections, audits, confined-spaces, environmental-cases, equipment, evacuations, work-permits, settings
+  - `smss/module3/` — dashboard, incidents
+  - `smss/module6/` — risk (hazards, controls, reviews, JSA, statistics, details)
+  - `smss/confined-space/` — dashboard + templates
+  - `smss/environmental/` — dashboard + case-types + templates
+  - `smss/equipment/` — dashboard + types + checklists + inspections + ppms + calibrations
+  - `smss/evacuation/` — dashboard + team-assignments + templates
+  - `smss/first-aid/` — boxes CRUD, usage, alerts, items
+  - `smss/niosh/` — analysis CRUD with guidance cards
+  - `smss/reports/` — templates, schedules, KPIs, prebuilt reports, generator
+  - `smss/documentLibrary/` — categories tree + documents + dashboard
+  - `smss/audit-logs/` — dashboard viewer
+  - `smss/lookups/` — activities, regions, cities CRUD + statistics
+  - `smss/observation/` — dashboard
+  - `smss/task/` — dashboard
+  - `spi/` — accident-rate, LTIR, LTIFR, accident-cost-rate calculators + dashboard
+- `src/types/` — TypeScript types: training/, incidents/, risk/, smss/, spi/, reports/, equipment/, notifications, menuTypes.
+- `src/prisma/schema.prisma` — local SQLite schema (used by next-auth).
+- `src/server/actions/` — 20 server action files (confinedSpace, environmental, equipment, evacuation, hazards, inspections, JSA, NIOSH, reports, risks, etc.)
+- `src/server/queries/` — 21 query files (audits, confinedSpaces, dashboardStats, environmental, equipment, evacuation, hazards, inspections, JSA, lookups, NIOSH, reports, risks, etc.)
+- `src/redux-store/` — Redux store with slices: calendar, chat, company, email, incident, kanban, notification, user.
+- `src/hooks/` — 35 hooks covering audits, confined space, environmental, equipment, evacuation, incidents, inspections, translations, etc.
+- `src/components/` — layout/, safety/ (AccidentRateWidget), ssmsComponents/ (ConfirmDialog, DepartmentPicker, ExportModals, FileUploader, FormStepper, LeafletMap, LibraryPickerModal, MapPicker, SignaturePadField, UserPicker, etc.), reports/, spi/, workflow/, dialogs/.
+- `src/constants/` — assignmentTypes.ts, controlTypes.ts
 
 ### Path aliases (tsconfig.json)
 - `@/*` → `./src/*`
@@ -62,12 +87,14 @@ npm run clear        # rm -rf node_modules .next
 - Session includes: `accessToken`, `refreshToken`, `roles[]`, `departmentId`, `siteId`, `employeeId`, `fullName`/`fullNameAr`.
 - Arabic comments in `next-auth.d.ts` — the session token expiry is a millisecond timestamp.
 - Auth routes live under `(blank-layout-pages)/(guest-only)/`.
+- Middleware at `src/middleware.ts` uses `withAuth` — protects all `/ar|en/*` routes except api, static files, login, register, forgot-password, unauthorized.
 
 ## API integration
 - Backend API at `API_URL` env var (`https://project.demo.uvix10.com/SSMS/api`).
 - All endpoints defined in `src/configs/endpointPaths.ts` as `ENDPOINT_PATHS`.
 - Services use axios (imported via shared API client).
 - SignalR (`@microsoft/signalr`) for real-time notifications.
+- Server actions in `src/server/actions/` and queries in `src/server/queries/` use `fetchWithAuth`.
 
 ## Code style
 - **Prettier**: single quotes, no semicolons, 120 char line width, 2-space indent, `jsxSingleQuote: true`.
@@ -85,12 +112,13 @@ npm run clear        # rm -rf node_modules .next
 - `src/assets/iconify-icons/generated-icons.css` — auto-generated by `build:icons`. Do not edit manually.
 
 ## Key reference files
-- `README_Training_Module.md` — full spec for the Training module (16 screens, API contracts, workflow).
 - `src/types/risk/README.md` — risk module type documentation.
 - `src/views/smss/module2/inspections/.eslintrc.architecture.js` — architecture lint rules for inspections.
+- `src/views/smss/module2/inspections/ARCHITECTURE_RULES.md` — detailed architecture rules.
 
 ## Gotchas
 - The `dev` script uses a custom `scripts/run-next.mjs` wrapper — do not call `next dev` directly.
 - `build` explicitly uses `--webpack` (not turbopack). Turbopack is dev-only.
 - The env file has `DATABASE_URL` pointing to a remote SSMS endpoint, but Prisma uses SQLite locally — these serve different purposes.
 - `resolutions` and `overrides` in package.json pin React 19.2.1, ESLint 8.57.1 — do not change these without testing.
+- The next.config.ts has a catch-all redirect for unmatched paths (excluding `/ar|en|front-pages|images|api|favicon.ico`) — they redirect to `/ar/:path*`.

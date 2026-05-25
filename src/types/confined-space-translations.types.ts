@@ -19,6 +19,8 @@ export interface ConfinedSpaceTranslations {
     of: string
     yes: string
     no: string
+    required: string
+    optional: string
   }
 
   list: {
@@ -171,12 +173,14 @@ export interface ConfinedSpaceTranslations {
       workCompletedDesc: string
       supervisorSigned: string
       supervisorSignedDesc: string
+      empty: string
     }
     workersStats: {
       total: string
       acknowledged: string
       completed: string
     }
+    notFound: string
     noWorkers: string
   }
 
@@ -264,6 +268,82 @@ export interface ConfinedSpaceTranslations {
     page: {
       title: string
       subtitle: string
+    }
+    list: {
+      title: string
+      subtitle: string
+      addNew: string
+      noItems: string
+      noItemsHint: string
+      columns: {
+        name: string
+        hazards: string
+        conditions: string
+        status: string
+        createdAt: string
+        actions: string
+      }
+      filter: {
+        searchLabel: string
+        allStatuses: string
+        label: string
+        clearAll: string
+      }
+      delete: {
+        title: string
+        message: string
+        success: string
+        failed: string
+      }
+      snackbar: {
+        created: string
+        updated: string
+        loadFailed: string
+      }
+    }
+    form: {
+      editTitle: string
+      addTitle: string
+      subtitle: string
+      name: string
+      nameAr: string
+      identitySection: string
+      identitySectionSubtitle: string
+      descriptionSection: string
+      descriptionSectionSubtitle: string
+      description: string
+      descriptionAr: string
+      hazardsSection: string
+      hazardsSectionSubtitle: string
+      noHazards: string
+      hazardNumber: string
+      hazard: string
+      hazardAr: string
+      source: string
+      sourceAr: string
+      severity: string
+      control: string
+      controlAr: string
+      addHazard: string
+      entryConditionsSection: string
+      entryConditionsSectionSubtitle: string
+      noConditions: string
+      conditionNumber: string
+      condition: string
+      conditionAr: string
+      requirement: string
+      requirementAr: string
+      addCondition: string
+      ppeSection: string
+      ppeSectionSubtitle: string
+      noPpe: string
+      ppeItem: string
+      addPpe: string
+      safetyRequirementsSection: string
+      safetyRequirementsSectionSubtitle: string
+      noSafetyRequirements: string
+      safetyItem: string
+      addSafetyRequirement: string
     }
   }
 
