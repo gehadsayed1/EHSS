@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import {
   Dialog,
   DialogTitle,
@@ -18,13 +19,17 @@ import {
   IconButton,
   Tooltip,
   Paper,
-  MenuItem
+  MenuItem,
+  Autocomplete,
+  Chip
 } from '@mui/material'
+
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import {
   createConfinedSpaceTemplateAction,
   updateConfinedSpaceTemplateAction
 } from '@/server/actions/confinedSpaceTemplateActions'
+import { CONFINED_SPACE_PPE, CONFINED_SPACE_ENTRY_CONDITIONS } from '@/constants/confinedSpaceConstants'
 import type {
   ConfinedSpaceTemplateListItemDTO,
   CreateTemplateHazardPayload,
@@ -90,36 +95,40 @@ const ConfinedSpaceAddTemplateModal = ({ open, item, onClose, onSuccess }: Props
 
   const [form, setForm] = useState(emptyForm)
   const [hazards, setHazards] = useState<CreateTemplateHazardPayload[]>([emptyHazard()])
-  const [conditions, setConditions] = useState<CreateTemplateConditionPayload[]>([emptyCondition()])
-  const [ppeItems, setPpeItems] = useState<string[]>([''])
+  const [conditions, setConditions] = useState<CreateTemplateConditionPayload[]>([])
+  const [ppeItems, setPpeItems] = useState<string[]>([])
   const [safetyItems, setSafetyItems] = useState<string[]>([''])
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (!open) return
+
     if (item) {
       setForm({ name: item.name, nameAr: item.nameAr, description: item.description ?? '', descriptionAr: item.descriptionAr ?? '', isActive: item.isActive })
       setHazards(item.hazards.length > 0 ? item.hazards.map(h => ({ name: h.name, nameAr: h.nameAr, source: h.source, sourceAr: h.sourceAr || '', severity: h.severity, control: h.control, controlAr: h.controlAr || '' })) : [emptyHazard()])
-      setConditions(item.entryConditions.length > 0 ? item.entryConditions.map(c => ({ condition: c.condition, conditionAr: c.conditionAr, requirement: c.requirement, requirementAr: c.requirementAr || '', isRequired: c.isRequired })) : [emptyCondition()])
-      setPpeItems(item.requiredPpe.length > 0 ? item.requiredPpe : [''])
+      setConditions(item.entryConditions.length > 0 ? item.entryConditions.map(c => ({ condition: c.condition, conditionAr: c.conditionAr, requirement: c.requirement, requirementAr: c.requirementAr || '', isRequired: c.isRequired })) : [])
+      setPpeItems(item.requiredPpe.length > 0 ? item.requiredPpe : [])
       setSafetyItems(item.safetyRequirements.length > 0 ? item.safetyRequirements : [''])
     } else {
       setForm(emptyForm)
       setHazards([emptyHazard()])
-      setConditions([emptyCondition()])
-      setPpeItems([''])
+      setConditions([])
+      setPpeItems([])
       setSafetyItems([''])
     }
+
     setErrors({})
   }, [open, item])
 
   const validate = () => {
     const e: Record<string, string> = {}
+
     if (!form.name.trim()) e.name = val?.nameRequired ?? 'Name (EN) is required'
     if (!form.nameAr.trim()) e.nameAr = val?.nameArRequired ?? 'Name (AR) is required'
     setErrors(e)
-    return Object.keys(e).length === 0
+    
+return Object.keys(e).length === 0
   }
 
   const handleSave = async () => {
@@ -261,7 +270,25 @@ const ConfinedSpaceAddTemplateModal = ({ open, item, onClose, onSuccess }: Props
           <Divider sx={{ my: 2 }} />
 
           <Box sx={{ mb: 3 }}>
-            <SectionHeader icon='ri-checkbox-line' color='info' title={f?.entryConditionsSection ?? 'Entry Conditions'} subtitle={f?.entryConditionsSectionSubtitle ?? 'Define conditions required for safe entry'} />
+            <SectionHeader icon='ri-checkbox-line' color='info' title={f?.entryConditionsSection ?? 'Entry Conditions'} subtitle={f?.entryConditionsSectionSubtitle ?? 'Add from predefined list or type custom conditions'} />
+            <Autocomplete
+              options={CONFINED_SPACE_ENTRY_CONDITIONS}
+              getOptionKey={opt => opt.value}
+              getOptionLabel={opt => opt.condition}
+              value={null}
+              onChange={(_, opt) => {
+                if (opt) {
+                  setConditions(prev => [...prev, {
+                    condition: opt.condition,
+                    conditionAr: opt.conditionAr,
+                    requirement: opt.requirement,
+                    requirementAr: opt.requirementAr,
+                    isRequired: true
+                  }])
+                }
+              }}
+              renderInput={params => <TextField {...params} size='small' label={f?.addCondition ?? 'Add from predefined conditions...'} sx={{ ...fieldSx, mb: 2 }} />}
+            />
             {conditions.map((c, idx) => (
               <Paper key={idx} elevation={0} sx={{ border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', p: 2, mb: 2, bgcolor: 'action.hover' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
@@ -292,28 +319,33 @@ const ConfinedSpaceAddTemplateModal = ({ open, item, onClose, onSuccess }: Props
                 </Grid>
               </Paper>
             ))}
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
             <Button variant='outlined' size='small' startIcon={<i className='ri-add-line' />} onClick={() => setConditions(prev => [...prev, emptyCondition()])} sx={{ borderRadius: '10px', borderStyle: 'dashed' }}>
-              {f?.addCondition ?? 'Add Condition'}
+              {f?.addCondition ?? 'Add Custom Condition'}
             </Button>
           </Box>
 
           <Divider sx={{ my: 2 }} />
 
           <Box sx={{ mb: 3 }}>
-            <SectionHeader icon='ri-shield-user-line' color='success' title={f?.ppeSection ?? 'Required PPE'} subtitle={f?.ppeSectionSubtitle ?? 'Specify required personal protective equipment'} />
-            {ppeItems.map((item, idx) => (
-              <Box key={idx} sx={{ display: 'flex', gap: 1, mb: 1.5, alignItems: 'center' }}>
-                <TextField fullWidth size='small' label={f?.ppeItem ?? 'PPE Item'} value={item} onChange={e => setPpeItems(prev => prev.map((r, i) => i === idx ? e.target.value : r))} sx={fieldSx} />
-                {ppeItems.length > 1 && (
-                  <IconButton size='small' color='error' onClick={() => setPpeItems(prev => prev.filter((_, i) => i !== idx))}>
-                    <i className='ri-close-line' style={{ fontSize: 16 }} />
-                  </IconButton>
-                )}
-              </Box>
-            ))}
-            <Button variant='outlined' size='small' startIcon={<i className='ri-add-line' />} onClick={() => setPpeItems(prev => [...prev, ''])} sx={{ borderRadius: '10px', borderStyle: 'dashed', mt: 1 }}>
-              {f?.addPpe ?? 'Add PPE'}
-            </Button>
+            <SectionHeader icon='ri-shield-user-line' color='success' title={f?.ppeSection ?? 'Required PPE'} subtitle={f?.ppeSectionSubtitle ?? 'Select required PPE from the predefined list'} />
+            <Autocomplete
+              multiple
+              options={CONFINED_SPACE_PPE}
+              getOptionKey={opt => opt.value}
+              getOptionLabel={opt => opt.label}
+              value={CONFINED_SPACE_PPE.filter(p => ppeItems.includes(p.value))}
+              onChange={(_, selected) => setPpeItems(selected.map(p => p.value))}
+              renderInput={params => <TextField {...params} size='small' label={f?.addPpe ?? 'Select required PPE...'} sx={fieldSx} />}
+              renderTags={(selected, getTagProps) =>
+                selected.map((opt, idx) => {
+                  const { key, ...tagProps } = getTagProps({ index: idx })
+
+                  return <Chip key={key} size='small' label={opt.label} {...tagProps} sx={{ borderRadius: '8px', fontWeight: 600 }} />
+                })
+              }
+            />
           </Box>
 
           <Divider sx={{ my: 2 }} />
