@@ -7793,6 +7793,18 @@
       "edit": "تعديل",
       "delete": "حذف"
     },
+    "guardReasons": {
+      "guardEntryConditionsNotMet": "لم يتم استيفاء جميع شروط الدخول",
+      "guardNoHazards": "لم يتم تحديد المخاطر",
+      "guardNoRequiredPpe": "لم يتم تحديد معدات الوقاية الشخصية المطلوبة",
+      "guardWorkersNotAcknowledged": "لم يقر جميع العمال",
+      "guardWorkersNotCompleted": "لم يكمل جميع العمال",
+      "guardSafetySupervisorNotSigned": "لم يوقع مشرف السلامة",
+      "guardNotPendingApproval": "التصريح ليس في حالة الانتظار للموافقة",
+      "guardNotApproved": "التصريح غير معتمد",
+      "guardNotInProgress": "التصريح ليس قيد التنفيذ",
+      "guardNotCompleted": "التصريح غير مكتمل"
+    },
     "hazardSeverity": {
       "low": "منخفض",
       "medium": "متوسط",
@@ -7858,7 +7870,8 @@
           "status": "الحالة",
           "boundaries": "الحدود",
           "startDate": "تاريخ البداية",
-          "endDate": "تاريخ النهاية"
+          "endDate": "تاريخ النهاية",
+          "entryConditions": "شروط الدخول"
         },
         "closedOn": "تاريخ الإغلاق:",
         "closedBy": "المغلق بواسطة:"

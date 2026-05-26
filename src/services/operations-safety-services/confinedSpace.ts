@@ -211,6 +211,8 @@ export interface UpdatePermitPayload {
   workerIds: string[]
   hazards: ConfinedSpaceHazard[]
   entryConditions: ConfinedSpaceEntryCondition[]
+  requiredPpe: string[]
+  safetyRequirements: string[]
 }
 
 export interface SignaturePayload {

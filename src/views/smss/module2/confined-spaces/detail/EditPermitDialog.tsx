@@ -1,19 +1,22 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
-  Dialog, DialogContent, DialogActions, Button,
+  Dialog, DialogContent, Button,
   Grid, TextField, Box, Autocomplete, Chip, CircularProgress, Divider,
-  Typography, IconButton, Alert
+  Typography, IconButton, Alert, Switch, FormControlLabel
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { useParams } from 'next/navigation'
 import { Plus, X, Save, PenSquare } from 'lucide-react'
 
 import { updatePermitAction } from '@/server/actions/confinedSpaceActions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
+import { CONFINED_SPACE_PPE, CONFINED_SPACE_ENTRY_CONDITIONS } from '@/constants/confinedSpaceConstants'
 import type { ConfinedSpacePermitDetailType, ConfinedSpaceHazard, ConfinedSpaceEntryCondition } from '@/services/operations-safety-services/confinedSpace'
 
 interface Props {
@@ -58,16 +61,21 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
 
   const uniqueUsers = useMemo(() => {
     const seen = new Set<string>()
-    return ssrUsers.filter(u => {
+
+    
+return ssrUsers.filter(u => {
       const id = String(u.id)
+
       if (seen.has(id)) return false
       seen.add(id)
-      return true
+      
+return true
     })
   }, [ssrUsers])
 
   const [hazards, setHazards] = useState<ConfinedSpaceHazard[]>(permit.hazards ?? [])
   const [entryConditions, setEntryConditions] = useState<ConfinedSpaceEntryCondition[]>(permit.entryConditions ?? [])
+  const [requiredPpe, setRequiredPpe] = useState<string[]>(permit.requiredPpe ?? [])
 
   const schema = v.object({
     location: v.pipe(v.string(), v.minLength(1, val?.locationRequired ?? 'Location (EN) is required')),
@@ -101,17 +109,23 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
   const onSubmit = useCallback(async (data: FormData) => {
     setSubmitting(true)
     setError('')
+
     try {
       const result = await updatePermitAction(permit.id, {
         id: permit.id,
         ...data,
         hazards,
         entryConditions,
+        requiredPpe,
+        safetyRequirements: permit.safetyRequirements ?? [],
       })
+
       if (!result.success) {
         setError(result.error || 'Failed to update permit')
-        return
+        
+return
       }
+
       setOpen(false)
       onSuccess()
     } catch {
@@ -119,7 +133,7 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
     } finally {
       setSubmitting(false)
     }
-  }, [permit.id, hazards, entryConditions, setOpen, onSuccess])
+  }, [permit, hazards, entryConditions, requiredPpe, setOpen, onSuccess])
 
   const addHazard = () => {
     setHazards(prev => [...prev, { name: '', nameAr: '', source: '', sourceAr: null, severity: 'Medium', control: '', controlAr: null }])
@@ -244,7 +258,9 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
                     renderTags={(selected, getTagProps) =>
                       selected.map((u, idx) => {
                         const { key, ...tagProps } = getTagProps({ index: idx })
-                        return <Chip key={key} size='small' label={isAr ? u.fullNameAr || u.fullName : u.fullName} {...tagProps} sx={{ borderRadius: '8px', fontWeight: 600 }} />
+
+                        
+return <Chip key={key} size='small' label={isAr ? u.fullNameAr || u.fullName : u.fullName} {...tagProps} sx={{ borderRadius: '8px', fontWeight: 600 }} />
                       })
                     }
                   />
@@ -273,23 +289,70 @@ const EditPermitDialog = ({ open, setOpen, permit, ssrUsers, onSuccess }: Props)
               </Button>
             </Box>
 
-            <SectionHeader icon='ri-checkbox-line' title={isAr ? 'شروط الدخول' : 'Entry Conditions'} subtitle={isAr ? 'تحديث شروط ومتطلبات الدخول' : 'Update entry conditions and requirements'} />
-            <Box sx={{ mb: 4 }}>
+            <SectionHeader icon='ri-checkbox-line' title={isAr ? 'شروط الدخول' : 'Entry Conditions'} subtitle={isAr ? 'إضافة شروط من القائمة المنسدلة أو كتابة شرط مخصص' : 'Add from predefined list or type a custom condition'} />
+            <Box sx={{ mb: 3 }}>
+              <Autocomplete
+                options={CONFINED_SPACE_ENTRY_CONDITIONS}
+                getOptionKey={opt => opt.value}
+                getOptionLabel={opt => isAr ? opt.conditionAr : opt.condition}
+                value={null}
+                onChange={(_, opt) => {
+                  if (opt) {
+                    setEntryConditions(prev => [...prev, {
+                      condition: opt.condition,
+                      conditionAr: opt.conditionAr,
+                      requirement: opt.requirement,
+                      requirementAr: opt.requirementAr,
+                      isRequired: true,
+                      isMet: false,
+                      notes: null
+                    }])
+                  }
+                }}
+                renderInput={params => <TextField {...params} size='small' label={isAr ? 'إضافة شرط من القائمة...' : 'Add from predefined conditions...'} sx={{ ...fieldSx, mb: 2 }} />}
+              />
               {entryConditions.map((c, idx) => (
                 <Box key={idx} sx={{ display: 'flex', gap: 1.5, mb: 2, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: '12px', bgcolor: 'action.hover' }}>
                   <Box sx={{ flex: 1, display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                     <TextField size='small' label={isAr ? 'الشرط (EN)' : 'Condition (EN)'} value={c.condition} onChange={e => updateCondition(idx, 'condition', e.target.value)} sx={{ minWidth: 170, flex: 1, ...fieldSx }} />
                     <TextField size='small' label={isAr ? 'الشرط (AR)' : 'Condition (AR)'} value={c.conditionAr} onChange={e => updateCondition(idx, 'conditionAr', e.target.value)} sx={{ minWidth: 170, flex: 1, ...fieldSx }} dir='rtl' />
                     <TextField size='small' label={isAr ? 'المتطلب' : 'Requirement'} value={c.requirement} onChange={e => updateCondition(idx, 'requirement', e.target.value)} sx={{ minWidth: 200, flex: 1, ...fieldSx }} />
+                    <FormControlLabel
+                      control={<Switch size='small' checked={c.isMet} onChange={e => updateCondition(idx, 'isMet', e.target.checked)} />}
+                      label={<Typography variant='caption' fontWeight={600} color={c.isMet ? 'success.main' : 'text.secondary'}>{isAr ? 'محقق' : 'Met'}</Typography>}
+                      sx={{ ml: 0, mr: 0, alignSelf: 'center' }}
+                    />
                   </Box>
                   <IconButton size='small' color='error' onClick={() => removeCondition(idx)} sx={{ mt: 0.5, flexShrink: 0 }}>
                     <X size={18} />
                   </IconButton>
                 </Box>
               ))}
+            </Box>
+            <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
               <Button size='small' variant='outlined' startIcon={<Plus size={14} />} onClick={addCondition} sx={{ borderRadius: '8px', fontWeight: 600, textTransform: 'none' }}>
-                {isAr ? 'إضافة شرط' : 'Add Entry Condition'}
+                {isAr ? 'إضافة شرط مخصص' : 'Add Custom Condition'}
               </Button>
+            </Box>
+
+            <SectionHeader icon='ri-shield-user-line' title={isAr ? 'معدات الوقاية الشخصية' : 'Required PPE'} subtitle={isAr ? 'اختيار معدات الوقاية المطلوبة من القائمة' : 'Select required PPE from the predefined list'} />
+            <Box sx={{ mb: 4 }}>
+              <Autocomplete
+                multiple
+                options={CONFINED_SPACE_PPE}
+                getOptionKey={opt => opt.value}
+                getOptionLabel={opt => isAr ? opt.labelAr : opt.label}
+                value={CONFINED_SPACE_PPE.filter(p => requiredPpe.includes(p.value))}
+                onChange={(_, selected) => setRequiredPpe(selected.map(p => p.value))}
+                renderInput={params => <TextField {...params} size='small' label={isAr ? 'اختيار معدات الوقاية...' : 'Select required PPE...'} sx={fieldSx} />}
+                renderTags={(selected, getTagProps) =>
+                  selected.map((opt, idx) => {
+                    const { key, ...tagProps } = getTagProps({ index: idx })
+
+                    return <Chip key={key} size='small' label={isAr ? opt.labelAr : opt.label} {...tagProps} sx={{ borderRadius: '8px', fontWeight: 600 }} />
+                  })
+                }
+              />
             </Box>
 
             <Divider sx={{ mb: 3 }} />

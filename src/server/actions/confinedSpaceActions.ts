@@ -8,7 +8,6 @@ import type {
   ConfinedSpacePermitDetailType,
   CreatePermitPayload,
   UpdatePermitPayload,
-  SignaturePayload,
   AcknowledgeWorkerPayload,
   CompleteWorkerPayload,
   CreateGasReadingPayload
@@ -54,60 +53,72 @@ export async function deletePermitAction(id: string) {
   }
 }
 
-export async function signSafetySupervisorAction(id: string, payload: SignaturePayload) {
+function extractError(error: unknown): string {
+  const message = error instanceof Error ? error.message : 'Unknown error'
+  try {
+    const match = message.match(/-\s*(\{.*\})\s*$/)
+    if (match) {
+      const parsed = JSON.parse(match[1])
+      return parsed.message || parsed.title || message
+    }
+  } catch {}
+  return message
+}
+
+export async function signSafetySupervisorAction(id: string, signature: string) {
   try {
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.signSafetySupervisor(id), {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: JSON.stringify(signature)
     })
     updateTag(CACHE_TAGS.confinedSpaces)
     updateTag(CACHE_TAGS.confinedSpaceById(id))
     return { success: true, data: result }
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    return { success: false, error: extractError(error) }
   }
 }
 
-export async function startWorkAction(id: string, payload: SignaturePayload) {
+export async function startWorkAction(id: string, signature: string) {
   try {
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.startWork(id), {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: JSON.stringify(signature)
     })
     updateTag(CACHE_TAGS.confinedSpaces)
     updateTag(CACHE_TAGS.confinedSpaceById(id))
     return { success: true, data: result }
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    return { success: false, error: extractError(error) }
   }
 }
 
-export async function completeWorkAction(id: string, payload: SignaturePayload) {
+export async function completeWorkAction(id: string, signature: string) {
   try {
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.completeWork(id), {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: JSON.stringify(signature)
     })
     updateTag(CACHE_TAGS.confinedSpaces)
     updateTag(CACHE_TAGS.confinedSpaceById(id))
     return { success: true, data: result }
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    return { success: false, error: extractError(error) }
   }
 }
 
-export async function closePermitAction(id: string, payload: SignaturePayload) {
+export async function closePermitAction(id: string, signature: string) {
   try {
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.close(id), {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: JSON.stringify(signature)
     })
     updateTag(CACHE_TAGS.confinedSpaces)
     updateTag(CACHE_TAGS.confinedSpaceById(id))
     updateTag(CACHE_TAGS.confinedSpaceStatistics)
     return { success: true, data: result }
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    return { success: false, error: extractError(error) }
   }
 }
 

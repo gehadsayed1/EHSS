@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Button, Tooltip, Typography } from '@mui/material'
+import { Box, Button, Tooltip } from '@mui/material'
 import { useSession } from 'next-auth/react'
 
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
@@ -9,7 +9,7 @@ import {
   getActionConfig,
   getGuardDisabledReason
 } from '../workflow/confinedSpaceStateMachine'
-import type { WorkflowAction } from '../workflow/confinedSpaceStateMachine'
+import type { GuardReasonKey, WorkflowAction } from '../workflow/confinedSpaceStateMachine'
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 
 interface WorkflowActionsProps {
@@ -26,14 +26,18 @@ const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
   if (!permit) return null
 
   const actions = getAvailableActions(permit.status, isAdmin)
+
   if (actions.length === 0) return null
+
+  const getGuardReasonText = (key: GuardReasonKey): string =>
+    t?.guardReasons?.[key] ?? key
 
   return (
     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
       {actions.map(action => {
         const config = getActionConfig(action)
-        const guardReason = getGuardDisabledReason(action, permit)
-        const isDisabled = (!isAdmin) && guardReason !== null
+        const guardKey = getGuardDisabledReason(action, permit)
+        const isDisabled = (!isAdmin) && guardKey !== null
 
         const label = t?.workflow?.[config.labelKey as keyof typeof t.workflow] ?? action
 
@@ -51,11 +55,11 @@ const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
           </Button>
         )
 
-        if (guardReason) {
+        if (guardKey) {
           return (
             <Tooltip
               key={action}
-              title={<Typography variant='caption' sx={{ display: 'block', maxWidth: 220 }}>{guardReason}</Typography>}
+              title={getGuardReasonText(guardKey)}
               arrow
             >
               <span>{btn}</span>
