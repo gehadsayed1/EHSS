@@ -168,6 +168,7 @@ export interface ConfinedSpaceTranslations {
         boundaries: string
         startDate: string
         endDate: string
+        entryConditions: string
       }
       closedOn: string
       closedBy: string

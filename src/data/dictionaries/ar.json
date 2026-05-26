@@ -7870,7 +7870,8 @@
           "status": "الحالة",
           "boundaries": "الحدود",
           "startDate": "تاريخ البداية",
-          "endDate": "تاريخ النهاية"
+          "endDate": "تاريخ النهاية",
+          "entryConditions": "شروط الدخول"
         },
         "closedOn": "تاريخ الإغلاق:",
         "closedBy": "المغلق بواسطة:"

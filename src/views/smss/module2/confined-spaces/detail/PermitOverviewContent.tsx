@@ -68,6 +68,8 @@ const PermitOverviewContent = () => {
       workerIds: p.workers?.map(w => w.workerId) ?? [],
       hazards: p.hazards,
       entryConditions: updated,
+      requiredPpe: p.requiredPpe,
+      safetyRequirements: p.safetyRequirements,
     })
     setTogglingIdx(null)
     if (result.success) refreshPermit()

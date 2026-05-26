@@ -7932,7 +7932,8 @@
           "status": "Status",
           "boundaries": "Boundaries",
           "startDate": "Start Date",
-          "endDate": "End Date"
+          "endDate": "End Date",
+          "entryConditions": "Entry Conditions"
         },
         "closedOn": "Closed on:",
         "closedBy": "by:"
