@@ -192,7 +192,9 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
-              href: '/incidents'
+              href: '/incidents',
+              exactMatch: false,
+              activeUrl: '/incidents'
             },
             {
               label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',

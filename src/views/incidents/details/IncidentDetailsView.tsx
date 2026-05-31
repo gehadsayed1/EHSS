@@ -298,7 +298,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
           <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
             <MuiLink
               component={Link}
-              href={`/${locale}/smss/module3/incidents-list`}
+              href={`/${locale}/incidents`}
               sx={{
                 color: 'text.secondary',
                 display: 'flex',
