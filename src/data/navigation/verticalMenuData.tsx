@@ -390,6 +390,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               href: '/incidents',
               exactMatch: false,
               activeUrls: ['/incidents'],
+              notActiveUrls: ['/incidents/dashboard', '/incidents/actions', '/incidents/report'],
               icon: 'ri-list-check',
               color: MENU_COLORS.red
             },
