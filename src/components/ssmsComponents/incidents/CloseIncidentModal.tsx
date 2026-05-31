@@ -50,12 +50,14 @@ const CloseIncidentModal = ({ open, setOpen, incidentId, incidentNumber, onSucce
   const handleSubmit = async () => {
     if (!lessonsLearned.trim()) {
       toast.error(shared.LessonsLearnedRequired || 'Lessons learned is required')
-      return
+      
+return
     }
 
     if (!sigCanvas.current || sigCanvas.current.isEmpty()) {
       toast.error(shared.SignatureRequired || 'Please add signature before closing')
-      return
+      
+return
     }
 
     const signature = sigCanvas.current.getTrimmedCanvas().toDataURL('image/png')

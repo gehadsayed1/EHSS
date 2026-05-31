@@ -51,6 +51,7 @@ const DetailItem = ({ icon, label, value, color = 'text.secondary' }: { icon: st
 
 const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSuccess }: Props) => {
   const { hasPermission } = useAppPermission()
+  const shared = dictionary?.shared || {}
   const [isEditingLoss, setIsEditingLoss] = useState(false)
   const [tempLoss, setTempLoss] = useState(incident.financialLoss || 0)
   const [isSaving, setIsSaving] = useState(false)
@@ -79,7 +80,7 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSucces
 
       <DetailItem
         icon='ri-hashtag'
-        label={dictionary?.module_3?.incidents?.items?.incidentNumber || 'Incident Number'}
+        label={shared.IncidentNumber || 'Incident Number'}
         value={incident.incidentNumber}
         color='primary.main'
       />
@@ -189,7 +190,7 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSucces
             ) : (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <Typography variant='body1' fontWeight={500} color='error.main'>
-                  {Number(incident.financialLoss || 0).toLocaleString()} {locale === 'ar' ? 'ر.س' : 'SAR'}
+                  {Number(incident.financialLoss || 0).toLocaleString()} {shared.SAR || 'SAR'}
                 </Typography>
                 {hasPermission('Incidents.Edit') && (
                   <IconButton size='small' onClick={() => setIsEditingLoss(true)} sx={{ color: 'text.disabled' }}>
@@ -205,7 +206,7 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSucces
       <Box sx={{ gridColumn: { md: 'span 2' } }}>
         <DetailItem
           icon='ri-text-snippet'
-          label={dictionary?.shared?.details || 'Detailed Description'}
+          label={shared.details || 'Detailed Description'}
           value={
             <Typography variant='body1' sx={{ lineHeight: 1.7, color: 'text.secondary' }}>
               {locale === 'ar' && incident.descriptionAr ? incident.descriptionAr : incident.description}

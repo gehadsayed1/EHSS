@@ -70,6 +70,8 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const shared = (dictionary['shared'] as any) || {}
+
   const [exportingStates, setExportingStates] = useState<{ [key: string]: boolean }>({})
   const [activeExportSection, setActiveExportSection] = useState<string | null>(null)
   const [reportData, setReportData] = useState<IncidentReportData | null>(null)
@@ -282,7 +284,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
     return (
       <Box sx={{ p: 4, textAlign: 'center' }}>
         <Typography color='error' variant='h6'>
-          {error || 'Incident not found'}
+          {error || shared.IncidentNotFound || 'Incident not found'}
         </Typography>
       </Box>
     )
@@ -307,7 +309,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
             >
               <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
               {dictionary['navigation']?.incidentsAndInvestigation ||
-                (locale === 'ar' ? 'البلاغات والتحقيق' : 'Incidents')}
+                shared.IncidentsReport || 'Incidents & Investigation'}
             </MuiLink>
             <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
               {incident.incidentNumber}
@@ -371,7 +373,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
             >
               {exportingStates['global']
                 ? (dictionary['shared'] as any)?.Exporting || 'Exporting...'
-                : (dictionary['shared'] as any)?.FullReport || (locale === 'ar' ? 'تصدير التقرير الشامل (PDF)' : 'Export Full Report (PDF)')}
+                : shared.FullReport || 'Export Full Report (PDF)'}
             </Button>
 
             {hasPermission('Incidents.Close') && incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (

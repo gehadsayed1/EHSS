@@ -92,7 +92,7 @@ const BodyAreaSummary = ({
         />
       ))}
       <Button size='small' color='error' onClick={() => { setValue('bodyArea', ''); setValue('bodyAreaAr', '') }} sx={{ ml: 'auto' }}>
-        {dictionary['shared']?.ClearAll || (isArabic ? 'مسح الكل' : 'Clear All')}
+        {dictionary['shared']?.ClearAll || 'Clear All'}
       </Button>
     </Box>
   )
@@ -282,6 +282,8 @@ const InjuryImageUpload = ({
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const injuryImageUrl = useWatch({ control, name: 'injuryImageUrl' })
+  const dictionary = useDictionary()
+  const shared = (dictionary['shared'] as any) || {}
 
   const fullImageUrl = injuryImageUrl
     ? injuryImageUrl.startsWith('http')
@@ -299,9 +301,9 @@ const InjuryImageUpload = ({
       const url = await uploadInjuryImage(incidentId, file)
 
       setValue('injuryImageUrl', url)
-      toast.success(isArabic ? 'تم رفع الصورة بنجاح' : 'Image uploaded successfully')
+      toast.success(shared.ImageUploadSuccess || 'Image uploaded successfully')
     } catch {
-      toast.error(isArabic ? 'فشل رفع الصورة' : 'Image upload failed')
+      toast.error(shared.ImageUploadError || 'Image upload failed')
     } finally {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -385,7 +387,7 @@ const InjuryImageUpload = ({
             <>
               <i className='ri-image-add-line' style={{ fontSize: '2rem' }} />
               <Typography variant='caption'>
-                {isArabic ? 'اضغط لرفع صورة الإصابة' : 'Click to upload injury image'}
+                {shared.UploadInjuryImage || 'Click to upload injury image'}
               </Typography>
             </>
           )}
@@ -410,10 +412,10 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   const injuryFormSchema = v.object({
     personName: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'اسم الشخص مطلوب' : 'Person name is required'),
+      v.nonEmpty(shared.PersonNameRequired || 'Person name is required'),
       v.check(
         val => ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
-        isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
+        shared.ArabicOrEnglish || 'Must be in Arabic or English characters'
       )
     ),
     personNameAr: v.optional(v.string(), ''),
@@ -422,21 +424,21 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     companyName: v.optional(v.string(), ''),
     idNumber: v.optional(v.string(), ''),
     injuryType: v.pipe(
-      v.number(isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required'),
-      v.minValue(1, isArabic ? 'نوع الإصابة مطلوب' : 'Injury type is required')
+      v.number(shared.InjuryTypeRequired || 'Injury type is required'),
+      v.minValue(1, shared.InjuryTypeRequired || 'Injury type is required')
     ),
-    bodyArea: v.pipe(v.string(), v.nonEmpty(isArabic ? 'منطقة الجسم مطلوبة' : 'Body area is required')),
+    bodyArea: v.pipe(v.string(), v.nonEmpty(shared.BodyAreaRequired || 'Body area is required')),
     bodyAreaAr: v.optional(v.string(), ''),
     injuryImageUrl: v.optional(v.string(), ''),
     firstAidType: v.pipe(
-      v.number(isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required'),
-      v.minValue(1, isArabic ? 'نوع الإسعافات الأولية مطلوب' : 'First aid type is required')
+      v.number(shared.FirstAidTypeRequired || 'First aid type is required'),
+      v.minValue(1, shared.FirstAidTypeRequired || 'First aid type is required')
     ),
     firstAidDetails: v.optional(v.string(), ''),
     medicalFacility: v.optional(v.string(), ''),
     healthStatus: v.pipe(
-      v.number(isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required'),
-      v.minValue(1, isArabic ? 'الحالة الصحية مطلوبة' : 'Health status is required')
+      v.number(shared.HealthStatusRequired || 'Health status is required'),
+      v.minValue(1, shared.HealthStatusRequired || 'Health status is required')
     ),
     isEmployee: v.optional(v.boolean(), false),
     employeeId: v.optional(v.string(), '')
@@ -521,7 +523,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
 
   const columns: CrudColumn<Injury>[] = [
     {
-      header: isArabic ? 'الصورة' : 'Image',
+      header: shared.Image || 'Image',
       render: injury => {
         if (!injury.injuryImageUrl) return null
 
@@ -530,7 +532,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
           : `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/api$/, '')}${injury.injuryImageUrl}`
 
         return (
-          <Tooltip title={isArabic ? 'عرض الصورة' : 'View Image'}>
+          <Tooltip title={shared.ViewImage || 'View Image'}>
             <IconButton size='small' onClick={() => setLightboxUrl(fullUrl)} color='primary'>
               <i className='ri-image-2-line' style={{ fontSize: '1.2rem' }} />
             </IconButton>
@@ -547,7 +549,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
               {injury.personName}
             </Typography>
             <Chip
-              label={injury.isEmployee ? (isArabic ? 'موظف' : 'Employee') : (isArabic ? 'خارجي' : 'External')}
+              label={injury.isEmployee ? (shared.Employee || 'Employee') : (shared.External || 'External')}
               size='small'
               color={injury.isEmployee ? 'primary' : 'default'}
               variant='tonal'
@@ -647,7 +649,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
   const fields: CrudFieldConfig<InjuryPayload>[] = [
     {
       name: 'isEmployee',
-      label: isArabic ? 'موظف في الشركة؟' : 'Is Company Employee?',
+      label: shared.IsCompanyEmployee || 'Is Company Employee?',
       type: 'custom',
       gridCols: 12,
       render: (field, { setValue }) => (
@@ -661,7 +663,7 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
               }}
             />
           }
-          label={isArabic ? 'موظف في الشركة' : 'Company Employee'}
+          label={shared.CompanyEmployee || 'Company Employee'}
         />
       )
     },
@@ -696,13 +698,13 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     },
     {
       name: 'companyName',
-      label: isArabic ? 'اسم الشركة' : 'Company Name',
+      label: shared.CompanyName || 'Company Name',
       type: 'text',
       gridCols: 12
     },
     {
       name: 'idNumber',
-      label: isArabic ? 'رقم الهوية' : 'ID Number',
+      label: shared.IDNumber || 'ID Number',
       type: 'text',
       gridCols: 12
     },
@@ -762,19 +764,19 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     },
     {
       name: 'medicalFacility',
-      label: isArabic ? 'المنشأة الطبية' : 'Medical Facility',
+      label: shared.MedicalFacility || 'Medical Facility',
       type: 'text',
       gridCols: 12
     },
     {
       name: 'firstAidDetails',
-      label: isArabic ? 'تفاصيل الإسعافات الأولية' : 'First Aid Details',
+      label: shared.FirstAidDetails || 'First Aid Details',
       type: 'text',
       gridCols: 12
     },
     {
       name: 'injuryImageUrl',
-      label: isArabic ? 'صورة الإصابة' : 'Injury Image',
+      label: shared.InjuryImage || 'Injury Image',
       type: 'custom',
       gridCols: 12,
       render: (field, { setValue, control }) => (

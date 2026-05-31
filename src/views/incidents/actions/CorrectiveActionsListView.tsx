@@ -220,21 +220,21 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const correctiveActionSchema = v.object({
     description: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'وصف الإجراء (EN) مطلوب' : 'Action description (English) is required'),
-      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+      v.nonEmpty(shared.ActionDescriptionEnRequired || 'Action description (English) is required'),
+      v.regex(ENGLISH_REGEX, shared.EnglishOnly || 'Must be in English characters only')
     ),
     descriptionAr: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'وصف الإجراء مطلوب' : 'Action description (Arabic) is required'),
-      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+      v.nonEmpty(shared.ActionDescriptionArRequired || 'Action description (Arabic) is required'),
+      v.regex(ARABIC_REGEX, shared.ArabicOnly || 'Must be in Arabic characters only')
     ),
     actionType: v.pipe(
       v.any(),
-      v.check(val => val !== '' && val !== undefined, isArabic ? 'نوع الإجراء مطلوب' : 'Action type is required')
+      v.check(val => val !== '' && val !== undefined, shared.ActionTypeRequired || 'Action type is required')
     ),
     priority: v.pipe(
       v.any(),
-      v.check(val => val !== '' && val !== undefined, isArabic ? 'الأولوية مطلوبة' : 'Priority is required')
+      v.check(val => val !== '' && val !== undefined, shared.PriorityRequired || 'Priority is required')
     ),
     assignmentType: v.union([v.literal('User'), v.literal('Department')]),
     assignedToUserName: v.nullish(v.string(), ''),
@@ -242,7 +242,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
     assignedToDepartmentId: v.nullish(v.string(), ''),
     dueDate: v.pipe(
       v.any(),
-      v.check(val => !!val, isArabic ? 'تاريخ الاستحقاق مطلوب' : 'Due date is required')
+      v.check(val => !!val, shared.DueDateRequired || 'Due date is required')
     ),
     investigationTaskId: v.optional(v.string(), '')
   })
@@ -388,7 +388,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
     }
 
     if (!selectedAction && !data.investigationTaskId) {
-      toast.error(locale === 'ar' ? 'الرجاء اختيار التحقيق' : 'Please select an investigation')
+      toast.error(shared.SelectInvestigation || 'Please select an investigation')
 
       return
     }
@@ -445,7 +445,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
 
   const handleComplete = async () => {
     if (!actionMenuAction || !signature) {
-      toast.error(locale === 'ar' ? 'الرجاء إدخال التوقيع' : 'Please provide signature')
+      toast.error(shared.SignatureRequiredCFM || 'Please provide signature')
 
       return
     }
@@ -472,7 +472,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
 
   const handleApprove = async () => {
     if (!actionMenuAction || !approveSignature) {
-      toast.error(locale === 'ar' ? 'الرجاء إدخال التوقيع' : 'Please provide signature')
+      toast.error(shared.SignatureRequiredCFM || 'Please provide signature')
 
 return
     }
@@ -618,7 +618,7 @@ return
               <thead>
                 <tr style={{ backgroundColor: 'var(--mui-palette-action-hover)' }}>
                   <th style={headerStyle}>{shared.ActionNumber || 'Action Number'}</th>
-                  <th style={headerStyle}>{locale === 'ar' ? 'رقم التحقيق' : 'Inv. No.'}</th>
+                  <th style={headerStyle}>{shared.InvNo || 'Inv. No.'}</th>
                   <th style={headerStyle}>{shared.Title || 'Description'}</th>
                   <th style={headerStyle}>{shared.ActionType || 'Type'}</th>
                   <th style={headerStyle}>{shared.AssignedTo || 'Assigned To'}</th>
@@ -700,7 +700,7 @@ return
                           (session?.user?.id === action.assignedToUserId ||
                             (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
                             hasPermission('CorrectiveActions.Edit')) && (
-                            <Tooltip title={locale === 'ar' ? 'بدء المهمة' : 'Start Task'}>
+                            <Tooltip title={shared.StartTask || 'Start Task'}>
                               <IconButton
                                 size='small'
                                 onClick={async () => {
@@ -709,7 +709,7 @@ return
                                       ...action,
                                       status: 2
                                     } as any)
-                                    toast.success(locale === 'ar' ? 'تم بدء التنفيذ' : 'Task started')
+                                    toast.success(shared.TaskStarted || 'Task started')
                                     fetchActions()
                                   } catch (error) {
                                     toast.error('Failed to start task')
@@ -726,7 +726,7 @@ return
                           (session?.user?.id === action.assignedToUserId ||
                             (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
                             hasPermission('CorrectiveActions.Edit')) && (
-                            <Tooltip title={locale === 'ar' ? 'إكمال المهمة' : 'Complete Task'}>
+                            <Tooltip title={shared.CompleteTask || 'Complete Task'}>
                               <IconButton
                                 size='small'
                                 onClick={() => {
@@ -753,7 +753,7 @@ return
                                 <i className='ri-thumb-up-line' style={{ color: '#2196f3' }} />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title={locale === 'ar' ? 'رفض' : 'Reject'}>
+                            <Tooltip title={shared.Reject || 'Reject'}>
                               <IconButton
                                 size='small'
                                 onClick={() => {
@@ -809,7 +809,7 @@ return
                 setPageSize(parseInt(e.target.value, 10))
                 setPage(0)
               }}
-              labelRowsPerPage={locale === 'ar' ? 'الصفوف في الصفحة:' : 'Rows per page:'}
+              labelRowsPerPage={shared.RowsPerPage || 'Rows per page:'}
             />
           </Box>
         )}
@@ -835,12 +835,11 @@ return
           <Box>
             <Typography variant='h6' fontWeight={700}>
               {selectedAction
-                ? `${shared.EditAction || (locale === 'ar' ? 'تعديل الإجراء' : 'Edit Action')}: ${selectedAction.actionNumber}`
-                : shared.AddAction || (locale === 'ar' ? 'إضافة إجراء جديد' : 'Add New Action')}
+                ? `${shared.EditAction || 'Edit Action'}: ${selectedAction.actionNumber}`
+                : shared.AddAction || 'Add New Action'}
             </Typography>
             <Typography variant='caption' color='text.disabled'>
-              {shared.FillActionDetails ||
-                (locale === 'ar' ? 'أدخل تفاصيل الإجراء المطلوب' : 'Fill in the details of the required action')}
+              {(shared.FillActionDetails || 'Fill in the details of the required action')}
             </Typography>
           </Box>
         </DialogTitle>
@@ -876,7 +875,7 @@ return
                       multiline
                       rows={3}
                       variant='filled'
-                      label={locale === 'ar' ? 'وصف الإجراء (EN)' : 'Action Description (EN)'}
+                      label={shared.ActionDescriptionEn || 'Action Description (EN)'}
                       error={!!errors.description}
                       helperText={errors.description?.message as any}
                     />
@@ -896,7 +895,7 @@ return
                       multiline
                       rows={3}
                       variant='filled'
-                      label={locale === 'ar' ? 'وصف الإجراء (AR)' : 'Action Description (AR)'}
+                      label={shared.ActionDescriptionAr || 'Action Description (AR)'}
                       inputProps={{ dir: 'rtl' }}
                       error={!!errors.descriptionAr}
                       helperText={errors.descriptionAr?.message as any}
@@ -912,7 +911,7 @@ return
                   control={control}
                   render={({ field }) => (
                     <FormControl fullWidth variant='filled' required error={!!errors.actionType}>
-                      <InputLabel>{locale === 'ar' ? 'نوع الإجراء' : 'Action Type'}</InputLabel>
+                      <InputLabel>{shared.ActionType || 'Action Type'}</InputLabel>
                       <Select {...field} value={field.value ?? ''}>
                         {ACTION_TYPES.map(t => (
                           <MenuItem key={t.id} value={t.id}>
@@ -937,7 +936,7 @@ return
                   control={control}
                   render={({ field }) => (
                     <FormControl fullWidth variant='filled' required error={!!errors.priority}>
-                      <InputLabel>{locale === 'ar' ? 'الأولوية' : 'Priority'}</InputLabel>
+                      <InputLabel>{shared.Priority || 'Priority'}</InputLabel>
                       <Select {...field} value={field.value ?? ''}>
                         {PRIORITIES.map(p => (
                           <MenuItem key={p.id} value={p.id}>
@@ -967,7 +966,7 @@ return
                     <AppReactDatepicker
                       selected={field.value}
                       onChange={date => field.onChange(date)}
-                      placeholderText={locale === 'ar' ? 'اختر التاريخ' : 'Pick a date'}
+                      placeholderText={shared.PickDate || 'Pick a date'}
                       customInput={
                         <TextField
                           fullWidth
@@ -1004,10 +1003,10 @@ return
                         control={control}
                         render={({ field }) => (
                           <FormControl fullWidth variant='filled'>
-                            <InputLabel>{locale === 'ar' ? 'نوع التكليف' : 'Assignment Type'}</InputLabel>
+                            <InputLabel>{shared.AssignmentType || 'Assignment Type'}</InputLabel>
                             <Select {...field}>
-                              <MenuItem value='User'>{locale === 'ar' ? 'مستخدم محدد' : 'Specific User'}</MenuItem>
-                              <MenuItem value='Department'>{locale === 'ar' ? 'قسم' : 'Department'}</MenuItem>
+                              <MenuItem value='User'>{shared.SpecificUser || 'Specific User'}</MenuItem>
+                              <MenuItem value='Department'>{shared.Department || 'Department'}</MenuItem>
                             </Select>
                           </FormControl>
                         )}
@@ -1078,7 +1077,7 @@ return
 
       {/* Complete Modal */}
       <Dialog open={openCompleteModal} onClose={() => !submitting && setOpenCompleteModal(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>{locale === 'ar' ? 'إكمال الإجراء ورفع الأدلة' : 'Complete Action & Upload Evidence'}</DialogTitle>
+        <DialogTitle>{shared.CompleteActionEvidence || 'Complete Action & Upload Evidence'}</DialogTitle>
         <DialogContent>
           <Box sx={{ mb: 4, p: 3, bgcolor: 'info.lighter', borderRadius: '8px', border: '1px dashed', borderColor: 'info.main' }}>
             <Typography variant='body2' color='info.main' fontWeight={600}>
@@ -1092,7 +1091,7 @@ return
               onClick={() => setOpenAttachmentsModal(true)}
               sx={{ mt: 2 }}
             >
-              {locale === 'ar' ? 'رفع المرفقات الآن' : 'Upload Attachments Now'}
+              {shared.UploadAttachmentsNow || 'Upload Attachments Now'}
             </Button>
           </Box>
           <Typography sx={{ mb: 4 }}>
@@ -1100,7 +1099,7 @@ return
               ? 'يرجى التوقيع أدناه لإرسال الإجراء للمراجعة'
               : 'Please sign below to submit the action for review'}
           </Typography>
-          <SignaturePadField value={signature} onChange={setSignature} label={locale === 'ar' ? 'التوقيع' : 'Signature'} />
+          <SignaturePadField value={signature} onChange={setSignature} label={shared.Signature || 'Signature'} />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenCompleteModal(false)} disabled={submitting}>
@@ -1124,7 +1123,7 @@ return
           <SignaturePadField
             value={approveSignature}
             onChange={setApproveSignature}
-            label={locale === 'ar' ? 'توقيع المدير' : 'Manager Signature'}
+            label={shared.ManagerSignature || 'Manager Signature'}
           />
         </DialogContent>
         <DialogActions sx={{ px: 6, pb: 6 }}>
@@ -1139,7 +1138,7 @@ return
 
       {/* Reject Modal */}
       <Dialog open={openRejectModal} onClose={() => !submitting && setOpenRejectModal(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>{locale === 'ar' ? 'رفض الإجراء' : 'Reject Action'}</DialogTitle>
+        <DialogTitle>{shared.RejectAction || 'Reject Action'}</DialogTitle>
         <DialogContent dividers>
           <Typography sx={{ mb: 4 }}>
             {locale === 'ar'
@@ -1151,7 +1150,7 @@ return
             multiline
             rows={3}
             variant='filled'
-            label={locale === 'ar' ? 'سبب الرفض' : 'Rejection Reason'}
+            label={shared.RejectionReason || 'Rejection Reason'}
             value={rejectReason}
             onChange={e => setRejectReason(e.target.value)}
           />
@@ -1174,7 +1173,7 @@ return
                   status: 5,
                   rejectionReason: rejectReason
                 } as any)
-                toast.success(locale === 'ar' ? 'تم رفض الإجراء وإعادته للمنفذ' : 'Action rejected and returned')
+                toast.success(shared.ActionRejected || 'Action rejected and returned')
                 setOpenRejectModal(false)
                 setRejectReason('')
                 setActionMenuAction(null)
@@ -1186,7 +1185,7 @@ return
               }
             }}
           >
-            {locale === 'ar' ? 'تأكيد الرفض' : 'Confirm Reject'}
+            {shared.ConfirmReject || 'Confirm Reject'}
           </Button>
         </DialogActions>
       </Dialog>

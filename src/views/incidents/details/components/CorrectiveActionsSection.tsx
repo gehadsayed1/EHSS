@@ -99,10 +99,10 @@ const getPriorityColor = (priority: string | number) =>
 const getPriorityLocalName = (priorityId: string | number, locale: string, shared: any = {}) => {
   const id = Number(priorityId)
 
-  if (id === 0) return shared.SeverityHigh || (locale === 'ar' ? 'عالية' : 'High')
-  if (id === 1) return shared.SeverityMedium || (locale === 'ar' ? 'متوسطة' : 'Medium')
-  if (id === 2) return shared.SeverityLow || (locale === 'ar' ? 'منخفضة' : 'Low')
-  if (id === 3) return shared.SeverityCritical || (locale === 'ar' ? 'حرجة' : 'Critical')
+  if (id === 0) return shared.SeverityHigh || 'High'
+  if (id === 1) return shared.SeverityMedium || 'Medium'
+  if (id === 2) return shared.SeverityLow || 'Low'
+  if (id === 3) return shared.SeverityCritical || 'Critical'
 
   const p = PRIORITIES.find(p => p.id === id)
 
@@ -203,21 +203,21 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
     actionNumber: v.string(),
     description: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'وصف الإجراء (EN) مطلوب' : 'Action description (English) is required'),
-      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+      v.nonEmpty(shared.ActionDescriptionEnRequired || 'Action description (English) is required'),
+      v.regex(ENGLISH_REGEX, shared.EnglishOnly || 'Must be in English characters only')
     ),
     descriptionAr: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'وصف الإجراء مطلوب' : 'Action description (Arabic) is required'),
-      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+      v.nonEmpty(shared.ActionDescriptionArRequired || 'Action description (Arabic) is required'),
+      v.regex(ARABIC_REGEX, shared.ArabicOnly || 'Must be in Arabic characters only')
     ),
     actionType: v.pipe(
       v.any(),
-      v.check(val => val !== '' && val !== undefined, isArabic ? 'نوع الإجراء مطلوب' : 'Action type is required')
+      v.check(val => val !== '' && val !== undefined, shared.ActionTypeRequired || 'Action type is required')
     ),
     priority: v.pipe(
       v.any(),
-      v.check(val => val !== '' && val !== undefined, isArabic ? 'الأولوية مطلوبة' : 'Priority is required')
+      v.check(val => val !== '' && val !== undefined, shared.PriorityRequired || 'Priority is required')
     ),
     assignmentType: v.union([v.literal('User'), v.literal('Department')]),
     assignedToUserName: v.optional(v.string(), ''),
@@ -225,7 +225,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
     assignedToDepartmentId: v.optional(v.string(), ''),
     dueDate: v.pipe(
       v.any(),
-      v.check(val => !!val, isArabic ? 'تاريخ الاستحقاق مطلوب' : 'Due date is required')
+      v.check(val => !!val, shared.DueDateRequired || 'Due date is required')
     )
   })
 
@@ -393,7 +393,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
 
   const handleComplete = async () => {
     if (!actionMenuAction || !signature) {
-      toast.error(locale === 'ar' ? 'الرجاء إدخال التوقيع' : 'Please provide signature')
+      toast.error(shared.SignatureRequiredCFM || 'Please provide signature')
 
       return
     }
@@ -406,7 +406,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
         id: actionMenuAction.id,
         actionNumber: actionMenuAction.actionNumber
       })
-      toast.success(shared.UpdatedSuccessfully || 'Action Completed')
+      toast.success(shared.UpdatedSuccessfully || 'Action completed')
       setOpenCompleteModal(false)
       setActionMenuAction(null)
       setSignature('')
@@ -427,7 +427,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
         id: actionMenuAction.id,
         actionNumber: actionMenuAction.actionNumber
       })
-      toast.success(shared.UpdatedSuccessfully || 'Action Approved')
+      toast.success(shared.UpdatedSuccessfully || 'Action approved')
       setOpenApproveModal(false)
       setActionMenuAction(null)
       refetch()
@@ -502,7 +502,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
               onClick={() => handleOpen()}
               sx={{ borderRadius: '10px', fontWeight: 700 }}
             >
-              {shared.AddAction || (locale === 'ar' ? 'إضافة إجراء' : 'Add Action')}
+              {shared.AddAction || 'Add Action'}
             </Button>
           )}
         </Box>
@@ -522,7 +522,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
             onClick={() => handleOpen()}
             sx={{ mt: 3, borderRadius: '8px' }}
           >
-            {shared.AddFirstAction || (locale === 'ar' ? 'أضف أول إجراء' : 'Add First Action')}
+            {shared.AddFirstAction || 'Add First Action'}
           </Button>
         </Box>
       ) : (
@@ -669,7 +669,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
               setPageSize(parseInt(e.target.value, 10))
               setPage(0)
             }}
-            labelRowsPerPage={locale === 'ar' ? 'الصفوف في الصفحة:' : 'Rows per page:'}
+            labelRowsPerPage={shared.RowsPerPage || 'Rows per page:'}
           />
         </Box>
       )}
@@ -694,12 +694,12 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
           <Box>
             <Typography variant='h6' fontWeight={700}>
               {selectedAction
-                ? `${shared.EditAction || (locale === 'ar' ? 'تعديل الإجراء' : 'Edit Action')}: ${watch('actionNumber') || ''}`
-                : `${shared.AddNewAction || (locale === 'ar' ? 'إضافة إجراء جديد' : 'Add New Action')}${watch('actionNumber') ? ': ' + watch('actionNumber') : ''}`}
+                ? `${shared.EditAction || 'Edit Action'}: ${watch('actionNumber') || ''}`
+                : `${shared.AddNewAction || 'Add New Action'}${watch('actionNumber') ? ': ' + watch('actionNumber') : ''}`}
             </Typography>
             <Typography variant='caption' color='text.disabled'>
               {shared.FillActionDetails ||
-                (locale === 'ar' ? 'أدخل تفاصيل الإجراء المطلوب' : 'Fill in the details of the required action')}
+                'Fill in the details of the required action'}
             </Typography>
           </Box>
         </DialogTitle>
@@ -721,7 +721,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                       multiline
                       rows={3}
                       variant='filled'
-                      label={shared.DescriptionEn || (locale === 'ar' ? 'وصف الإجراء (EN)' : 'Action Description (EN)')}
+                      label={shared.DescriptionEn || 'Action Description (EN)'}
                       error={!!errors.description}
                       helperText={errors.description?.message}
                     />
@@ -741,7 +741,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                       multiline
                       rows={3}
                       variant='filled'
-                      label={shared.DescriptionAr || (locale === 'ar' ? 'وصف الإجراء (AR)' : 'Action Description (AR)')}
+                      label={shared.DescriptionAr || 'Action Description (AR)'}
                       inputProps={{ dir: 'rtl' }}
                     />
                   )}
@@ -756,7 +756,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                   rules={{ required: shared.FieldRequired || 'Required' }}
                   render={({ field }) => (
                     <FormControl fullWidth variant='filled' required error={!!errors.actionType}>
-                      <InputLabel>{shared.ActionType || (locale === 'ar' ? 'نوع الإجراء' : 'Action Type')}</InputLabel>
+                      <InputLabel>{shared.ActionType || 'Action Type'}</InputLabel>
                       <Select {...field} value={field.value ?? ''}>
                         {ACTION_TYPES.map(t => (
                           <MenuItem key={t.id} value={t.id}>
@@ -790,7 +790,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                   rules={{ required: shared.FieldRequired || 'Required' }}
                   render={({ field }) => (
                     <FormControl fullWidth variant='filled' required error={!!errors.priority}>
-                      <InputLabel>{shared.Priority || (locale === 'ar' ? 'الأولوية' : 'Priority')}</InputLabel>
+                      <InputLabel>{shared.Priority || 'Priority'}</InputLabel>
                       <Select {...field} value={field.value ?? ''}>
                         {PRIORITIES.map(p => (
                           <MenuItem key={p.id} value={p.id}>
@@ -828,7 +828,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                           fullWidth
                           required
                           variant='filled'
-                          label={shared.DueDate || (locale === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date')}
+                          label={shared.DueDate || 'Due Date'}
                           error={!!errors.dueDate}
                           helperText={errors.dueDate?.message as any}
                         />
@@ -855,7 +855,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                 >
                   <Box>
                     <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 2 }}>
-                      {shared.AssignmentType || (locale === 'ar' ? 'نوع الإسناد' : 'Assignment Type')}
+                      {shared.AssignmentType || 'Assignment Type'}
                     </Typography>
                     <Controller
                       name='assignmentType'
@@ -873,7 +873,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                               <i className='ri-user-line' style={{ fontSize: 20, color: '#666cff' }} />
                               <Typography variant='body2' fontWeight={600}>
-                                {locale === 'ar' ? 'مستخدم' : 'User'}
+                                {shared.User || 'User'}
                               </Typography>
                             </Box>
                           </ToggleButton>
@@ -881,7 +881,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                               <i className='ri-building-2-line' style={{ fontSize: 20, color: '#ffb400' }} />
                               <Typography variant='body2' fontWeight={600}>
-                                {locale === 'ar' ? 'قسم' : 'Department'}
+                                {shared.Department || 'Department'}
                               </Typography>
                             </Box>
                           </ToggleButton>
@@ -902,7 +902,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                               field.onChange(name)
                               if (id) setValue('assignedToUserId' as any, id)
                             }}
-                            label={locale === 'ar' ? 'اختر المسؤول' : 'Select Assignee'}
+                            label={shared.SelectAssignee || 'Select Assignee'}
                             locale={locale}
                           />
                         )}
@@ -915,7 +915,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                           <DepartmentPicker
                             value={field.value || ''}
                             onChange={field.onChange}
-                            label={locale === 'ar' ? 'اختر القسم' : 'Select Department'}
+                            label={shared.SelectDepartment || 'Select Department'}
                             locale={locale}
                           />
                         )}
@@ -958,7 +958,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
             startIcon={submitting ? <CircularProgress size={18} color='inherit' /> : <i className='ri-save-line' />}
             sx={{ minWidth: 200, fontWeight: 700, borderRadius: '10px', py: 2.5 }}
           >
-            {shared.AddAction || (locale === 'ar' ? 'إضافة الإجراء' : 'Add Action')}
+            {shared.AddAction || 'Add Action'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -973,7 +973,7 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
 
       {/* Complete Action Modal */}
       <Dialog open={openCompleteModal} onClose={() => setOpenCompleteModal(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>{locale === 'ar' ? 'تنفيذ الإجراء التصحيحي' : 'Complete Corrective Action'}</DialogTitle>
+        <DialogTitle>{shared.CompleteCorrectiveAction || 'Complete Corrective Action'}</DialogTitle>
         <DialogContent>
           <Typography sx={{ mb: 4, mt: 2 }}>
             {locale === 'ar'
@@ -987,23 +987,23 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
         <DialogActions>
           <Button onClick={() => setOpenCompleteModal(false)}>{shared.Cancel || 'Cancel'}</Button>
           <Button onClick={handleComplete} color='success' variant='contained' disabled={submitting || !signature}>
-            {locale === 'ar' ? 'تأكيد الإنجاز' : 'Confirm Completion'}
+            {shared.ConfirmCompletion || 'Confirm Completion'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Approve Action Modal */}
       <Dialog open={openApproveModal} onClose={() => setOpenApproveModal(false)} maxWidth='xs' fullWidth>
-        <DialogTitle>{locale === 'ar' ? 'اعتماد الإجراء' : 'Approve Action'}</DialogTitle>
+        <DialogTitle>{shared.ApproveAction || 'Approve Action'}</DialogTitle>
         <DialogContent>
           <Typography sx={{ mt: 2 }}>
-            {locale === 'ar' ? 'هل أنت متأكد من اعتماد هذا الإجراء؟' : 'Are you sure you want to approve this action?'}
+            {shared.ApproveActionConfirm || 'Are you sure you want to approve this action?'}
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenApproveModal(false)}>{shared.Cancel || 'Cancel'}</Button>
           <Button onClick={handleApprove} color='info' variant='contained' disabled={submitting}>
-            {locale === 'ar' ? 'اعتماد' : 'Approve'}
+            {shared.Approve || 'Approve'}
           </Button>
         </DialogActions>
       </Dialog>

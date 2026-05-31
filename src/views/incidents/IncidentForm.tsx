@@ -53,18 +53,18 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
 
           return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
         },
-        isArabic ? 'يجب إدخال الموقع بالعربية' : 'Must be in English characters'
+        shared.LocationMustBeArabic || 'Must be in English characters'
       )
     ),
     description: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'الوصف (الإنجليزية) مطلوب' : 'Description (English) is required'),
-      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+      v.nonEmpty(shared.DescriptionEnRequired || 'Description (English) is required'),
+      v.regex(ENGLISH_REGEX, shared.EnglishOnly || 'Must be in English characters only')
     ),
     descriptionAr: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'الوصف (العربية) مطلوب' : 'Description (Arabic) is required'),
-      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإكمال بالعربية فقط' : 'Must be in Arabic characters only')
+      v.nonEmpty(shared.DescriptionArRequired || 'Description (Arabic) is required'),
+      v.regex(ARABIC_REGEX, shared.ArabicOnly || 'Must be in Arabic characters only')
     ),
     recoveryAction: v.pipe(
       v.optional(v.string(), ''),
@@ -74,7 +74,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
 
           return (isArabic ? ARABIC_REGEX : ENGLISH_REGEX).test(val)
         },
-        isArabic ? 'الإجراء العلاجي يجب أن يكون بالعربية' : 'Recovery action must be in English'
+        shared.RecoveryActionLang || 'Recovery action must be in English'
       )
     ),
     hazardsRemoved: v.optional(v.boolean()),
@@ -155,10 +155,10 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
         router.push(`/${locale}/incidents`)
       }
 
-      toast.success(shared.SavedSuccessfully || (isArabic ? 'تم حفظ الحادث بنجاح' : 'Incident saved successfully'))
+      toast.success(shared.SavedSuccessfully || 'Incident saved successfully')
     } catch (error) {
       console.error(error)
-      toast.error(shared.ErrorSaving || (isArabic ? 'حدث خطأ أثناء حفظ الحادث' : 'Error saving incident'))
+      toast.error(shared.ErrorSaving || 'Error saving incident')
     } finally {
       setLoading(false)
     }
@@ -179,7 +179,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
       loading={loading}
       onCancel={handleCancel}
       onSubmit={handleSubmit(onSubmit)}
-      submitLabel={isArabic ? 'تأكيد' : 'Confirm'}
+      submitLabel={shared.Confirm || 'Confirm'}
     >
       <Controller
         name='type'
@@ -215,10 +215,10 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
             error={Boolean(errors.priority)}
             helperText={errors.priority?.message}
           >
-            <MenuItem value={0}>{shared.SeverityLow || (locale === 'ar' ? 'منخفض' : 'Low')}</MenuItem>
-            <MenuItem value={1}>{shared.SeverityMedium || (locale === 'ar' ? 'متوسط' : 'Medium')}</MenuItem>
-            <MenuItem value={2}>{shared.SeverityHigh || (locale === 'ar' ? 'مرتفع' : 'High')}</MenuItem>
-            <MenuItem value={3}>{shared.SeverityCritical || (locale === 'ar' ? 'حرج' : 'Critical')}</MenuItem>
+            <MenuItem value={0}>{shared.SeverityLow || 'Low'}</MenuItem>
+            <MenuItem value={1}>{shared.SeverityMedium || 'Medium'}</MenuItem>
+            <MenuItem value={2}>{shared.SeverityHigh || 'High'}</MenuItem>
+            <MenuItem value={3}>{shared.SeverityCritical || 'Critical'}</MenuItem>
           </TextField>
         )}
       />
@@ -258,7 +258,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               <TextField
                 fullWidth
                 variant='filled'
-                label={`${dictionary['shared'].Date} (Work Start Time)`}
+                label={`${dictionary['shared'].Date} ${shared.WorkStartTime || '(Work Start Time)'}`}
                 error={Boolean(errors.workStartTime)}
                 helperText={errors.workStartTime?.message}
               />
@@ -297,7 +297,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
                 fullWidth
                 variant='filled'
                 label={dictionary['shared'].Location}
-                placeholder={shared.PickOrTypeLocation || (locale === 'ar' ? 'إختر أو اكتب الموقع...' : 'Pick or type location...')}
+                placeholder={shared.PickOrTypeLocation || 'Pick or type location...'}
                 error={Boolean(errors.departmentId)}
                 helperText={errors.departmentId?.message}
                 InputProps={{
@@ -405,7 +405,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               rows={4}
               variant='filled'
               label={shared.DescriptionEn || 'Description (English)'}
-              placeholder='Type English description here...'
+              placeholder={shared.DescriptionEnPlaceholder || 'Type English description here...'}
               error={Boolean(errors.description)}
               helperText={errors.description?.message}
             />
@@ -423,7 +423,7 @@ const IncidentForm = ({ onCancel, onSuccess }: IncidentFormProps) => {
               rows={4}
               variant='filled'
               label={shared.DescriptionAr || 'Description (Arabic)'}
-              placeholder='اكتب الوصف بالعربي هنا...'
+              placeholder={shared.DescriptionArPlaceholder || 'Type Arabic description here...'}
               inputProps={{ dir: 'rtl' }}
               error={Boolean(errors.descriptionAr)}
               helperText={errors.descriptionAr?.message}

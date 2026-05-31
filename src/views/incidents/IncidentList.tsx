@@ -2,15 +2,20 @@ import React from 'react'
 
 import { Card, CardContent, Typography } from '@mui/material'
 
+import { useDictionary } from '@/contexts/DictionaryContext'
+
 const IncidentList = () => {
+  const dictionary = useDictionary()
+  const shared = (dictionary['shared'] as any) || {}
+
   return (
     <Card>
       <CardContent>
         <Typography variant='h5' gutterBottom>
-          Incidents List
+          {shared.IncidentList || 'Incidents List'}
         </Typography>
         <Typography variant='body2'>
-          Placeholder for the incidents list table.
+          {shared.IncidentsListPlaceholder || 'Placeholder for the incidents list table.'}
         </Typography>
       </CardContent>
     </Card>

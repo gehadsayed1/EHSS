@@ -247,7 +247,7 @@ return next
             }}
           >
             <i className='ri-arrow-left-line' />{' '}
-            {dictionary['shared']?.Left || 'Anatomical Right (Viewer Left) / يمين المصاب'}
+            {dictionary['shared']?.Left || "Left"}
           </Typography>
           <Typography
             variant='caption'
@@ -263,7 +263,7 @@ return next
               bgcolor: 'primary.lighter',
             }}
           >
-            {dictionary['shared']?.Right || 'Anatomical Left (Viewer Right) / يسار المصاب'}{' '}
+            {dictionary['shared']?.Right || "Right"}{' '}
             <i className='ri-arrow-right-line' />
           </Typography>
         </Box>
@@ -279,14 +279,14 @@ return next
             onClick={() => setSide('front')}
             sx={{ px: 6, py: 2, fontWeight: 700 }}
           >
-            {dictionary['shared']?.Front || 'Front / الأمام'}
+            {dictionary['shared']?.Front || "Front"}
           </Button>
           <Button
             variant={side === 'back' ? 'contained' : 'outlined'}
             onClick={() => setSide('back')}
             sx={{ px: 6, py: 2, fontWeight: 700 }}
           >
-            {dictionary['shared']?.Back || 'Back / الخلف'}
+            {dictionary['shared']?.Back || "Back"}
           </Button>
         </ButtonGroup>
 

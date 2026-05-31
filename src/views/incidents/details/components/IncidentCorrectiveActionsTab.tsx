@@ -74,6 +74,7 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
 
   const fetchActions = async () => {
     setLoading(true)
+
     try {
       const data = await getIncidentCorrectiveActions(incidentId)
 
@@ -102,6 +103,7 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
   const handleSave = handleSubmit(async data => {
     if (!editItem) return
     setSaving(true)
+
     try {
       await updateCorrectiveActionSimple(editItem.id, {
         id: editItem.id,
@@ -110,11 +112,11 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
         dueDate: data.dueDate ? (data.dueDate as Date).toISOString() : new Date().toISOString(),
         priority: Number(data.priority)
       })
-      toast.success(isArabic ? 'تم التحديث بنجاح' : 'Updated successfully')
+      toast.success(shared.UpdatedSuccessfully || 'Updated successfully')
       setEditItem(null)
       fetchActions()
     } catch {
-      toast.error(isArabic ? 'حدث خطأ أثناء التحديث' : 'Update failed')
+      toast.error(shared.UpdateFailed || 'Update failed')
     } finally {
       setSaving(false)
     }
@@ -122,13 +124,14 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
 
   const handleDelete = async (id: string) => {
     setDeletingId(id)
+
     try {
       await deleteCorrectiveAction(id)
-      toast.success(isArabic ? 'تم الحذف بنجاح' : 'Deleted successfully')
+      toast.success(shared.DeletedSuccessfully || 'Deleted successfully')
       setConfirmDeleteId(null)
       fetchActions()
     } catch {
-      toast.error(isArabic ? 'حدث خطأ أثناء الحذف' : 'Delete failed')
+      toast.error(shared.DeleteFailed || 'Delete failed')
     } finally {
       setDeletingId(null)
     }
@@ -171,12 +174,10 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
           <i className='ri-checkbox-circle-line' style={{ fontSize: '2.5rem', color: 'var(--mui-palette-primary-main)' }} />
         </Box>
         <Typography variant='h6' color='text.primary' fontWeight={600}>
-          {isArabic ? 'لا توجد إجراءات تصحيحية' : 'No Corrective Actions'}
+          {shared.NoCorrectiveActions || 'No Corrective Actions'}
         </Typography>
         <Typography variant='body2' color='text.secondary' textAlign='center' maxWidth={320}>
-          {isArabic
-            ? 'ابدأ الإجراء من خلال إضافة تقرير التحقيق أولاً'
-            : 'Start the action by completing the investigation report first'}
+          {shared.StartActionByInvestigation || 'Start the action by completing the investigation report first'}
         </Typography>
       </Box>
     )
@@ -187,10 +188,10 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Typography variant='subtitle1' fontWeight={700}>
-          {isArabic ? 'الإجراءات التصحيحية' : 'Corrective Actions'}{' '}
+          {shared.CorrectiveActions || 'Corrective Actions'}{' '}
           <Chip label={actions.length} size='small' color='primary' sx={{ borderRadius: '6px', ml: 1 }} />
         </Typography>
-        <Tooltip title={isArabic ? 'تحديث' : 'Refresh'}>
+        <Tooltip title={shared.Refresh || 'Refresh'}>
           <IconButton size='small' onClick={fetchActions}>
             <i className='ri-refresh-line' />
           </IconButton>
@@ -264,12 +265,12 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
 
             {/* Actions */}
             <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-              <Tooltip title={shared.Edit || (isArabic ? 'تعديل' : 'Edit')}>
+              <Tooltip title={shared.Edit || 'Edit'}>
                 <IconButton size='small' color='primary' onClick={() => handleOpenEdit(action)}>
                   <i className='ri-edit-line' />
                 </IconButton>
               </Tooltip>
-              <Tooltip title={shared.Delete || (isArabic ? 'حذف' : 'Delete')}>
+              <Tooltip title={shared.Delete || 'Delete'}>
                 <IconButton
                   size='small'
                   color='error'
@@ -292,12 +293,12 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
       <Dialog open={Boolean(editItem)} onClose={() => !saving && setEditItem(null)} maxWidth='sm' fullWidth>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <i className='ri-edit-line' style={{ color: 'var(--mui-palette-primary-main)' }} />
-          {isArabic ? 'تعديل الإجراء التصحيحي' : 'Edit Corrective Action'}
+          {shared.EditCorrectiveAction || 'Edit Corrective Action'}
         </DialogTitle>
         <DialogContent>
           <Box sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <BilingualField
-              label={shared.Description || (isArabic ? 'الوصف' : 'Description')}
+              label={shared.Description || 'Description'}
               enName='description'
               arName='descriptionAr'
               control={control}
@@ -312,7 +313,7 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
                 <Controller
                   name='dueDate'
                   control={control}
-                  rules={{ required: shared.FieldRequired || (isArabic ? 'مطلوب' : 'Required') }}
+                  rules={{ required: shared.FieldRequired || 'Required' }}
                   render={({ field }) => (
                     <AppReactDatepicker
                       selected={field.value}
@@ -323,7 +324,7 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
                         <TextField
                           fullWidth
                           variant='filled'
-                          label={shared.DueDate || (isArabic ? 'تاريخ الاستحقاق' : 'Due Date')}
+                          label={shared.DueDate || 'Due Date'}
                           error={Boolean(errors.dueDate)}
                           helperText={(errors.dueDate as any)?.message}
                         />
@@ -337,14 +338,14 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
                 <Controller
                   name='priority'
                   control={control}
-                  rules={{ required: shared.FieldRequired || (isArabic ? 'مطلوب' : 'Required') }}
+                  rules={{ required: shared.FieldRequired || 'Required' }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       select
                       fullWidth
                       variant='filled'
-                      label={shared.Priority || (isArabic ? 'الأولوية' : 'Priority')}
+                      label={shared.Priority || 'Priority'}
                       error={Boolean(errors.priority)}
                       helperText={(errors.priority as any)?.message}
                     >
@@ -362,25 +363,25 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
           <Button variant='outlined' color='secondary' onClick={() => setEditItem(null)} disabled={saving}>
-            {shared.Cancel || (isArabic ? 'إلغاء' : 'Cancel')}
+            {shared.Cancel || 'Cancel'}
           </Button>
           <Button variant='contained' onClick={handleSave} disabled={saving}>
-            {saving ? <CircularProgress size={20} color='inherit' /> : shared.Save || (isArabic ? 'حفظ' : 'Save')}
+            {saving ? <CircularProgress size={20} color='inherit' /> : shared.Save || 'Save'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Confirm Delete Dialog */}
       <Dialog open={Boolean(confirmDeleteId)} onClose={() => setConfirmDeleteId(null)} maxWidth='xs' fullWidth>
-        <DialogTitle>{isArabic ? 'تأكيد الحذف' : 'Confirm Delete'}</DialogTitle>
+        <DialogTitle>{shared.deleteConfirmTitle || 'Confirm Delete'}</DialogTitle>
         <DialogContent>
           <Typography variant='body2'>
-            {isArabic ? 'هل أنت متأكد من حذف هذا الإجراء؟' : 'Are you sure you want to delete this action?'}
+            {shared.deleteConfirmActionMessage || 'Are you sure you want to delete this action?'}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
           <Button variant='outlined' color='secondary' onClick={() => setConfirmDeleteId(null)}>
-            {shared.Cancel || (isArabic ? 'إلغاء' : 'Cancel')}
+            {shared.Cancel || 'Cancel'}
           </Button>
           <Button
             variant='contained'
@@ -388,7 +389,7 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
             onClick={() => confirmDeleteId && handleDelete(confirmDeleteId)}
             disabled={Boolean(deletingId)}
           >
-            {deletingId ? <CircularProgress size={20} color='inherit' /> : shared.Delete || (isArabic ? 'حذف' : 'Delete')}
+            {deletingId ? <CircularProgress size={20} color='inherit' /> : shared.Delete || 'Delete'}
           </Button>
         </DialogActions>
       </Dialog>

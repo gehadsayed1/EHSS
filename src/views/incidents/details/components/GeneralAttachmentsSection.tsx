@@ -174,10 +174,10 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
           </Avatar>
           <Box>
             <Typography variant='h6' fontWeight={700}>
-              {shared.IncidentAttachments || (isArabic ? 'مرفقات البلاغ' : 'Incident Attachments')}
+              {shared.IncidentAttachments || 'Incident Attachments'}
             </Typography>
             <Typography variant='body2' color='text.disabled'>
-              {totalCount} {shared.FilesRecorded || (isArabic ? 'ملفات مسجلة' : 'files recorded')}
+              {totalCount} {shared.FilesRecorded || 'files recorded'}
             </Typography>
           </Box>
         </Box>
@@ -189,7 +189,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
             onClick={() => setShowUploadDialog(true)}
             sx={{ borderRadius: 1, px: 6 }}
           >
-            {shared.AddAttachment || (isArabic ? 'إضافة مرفق' : 'Add Attachment')}
+            {shared.AddAttachment || 'Add Attachment'}
           </Button>
         )}
       </Box>
@@ -212,7 +212,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
         >
           <i className='ri-file-cloud-line' style={{ fontSize: 48, color: 'var(--mui-palette-text-disabled)', opacity: 0.5 }} />
           <Typography variant='body1' color='text.secondary' sx={{ mt: 3, fontWeight: 500 }}>
-            {shared.NoAttachmentsFound || (isArabic ? 'لا توجد مرفقات لهذا البلاغ.' : 'No attachments found for this incident.')}
+            {shared.NoAttachmentsFound || 'No attachments found for this incident.'}
           </Typography>
         </Box>
       ) : (
@@ -347,7 +347,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
       <Dialog open={showUploadDialog} onClose={() => !uploading && setShowUploadDialog(false)} maxWidth='sm' fullWidth>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography variant='h6' fontWeight={700} component='div'>
-            {shared.UploadAttachments || (isArabic ? 'رفع المرفقات' : 'Upload Attachments')}
+            {shared.UploadAttachments || 'Upload Attachments'}
           </Typography>
           <IconButton onClick={() => setShowUploadDialog(false)} disabled={uploading}>
             <i className='ri-close-line' />
@@ -367,10 +367,10 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
               multiline
               rows={2}
               variant='filled'
-              label={shared.Description || (isArabic ? 'الوصف' : 'Description')}
+              label={shared.Description || 'Description'}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder={isArabic ? 'أدخل وصفاً للمرفقات...' : 'Enter description for attachments...'}
+              placeholder={shared.AttachmentDescriptionPlaceholder || 'Enter description for attachments...'}
             />
           </Box>
         </DialogContent>
