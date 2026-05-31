@@ -69,6 +69,7 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
     exactMatch = true,
     activeUrl,
     activeUrls,
+    notActiveUrls,
     component,
     onActiveChange,
     rootStyles,
@@ -117,19 +118,21 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
     if (activeProp !== undefined) {
       setActive(activeProp)
 
-return
+      return
     }
 
     const resolvedHref = href || (component && typeof component !== 'string' && component.props.href)
 
     if (resolvedHref) {
       // Check if the current url matches any of the children urls
+      const isExcluded = notActiveUrls?.some(url => pathname.includes(url))
+
       if (exactMatch) {
-        setActive(pathname === resolvedHref)
+        setActive(pathname === resolvedHref && !isExcluded)
       } else if (activeUrls && activeUrls.length > 0) {
-        setActive(activeUrls.some(url => pathname.includes(url)))
+        setActive(activeUrls.some(url => pathname.includes(url)) && !isExcluded)
       } else if (activeUrl) {
-        setActive(pathname.includes(activeUrl))
+        setActive(pathname.includes(activeUrl) && !isExcluded)
       } else {
         setActive(false)
       }

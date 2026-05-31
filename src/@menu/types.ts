@@ -17,21 +17,25 @@ export type MenuItemExactMatchUrlProps =
       exactMatch: true
       activeUrl?: never
       activeUrls?: never
+      notActiveUrls?: never
     }
   | {
       exactMatch: false
       activeUrl: string
       activeUrls?: never
+      notActiveUrls?: string[]
     }
   | {
       exactMatch: false
       activeUrl?: never
       activeUrls: string[]
+      notActiveUrls?: string[]
     }
   | {
       exactMatch?: never
       activeUrl?: never
       activeUrls?: never
+      notActiveUrls?: never
     }
 
 // Menu Item Elements for styling
