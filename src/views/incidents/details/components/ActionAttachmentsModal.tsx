@@ -19,9 +19,11 @@ import {
   Paper,
   Tooltip
 } from '@mui/material'
-import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 import { toast } from 'react-hot-toast'
+
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
@@ -134,7 +136,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
           </Box>
           <Box>
             <Typography variant='h6' fontWeight={700} component='div'>
-              {shared.ActionAttachments || (locale === 'ar' ? 'مرفقات الإجراء' : 'Action Attachments')}
+              {shared.ActionAttachments || 'Action Attachments'}
             </Typography>
             <Typography variant='caption' color='text.disabled' fontWeight={600}>
               {shared.ActionNumber || 'Action'}: {actionNumber}
@@ -150,7 +152,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
         {/* Upload Section */}
         <Box sx={{ mb: 6 }}>
           <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 3 }}>
-            {shared.UploadFiles || (locale === 'ar' ? 'رفع ملفات جديدة' : 'Upload New Files')}
+            {shared.UploadFiles || 'Upload New Files'}
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <FileUploader
@@ -172,7 +174,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
                 >
                   {uploading
                     ? shared.Uploading || 'Uploading...'
-                    : shared.StartUpload || (locale === 'ar' ? 'بدء الرفع' : 'Start Upload')}
+                    : shared.StartUpload || 'Start Upload'}
                 </Button>
               </Box>
             )}
@@ -184,7 +186,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
         {/* List Section */}
         <Box>
           <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 4 }}>
-            {shared.ExistingAttachments || (locale === 'ar' ? 'المرفقات الحالية' : 'Existing Attachments')}
+            {shared.ExistingAttachments || 'Existing Attachments'}
           </Typography>
 
           {loading ? (
@@ -203,8 +205,7 @@ const ActionAttachmentsModal = ({ open, onClose, actionId, actionNumber, locale 
               }}
             >
               <Typography color='text.disabled' variant='body2'>
-                {shared.NoAttachmentsFound ||
-                  (locale === 'ar' ? 'لا توجد مرفقات لهذا الإجراء.' : 'No attachments found for this action.')}
+{shared.NoAttachmentsForAction || 'No attachments found for this action.'}
               </Typography>
             </Box>
           ) : (

@@ -37,7 +37,7 @@ type Props = {
 }
 
 
-const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount, disabled }: any) => {
+const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount, disabled, shared }: any) => {
   const { hasPermission, hasAnyPermission } = useAppPermission()
   const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
 
@@ -83,7 +83,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 select
                 fullWidth
                 variant="filled"
-                label={locale === 'ar' ? 'اختر سؤالاً (أو اجعله مخصصًا)' : 'Select a question (or Custom)'}
+                label={shared.SelectQuestionOrCustom || 'Select a question (or Custom)'}
                 disabled={disabled}
                 onChange={(e) => {
                   const val = e.target.value
@@ -98,7 +98,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 ))}
                 <MenuItem value="custom" sx={{ fontStyle: 'italic', color: 'primary.main', fontWeight: 600 }}>
                   <i className="ri-add-circle-line" style={{ marginRight: 8, marginLeft: locale === 'ar' ? 8 : 0 }} />
-                  {locale === 'ar' ? 'سؤال آخر (مخصص)' : 'Another Question (Custom)'}
+                  {shared.AnotherQuestionCustom || 'Another Question (Custom)'}
                 </MenuItem>
               </TextField>
             )}
@@ -128,20 +128,20 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                       <TextField
                         fullWidth
                         variant="filled"
-                        label={locale === 'ar' ? 'السؤال (EN)' : 'Question (EN)'}
-                        value={currentVal.question || ''}
-                        disabled={!canEdit}
-                        onChange={(e) => field.onChange({ ...currentVal, question: e.target.value })}
+label={shared.QuestionEn || 'Question (EN)'}
+                         value={currentVal.question || ''}
+                         disabled={!canEdit}
+                         onChange={(e) => field.onChange({ ...currentVal, question: e.target.value })}
                       />
                     </Grid>
                     <Grid size={{ xs: 12, md: 6 }}>
                       <TextField
                         fullWidth
                         variant="filled"
-                        label={locale === 'ar' ? 'السؤال (AR)' : 'Question (AR)'}
-                        value={currentVal.questionAr || ''}
-                        disabled={!canEdit}
-                        onChange={(e) => field.onChange({ ...currentVal, questionAr: e.target.value })}
+label={shared.QuestionAr || 'Question (AR)'}
+                         value={currentVal.questionAr || ''}
+                         disabled={!canEdit}
+                         onChange={(e) => field.onChange({ ...currentVal, questionAr: e.target.value })}
                         dir="rtl"
                       />
                     </Grid>
@@ -161,8 +161,8 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 {...field}
                 fullWidth
                 variant="filled"
-                label={locale === 'ar' ? 'الإجابة (EN)' : 'Answer (EN)'}
-                placeholder={locale === 'ar' ? 'ادخل الإجابة...' : 'Enter the answer...'}
+label={shared.AnswerEn || 'Answer (EN)'}
+                 placeholder={shared.EnterAnswer || 'Enter the answer...'}
                 disabled={!canEdit}
               />
             )}
@@ -178,8 +178,8 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 {...field}
                 fullWidth
                 variant="filled"
-                label={locale === 'ar' ? 'الإجابة (AR)' : 'Answer (AR)'}
-                placeholder={locale === 'ar' ? 'ادخل الإجابة بالعربية...' : 'Enter the Arabic answer...'}
+label={shared.AnswerAr || 'Answer (AR)'}
+                 placeholder={shared.EnterAnswerAr || 'Enter the Arabic answer...'}
                 disabled={!canEdit}
                 dir="rtl"
               />
@@ -196,7 +196,7 @@ const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefine
                 {...field}
                 fullWidth
                 variant="filled"
-                label={locale === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}
+                label={shared.AdditionalNotes || 'Additional Notes'}
                 multiline
                 rows={2}
                 disabled={!canEdit}
@@ -279,6 +279,7 @@ const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onCh
             predefinedList={predefinedList}
             totalCount={fields.length}
             disabled={!canEdit}
+            shared={shared}
           />
         ))}
 
@@ -291,7 +292,7 @@ const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onCh
               size="small"
               sx={{ borderStyle: 'dashed' }}
             >
-              {locale === 'ar' ? 'إضافة سؤال سبق إعداده' : 'Add Predefined Question'}
+              {shared.AddPredefinedQuestion || 'Add Predefined Question'}
             </Button>
 
             <Button
@@ -302,7 +303,7 @@ const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onCh
               size="small"
               sx={{ borderStyle: 'dashed' }}
             >
-              {locale === 'ar' ? 'إضافة سؤال مخصص' : 'Add Custom Question'}
+              {shared.AddCustomQuestion || 'Add Custom Question'}
             </Button>
           </Box>
         )}
@@ -411,7 +412,7 @@ return {
             // Require BOTH languages for data integrity as per user's strict bilingual request
             if (!q.question.trim() || !q.questionAr.trim() || !q.answer.trim() || !q.answerAr.trim()) {
                hasValidationErrors = true
-               langError = locale === 'ar' ? 'يرجى ملء جميع الحقول بالعربية والإنجليزية للحقول المعبأة' : 'Please fill all fields in both Arabic and English for the filled questions'
+               langError = shared.BilingualFieldsRequired || 'Please fill all fields in both Arabic and English'
             }
 
             validQuestions.push({
@@ -434,13 +435,13 @@ return {
     })
 
     if (hasValidationErrors) {
-      toast.error(langError || (locale === 'ar' ? 'خطأ في التحقق من البيانات' : 'Validation Error'))
+      toast.error(langError || shared.ValidationError || 'Validation Error')
 
 return
     }
 
     if (finalAnswers.length === 0) {
-      toast.error(locale === 'ar' ? 'يرجى إدخال تحليل واحد على الأقل قبل الحفظ' : 'Please provide at least one valid analysis entry')
+      toast.error(shared.OneAnalysisRequired || 'Please provide at least one valid analysis entry')
 
 return
     }
@@ -482,10 +483,10 @@ return
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4, px: 6, mt: 4 }}>
         <Box>
            <Typography variant="h6" fontWeight={700} color="primary.main">
-             {locale === 'ar' ? 'تحليل 5W + H' : '5W + H Analysis'}
+             {shared.FiveWHAnalysis || '5W + H Analysis'}
            </Typography>
            <Typography variant="body2" color="text.secondary">
-             {locale === 'ar' ? 'يرجى إكمال هذا التحليل قبل إغلاق التحقيق' : 'Please complete this analysis before closing the investigation'}
+             {shared.CompleteAnalysisBeforeClose || 'Please complete this analysis before closing the investigation'}
            </Typography>
         </Box>
         {canEdit && (

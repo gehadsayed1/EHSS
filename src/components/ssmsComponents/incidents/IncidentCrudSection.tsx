@@ -171,10 +171,10 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
     try {
       if (editingItem) {
         await updateService(editingItem.id, values)
-        toast.success(shared.UpdatedSuccessfully || (isArabic ? 'تم التحديث بنجاح' : 'Updated successfully'))
+        toast.success(shared.UpdatedSuccessfully || 'Updated successfully')
       } else {
         await createService(incidentId, values)
-        toast.success(shared.SavedSuccessfully || (isArabic ? 'تم الحفظ بنجاح' : 'Saved successfully'))
+        toast.success(shared.SavedSuccessfully || 'Saved successfully')
       }
 
       setFormOpen(false)
@@ -182,7 +182,7 @@ const IncidentCrudSection = <TItem extends { id: string }, TPayload extends obje
       await refetch()
     } catch (error) {
       console.error(`Failed to save ${entityLabel}:`, error)
-      toast.error(shared.ErrorSaving || (isArabic ? 'حدث خطأ أثناء الحفظ' : 'Error saving'))
+      toast.error(shared.ErrorSaving || 'Error saving')
     } finally {
       setSaving(false)
     }

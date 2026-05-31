@@ -51,8 +51,10 @@ const DetailItem = ({
 )
 
 const SiteInfoSection = ({ incident, dictionary }: Props) => {
+  const shared = dictionary?.shared || {}
+
   const getYesNo = (val: boolean) => {
-    return val ? (dictionary && dictionary['shared']?.Yes) || 'Yes' : (dictionary && dictionary['shared']?.No) || 'No'
+    return val ? shared.Yes || 'Yes' : shared.No || 'No'
   }
 
   return (
@@ -74,10 +76,10 @@ const SiteInfoSection = ({ incident, dictionary }: Props) => {
         </Box>
         <Box>
           <Typography variant='h6' fontWeight={700}>
-            Site Recovery & Loss Control
+            {shared.SiteRecoveryTitle || 'Site Recovery & Loss Control'}
           </Typography>
           <Typography variant='body2' color='text.disabled'>
-            Information about damage and recovery status
+            {shared.SiteRecoverySubtitle || 'Information about damage and recovery status'}
           </Typography>
         </Box>
       </Box>
@@ -85,13 +87,13 @@ const SiteInfoSection = ({ incident, dictionary }: Props) => {
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <DetailItem
           icon='ri-shield-check-line'
-          label='Recovery Action Taken'
-          value={incident.recoveryAction || 'None reported'}
+          label={shared.RecoveryActionTaken || 'Recovery Action Taken'}
+          value={incident.recoveryAction || shared.NoneReported || 'None reported'}
         />
 
-        <DetailItem icon='ri-fire-line' label='Hazards Removed?' value={getYesNo(incident.hazardsRemoved)} />
+        <DetailItem icon='ri-fire-line' label={shared.HazardsRemoved || 'Hazards Removed?'} value={getYesNo(incident.hazardsRemoved)} />
 
-        <DetailItem icon='ri-tools-line' label='Equipment Repaired?' value={getYesNo(incident.equipmentRepaired)} />
+        <DetailItem icon='ri-tools-line' label={shared.EquipmentRepaired || 'Equipment Repaired?'} value={getYesNo(incident.equipmentRepaired)} />
       </Box>
     </Box>
   )

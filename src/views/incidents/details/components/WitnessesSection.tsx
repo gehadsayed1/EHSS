@@ -32,10 +32,10 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
   const witnessFormSchema = v.object({
     name: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'الاسم مطلوب' : 'Name is required'),
+      v.nonEmpty(shared.NameRequired || 'Name is required'),
       v.check(
         val => ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
-        isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
+        shared.ArabicOrEnglish || 'Must be in Arabic or English characters'
       )
     ),
     jobTitle: v.optional(
@@ -43,17 +43,17 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
         v.string(),
         v.check(
           val => val === '' || ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
-          isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
+          shared.ArabicOrEnglish || 'Must be in Arabic or English characters'
         )
       ),
       ''
     ),
     statement: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'الإفادة مطلوبة' : 'Statement is required'),
+      v.nonEmpty(shared.StatementRequired || 'Statement is required'),
       v.check(
         val => ARABIC_REGEX.test(val) || ENGLISH_REGEX.test(val),
-        isArabic ? 'يجب الإكمال بالعربية أو الإنجليزية' : 'Must be in Arabic or English characters'
+        shared.ArabicOrEnglish || 'Must be in Arabic or English characters'
       )
     ),
     isEmployee: v.boolean(),

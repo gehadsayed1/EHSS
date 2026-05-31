@@ -26,11 +26,13 @@ import {
   DialogContent,
   DialogActions
 } from '@mui/material'
-import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
 import * as v from 'valibot'
 import { valibotResolver } from '@hookform/resolvers/valibot'
+
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
@@ -71,16 +73,16 @@ const getFieldInvestigationSchema = (dictionary: any, isArabic: boolean) => {
   const shared = (dictionary['shared'] as any) || {}
 
   return v.object({
-    fieldVisitDate: v.nullable(v.date(isArabic ? 'التاريخ مطلوب' : 'Field date is required')),
+    fieldVisitDate: v.nullable(v.date(shared.FieldDateRequired || 'Field date is required')),
     fieldNotes: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'الملاحظات (EN) مطلوبة' : 'Field notes (English) are required'),
-      v.regex(ENGLISH_REGEX, isArabic ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+      v.nonEmpty(shared.FieldNotesEnRequired || 'Field notes (English) are required'),
+      v.regex(ENGLISH_REGEX, shared.EnglishOnly || 'Must be in English characters only')
     ),
     fieldNotesAr: v.pipe(
       v.string(),
-      v.nonEmpty(isArabic ? 'الملاحظات مطلوبة' : 'Field notes (Arabic) are required'),
-      v.regex(ARABIC_REGEX, isArabic ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+      v.nonEmpty(shared.FieldNotesArRequired || 'Field notes (Arabic) are required'),
+      v.regex(ARABIC_REGEX, shared.ArabicOnly || 'Must be in Arabic characters only')
     ),
     siteSketch: v.any(),
     witnessIdsToReinterview: v.array(v.string()),
@@ -88,11 +90,11 @@ const getFieldInvestigationSchema = (dictionary: any, isArabic: boolean) => {
       v.object({
         name: v.pipe(
           v.string(),
-          v.nonEmpty(isArabic ? 'الاسم مطلوب' : 'Name is required')
+          v.nonEmpty(shared.NameRequired || 'Name is required')
         ),
         statement: v.pipe(
           v.string(),
-          v.nonEmpty(isArabic ? 'الإفادة مطلوبة' : 'Statement is required')
+          v.nonEmpty(shared.StatementRequired || 'Statement is required')
         )
       })
     ),
@@ -250,7 +252,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
         await uploadInvestigationAttachments(taskId, data.attachments, data.attachmentDescription)
       }
 
-      toast.success(shared.SavedSuccessfully || 'تم الحفظ بنجاح')
+      toast.success(shared.SavedSuccessfully || 'Saved successfully')
 
       reset({ ...data, attachments: [], attachmentDescription: '' })
       onSuccess?.()
@@ -260,7 +262,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
       setServerAttachments(investigationData.attachments || [])
     } catch (error: any) {
       console.error('Save failed:', error?.message || 'Unknown save error')
-      toast.error(shared.ErrorSaving || 'خطأ أثناء الحفظ')
+      toast.error(shared.ErrorSaving || 'Error saving')
     } finally {
       setLoading(false)
     }
@@ -697,9 +699,9 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
                       fullWidth
                       variant='filled'
                       size='small'
-                      label={shared.AttachmentDescription || (isArabic ? 'وصف المرفقات' : 'Attachment Description')}
+                      label={shared.AttachmentDescription || 'Attachment Description'}
                       disabled={!canEdit}
-                      placeholder={isArabic ? 'أدخل وصفاً اختيارياً لهذه المرفقات...' : 'Enter an optional description for these attachments...'}
+                      placeholder={shared.AttachmentDescriptionPlaceholder || 'Enter an optional description for these attachments...'}
                     />
                   )}
                 />
@@ -709,11 +711,12 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
                 <Box sx={{ mt: 8 }}>
                   <Typography variant='subtitle2' fontWeight={700} sx={{ mb: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
                     <i className='ri-gallery-line text-info' />
-                    {shared.AttachmentsGallery || (isArabic ? 'معرض المرفقات' : 'Attachments Gallery')}
+                    {shared.AttachmentsGallery || 'Attachments Gallery'}
                   </Typography>
                   <Grid container spacing={4}>
                     {serverAttachments.map((att, idx) => {
                       const fileUrlOrPath = att.url || att.filePath || att.fileUrl || ''
+
                       const fullUrl = fileUrlOrPath.startsWith('http')
                         ? fileUrlOrPath
                         : `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/api$/, '')}${fileUrlOrPath}`

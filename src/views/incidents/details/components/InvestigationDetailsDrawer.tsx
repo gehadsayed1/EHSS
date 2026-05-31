@@ -54,38 +54,38 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
   const rcaFormSchema = v.object({
     rootCause: v.pipe(
       v.string(),
-      v.nonEmpty(locale === 'ar' ? 'السبب الجذري (EN) مطلوب' : 'Root Cause (English) is required'),
-      v.regex(ENGLISH_REGEX, locale === 'ar' ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+      v.nonEmpty(shared.RootCauseEnRequired || 'Root Cause (English) is required'),
+      v.regex(ENGLISH_REGEX, shared.EnglishOnly || 'Must be in English characters only')
     ),
     rootCauseAr: v.pipe(
       v.string(),
-      v.nonEmpty(locale === 'ar' ? 'السبب الجذري مطلوب' : 'Root Cause (Arabic) is required'),
-      v.regex(ARABIC_REGEX, locale === 'ar' ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+      v.nonEmpty(shared.RootCauseArRequired || 'Root Cause (Arabic) is required'),
+      v.regex(ARABIC_REGEX, shared.ArabicOnly || 'Must be in Arabic characters only')
     ),
     actualCauser: v.pipe(
       v.string(),
-      v.nonEmpty(locale === 'ar' ? 'المتسبب (EN) مطلوب' : 'Actual Causer (English) is required'),
-      v.regex(ENGLISH_REGEX, locale === 'ar' ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+      v.nonEmpty(shared.ActualCauserEnRequired || 'Actual Causer (English) is required'),
+      v.regex(ENGLISH_REGEX, shared.EnglishOnly || 'Must be in English characters only')
     ),
     actualCauserAr: v.pipe(
       v.string(),
-      v.nonEmpty(locale === 'ar' ? 'المتسبب مطلوب' : 'Actual Causer (Arabic) is required'),
-      v.regex(ARABIC_REGEX, locale === 'ar' ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+      v.nonEmpty(shared.ActualCauserArRequired || 'Actual Causer (Arabic) is required'),
+      v.regex(ARABIC_REGEX, shared.ArabicOnly || 'Must be in Arabic characters only')
     ),
-    category: v.pipe(v.number(), v.minValue(1, locale === 'ar' ? 'الفئة مطلوبة' : 'Category is required')),
+    category: v.pipe(v.number(), v.minValue(1, shared.CategoryRequired || 'Category is required')),
     likelihood: v.optional(v.number(), 0),
     severity: v.optional(v.number(), 0),
     preventionRequirement: v.pipe(
       v.string(),
-      v.nonEmpty(locale === 'ar' ? 'متطلبات الوقاية (EN) مطلوبة' : 'Prevention Requirement (English) is required'),
-      v.regex(ENGLISH_REGEX, locale === 'ar' ? 'يجب الإكمال بالإنجليزية فقط' : 'Must be in English characters only')
+      v.nonEmpty(shared.PreventionRequirementEnRequired || 'Prevention Requirement (English) is required'),
+      v.regex(ENGLISH_REGEX, shared.EnglishOnly || 'Must be in English characters only')
     ),
     preventionRequirementAr: v.pipe(
       v.string(),
-      v.nonEmpty(locale === 'ar' ? 'متطلبات الوقاية مطلوبة' : 'Prevention Requirement (Arabic) is required'),
-      v.regex(ARABIC_REGEX, locale === 'ar' ? 'يجب الإدخال بالعربية فقط' : 'Must be in Arabic characters only')
+      v.nonEmpty(shared.PreventionRequirementArRequired || 'Prevention Requirement (Arabic) is required'),
+      v.regex(ARABIC_REGEX, shared.ArabicOnly || 'Must be in Arabic characters only')
     ),
-    responsiblePartyId: v.pipe(v.string(), v.nonEmpty(locale === 'ar' ? 'المسؤول مطلوب' : 'Responsible Party is required'))
+    responsiblePartyId: v.pipe(v.string(), v.nonEmpty(shared.ResponsiblePartyRequired || 'Responsible Party is required'))
   })
 
   // Memoize data and ID to prevent infinite re-render loops
@@ -100,7 +100,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
 
   const rcaColumns = [
     {
-      header: locale === 'ar' ? 'السبب الجذري' : 'Root Cause',
+      header: shared.RootCause || 'Root Cause',
       render: (item: RootCauseAnalysis) => (
         <Typography variant='body2' fontWeight={600}>
           {locale === 'ar' ? item.rootCauseAr || item.rootCause : item.rootCause}
@@ -108,11 +108,11 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
       )
     },
     {
-      header: locale === 'ar' ? 'المتسبب' : 'Actual Causer',
+      header: shared.ActualCauser || 'Actual Causer',
       render: (item: RootCauseAnalysis) => (locale === 'ar' ? item.actualCauserAr || item.actualCauser : item.actualCauser)
     },
     {
-      header: locale === 'ar' ? 'المسؤول' : 'Responsible',
+      header: shared.ResponsibleParty || 'Responsible',
       render: (item: RootCauseAnalysis) => {
         const member = investigation?.teamMembers?.find(
           m =>
@@ -123,7 +123,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
           : null)
 
         const safeId = item.responsiblePartyId || '-'
-        const fallbackName = safeId.length > 30 ? (locale === 'ar' ? '(مستخدم غير معروف)' : '(Unknown User)') : safeId
+        const fallbackName = safeId.length > 30 ? (shared.UnknownUser || '(Unknown User)') : safeId
 
         const displayName = member
           ? (locale === 'ar' ? (member as any).nameAr || member.name : member.name)
@@ -137,7 +137,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
       }
     },
     {
-      header: locale === 'ar' ? 'تقييم المخاطر' : 'Risk Assessment',
+      header: shared.RiskAssessment || 'Risk Assessment',
       render: (item: any) => {
         const l = item.likelihood || 0
         const s = item.severity || 0
@@ -164,7 +164,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                 width: 'fit-content'
               }}
             />
-            <Tooltip title={locale === 'ar' ? 'الاحتمالية × الشدة' : 'Likelihood × Severity'}>
+            <Tooltip title={shared.LikelihoodTimesSeverity || 'Likelihood x Severity'}>
               <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.7rem', fontWeight: 600 }}>
                 {locale === 'ar' ? LikelihoodLevel.getArabicName(l) : LikelihoodLevel.getEnglishName(l)}
                 {' × '}
@@ -176,7 +176,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
       }
     },
     {
-      header: locale === 'ar' ? 'متطلبات الوقاية' : 'Prevention Requirement',
+      header: shared.PreventionRequirement || 'Prevention Requirement',
       render: (item: RootCauseAnalysis) => (
         <Typography variant='body2' sx={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {locale === 'ar' ? item.preventionRequirementAr || item.preventionRequirement : item.preventionRequirement}
@@ -186,13 +186,13 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
   ]
 
   const rcaFields = [
-    { name: 'rootCause', label: locale === 'ar' ? 'السبب الجذري (EN)' : 'Root Cause (EN)', type: 'text', gridCols: 2 },
-    { name: 'rootCauseAr', label: locale === 'ar' ? 'السبب الجذري' : 'Root Cause (AR)', type: 'text', gridCols: 2 },
-    { name: 'actualCauser', label: locale === 'ar' ? 'المتسبب (EN)' : 'Actual Causer (EN)', type: 'text' },
-    { name: 'actualCauserAr', label: locale === 'ar' ? 'المتسبب' : 'Actual Causer (AR)', type: 'text' },
+    { name: 'rootCause', label: shared.RootCauseEn || 'Root Cause (EN)', type: 'text', gridCols: 2 },
+    { name: 'rootCauseAr', label: shared.RootCauseAr || 'Root Cause (AR)', type: 'text', gridCols: 2 },
+    { name: 'actualCauser', label: shared.ActualCauserEn || 'Actual Causer (EN)', type: 'text' },
+    { name: 'actualCauserAr', label: shared.ActualCauserAr || 'Actual Causer (AR)', type: 'text' },
     {
       name: 'category',
-      label: locale === 'ar' ? 'الفئة' : 'Category',
+      label: shared.Category || 'Category',
       type: 'select',
       options: [
         { value: 1, label: 'Unsafe Act' },
@@ -202,11 +202,11 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
     },
     {
       name: 'responsiblePartyId',
-      label: locale === 'ar' ? 'المسؤول' : 'Responsible Party',
+      label: shared.ResponsibleParty || 'Responsible Party',
       type: 'custom',
       render: (field: any, _: any, errors: any) => (
         <UserAutocomplete
-          label={locale === 'ar' ? 'المسؤول' : 'Responsible Party'}
+          label={shared.ResponsibleParty || 'Responsible Party'}
           value={field.value} // Passing the ID string or object
           onChange={(val: any) => field.onChange(val?.id || '')}
           error={Boolean(errors?.responsiblePartyId)}
@@ -216,7 +216,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
     },
     {
       name: 'likelihood',
-      label: locale === 'ar' ? 'احتمالية التكرار' : 'Likelihood of Recurrence',
+      label: shared.LikelihoodOfRecurrence || 'Likelihood of Recurrence',
       type: 'select',
       options: LikelihoodLevel.getAllLevels().map(l => ({
         value: l.value,
@@ -225,15 +225,15 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
     },
     {
       name: 'severity',
-      label: locale === 'ar' ? 'شدة الأثر' : 'Severity of Consequence',
+      label: shared.SeverityOfConsequence || 'Severity of Consequence',
       type: 'select',
       options: SeverityLevel.getAllLevels().map(s => ({
         value: s.value,
         label: locale === 'ar' ? s.arabicName : s.englishName
       }))
     },
-    { name: 'preventionRequirement', label: locale === 'ar' ? 'متطلبات الوقاية (EN)' : 'Prevention Requirement (EN)', type: 'textarea', gridCols: 2 },
-    { name: 'preventionRequirementAr', label: locale === 'ar' ? 'متطلبات الوقاية' : 'Prevention Requirement (AR)', type: 'textarea', gridCols: 2 }
+    { name: 'preventionRequirement', label: shared.PreventionRequirementEn || 'Prevention Requirement (EN)', type: 'textarea', gridCols: 2 },
+    { name: 'preventionRequirementAr', label: shared.PreventionRequirementAr || 'Prevention Requirement (AR)', type: 'textarea', gridCols: 2 }
   ]
 
   return (
@@ -248,7 +248,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 6 }}>
           <Box>
             <Typography variant='h5' fontWeight={700}>
-              {locale === 'ar' ? 'تفاصيل التحقيق' : 'Investigation Details'}
+              {shared.InvestigationDetails || 'Investigation Details'}
             </Typography>
             <Typography variant='body2' color='text.disabled'>
               {investigation.taskNumber}
@@ -368,7 +368,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
           const availableSubTabs = [
             {
               id: 'field',
-              label: locale === 'ar' ? 'التحقيق الميداني' : 'Field Investigation',
+              label: shared.FieldInvestigation || 'Field Investigation',
               component: (
                 <FieldInvestigationSection
                   taskId={investigation.id}
@@ -382,7 +382,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
             },
             {
               id: 'interview',
-              label: locale === 'ar' ? 'تحليل 5W + H' : '5W + H Analysis',
+              label: shared.FiveWHAnalysis || '5W + H Analysis',
               component: (
                 <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} onSuccess={onSuccess} />
               ),
@@ -390,17 +390,17 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
             },
             {
               id: 'rca',
-              label: locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis',
+              label: shared.RootCauseAnalysis || 'Root Cause Analysis',
               component: (
                 <IncidentCrudSection<RootCauseAnalysis & { id: string }, RootCauseAnalysis>
                   key={`${investigation.id}-${rcaDataInfo.data.length}`}
                   incidentId={investigation.id}
-                  title={locale === 'ar' ? 'تحليل الأسباب الجذرية' : 'Root Cause Analysis'}
+                  title={shared.RootCauseAnalysis || 'Root Cause Analysis'}
                   icon='ri-focus-3-line'
                   iconBgColor='primary.lighter'
                   iconColor='primary.main'
-                  addLabel={locale === 'ar' ? 'إضافة تحليل' : 'Add Analysis'}
-                  entityLabel={locale === 'ar' ? 'تحليل' : 'RCA Entry'}
+                  addLabel={shared.AddAnalysis || 'Add Analysis'}
+                  entityLabel={shared.RCAEntry || 'RCA Entry'}
                   columns={rcaColumns as any}
                   formSchema={rcaFormSchema}
                   defaultFormValues={{
