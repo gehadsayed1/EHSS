@@ -168,14 +168,14 @@ const Login = ({ mode }: { mode: Mode }) => {
     <div className='flex bs-full min-bs-dvh max-bs-dvh overflow-hidden justify-center bg-(--c1-bg-color)'>
       <div
         className={classnames(
-          'flex bs-full items-center justify-center flex-1 bg-(--mui-palette-primary-lighterOpacity) min-bs-dvh relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:min-is-[unset]! ',
+          'flex bs-full items-center justify-center flex-1 min-bs-dvh relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:min-is-[unset]! ',
           {
             'border-ie': settings.skin === 'bordered'
           }
         )}
       >
         <div className='flex items-center justify-center w-full h-full '>
-          <Logo height={460} />
+          <Logo height={768} />
         </div>
       </div>
       <div className='flex justify-center flex-1 bs-full min-is-full! p-2 md:min-is-[unset]! md:p-4 overflow-y-auto'>

@@ -115,14 +115,14 @@ const ForgetPassword = ({ mode }: { mode: Mode }) => {
     <div className='flex bs-full min-bs-dvh max-bs-dvh overflow-hidden justify-center bg-[var(--c1-bg-color)]'>
       <div
         className={classnames(
-          'flex bs-full items-center justify-center flex-1 bg-(--mui-palette-primary-lighterOpacity) min-bs-[100dvh] relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:!min-is-[unset] ',
+          'flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative p-6 max-md:hidden max-is-[820px] md:is-[480px] md:!min-is-[unset] ',
           {
             'border-ie': settings.skin === 'bordered'
           }
         )}
       >
         <div className='flex items-center justify-center w-full h-full '>
-          <Logo height={460} />
+          <Logo height={768} />
         </div>
 
         {/* <div className='absolute inset-0 p-4'>
@@ -144,6 +144,7 @@ const ForgetPassword = ({ mode }: { mode: Mode }) => {
           </div>
         </div> */}
       </div>
+
       <div className='flex justify-center flex-1 bs-full !min-is-full p-6 md:!min-is-[unset] md:p-12 overflow-y-auto'>
         <div className='flex flex-col gap-5 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] my-auto'>
           <div className='min-md:hidden'>
