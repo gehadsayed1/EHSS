@@ -57,10 +57,22 @@ const BodyAreaSummary = ({
   setValue: any
 }) => {
   const isArabic = dictionary.lang === 'ar'
-  const value = useWatch({ control, name: 'bodyArea' }) as string
-  const parts = (value || '').split(',').filter(Boolean)
+  const enValue = useWatch({ control, name: 'bodyArea' }) as string
+  const arValue = useWatch({ control, name: 'bodyAreaAr' }) as string
+  const enParts = (enValue || '').split(',').filter(Boolean)
+  const arParts = (arValue || '').split(',').filter(Boolean)
+  const displayParts = isArabic ? arParts : enParts
 
-  if (parts.length === 0) return null
+  if (displayParts.length === 0) return null
+
+  const handleDelete = (label: string) => {
+    const slug = BODY_PARTS_REVERSE_MAP_ALL[label] || BODY_PARTS_REVERSE_MAP_ALL[label.toLowerCase()] || label
+    const removedEn = BODY_PARTS_MAP_EN[slug] || slug
+    const removedAr = BODY_PARTS_MAP_AR[slug] || slug
+
+    setValue('bodyArea', enParts.filter(p => p !== removedEn).join(','))
+    setValue('bodyAreaAr', arParts.filter(p => p !== removedAr).join(','))
+  }
 
   return (
     <Box
@@ -69,21 +81,17 @@ const BodyAreaSummary = ({
       <Typography variant='subtitle2' sx={{ width: '100%', mb: 1 }}>
         {dictionary['shared']?.SelectedAreas || 'Selected Areas'}:
       </Typography>
-      {parts.map(part => (
+      {displayParts.map(part => (
         <Chip
           key={part}
           label={part}
-          onDelete={() => {
-            const newValue = parts.filter(p => p !== part).join(',')
-
-            setValue('bodyArea', newValue)
-          }}
+          onDelete={() => handleDelete(part)}
           size='small'
           color='primary'
           variant='outlined'
         />
       ))}
-      <Button size='small' color='error' onClick={() => setValue('bodyArea', '')} sx={{ ml: 'auto' }}>
+      <Button size='small' color='error' onClick={() => { setValue('bodyArea', ''); setValue('bodyAreaAr', '') }} sx={{ ml: 'auto' }}>
         {dictionary['shared']?.ClearAll || (isArabic ? 'مسح الكل' : 'Clear All')}
       </Button>
     </Box>
@@ -199,6 +207,7 @@ const CreatableSelect = ({
       freeSolo
       onChange={(_, newValue) => {
         if (!newValue || typeof newValue === 'string') return
+
         if (newValue.inputValue) {
           const maxVal = Math.max(0, ...options.map(o => o.value))
           const newOpt: SelectOption = { value: maxVal + 1, label: newValue.inputValue }
@@ -567,7 +576,9 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
     {
       header: shared.BodyAreas || 'Injury Areas',
       render: injury => {
-        const areas = (injury.bodyArea || '')
+        const raw = isArabic ? (injury.bodyAreaAr || injury.bodyArea) : injury.bodyArea
+
+        const areas = (raw || '')
           .split(',')
           .map(s => s.trim())
           .filter(Boolean)

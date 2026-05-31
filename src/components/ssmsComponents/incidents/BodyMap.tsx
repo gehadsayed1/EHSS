@@ -1,67 +1,213 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 import { Box, Typography, Button, ButtonGroup } from '@mui/material'
 
 import Body from "@mjcdev/react-body-highlighter"
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAnatomySelection } from '@/anatomy/useAnatomySelection'
+import { deserializeFromLegacy } from '@/anatomy/anatomySerializer'
+import { getNode, isZoomable } from '@/anatomy/anatomyResolver'
+import type { AnatomyNodeId, ZoomType } from '@/anatomy/anatomyTree'
+import ZoomModal from '@/components/anatomy/ZoomModal'
+
+const PLURAL_TO_SINGULAR: Record<string, string> = {
+  hands: 'hand',
+  feet: 'foot',
+  calves: 'calf',
+  knees: 'knee',
+  ankles: 'ankle',
+  adductors: 'adductor',
+  obliques: 'oblique',
+  forearms: 'forearm',
+  hamstrings: 'hamstring',
+  deltoids: 'deltoid',
+}
 
 interface BodyMapProps {
-  value?: string // Comma-separated string of selected parts
+  value?: string
   onChange: (value: string) => void
   label?: string
 }
 
+function resolveSvgSlug(id: AnatomyNodeId): { slug: string; side?: 'left' | 'right' } | null {
+  let node = getNode(id)
+
+  if (!node) return null
+
+  while (node && !node.svgSlug) {
+    if (node.parentId) {
+      const parent = getNode(node.parentId)
+
+      if (parent) {
+        node = parent
+      } else {
+        break
+      }
+    } else {
+      break
+    }
+  }
+
+  if (!node?.svgSlug) return null
+
+  return { slug: node.svgSlug, side: node.side }
+}
+
 const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
   const dictionary = useDictionary()
-  const [selectedParts, setSelectedParts] = useState<string[]>([])
+  const { selectedIds, setFromIds, replaceSelection } = useAnatomySelection()
   const [side, setSide] = useState<'front' | 'back'>('front')
 
-  // Sync with prop value
+  const [zoomModal, setZoomModal] = useState<{
+    zoomType: ZoomType
+    side: 'left' | 'right'
+  } | null>(null)
+
   useEffect(() => {
     if (value) {
-      if (value.startsWith('[') && value.endsWith(']')) {
-        // Fallback for legacy JSON data
-        try {
-          const parsed = JSON.parse(value)
+      const ids = deserializeFromLegacy(value)
 
-          if (Array.isArray(parsed)) {
-            setSelectedParts(parsed)
+      setFromIds(ids)
+    } else {
+      setFromIds([])
+    }
+  }, [value, setFromIds])
 
-            return
+  const prevPayloadRef = useRef('')
+  const onChangeRef = useRef(onChange)
+
+  onChangeRef.current = onChange
+
+  useEffect(() => {
+    const payload = [...selectedIds].join(',')
+
+    if (prevPayloadRef.current !== payload) {
+      prevPayloadRef.current = payload
+      onChangeRef.current(payload)
+    }
+  }, [selectedIds])
+
+  const handleBodyClick = useCallback(
+    (bodyPart: any, clickedSide?: string) => {
+      const slug: string = bodyPart.slug
+
+      if (!slug) return
+
+      const sideInfo = clickedSide || bodyPart.side
+      let id: AnatomyNodeId = slug as AnatomyNodeId
+
+      if (sideInfo && !id.startsWith('left-') && !id.startsWith('right-')) {
+        const prefixed = `${sideInfo}-${slug}` as AnatomyNodeId
+
+        if (getNode(prefixed)) {
+          id = prefixed
+        } else {
+          const singular = PLURAL_TO_SINGULAR[slug]
+
+          if (singular) {
+            const singularPrefixed = `${sideInfo}-${singular}` as AnatomyNodeId
+
+            if (getNode(singularPrefixed)) {
+              id = singularPrefixed
+            }
           }
-        } catch (e) {}
+        }
       }
 
-      // Handle comma-separated string
-      setSelectedParts(value.split(',').filter(Boolean))
-    } else {
-      setSelectedParts([])
+      const zoomType = isZoomable(id)
+
+      if (zoomType) {
+        setZoomModal({
+          zoomType,
+          side: (
+            sideInfo ||
+            (selectedIds.has('right-hand') || selectedIds.has('right-foot') ? 'right' : 'left')
+          ) as 'left' | 'right',
+        })
+        
+return
+      }
+
+      replaceSelection(prev => {
+        const next = new Set(prev)
+
+        if (next.has(id)) {
+          next.delete(id)
+        } else {
+          next.add(id)
+        }
+
+        
+return next
+      })
+    },
+    [replaceSelection, selectedIds]
+  )
+
+  const handleZoomToggle = useCallback(
+    (id: AnatomyNodeId) => {
+      replaceSelection(prev => {
+        const next = new Set(prev)
+
+        if (next.has(id)) {
+          next.delete(id)
+        } else {
+          next.add(id)
+        }
+
+        
+return next
+      })
+    },
+    [replaceSelection]
+  )
+
+  const svgData = (() => {
+    const acc: Record<string, { left: boolean; right: boolean; generic: boolean }> = {}
+
+    for (const id of selectedIds) {
+      const resolved = resolveSvgSlug(id)
+
+      if (resolved) {
+        const { slug, side: resolvedSide } = resolved
+
+        if (!acc[slug]) {
+          acc[slug] = { left: false, right: false, generic: false }
+        }
+
+        if (resolvedSide === 'left') {
+          acc[slug].left = true
+        } else if (resolvedSide === 'right') {
+          acc[slug].right = true
+        } else {
+          acc[slug].generic = true
+        }
+
+        continue
+      }
+
+      // Legacy slug fallback — pass unrecognized IDs directly to the SVG library
+      if (!acc[id]) {
+        acc[id] = { left: false, right: false, generic: true }
+      }
     }
-  }, [value])
 
-  const handleClick = (bodyPart: any, clickedSide?: string) => {
-    const slug = bodyPart.slug
-    const sideInfo = clickedSide || bodyPart.side
+    return Object.entries(acc).flatMap(([slug, flags]) => {
+      if (flags.generic || (flags.left && flags.right)) {
+        return [{ slug: slug as any, intensity: 2 }]
+      }
 
-    if (!slug) return
+      const results: { slug: any; intensity: number; side?: 'left' | 'right' }[] = []
 
-    // Use library's detected side if available, otherwise just use slug
-    let part = slug
+      if (flags.left) results.push({ slug: slug as any, intensity: 2, side: 'left' as const })
+      if (flags.right) results.push({ slug: slug as any, intensity: 2, side: 'right' as const })
 
-    if (sideInfo && !part.startsWith('left-') && !part.startsWith('right-')) {
-      part = `${sideInfo}-${part}`
-    }
-
-    const updated = selectedParts.includes(part)
-      ? selectedParts.filter(p => p !== part)
-      : [...selectedParts, part]
-
-    setSelectedParts(updated)
-    onChange(updated.join(','))
-  }
+      return results
+    })
+  })()
 
   return (
     <Box sx={{ width: '100%' }}>
@@ -82,7 +228,7 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
           borderRadius: '16px',
           border: '1px solid',
           borderColor: 'divider',
-          boxShadow: theme => theme.shadows[1]
+          boxShadow: theme => theme.shadows[1],
         }}
       >
         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 10, mb: 2, width: '100%' }}>
@@ -97,10 +243,11 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
               px: 2,
               py: 1,
               borderRadius: '8px',
-              bgcolor: 'primary.lighter'
+              bgcolor: 'primary.lighter',
             }}
           >
-            <i className='ri-arrow-left-line' /> {dictionary['shared']?.Left || 'Anatomical Right (Viewer Left) / يمين المصاب'}
+            <i className='ri-arrow-left-line' />{' '}
+            {dictionary['shared']?.Left || 'Anatomical Right (Viewer Left) / يمين المصاب'}
           </Typography>
           <Typography
             variant='caption'
@@ -113,14 +260,14 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
               px: 2,
               py: 1,
               borderRadius: '8px',
-              bgcolor: 'primary.lighter'
+              bgcolor: 'primary.lighter',
             }}
           >
-            {dictionary['shared']?.Right || 'Anatomical Left (Viewer Right) / يسار المصاب'} <i className='ri-arrow-right-line' />
+            {dictionary['shared']?.Right || 'Anatomical Left (Viewer Right) / يسار المصاب'}{' '}
+            <i className='ri-arrow-right-line' />
           </Typography>
         </Box>
 
-        {/* Side Toggle Buttons (Front/Back) */}
         <ButtonGroup
           variant='outlined'
           size='small'
@@ -143,7 +290,6 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
           </Button>
         </ButtonGroup>
 
-        {/* Interactive Body Component */}
         <Box
           sx={{
             display: 'flex',
@@ -156,45 +302,23 @@ const BodyMap = ({ value, onChange, label }: BodyMapProps) => {
             '& svg': {
               maxWidth: '100%',
               height: 'auto',
-              filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.1))'
-            }
+              filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.1))',
+            },
           }}
         >
-          <Body
-            data={Object.entries(
-              selectedParts.reduce((acc, p) => {
-                const isLeft = p.startsWith('left-')
-                const isRight = p.startsWith('right-')
-                const baseSlug = p.replace('left-', '').replace('right-', '')
-
-                if (!acc[baseSlug]) acc[baseSlug] = { left: false, right: false, generic: false }
-                if (isLeft) acc[baseSlug].left = true
-                else if (isRight) acc[baseSlug].right = true
-                else acc[baseSlug].generic = true
-
-                return acc
-              }, {} as Record<string, { left: boolean; right: boolean; generic: boolean }>)
-            ).flatMap(([slug, flags]) => {
-              // If both sides are selected, or the generic part is selected,
-              // return a single entry without a side to highlight everything
-              if (flags.generic || (flags.left && flags.right)) {
-                return [{ slug: slug as any, intensity: 2 }]
-              }
-
-              const results = []
-
-              if (flags.left) results.push({ slug: slug as any, intensity: 2, side: 'left' as const })
-              if (flags.right) results.push({ slug: slug as any, intensity: 2, side: 'right' as const })
-
-              return results
-            })}
-            onBodyPartClick={handleClick}
-            side={side}
-            scale={1.8}
-          />
+          <Body data={svgData} onBodyPartClick={handleBodyClick} side={side} scale={1.8} />
         </Box>
-
       </Box>
+
+      <ZoomModal
+        open={Boolean(zoomModal)}
+        zoomType={zoomModal?.zoomType ?? null}
+        side={zoomModal?.side ?? 'left'}
+        selectedIds={selectedIds}
+        onToggle={handleZoomToggle}
+        onClose={() => setZoomModal(null)}
+        isArabic={dictionary.lang === 'ar'}
+      />
     </Box>
   )
 }

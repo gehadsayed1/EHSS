@@ -155,6 +155,7 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale, disable
           open={open}
           onOpen={() => setOpen(true)}
           onClose={() => setOpen(false)}
+          getOptionKey={option => (typeof option === 'string' ? option : option.id)}
           isOptionEqualToValue={(option, val) => option.fullName === val}
           getOptionLabel={option => (typeof option === 'string' ? option : option.fullName)}
           options={options}
