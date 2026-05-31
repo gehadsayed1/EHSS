@@ -37,7 +37,7 @@ type Props = {
 }
 
 
-const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount, disabled }: any) => {
+const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount, disabled, shared }: any) => {
   const { hasPermission, hasAnyPermission } = useAppPermission()
   const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
 
@@ -279,6 +279,7 @@ const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onCh
             predefinedList={predefinedList}
             totalCount={fields.length}
             disabled={!canEdit}
+            shared={shared}
           />
         ))}
 

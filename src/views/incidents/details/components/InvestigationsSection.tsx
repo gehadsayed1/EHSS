@@ -137,7 +137,7 @@ const InvestigationsSection = ({
       }
     } catch (error) {
       console.error('Failed to fetch filtered investigations', error)
-      toast.error(shared.FilterError || 'Failed to filter investigations')
+      toast.error(dictionary['shared']?.FilterError || 'Failed to filter investigations')
     } finally {
       setFetching(false)
     }
@@ -278,7 +278,7 @@ const InvestigationsSection = ({
       onSuccess?.()
     } catch (error) {
       console.error('Failed to create investigation', error)
-      toast.error(shared.CreateInvestigationError || 'Failed to create investigation task')
+      toast.error(dictionary['shared']?.CreateInvestigationError || 'Failed to create investigation task')
     } finally {
       setLoading(false)
     }
@@ -463,7 +463,7 @@ const InvestigationsSection = ({
                       <Typography variant='body2' fontWeight={500}>
                         {inv.investigatorName || (
                           <Typography variant='caption' color='text.disabled'>
-                            {shared.Unassigned || 'Unassigned'}
+                            {dictionary['shared']?.Unassigned || 'Unassigned'}
                           </Typography>
                         )}
                       </Typography>
@@ -509,7 +509,7 @@ const InvestigationsSection = ({
                           whiteSpace: 'nowrap'
                         }}
                       >
-                        {shared.ViewDetails || 'View Details'}
+                        {dictionary['shared']?.ViewDetails || 'View Details'}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -647,7 +647,7 @@ const InvestigationsSection = ({
                       fullWidth
                       label={dictionary['shared']?.Site || 'Site'}
                       variant='filled'
-                      placeholder={!selectedDept ? (shared.SelectDepartmentFirst || 'Please select a department first') : ''}
+                      placeholder={!selectedDept ? (dictionary['shared']?.SelectDepartmentFirst || 'Please select a department first') : ''}
                       InputProps={{
                         ...params.InputProps,
                         endAdornment: (
