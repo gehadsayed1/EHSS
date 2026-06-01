@@ -4,17 +4,17 @@ import axiosInstance from '@/libs/axios'
 // ── Permit Status Enum ──────────────────────────────────────────────────────
 
 export enum WorkPermitStatus {
-  Draft = 0,
-  Pending = 1,
-  Approved = 2,
-  InProgress = 3,
-  Completed = 4,
-  Closed = 5
+  Draft = 1,
+  Pending = 2,
+  Approved = 3,
+  InProgress = 4,
+  Completed = 5,
+  Closed = 6
 }
 
 export const WORK_PERMIT_STATUS_CONFIG: Record<number, { label: string; labelAr: string; color: string }> = {
-  [WorkPermitStatus.Draft]: { label: 'Draft', labelAr: 'مسودة', color: '#FFFFFF' },
-  [WorkPermitStatus.Pending]: { label: 'Pending', labelAr: 'قيد المراجعة', color: '#FFD600' },
+  [WorkPermitStatus.Draft]: { label: 'Draft', labelAr: 'مسودة', color: '#FFD600' },
+  [WorkPermitStatus.Pending]: { label: 'Pending', labelAr: 'قيد المراجعة', color: '#FF8C00' },
   [WorkPermitStatus.Approved]: { label: 'Approved', labelAr: 'معتمد', color: '#56CA00' },
   [WorkPermitStatus.InProgress]: { label: 'In Progress', labelAr: 'قيد التنفيذ', color: '#16B1FF' },
   [WorkPermitStatus.Completed]: { label: 'Completed', labelAr: 'مكتمل', color: '#00BFA6' },
@@ -120,18 +120,41 @@ export interface PermitSignature {
 export interface WorkPermitListItem {
   id: string
   permitNumber: string
+  templateId?: string
   templateName: string
-  templateNameAr: string
+  templateNameAr?: string
+  issueDate?: string
+  startTime: string
+  endTime: string
+  location: string | null
+  locationAr: string | null
+  executorId?: string | null
+  executorName: string | null
+  executorNameAr?: string | null
+  safetySupervisorId?: string | null
+  safetySupervisorName?: string | null
+  requestedByDeptHeadId?: string | null
+  requestedByDeptHeadName?: string | null
+  requestedByGroupSupervisorId?: string | null
+  requestedByGroupSupervisorName?: string | null
+  workers?: PermitWorker[]
+  formData?: unknown | null
+  requirements?: PermitRequirement[]
+  isDeptHeadSigned?: boolean
+  deptHeadSignedAt?: string | null
+  isGroupSupervisorSigned?: boolean
+  groupSupervisorSignedAt?: string | null
+  isSafetySupervisorSigned?: boolean
+  safetySupervisorSignedAt?: string | null
+  isExecutorCompleted?: boolean
+  executorCompletedAt?: string | null
+  isSafetyManagerClosed?: boolean
+  safetyManagerClosedAt?: string | null
   status: number
   statusName: string
   statusNameAr: string
-  location: string | null
-  locationAr: string | null
-  executorName: string | null
-  executorNameAr: string | null
-  startTime: string
-  endTime: string
-  createdByName: string | null
+  statusColor?: string
+  createdByName?: string | null
   createdAt: string
 }
 
@@ -140,29 +163,41 @@ export interface WorkPermitDetail {
   permitNumber: string
   templateId: string
   templateName: string
-  templateNameAr: string
+  templateNameAr?: string
+  issueDate?: string
+  startTime: string
+  endTime: string
+  location: string | null
+  locationAr: string | null
+  executorId: string | null
+  executorName: string | null
+  executorNameAr?: string | null
+  safetySupervisorId: string | null
+  safetySupervisorName: string | null
+  requestedByDeptHeadId: string | null
+  requestedByDeptHeadName: string | null
+  requestedByGroupSupervisorId: string | null
+  requestedByGroupSupervisorName: string | null
+  workers: PermitWorker[]
+  formData?: unknown | null
+  requirements: PermitRequirement[]
+  isDeptHeadSigned: boolean
+  deptHeadSignedAt: string | null
+  isGroupSupervisorSigned: boolean
+  groupSupervisorSignedAt: string | null
+  isSafetySupervisorSigned: boolean
+  safetySupervisorSignedAt: string | null
+  isExecutorCompleted: boolean
+  executorCompletedAt: string | null
+  isSafetyManagerClosed: boolean
+  safetyManagerClosedAt: string | null
   status: number
   statusName: string
   statusNameAr: string
-  location: string | null
-  locationAr: string | null
-  startTime: string
-  endTime: string
-  executor: { id: string; fullName: string; fullNameAr: string } | null
-  safetySupervisor: { id: string; fullName: string; fullNameAr: string } | null
-  requestedByDeptHead: { id: string; fullName: string; fullNameAr: string } | null
-  requestedByGroupSupervisor: { id: string; fullName: string; fullNameAr: string } | null
-  workers: PermitWorker[]
-  requirements: PermitRequirement[]
-  signatures: {
-    deptHead: PermitSignature | null
-    groupSupervisor: PermitSignature | null
-    safetySupervisor: PermitSignature | null
-    executorCompletion: PermitSignature | null
-    safetyManager: PermitSignature | null
-  }
-  createdBy: { id: string; fullName: string; fullNameAr: string } | null
+  statusColor?: string
   createdAt: string
+  createdByName?: string | null
+  createdByNameAr?: string | null
 }
 
 export interface WorkPermitParams {

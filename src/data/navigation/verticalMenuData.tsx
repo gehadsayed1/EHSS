@@ -133,25 +133,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module2_services['work-permits'] || 'Work Permits',
               icon: 'ri-file-check-line',
               color: MENU_COLORS.teal,
-              children: [
-                {
-                  label:
-                    (dictionary['navigation'] as any)?.module2_services['work-permits-list'] || 'Work Permits List',
-                  href: '/operations-safety/work-permits',
-                  icon: 'ri-check-line',
-                  color: MENU_COLORS.teal
-                },
-                {
-                  label:
-                    (dictionary['navigation'] as any)?.module2_services['work-permits-settings'] ||
-                    'Work Permits Settings',
-                  href: '/operations-safety/work-permits-settings',
-                  icon: 'ri-settings-4-line',
-                  color: MENU_COLORS.teal,
-                  exactMatch: false,
-                  activeUrl: '/operations-safety/work-permits-settings'
-                }
-              ]
+              href: '/operations-safety/work-permits'
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',

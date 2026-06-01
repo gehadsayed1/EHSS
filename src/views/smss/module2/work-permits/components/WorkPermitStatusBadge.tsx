@@ -1,6 +1,7 @@
 'use client'
 
 import { Chip } from '@mui/material'
+import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
 import { WORK_PERMIT_STATUS_CONFIG } from '@/services/operations-safety-services/workPermits'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 
@@ -12,14 +13,14 @@ interface Props {
 const WorkPermitStatusBadge = ({ status, size = 'medium' }: Props) => {
   const t = useWorkPermitTranslations()
   const config = WORK_PERMIT_STATUS_CONFIG[status] ?? { label: 'Unknown', labelAr: 'غير معروف', color: '#999' }
-  const statusLabel = t?.status ?? {}
+
   const labelMap: Record<number, string> = {
-    0: statusLabel.draft ?? 'Draft',
-    1: statusLabel.pending ?? 'Pending',
-    2: statusLabel.approved ?? 'Approved',
-    3: statusLabel.inProgress ?? 'In Progress',
-    4: statusLabel.completed ?? 'Completed',
-    5: statusLabel.closed ?? 'Closed'
+    [WorkPermitStatus.Draft]: t?.status?.draft ?? 'Draft',
+    [WorkPermitStatus.Pending]: t?.status?.pending ?? 'Pending',
+    [WorkPermitStatus.Approved]: t?.status?.approved ?? 'Approved',
+    [WorkPermitStatus.InProgress]: t?.status?.inProgress ?? 'In Progress',
+    [WorkPermitStatus.Completed]: t?.status?.completed ?? 'Completed',
+    [WorkPermitStatus.Closed]: t?.status?.closed ?? 'Closed'
   }
 
   return (

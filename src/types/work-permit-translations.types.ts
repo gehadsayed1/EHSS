@@ -74,19 +74,15 @@ export interface WorkPermitTranslations {
   }
 
   workflow: {
-    signDeptHead: string
-    signGroupSupervisor: string
-    signSafetySupervisor: string
-    signExecutorCompletion: string
-    signSafetyManager: string
-  }
-
-  guardReasons: {
-    guardNotDraft: string
-    guardNotPending: string
-    guardNotApproved: string
-    guardNotInProgress: string
-    guardNotCompleted: string
+    title: string
+    nextAction: string
+    allDone: string
+    groupSupervisorInfo: string
+    approveSupervisor: string
+    approveSafetyManager: string
+    startWork: string
+    completeWork: string
+    closePermit: string
   }
 
   form: {
@@ -150,12 +146,16 @@ export interface WorkPermitTranslations {
       subtitle: string
       permitCreated: string
       permitCreatedDesc: string
+      permitCreated: string
+      permitCreatedDesc: string
       deptHeadSigned: string
       deptHeadSignedDesc: string
       groupSupervisorSigned: string
       groupSupervisorSignedDesc: string
       safetySupervisorSigned: string
       safetySupervisorSignedDesc: string
+      workStarted: string
+      workStartedDesc: string
       executorCompleted: string
       executorCompletedDesc: string
       safetyManagerSigned: string

@@ -1,63 +1,105 @@
-import type { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
+import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
 
-export type WorkflowSignAction =
-  | 'signDeptHead'
-  | 'signGroupSupervisor'
-  | 'signSafetySupervisor'
-  | 'signExecutorCompletion'
-  | 'signSafetyManager'
+export type WorkflowAction =
+  | 'approveSupervisor'
+  | 'approveSafetyManager'
+  | 'startWork'
+  | 'completeWork'
+  | 'closePermit'
 
-export type PermissionCheck = {
-  action: WorkflowSignAction
+export type ActionState = 'completed' | 'enabled' | 'disabled'
+
+export type ActionConfig = {
+  action: WorkflowAction
   labelKey: string
   icon: string
   variant: 'contained' | 'outlined'
   color: 'warning' | 'info' | 'success' | 'primary' | 'secondary'
+  needsSignature: boolean
 }
 
-export const STATUS_ACTIONS: Partial<Record<WorkPermitStatus, WorkflowSignAction[]>> = {
-  [0 as WorkPermitStatus]: ['signDeptHead', 'signGroupSupervisor'],
-  [1 as WorkPermitStatus]: ['signSafetySupervisor', 'signSafetyManager'],
-  [2 as WorkPermitStatus]: [],
-  [3 as WorkPermitStatus]: ['signExecutorCompletion'],
-  [4 as WorkPermitStatus]: [],
-  [5 as WorkPermitStatus]: []
+export const WORKFLOW: Record<WorkPermitStatus, Partial<Record<WorkflowAction, { nextStatus: WorkPermitStatus }>>> = {
+  [WorkPermitStatus.Draft]: {
+    approveSupervisor: { nextStatus: WorkPermitStatus.Pending }
+  },
+  [WorkPermitStatus.Pending]: {
+    approveSafetyManager: { nextStatus: WorkPermitStatus.Approved }
+  },
+  [WorkPermitStatus.Approved]: {
+    startWork: { nextStatus: WorkPermitStatus.InProgress }
+  },
+  [WorkPermitStatus.InProgress]: {
+    completeWork: { nextStatus: WorkPermitStatus.Completed }
+  },
+  [WorkPermitStatus.Completed]: {
+    closePermit: { nextStatus: WorkPermitStatus.Closed }
+  },
+  [WorkPermitStatus.Closed]: {}
 }
 
-export const ACTION_CONFIGS: Record<WorkflowSignAction, PermissionCheck> = {
-  signDeptHead: {
-    action: 'signDeptHead',
-    labelKey: 'signDeptHead',
-    icon: 'ri-pen-nib-line',
+export const WORKFLOW_ORDER: readonly WorkflowAction[] = [
+  'approveSupervisor',
+  'approveSafetyManager',
+  'startWork',
+  'completeWork',
+  'closePermit'
+]
+
+export const ACTION_NEXT_STATUS: Record<WorkflowAction, WorkPermitStatus> = {
+  approveSupervisor: WorkPermitStatus.Pending,
+  approveSafetyManager: WorkPermitStatus.Approved,
+  startWork: WorkPermitStatus.InProgress,
+  completeWork: WorkPermitStatus.Completed,
+  closePermit: WorkPermitStatus.Closed
+}
+
+export const ACTION_CONFIGS: Record<WorkflowAction, ActionConfig> = {
+  approveSupervisor: {
+    action: 'approveSupervisor',
+    labelKey: 'approveSupervisor',
+    icon: 'ri-user-star-line',
     variant: 'contained',
-    color: 'warning'
+    color: 'warning',
+    needsSignature: true
   },
-  signGroupSupervisor: {
-    action: 'signGroupSupervisor',
-    labelKey: 'signGroupSupervisor',
-    icon: 'ri-pen-nib-line',
-    variant: 'contained',
-    color: 'info'
-  },
-  signSafetySupervisor: {
-    action: 'signSafetySupervisor',
-    labelKey: 'signSafetySupervisor',
+  approveSafetyManager: {
+    action: 'approveSafetyManager',
+    labelKey: 'approveSafetyManager',
     icon: 'ri-shield-check-line',
     variant: 'contained',
-    color: 'success'
+    color: 'success',
+    needsSignature: true
   },
-  signExecutorCompletion: {
-    action: 'signExecutorCompletion',
-    labelKey: 'signExecutorCompletion',
+  startWork: {
+    action: 'startWork',
+    labelKey: 'startWork',
+    icon: 'ri-play-circle-line',
+    variant: 'contained',
+    color: 'info',
+    needsSignature: false
+  },
+  completeWork: {
+    action: 'completeWork',
+    labelKey: 'completeWork',
     icon: 'ri-check-double-line',
     variant: 'contained',
-    color: 'primary'
+    color: 'primary',
+    needsSignature: true
   },
-  signSafetyManager: {
-    action: 'signSafetyManager',
-    labelKey: 'signSafetyManager',
-    icon: 'ri-verified-badge-line',
+  closePermit: {
+    action: 'closePermit',
+    labelKey: 'closePermit',
+    icon: 'ri-lock-line',
     variant: 'contained',
-    color: 'secondary'
+    color: 'secondary',
+    needsSignature: true
   }
 }
+
+export const ADMIN_ACTIONS: WorkflowAction[] = [
+  'approveSupervisor',
+  'approveSafetyManager',
+  'startWork',
+  'completeWork',
+  'closePermit'
+]

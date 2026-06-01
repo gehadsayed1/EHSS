@@ -1,7 +1,7 @@
 'use client'
 
 import { Box, Typography, Paper } from '@mui/material'
-import { Clock, ShieldCheck, UserCheck, UserCog, FileCheck, ScrollText } from 'lucide-react'
+import { Clock, ShieldCheck, UserCheck, UserCog, Play, FileCheck, ScrollText } from 'lucide-react'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 import type { WorkPermitDetail } from '@/services/operations-safety-services/workPermits'
 
@@ -27,47 +27,55 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       label: t?.detail?.timeline?.permitCreated ?? 'Permit Created',
       description: t?.detail?.timeline?.permitCreatedDesc ?? 'The permit was created',
       date: permit.createdAt,
-      signedBy: permit.createdBy?.fullName ?? null,
+      signedBy: permit.createdByName ?? null,
       color: '#16B1FF'
     },
     {
       icon: <UserCheck size={18} />,
-      label: t?.detail?.timeline?.deptHeadSigned ?? 'Department Head Signed',
+      label: t?.detail?.timeline?.deptHeadSigned ?? 'Dept. Head Signed',
       description: t?.detail?.timeline?.deptHeadSignedDesc ?? 'Department head approved the permit',
-      date: permit.signatures.deptHead?.signedAt ?? null,
-      signedBy: permit.signatures.deptHead?.signedByName ?? null,
+      date: permit.deptHeadSignedAt,
+      signedBy: permit.requestedByDeptHeadName ?? null,
       color: '#FF8C00'
     },
     {
       icon: <UserCog size={18} />,
       label: t?.detail?.timeline?.groupSupervisorSigned ?? 'Group Supervisor Signed',
-      description: t?.detail?.timeline?.groupSupervisorSignedDesc ?? 'Group supervisor approved',
-      date: permit.signatures.groupSupervisor?.signedAt ?? null,
-      signedBy: permit.signatures.groupSupervisor?.signedByName ?? null,
+      description: t?.detail?.timeline?.groupSupervisorSignedDesc ?? 'Group supervisor acknowledged',
+      date: permit.groupSupervisorSignedAt,
+      signedBy: permit.requestedByGroupSupervisorName ?? null,
       color: '#1E88E5'
     },
     {
       icon: <ShieldCheck size={18} />,
       label: t?.detail?.timeline?.safetySupervisorSigned ?? 'Safety Supervisor Signed',
-      description: t?.detail?.timeline?.safetySupervisorSignedDesc ?? 'Safety supervisor approved',
-      date: permit.signatures.safetySupervisor?.signedAt ?? null,
-      signedBy: permit.signatures.safetySupervisor?.signedByName ?? null,
+      description: t?.detail?.timeline?.safetySupervisorSignedDesc ?? 'Safety supervisor approved the permit',
+      date: permit.safetySupervisorSignedAt,
+      signedBy: permit.safetySupervisorName ?? null,
       color: '#56CA00'
+    },
+    {
+      icon: <Play size={18} />,
+      label: t?.detail?.timeline?.workStarted ?? 'Work Started',
+      description: t?.detail?.timeline?.workStartedDesc ?? 'Work started on site',
+      date: null,
+      signedBy: null,
+      color: '#16B1FF'
     },
     {
       icon: <ScrollText size={18} />,
       label: t?.detail?.timeline?.executorCompleted ?? 'Executor Completed',
       description: t?.detail?.timeline?.executorCompletedDesc ?? 'Executor completed the work',
-      date: permit.signatures.executorCompletion?.signedAt ?? null,
-      signedBy: permit.signatures.executorCompletion?.signedByName ?? null,
+      date: permit.executorCompletedAt,
+      signedBy: permit.executorName ?? null,
       color: '#8C57FF'
     },
     {
       icon: <Clock size={18} />,
-      label: t?.detail?.timeline?.safetyManagerSigned ?? 'Safety Manager Signed',
+      label: t?.detail?.timeline?.safetyManagerSigned ?? 'Safety Manager Closed',
       description: t?.detail?.timeline?.safetyManagerSignedDesc ?? 'Safety manager closed the permit',
-      date: permit.signatures.safetyManager?.signedAt ?? null,
-      signedBy: permit.signatures.safetyManager?.signedByName ?? null,
+      date: permit.safetyManagerClosedAt,
+      signedBy: null,
       color: '#8A8D93'
     }
   ]

@@ -1,32 +1,43 @@
-import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
 import type { WorkPermitDetail } from '@/services/operations-safety-services/workPermits'
-import type { WorkflowSignAction } from '../types/event-contracts'
-import { STATUS_ACTIONS } from '../types/event-contracts'
+import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
+import type { WorkflowAction, ActionState } from '../types/event-contracts'
+import { WORKFLOW_ORDER, ACTION_NEXT_STATUS } from '../types/event-contracts'
 
-export function getAvailableActions(permit: WorkPermitDetail): WorkflowSignAction[] {
-  return STATUS_ACTIONS[permit.status as WorkPermitStatus] ?? []
+export function getActionState(
+  action: WorkflowAction,
+  permit: WorkPermitDetail,
+  isAdmin: boolean
+): ActionState {
+  const status = permit.status as number
+  const nextStatus = ACTION_NEXT_STATUS[action] as number
+
+  if (status >= nextStatus) return 'completed'
+
+  if (isAdmin) return 'enabled'
+
+  const firstIncomplete = WORKFLOW_ORDER.find(a => {
+    const ns = ACTION_NEXT_STATUS[a] as number
+
+    return status < ns
+  })
+
+  return action === firstIncomplete ? 'enabled' : 'disabled'
 }
 
-export function getDisabledReason(action: WorkflowSignAction, permit: WorkPermitDetail): string | null {
-  switch (action) {
-    case 'signDeptHead':
-      if (permit.signatures.deptHead) return 'Already signed'
-      break
-    case 'signGroupSupervisor':
-      if (permit.signatures.groupSupervisor) return 'Already signed'
-      if (!permit.signatures.deptHead) return 'Department head must sign first'
-      break
-    case 'signSafetySupervisor':
-      if (permit.signatures.safetySupervisor) return 'Already signed'
-      if (!permit.signatures.groupSupervisor && !permit.signatures.deptHead) return 'Supervisor must sign first'
-      break
-    case 'signSafetyManager':
-      if (permit.signatures.safetyManager) return 'Already signed'
-      if (!permit.signatures.safetySupervisor) return 'Safety supervisor must sign first'
-      break
-    case 'signExecutorCompletion':
-      if (permit.signatures.executorCompletion) return 'Already signed'
-      break
-  }
-  return null
+export function getCurrentAction(permit: WorkPermitDetail): WorkflowAction | null {
+  const status = permit.status as number
+
+  const first = WORKFLOW_ORDER.find(a => {
+    const nextStatus = ACTION_NEXT_STATUS[a] as number
+
+    return status < nextStatus
+  })
+
+  return first ?? null
+}
+
+export function isCompleted(permit: WorkPermitDetail): boolean {
+  const status = permit.status as number
+
+  return status >= WorkPermitStatus.Closed
 }

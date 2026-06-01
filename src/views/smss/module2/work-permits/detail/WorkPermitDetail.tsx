@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import {
   Box, Typography, IconButton, Paper, Dialog, DialogTitle, DialogContent, DialogActions,
   Button, CircularProgress, FormHelperText, Alert, Snackbar, Tab, Chip
@@ -9,23 +11,26 @@ import {
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { ArrowLeft, ArrowRight, FileKey, ClipboardList, Users, History } from 'lucide-react'
 
+import {
+  signDeptHeadAction,
+  signSafetySupervisorAction,
+  signExecutorCompletionAction,
+  signSafetyManagerAction,
+  updatePermitStatusAction
+} from '@/server/actions/workPermitActions'
+import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
+import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
+import { ACTION_CONFIGS } from '../types/event-contracts'
 import { WorkPermitDetailProvider } from './WorkPermitDetailContext'
 import WorkPermitOverviewContent from './WorkPermitOverviewContent'
 import WorkflowActions from '../components/WorkflowActions'
 import WorkPermitStatusBadge from '../components/WorkPermitStatusBadge'
 import RequirementsChecklist from '../components/RequirementsChecklist'
 import WorkPermitTimeline from '../components/WorkPermitTimeline'
-import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+
 import type { WorkPermitDetail as WorkPermitDetailType } from '@/services/operations-safety-services/workPermits'
-import {
-  signDeptHeadAction,
-  signGroupSupervisorAction,
-  signSafetySupervisorAction,
-  signExecutorCompletionAction,
-  signSafetyManagerAction
-} from '@/server/actions/workPermitActions'
-import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
-import type { WorkflowSignAction } from '../types/event-contracts'
+import type { WorkflowAction } from '../types/event-contracts'
 
 interface Props {
   initialPermit: WorkPermitDetailType | undefined
@@ -33,14 +38,14 @@ interface Props {
   ssrDepartments?: Array<{ id: string; name: string; nameAr?: string }>
 }
 
-type WorkflowDialogMode = WorkflowSignAction | null
+type WorkflowDialogMode = WorkflowAction | null
 
-const ACTION_MAP: Record<WorkflowSignAction, (id: string, sig: string) => Promise<{ success: boolean; error?: string }>> = {
-  signDeptHead: signDeptHeadAction,
-  signGroupSupervisor: signGroupSupervisorAction,
-  signSafetySupervisor: signSafetySupervisorAction,
-  signExecutorCompletion: signExecutorCompletionAction,
-  signSafetyManager: signSafetyManagerAction
+const ACTION_MAP: Record<WorkflowAction, (id: string, sig?: string) => Promise<{ success: boolean; error?: string }>> = {
+  approveSupervisor: (id, sig) => signDeptHeadAction(id, sig ?? ''),
+  approveSafetyManager: (id, sig) => signSafetySupervisorAction(id, sig ?? ''),
+  startWork: (id) => updatePermitStatusAction(id, String(WorkPermitStatus.InProgress)),
+  completeWork: (id, sig) => signExecutorCompletionAction(id, sig ?? ''),
+  closePermit: (id, sig) => signSafetyManagerAction(id, sig ?? '')
 }
 
 const WorkPermitDetail = ({ initialPermit }: Props) => {
@@ -54,10 +59,16 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
   const [signature, setSignature] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [dialogError, setDialogError] = useState('')
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
   })
+
   const [permit, setPermit] = useState(initialPermit)
+
+  useEffect(() => {
+    if (initialPermit) setPermit(initialPermit)
+  }, [initialPermit])
 
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity })
@@ -67,48 +78,56 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
     router.refresh()
   }, [router])
 
-  const openSignatureDialog = useCallback((mode: WorkflowDialogMode) => {
+  const openDialog = useCallback((mode: WorkflowDialogMode) => {
     setDialogMode(mode)
     setSignature(null)
     setDialogError('')
   }, [])
 
-  const closeSignatureDialog = useCallback(() => {
+  const closeDialog = useCallback(() => {
     if (!submitting) setDialogMode(null)
   }, [submitting])
 
-  const handleSignatureConfirm = useCallback(async () => {
-    if (!signature) {
+  const needsSignature = dialogMode ? (ACTION_CONFIGS[dialogMode]?.needsSignature ?? true) : false
+
+  const handleActionConfirm = useCallback(async () => {
+    if (!permit || !dialogMode) return
+
+    if (needsSignature && !signature) {
       setDialogError(t?.signDialog?.signatureRequired ?? 'Signature is required')
+
       return
     }
-    if (!permit || !dialogMode) return
 
     setSubmitting(true)
     setDialogError('')
 
     try {
       const actionFn = ACTION_MAP[dialogMode]
-      const result = await actionFn(permit.id, signature)
+
+      const result = needsSignature
+        ? await actionFn(permit.id, signature!)
+        : await actionFn(permit.id)
 
       if (!result.success) {
         setDialogError(result.error || 'Action failed')
+
         return
       }
 
       showSnackbar(t?.signDialog?.success ?? 'Action completed successfully', 'success')
-      closeSignatureDialog()
+      closeDialog()
       refreshPermit()
     } catch {
       setDialogError('An unexpected error occurred')
     } finally {
       setSubmitting(false)
     }
-  }, [signature, permit, dialogMode, showSnackbar, closeSignatureDialog, refreshPermit, t])
+  }, [signature, permit, dialogMode, needsSignature, showSnackbar, closeDialog, refreshPermit, t])
 
-  const handleWorkflowAction = useCallback((action: WorkflowSignAction) => {
-    openSignatureDialog(action)
-  }, [openSignatureDialog])
+  const handleWorkflowAction = useCallback((action: WorkflowAction) => {
+    openDialog(action)
+  }, [openDialog])
 
   const dialogTitle = dialogMode ? (t?.workflow?.[dialogMode] ?? dialogMode) : ''
 
@@ -148,9 +167,7 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
           </Box>
         </Paper>
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
-        </Box>
+        <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
 
         <Paper sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
           <TabContext value={activeTab}>
@@ -232,29 +249,37 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
         </Paper>
       </Box>
 
-      <Dialog open={dialogMode !== null} onClose={closeSignatureDialog} fullWidth maxWidth='sm'>
+      <Dialog open={dialogMode !== null} onClose={closeDialog} fullWidth maxWidth={needsSignature ? 'sm' : 'xs'}>
         <DialogTitle sx={{ fontWeight: 700 }}>{dialogTitle}</DialogTitle>
-        <DialogContent dividers sx={{ py: 3 }}>
-          <Typography variant='body2' color='text.secondary' sx={{ mb: 3, textAlign: 'center' }}>
-            {t?.signDialog?.prompt ?? 'Please provide your digital signature to proceed'}
-          </Typography>
-          <SignaturePadField
-            value={signature ?? undefined}
-            onChange={val => { setSignature(val); setDialogError('') }}
-          />
+        <DialogContent dividers={needsSignature} sx={{ py: 3 }}>
+          {needsSignature ? (
+            <>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 3, textAlign: 'center' }}>
+                {t?.signDialog?.prompt ?? 'Please provide your digital signature to proceed'}
+              </Typography>
+              <SignaturePadField
+                value={signature ?? undefined}
+                onChange={val => { setSignature(val); setDialogError('') }}
+              />
+            </>
+          ) : (
+            <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'center' }}>
+              {t?.signDialog?.prompt ?? 'Are you sure you want to proceed with this action?'}
+            </Typography>
+          )}
           {dialogError && (
             <FormHelperText error sx={{ textAlign: 'center', mt: 1 }}>{dialogError}</FormHelperText>
           )}
         </DialogContent>
         <DialogActions sx={{ p: 3, gap: 1 }}>
-          <Button onClick={closeSignatureDialog} disabled={submitting} color='inherit'>
+          <Button onClick={closeDialog} disabled={submitting} color='inherit'>
             {t?.signDialog?.cancel ?? 'Cancel'}
           </Button>
           <Button
-            onClick={handleSignatureConfirm}
+            onClick={handleActionConfirm}
             variant='contained'
             color='warning'
-            disabled={submitting}
+            disabled={submitting || (needsSignature && !signature)}
             startIcon={submitting ? <CircularProgress size={16} color='inherit' /> : undefined}
           >
             {submitting ? (t?.signDialog?.submitting ?? 'Submitting...') : (t?.signDialog?.confirm ?? 'Confirm')}

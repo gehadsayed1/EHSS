@@ -8308,18 +8308,15 @@
       "all": "الكل"
     },
     "workflow": {
-      "signDeptHead": "توقيع رئيس القسم",
-      "signGroupSupervisor": "توقيع مشرف المجموعة",
-      "signSafetySupervisor": "توقيع مشرف السلامة",
-      "signExecutorCompletion": "توقيع إنجاز المنفذ",
-      "signSafetyManager": "توقيع مدير السلامة"
-    },
-    "guardReasons": {
-      "guardNotDraft": "يجب أن يكون التصريح في حالة مسودة",
-      "guardNotPending": "يجب أن يكون التصريح قيد المراجعة",
-      "guardNotApproved": "يجب أن يكون التصريح معتمداً",
-      "guardNotInProgress": "يجب أن يكون التصريح قيد التنفيذ",
-      "guardNotCompleted": "يجب أن يكون التصريح مكتملاً"
+      "title": "إجراءات سير العمل",
+      "nextAction": "التالي:",
+      "allDone": "اكتمل الكل",
+      "groupSupervisorInfo": "تسجيل موافقة مشرف المجموعة لا يؤثر على تقدم التصريح.",
+      "approveSupervisor": "موافقة المشرف",
+      "approveSafetyManager": "موافقة مدير السلامة",
+      "startWork": "بدء العمل",
+      "completeWork": "إكمال العمل",
+      "closePermit": "إغلاق التصريح"
     },
     "form": {
       "createTitle": "إنشاء تصريح عمل",
@@ -8384,12 +8381,14 @@
         "deptHeadSigned": "توقيع رئيس القسم",
         "deptHeadSignedDesc": "وقع رئيس القسم على التصريح",
         "groupSupervisorSigned": "توقيع مشرف المجموعة",
-        "groupSupervisorSignedDesc": "وقع مشرف المجموعة على التصريح",
+        "groupSupervisorSignedDesc": "أقر مشرف المجموعة",
         "safetySupervisorSigned": "توقيع مشرف السلامة",
         "safetySupervisorSignedDesc": "وقع مشرف السلامة على التصريح",
+        "workStarted": "بدء العمل",
+        "workStartedDesc": "بدأ العمل في الموقع",
         "executorCompleted": "إنجاز المنفذ",
         "executorCompletedDesc": "أكمل المنفذ العمل",
-        "safetyManagerSigned": "توقيع مدير السلامة",
+        "safetyManagerSigned": "إغلاق مدير السلامة",
         "safetyManagerSignedDesc": "أغلق مدير السلامة التصريح",
         "empty": "قيد الانتظار"
       },
@@ -8417,7 +8416,7 @@
     },
     "signDialog": {
       "title": "توقيع التصريح",
-      "prompt": "يرجى تقديم توقيعك الرقمي للمتابعة",
+      "prompt": "يرجى التأكيد للمتابعة",
       "signatureRequired": "التوقيع مطلوب",
       "submitting": "جار الإرسال...",
       "cancel": "إلغاء",

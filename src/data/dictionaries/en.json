@@ -8349,18 +8349,15 @@
       "all": "All"
     },
     "workflow": {
-      "signDeptHead": "Sign as Dept. Head",
-      "signGroupSupervisor": "Sign as Group Supervisor",
-      "signSafetySupervisor": "Sign as Safety Supervisor",
-      "signExecutorCompletion": "Sign Executor Completion",
-      "signSafetyManager": "Sign as Safety Manager"
-    },
-    "guardReasons": {
-      "guardNotDraft": "Permit must be in Draft status",
-      "guardNotPending": "Permit must be in Pending status",
-      "guardNotApproved": "Permit must be in Approved status",
-      "guardNotInProgress": "Permit must be in In Progress status",
-      "guardNotCompleted": "Permit must be in Completed status"
+      "title": "Workflow Actions",
+      "nextAction": "Next:",
+      "allDone": "All completed",
+      "groupSupervisorInfo": "Group Supervisor acknowledgment is recorded but does not affect permit progression.",
+      "approveSupervisor": "Approve as Supervisor",
+      "approveSafetyManager": "Approve as Safety Manager",
+      "startWork": "Start Work",
+      "completeWork": "Complete Work",
+      "closePermit": "Close Permit"
     },
     "form": {
       "createTitle": "Create Work Permit",
@@ -8425,12 +8422,14 @@
         "deptHeadSigned": "Dept. Head Signed",
         "deptHeadSignedDesc": "Department head approved the permit",
         "groupSupervisorSigned": "Group Supervisor Signed",
-        "groupSupervisorSignedDesc": "Group supervisor approved the permit",
+        "groupSupervisorSignedDesc": "Group supervisor acknowledged",
         "safetySupervisorSigned": "Safety Supervisor Signed",
         "safetySupervisorSignedDesc": "Safety supervisor approved the permit",
+        "workStarted": "Work Started",
+        "workStartedDesc": "Work started on site",
         "executorCompleted": "Executor Completed",
         "executorCompletedDesc": "Executor completed the work",
-        "safetyManagerSigned": "Safety Manager Signed",
+        "safetyManagerSigned": "Safety Manager Closed",
         "safetyManagerSignedDesc": "Safety manager closed the permit",
         "empty": "Pending"
       },
@@ -8458,7 +8457,7 @@
     },
     "signDialog": {
       "title": "Sign Permit",
-      "prompt": "Please provide your digital signature to proceed",
+      "prompt": "Please confirm to proceed",
       "signatureRequired": "Signature is required",
       "submitting": "Submitting...",
       "cancel": "Cancel",

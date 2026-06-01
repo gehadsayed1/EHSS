@@ -235,7 +235,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [] }: Pr
           <Tooltip title={t?.list?.templates ?? 'Templates'}>
             <Button
               component='a'
-              href={`/${langValue}/operations-safety/work-permits-settings/work-permits-templates-settings`}
+              href={`/${langValue}/work-permits/templates`}
               variant='outlined'
               color='inherit'
               size='small'
@@ -258,7 +258,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [] }: Pr
           <Tooltip title={t?.list?.types ?? 'Types'}>
             <Button
               component='a'
-              href={`/${langValue}/operations-safety/work-permits-settings/work-permits-types-settings`}
+              href={`/${langValue}/work-permits/types`}
               variant='outlined'
               color='inherit'
               size='small'

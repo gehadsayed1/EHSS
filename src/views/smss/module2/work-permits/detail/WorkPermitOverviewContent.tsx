@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Typography, Paper, Grid, Chip, Divider } from '@mui/material'
+import { Box, Typography, Paper, Grid } from '@mui/material'
 import { CalendarClock, MapPin, User, ShieldCheck, Building2, UserCog } from 'lucide-react'
 import { useWorkPermitDetail } from './WorkPermitDetailContext'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
@@ -21,6 +21,30 @@ const Field = ({ icon, label, value }: FieldProps) => (
     </Box>
   </Box>
 )
+
+interface SignatureBadgeProps {
+  signed: boolean
+  signedAt: string | null
+  assigneeName: string | null
+  label: string
+}
+
+const SignatureBadge = ({ signed, signedAt, assigneeName, label }: SignatureBadgeProps) => {
+  const fmt = (dateStr: string) => {
+    try { return new Date(dateStr).toLocaleString() } catch { return dateStr }
+  }
+  return (
+    <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: signed ? 'success.main' : 'divider', bgcolor: signed ? 'success.lighter' : 'transparent' }}>
+      <Typography variant='caption' color='text.secondary'>{label}</Typography>
+      <Typography variant='body2' fontWeight={600}>{assigneeName || '-'}</Typography>
+      {signed && signedAt ? (
+        <Typography variant='caption' color='text.disabled'>{fmt(signedAt)}</Typography>
+      ) : (
+        <Typography variant='body2' color='text.disabled'>Pending</Typography>
+      )}
+    </Box>
+  )
+}
 
 const WorkPermitOverviewContent = () => {
   const { permit } = useWorkPermitDetail()
@@ -81,7 +105,7 @@ const WorkPermitOverviewContent = () => {
             <Field
               icon={<User size={16} />}
               label={t?.detail?.overview?.fields?.executor ?? 'Executor'}
-              value={permit.executor?.fullName ?? permit.executor?.fullNameAr}
+              value={permit.executorName}
             />
           </Grid>
         </Grid>
@@ -93,76 +117,51 @@ const WorkPermitOverviewContent = () => {
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: permit.signatures.deptHead ? 'success.main' : 'divider', bgcolor: permit.signatures.deptHead ? 'success.lighter' : 'transparent' }}>
-              <Typography variant='caption' color='text.secondary'>{t?.detail?.overview?.fields?.deptHead ?? 'Department Head'}</Typography>
-              {permit.signatures.deptHead ? (
-                <>
-                  <Typography variant='body2' fontWeight={600}>{permit.signatures.deptHead.signedByName}</Typography>
-                  <Typography variant='caption' color='text.disabled'>{fmt(permit.signatures.deptHead.signedAt)}</Typography>
-                </>
-              ) : (
-                <Typography variant='body2' color='text.disabled'>Pending</Typography>
-              )}
-            </Box>
+            <SignatureBadge
+              signed={permit.isDeptHeadSigned}
+              signedAt={permit.deptHeadSignedAt}
+              assigneeName={permit.requestedByDeptHeadName}
+              label={t?.detail?.overview?.fields?.deptHead ?? 'Department Head'}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: permit.signatures.groupSupervisor ? 'success.main' : 'divider', bgcolor: permit.signatures.groupSupervisor ? 'success.lighter' : 'transparent' }}>
-              <Typography variant='caption' color='text.secondary'>{t?.detail?.overview?.fields?.groupSupervisor ?? 'Group Supervisor'}</Typography>
-              {permit.signatures.groupSupervisor ? (
-                <>
-                  <Typography variant='body2' fontWeight={600}>{permit.signatures.groupSupervisor.signedByName}</Typography>
-                  <Typography variant='caption' color='text.disabled'>{fmt(permit.signatures.groupSupervisor.signedAt)}</Typography>
-                </>
-              ) : (
-                <Typography variant='body2' color='text.disabled'>Pending</Typography>
-              )}
-            </Box>
+            <SignatureBadge
+              signed={permit.isGroupSupervisorSigned}
+              signedAt={permit.groupSupervisorSignedAt}
+              assigneeName={permit.requestedByGroupSupervisorName}
+              label={t?.detail?.overview?.fields?.groupSupervisor ?? 'Group Supervisor'}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: permit.signatures.safetySupervisor ? 'success.main' : 'divider', bgcolor: permit.signatures.safetySupervisor ? 'success.lighter' : 'transparent' }}>
-              <Typography variant='caption' color='text.secondary'>{t?.detail?.overview?.fields?.safetySupervisor ?? 'Safety Supervisor'}</Typography>
-              {permit.signatures.safetySupervisor ? (
-                <>
-                  <Typography variant='body2' fontWeight={600}>{permit.signatures.safetySupervisor.signedByName}</Typography>
-                  <Typography variant='caption' color='text.disabled'>{fmt(permit.signatures.safetySupervisor.signedAt)}</Typography>
-                </>
-              ) : (
-                <Typography variant='body2' color='text.disabled'>Pending</Typography>
-              )}
-            </Box>
+            <SignatureBadge
+              signed={permit.isSafetySupervisorSigned}
+              signedAt={permit.safetySupervisorSignedAt}
+              assigneeName={permit.safetySupervisorName}
+              label={t?.detail?.overview?.fields?.safetySupervisor ?? 'Safety Supervisor'}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: permit.signatures.executorCompletion ? 'success.main' : 'divider', bgcolor: permit.signatures.executorCompletion ? 'success.lighter' : 'transparent' }}>
-              <Typography variant='caption' color='text.secondary'>{t?.detail?.tabs?.overview?.fields?.executor ?? 'Executor Completion'}</Typography>
-              {permit.signatures.executorCompletion ? (
-                <>
-                  <Typography variant='body2' fontWeight={600}>{permit.signatures.executorCompletion.signedByName}</Typography>
-                  <Typography variant='caption' color='text.disabled'>{fmt(permit.signatures.executorCompletion.signedAt)}</Typography>
-                </>
-              ) : (
-                <Typography variant='body2' color='text.disabled'>Pending</Typography>
-              )}
-            </Box>
+            <SignatureBadge
+              signed={permit.isExecutorCompleted}
+              signedAt={permit.executorCompletedAt}
+              assigneeName={permit.executorName}
+              label={t?.detail?.tabs?.overview?.fields?.executor ?? 'Executor Completion'}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: permit.signatures.safetyManager ? 'success.main' : 'divider', bgcolor: permit.signatures.safetyManager ? 'success.lighter' : 'transparent' }}>
-              <Typography variant='caption' color='text.secondary'>{t?.detail?.overview?.fields?.safetySupervisor ?? 'Safety Manager'}</Typography>
-              {permit.signatures.safetyManager ? (
-                <>
-                  <Typography variant='body2' fontWeight={600}>{permit.signatures.safetyManager.signedByName}</Typography>
-                  <Typography variant='caption' color='text.disabled'>{fmt(permit.signatures.safetyManager.signedAt)}</Typography>
-                </>
-              ) : (
-                <Typography variant='body2' color='text.disabled'>Pending</Typography>
-              )}
-            </Box>
+            <SignatureBadge
+              signed={permit.isSafetyManagerClosed}
+              signedAt={permit.safetyManagerClosedAt}
+              assigneeName={null}
+              label={t?.detail?.overview?.fields?.safetySupervisor ?? 'Safety Manager'}
+            />
           </Grid>
         </Grid>
       </Paper>
 
-      {permit.createdBy && (
+      {permit.createdByName && (
         <Typography variant='caption' color='text.disabled' sx={{ textAlign: 'right' }}>
-          {t?.detail?.overview?.fields?.createdBy ?? 'Created by'}: {permit.createdBy.fullName ?? permit.createdBy.fullNameAr} | {fmt(permit.createdAt)}
+          {t?.detail?.overview?.fields?.createdBy ?? 'Created by'}: {permit.createdByName} | {fmt(permit.createdAt)}
         </Typography>
       )}
     </Box>
