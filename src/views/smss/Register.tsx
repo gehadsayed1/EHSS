@@ -244,7 +244,7 @@ const Register = ({ mode }: { mode: Mode }) => {
         )}
       >
         <div className='flex items-center justify-center w-full h-full '>
-          <Logo height={768} />
+          <Logo height={600} />
         </div>
       </div>
       <div className='flex justify-center flex-1 bs-full !min-is-full p-6 md:!min-is-[unset] md:p-12 overflow-y-auto'>
