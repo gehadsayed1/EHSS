@@ -19,24 +19,23 @@ import {
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { CalendarRange } from 'lucide-react'
+import { ClipboardList } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { addWorkPermitsType, updateWorkPermitsType } from '@/services/operations-safety-services/workPermits'
+import { addWorkPermitsTemplate, updateWorkPermitsTemplate } from '@/services/operations-safety-services/workPermits'
 import { useParams } from 'next/navigation'
 import { useToast } from '../../useToast'
 
-export const InspectionTypeSchema = v.object({
-  id: v.optional(v.number()),
+export const WorkPermitTemplateSchema = v.object({
+  id: v.optional(v.string()),
   name: v.pipe(v.string(), v.minLength(1, 'English name is required')),
   nameAr: v.pipe(v.string(), v.minLength(1, 'الاسم بالعربي مطلوب')),
   description: v.nullable(v.string()),
   descriptionAr: v.nullable(v.string()),
-  displayOrder: v.pipe(v.number(), v.minValue(1, 'Must be 1 or more')),
   isActive: v.boolean()
 })
 
-export type InspectionTypeSchemaType = v.InferOutput<typeof InspectionTypeSchema>
+export type WorkPermitTemplateSchemaType = v.InferOutput<typeof WorkPermitTemplateSchema>
 
 export type ShowToastFn = (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void
 
@@ -44,12 +43,12 @@ type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   mode?: 'add' | 'edit'
-  initialData?: InspectionTypeSchemaType & { id?: string | number }
+  initialData?: WorkPermitTemplateSchemaType & { id?: string | number }
   onSuccess?: () => void
   showToast: ShowToastFn
 }
 
-const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSuccess, showToast }: Props) => {
+const WorkPermitsTemplatesForm = ({ open, setOpen, mode = 'add', initialData, onSuccess, showToast }: Props) => {
   const isEdit = mode === 'edit'
   const isAdd = mode === 'add'
 
@@ -65,15 +64,14 @@ const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSucc
     handleSubmit,
     reset,
     formState: { errors, isSubmitting }
-  } = useForm<InspectionTypeSchemaType>({
-    resolver: valibotResolver(InspectionTypeSchema),
+  } = useForm<WorkPermitTemplateSchemaType>({
+    resolver: valibotResolver(WorkPermitTemplateSchema),
     defaultValues: {
       id: undefined,
       name: '',
       nameAr: '',
       description: '',
       descriptionAr: '',
-      displayOrder: 1,
       isActive: true
     }
   })
@@ -88,7 +86,6 @@ const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSucc
           nameAr: '',
           description: '',
           descriptionAr: '',
-          displayOrder: 1,
           isActive: true
         })
       }
@@ -99,16 +96,16 @@ const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSucc
     setOpen(false)
   }
 
-  const onSubmit = async (data: InspectionTypeSchemaType) => {
+  const onSubmit = async (data: WorkPermitTemplateSchemaType) => {
     try {
       if (isAdd) {
-        const { isActive, ...addData } = data
-        const result = await addWorkPermitsType(addData)
+        const { id: _, isActive: __, ...addData } = data
+        const result = await addWorkPermitsTemplate(addData)
         onSuccess && onSuccess()
 
         console.log('Successfully added:', result)
 
-        showToast(`${isAr ? 'تمت عملية إضافة النوع بنجاح' : 'The type was added successfully'}`, 'success')
+        showToast(`${isAr ? 'تمت عملية إضافة القالب بنجاح' : 'The template was added successfully'}`, 'success')
       } else {
         const id = initialData?.id
 
@@ -116,12 +113,12 @@ const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSucc
           console.error('No ID found for update')
           return
         }
-        const result = await updateWorkPermitsType(id, { ...data, id })
+        const result = await updateWorkPermitsTemplate(id as string, { ...data, id: id as string })
         onSuccess && onSuccess()
 
         console.log('Successfully updated:', result)
 
-        showToast(`${isAr ? 'تمت عملية التعديل على النوع بنجاح' : 'The type was updated successfully'}`, 'success')
+        showToast(`${isAr ? 'تمت عملية التعديل على القالب بنجاح' : 'The template was updated successfully'}`, 'success')
       }
       handleClose()
     } catch (error) {
@@ -149,7 +146,7 @@ const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSucc
           className='flex gap-3 justify-center items-center sm:pbe-10 sm:pli-16'
         >
           <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
-            <CalendarRange className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
+            <ClipboardList className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
           </div>
           <div className='max-sm:is-[80%] max-sm:text-center'>
             {isAdd
@@ -264,28 +261,6 @@ const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSucc
                   )}
                 />
               </Grid>
-
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <Controller
-                  name='displayOrder'
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
-                      type='number'
-                      label={dictionary['module_2'].critical[70]}
-                      slotProps={{ htmlInput: { min: 1 } }}
-                      error={!!errors.displayOrder}
-                      helperText={errors.displayOrder?.message}
-                      onChange={e => {
-                        const val = Number(e.target.value)
-                        field.onChange(e.target.value === '' ? '' : Math.max(1, val))
-                      }}
-                    />
-                  )}
-                />
-              </Grid>
             </Grid>
 
             <Box sx={{ mt: 6 }}>
@@ -308,4 +283,4 @@ const WorkPermitsTypesForm = ({ open, setOpen, mode = 'add', initialData, onSucc
   )
 }
 
-export default WorkPermitsTypesForm
+export default WorkPermitsTemplatesForm

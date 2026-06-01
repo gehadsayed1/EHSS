@@ -176,7 +176,48 @@ export const ENDPOINT_PATHS = {
     inspectionChecklistsItems: '/Inspections/items',
     workPermits: {
       workPermitsTypesSettings: '/Permits/types',
-      workPermitsTemplatesSettings: '/Permits/templates'
+      workPermitsTemplatesSettings: '/Permits/templates',
+      permits: {
+        list: '/Permits/paged',
+        listFlat: '/Permits',
+        detail: (id: string) => `/Permits/${id}`,
+        create: '/Permits',
+        delete: (id: string) => `/Permits/${id}`,
+        generateNumber: '/Permits/generate-number',
+        status: (id: string) => `/Permits/${id}/status`,
+        signDeptHead: (id: string) => `/Permits/${id}/sign/dept-head`,
+        signGroupSupervisor: (id: string) => `/Permits/${id}/sign/group-supervisor`,
+        signSafetySupervisor: (id: string) => `/Permits/${id}/sign/safety-supervisor`,
+        signExecutorCompletion: (id: string) => `/Permits/${id}/sign/executor-completion`,
+        signSafetyManager: (id: string) => `/Permits/${id}/sign/safety-manager`
+      },
+      workers: {
+        list: (permitId: string) => `/Permits/${permitId}/workers`,
+        listPaged: (permitId: string) => `/Permits/${permitId}/workers/paged`,
+        acknowledge: (permitId: string, workerId: string) => `/Permits/${permitId}/workers/${workerId}/acknowledge`
+      },
+      requirements: {
+        list: (permitId: string) => `/Permits/${permitId}/requirements`,
+        listPaged: (permitId: string) => `/Permits/${permitId}/requirements/paged`,
+        update: (permitId: string, requirementId: string) => `/Permits/${permitId}/requirements/${requirementId}`
+      },
+      templates: {
+        list: '/Permits/templates',
+        listPaged: '/Permits/templates/paged',
+        detail: (id: string) => `/Permits/templates/${id}`,
+        create: '/Permits/templates',
+        update: (id: string) => `/Permits/templates/${id}`,
+        delete: (id: string) => `/Permits/templates/${id}`,
+        toggle: (id: string) => `/Permits/templates/${id}/toggle`
+      },
+      types: {
+        list: '/Permits/types',
+        listPaged: '/Permits/types/paged',
+        detail: (id: number) => `/Permits/types/${id}`,
+        create: '/Permits/types',
+        update: (id: number) => `/Permits/types/${id}`,
+        delete: (id: number) => `/Permits/types/${id}`
+      }
     },
 
     // ── EHS Environmental Cases ──────────────────────────────────────────────

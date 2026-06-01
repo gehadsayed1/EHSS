@@ -8237,6 +8237,204 @@
       "endDateRequired": "تاريخ النهاية مطلوب"
     }
   },
+  "workPermitModule": {
+    "common": {
+      "loading": "جار التحميل...",
+      "saving": "جار الحفظ...",
+      "deleting": "جار الحذف...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
+      "view": "عرض",
+      "refresh": "تحديث",
+      "noResults": "لا توجد نتائج",
+      "unexpectedError": "حدث خطأ غير متوقع",
+      "rowsPerPage": "عدد الصفوف:",
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا",
+      "required": "مطلوب",
+      "optional": "اختياري"
+    },
+    "list": {
+      "title": "تصاريح العمل",
+      "subtitle": "إدارة تصاريح العمل",
+      "newPermit": "تصريح جديد",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل معايير البحث",
+        "noPermits": "لا توجد تصاريح عمل",
+        "noPermitsHint": "أنشئ أول تصريح عمل للبدء",
+        "createFirst": "إنشاء تصريح جديد"
+      },
+      "snackbar": {
+        "deleteSuccess": "تم حذف التصريح بنجاح",
+        "deleteFailed": "فشل حذف التصريح",
+        "createSuccess": "تم إنشاء التصريح بنجاح"
+      }
+    },
+    "table": {
+      "columns": {
+        "permitNumber": "رقم التصريح",
+        "template": "القالب",
+        "location": "الموقع",
+        "executor": "المنفذ",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد تصاريح"
+    },
+    "filter": {
+      "label": "تصفية",
+      "clearAll": "مسح الكل",
+      "search": "بحث",
+      "searchPlaceholder": "بحث في التصاريح...",
+      "status": "الحالة",
+      "allStatuses": "جميع الحالات",
+      "executor": "المنفذ",
+      "allExecutors": "جميع المنفذين",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ"
+    },
+    "status": {
+      "draft": "مسودة",
+      "pending": "قيد المراجعة",
+      "approved": "معتمد",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "closed": "مغلق",
+      "all": "الكل"
+    },
+    "workflow": {
+      "signDeptHead": "توقيع رئيس القسم",
+      "signGroupSupervisor": "توقيع مشرف المجموعة",
+      "signSafetySupervisor": "توقيع مشرف السلامة",
+      "signExecutorCompletion": "توقيع إنجاز المنفذ",
+      "signSafetyManager": "توقيع مدير السلامة"
+    },
+    "guardReasons": {
+      "guardNotDraft": "يجب أن يكون التصريح في حالة مسودة",
+      "guardNotPending": "يجب أن يكون التصريح قيد المراجعة",
+      "guardNotApproved": "يجب أن يكون التصريح معتمداً",
+      "guardNotInProgress": "يجب أن يكون التصريح قيد التنفيذ",
+      "guardNotCompleted": "يجب أن يكون التصريح مكتملاً"
+    },
+    "form": {
+      "createTitle": "إنشاء تصريح عمل",
+      "createSubtitle": "تعبئة معلومات التصريح",
+      "sections": {
+        "templateTitle": "اختيار القالب",
+        "templateSubtitle": "اختيار قالب التصريح",
+        "assignmentTitle": "معلومات التعيين",
+        "assignmentSubtitle": "تعيين الأشخاص المسؤولين"
+      },
+      "fields": {
+        "template": "القالب",
+        "locationEn": "الموقع (إنجليزي)",
+        "locationAr": "الموقع (عربي)",
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "executor": "المنفذ",
+        "safetySupervisor": "مشرف السلامة",
+        "deptHead": "رئيس القسم",
+        "groupSupervisor": "مشرف المجموعة",
+        "workers": "العمال"
+      },
+      "actions": {
+        "create": "إنشاء",
+        "creating": "جار الإنشاء...",
+        "cancel": "إلغاء"
+      },
+      "errors": {
+        "createFailed": "فشل إنشاء التصريح",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "requirements": "المتطلبات",
+        "workers": "العمال",
+        "timeline": "الجدول الزمني"
+      },
+      "overview": {
+        "title": "تفاصيل التصريح",
+        "fields": {
+          "permitNumber": "رقم التصريح",
+          "template": "القالب",
+          "location": "الموقع",
+          "executor": "المنفذ",
+          "safetySupervisor": "مشرف السلامة",
+          "deptHead": "رئيس القسم",
+          "groupSupervisor": "مشرف المجموعة",
+          "createdBy": "تم الإنشاء بواسطة",
+          "created": "تاريخ الإنشاء",
+          "status": "الحالة",
+          "startDate": "تاريخ البداية",
+          "endDate": "تاريخ النهاية"
+        }
+      },
+      "timeline": {
+        "title": "الجدول الزمني",
+        "subtitle": "أحداث دورة حياة التصريح",
+        "permitCreated": "تم إنشاء التصريح",
+        "permitCreatedDesc": "تم إنشاء التصريح",
+        "deptHeadSigned": "توقيع رئيس القسم",
+        "deptHeadSignedDesc": "وقع رئيس القسم على التصريح",
+        "groupSupervisorSigned": "توقيع مشرف المجموعة",
+        "groupSupervisorSignedDesc": "وقع مشرف المجموعة على التصريح",
+        "safetySupervisorSigned": "توقيع مشرف السلامة",
+        "safetySupervisorSignedDesc": "وقع مشرف السلامة على التصريح",
+        "executorCompleted": "إنجاز المنفذ",
+        "executorCompletedDesc": "أكمل المنفذ العمل",
+        "safetyManagerSigned": "توقيع مدير السلامة",
+        "safetyManagerSignedDesc": "أغلق مدير السلامة التصريح",
+        "empty": "قيد الانتظار"
+      },
+      "notFound": "التصريح غير موجود",
+      "noWorkers": "لا يوجد عمال معينون",
+      "noRequirements": "لا توجد متطلبات محددة"
+    },
+    "requirements": {
+      "title": "متطلبات السلامة",
+      "subtitle": "تأكيد إنجاز متطلبات السلامة",
+      "columns": {
+        "category": "التصنيف",
+        "name": "الاسم",
+        "status": "الحالة",
+        "note": "ملاحظة"
+      },
+      "status": {
+        "checked": "تم",
+        "unchecked": "لم يتم"
+      },
+      "actions": {
+        "check": "تأكيد",
+        "uncheck": "إلغاء"
+      }
+    },
+    "signDialog": {
+      "title": "توقيع التصريح",
+      "prompt": "يرجى تقديم توقيعك الرقمي للمتابعة",
+      "signatureRequired": "التوقيع مطلوب",
+      "submitting": "جار الإرسال...",
+      "cancel": "إلغاء",
+      "confirm": "تأكيد",
+      "success": "تمت العملية بنجاح",
+      "failed": "فشلت العملية"
+    },
+    "validation": {
+      "required": "مطلوب",
+      "nameRequired": "الاسم (إنجليزي) مطلوب",
+      "nameArRequired": "الاسم (عربي) مطلوب",
+      "templateRequired": "القالب مطلوب",
+      "locationRequired": "الموقع مطلوب",
+      "startDateRequired": "تاريخ البداية مطلوب",
+      "endDateRequired": "تاريخ النهاية مطلوب"
+    }
+  },
   "spi": {
     "title": "مؤشرات أداء السلامة",
     "accidentRate": "معدل الحوادث",

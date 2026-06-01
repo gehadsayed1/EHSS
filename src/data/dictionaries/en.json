@@ -8278,6 +8278,204 @@
       "endDateRequired": "End date is required"
     }
   },
+  "workPermitModule": {
+    "common": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "view": "View",
+      "refresh": "Refresh",
+      "noResults": "No results found",
+      "unexpectedError": "An unexpected error occurred",
+      "rowsPerPage": "Rows per page:",
+      "of": "of",
+      "yes": "Yes",
+      "no": "No",
+      "required": "Required",
+      "optional": "Optional"
+    },
+    "list": {
+      "title": "Work Permits",
+      "subtitle": "Manage work permits",
+      "newPermit": "New Permit",
+      "empty": {
+        "noResults": "No Results Found",
+        "noResultsHint": "Try adjusting your filters",
+        "noPermits": "No Work Permits",
+        "noPermitsHint": "Create your first work permit to get started",
+        "createFirst": "Create New Permit"
+      },
+      "snackbar": {
+        "deleteSuccess": "Permit deleted successfully",
+        "deleteFailed": "Failed to delete permit",
+        "createSuccess": "Permit created successfully"
+      }
+    },
+    "table": {
+      "columns": {
+        "permitNumber": "Permit Number",
+        "template": "Template",
+        "location": "Location",
+        "executor": "Executor",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "empty": "No permits found"
+    },
+    "filter": {
+      "label": "Filters",
+      "clearAll": "Clear all",
+      "search": "Search",
+      "searchPlaceholder": "Search permits...",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "executor": "Executor",
+      "allExecutors": "All Executors",
+      "fromDate": "From Date",
+      "toDate": "To Date"
+    },
+    "status": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "approved": "Approved",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "workflow": {
+      "signDeptHead": "Sign as Dept. Head",
+      "signGroupSupervisor": "Sign as Group Supervisor",
+      "signSafetySupervisor": "Sign as Safety Supervisor",
+      "signExecutorCompletion": "Sign Executor Completion",
+      "signSafetyManager": "Sign as Safety Manager"
+    },
+    "guardReasons": {
+      "guardNotDraft": "Permit must be in Draft status",
+      "guardNotPending": "Permit must be in Pending status",
+      "guardNotApproved": "Permit must be in Approved status",
+      "guardNotInProgress": "Permit must be in In Progress status",
+      "guardNotCompleted": "Permit must be in Completed status"
+    },
+    "form": {
+      "createTitle": "Create Work Permit",
+      "createSubtitle": "Fill in the permit details",
+      "sections": {
+        "templateTitle": "Template Selection",
+        "templateSubtitle": "Choose a template for the permit",
+        "assignmentTitle": "Assignment Details",
+        "assignmentSubtitle": "Assign responsible persons"
+      },
+      "fields": {
+        "template": "Template",
+        "locationEn": "Location (EN)",
+        "locationAr": "Location (AR)",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "executor": "Executor",
+        "safetySupervisor": "Safety Supervisor",
+        "deptHead": "Department Head",
+        "groupSupervisor": "Group Supervisor",
+        "workers": "Workers"
+      },
+      "actions": {
+        "create": "Create",
+        "creating": "Creating...",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "createFailed": "Failed to create permit",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "requirements": "Requirements",
+        "workers": "Workers",
+        "timeline": "Timeline"
+      },
+      "overview": {
+        "title": "Permit Details",
+        "fields": {
+          "permitNumber": "Permit Number",
+          "template": "Template",
+          "location": "Location",
+          "executor": "Executor",
+          "safetySupervisor": "Safety Supervisor",
+          "deptHead": "Dept. Head",
+          "groupSupervisor": "Group Supervisor",
+          "createdBy": "Created by",
+          "created": "Created",
+          "status": "Status",
+          "startDate": "Start Date",
+          "endDate": "End Date"
+        }
+      },
+      "timeline": {
+        "title": "Timeline",
+        "subtitle": "Permit lifecycle events",
+        "permitCreated": "Permit Created",
+        "permitCreatedDesc": "The permit was created",
+        "deptHeadSigned": "Dept. Head Signed",
+        "deptHeadSignedDesc": "Department head approved the permit",
+        "groupSupervisorSigned": "Group Supervisor Signed",
+        "groupSupervisorSignedDesc": "Group supervisor approved the permit",
+        "safetySupervisorSigned": "Safety Supervisor Signed",
+        "safetySupervisorSignedDesc": "Safety supervisor approved the permit",
+        "executorCompleted": "Executor Completed",
+        "executorCompletedDesc": "Executor completed the work",
+        "safetyManagerSigned": "Safety Manager Signed",
+        "safetyManagerSignedDesc": "Safety manager closed the permit",
+        "empty": "Pending"
+      },
+      "notFound": "Permit not found",
+      "noWorkers": "No workers assigned",
+      "noRequirements": "No requirements defined"
+    },
+    "requirements": {
+      "title": "Safety Requirements",
+      "subtitle": "Check off completed safety requirements",
+      "columns": {
+        "category": "Category",
+        "name": "Name",
+        "status": "Status",
+        "note": "Note"
+      },
+      "status": {
+        "checked": "Checked",
+        "unchecked": "Unchecked"
+      },
+      "actions": {
+        "check": "Check",
+        "uncheck": "Uncheck"
+      }
+    },
+    "signDialog": {
+      "title": "Sign Permit",
+      "prompt": "Please provide your digital signature to proceed",
+      "signatureRequired": "Signature is required",
+      "submitting": "Submitting...",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "success": "Action completed successfully",
+      "failed": "Action failed"
+    },
+    "validation": {
+      "required": "Required",
+      "nameRequired": "Name (EN) is required",
+      "nameArRequired": "Name (AR) is required",
+      "templateRequired": "Template is required",
+      "locationRequired": "Location is required",
+      "startDateRequired": "Start date is required",
+      "endDateRequired": "End date is required"
+    }
+  },
   "spi": {
     "title": "Service Performance Indicators",
     "accidentRate": "Accident Rate",

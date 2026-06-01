@@ -320,5 +320,25 @@ export const CACHE_TAGS = {
   confinedSpacePermitTypes: 'confined-space-permit-types',
 
   /** Invalidate: any mutation that changes confined space aggregate counts */
-  confinedSpaceStatistics: 'confined-space-statistics'
+  confinedSpaceStatistics: 'confined-space-statistics',
+
+  // ── Work Permits domain ───────────────────────────────────────────────────
+  //
+  // Invalidation rules:
+  //   workPermits                     → create, delete, status change (list-level)
+  //   workPermitById(id)              → update, workflow of a specific permit (detail-level)
+  //   workPermitTemplates             → create, update, delete, toggle of templates
+  //   workPermitTypes                 → create, update, delete of permit types
+  //
+  /** Invalidate: create, delete, status change — busts the paginated list */
+  workPermits: 'work-permits',
+
+  /** Invalidate: update or workflow of a specific permit — busts the detail page */
+  workPermitById: (id: string) => `work-permit-${id}`,
+
+  /** Invalidate: create, update, delete, toggle of work permit templates */
+  workPermitTemplates: 'work-permit-templates',
+
+  /** Invalidate: create, update, delete of work permit types */
+  workPermitTypes: 'work-permit-types'
 } as const
