@@ -122,7 +122,7 @@ const ForgetPassword = ({ mode }: { mode: Mode }) => {
         )}
       >
         <div className='flex items-center justify-center w-full h-full '>
-          <Logo height={768} />
+          <Logo height={600} />
         </div>
 
         {/* <div className='absolute inset-0 p-4'>

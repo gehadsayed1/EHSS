@@ -133,9 +133,9 @@ const Navigation = (props: Props) => {
           className='flex-1 flex justify-center items-center gap-3'
         >
           {logoUrl ? (
-            <Logo width={140} height={120} companyLogo={`${process.env.NEXT_PUBLIC_DATABASE_URL}` + logoUrl} />
+            <Logo width={140} height={180} companyLogo={`${process.env.NEXT_PUBLIC_DATABASE_URL}` + logoUrl} />
           ) : (
-            <Logo width={240} height={160} />
+            <Logo width={240} height={180} />
           )}
         </Link>
         {!(isCollapsed && !isHovered) && (

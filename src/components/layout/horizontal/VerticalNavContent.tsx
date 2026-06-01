@@ -75,7 +75,7 @@ const VerticalNavContent = ({ children }: ChildrenType) => {
     <>
       <NavHeader>
         <Link href={getLocalizedUrl('/', locale as Locale)} className='flex-1 flex justify-center'>
-          <Logo width={240} height={160} />
+          <Logo width={240} height={180} />
         </Link>
         <NavCollapseIcons
           lockedIcon={<i className='ri-radio-button-line text-xl' />}
