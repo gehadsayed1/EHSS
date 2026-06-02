@@ -8353,6 +8353,7 @@
       "nextAction": "Next:",
       "allDone": "All completed",
       "groupSupervisorInfo": "Group Supervisor acknowledgment is recorded but does not affect permit progression.",
+      "signGroupSupervisor": "Sign as Group Supervisor",
       "approveSupervisor": "Approve as Supervisor",
       "approveSafetyManager": "Approve as Safety Manager",
       "startWork": "Start Work",

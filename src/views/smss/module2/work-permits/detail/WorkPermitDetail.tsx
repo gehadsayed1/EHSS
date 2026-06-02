@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -13,13 +13,14 @@ import { ArrowLeft, ArrowRight, FileKey, ClipboardList, Users, History } from 'l
 
 import {
   signDeptHeadAction,
+  signGroupSupervisorAction,
   signSafetySupervisorAction,
   signExecutorCompletionAction,
   signSafetyManagerAction,
   updatePermitStatusAction
 } from '@/server/actions/workPermitActions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
+import { WorkPermitStatus, getPermitById } from '@/services/operations-safety-services/workPermits'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 import { ACTION_CONFIGS } from '../types/event-contracts'
 import { WorkPermitDetailProvider } from './WorkPermitDetailContext'
@@ -42,6 +43,7 @@ type WorkflowDialogMode = WorkflowAction | null
 
 const ACTION_MAP: Record<WorkflowAction, (id: string, sig?: string) => Promise<{ success: boolean; error?: string }>> = {
   approveSupervisor: (id, sig) => signDeptHeadAction(id, sig ?? ''),
+  signGroupSupervisor: (id, sig) => signGroupSupervisorAction(id, sig ?? ''),
   approveSafetyManager: (id, sig) => signSafetySupervisorAction(id, sig ?? ''),
   startWork: (id) => updatePermitStatusAction(id, String(WorkPermitStatus.InProgress)),
   completeWork: (id, sig) => signExecutorCompletionAction(id, sig ?? ''),
@@ -65,18 +67,60 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
   })
 
   const [permit, setPermit] = useState(initialPermit)
+  const signaturesRef = useRef<Record<string, string | null>>({
+    deptHeadSignature: null,
+    groupSupervisorSignature: null,
+    safetySupervisorSignature: null,
+    executorSignature: null,
+    safetyManagerSignature: null
+  })
 
   useEffect(() => {
-    if (initialPermit) setPermit(initialPermit)
+    if (initialPermit) {
+      setPermit(initialPermit)
+      permitIdRef.current = initialPermit.id
+      // Restore any locally-stored signatures after initialPermit changes
+      setPermit(prev => {
+        if (!prev) return prev
+        const sigs = signaturesRef.current
+        return {
+          ...prev,
+          deptHeadSignature: prev.deptHeadSignature ?? sigs.deptHeadSignature,
+          groupSupervisorSignature: prev.groupSupervisorSignature ?? sigs.groupSupervisorSignature,
+          safetySupervisorSignature: prev.safetySupervisorSignature ?? sigs.safetySupervisorSignature,
+          executorSignature: prev.executorSignature ?? sigs.executorSignature,
+          safetyManagerSignature: prev.safetyManagerSignature ?? sigs.safetyManagerSignature
+        }
+      })
+    }
   }, [initialPermit])
 
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity })
   }, [])
 
-  const refreshPermit = useCallback(() => {
-    router.refresh()
-  }, [router])
+  const permitIdRef = useRef(permit?.id)
+
+  const refreshPermit = useCallback(async () => {
+    if (!permitIdRef.current) return
+    try {
+      const updated = await getPermitById(permitIdRef.current)
+      setPermit(prev => {
+        if (!prev) return updated
+        const sigs = signaturesRef.current
+        return {
+          ...updated,
+          deptHeadSignature: updated.deptHeadSignature ?? sigs.deptHeadSignature,
+          groupSupervisorSignature: updated.groupSupervisorSignature ?? sigs.groupSupervisorSignature,
+          safetySupervisorSignature: updated.safetySupervisorSignature ?? sigs.safetySupervisorSignature,
+          executorSignature: updated.executorSignature ?? sigs.executorSignature,
+          safetyManagerSignature: updated.safetyManagerSignature ?? sigs.safetyManagerSignature
+        }
+      })
+    } catch {
+      // silent background refresh
+    }
+  }, [])
 
   const openDialog = useCallback((mode: WorkflowDialogMode) => {
     setDialogMode(mode)
@@ -117,7 +161,70 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
 
       showSnackbar(t?.signDialog?.success ?? 'Action completed successfully', 'success')
       closeDialog()
-      refreshPermit()
+
+      // Persist signature in ref so it survives server fetches (backend does not return *Signature fields)
+      if (needsSignature && signature) {
+        const fieldMap: Record<string, keyof typeof signaturesRef.current> = {
+          signGroupSupervisor: 'groupSupervisorSignature',
+          approveSupervisor: 'deptHeadSignature',
+          approveSafetyManager: 'safetySupervisorSignature',
+          completeWork: 'executorSignature',
+          closePermit: 'safetyManagerSignature'
+        }
+        const sigKey = fieldMap[dialogMode]
+        if (sigKey) {
+          signaturesRef.current = { ...signaturesRef.current, [sigKey]: signature }
+        }
+
+        const now = new Date().toISOString()
+        setPermit(prev => {
+          if (!prev) return prev
+          switch (dialogMode) {
+            case 'signGroupSupervisor':
+              return {
+                ...prev,
+                isGroupSupervisorSigned: true,
+                groupSupervisorSignedAt: now,
+                groupSupervisorSignature: signature
+              }
+            case 'approveSupervisor':
+              return {
+                ...prev,
+                isDeptHeadSigned: true,
+                deptHeadSignedAt: now,
+                deptHeadSignature: signature
+              }
+            case 'approveSafetyManager':
+              return {
+                ...prev,
+                isSafetySupervisorSigned: true,
+                safetySupervisorSignedAt: now,
+                safetySupervisorSignature: signature
+              }
+            case 'completeWork':
+              return {
+                ...prev,
+                isExecutorCompleted: true,
+                executorCompletedAt: now,
+                executorSignature: signature
+              }
+            case 'closePermit':
+              return {
+                ...prev,
+                isSafetyManagerClosed: true,
+                safetyManagerClosedAt: now,
+                safetyManagerSignature: signature
+              }
+            default:
+              return prev
+          }
+        })
+      }
+
+      // Refresh from server to get latest status/flags (skip for signGroupSupervisor — no status change, backend doesn't return signature fields)
+      if (dialogMode !== 'signGroupSupervisor') {
+        refreshPermit()
+      }
     } catch {
       setDialogError('An unexpected error occurred')
     } finally {

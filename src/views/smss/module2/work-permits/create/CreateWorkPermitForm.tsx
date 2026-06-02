@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
   CircularProgress, Alert, Grid, Typography, Chip, Box, Autocomplete
@@ -12,12 +12,14 @@ import type { WorkPermitTemplate, CreatePermitPayload } from '@/services/operati
 import type { User } from '@/services/usersService'
 
 interface Props {
+  open: boolean
+  setOpen: (v: boolean) => void
   ssrTemplates: WorkPermitTemplate[]
   ssrUsers: User[]
   onSuccess: () => void
 }
 
-const CreateWorkPermitForm = ({ ssrTemplates, ssrUsers, onSuccess }: Props) => {
+const CreateWorkPermitForm = ({ open, setOpen, ssrTemplates, ssrUsers, onSuccess }: Props) => {
   const t = useWorkPermitTranslations()
   const [templates] = useState(ssrTemplates)
   const [selectedTemplate, setSelectedTemplate] = useState<WorkPermitTemplate | null>(null)
@@ -32,7 +34,6 @@ const CreateWorkPermitForm = ({ ssrTemplates, ssrUsers, onSuccess }: Props) => {
   const [selectedWorkers, setSelectedWorkers] = useState<User[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  const [open, setOpen] = useState(false)
 
   const handleSubmit = async () => {
     if (!selectedTemplate || !startTime || !endTime) {
@@ -52,7 +53,8 @@ const CreateWorkPermitForm = ({ ssrTemplates, ssrUsers, onSuccess }: Props) => {
       safetySupervisorId: safetySupervisorId || null,
       requestedByDeptHeadId: requestedByDeptHeadId || null,
       requestedByGroupSupervisorId: requestedByGroupSupervisorId || null,
-      workerIds: selectedWorkers.length > 0 ? selectedWorkers.map(w => w.id) : null
+      workerIds: selectedWorkers.length > 0 ? selectedWorkers.map(w => w.id) : null,
+      formDataOverrides: "yes"
     }
 
     try {
@@ -216,13 +218,15 @@ const CreateWorkPermitForm = ({ ssrTemplates, ssrUsers, onSuccess }: Props) => {
                 value={selectedWorkers}
                 onChange={(_, v) => setSelectedWorkers(v)}
                 getOptionLabel={o => o.fullName}
+                getOptionKey={o => o.id}
                 renderInput={params => (
                   <TextField {...params} label={t?.form?.fields?.workers ?? 'Workers'} size='small' />
                 )}
                 renderTags={(value, getTagProps) =>
-                  value.map((option, index) => (
-                    <Chip label={option.fullName} size='small' {...getTagProps({ index })} key={option.id} />
-                  ))
+                  value.map((option, index) => {
+                    const { key, ...tagProps } = getTagProps({ index })
+                    return <Chip key={option.id} label={option.fullName} size='small' {...tagProps} />
+                  })
                 }
               />
             </Grid>

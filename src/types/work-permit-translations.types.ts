@@ -78,6 +78,7 @@ export interface WorkPermitTranslations {
     nextAction: string
     allDone: string
     groupSupervisorInfo: string
+    signGroupSupervisor: string
     approveSupervisor: string
     approveSafetyManager: string
     startWork: string

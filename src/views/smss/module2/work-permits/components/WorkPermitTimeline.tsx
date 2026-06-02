@@ -1,17 +1,21 @@
 'use client'
 
-import { Box, Typography, Paper } from '@mui/material'
-import { Clock, ShieldCheck, UserCheck, UserCog, Play, FileCheck, ScrollText } from 'lucide-react'
+import { Box, Typography, useTheme, alpha } from '@mui/material'
+import { History, FileCheck, UserCheck, UserCog, ShieldCheck, Play, ScrollText, Clock } from 'lucide-react'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 import type { WorkPermitDetail } from '@/services/operations-safety-services/workPermits'
 
+type TimelineColor = 'info' | 'warning' | 'success' | 'primary' | 'secondary'
+
 interface TimelineEvent {
-  icon: React.ReactNode
-  label: string
+  key: string
+  icon: React.ElementType
+  color: TimelineColor
+  title: string
+  subtitle?: string
+  timestamp: string | null
   description: string
-  date: string | null
-  signedBy: string | null
-  color: string
+  signature?: string | null
 }
 
 interface Props {
@@ -20,115 +24,258 @@ interface Props {
 
 const WorkPermitTimeline = ({ permit }: Props) => {
   const t = useWorkPermitTranslations()
+  const theme = useTheme()
 
   const events: TimelineEvent[] = [
     {
-      icon: <FileCheck size={18} />,
-      label: t?.detail?.timeline?.permitCreated ?? 'Permit Created',
-      description: t?.detail?.timeline?.permitCreatedDesc ?? 'The permit was created',
-      date: permit.createdAt,
-      signedBy: permit.createdByName ?? null,
-      color: '#16B1FF'
+      key: 'created',
+      icon: FileCheck,
+      color: 'info',
+      title: t?.detail?.timeline?.permitCreated ?? 'Permit Created',
+      timestamp: permit.createdAt,
+      description: (t?.detail?.timeline?.permitCreatedDesc ?? 'Permit created by {name}')
+        .replace('{name}', permit.createdByName ?? '—')
     },
     {
-      icon: <UserCheck size={18} />,
-      label: t?.detail?.timeline?.deptHeadSigned ?? 'Dept. Head Signed',
-      description: t?.detail?.timeline?.deptHeadSignedDesc ?? 'Department head approved the permit',
-      date: permit.deptHeadSignedAt,
-      signedBy: permit.requestedByDeptHeadName ?? null,
-      color: '#FF8C00'
+      key: 'deptHead',
+      icon: UserCheck,
+      color: 'warning',
+      title: t?.detail?.timeline?.deptHeadSigned ?? 'Dept. Head Signed',
+      timestamp: permit.deptHeadSignedAt,
+      description: permit.isDeptHeadSigned
+        ? (t?.detail?.timeline?.deptHeadSignedDesc ?? 'Department head approved the permit')
+        : (t?.detail?.timeline?.empty ?? 'Pending'),
+      signature: permit.deptHeadSignature ?? null
     },
     {
-      icon: <UserCog size={18} />,
-      label: t?.detail?.timeline?.groupSupervisorSigned ?? 'Group Supervisor Signed',
-      description: t?.detail?.timeline?.groupSupervisorSignedDesc ?? 'Group supervisor acknowledged',
-      date: permit.groupSupervisorSignedAt,
-      signedBy: permit.requestedByGroupSupervisorName ?? null,
-      color: '#1E88E5'
+      key: 'groupSupervisor',
+      icon: UserCog,
+      color: 'info',
+      title: t?.detail?.timeline?.groupSupervisorSigned ?? 'Group Supervisor Signed',
+      timestamp: permit.groupSupervisorSignedAt,
+      description: permit.isGroupSupervisorSigned
+        ? (t?.detail?.timeline?.groupSupervisorSignedDesc ?? 'Group supervisor acknowledged')
+        : (t?.detail?.timeline?.empty ?? 'Pending'),
+      signature: permit.groupSupervisorSignature ?? null
     },
     {
-      icon: <ShieldCheck size={18} />,
-      label: t?.detail?.timeline?.safetySupervisorSigned ?? 'Safety Supervisor Signed',
-      description: t?.detail?.timeline?.safetySupervisorSignedDesc ?? 'Safety supervisor approved the permit',
-      date: permit.safetySupervisorSignedAt,
-      signedBy: permit.safetySupervisorName ?? null,
-      color: '#56CA00'
+      key: 'safetySupervisor',
+      icon: ShieldCheck,
+      color: 'success',
+      title: t?.detail?.timeline?.safetySupervisorSigned ?? 'Safety Supervisor Signed',
+      timestamp: permit.safetySupervisorSignedAt,
+      description: permit.isSafetySupervisorSigned
+        ? (t?.detail?.timeline?.safetySupervisorSignedDesc ?? 'Safety supervisor approved the permit')
+        : (t?.detail?.timeline?.empty ?? 'Pending'),
+      signature: permit.safetySupervisorSignature ?? null
     },
     {
-      icon: <Play size={18} />,
-      label: t?.detail?.timeline?.workStarted ?? 'Work Started',
-      description: t?.detail?.timeline?.workStartedDesc ?? 'Work started on site',
-      date: null,
-      signedBy: null,
-      color: '#16B1FF'
+      key: 'workStarted',
+      icon: Play,
+      color: 'info',
+      title: t?.detail?.timeline?.workStarted ?? 'Work Started',
+      timestamp: permit.status >= 4 ? permit.startTime : null,
+      description: permit.status >= 4
+        ? (t?.detail?.timeline?.workStartedDesc ?? 'Work started on site')
+        : (t?.detail?.timeline?.empty ?? 'Pending')
     },
     {
-      icon: <ScrollText size={18} />,
-      label: t?.detail?.timeline?.executorCompleted ?? 'Executor Completed',
-      description: t?.detail?.timeline?.executorCompletedDesc ?? 'Executor completed the work',
-      date: permit.executorCompletedAt,
-      signedBy: permit.executorName ?? null,
-      color: '#8C57FF'
+      key: 'executorCompleted',
+      icon: ScrollText,
+      color: 'primary',
+      title: t?.detail?.timeline?.executorCompleted ?? 'Executor Completed',
+      timestamp: permit.executorCompletedAt,
+      description: permit.isExecutorCompleted
+        ? (t?.detail?.timeline?.executorCompletedDesc ?? 'Executor completed the work')
+        : (t?.detail?.timeline?.empty ?? 'Pending'),
+      signature: permit.executorSignature ?? null
     },
     {
-      icon: <Clock size={18} />,
-      label: t?.detail?.timeline?.safetyManagerSigned ?? 'Safety Manager Closed',
-      description: t?.detail?.timeline?.safetyManagerSignedDesc ?? 'Safety manager closed the permit',
-      date: permit.safetyManagerClosedAt,
-      signedBy: null,
-      color: '#8A8D93'
+      key: 'safetyManager',
+      icon: Clock,
+      color: 'secondary',
+      title: t?.detail?.timeline?.safetyManagerSigned ?? 'Safety Manager Closed',
+      timestamp: permit.safetyManagerClosedAt,
+      description: permit.isSafetyManagerClosed
+        ? (t?.detail?.timeline?.safetyManagerSignedDesc ?? 'Safety manager closed the permit')
+        : (t?.detail?.timeline?.empty ?? 'Pending'),
+      signature: permit.safetyManagerSignature ?? null
     }
   ]
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <Typography variant='h6' fontWeight={700}>{t?.detail?.timeline?.title ?? 'Timeline'}</Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
-        {t?.detail?.timeline?.subtitle ?? 'Permit lifecycle events'}
-      </Typography>
-      <Box sx={{ position: 'relative', pl: 4 }}>
-        <Box sx={{ position: 'absolute', left: 14, top: 0, bottom: 0, width: 2, bgcolor: 'divider' }} />
-        {events.map((event, idx) => (
-          <Box key={idx} sx={{ position: 'relative', pb: 3, '&:last-child': { pb: 0 } }}>
-            <Box sx={{
-              position: 'absolute', left: -27, top: 2, width: 32, height: 32, borderRadius: '50%',
-              bgcolor: event.date ? `${event.color}20` : 'action.hover',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '2px solid', borderColor: event.date ? event.color : 'divider',
-              color: event.date ? event.color : 'text.disabled',
-              zIndex: 1
-            }}>
-              {event.icon}
-            </Box>
-            <Paper sx={{
-              p: 2, borderRadius: 2, opacity: event.date ? 1 : 0.5,
-              border: '1px solid', borderColor: event.date ? 'divider' : 'action.hover'
-            }}>
-              <Typography variant='subtitle2' fontWeight={600}>{event.label}</Typography>
-              <Typography variant='caption' color='text.secondary' display='block'>
-                {event.description}
-              </Typography>
-              {event.date && (
-                <Box sx={{ display: 'flex', gap: 2, mt: 0.5 }}>
-                  <Typography variant='caption' color='text.disabled'>
-                    {new Date(event.date).toLocaleString()}
-                  </Typography>
-                  {event.signedBy && (
-                    <Typography variant='caption' color='text.disabled'>
-                      by {event.signedBy}
+    <Box sx={{ pb: 2 }}>
+      <Box sx={{ mb: 4, textAlign: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, mb: 1 }}>
+          <History size={22} style={{ color: theme.palette.info.main }} />
+          <Typography variant='h6' fontWeight={700} color='info.dark'>
+            {t?.detail?.timeline?.title ?? 'Timeline'}
+          </Typography>
+        </Box>
+        <Typography variant='body2' color='text.secondary'>
+          {t?.detail?.timeline?.subtitle ?? 'Permit lifecycle events'}
+        </Typography>
+      </Box>
+
+      {events.map((ev, idx) => {
+        const Icon = ev.icon
+        const accentMain = theme.palette[ev.color].main
+        const isLast = idx === events.length - 1
+        const isActive = !!ev.timestamp
+
+        return (
+          <Box key={ev.key} sx={{ position: 'relative', mb: isLast ? 0 : 4 }}>
+            {!isLast && (
+              <Box
+                sx={{
+                  position: 'absolute',
+                  left: 27,
+                  top: 56,
+                  bottom: -32,
+                  width: 2,
+                  background: `linear-gradient(to bottom, ${accentMain}40, transparent)`,
+                  zIndex: 0
+                }}
+              />
+            )}
+
+            <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+              <Box
+                sx={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 56,
+                  height: 56,
+                  borderRadius: '14px',
+                  background: isActive ? `linear-gradient(135deg, ${accentMain}18, ${accentMain}06)` : 'action.hover',
+                  border: `2px solid ${isActive ? alpha(accentMain, 0.25) : theme.palette.divider}`,
+                  boxShadow: isActive ? `0 4px 12px ${alpha(accentMain, 0.15)}` : 'none',
+                  opacity: isActive ? 1 : 0.5
+                }}
+              >
+                <Icon size={22} style={{ color: isActive ? accentMain : theme.palette.text.disabled }} />
+              </Box>
+
+              <Box
+                sx={{
+                  flex: 1,
+                  p: 2.5,
+                  borderRadius: '14px',
+                  border: '1px solid',
+                  borderColor: isActive ? 'divider' : 'action.hover',
+                  bgcolor: 'background.paper',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  opacity: isActive ? 1 : 0.5,
+                  '&::before': isActive ? {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: '3px',
+                    background: `linear-gradient(90deg, ${accentMain}, ${alpha(accentMain, 0.3)})`
+                  } : {}
+                }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.75 }}>
+                  <Box>
+                    <Typography variant='subtitle2' fontWeight={700} color={isActive ? `${ev.color}.dark` : 'text.disabled'}>
+                      {ev.title}
+                    </Typography>
+                    {ev.subtitle && (
+                      <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>
+                        {ev.subtitle}
+                      </Typography>
+                    )}
+                  </Box>
+                  {ev.timestamp && (
+                    <Typography
+                      variant='caption'
+                      color='text.disabled'
+                      sx={{ whiteSpace: 'nowrap', ml: 2, flexShrink: 0 }}
+                    >
+                      {new Date(ev.timestamp).toLocaleDateString(undefined, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
                     </Typography>
                   )}
                 </Box>
-              )}
-              {!event.date && (
-                <Typography variant='caption' color='text.disabled' fontStyle='italic'>
-                  {t?.detail?.timeline?.empty ?? 'Pending'}
+
+                <Typography variant='body2' color={isActive ? 'text.secondary' : 'text.disabled'}>
+                  {ev.description}
                 </Typography>
-              )}
-            </Paper>
+
+                {ev.signature && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 1.5,
+                      mt: 2,
+                      pt: 2,
+                      borderTop: `1px solid ${alpha(accentMain, 0.15)}`
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '50%',
+                        bgcolor: alpha(accentMain, 0.1),
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}
+                    >
+                      <i className='ri-pen-nib-line' style={{ fontSize: 13, color: accentMain }} />
+                    </Box>
+                    <Box>
+                      <Typography
+                        variant='caption'
+                        sx={{
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.5px',
+                          fontSize: '0.6rem',
+                          color: 'text.disabled',
+                          display: 'block',
+                          mb: 0.5
+                        }}
+                      >
+                        Signature
+                      </Typography>
+                      <Box
+                        sx={{
+                          display: 'inline-block',
+                          p: 1,
+                          borderRadius: 1.5,
+                          bgcolor: '#fff',
+                          border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                          lineHeight: 0
+                        }}
+                      >
+                        <img
+                          src={ev.signature}
+                          alt='signature'
+                          style={{ maxHeight: 56, maxWidth: 180, display: 'block', objectFit: 'contain' }}
+                        />
+                      </Box>
+                    </Box>
+                  </Box>
+                )}
+              </Box>
+            </Box>
           </Box>
-        ))}
-      </Box>
+        )
+      })}
     </Box>
   )
 }

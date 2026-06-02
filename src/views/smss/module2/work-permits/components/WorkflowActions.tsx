@@ -94,6 +94,8 @@ const WorkflowActions = ({ permit, onAction }: Props) => {
   const isAdmin = user?.roles?.includes('Admin') ?? false
 
   const currentAction = getCurrentAction(permit)
+  const groupSupState = getActionState('signGroupSupervisor', permit, isAdmin)
+  const groupSupConfig = ACTION_CONFIGS['signGroupSupervisor']
 
   return (
     <Paper sx={{ p: 2.5, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}>
@@ -113,6 +115,15 @@ const WorkflowActions = ({ permit, onAction }: Props) => {
       </Box>
 
       <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+        {permit.requestedByGroupSupervisorId && (
+          <ActionButton
+            action='signGroupSupervisor'
+            state={groupSupState}
+            label={t?.workflow?.signGroupSupervisor ?? 'Group Supervisor'}
+            config={groupSupConfig}
+            onClick={() => onAction('signGroupSupervisor')}
+          />
+        )}
         {WORKFLOW_ORDER.map(action => {
           const config = ACTION_CONFIGS[action]
           const state = getActionState(action, permit, isAdmin)
@@ -130,27 +141,6 @@ const WorkflowActions = ({ permit, onAction }: Props) => {
           )
         })}
       </Box>
-
-      {permit.requestedByGroupSupervisorId && (
-        <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, opacity: 0.6 }}>
-            <i className='ri-information-line' style={{ fontSize: 14 }} />
-            <Typography variant='caption' color='text.secondary'>
-              {t?.workflow?.groupSupervisorInfo ??
-                'Group Supervisor acknowledgment is recorded but does not affect permit progression'}
-            </Typography>
-            <Chip
-              label={permit.isGroupSupervisorSigned
-                ? (t?.status?.completed ?? 'Signed')
-                : (t?.status?.pending ?? 'Pending')}
-              size='small'
-              color={permit.isGroupSupervisorSigned ? 'success' : 'default'}
-              variant='tonal'
-              sx={{ fontWeight: 600, fontSize: '0.7rem', ml: 'auto' }}
-            />
-          </Box>
-        </Box>
-      )}
     </Paper>
   )
 }

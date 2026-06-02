@@ -142,14 +142,19 @@ export interface WorkPermitListItem {
   requirements?: PermitRequirement[]
   isDeptHeadSigned?: boolean
   deptHeadSignedAt?: string | null
+  deptHeadSignature?: string | null
   isGroupSupervisorSigned?: boolean
   groupSupervisorSignedAt?: string | null
+  groupSupervisorSignature?: string | null
   isSafetySupervisorSigned?: boolean
   safetySupervisorSignedAt?: string | null
+  safetySupervisorSignature?: string | null
   isExecutorCompleted?: boolean
   executorCompletedAt?: string | null
+  executorSignature?: string | null
   isSafetyManagerClosed?: boolean
   safetyManagerClosedAt?: string | null
+  safetyManagerSignature?: string | null
   status: number
   statusName: string
   statusNameAr: string
@@ -183,14 +188,19 @@ export interface WorkPermitDetail {
   requirements: PermitRequirement[]
   isDeptHeadSigned: boolean
   deptHeadSignedAt: string | null
+  deptHeadSignature: string | null
   isGroupSupervisorSigned: boolean
   groupSupervisorSignedAt: string | null
+  groupSupervisorSignature: string | null
   isSafetySupervisorSigned: boolean
   safetySupervisorSignedAt: string | null
+  safetySupervisorSignature: string | null
   isExecutorCompleted: boolean
   executorCompletedAt: string | null
+  executorSignature: string | null
   isSafetyManagerClosed: boolean
   safetyManagerClosedAt: string | null
+  safetyManagerSignature: string | null
   status: number
   statusName: string
   statusNameAr: string
@@ -551,7 +561,7 @@ export const getPermitRequirements = async (permitId: string): Promise<PermitReq
 
 export const updatePermitRequirement = async (permitId: string, requirementId: string, payload: UpdatePermitRequirementPayload): Promise<void> => {
   try {
-    await axiosInstance.put(EP.requirements.update(permitId, requirementId), payload)
+    await axiosInstance.put(EP.requirements.update(permitId, requirementId), { permitId, requirementId, ...payload })
   } catch (error) {
     console.error('[workPermits] updatePermitRequirement error:', error)
     throw error

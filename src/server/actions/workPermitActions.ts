@@ -153,7 +153,7 @@ export async function updatePermitRequirementAction(
   try {
     await serverFetch<void>(EP.requirements.update(permitId, requirementId), {
       method: 'PUT',
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ permitId, requirementId, ...payload })
     })
     updateTag(CACHE_TAGS.workPermits)
     updateTag(CACHE_TAGS.workPermitById(permitId))

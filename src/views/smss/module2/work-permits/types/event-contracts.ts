@@ -2,6 +2,7 @@ import { WorkPermitStatus } from '@/services/operations-safety-services/workPerm
 
 export type WorkflowAction =
   | 'approveSupervisor'
+  | 'signGroupSupervisor'
   | 'approveSafetyManager'
   | 'startWork'
   | 'completeWork'
@@ -47,6 +48,7 @@ export const WORKFLOW_ORDER: readonly WorkflowAction[] = [
 
 export const ACTION_NEXT_STATUS: Record<WorkflowAction, WorkPermitStatus> = {
   approveSupervisor: WorkPermitStatus.Pending,
+  signGroupSupervisor: WorkPermitStatus.Draft,
   approveSafetyManager: WorkPermitStatus.Approved,
   startWork: WorkPermitStatus.InProgress,
   completeWork: WorkPermitStatus.Completed,
@@ -60,6 +62,14 @@ export const ACTION_CONFIGS: Record<WorkflowAction, ActionConfig> = {
     icon: 'ri-user-star-line',
     variant: 'contained',
     color: 'warning',
+    needsSignature: true
+  },
+  signGroupSupervisor: {
+    action: 'signGroupSupervisor',
+    labelKey: 'signGroupSupervisor',
+    icon: 'ri-user-follow-line',
+    variant: 'contained',
+    color: 'info',
     needsSignature: true
   },
   approveSafetyManager: {
@@ -98,6 +108,7 @@ export const ACTION_CONFIGS: Record<WorkflowAction, ActionConfig> = {
 
 export const ADMIN_ACTIONS: WorkflowAction[] = [
   'approveSupervisor',
+  'signGroupSupervisor',
   'approveSafetyManager',
   'startWork',
   'completeWork',
