@@ -22,6 +22,8 @@ import type {
   WorkPermitTemplate
 } from '@/services/operations-safety-services/workPermits'
 import type { User } from '@/services/usersService'
+import type { Site } from '@/services/sitesService'
+import type { Department } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { PermitFilters } from '../components/WorkPermitFilters'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
@@ -30,12 +32,20 @@ const EmptyState = ({
   hasFilters,
   ssrTemplates,
   ssrUsers,
+  ssrSites,
+  ssrDepartments,
+  ssrSafetyOfficerUsers,
+  ssrSafetyManagerUsers,
   t,
   onCreateSuccess
 }: {
   hasFilters: boolean
   ssrTemplates: WorkPermitTemplate[]
   ssrUsers: User[]
+  ssrSites: Site[]
+  ssrDepartments: Department[]
+  ssrSafetyOfficerUsers: User[]
+  ssrSafetyManagerUsers: User[]
   t: ReturnType<typeof useWorkPermitTranslations>
   onCreateSuccess: () => void
 }) => (
@@ -59,7 +69,7 @@ const EmptyState = ({
           children: t?.list?.empty?.createFirst ?? 'Create New Permit'
         }}
         dialog={CreateWorkPermitForm}
-        dialogProps={{ ssrTemplates, ssrUsers, onSuccess: onCreateSuccess }}
+        dialogProps={{ ssrTemplates, ssrUsers, ssrSites, ssrDepartments, ssrSafetyOfficerUsers, ssrSafetyManagerUsers, onSuccess: onCreateSuccess }}
       />
     )}
   </Box>
@@ -69,9 +79,13 @@ type Props = {
   initialPermits: WorkPermitListResponse | undefined
   initialTemplates: WorkPermitTemplate[]
   ssrUsers?: User[]
+  ssrSites?: Site[]
+  ssrDepartments?: Department[]
+  ssrSafetyOfficerUsers?: User[]
+  ssrSafetyManagerUsers?: User[]
 }
 
-const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [] }: Props) => {
+const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrSites = [], ssrDepartments = [], ssrSafetyOfficerUsers = [], ssrSafetyManagerUsers = [] }: Props) => {
   const router = useRouter()
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
@@ -288,7 +302,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [] }: Pr
               children: t?.list?.newPermit ?? 'New Permit'
             }}
             dialog={CreateWorkPermitForm}
-            dialogProps={{ ssrTemplates: initialTemplates, ssrUsers, onSuccess: handleCreateSuccess }}
+            dialogProps={{ ssrTemplates: initialTemplates, ssrUsers, ssrSites, ssrDepartments, ssrSafetyOfficerUsers, ssrSafetyManagerUsers, onSuccess: handleCreateSuccess }}
           />
         </Box>
       </Box>
@@ -305,6 +319,10 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [] }: Pr
           hasFilters={hasFilters}
           ssrTemplates={initialTemplates}
           ssrUsers={ssrUsers}
+          ssrSites={ssrSites}
+          ssrDepartments={ssrDepartments}
+          ssrSafetyOfficerUsers={ssrSafetyOfficerUsers}
+          ssrSafetyManagerUsers={ssrSafetyManagerUsers}
           t={t}
           onCreateSuccess={handleCreateSuccess}
         />

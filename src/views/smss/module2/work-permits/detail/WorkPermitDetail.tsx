@@ -29,6 +29,7 @@ import WorkflowActions from '../components/WorkflowActions'
 import WorkPermitStatusBadge from '../components/WorkPermitStatusBadge'
 import RequirementsChecklist from '../components/RequirementsChecklist'
 import WorkPermitTimeline from '../components/WorkPermitTimeline'
+import WorkerWorkflow from '../components/WorkerWorkflow'
 
 import type { WorkPermitDetail as WorkPermitDetailType } from '@/services/operations-safety-services/workPermits'
 import type { WorkflowAction } from '../types/event-contracts'
@@ -75,23 +76,13 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
     safetyManagerSignature: null
   })
 
+  const workerTotal = permit?.workers?.length ?? 0
+  const workerAcked = permit?.workers?.filter(w => w.isAcknowledged).length ?? 0
+
   useEffect(() => {
     if (initialPermit) {
       setPermit(initialPermit)
       permitIdRef.current = initialPermit.id
-      // Restore any locally-stored signatures after initialPermit changes
-      setPermit(prev => {
-        if (!prev) return prev
-        const sigs = signaturesRef.current
-        return {
-          ...prev,
-          deptHeadSignature: prev.deptHeadSignature ?? sigs.deptHeadSignature,
-          groupSupervisorSignature: prev.groupSupervisorSignature ?? sigs.groupSupervisorSignature,
-          safetySupervisorSignature: prev.safetySupervisorSignature ?? sigs.safetySupervisorSignature,
-          executorSignature: prev.executorSignature ?? sigs.executorSignature,
-          safetyManagerSignature: prev.safetyManagerSignature ?? sigs.safetyManagerSignature
-        }
-      })
     }
   }, [initialPermit])
 
@@ -110,6 +101,16 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
         const sigs = signaturesRef.current
         return {
           ...updated,
+          isDeptHeadSigned: prev.isDeptHeadSigned || updated.isDeptHeadSigned,
+          deptHeadSignedAt: prev.deptHeadSignedAt ?? updated.deptHeadSignedAt,
+          isGroupSupervisorSigned: prev.isGroupSupervisorSigned || updated.isGroupSupervisorSigned,
+          groupSupervisorSignedAt: prev.groupSupervisorSignedAt ?? updated.groupSupervisorSignedAt,
+          isSafetySupervisorSigned: prev.isSafetySupervisorSigned || updated.isSafetySupervisorSigned,
+          safetySupervisorSignedAt: prev.safetySupervisorSignedAt ?? updated.safetySupervisorSignedAt,
+          isExecutorCompleted: prev.isExecutorCompleted || updated.isExecutorCompleted,
+          executorCompletedAt: prev.executorCompletedAt ?? updated.executorCompletedAt,
+          isSafetyManagerClosed: prev.isSafetyManagerClosed || updated.isSafetyManagerClosed,
+          safetyManagerClosedAt: prev.safetyManagerClosedAt ?? updated.safetyManagerClosedAt,
           deptHeadSignature: updated.deptHeadSignature ?? sigs.deptHeadSignature,
           groupSupervisorSignature: updated.groupSupervisorSignature ?? sigs.groupSupervisorSignature,
           safetySupervisorSignature: updated.safetySupervisorSignature ?? sigs.safetySupervisorSignature,
@@ -162,7 +163,6 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
       showSnackbar(t?.signDialog?.success ?? 'Action completed successfully', 'success')
       closeDialog()
 
-      // Persist signature in ref so it survives server fetches (backend does not return *Signature fields)
       if (needsSignature && signature) {
         const fieldMap: Record<string, keyof typeof signaturesRef.current> = {
           signGroupSupervisor: 'groupSupervisorSignature',
@@ -221,7 +221,6 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
         })
       }
 
-      // Refresh from server to get latest status/flags (skip for signGroupSupervisor — no status change, backend doesn't return signature fields)
       if (dialogMode !== 'signGroupSupervisor') {
         refreshPermit()
       }
@@ -252,15 +251,24 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
   return (
     <WorkPermitDetailProvider permit={permit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <Paper sx={{ p: 3, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}>
+        <Paper
+          sx={{
+            p: 3,
+            borderRadius: '14px',
+            border: '1px solid',
+            borderColor: 'divider',
+            background: theme => `linear-gradient(135deg, ${theme.palette.background.paper}, ${theme.palette.action.hover})`
+          }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <IconButton onClick={() => router.back()} sx={{ bgcolor: 'action.hover' }}>
+            <IconButton onClick={() => router.back()} sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}>
               {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
             </IconButton>
             <Box sx={{
               width: 52, height: 52, borderRadius: '14px',
               background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              boxShadow: t => `0 4px 14px ${t.palette.warning.light}40`
             }}>
               <FileKey size={26} color='white' />
             </Box>
@@ -274,7 +282,9 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
           </Box>
         </Paper>
 
-        <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
+        </Box>
 
         <Paper sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
           <TabContext value={activeTab}>
@@ -282,7 +292,10 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
               onChange={(_, v) => setActiveTab(v)}
               variant='scrollable'
               scrollButtons='auto'
-              sx={{ borderBottom: 1, borderColor: 'divider', px: 1 }}
+              sx={{
+                borderBottom: 1, borderColor: 'divider', px: 1,
+                '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.85rem', py: 1.5, px: 2.5, minHeight: 48 }
+              }}
               TabIndicatorProps={{ sx: { bgcolor: 'warning.main' } }}
             >
               <Tab
@@ -300,7 +313,12 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
               <Tab
                 icon={<Box sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: 'primary.lighter', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Users size={14} style={{ color: 'var(--mui-palette-primary-main)' }} /></Box>}
                 iconPosition='start'
-                label={t?.detail?.tabs?.workers ?? 'Workers'}
+                label={
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    {t?.detail?.tabs?.workers ?? 'Workers'}
+                    <Chip size='small' label={`${workerAcked}/${workerTotal}`} sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, bgcolor: workerAcked === workerTotal && workerTotal > 0 ? 'success.lighter' : 'action.hover', color: workerAcked === workerTotal && workerTotal > 0 ? 'success.dark' : 'text.secondary', '& .MuiChip-label': { px: 0.75 } }} />
+                  </Box>
+                }
                 value='2'
               />
               <Tab
@@ -329,22 +347,7 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
                   </Typography>
                 ) : (
                   permit.workers.map(w => (
-                    <Paper key={w.id} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <Box>
-                        <Typography variant='body2' fontWeight={600}>{w.fullName}</Typography>
-                        <Typography variant='caption' color='text.secondary'>
-                          {w.isAcknowledged ? (t?.requirements?.status?.checked ?? 'Acknowledged') : (t?.requirements?.status?.unchecked ?? 'Pending')}
-                        </Typography>
-                        {w.acknowledgedAt && (
-                          <Typography variant='caption' color='text.disabled' display='block'>
-                            {new Date(w.acknowledgedAt).toLocaleString()}
-                          </Typography>
-                        )}
-                      </Box>
-                      {w.isAcknowledged && (
-                        <Chip label={t?.requirements?.status?.checked ?? 'Acknowledged'} color='success' size='small' variant='tonal' />
-                      )}
-                    </Paper>
+                    <WorkerWorkflow key={w.id} worker={w} permitId={permit.id} onSuccess={refreshPermit} />
                   ))
                 )}
               </Box>

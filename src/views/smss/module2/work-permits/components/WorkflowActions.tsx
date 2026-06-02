@@ -98,7 +98,7 @@ const WorkflowActions = ({ permit, onAction }: Props) => {
   const groupSupConfig = ACTION_CONFIGS['signGroupSupervisor']
 
   return (
-    <Paper sx={{ p: 2.5, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}>
+    <Paper sx={{ p: 2.5, borderRadius: '14px', border: '1px solid', borderColor: 'divider', width: '100%' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
         <Typography variant='subtitle2' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, color: 'text.secondary' }}>
           {t?.workflow?.title ?? 'Workflow Actions'}

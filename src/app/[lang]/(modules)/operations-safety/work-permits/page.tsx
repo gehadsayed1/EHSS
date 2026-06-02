@@ -2,7 +2,7 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import WorkPermitsList from '@/views/smss/module2/work-permits/list/WorkPermitsList'
 import { fetchWorkPermits, fetchWorkPermitTemplates } from '@/server/queries/workPermitsQueries'
-import { fetchUsers } from '@/server/queries/lookupQueries'
+import { fetchUsers, fetchSites, fetchDepartments, fetchSafetyOfficerUsers, fetchSafetyManagerUsers } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { WorkPermitParams } from '@/server/queries/workPermitsQueries'
@@ -26,11 +26,15 @@ export default async function WorkPermitsPage({ searchParams, params }: Props) {
     to: typeof sp.to === 'string' ? sp.to : undefined
   }
 
-  const [dictionaryResult, permitsResult, templatesResult, usersResult] = await Promise.allSettled([
+  const [dictionaryResult, permitsResult, templatesResult, usersResult, sitesResult, departmentsResult, safetyOfficerResult, safetyManagerResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchWorkPermits(queryParams),
     fetchWorkPermitTemplates(),
-    fetchUsers()
+    fetchUsers(),
+    fetchSites(),
+    fetchDepartments(),
+    fetchSafetyOfficerUsers(),
+    fetchSafetyManagerUsers()
   ])
 
   const initialPermits = permitsResult.status === 'fulfilled' ? permitsResult.value : undefined
@@ -43,6 +47,10 @@ export default async function WorkPermitsPage({ searchParams, params }: Props) {
           initialPermits={initialPermits}
           initialTemplates={initialTemplates}
           ssrUsers={usersResult.status === 'fulfilled' ? usersResult.value : []}
+          ssrSites={sitesResult.status === 'fulfilled' ? sitesResult.value : []}
+          ssrDepartments={departmentsResult.status === 'fulfilled' ? departmentsResult.value : []}
+          ssrSafetyOfficerUsers={safetyOfficerResult.status === 'fulfilled' ? safetyOfficerResult.value : []}
+          ssrSafetyManagerUsers={safetyManagerResult.status === 'fulfilled' ? safetyManagerResult.value : []}
         />
       </LocaleProvider>
     </DictionaryProvider>

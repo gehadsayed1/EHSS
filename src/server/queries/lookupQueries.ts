@@ -83,6 +83,30 @@ export async function fetchUsers(): Promise<User[]> {
   }
 }
 
+export async function fetchSafetyOfficerUsers(): Promise<User[]> {
+  try {
+    const res = await serverFetch<{ role: string; count: number; users: User[] }>('/Users/get-safety-officer-users', {
+      next: { revalidate: 0, tags: [CACHE_TAGS.users] }
+    })
+    return res?.users ?? []
+  } catch (err) {
+    console.error('[fetchSafetyOfficerUsers] failed:', err)
+    return []
+  }
+}
+
+export async function fetchSafetyManagerUsers(): Promise<User[]> {
+  try {
+    const res = await serverFetch<{ role: string; count: number; users: User[] }>('/Users/get-safety-manager-users', {
+      next: { revalidate: 0, tags: [CACHE_TAGS.users] }
+    })
+    return res?.users ?? []
+  } catch (err) {
+    console.error('[fetchSafetyManagerUsers] failed:', err)
+    return []
+  }
+}
+
 // ── Sites / Locations ─────────────────────────────────────────────────────────
 
 export interface SiteListResponse {

@@ -105,16 +105,18 @@ const WorkPermitTimeline = ({ permit }: Props) => {
 
   return (
     <Box sx={{ pb: 2 }}>
-      <Box sx={{ mb: 4, textAlign: 'center' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, mb: 1 }}>
-          <History size={22} style={{ color: theme.palette.info.main }} />
-          <Typography variant='h6' fontWeight={700} color='info.dark'>
-            {t?.detail?.timeline?.title ?? 'Timeline'}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 4 }}>
+        <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: 'info.lighter', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <History size={17} style={{ color: 'var(--mui-palette-info-main)' }} />
+        </Box>
+        <Box>
+          <Typography variant='subtitle1' fontWeight={700}>
+            {t?.detail?.timeline?.title ?? 'Activity Timeline'}
+          </Typography>
+          <Typography variant='caption' color='text.secondary'>
+            {t?.detail?.timeline?.subtitle ?? 'Track all actions performed on this permit'}
           </Typography>
         </Box>
-        <Typography variant='body2' color='text.secondary'>
-          {t?.detail?.timeline?.subtitle ?? 'Permit lifecycle events'}
-        </Typography>
       </Box>
 
       {events.map((ev, idx) => {

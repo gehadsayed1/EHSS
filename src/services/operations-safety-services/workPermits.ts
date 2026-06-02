@@ -92,9 +92,10 @@ export interface WorkPermitTemplatesResponse {
 
 export interface PermitWorker {
   id: string
-  fullName: string
-  fullNameAr: string
+  workerId: string
+  workerName: string
   isAcknowledged: boolean
+  acknowledgmentSignature: string | null
   acknowledgedAt: string | null
 }
 
@@ -240,6 +241,8 @@ export interface CreatePermitPayload {
   endTime: string
   location?: string | null
   locationAr?: string | null
+  departmentId?: string | null
+  siteId?: string | null
   executorId?: string | null
   safetySupervisorId?: string | null
   requestedByDeptHeadId?: string | null
