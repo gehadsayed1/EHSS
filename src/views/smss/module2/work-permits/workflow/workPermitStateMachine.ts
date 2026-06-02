@@ -1,43 +1,60 @@
 import type { WorkPermitDetail } from '@/services/operations-safety-services/workPermits'
 import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
 import type { WorkflowAction, ActionState } from '../types/event-contracts'
-import { WORKFLOW_ORDER, ACTION_NEXT_STATUS } from '../types/event-contracts'
+import { WORKFLOW_ORDER } from '../types/event-contracts'
+
+function isActionCompleted(action: WorkflowAction, permit: WorkPermitDetail, status: WorkPermitStatus): boolean {
+  switch (action) {
+    case 'approveSupervisor':
+      return permit.isDeptHeadSigned || status > WorkPermitStatus.Draft
+    case 'approveSafetyManager':
+      return permit.isSafetySupervisorSigned || status > WorkPermitStatus.Pending
+    case 'startWork':
+      return status > WorkPermitStatus.Approved
+    case 'completeWork':
+      return permit.isExecutorCompleted || status > WorkPermitStatus.InProgress
+    case 'closePermit':
+      return permit.isSafetyManagerClosed || status > WorkPermitStatus.Completed
+  }
+}
+
+function getRequiredStatus(action: WorkflowAction): WorkPermitStatus {
+  switch (action) {
+    case 'approveSupervisor': return WorkPermitStatus.Draft
+    case 'approveSafetyManager': return WorkPermitStatus.Pending
+    case 'startWork': return WorkPermitStatus.Approved
+    case 'completeWork': return WorkPermitStatus.InProgress
+    case 'closePermit': return WorkPermitStatus.Completed
+  }
+}
 
 export function getActionState(
   action: WorkflowAction,
   permit: WorkPermitDetail,
-  isAdmin: boolean
+  isAdmin: boolean = false
 ): ActionState {
-  const status = permit.status as number
-  const nextStatus = ACTION_NEXT_STATUS[action] as number
+  const status = permit.status as WorkPermitStatus
+  const completed = isActionCompleted(action, permit, status)
 
-  if (status >= nextStatus) return 'completed'
+  if (completed) return 'completed'
 
-  if (isAdmin) return 'enabled'
+  const enabled = status === getRequiredStatus(action)
+  if (enabled) return 'enabled'
 
-  const firstIncomplete = WORKFLOW_ORDER.find(a => {
-    const ns = ACTION_NEXT_STATUS[a] as number
-
-    return status < ns
-  })
-
-  return action === firstIncomplete ? 'enabled' : 'disabled'
+  return 'disabled'
 }
 
 export function getCurrentAction(permit: WorkPermitDetail): WorkflowAction | null {
-  const status = permit.status as number
+  const status = permit.status as WorkPermitStatus
 
-  const first = WORKFLOW_ORDER.find(a => {
-    const nextStatus = ACTION_NEXT_STATUS[a] as number
+  for (const action of WORKFLOW_ORDER) {
+    const completed = isActionCompleted(action, permit, status)
+    const atCorrectStatus = status === getRequiredStatus(action)
 
-    return status < nextStatus
-  })
+    if (atCorrectStatus && !completed) {
+      return action
+    }
+  }
 
-  return first ?? null
-}
-
-export function isCompleted(permit: WorkPermitDetail): boolean {
-  const status = permit.status as number
-
-  return status >= WorkPermitStatus.Closed
+  return null
 }
