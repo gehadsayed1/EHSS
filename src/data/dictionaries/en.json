@@ -129,8 +129,11 @@
     },
     "module2_title": "Operations & Field Safety Management",
     "module2_services": {
+      "work-permit": "Work Permit",
       "work-permits": "Work Permits Management",
       "work-permits-list": "Work Permits List",
+      "work-permits-templates": "Work Permit Templates",
+      "work-permits-types": "Work Permit Types",
       "work-permits-settings": "Work Permits Settings",
       "inspection": "Inspections",
       "inspections-list": "Inspections List",
@@ -8276,6 +8279,351 @@
       "safetySupervisorRequired": "Safety supervisor is required",
       "startDateRequired": "Start date is required",
       "endDateRequired": "End date is required"
+    }
+  },
+  "workPermitModule": {
+    "common": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "view": "View",
+      "refresh": "Refresh",
+      "noResults": "No results found",
+      "unexpectedError": "An unexpected error occurred",
+      "rowsPerPage": "Rows per page:",
+      "of": "of",
+      "yes": "Yes",
+      "no": "No",
+      "required": "Required",
+      "optional": "Optional"
+    },
+    "list": {
+      "title": "Work Permits",
+        "subtitle": "Manage work permits",
+        "newPermit": "New Permit",
+        "templates": "Templates",
+        "types": "Types",
+      "empty": {
+        "noResults": "No Results Found",
+        "noResultsHint": "Try adjusting your filters",
+        "noPermits": "No Work Permits",
+        "noPermitsHint": "Create your first work permit to get started",
+        "createFirst": "Create New Permit"
+      },
+      "snackbar": {
+        "deleteSuccess": "Permit deleted successfully",
+        "deleteFailed": "Failed to delete permit",
+        "createSuccess": "Permit created successfully"
+      }
+    },
+    "table": {
+      "columns": {
+        "permitNumber": "Permit Number",
+        "template": "Template",
+        "location": "Location",
+        "executor": "Executor",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "empty": "No permits found"
+    },
+    "filter": {
+      "label": "Filters",
+      "clearAll": "Clear all",
+      "search": "Search",
+      "searchPlaceholder": "Search permits...",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "executor": "Executor",
+      "allExecutors": "All Executors",
+      "fromDate": "From Date",
+      "toDate": "To Date"
+    },
+    "status": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "approved": "Approved",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "workflow": {
+      "title": "Workflow Actions",
+      "nextAction": "Next:",
+      "allDone": "All completed",
+      "groupSupervisorInfo": "Group Supervisor acknowledgment is recorded but does not affect permit progression.",
+      "signGroupSupervisor": "Sign as Group Supervisor",
+      "approveSupervisor": "Approve as Supervisor",
+      "approveSafetyManager": "Approve as Safety Manager",
+      "startWork": "Start Work",
+      "completeWork": "Complete Work",
+      "closePermit": "Close Permit"
+    },
+    "form": {
+      "createTitle": "Create Work Permit",
+      "createSubtitle": "Fill in the permit details",
+      "sections": {
+        "templateTitle": "Template Selection",
+        "templateSubtitle": "Choose a template for the permit",
+        "locationTitle": "Location",
+        "locationSubtitle": "Select site and department",
+        "durationTitle": "Duration",
+        "durationSubtitle": "Set permit validity period",
+        "assignmentTitle": "Assignment Details",
+        "assignmentSubtitle": "Assign responsible persons",
+        "workersTitle": "Workers",
+        "workersSubtitle": "Select workers to assign to this permit"
+      },
+      "fields": {
+        "template": "Template",
+        "site": "Site",
+        "department": "Department",
+        "locationEn": "Location (EN)",
+        "locationAr": "Location (AR)",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "executor": "Executor",
+        "safetySupervisor": "Safety Supervisor",
+        "deptHead": "Department Head",
+        "groupSupervisor": "Group Supervisor",
+        "workers": "Workers"
+      },
+      "actions": {
+        "create": "Create",
+        "creating": "Creating...",
+        "cancel": "Cancel",
+        "back": "Back",
+        "next": "Next"
+      },
+      "errors": {
+        "createFailed": "Failed to create permit",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "requirements": "Requirements",
+        "workers": "Workers",
+        "timeline": "Timeline"
+      },
+      "overview": {
+        "title": "Permit Details",
+        "fields": {
+          "permitNumber": "Permit Number",
+          "template": "Template",
+          "location": "Location",
+          "executor": "Executor",
+          "safetySupervisor": "Safety Supervisor",
+          "deptHead": "Dept. Head",
+          "groupSupervisor": "Group Supervisor",
+          "createdBy": "Created by",
+          "created": "Created",
+          "status": "Status",
+          "startDate": "Start Date",
+          "endDate": "End Date"
+        }
+      },
+      "timeline": {
+        "title": "Timeline",
+        "subtitle": "Permit lifecycle events",
+        "permitCreated": "Permit Created",
+        "permitCreatedDesc": "The permit was created",
+        "deptHeadSigned": "Dept. Head Signed",
+        "deptHeadSignedDesc": "Department head approved the permit",
+        "groupSupervisorSigned": "Group Supervisor Signed",
+        "groupSupervisorSignedDesc": "Group supervisor acknowledged",
+        "safetySupervisorSigned": "Safety Supervisor Signed",
+        "safetySupervisorSignedDesc": "Safety supervisor approved the permit",
+        "workStarted": "Work Started",
+        "workStartedDesc": "Work started on site",
+        "executorCompleted": "Executor Completed",
+        "executorCompletedDesc": "Executor completed the work",
+        "safetyManagerSigned": "Safety Manager Closed",
+        "safetyManagerSignedDesc": "Safety manager closed the permit",
+        "empty": "Pending"
+      },
+      "notFound": "Permit not found",
+      "noWorkers": "No workers assigned",
+      "noRequirements": "No requirements defined"
+    },
+    "requirements": {
+      "title": "Safety Requirements",
+      "subtitle": "Check off completed safety requirements",
+      "columns": {
+        "category": "Category",
+        "name": "Name",
+        "status": "Status",
+        "note": "Note"
+      },
+      "status": {
+        "checked": "Checked",
+        "unchecked": "Unchecked"
+      },
+      "actions": {
+        "check": "Check",
+        "uncheck": "Uncheck"
+      }
+    },
+    "signDialog": {
+      "title": "Sign Permit",
+      "prompt": "Please confirm to proceed",
+      "signatureRequired": "Signature is required",
+      "submitting": "Submitting...",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "success": "Action completed successfully",
+      "failed": "Action failed"
+    },
+    "validation": {
+      "required": "Required",
+      "nameRequired": "Name (EN) is required",
+      "nameArRequired": "Name (AR) is required",
+      "templateRequired": "Template is required",
+      "locationRequired": "Location is required",
+      "siteRequired": "Site is required",
+      "departmentRequired": "Department is required",
+      "executorRequired": "Executor is required",
+      "startDateRequired": "Start date is required",
+      "endDateRequired": "End date is required",
+      "displayOrderMin": "Must be 1 or more"
+    },
+    "settings": {
+      "types": {
+        "pageTitle": "Work Permit Types Management",
+        "listTitle": "Work Permit Types",
+        "listSubtitle": "Manage permit type definitions",
+        "addTitle": "Add Work Permit Type",
+        "editTitle": "Edit Work Permit Type",
+        "addSuccess": "Type added successfully",
+        "editSuccess": "Type updated successfully",
+        "deleteTitle": "Delete Type",
+        "deleteConfirm": "Are you sure you want to delete this type?",
+        "deleteSuccess": "Type deleted successfully",
+        "deleteFailed": "Failed to delete type",
+        "addButton": "Add Type",
+        "searchPlaceholder": "Search types...",
+        "noTypes": "No types found",
+        "loadError": "Failed to load types",
+        "columns": {
+          "name": "Name",
+          "description": "Description",
+          "order": "Display Order",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "sections": {
+          "basicInfoTitle": "Basic Information",
+          "basicInfoSubtitle": "Enter type name in both languages",
+          "detailsTitle": "Details & Settings",
+          "detailsSubtitle": "Description and display configuration"
+        },
+        "fields": {
+          "nameAr": "Name (Arabic)",
+          "nameEn": "Name (English)",
+          "descriptionAr": "Description (Arabic)",
+          "descriptionEn": "Description (English)",
+          "displayOrder": "Display Order",
+          "isActive": "Active Status"
+        }
+      },
+      "templates": {
+        "pageTitle": "Work Permit Templates Management",
+        "listTitle": "Work Permit Templates",
+        "listSubtitle": "Manage permit template definitions",
+        "addTitle": "Add Work Permit Template",
+        "editTitle": "Edit Work Permit Template",
+        "addSuccess": "Template added successfully",
+        "editSuccess": "Template updated successfully",
+        "deleteTitle": "Delete Template",
+        "deleteConfirm": "Are you sure you want to delete this template?",
+        "deleteSuccess": "Template deleted successfully",
+        "deleteFailed": "Failed to delete template",
+        "addButton": "Add Template",
+        "searchPlaceholder": "Search templates...",
+        "noTemplates": "No templates found",
+        "loadError": "Failed to load templates",
+        "columns": {
+          "name": "Name",
+          "permitTypes": "Permit Types",
+          "requirements": "Requirements",
+          "status": "Status",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        },
+        "sections": {
+          "basicInfoTitle": "Basic Information",
+          "basicInfoSubtitle": "Enter template name and description in both languages",
+          "permitTypesTitle": "Permit Types",
+          "permitTypesSubtitle": "Associate this template with one or more permit types",
+          "requirementsTitle": "Safety Requirements",
+          "requirementsSubtitle": "Define the safety checklist items for this template"
+        },
+        "fields": {
+          "nameAr": "Name (Arabic)",
+          "nameEn": "Name (English)",
+          "descriptionAr": "Description (Arabic)",
+          "descriptionEn": "Description (English)",
+          "permitTypes": "Permit Types",
+          "isActive": "Active Status"
+        },
+        "requirements": {
+          "addRow": "Add Requirement",
+          "removeRow": "Remove",
+          "categoryEn": "Category (EN)",
+          "categoryAr": "Category (AR)",
+          "nameEn": "Name (EN)",
+          "nameAr": "Name (AR)",
+          "displayOrder": "Order",
+          "noRequirements": "No requirements added yet",
+          "addFirst": "Add your first requirement"
+        },
+        "formData": {
+          "sectionTitle": "Safety Form Data",
+          "sectionSubtitle": "Structured permit-specific data: PPE, gas levels, hazards, and entry conditions",
+          "ppeLabel": "Required PPE",
+          "ppePlaceholder": "Type PPE item and press Enter to add",
+          "oxygenLevel": "Oxygen Level",
+          "flammableGas": "Flammable Gas Limit",
+          "toxicGas": "Toxic Gas Limit",
+          "weldingType": "Welding Type",
+          "gasType": "Gas Type",
+          "fireWatchRequired": "Fire Watch Required",
+          "hazardsLabel": "Hazards",
+          "addHazard": "Add Hazard",
+          "hazardName": "Hazard",
+          "hazardSource": "Source",
+          "hazardSeverity": "Severity",
+          "hazardControl": "Control",
+          "entryConditionsLabel": "Entry Conditions",
+          "addCondition": "Add Condition",
+          "conditionLabel": "Condition",
+          "conditionValue": "Value",
+          "severity_critical": "Critical",
+          "severity_high": "High",
+          "severity_medium": "Medium",
+          "severity_low": "Low",
+          "severity_negligible": "Negligible"
+        }
+      },
+      "common": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "all": "All",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "back": "Back",
+        "next": "Next",
+        "operationFailed": "The operation failed, please try again",
+        "backToPermits": "Back to Permits"
+      }
     }
   },
   "spi": {

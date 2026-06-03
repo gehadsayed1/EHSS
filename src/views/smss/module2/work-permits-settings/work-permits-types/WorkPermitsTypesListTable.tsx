@@ -1,578 +1,630 @@
-/* eslint-disable */
 'use client'
 
-// React Imports
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-import html2canvas from 'html2canvas'
-import jsPDF from 'jspdf'
+import { useParams } from 'next/navigation'
 
-// MUI Imports
-import Typography from '@mui/material/Typography'
-import LinearProgress from '@mui/material/LinearProgress'
-import TextField from '@mui/material/TextField'
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import type { TextFieldProps } from '@mui/material/TextField'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContentText from '@mui/material/DialogContentText'
-
-// THird-party Imports
-import classnames from 'classnames'
-import { rankItem } from '@tanstack/match-sorter-utils'
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
-  getPaginationRowModel,
-  getSortedRowModel
-} from '@tanstack/react-table'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-
-// Type Imports
-import type { ButtonProps } from '@mui/material'
 import {
   Box,
+  Typography,
   Button,
-  CardContent,
-  Chip,
   CircularProgress,
-  Collapse,
-  Grid,
-  IconButton,
-  MenuItem,
-  Skeleton,
+  Alert,
+  Snackbar,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Tooltip,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Card,
+  Divider,
   TablePagination,
-  Tooltip
+  Skeleton,
+  IconButton,
+  TextField,
+  InputAdornment,
+  MenuItem
 } from '@mui/material'
 
-import type { ThemeColor } from '@core/types'
-
-// Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
-
-// Style Imports
-import tableStyles from '@core/styles/table.module.css'
-// import InspectionTypeForm from './InspectionTypeForm'
-import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
-import { useLocaleMessages } from '@/hooks/useLocaleMessages'
-import PrintTableModal from '@/components/ssmsComponents/PritableModal'
-import type { WorkPermitsType } from '@/services/operations-safety-services/workPermits'
-import { deleteWorkPermitsType, getWorkPermitsTypes } from '@/services/operations-safety-services/workPermits'
-import { CalendarRange, Clock, Filter, FilterX, Plus, SquarePen, Trash2 } from 'lucide-react'
-import { useToast } from '../../useToast'
-import { useParams } from 'next/navigation'
+import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
+import { getWorkPermitsTypes } from '@/services/operations-safety-services/workPermits'
+import type { WorkPermitType } from '@/services/operations-safety-services/workPermits'
+import { deleteWorkPermitTypeAction } from '@/server/actions/workPermitTemplateActions'
 import WorkPermitsTypesForm from './WorkPermitsTypesForm'
+import type { ShowToastFn } from './WorkPermitsTypesForm'
 
-declare module '@tanstack/table-core' {
-  interface FilterFns {
-    fuzzy: FilterFn<unknown>
-  }
-  interface FilterMeta {
-    itemRank: RankingInfo
-  }
-}
-
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
-  const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
-
-  // Return if the item should be filtered in/out
-  return itemRank.passed
-}
+const DEFAULT_PAGE_SIZE = 10
 
 const DebouncedInput = ({
   value: initialValue,
   onChange,
-  debounce = 500,
+  debounce = 400,
   ...props
 }: {
-  value: string | number
-  onChange: (value: string | number) => void
+  value: string
+  onChange: (value: string) => void
   debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
+} & Omit<React.ComponentProps<typeof TextField>, 'onChange'>) => {
   const [value, setValue] = useState(initialValue)
+  const isMounted = useRef(false)
+  const onChangeRef = useRef(onChange)
+
+  onChangeRef.current = onChange
 
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
+    if (!isMounted.current) {
+      isMounted.current = true
 
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+      return
+    }
+
+    const timer = setTimeout(() => onChangeRef.current(value), debounce)
+
+    return () => clearTimeout(timer)
+  }, [value, debounce])
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
 
-// Column Definitions
-//const columnHelper = createColumnHelper<ProjectListDataType>()
+type Props = {
+  initialData?: {
+    items: any[]
+    totalCount: number
+    page: number
+    pageSize: number
+    totalPages: number
+    hasPreviousPage: boolean
+    hasNextPage: boolean
+  }
+}
 
-const WorkPermitsTypesListTable = () => {
-  const params = useParams()
-  const { lang } = params
-  const langValue = Array.isArray(lang) ? lang[0] : lang
+const WorkPermitsTypesListTable = ({ initialData }: Props) => {
+  const { lang } = useParams()
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
-  const messages = useLocaleMessages()
-  const tableRef = useRef<HTMLDivElement>(null)
+  const t = useWorkPermitTranslations()
 
-  const { showToast, ToastElement } = useToast()
+  const hasHydrated = useRef(false)
 
-  const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
-    children,
-    color,
-    variant
-  })
-
-  // States
-  const [loading, setLoading] = useState(false)
+  const [data, setData] = useState<WorkPermitType[]>(initialData?.items ?? [])
+  const [totalRows, setTotalRows] = useState(initialData?.totalCount ?? 0)
+  const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState<string | null>(null)
 
-  const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
-  const [idToDelete, setIdToDelete] = useState<number | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false) // حالة تحميل أثناء الحذف
-
-  const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState<WorkPermitsType[]>([])
-  const [globalFilter, setGlobalFilter] = useState('')
-  const columnHelper = createColumnHelper<WorkPermitsType>()
-
-  const [pagination, setPagination] = useState({
-    pageIndex: 0,
-    pageSize: 7
-  })
-
-  const [totalCount, setTotalCount] = useState(0)
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
+  const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('')
 
-  const [showFilters, setShowFilters] = useState(false)
+  const [formOpen, setFormOpen] = useState(false)
+  const [editItem, setEditItem] = useState<any>(null)
 
-  const fetchWorkPermitsTypes = async () => {
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item: WorkPermitType | null; deleting: boolean }>({
+    open: false,
+    item: null,
+    deleting: false
+  })
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
+
+  const showSnackbar: ShowToastFn = (message, type) => {
+    setSnackbar({ open: true, message, severity: type === 'success' ? 'success' : 'error' })
+  }
+
+  const fetchData = async () => {
     setLoading(true)
     setError(null)
 
     try {
-      const response = await getWorkPermitsTypes({
-        Page: pagination.pageIndex + 1,
-        PageSize: pagination.pageSize,
-        SearchTerm: globalFilter,
-        isActive: statusFilter === 'نشط' ? true : statusFilter === 'غير نشط' ? false : undefined
+      const result = await getWorkPermitsTypes({
+        Page: page + 1,
+        PageSize: pageSize,
+        SearchTerm: search || undefined,
+        isActive: statusFilter === '' ? undefined : statusFilter === 'true'
       })
-      setData(response.items)
-      setTotalCount(response.totalCount || 0)
-    } catch (error) {
-      console.error('Failed to fetch work permits types', error)
-      setError(isAr ? 'حدث خطأ أثناء جلب البيانات' : 'Data Fetching Error')
+
+      setData(result.items)
+      setTotalRows(result.totalCount)
+    } catch {
+      setError(t?.settings?.types?.loadError ?? 'Failed to load types')
+      showSnackbar(t?.settings?.types?.loadError ?? 'Failed to load types', 'error')
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchWorkPermitsTypes()
-  }, [globalFilter, pagination.pageIndex, pagination.pageSize, statusFilter])
+    if (initialData && !hasHydrated.current) {
+      hasHydrated.current = true
+      // eslint-disable-next-line react-hooks/exhaustive-deps
 
-  const confirmDelete = (id: number) => {
-    setIdToDelete(id)
-    setOpenDeleteDialog(true)
-  }
-
-  const handleDeleteInspectionType = async () => {
-    if (!idToDelete) return
-
-    setIsDeleting(true)
-
-    try {
-      await deleteWorkPermitsType(idToDelete)
-      fetchWorkPermitsTypes()
-      setOpenDeleteDialog(false)
-      setIdToDelete(null)
-      showToast(`${isAr ? 'تمت عملية حذف النوع بنجاح' : 'The type was deleted successfully'}`, 'success')
-    } catch (error) {
-      console.error('Failed to fetch inspection types', error)
-      showToast(
-        `${isAr ? 'فشلت العملية، يرجى التحقق من البيانات أو الاتصال بالخادم' : 'The operation failed, please check the data or connect to the server'}`,
-        'error'
-      )
-    } finally {
-      setIsDeleting(false)
-    }
-  }
-
-  const EditButton = ({ onClick }: { onClick?: () => void }) => (
-    <IconButton onClick={onClick}>
-      <SquarePen size={20} className='text-blue-500 hover:text-blue-700' />
-    </IconButton>
-  )
-
-  const columns = useMemo<ColumnDef<WorkPermitsType, any>[]>(
-    () => [
-      columnHelper.accessor('name', {
-        header: messages['module_2'].workPermits.settings['work-permits-types-list'],
-        cell: ({ row }) => (
-          <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
-            {langValue === 'ar' ? row.original.nameAr : row.original.name}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('isActive', {
-        header: messages['module_2'].settings['inspection-types']['inspection-type-status'],
-        cell: ({ row }) => (
-          <Chip
-            label={
-              row.original.isActive
-                ? messages['module_2'].settings['inspection-types'].active
-                : messages['module_2'].settings['inspection-types']['not-active']
-            }
-            size='small'
-            variant='outlined'
-            color={row.original.isActive ? 'success' : 'error'}
-          />
-        )
-      }),
-      columnHelper.display({
-        id: 'action',
-        header: `${messages['navigation'].actions}`,
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            <OpenDialogOnElementClick
-              element={EditButton}
-              elementProps={{}}
-              dialog={WorkPermitsTypesForm}
-              dialogProps={{
-                mode: 'edit',
-                initialData: row.original,
-                onSuccess: () => fetchWorkPermitsTypes(),
-                showToast
-              }}
-            />
-
-            <IconButton onClick={() => confirmDelete(row.original.id)}>
-              <Trash2 size={22} className='text-red-500' />
-            </IconButton>
-          </div>
-        ),
-        enableSorting: false
-      })
-    ],
-    []
-  )
-
-  const table = useReactTable({
-    data,
-    columns,
-    manualFiltering: true,
-    manualPagination: true,
-    rowCount: totalCount,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
-    state: {
-      rowSelection,
-      globalFilter,
-      pagination
-    },
-
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    onPaginationChange: setPagination,
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
-  })
-
-  //EXPORT PDF
-  const handleExportPDF = async () => {
-    if (!tableRef.current) return
-
-    const canvas = await html2canvas(tableRef.current, {
-      scale: 2
-    })
-
-    const imgData = canvas.toDataURL('image/png')
-
-    const pdf = new jsPDF('p', 'mm', 'a4')
-
-    const pageWidth = 210
-    const pageHeight = 297
-
-    const imgWidth = pageWidth
-    const imgHeight = (canvas.height * imgWidth) / canvas.width
-
-    let heightLeft = imgHeight
-    let position = 0
-
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-    heightLeft -= pageHeight
-
-    //TOO LONNG TABLE
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight
-      pdf.addPage()
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-      heightLeft -= pageHeight
+      return
     }
 
-    pdf.save('table.pdf')
+    fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize, search, statusFilter])
+
+  const handleEdit = (item: WorkPermitType) => {
+    setEditItem(item)
+    setFormOpen(true)
+  }
+
+  const handleAdd = () => {
+    setEditItem(null)
+    setFormOpen(true)
+  }
+
+  const handleFormSuccess = () => {
+    showSnackbar(
+      editItem
+        ? (t?.settings?.types?.editSuccess ?? 'Type updated successfully')
+        : (t?.settings?.types?.addSuccess ?? 'Type created successfully'),
+      'success'
+    )
+    setFormOpen(false)
+    setEditItem(null)
+    fetchData()
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteDialog.item) return
+    setDeleteDialog(d => ({ ...d, deleting: true }))
+    const result = await deleteWorkPermitTypeAction(deleteDialog.item.id)
+
+    setDeleteDialog({ open: false, item: null, deleting: false })
+
+    if (result.success) {
+      showSnackbar(t?.settings?.types?.deleteSuccess ?? 'Type deleted successfully', 'success')
+      fetchData()
+    } else {
+      showSnackbar(result.error || (t?.settings?.types?.deleteFailed ?? 'Delete failed'), 'error')
+    }
   }
 
   return (
-    <Card sx={{ boxShadow: 0, width: '100%' }}>
-      <div className='flex justify-start gap-2 my-2'>
-        <OpenDialogOnElementClick
-          element={Button}
-          elementProps={{
-            ...buttonProps(
-              messages['module_2'].workPermits.settings['add-work-permits-type'],
-              'primary',
-              'contained'
-            ),
-            className: 'h-full min-w-[140px]',
-            startIcon: <Plus size={20} />
-          }}
-          dialog={WorkPermitsTypesForm}
-          dialogProps={{ mode: 'add', onSuccess: () => fetchWorkPermitsTypes(), showToast }}
-        />
-      </div>
-      <CardHeader
-        title={
-          <div className='flex items-center gap-2'>
-            <Tooltip title={langValue === 'ar' ? 'خيارات الفلترة' : 'Filtering Options'}>
-              <Button
-                variant={showFilters ? 'contained' : 'outlined'}
-                color={statusFilter ? 'primary' : 'secondary'}
-                onClick={() => setShowFilters(!showFilters)}
-                startIcon={<Filter size={18} />}
-                size='medium'
-              >
-                {messages.module_2.inspections.table.filter.label}
-              </Button>
-            </Tooltip>
+    <Box sx={{ p: { xs: 2, sm: 3 } }}>
+      {/* Header */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
+        <Box>
+          <Typography variant='h5' fontWeight={700} color='text.primary'>
+            {t?.settings?.types?.listTitle ?? 'Work Permit Types'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+            {t?.settings?.types?.listSubtitle ?? 'Manage work permit types'}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <Tooltip title={t?.list?.title ?? 'Work Permits'}>
+            <Button
+              component='a'
+              href={`/${langValue}/operations-safety/work-permits`}
+              variant='outlined'
+              color='inherit'
+              size='small'
+              startIcon={<i className='ri-file-key-line' />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 36,
+                px: 2,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                '&:hover': { borderColor: 'warning.main', color: 'warning.main', bgcolor: 'warning.lighter' }
+              }}
+            >
+              {t?.list?.title ?? 'Permits'}
+            </Button>
+          </Tooltip>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={handleAdd}
+            sx={{
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-warning-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-warning-mainChannel) / 0.45)' }
+            }}
+          >
+            {t?.settings?.types?.addButton ?? 'Add Type'}
+          </Button>
+        </Box>
+      </Box>
 
-            <Grid size={{ xs: 12, md: 2 }} className='flex gap-2 justify-end'>
-              {statusFilter && (
-                <Button
-                  variant='text'
-                  color='error'
-                  onClick={() => {
-                    setStatusFilter('')
-                  }}
-                  startIcon={<FilterX size={18} />}
-                >
-                  {isAr ? 'مسح' : 'Clear'}
-                </Button>
-              )}
-            </Grid>
-          </div>
-        }
-        sx={{ pb: showFilters ? 2 : 4, px: 1 }}
-        action={
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={messages['module_2'].workPermits.settings['search-placeholder']}
-              className='min-w-[200px]'
-            />
-
-            <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(messages['shared'].Export, 'secondary', 'outlined'),
-                  startIcon: <i className='ri-upload-2-line' />,
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={PrintTableModal}
-                dialogProps={{ tableRef: tableRef }}
-              />
-            </div>
-          </div>
-        }
-      />
-      <Collapse in={showFilters}>
-        <CardContent
+      {/* Filter — confined spaces pattern */}
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 1.5,
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          mb: 2.5,
+          p: 2,
+          borderRadius: '14px',
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper'
+        }}
+      >
+        <Box sx={{ flex: '1 1 200px', minWidth: 160 }}>
+          <Typography
+            variant='caption'
+            fontWeight={600}
+            color='text.secondary'
+            sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+          >
+            {t?.filter?.search ?? 'Search'}
+          </Typography>
+          <DebouncedInput
+            fullWidth
+            placeholder={t?.settings?.types?.searchPlaceholder ?? 'Search types...'}
+            value={search}
+            onChange={v => {
+              setSearch(v)
+              setPage(0)
+            }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='ri-search-line' style={{ fontSize: 15, opacity: 0.45 }} />
+                </InputAdornment>
+              )
+            }}
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                height: 40,
+                borderRadius: '10px',
+                '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+                '&:hover fieldset': { borderColor: 'primary.light' },
+                '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' }
+              },
+              '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 }
+            }}
+          />
+        </Box>
+        <Box sx={{ minWidth: 120 }}>
+          <Typography
+            variant='caption'
+            fontWeight={600}
+            color='text.secondary'
+            sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+          >
+            {t?.filter?.status ?? 'Status'}
+          </Typography>
+          <TextField
+            select
+            fullWidth
+            value={statusFilter}
+            onChange={e => {
+              setStatusFilter(e.target.value)
+              setPage(0)
+            }}
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                height: 40,
+                borderRadius: '10px',
+                '& fieldset': { borderColor: 'divider', borderWidth: '1.5px' },
+                '&:hover fieldset': { borderColor: 'primary.light' },
+                '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' }
+              },
+              '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 }
+            }}
+          >
+            <MenuItem value=''>{t?.settings?.common?.all ?? 'All'}</MenuItem>
+            <MenuItem value='true'>{t?.settings?.common?.active ?? 'Active'}</MenuItem>
+            <MenuItem value='false'>{t?.settings?.common?.inactive ?? 'Inactive'}</MenuItem>
+          </TextField>
+        </Box>
+        <Button
+          variant='outlined'
+          color='inherit'
+          size='small'
+          onClick={fetchData}
+          disabled={loading}
+          startIcon={<i className='ri-refresh-line' />}
           sx={{
-            bgcolor: 'var(--mui-palette-background-default)',
-            mb: 4
+            height: 40,
+            borderRadius: '10px',
+            fontWeight: 600,
+            textTransform: 'none',
+            borderColor: 'divider',
+            minWidth: 0
           }}
         >
-          <Grid container spacing={4} alignItems='flex-end' pt={4}>
-            {/* فلتر الحالة */}
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <TextField
-                select
-                fullWidth
-                label={messages.module_2.inspections.table.filter.status}
-                value={statusFilter}
-                onChange={e => {
-                  setStatusFilter(e.target.value)
-                  setPagination(prev => ({ ...prev, pageIndex: 0 }))
-                }}
-                size='small'
-              >
-                <MenuItem value=''>{messages['shared'].All || 'الكل'}</MenuItem>
-                <MenuItem value='نشط'>{isAr ? 'نشط' : 'Active'}</MenuItem>
-                <MenuItem value='غير نشط'>{isAr ? 'غير نشط' : 'Not Active'}</MenuItem>
-              </TextField>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Collapse>
-      <div className='overflow-x-auto' ref={tableRef}>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='ri-arrow-up-s-line text-xl' />,
-                            desc: <i className='ri-arrow-down-s-line text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {loading ? (
-            [...Array(pagination.pageSize)].map((_, index) => (
-              <tr key={`skeleton-${index}`}>
-                {columns.map((_, colIndex) => (
-                  <td key={`col-${colIndex}`}>
-                    <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
-                  </td>
-                ))}
-              </tr>
-            ))
-          ) : error ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-4'>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                    <i className='ri-error-warning-line text-xl text-[var(--mui-palette-error-main)]' />
-                    <Typography
-                      variant='body2'
-                      sx={{
-                        color: 'error.main',
-                        fontWeight: 500
-                      }}
-                    >
+          <i className='ri-refresh-line' />
+        </Button>
+      </Box>
+
+      {/* Table — confined spaces pattern */}
+      <Card
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}
+      >
+        <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto' }}>
+          <Table sx={{ minWidth: 600 }}>
+            <TableHead>
+              <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.name ?? 'Name'}
+                </TableCell>
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.description ?? 'Description'}
+                </TableCell>
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.order ?? 'Order'}
+                </TableCell>
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.status ?? 'Status'}
+                </TableCell>
+                <TableCell
+                  align='center'
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2,
+                    width: 100
+                  }}
+                >
+                  {t?.settings?.types?.columns?.actions ?? 'Actions'}
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading ? (
+                [...Array(pageSize)].map((_, i) => (
+                  <TableRow key={`sk-${i}`}>
+                    {[...Array(5)].map((_, c) => (
+                      <TableCell key={c}>
+                        <Skeleton variant='text' height={24} />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={5} align='center' sx={{ py: 6 }}>
+                    <Alert severity='error' sx={{ display: 'inline-flex' }}>
                       {error}
+                    </Alert>
+                  </TableCell>
+                </TableRow>
+              ) : data.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} align='center' sx={{ py: 6 }}>
+                    <Typography variant='body2' color='text.secondary'>
+                      {t?.settings?.types?.noTypes ?? 'No types found'}
                     </Typography>
-                  </Box>
-                </td>
-              </tr>
-            </tbody>
-          ) : table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  {messages['shared'].No_data_available}
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        rowsPerPageOptions={[5, 7, 10, 25]}
-        component='div'
-        className='border-t'
-        count={totalCount}
-        rowsPerPage={pagination.pageSize}
-        page={pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
+                  </TableCell>
+                </TableRow>
+              ) : (
+                data.map(item => (
+                  <TableRow key={item.id} hover>
+                    <TableCell sx={{ py: 1.5, px: 2 }}>
+                      <Typography variant='body2' fontWeight={600}>
+                        {isAr && item.nameAr ? item.nameAr : item.name}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 1.5, px: 2 }}>
+                      <Typography variant='caption' color='text.secondary'>
+                        {isAr && item.descriptionAr ? item.descriptionAr : item.description}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 1.5, px: 2 }}>
+                      <Typography variant='body2'>{item.displayOrder}</Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 1.5, px: 2 }}>
+                      <Box
+                        component='span'
+                        sx={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          px: 1.25,
+                          py: 0.25,
+                          borderRadius: '8px',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          ...(item.isActive
+                            ? { color: 'success.dark', bgcolor: 'success.lighter' }
+                            : { color: 'text.secondary', bgcolor: 'action.hover' })
+                        }}
+                      >
+                        {item.isActive
+                          ? (t?.settings?.common?.active ?? 'Active')
+                          : (t?.settings?.common?.inactive ?? 'Inactive')}
+                      </Box>
+                    </TableCell>
+                    <TableCell sx={{ py: 1.5, px: 2 }} align='center'>
+                      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                          <IconButton size='small' color='primary' onClick={() => handleEdit(item)}>
+                            <i className='ri-pencil-line' style={{ fontSize: 15 }} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => setDeleteDialog({ open: true, item, deleting: false })}
+                          >
+                            <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <Divider />
+        <TablePagination
+          component='div'
+          count={totalRows}
+          page={page}
+          onPageChange={(_, p) => setPage(p)}
+          rowsPerPage={pageSize}
+          onRowsPerPageChange={e => {
+            setPageSize(Number(e.target.value))
+            setPage(0)
+          }}
+          rowsPerPageOptions={[5, 10, 25]}
+          labelRowsPerPage={t?.common?.rowsPerPage ?? 'Rows per page'}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${t?.common?.of ?? 'of'} ${count}`}
+          sx={{ borderTop: 0 }}
+        />
+      </Card>
+
+      {/* Add/Edit Form Dialog */}
+      <WorkPermitsTypesForm
+        open={formOpen}
+        setOpen={v => {
+          setFormOpen(v)
+          if (!v) setEditItem(null)
         }}
-        onRowsPerPageChange={e => {
-          table.setPageSize(Number(e.target.value))
-        }}
+        mode={editItem ? 'edit' : 'add'}
+        initialData={editItem}
+        onSuccess={handleFormSuccess}
+        showToast={showSnackbar}
       />
 
+      {/* Delete Confirmation */}
       <Dialog
-        open={openDeleteDialog}
-        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
-        aria-labelledby='delete-dialog-title'
+        open={deleteDialog.open}
+        onClose={() => !deleteDialog.deleting && setDeleteDialog({ open: false, item: null, deleting: false })}
+        maxWidth='xs'
+        fullWidth
+        slotProps={{ paper: { sx: { borderRadius: '16px' } } }}
       >
-        <DialogTitle id='delete-dialog-title'>{messages['module_2'].critical[44]}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t?.settings?.types?.deleteTitle ?? 'Delete Type'}</DialogTitle>
         <DialogContent>
-          <DialogContentText>{messages['module_2'].critical[45]} </DialogContentText>
+          <DialogContentText>
+            {t?.settings?.types?.deleteConfirm ?? 'Are you sure you want to delete this type?'}
+          </DialogContentText>
+          {deleteDialog.item && (
+            <Box
+              sx={{
+                mt: 2,
+                p: 1.5,
+                borderRadius: '10px',
+                bgcolor: 'warning.lighter',
+                border: '1px solid',
+                borderColor: 'warning.light'
+              }}
+            >
+              <Typography variant='body2' color='warning.dark' fontWeight={600}>
+                {isAr && deleteDialog.item.nameAr ? deleteDialog.item.nameAr : deleteDialog.item.name}
+              </Typography>
+            </Box>
+          )}
         </DialogContent>
-        <DialogActions sx={{ pb: 3, px: 3, mt: 1 }}>
-          <Button onClick={() => setOpenDeleteDialog(false)} disabled={isDeleting} variant='outlined' color='secondary'>
-            {messages['module_2'].critical[46]}{' '}
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button
+            variant='outlined'
+            onClick={() => setDeleteDialog({ open: false, item: null, deleting: false })}
+            disabled={deleteDialog.deleting}
+            sx={{ borderRadius: '10px' }}
+          >
+            {t?.settings?.common?.cancel ?? 'Cancel'}
           </Button>
           <Button
-            onClick={handleDeleteInspectionType}
-            disabled={isDeleting}
             variant='contained'
             color='error'
-            autoFocus
-            startIcon={isDeleting ? <CircularProgress size={20} color='inherit' /> : <Trash2 size={18} />}
+            onClick={handleDeleteConfirm}
+            disabled={deleteDialog.deleting}
+            startIcon={deleteDialog.deleting ? <CircularProgress size={14} color='inherit' /> : undefined}
+            sx={{ borderRadius: '10px' }}
           >
-            {isDeleting ? messages['module_2'].critical[48] : messages['module_2'].critical[47]}
+            {deleteDialog.deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
           </Button>
         </DialogActions>
       </Dialog>
 
-      {ToastElement}
-    </Card>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          sx={{ borderRadius: '12px' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
   )
 }
 

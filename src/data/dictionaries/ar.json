@@ -129,8 +129,11 @@
     },
     "module2_title": "إدارة العمليات والسلامة الميدانية",
     "module2_services": {
+      "work-permit": "تصريح العمل",
       "work-permits": "إدارة تصاريح العمل",
       "work-permits-list": "تصاريح العمل",
+      "work-permits-templates": "نماذج تصاريح العمل",
+      "work-permits-types": "أنواع تصاريح العمل",
       "work-permits-settings": "إعدادات تصاريح العمل",
       "inspection": "التفتيش",
       "inspections-list": "قائمة التفتيش",
@@ -8235,6 +8238,351 @@
       "safetySupervisorRequired": "مشرف السلامة مطلوب",
       "startDateRequired": "تاريخ البداية مطلوب",
       "endDateRequired": "تاريخ النهاية مطلوب"
+    }
+  },
+  "workPermitModule": {
+    "common": {
+      "loading": "جار التحميل...",
+      "saving": "جار الحفظ...",
+      "deleting": "جار الحذف...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
+      "view": "عرض",
+      "refresh": "تحديث",
+      "noResults": "لا توجد نتائج",
+      "unexpectedError": "حدث خطأ غير متوقع",
+      "rowsPerPage": "عدد الصفوف:",
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا",
+      "required": "مطلوب",
+      "optional": "اختياري"
+    },
+    "list": {
+      "title": "تصاريح العمل",
+        "subtitle": "إدارة تصاريح العمل",
+        "newPermit": "تصريح جديد",
+        "templates": "القوالب",
+        "types": "الأنواع",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل معايير البحث",
+        "noPermits": "لا توجد تصاريح عمل",
+        "noPermitsHint": "أنشئ أول تصريح عمل للبدء",
+        "createFirst": "إنشاء تصريح جديد"
+      },
+      "snackbar": {
+        "deleteSuccess": "تم حذف التصريح بنجاح",
+        "deleteFailed": "فشل حذف التصريح",
+        "createSuccess": "تم إنشاء التصريح بنجاح"
+      }
+    },
+    "table": {
+      "columns": {
+        "permitNumber": "رقم التصريح",
+        "template": "القالب",
+        "location": "الموقع",
+        "executor": "المنفذ",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد تصاريح"
+    },
+    "filter": {
+      "label": "تصفية",
+      "clearAll": "مسح الكل",
+      "search": "بحث",
+      "searchPlaceholder": "بحث في التصاريح...",
+      "status": "الحالة",
+      "allStatuses": "جميع الحالات",
+      "executor": "المنفذ",
+      "allExecutors": "جميع المنفذين",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ"
+    },
+    "status": {
+      "draft": "مسودة",
+      "pending": "قيد المراجعة",
+      "approved": "معتمد",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "closed": "مغلق",
+      "all": "الكل"
+    },
+    "workflow": {
+      "title": "إجراءات سير العمل",
+      "nextAction": "التالي:",
+      "allDone": "اكتمل الكل",
+      "groupSupervisorInfo": "تسجيل موافقة مشرف المجموعة لا يؤثر على تقدم التصريح.",
+      "signGroupSupervisor": "توقيع مشرف المجموعة",
+      "approveSupervisor": "موافقة المشرف",
+      "approveSafetyManager": "موافقة مدير السلامة",
+      "startWork": "بدء العمل",
+      "completeWork": "إكمال العمل",
+      "closePermit": "إغلاق التصريح"
+    },
+    "form": {
+      "createTitle": "إنشاء تصريح عمل",
+      "createSubtitle": "تعبئة معلومات التصريح",
+      "sections": {
+        "templateTitle": "اختيار القالب",
+        "templateSubtitle": "اختيار قالب التصريح",
+        "locationTitle": "الموقع",
+        "locationSubtitle": "اختيار الموقع والقسم",
+        "durationTitle": "المدة",
+        "durationSubtitle": "تحديد فترة صلاحية التصريح",
+        "assignmentTitle": "معلومات التعيين",
+        "assignmentSubtitle": "تعيين الأشخاص المسؤولين",
+        "workersTitle": "العمال",
+        "workersSubtitle": "اختيار العمال لتعيينهم في هذا التصريح"
+      },
+      "fields": {
+        "template": "القالب",
+        "site": "الموقع",
+        "department": "القسم",
+        "locationEn": "الموقع (إنجليزي)",
+        "locationAr": "الموقع (عربي)",
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "executor": "المنفذ",
+        "safetySupervisor": "مشرف السلامة",
+        "deptHead": "رئيس القسم",
+        "groupSupervisor": "مشرف المجموعة",
+        "workers": "العمال"
+      },
+      "actions": {
+        "create": "إنشاء",
+        "creating": "جار الإنشاء...",
+        "cancel": "إلغاء",
+        "back": "رجوع",
+        "next": "التالي"
+      },
+      "errors": {
+        "createFailed": "فشل إنشاء التصريح",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "requirements": "المتطلبات",
+        "workers": "العمال",
+        "timeline": "الجدول الزمني"
+      },
+      "overview": {
+        "title": "تفاصيل التصريح",
+        "fields": {
+          "permitNumber": "رقم التصريح",
+          "template": "القالب",
+          "location": "الموقع",
+          "executor": "المنفذ",
+          "safetySupervisor": "مشرف السلامة",
+          "deptHead": "رئيس القسم",
+          "groupSupervisor": "مشرف المجموعة",
+          "createdBy": "تم الإنشاء بواسطة",
+          "created": "تاريخ الإنشاء",
+          "status": "الحالة",
+          "startDate": "تاريخ البداية",
+          "endDate": "تاريخ النهاية"
+        }
+      },
+      "timeline": {
+        "title": "الجدول الزمني",
+        "subtitle": "أحداث دورة حياة التصريح",
+        "permitCreated": "تم إنشاء التصريح",
+        "permitCreatedDesc": "تم إنشاء التصريح",
+        "deptHeadSigned": "توقيع رئيس القسم",
+        "deptHeadSignedDesc": "وقع رئيس القسم على التصريح",
+        "groupSupervisorSigned": "توقيع مشرف المجموعة",
+        "groupSupervisorSignedDesc": "أقر مشرف المجموعة",
+        "safetySupervisorSigned": "توقيع مشرف السلامة",
+        "safetySupervisorSignedDesc": "وقع مشرف السلامة على التصريح",
+        "workStarted": "بدء العمل",
+        "workStartedDesc": "بدأ العمل في الموقع",
+        "executorCompleted": "إنجاز المنفذ",
+        "executorCompletedDesc": "أكمل المنفذ العمل",
+        "safetyManagerSigned": "إغلاق مدير السلامة",
+        "safetyManagerSignedDesc": "أغلق مدير السلامة التصريح",
+        "empty": "قيد الانتظار"
+      },
+      "notFound": "التصريح غير موجود",
+      "noWorkers": "لا يوجد عمال معينون",
+      "noRequirements": "لا توجد متطلبات محددة"
+    },
+    "requirements": {
+      "title": "متطلبات السلامة",
+      "subtitle": "تأكيد إنجاز متطلبات السلامة",
+      "columns": {
+        "category": "التصنيف",
+        "name": "الاسم",
+        "status": "الحالة",
+        "note": "ملاحظة"
+      },
+      "status": {
+        "checked": "تم",
+        "unchecked": "لم يتم"
+      },
+      "actions": {
+        "check": "تأكيد",
+        "uncheck": "إلغاء"
+      }
+    },
+    "signDialog": {
+      "title": "توقيع التصريح",
+      "prompt": "يرجى التأكيد للمتابعة",
+      "signatureRequired": "التوقيع مطلوب",
+      "submitting": "جار الإرسال...",
+      "cancel": "إلغاء",
+      "confirm": "تأكيد",
+      "success": "تمت العملية بنجاح",
+      "failed": "فشلت العملية"
+    },
+    "validation": {
+      "required": "مطلوب",
+      "nameRequired": "الاسم (إنجليزي) مطلوب",
+      "nameArRequired": "الاسم (عربي) مطلوب",
+      "templateRequired": "القالب مطلوب",
+      "locationRequired": "الموقع مطلوب",
+      "siteRequired": "الموقع مطلوب",
+      "departmentRequired": "القسم مطلوب",
+      "executorRequired": "المنفذ مطلوب",
+      "startDateRequired": "تاريخ البداية مطلوب",
+      "endDateRequired": "تاريخ النهاية مطلوب",
+      "displayOrderMin": "يجب أن يكون 1 أو أكثر"
+    },
+    "settings": {
+      "types": {
+        "pageTitle": "إدارة أنواع تصاريح العمل",
+        "listTitle": "أنواع تصاريح العمل",
+        "listSubtitle": "إدارة تعريفات أنواع التصاريح",
+        "addTitle": "إضافة نوع تصريح عمل",
+        "editTitle": "تعديل نوع تصريح عمل",
+        "addSuccess": "تمت إضافة النوع بنجاح",
+        "editSuccess": "تم تعديل النوع بنجاح",
+        "deleteTitle": "حذف النوع",
+        "deleteConfirm": "هل أنت متأكد من حذف هذا النوع؟",
+        "deleteSuccess": "تم حذف النوع بنجاح",
+        "deleteFailed": "فشل حذف النوع",
+        "addButton": "إضافة نوع",
+        "searchPlaceholder": "ابحث في الأنواع...",
+        "noTypes": "لا توجد أنواع",
+        "loadError": "فشل تحميل الأنواع",
+        "columns": {
+          "name": "الاسم",
+          "description": "الوصف",
+          "order": "ترتيب العرض",
+          "status": "الحالة",
+          "actions": "الإجراءات"
+        },
+        "sections": {
+          "basicInfoTitle": "المعلومات الأساسية",
+          "basicInfoSubtitle": "أدخل اسم النوع بكلتا اللغتين",
+          "detailsTitle": "التفاصيل والإعدادات",
+          "detailsSubtitle": "الوصف وإعدادات العرض"
+        },
+        "fields": {
+          "nameAr": "الاسم (عربي)",
+          "nameEn": "الاسم (إنجليزي)",
+          "descriptionAr": "الوصف (عربي)",
+          "descriptionEn": "الوصف (إنجليزي)",
+          "displayOrder": "ترتيب العرض",
+          "isActive": "الحالة"
+        }
+      },
+      "templates": {
+        "pageTitle": "إدارة نماذج تصاريح العمل",
+        "listTitle": "نماذج تصاريح العمل",
+        "listSubtitle": "إدارة تعريفات نماذج التصاريح",
+        "addTitle": "إضافة نموذج تصريح عمل",
+        "editTitle": "تعديل نموذج تصريح عمل",
+        "addSuccess": "تمت إضافة النموذج بنجاح",
+        "editSuccess": "تم تعديل النموذج بنجاح",
+        "deleteTitle": "حذف النموذج",
+        "deleteConfirm": "هل أنت متأكد من حذف هذا النموذج؟",
+        "deleteSuccess": "تم حذف النموذج بنجاح",
+        "deleteFailed": "فشل حذف النموذج",
+        "addButton": "إضافة نموذج",
+        "searchPlaceholder": "ابحث في النماذج...",
+        "noTemplates": "لا توجد نماذج",
+        "loadError": "فشل تحميل النماذج",
+        "columns": {
+          "name": "الاسم",
+          "permitTypes": "أنواع التصاريح",
+          "requirements": "المتطلبات",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء",
+          "actions": "الإجراءات"
+        },
+        "sections": {
+          "basicInfoTitle": "المعلومات الأساسية",
+          "basicInfoSubtitle": "أدخل اسم النموذج ووصفه بكلتا اللغتين",
+          "permitTypesTitle": "أنواع التصاريح",
+          "permitTypesSubtitle": "ربط هذا النموذج بنوع تصريح واحد أو أكثر",
+          "requirementsTitle": "متطلبات السلامة",
+          "requirementsSubtitle": "تحديد بنود قائمة التحقق للنموذج"
+        },
+        "fields": {
+          "nameAr": "الاسم (عربي)",
+          "nameEn": "الاسم (إنجليزي)",
+          "descriptionAr": "الوصف (عربي)",
+          "descriptionEn": "الوصف (إنجليزي)",
+          "permitTypes": "أنواع التصاريح",
+          "isActive": "الحالة"
+        },
+        "requirements": {
+          "addRow": "إضافة متطلب",
+          "removeRow": "حذف",
+          "categoryEn": "التصنيف (إنجليزي)",
+          "categoryAr": "التصنيف (عربي)",
+          "nameEn": "الاسم (إنجليزي)",
+          "nameAr": "الاسم (عربي)",
+          "displayOrder": "الترتيب",
+          "noRequirements": "لم تتم إضافة متطلبات بعد",
+          "addFirst": "أضف أول متطلب"
+        },
+        "formData": {
+          "sectionTitle": "بيانات نموذج السلامة",
+          "sectionSubtitle": "بيانات منظمة خاصة بنوع التصريح: معدات الوقاية، مستويات الغازات، المخاطر، وشروط الدخول",
+          "ppeLabel": "معدات الوقاية الشخصية المطلوبة",
+          "ppePlaceholder": "اكتب معدة الوقاية واضغط Enter للإضافة",
+          "oxygenLevel": "مستوى الأكسجين",
+          "flammableGas": "حد الغاز القابل للاشتعال",
+          "toxicGas": "حد الغاز السام",
+          "weldingType": "نوع اللحام",
+          "gasType": "نوع الغاز",
+          "fireWatchRequired": "مطلوب مراقبة الحريق",
+          "hazardsLabel": "المخاطر",
+          "addHazard": "إضافة خطر",
+          "hazardName": "الخطر",
+          "hazardSource": "المصدر",
+          "hazardSeverity": "الخطورة",
+          "hazardControl": "الإجراء الوقائي",
+          "entryConditionsLabel": "شروط الدخول",
+          "addCondition": "إضافة شرط",
+          "conditionLabel": "الشرط",
+          "conditionValue": "القيمة",
+          "severity_critical": "حرج",
+          "severity_high": "مرتفع",
+          "severity_medium": "متوسط",
+          "severity_low": "منخفض",
+          "severity_negligible": "ضئيل"
+        }
+      },
+      "common": {
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "all": "الكل",
+        "save": "حفظ",
+        "saving": "جار الحفظ...",
+        "cancel": "إلغاء",
+        "back": "رجوع",
+        "next": "التالي",
+        "operationFailed": "فشلت العملية، يرجى المحاولة مرة أخرى",
+        "backToPermits": "العودة للتصاريح"
+      }
     }
   },
   "spi": {

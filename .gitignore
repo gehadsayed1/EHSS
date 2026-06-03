@@ -51,3 +51,6 @@ README_AUDITS_PLAN.md
 # IDE and editor files
 .kiro/
 .vscode/settings.json
+
+# OpenCode agent configuration (team-specific)
+.opencode/

@@ -91,8 +91,9 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['operations-safety/audits', 'Audits', 'التدقيق'],
 
   // Operations Safety — Work Permits
-  ['operations-safety/work-permits-settings', 'Work Permit Settings', 'إعدادات تصاريح العمل'],
   ['operations-safety/work-permits', 'Work Permits', 'تصاريح العمل'],
+  ['work-permits/templates', 'Work Permit Templates', 'قوالب تصاريح العمل'],
+  ['work-permits/types', 'Work Permit Types', 'أنواع تصاريح العمل'],
 
   // Incidents
   ['incidents/dashboard', 'Incidents Dashboard', 'لوحة تحكم الحوادث'],

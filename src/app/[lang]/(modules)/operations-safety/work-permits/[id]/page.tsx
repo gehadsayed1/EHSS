@@ -1,0 +1,38 @@
+import { notFound } from 'next/navigation'
+import DictionaryProvider from '@/contexts/DictionaryContext'
+import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
+import WorkPermitDetail from '@/views/smss/module2/work-permits/detail/WorkPermitDetail'
+import { fetchWorkPermitById } from '@/server/queries/workPermitsQueries'
+import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
+import { getDictionary } from '@/utils/getDictionary'
+
+type Props = {
+  params: Promise<{ lang: string; id: string }>
+}
+
+export default async function WorkPermitDetailPage({ params }: Props) {
+  const { lang, id } = await params
+
+  const [dictionary, permitData, usersResult, departmentsResult] = await Promise.allSettled([
+    getDictionary(lang as 'ar' | 'en'),
+    fetchWorkPermitById(id),
+    fetchUsers(),
+    fetchDepartments()
+  ])
+
+  if (permitData.status === 'rejected') {
+    notFound()
+  }
+
+  return (
+    <DictionaryProvider dictionary={dictionary.status === 'fulfilled' ? dictionary.value : ({} as any)}>
+      <LocaleProvider locale={lang as 'ar' | 'en'}>
+        <WorkPermitDetail
+          initialPermit={permitData.value}
+          ssrUsers={usersResult.status === 'fulfilled' ? usersResult.value : []}
+          ssrDepartments={departmentsResult.status === 'fulfilled' ? departmentsResult.value : []}
+        />
+      </LocaleProvider>
+    </DictionaryProvider>
+  )
+}
