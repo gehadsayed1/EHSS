@@ -163,7 +163,10 @@
       "evacuation-team-assignments": "تعيينات الفريق",
       "evacuation-templates": "قوالب الإخلاء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
-      "employee_observations": "مرئيات ومشاركات العاملين",
+      "employee_observations": "مشاركات العاملين",
+      "observation-dashboard": "لوحة الرصد",
+      "tasks": "المهام",
+      "task-dashboard": "لوحة تحكم المهام",
       "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين",
       "settings": "إعدادات أنواع و قوائم التفتيش",
       "inspections-statistics": "إحصائيات التفتيش"
@@ -213,6 +216,10 @@
       "expired": "منتهية",
       "expiring_soon": "قريبة من الانتهاء"
     },
+    "observation": "الرصد",
+    "observation-dashboard": "لوحة الرصد",
+    "tasks": "المهام",
+    "task-dashboard": "لوحة تحكم المهام",
     "operationsSafety": "إدارة العمليات والسلامة",
     "incidentsAndInvestigation": "الحوادث والتحقيق",
     "incidentList": "قائمة الحوادث",
@@ -5225,6 +5232,230 @@
       "liHigh": "LI > 3 — خطر مرتفع"
     }
   },
+  "observationModule": {
+    "common": {
+      "loading": "جارٍ التحميل...",
+      "saving": "جارٍ الحفظ...",
+      "deleting": "جارٍ الحذف...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
+      "view": "عرض",
+      "refresh": "تحديث",
+      "noResults": "لا توجد نتائج",
+      "unexpectedError": "حدث خطأ غير متوقع",
+      "rowsPerPage": "عدد الصفوف",
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا",
+      "required": "إلزامي",
+      "optional": "اختياري"
+    },
+    "list": {
+      "title": "مشاركات العاملين",
+      "subtitle": "إدارة بلاغات السلامة والملاحظات والاقتراحات من الموظفين",
+      "newObservation": "بلاغ جديد",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل معايير البحث أو التصفية",
+        "noObservations": "لا توجد بلاغات بعد",
+        "noObservationsHint": "لم يقدم الموظفون أي بلاغات بعد",
+        "createFirst": "إنشاء بلاغ جديد"
+      },
+      "snackbar": {
+        "deleteSuccess": "تم حذف البلاغ بنجاح",
+        "deleteFailed": "فشل حذف البلاغ",
+        "createSuccess": "تم إنشاء البلاغ بنجاح"
+      }
+    },
+    "table": {
+      "columns": {
+        "observationNumber": "الرقم",
+        "type": "النوع",
+        "location": "الموقع",
+        "reporter": "المبلغ",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد بلاغات"
+    },
+    "filter": {
+      "label": "تصفية",
+      "clearAll": "مسح الكل",
+      "search": "بحث",
+      "searchPlaceholder": "بحث في البلاغات...",
+      "status": "الحالة",
+      "allStatuses": "جميع الحالات",
+      "type": "النوع",
+      "allTypes": "جميع الأنواع",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "chips": {
+        "search": "بحث",
+        "status": "الحالة",
+        "type": "النوع",
+        "from": "من",
+        "to": "إلى"
+      }
+    },
+    "status": {
+      "new": "جديد",
+      "inProgress": "قيد المعالجة",
+      "completed": "تم التنفيذ",
+      "closed": "مغلق",
+      "all": "جميع الحالات"
+    },
+    "observationTypes": {
+      "hazard": "خطر",
+      "incident": "حادث",
+      "complaint": "شكوى",
+      "suggestion": "اقتراح",
+      "question": "تساؤل",
+      "general": "ملاحظة عامة"
+    },
+    "workflow": {
+      "review": "مراجعة",
+      "complete": "تنفيذ",
+      "close": "إغلاق",
+      "edit": "تعديل",
+      "delete": "حذف"
+    },
+    "form": {
+      "createTitle": "بلاغ جديد",
+      "createSubtitle": "الإبلاغ عن خطر أو حادث أو اقتراح أو ملاحظة",
+      "sections": {
+        "typeSection": "نوع البلاغ",
+        "typeSubtitle": "اختر نوع البلاغ الذي تريد الإبلاغ عنه",
+        "locationSection": "الموقع",
+        "locationSubtitle": "اختر القسم والموقع الذي حدث فيه ذلك",
+        "descriptionSection": "الوصف",
+        "descriptionSubtitle": "قدم تفاصيل عن هذا البلاغ",
+        "signatureSection": "توقيع المبلغ",
+        "signatureSubtitle": "وقع لتأكيد صحة هذا البلاغ"
+      },
+      "fields": {
+        "observationType": "نوع البلاغ",
+        "department": "القسم",
+        "site": "الموقع",
+        "description": "الوصف (بالعربية)",
+        "descriptionAr": "الوصف (بالإنجليزية)",
+        "reporterSignature": "التوقيع"
+      },
+      "actions": {
+        "create": "إرسال البلاغ",
+        "creating": "جارٍ الإرسال...",
+        "cancel": "إلغاء"
+      },
+      "errors": {
+        "createFailed": "فشل إنشاء البلاغ",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "timeline": "الجدول الزمني",
+        "attachments": "المرفقات"
+      },
+      "overview": {
+        "title": "تفاصيل البلاغ",
+        "fields": {
+          "observationNumber": "رقم البلاغ",
+          "type": "النوع",
+          "location": "الموقع",
+          "reporter": "المبلغ",
+          "description": "الوصف",
+          "createdDate": "تاريخ التقديم",
+          "status": "الحالة"
+        },
+        "reviewSection": "المراجعة والتعيين",
+        "assignedTo": "مسند إلى",
+        "assignedDepartment": "الإدارة المسؤولة",
+        "correctiveAction": "الإجراء التصحيحي",
+        "dueDate": "تاريخ الاستحقاق",
+        "reviewerNotes": "ملاحظات المراجع",
+        "completionSection": "الإنجاز",
+        "completedBy": "تم بواسطة",
+        "completedAt": "تاريخ الإنجاز",
+        "closeSection": "الإغلاق",
+        "closedBy": "أغلق بواسطة",
+        "closedAt": "تاريخ الإغلاق"
+      },
+      "timeline": {
+        "title": "الجدول الزمني",
+        "subtitle": "تتبع جميع الإجراءات التي تمت على هذا البلاغ",
+        "observationCreated": "تم إنشاء البلاغ",
+        "observationCreatedDesc": "تم تقديم البلاغ {number} بواسطة {name}",
+        "reviewed": "تمت المراجعة والتعيين",
+        "reviewedDesc": "تمت مراجعة البلاغ وتعيينه إلى {name}",
+        "completed": "تم تنفيذ الإجراء التصحيحي",
+        "completedDesc": "تم تنفيذ الإجراء التصحيحي بواسطة {name}",
+        "closed": "تم إغلاق البلاغ",
+        "closedDesc": "تم إغلاق البلاغ بواسطة {name}",
+        "empty": "لا توجد أنشطة مسجلة بعد"
+      },
+      "attachments": {
+        "title": "المرفقات",
+        "subtitle": "الصور والفيديوهات والمستندات المرفوعة",
+        "upload": "رفع ملف",
+        "empty": "لا توجد مرفقات بعد",
+        "deleteSuccess": "تم حذف المرفق بنجاح",
+        "deleteFailed": "فشل حذف المرفق"
+      },
+      "notFound": "البلاغ غير موجود"
+    },
+    "review": {
+      "dialogTitle": "مراجعة البلاغ",
+      "signaturePrompt": "وقع لتأكيد المراجعة",
+      "signatureRequired": "التوقيع مطلوب",
+      "fields": {
+        "urgency": "مستوى الاستعجال",
+        "assignedTo": "تعيين إلى",
+        "assignedDepartment": "تعيين الإدارة",
+        "dueDate": "تاريخ الاستحقاق",
+        "correctiveAction": "الإجراء التصحيحي (بالعربية)",
+        "correctiveActionAr": "الإجراء التصحيحي (بالإنجليزية)",
+        "reviewerNotes": "ملاحظات المراجع",
+        "decision": "القرار",
+        "rejectionReason": "سبب الرفض"
+      },
+      "approve": "اعتماد وتعيين",
+      "reject": "رفض",
+      "submitting": "جارٍ الإرسال...",
+      "success": "تمت مراجعة البلاغ بنجاح",
+      "failed": "فشلت مراجعة البلاغ",
+      "cancel": "إلغاء"
+    },
+    "complete": {
+      "dialogTitle": "تنفيذ الإجراء التصحيحي",
+      "signaturePrompt": "وقع لتأكيد تنفيذ الإجراء التصحيحي",
+      "signatureRequired": "التوقيع مطلوب",
+      "completing": "جارٍ التنفيذ...",
+      "success": "تم تنفيذ البلاغ بنجاح",
+      "failed": "فشل تنفيذ البلاغ",
+      "cancel": "إلغاء"
+    },
+    "closeDialog": {
+      "dialogTitle": "إغلاق البلاغ",
+      "signaturePrompt": "وقع لتأكيد إغلاق هذا البلاغ",
+      "signatureRequired": "التوقيع مطلوب",
+      "closing": "جارٍ الإغلاق...",
+      "success": "تم إغلاق البلاغ بنجاح",
+      "failed": "فشل إغلاق البلاغ",
+      "cancel": "إلغاء"
+    },
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "typeRequired": "نوع البلاغ مطلوب",
+      "locationRequired": "الموقع مطلوب",
+      "descriptionRequired": "الوصف مطلوب",
+      "signatureRequired": "التوقيع مطلوب",
+      "correctiveActionRequired": "الإجراء التصحيحي مطلوب",
+      "assignedToRequired": "التعيين إلى مطلوب"
+    }
+  },
   "reports": {
     "common": {
       "noResults": "لا توجد نتائج",
@@ -8667,5 +8898,226 @@
     "toDate": "إلى تاريخ",
     "hoursPerDay": "ساعة/يوم",
     "calculated": "محسوب"
+  },
+  "taskModule": {
+    "common": {
+      "loading": "جاري التحميل...",
+      "saving": "جاري الحفظ...",
+      "deleting": "جاري الحذف...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "add": "إضافة",
+      "view": "عرض",
+      "refresh": "تحديث",
+      "noResults": "لا توجد نتائج",
+      "unexpectedError": "حدث خطأ غير متوقع",
+      "rowsPerPage": "عدد الصفوف",
+      "of": "من",
+      "yes": "نعم",
+      "no": "لا",
+      "required": "مطلوب",
+      "optional": "اختياري"
+    },
+    "list": {
+      "title": "المهام",
+      "subtitle": "إدارة ومتابعة وإكمال مهام السلامة عبر جميع الوحدات",
+      "newTask": "مهمة جديدة",
+      "empty": {
+        "noResults": "لا توجد نتائج",
+        "noResultsHint": "حاول تعديل معايير البحث أو التصفية",
+        "noTasks": "لا توجد مهام بعد",
+        "noTasksHint": "لم يتم إنشاء أي مهام بعد. قم بإنشاء واحدة للبدء.",
+        "createFirst": "إنشاء مهمة جديدة"
+      },
+      "snackbar": {
+        "deleteSuccess": "تم حذف المهمة بنجاح",
+        "deleteFailed": "فشل حذف المهمة",
+        "createSuccess": "تم إنشاء المهمة بنجاح"
+      }
+    },
+    "table": {
+      "columns": {
+        "taskNumber": "#",
+        "title": "العنوان",
+        "source": "المصدر",
+        "location": "الموقع",
+        "assignedTo": "مسندة إلى",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "empty": "لا توجد مهام"
+    },
+    "filter": {
+      "label": "تصفية",
+      "clearAll": "مسح الكل",
+      "search": "بحث",
+      "searchPlaceholder": "ابحث عن مهام...",
+      "status": "الحالة",
+      "allStatuses": "جميع الحالات",
+      "source": "المصدر",
+      "allSources": "جميع المصادر",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "chips": {
+        "search": "بحث",
+        "status": "الحالة",
+        "source": "المصدر",
+        "from": "من",
+        "to": "إلى"
+      }
+    },
+    "status": {
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتملة",
+      "approved": "معتمدة",
+      "overdue": "متأخرة",
+      "all": "جميع الحالات"
+    },
+    "sources": {
+      "manual": "يدوي",
+      "inspection": "تفتيش",
+      "audit": "تدقيق",
+      "environmental": "بيئي",
+      "observation": "ملاحظة",
+      "confinedSpace": "مكان محصور",
+      "equipment": "معدات"
+    },
+    "workflow": {
+      "review": "مراجعة وتعيين",
+      "complete": "إكمال",
+      "approve": "اعتماد",
+      "edit": "تعديل",
+      "delete": "حذف"
+    },
+    "form": {
+      "createTitle": "مهمة جديدة",
+      "createSubtitle": "إنشاء مهمة سلامة جديدة مع الوصف والأولوية وتاريخ الاستحقاق",
+      "sections": {
+        "titleSection": "عنوان المهمة",
+        "titleSubtitle": "أدخل عنواناً واضحاً للمهمة باللغتين",
+        "sourceSection": "مصدر المهمة",
+        "sourceSubtitle": "اختر مصدر المهمة",
+        "locationSection": "الموقع",
+        "locationSubtitle": "اختر القسم والموقع لهذه المهمة",
+        "descriptionSection": "الوصف",
+        "descriptionSubtitle": "قدم تفاصيل المهمة باللغتين"
+      },
+      "fields": {
+        "title": "العنوان (إنجليزي)",
+        "titleAr": "العنوان (عربي)",
+        "source": "المصدر",
+        "department": "القسم",
+        "site": "الموقع",
+        "description": "الوصف (إنجليزي)",
+        "descriptionAr": "الوصف (عربي)",
+        "priority": "الأولوية",
+        "dueDate": "تاريخ الاستحقاق"
+      },
+      "actions": {
+        "create": "إنشاء مهمة",
+        "creating": "جاري الإنشاء...",
+        "cancel": "إلغاء"
+      },
+      "errors": {
+        "createFailed": "فشل إنشاء المهمة",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "نظرة عامة",
+        "timeline": "الجدول الزمني",
+        "attachments": "المرفقات"
+      },
+      "overview": {
+        "title": "تفاصيل المهمة",
+        "fields": {
+          "taskNumber": "رقم المهمة",
+          "title": "العنوان",
+          "source": "المصدر",
+          "location": "الموقع",
+          "assignedTo": "مسندة إلى",
+          "description": "الوصف",
+          "createdDate": "تاريخ الإنشاء",
+          "status": "الحالة",
+          "priority": "الأولوية",
+          "dueDate": "تاريخ الاستحقاق"
+        },
+        "reviewSection": "المراجعة والتعيين",
+        "assignedDepartment": "القسم المسند",
+        "completionSection": "الإكمال",
+        "completedBy": "أكمل بواسطة",
+        "completedAt": "تاريخ الإكمال",
+        "approveSection": "الاعتماد",
+        "approvedBy": "اعتمد بواسطة",
+        "approvedAt": "تاريخ الاعتماد",
+        "reviewerNotes": "ملاحظات المراجع"
+      },
+      "timeline": {
+        "title": "الجدول الزمني",
+        "subtitle": "تتبع جميع الإجراءات المنفذة على هذه المهمة",
+        "taskCreated": "تم إنشاء المهمة",
+        "taskCreatedDesc": "تم إنشاء المهمة {number} بواسطة {name}",
+        "reviewed": "تمت المراجعة والتعيين",
+        "reviewedDesc": "تمت مراجعة المهمة وتعيينها إلى {name}",
+        "completed": "مكتملة",
+        "completedDesc": "أكمل المهمة {name}",
+        "approved": "معتمدة",
+        "approvedDesc": "اعتمد المهمة {name}",
+        "empty": "لا توجد أنشطة مسجلة بعد"
+      },
+      "attachments": {
+        "title": "المرفقات",
+        "subtitle": "الصور والفيديوهات والمستندات المرفوعة",
+        "upload": "رفع ملف",
+        "empty": "لا توجد مرفقات بعد",
+        "deleteSuccess": "تم حذف المرفق بنجاح",
+        "deleteFailed": "فشل حذف المرفق"
+      },
+      "notFound": "المهمة غير موجودة"
+    },
+    "review": {
+      "dialogTitle": "مراجعة وتعيين المهمة",
+      "fields": {
+        "assignedTo": "تعيين إلى",
+        "assignedDepartment": "تعيين القسم",
+        "dueDate": "تاريخ الاستحقاق",
+        "reviewerNotes": "ملاحظات المراجع",
+        "priority": "الأولوية"
+      },
+      "submitting": "جاري الإرسال...",
+      "success": "تمت مراجعة المهمة بنجاح",
+      "failed": "فشلت مراجعة المهمة",
+      "cancel": "إلغاء"
+    },
+    "complete": {
+      "dialogTitle": "إكمال المهمة",
+      "signaturePrompt": "وقع لتأكيد إكمال هذه المهمة",
+      "signatureRequired": "التوقيع مطلوب",
+      "completing": "جاري الإكمال...",
+      "success": "تم إكمال المهمة بنجاح",
+      "failed": "فشل إكمال المهمة",
+      "cancel": "إلغاء"
+    },
+    "approveDialog": {
+      "dialogTitle": "اعتماد المهمة",
+      "signaturePrompt": "وقع لاعتماد هذه المهمة المكتملة",
+      "signatureRequired": "التوقيع مطلوب",
+      "approving": "جاري الاعتماد...",
+      "success": "تم اعتماد المهمة بنجاح",
+      "failed": "فشل اعتماد المهمة",
+      "cancel": "إلغاء"
+    },
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "titleRequired": "العنوان مطلوب",
+      "sourceRequired": "المصدر مطلوب",
+      "locationRequired": "الموقع مطلوب",
+      "descriptionRequired": "الوصف مطلوب",
+      "signatureRequired": "التوقيع مطلوب",
+      "assignedToRequired": "المسند إليه مطلوب"
+    }
   }
 }

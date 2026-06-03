@@ -167,11 +167,26 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
               href: '/operations-safety/equipment-safety'
             },
-            {
-              label:
-                (dictionary['navigation'] as any)?.module2_services.employee_observations || 'Employee Observations',
-              href: '/operations-safety/employee-observations'
-            },
+              {
+                label: (dictionary['navigation'] as any)?.observation || 'Observation',
+                icon: 'ri-eye-line',
+                children: [
+                  {
+                    label:
+                      (dictionary['navigation'] as any)?.module2_services.employee_observations ||
+                      'Employee Observations',
+                    href: '/observation',
+                    icon: 'ri-list-check'
+                  },
+                  {
+                    label:
+                      (dictionary['navigation'] as any)?.module2_services['observation-dashboard'] ||
+                      'Observation Dashboard',
+                    href: '/observation/dashboard',
+                    icon: 'ri-dashboard-line'
+                  }
+                ]
+              },
             {
               label:
                 (dictionary['navigation'] as any)?.module2_services.safety_tasks_evaluation ||
@@ -378,6 +393,24 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               label: (dictionary['navigation'] as any)?.spi_accidentCostRate || 'Accident Cost Rate',
               href: '/spi/accident-cost-rate',
               icon: 'ri-money-dollar-circle-line'
+            }
+          ]
+        },
+
+        // Tasks — Safety Tasks Management
+        {
+          label: (dictionary['navigation'] as any)?.tasks || 'Tasks',
+          icon: 'ri-task-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.tasks || 'Tasks List',
+              href: '/task',
+              icon: 'ri-list-check'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services['task-dashboard'] || 'Task Dashboard',
+              href: '/task/dashboard',
+              icon: 'ri-dashboard-line'
             }
           ]
         }

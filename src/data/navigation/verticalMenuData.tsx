@@ -371,11 +371,25 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               ]
             },
             {
-              label:
-                (dictionary['navigation'] as any)?.module2_services.employee_observations || 'Employee Observations',
-              href: '/operations-safety/employee-observations',
+              label: (dictionary['navigation'] as any)?.observation || 'Observation',
               icon: 'ri-eye-line',
-              color: MENU_COLORS.teal
+              color: MENU_COLORS.teal,
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services.employee_observations || 'Employee Observations',
+                  href: '/observation',
+                  icon: 'ri-list-check',
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: ['/observation']
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['observation-dashboard'] || 'Observation Dashboard',
+                  href: '/observation/dashboard',
+                  icon: 'ri-dashboard-line',
+                  color: MENU_COLORS.teal
+                }
+              ]
             },
             {
               label:
@@ -732,6 +746,29 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               href: '/spi/accident-cost-rate',
               icon: 'ri-money-dollar-circle-line',
               color: MENU_COLORS.purple
+            }
+          ]
+        },
+
+        // Tasks — Safety Tasks Management
+        {
+          label: (dictionary['navigation'] as any)?.tasks || 'Tasks',
+          icon: 'ri-task-line',
+          color: MENU_COLORS.teal,
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.module2_services.tasks || 'Tasks List',
+              href: '/task',
+              icon: 'ri-list-check',
+              color: MENU_COLORS.teal,
+              exactMatch: false,
+              activeUrls: ['/task']
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services['task-dashboard'] || 'Task Dashboard',
+              href: '/task/dashboard',
+              icon: 'ri-dashboard-line',
+              color: MENU_COLORS.teal
             }
           ]
         }

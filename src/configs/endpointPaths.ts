@@ -838,5 +838,107 @@ export const ENDPOINT_PATHS = {
       processSafety: '/Reports/generate/process-safety',
       safetyBudget: '/Reports/generate/safety-budget'
     }
+  },
+
+  // ── Task ─────────────────────────────────────────────────────────────────
+  // SOURCE OF TRUTH for all /Task/* endpoints.
+  task: {
+    /** GET /Task/statistics — dashboard aggregate counts */
+    statistics: '/Task/statistics',
+
+    /** GET /Task/generate-number — auto-generate reference number */
+    generateNumber: '/Task/generate-number',
+
+    /** POST /Task — create new task */
+    create: '/Task',
+
+    /** GET /Task — list all (status, source filters) */
+    list: '/Task',
+
+    /** GET /Task/paged — paginated list with full filters */
+    listPaged: '/Task/paged',
+
+    /** GET /Task/{id} — full detail */
+    detail: (id: string) => `/Task/${id}`,
+
+    /** GET /Task/my — current user's tasks (unpaginated) */
+    myList: '/Task/my',
+
+    /** GET /Task/my/paged — current user's tasks (paginated) */
+    myListPaged: '/Task/my/paged',
+
+    /** POST /Task/{id}/review — review & assign */
+    review: (id: string) => `/Task/${id}/review`,
+
+    /** POST /Task/{id}/complete — complete (InProgress → Completed) */
+    complete: (id: string) => `/Task/${id}/complete`,
+
+    /** POST /Task/{id}/approve — approve (Completed → Approved) */
+    approve: (id: string) => `/Task/${id}/approve`,
+
+    attachments: {
+      /** GET /Task/{taskId}/attachments — list */
+      list: (taskId: string) => `/Task/${taskId}/attachments`,
+
+      /** GET /Task/{taskId}/attachments/paged — paginated */
+      listPaged: (taskId: string) => `/Task/${taskId}/attachments/paged`,
+
+      /** POST /Task/{taskId}/attachments — upload */
+      upload: (taskId: string) => `/Task/${taskId}/attachments`,
+
+      /** DELETE /Task/attachments/{attachmentId} — delete */
+      delete: (attachmentId: string) => `/Task/attachments/${attachmentId}`
+    }
+  },
+
+  // ── Observation ──────────────────────────────────────────────────────────
+  // SOURCE OF TRUTH for all /Observation/* endpoints.
+  observation: {
+    /** GET /Observation/statistics — dashboard aggregate counts */
+    statistics: '/Observation/statistics',
+
+    /** GET /Observation/generate-number — auto-generate reference number */
+    generateNumber: '/Observation/generate-number',
+
+    /** POST /Observation — create new observation */
+    create: '/Observation',
+
+    /** GET /Observation — list all (status, type filters) */
+    list: '/Observation',
+
+    /** GET /Observation/paged — paginated list with full filters */
+    listPaged: '/Observation/paged',
+
+    /** GET /Observation/{id} — full detail */
+    detail: (id: string) => `/Observation/${id}`,
+
+    /** GET /Observation/my — current user's observations (unpaginated) */
+    myList: '/Observation/my',
+
+    /** GET /Observation/my/paged — current user's observations (paginated) */
+    myListPaged: '/Observation/my/paged',
+
+    /** POST /Observation/{id}/review — review & assign */
+    review: (id: string) => `/Observation/${id}/review`,
+
+    /** POST /Observation/{id}/complete — complete with signature */
+    complete: (id: string) => `/Observation/${id}/complete`,
+
+    /** POST /Observation/{id}/close — close observation */
+    close: (id: string) => `/Observation/${id}/close`,
+
+    attachments: {
+      /** GET /Observation/{observationId}/attachments — list */
+      list: (observationId: string) => `/Observation/${observationId}/attachments`,
+
+      /** GET /Observation/{observationId}/attachments/paged — paginated */
+      listPaged: (observationId: string) => `/Observation/${observationId}/attachments/paged`,
+
+      /** POST /Observation/{observationId}/attachments — upload */
+      upload: (observationId: string) => `/Observation/${observationId}/attachments`,
+
+      /** DELETE /Observation/attachments/{attachmentId} — delete */
+      delete: (attachmentId: string) => `/Observation/attachments/${attachmentId}`
+    }
   }
 }
