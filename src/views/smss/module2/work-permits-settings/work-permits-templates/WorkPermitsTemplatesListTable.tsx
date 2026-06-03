@@ -61,17 +61,20 @@ const DebouncedInput = ({
 
   onChangeRef.current = onChange
 
-  useEffect(() => { setValue(initialValue) }, [initialValue])
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
 
   useEffect(() => {
-    if (!isMounted.current) { isMounted.current = true; 
+    if (!isMounted.current) {
+      isMounted.current = true
 
-return }
+      return
+    }
 
     const timer = setTimeout(() => onChangeRef.current(value), debounce)
 
-    
-return () => clearTimeout(timer)
+    return () => clearTimeout(timer)
   }, [value, debounce])
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
@@ -113,8 +116,16 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
   const [formOpen, setFormOpen] = useState(false)
   const [editItem, setEditItem] = useState<any>(null)
 
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item: WorkPermitTemplate | null; deleting: boolean }>({ open: false, item: null, deleting: false })
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({ open: false, message: '', severity: 'success' })
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean
+    item: WorkPermitTemplate | null
+    deleting: boolean
+  }>({ open: false, item: null, deleting: false })
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
 
   const showSnackbar: ShowToastFn = (message, type) => {
     setSnackbar({ open: true, message, severity: type === 'success' ? 'success' : 'error' })
@@ -135,8 +146,8 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
       setData(result.items)
       setTotalRows(result.totalCount)
     } catch {
-      setError('Failed to load templates')
-      showSnackbar('Failed to load templates', 'error')
+      setError(t?.settings?.templates?.loadError ?? 'Failed to load templates')
+      showSnackbar(t?.settings?.templates?.loadError ?? 'Failed to load templates', 'error')
     } finally {
       setLoading(false)
     }
@@ -170,7 +181,12 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
   }
 
   const handleFormSuccess = () => {
-    showSnackbar(editItem ? 'Template updated successfully' : 'Template created successfully', 'success')
+    showSnackbar(
+      editItem
+        ? (t?.settings?.templates?.editSuccess ?? 'Template updated successfully')
+        : (t?.settings?.templates?.addSuccess ?? 'Template created successfully'),
+      'success'
+    )
     setFormOpen(false)
     setEditItem(null)
     fetchData()
@@ -184,23 +200,32 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
     setDeleteDialog({ open: false, item: null, deleting: false })
 
     if (result.success) {
-      showSnackbar('Template deleted successfully', 'success')
+      showSnackbar(t?.settings?.templates?.deleteSuccess ?? 'Template deleted successfully', 'success')
       fetchData()
     } else {
-      showSnackbar(result.error || 'Delete failed', 'error')
+      showSnackbar(result.error || (t?.settings?.templates?.deleteFailed ?? 'Delete failed'), 'error')
     }
   }
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 } }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
         <Box>
           <Typography variant='h5' fontWeight={700} color='text.primary'>
-            {t?.list?.title ?? 'Work Permit Templates'}
+            {t?.settings?.templates?.listTitle ?? 'Work Permit Templates'}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
-            {'Manage work permit templates'}
+            {t?.settings?.templates?.listSubtitle ?? 'Manage work permit templates'}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
@@ -237,7 +262,7 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
               '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-warning-mainChannel) / 0.45)' }
             }}
           >
-            {'Add Template'}
+            {t?.settings?.templates?.addButton ?? 'Add Template'}
           </Button>
         </Box>
       </Box>
@@ -258,14 +283,22 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
         }}
       >
         <Box sx={{ flex: '1 1 200px', minWidth: 160 }}>
-          <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
-            {'Search templates...'}
+          <Typography
+            variant='caption'
+            fontWeight={600}
+            color='text.secondary'
+            sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+          >
+            {t?.filter?.search ?? 'Search'}
           </Typography>
           <DebouncedInput
             fullWidth
-            placeholder='Search templates...'
+            placeholder={t?.settings?.templates?.searchPlaceholder ?? 'Search templates...'}
             value={search}
-            onChange={v => { setSearch(v); setPage(0) }}
+            onChange={v => {
+              setSearch(v)
+              setPage(0)
+            }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position='start'>
@@ -286,14 +319,22 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
           />
         </Box>
         <Box sx={{ minWidth: 120 }}>
-          <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
-            {'Status'}
+          <Typography
+            variant='caption'
+            fontWeight={600}
+            color='text.secondary'
+            sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+          >
+            {t?.filter?.status ?? 'Status'}
           </Typography>
           <TextField
             select
             fullWidth
             value={statusFilter}
-            onChange={e => { setStatusFilter(e.target.value); setPage(0) }}
+            onChange={e => {
+              setStatusFilter(e.target.value)
+              setPage(0)
+            }}
             sx={{
               '& .MuiOutlinedInput-root': {
                 height: 40,
@@ -305,9 +346,9 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
               '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 }
             }}
           >
-            <MenuItem value=''>{'All'}</MenuItem>
-            <MenuItem value='true'>{'Active'}</MenuItem>
-            <MenuItem value='false'>{'Inactive'}</MenuItem>
+            <MenuItem value=''>{t?.settings?.common?.all ?? 'All'}</MenuItem>
+            <MenuItem value='true'>{t?.settings?.common?.active ?? 'Active'}</MenuItem>
+            <MenuItem value='false'>{t?.settings?.common?.inactive ?? 'Inactive'}</MenuItem>
           </TextField>
         </Box>
         <Button
@@ -331,28 +372,93 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
       </Box>
 
       {/* Table — confined spaces pattern */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}>
+      <Card
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}
+      >
         <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto' }}>
           <Table sx={{ minWidth: 700 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Name'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.templates?.columns?.name ?? 'Name'}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Permit Types'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.templates?.columns?.permitTypes ?? 'Permit Types'}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Requirements'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.templates?.columns?.requirements ?? 'Requirements'}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Status'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.templates?.columns?.status ?? 'Status'}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Created At'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.templates?.columns?.createdAt ?? 'Created At'}
                 </TableCell>
-                <TableCell align='center' sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, width: 100 }}>
-                  {'Actions'}
+                <TableCell
+                  align='center'
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2,
+                    width: 100
+                  }}
+                >
+                  {t?.settings?.templates?.columns?.actions ?? 'Actions'}
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -361,21 +467,25 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
                 [...Array(pageSize)].map((_, i) => (
                   <TableRow key={`sk-${i}`}>
                     {[...Array(6)].map((_, c) => (
-                      <TableCell key={c}><Skeleton variant='text' height={24} /></TableCell>
+                      <TableCell key={c}>
+                        <Skeleton variant='text' height={24} />
+                      </TableCell>
                     ))}
                   </TableRow>
                 ))
               ) : error ? (
                 <TableRow>
                   <TableCell colSpan={6} align='center' sx={{ py: 6 }}>
-                    <Alert severity='error' sx={{ display: 'inline-flex' }}>{error}</Alert>
+                    <Alert severity='error' sx={{ display: 'inline-flex' }}>
+                      {error}
+                    </Alert>
                   </TableCell>
                 </TableRow>
               ) : data.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} align='center' sx={{ py: 6 }}>
                     <Typography variant='body2' color='text.secondary'>
-                      {'No templates found'}
+                      {t?.settings?.templates?.noTemplates ?? 'No templates found'}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -395,15 +505,33 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
                     <TableCell sx={{ py: 1.5, px: 2 }}>
                       <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                         {item.permitTypes?.slice(0, 3).map(pt => (
-                          <Chip key={pt.id} size='small' label={isAr ? pt.nameAr : pt.name} variant='outlined' sx={{ borderRadius: '6px' }} />
+                          <Chip
+                            key={pt.id}
+                            size='small'
+                            label={isAr ? pt.nameAr : pt.name}
+                            variant='outlined'
+                            sx={{ borderRadius: '6px' }}
+                          />
                         ))}
                         {(item.permitTypes?.length ?? 0) > 3 && (
-                          <Chip size='small' label={`+${item.permitTypes.length - 3}`} variant='outlined' color='default' sx={{ borderRadius: '6px' }} />
+                          <Chip
+                            size='small'
+                            label={`+${item.permitTypes.length - 3}`}
+                            variant='outlined'
+                            color='default'
+                            sx={{ borderRadius: '6px' }}
+                          />
                         )}
                       </Box>
                     </TableCell>
                     <TableCell sx={{ py: 1.5, px: 2 }}>
-                      <Chip size='small' label={item.requirements?.length ?? 0} color='info' variant='outlined' sx={{ borderRadius: '6px' }} />
+                      <Chip
+                        size='small'
+                        label={item.requirements?.length ?? 0}
+                        color='info'
+                        variant='outlined'
+                        sx={{ borderRadius: '6px' }}
+                      />
                     </TableCell>
                     <TableCell sx={{ py: 1.5, px: 2 }}>
                       <Box
@@ -421,7 +549,9 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
                             : { color: 'text.secondary', bgcolor: 'action.hover' })
                         }}
                       >
-                        {item.isActive ? 'Active' : 'Inactive'}
+                        {item.isActive
+                          ? (t?.settings?.common?.active ?? 'Active')
+                          : (t?.settings?.common?.inactive ?? 'Inactive')}
                       </Box>
                     </TableCell>
                     <TableCell sx={{ py: 1.5, px: 2 }}>
@@ -431,18 +561,22 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
                     </TableCell>
                     <TableCell sx={{ py: 1.5, px: 2 }} align='center'>
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title='View' arrow>
+                        <Tooltip title={t?.common?.view ?? 'View'} arrow>
                           <IconButton size='small' color='info' onClick={() => handleView(item)}>
                             <i className='ri-eye-line' style={{ fontSize: 15 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Edit' arrow>
+                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
                           <IconButton size='small' color='primary' onClick={() => handleEdit(item)}>
                             <i className='ri-pencil-line' style={{ fontSize: 15 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Delete' arrow>
-                          <IconButton size='small' color='error' onClick={() => setDeleteDialog({ open: true, item, deleting: false })}>
+                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => setDeleteDialog({ open: true, item, deleting: false })}
+                          >
                             <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
                           </IconButton>
                         </Tooltip>
@@ -461,10 +595,13 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
           page={page}
           onPageChange={(_, p) => setPage(p)}
           rowsPerPage={pageSize}
-          onRowsPerPageChange={e => { setPageSize(Number(e.target.value)); setPage(0) }}
+          onRowsPerPageChange={e => {
+            setPageSize(Number(e.target.value))
+            setPage(0)
+          }}
           rowsPerPageOptions={[5, 10, 25]}
-          labelRowsPerPage='Rows per page'
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
+          labelRowsPerPage={t?.common?.rowsPerPage ?? 'Rows per page'}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${t?.common?.of ?? 'of'} ${count}`}
           sx={{ borderTop: 0 }}
         />
       </Card>
@@ -473,13 +610,19 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
       <ViewWorkPermitTemplateDialog
         open={viewOpen}
         item={viewItem}
-        onClose={() => { setViewOpen(false); setViewItem(null) }}
+        onClose={() => {
+          setViewOpen(false)
+          setViewItem(null)
+        }}
       />
 
       {/* Add/Edit Form Dialog */}
       <WorkPermitsTemplatesForm
         open={formOpen}
-        setOpen={v => { setFormOpen(v); if (!v) setEditItem(null) }}
+        setOpen={v => {
+          setFormOpen(v)
+          if (!v) setEditItem(null)
+        }}
         mode={editItem ? 'edit' : 'add'}
         initialData={editItem}
         onSuccess={handleFormSuccess}
@@ -494,11 +637,22 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
         fullWidth
         slotProps={{ paper: { sx: { borderRadius: '16px' } } }}
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>{'Delete Template'}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t?.settings?.templates?.deleteTitle ?? 'Delete Template'}</DialogTitle>
         <DialogContent>
-          <DialogContentText>{'Are you sure you want to delete this template?'}</DialogContentText>
+          <DialogContentText>
+            {t?.settings?.templates?.deleteConfirm ?? 'Are you sure you want to delete this template?'}
+          </DialogContentText>
           {deleteDialog.item && (
-            <Box sx={{ mt: 2, p: 1.5, borderRadius: '10px', bgcolor: 'warning.lighter', border: '1px solid', borderColor: 'warning.light' }}>
+            <Box
+              sx={{
+                mt: 2,
+                p: 1.5,
+                borderRadius: '10px',
+                bgcolor: 'warning.lighter',
+                border: '1px solid',
+                borderColor: 'warning.light'
+              }}
+            >
               <Typography variant='body2' color='warning.dark' fontWeight={600}>
                 {isAr && deleteDialog.item.nameAr ? deleteDialog.item.nameAr : deleteDialog.item.name}
               </Typography>
@@ -506,11 +660,23 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
-          <Button variant='outlined' onClick={() => setDeleteDialog({ open: false, item: null, deleting: false })} disabled={deleteDialog.deleting} sx={{ borderRadius: '10px' }}>
-            {'Cancel'}
+          <Button
+            variant='outlined'
+            onClick={() => setDeleteDialog({ open: false, item: null, deleting: false })}
+            disabled={deleteDialog.deleting}
+            sx={{ borderRadius: '10px' }}
+          >
+            {t?.settings?.common?.cancel ?? 'Cancel'}
           </Button>
-          <Button variant='contained' color='error' onClick={handleDeleteConfirm} disabled={deleteDialog.deleting} startIcon={deleteDialog.deleting ? <CircularProgress size={14} color='inherit' /> : undefined} sx={{ borderRadius: '10px' }}>
-            {deleteDialog.deleting ? 'Deleting...' : 'Delete'}
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleDeleteConfirm}
+            disabled={deleteDialog.deleting}
+            startIcon={deleteDialog.deleting ? <CircularProgress size={14} color='inherit' /> : undefined}
+            sx={{ borderRadius: '10px' }}
+          >
+            {deleteDialog.deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -521,7 +687,11 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
         onClose={() => setSnackbar(s => ({ ...s, open: false }))}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity={snackbar.severity} onClose={() => setSnackbar(s => ({ ...s, open: false }))} sx={{ borderRadius: '12px' }}>
+        <Alert
+          severity={snackbar.severity}
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          sx={{ borderRadius: '12px' }}
+        >
           {snackbar.message}
         </Alert>
       </Snackbar>

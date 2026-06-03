@@ -130,10 +130,50 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           color: MENU_COLORS.teal,
           children: [
             {
-              label: (dictionary['navigation'] as any)?.module2_services['work-permits'] || 'Work Permits',
+              label:
+                (dictionary['navigation'] as any)?.module2_services['work-permit'] ||
+                (dictionary['navigation'] as any)?.module2_services['work-permits'] ||
+                'Work Permit',
               icon: 'ri-file-check-line',
               color: MENU_COLORS.teal,
-              href: '/operations-safety/work-permits'
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['work-permits-list'] || 'Work Permits',
+                  href: '/operations-safety/work-permits',
+                  icon: 'ri-list-check',
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: ['/operations-safety/work-permits']
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['work-permits-templates'] ||
+                    (dictionary['module_2'] as any)?.workPermits?.settings?.['work-permits-templates-list'] ||
+                    'Work Permit Templates',
+                  href: '/work-permits/templates',
+                  icon: 'ri-file-list-3-line',
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: [
+                    '/work-permits/templates',
+                    '/operations-safety/work-permits-settings/work-permits-templates-settings'
+                  ]
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['work-permits-types'] ||
+                    (dictionary['module_2'] as any)?.workPermits?.settings?.['work-permits-types-list'] ||
+                    'Work Permit Types',
+                  href: '/work-permits/types',
+                  icon: 'ri-price-tag-3-line',
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: [
+                    '/work-permits/types',
+                    '/operations-safety/work-permits-settings/work-permits-types-settings'
+                  ]
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',

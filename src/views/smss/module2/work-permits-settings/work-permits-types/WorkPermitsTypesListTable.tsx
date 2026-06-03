@@ -59,17 +59,20 @@ const DebouncedInput = ({
 
   onChangeRef.current = onChange
 
-  useEffect(() => { setValue(initialValue) }, [initialValue])
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
 
   useEffect(() => {
-    if (!isMounted.current) { isMounted.current = true; 
+    if (!isMounted.current) {
+      isMounted.current = true
 
-return }
+      return
+    }
 
     const timer = setTimeout(() => onChangeRef.current(value), debounce)
 
-    
-return () => clearTimeout(timer)
+    return () => clearTimeout(timer)
   }, [value, debounce])
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
@@ -108,8 +111,16 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
   const [formOpen, setFormOpen] = useState(false)
   const [editItem, setEditItem] = useState<any>(null)
 
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item: WorkPermitType | null; deleting: boolean }>({ open: false, item: null, deleting: false })
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({ open: false, message: '', severity: 'success' })
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item: WorkPermitType | null; deleting: boolean }>({
+    open: false,
+    item: null,
+    deleting: false
+  })
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  })
 
   const showSnackbar: ShowToastFn = (message, type) => {
     setSnackbar({ open: true, message, severity: type === 'success' ? 'success' : 'error' })
@@ -130,8 +141,8 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
       setData(result.items)
       setTotalRows(result.totalCount)
     } catch {
-      setError('Failed to load types')
-      showSnackbar('Failed to load types', 'error')
+      setError(t?.settings?.types?.loadError ?? 'Failed to load types')
+      showSnackbar(t?.settings?.types?.loadError ?? 'Failed to load types', 'error')
     } finally {
       setLoading(false)
     }
@@ -160,7 +171,12 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
   }
 
   const handleFormSuccess = () => {
-    showSnackbar(editItem ? 'Type updated successfully' : 'Type created successfully', 'success')
+    showSnackbar(
+      editItem
+        ? (t?.settings?.types?.editSuccess ?? 'Type updated successfully')
+        : (t?.settings?.types?.addSuccess ?? 'Type created successfully'),
+      'success'
+    )
     setFormOpen(false)
     setEditItem(null)
     fetchData()
@@ -174,23 +190,32 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
     setDeleteDialog({ open: false, item: null, deleting: false })
 
     if (result.success) {
-      showSnackbar('Type deleted successfully', 'success')
+      showSnackbar(t?.settings?.types?.deleteSuccess ?? 'Type deleted successfully', 'success')
       fetchData()
     } else {
-      showSnackbar(result.error || 'Delete failed', 'error')
+      showSnackbar(result.error || (t?.settings?.types?.deleteFailed ?? 'Delete failed'), 'error')
     }
   }
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 } }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
         <Box>
           <Typography variant='h5' fontWeight={700} color='text.primary'>
-            {'Work Permit Types'}
+            {t?.settings?.types?.listTitle ?? 'Work Permit Types'}
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
-            {'Manage work permit types'}
+            {t?.settings?.types?.listSubtitle ?? 'Manage work permit types'}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
@@ -227,7 +252,7 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
               '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-warning-mainChannel) / 0.45)' }
             }}
           >
-            {'Add Type'}
+            {t?.settings?.types?.addButton ?? 'Add Type'}
           </Button>
         </Box>
       </Box>
@@ -248,14 +273,22 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
         }}
       >
         <Box sx={{ flex: '1 1 200px', minWidth: 160 }}>
-          <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
-            {'Search types...'}
+          <Typography
+            variant='caption'
+            fontWeight={600}
+            color='text.secondary'
+            sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+          >
+            {t?.filter?.search ?? 'Search'}
           </Typography>
           <DebouncedInput
             fullWidth
-            placeholder='Search types...'
+            placeholder={t?.settings?.types?.searchPlaceholder ?? 'Search types...'}
             value={search}
-            onChange={v => { setSearch(v); setPage(0) }}
+            onChange={v => {
+              setSearch(v)
+              setPage(0)
+            }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position='start'>
@@ -276,14 +309,22 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
           />
         </Box>
         <Box sx={{ minWidth: 120 }}>
-          <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
-            {'Status'}
+          <Typography
+            variant='caption'
+            fontWeight={600}
+            color='text.secondary'
+            sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+          >
+            {t?.filter?.status ?? 'Status'}
           </Typography>
           <TextField
             select
             fullWidth
             value={statusFilter}
-            onChange={e => { setStatusFilter(e.target.value); setPage(0) }}
+            onChange={e => {
+              setStatusFilter(e.target.value)
+              setPage(0)
+            }}
             sx={{
               '& .MuiOutlinedInput-root': {
                 height: 40,
@@ -295,9 +336,9 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
               '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 }
             }}
           >
-            <MenuItem value=''>{'All'}</MenuItem>
-            <MenuItem value='true'>{'Active'}</MenuItem>
-            <MenuItem value='false'>{'Inactive'}</MenuItem>
+            <MenuItem value=''>{t?.settings?.common?.all ?? 'All'}</MenuItem>
+            <MenuItem value='true'>{t?.settings?.common?.active ?? 'Active'}</MenuItem>
+            <MenuItem value='false'>{t?.settings?.common?.inactive ?? 'Inactive'}</MenuItem>
           </TextField>
         </Box>
         <Button
@@ -321,25 +362,80 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
       </Box>
 
       {/* Table — confined spaces pattern */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}>
+      <Card
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}
+      >
         <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto' }}>
           <Table sx={{ minWidth: 600 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Name'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.name ?? 'Name'}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Description'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.description ?? 'Description'}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Order'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.order ?? 'Order'}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2 }}>
-                  {'Status'}
+                <TableCell
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2
+                  }}
+                >
+                  {t?.settings?.types?.columns?.status ?? 'Status'}
                 </TableCell>
-                <TableCell align='center' sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, width: 100 }}>
-                  {'Actions'}
+                <TableCell
+                  align='center'
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.7,
+                    color: 'text.secondary',
+                    py: 1.5,
+                    px: 2,
+                    width: 100
+                  }}
+                >
+                  {t?.settings?.types?.columns?.actions ?? 'Actions'}
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -348,21 +444,25 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
                 [...Array(pageSize)].map((_, i) => (
                   <TableRow key={`sk-${i}`}>
                     {[...Array(5)].map((_, c) => (
-                      <TableCell key={c}><Skeleton variant='text' height={24} /></TableCell>
+                      <TableCell key={c}>
+                        <Skeleton variant='text' height={24} />
+                      </TableCell>
                     ))}
                   </TableRow>
                 ))
               ) : error ? (
                 <TableRow>
                   <TableCell colSpan={5} align='center' sx={{ py: 6 }}>
-                    <Alert severity='error' sx={{ display: 'inline-flex' }}>{error}</Alert>
+                    <Alert severity='error' sx={{ display: 'inline-flex' }}>
+                      {error}
+                    </Alert>
                   </TableCell>
                 </TableRow>
               ) : data.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} align='center' sx={{ py: 6 }}>
                     <Typography variant='body2' color='text.secondary'>
-                      {'No types found'}
+                      {t?.settings?.types?.noTypes ?? 'No types found'}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -398,18 +498,24 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
                             : { color: 'text.secondary', bgcolor: 'action.hover' })
                         }}
                       >
-                        {item.isActive ? 'Active' : 'Inactive'}
+                        {item.isActive
+                          ? (t?.settings?.common?.active ?? 'Active')
+                          : (t?.settings?.common?.inactive ?? 'Inactive')}
                       </Box>
                     </TableCell>
                     <TableCell sx={{ py: 1.5, px: 2 }} align='center'>
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title='Edit' arrow>
+                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
                           <IconButton size='small' color='primary' onClick={() => handleEdit(item)}>
                             <i className='ri-pencil-line' style={{ fontSize: 15 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title='Delete' arrow>
-                          <IconButton size='small' color='error' onClick={() => setDeleteDialog({ open: true, item, deleting: false })}>
+                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => setDeleteDialog({ open: true, item, deleting: false })}
+                          >
                             <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
                           </IconButton>
                         </Tooltip>
@@ -428,10 +534,13 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
           page={page}
           onPageChange={(_, p) => setPage(p)}
           rowsPerPage={pageSize}
-          onRowsPerPageChange={e => { setPageSize(Number(e.target.value)); setPage(0) }}
+          onRowsPerPageChange={e => {
+            setPageSize(Number(e.target.value))
+            setPage(0)
+          }}
           rowsPerPageOptions={[5, 10, 25]}
-          labelRowsPerPage='Rows per page'
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
+          labelRowsPerPage={t?.common?.rowsPerPage ?? 'Rows per page'}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${t?.common?.of ?? 'of'} ${count}`}
           sx={{ borderTop: 0 }}
         />
       </Card>
@@ -439,7 +548,10 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
       {/* Add/Edit Form Dialog */}
       <WorkPermitsTypesForm
         open={formOpen}
-        setOpen={v => { setFormOpen(v); if (!v) setEditItem(null) }}
+        setOpen={v => {
+          setFormOpen(v)
+          if (!v) setEditItem(null)
+        }}
         mode={editItem ? 'edit' : 'add'}
         initialData={editItem}
         onSuccess={handleFormSuccess}
@@ -454,11 +566,22 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
         fullWidth
         slotProps={{ paper: { sx: { borderRadius: '16px' } } }}
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>{'Delete Type'}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t?.settings?.types?.deleteTitle ?? 'Delete Type'}</DialogTitle>
         <DialogContent>
-          <DialogContentText>{'Are you sure you want to delete this type?'}</DialogContentText>
+          <DialogContentText>
+            {t?.settings?.types?.deleteConfirm ?? 'Are you sure you want to delete this type?'}
+          </DialogContentText>
           {deleteDialog.item && (
-            <Box sx={{ mt: 2, p: 1.5, borderRadius: '10px', bgcolor: 'warning.lighter', border: '1px solid', borderColor: 'warning.light' }}>
+            <Box
+              sx={{
+                mt: 2,
+                p: 1.5,
+                borderRadius: '10px',
+                bgcolor: 'warning.lighter',
+                border: '1px solid',
+                borderColor: 'warning.light'
+              }}
+            >
               <Typography variant='body2' color='warning.dark' fontWeight={600}>
                 {isAr && deleteDialog.item.nameAr ? deleteDialog.item.nameAr : deleteDialog.item.name}
               </Typography>
@@ -466,11 +589,23 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
-          <Button variant='outlined' onClick={() => setDeleteDialog({ open: false, item: null, deleting: false })} disabled={deleteDialog.deleting} sx={{ borderRadius: '10px' }}>
-            {'Cancel'}
+          <Button
+            variant='outlined'
+            onClick={() => setDeleteDialog({ open: false, item: null, deleting: false })}
+            disabled={deleteDialog.deleting}
+            sx={{ borderRadius: '10px' }}
+          >
+            {t?.settings?.common?.cancel ?? 'Cancel'}
           </Button>
-          <Button variant='contained' color='error' onClick={handleDeleteConfirm} disabled={deleteDialog.deleting} startIcon={deleteDialog.deleting ? <CircularProgress size={14} color='inherit' /> : undefined} sx={{ borderRadius: '10px' }}>
-            {deleteDialog.deleting ? 'Deleting...' : 'Delete'}
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleDeleteConfirm}
+            disabled={deleteDialog.deleting}
+            startIcon={deleteDialog.deleting ? <CircularProgress size={14} color='inherit' /> : undefined}
+            sx={{ borderRadius: '10px' }}
+          >
+            {deleteDialog.deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -481,7 +616,11 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
         onClose={() => setSnackbar(s => ({ ...s, open: false }))}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity={snackbar.severity} onClose={() => setSnackbar(s => ({ ...s, open: false }))} sx={{ borderRadius: '12px' }}>
+        <Alert
+          severity={snackbar.severity}
+          onClose={() => setSnackbar(s => ({ ...s, open: false }))}
+          sx={{ borderRadius: '12px' }}
+        >
           {snackbar.message}
         </Alert>
       </Snackbar>

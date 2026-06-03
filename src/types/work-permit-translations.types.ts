@@ -206,5 +206,138 @@ export interface WorkPermitTranslations {
     locationRequired: string
     startDateRequired: string
     endDateRequired: string
+    displayOrderMin: string
+  }
+
+  settings: {
+    types: {
+      pageTitle: string
+      listTitle: string
+      listSubtitle: string
+      addTitle: string
+      editTitle: string
+      addSuccess: string
+      editSuccess: string
+      deleteTitle: string
+      deleteConfirm: string
+      deleteSuccess: string
+      deleteFailed: string
+      addButton: string
+      searchPlaceholder: string
+      noTypes: string
+      loadError: string
+      columns: {
+        name: string
+        description: string
+        order: string
+        status: string
+        actions: string
+      }
+      sections: {
+        basicInfoTitle: string
+        basicInfoSubtitle: string
+        detailsTitle: string
+        detailsSubtitle: string
+      }
+      fields: {
+        nameAr: string
+        nameEn: string
+        descriptionAr: string
+        descriptionEn: string
+        displayOrder: string
+        isActive: string
+      }
+    }
+    templates: {
+      pageTitle: string
+      listTitle: string
+      listSubtitle: string
+      addTitle: string
+      editTitle: string
+      addSuccess: string
+      editSuccess: string
+      deleteTitle: string
+      deleteConfirm: string
+      deleteSuccess: string
+      deleteFailed: string
+      addButton: string
+      searchPlaceholder: string
+      noTemplates: string
+      loadError: string
+      columns: {
+        name: string
+        permitTypes: string
+        requirements: string
+        status: string
+        createdAt: string
+        actions: string
+      }
+      sections: {
+        basicInfoTitle: string
+        basicInfoSubtitle: string
+        permitTypesTitle: string
+        permitTypesSubtitle: string
+        requirementsTitle: string
+        requirementsSubtitle: string
+      }
+      fields: {
+        nameAr: string
+        nameEn: string
+        descriptionAr: string
+        descriptionEn: string
+        permitTypes: string
+        isActive: string
+      }
+      requirements: {
+        addRow: string
+        removeRow: string
+        categoryEn: string
+        categoryAr: string
+        nameEn: string
+        nameAr: string
+        displayOrder: string
+        noRequirements: string
+        addFirst: string
+      }
+      formData: {
+        sectionTitle: string
+        sectionSubtitle: string
+        ppeLabel: string
+        ppePlaceholder: string
+        oxygenLevel: string
+        flammableGas: string
+        toxicGas: string
+        weldingType: string
+        gasType: string
+        fireWatchRequired: string
+        hazardsLabel: string
+        addHazard: string
+        hazardName: string
+        hazardSource: string
+        hazardSeverity: string
+        hazardControl: string
+        entryConditionsLabel: string
+        addCondition: string
+        conditionLabel: string
+        conditionValue: string
+        severity_critical: string
+        severity_high: string
+        severity_medium: string
+        severity_low: string
+        severity_negligible: string
+      }
+    }
+    common: {
+      active: string
+      inactive: string
+      all: string
+      save: string
+      saving: string
+      cancel: string
+      back: string
+      next: string
+      operationFailed: string
+      backToPermits: string
+    }
   }
 }

@@ -129,8 +129,11 @@
     },
     "module2_title": "Operations & Field Safety Management",
     "module2_services": {
+      "work-permit": "Work Permit",
       "work-permits": "Work Permits Management",
       "work-permits-list": "Work Permits List",
+      "work-permits-templates": "Work Permit Templates",
+      "work-permits-types": "Work Permit Types",
       "work-permits-settings": "Work Permits Settings",
       "inspection": "Inspections",
       "inspections-list": "Inspections List",
@@ -8473,7 +8476,139 @@
       "templateRequired": "Template is required",
       "locationRequired": "Location is required",
       "startDateRequired": "Start date is required",
-      "endDateRequired": "End date is required"
+      "endDateRequired": "End date is required",
+      "displayOrderMin": "Must be 1 or more"
+    },
+    "settings": {
+      "types": {
+        "pageTitle": "Work Permit Types Management",
+        "listTitle": "Work Permit Types",
+        "listSubtitle": "Manage permit type definitions",
+        "addTitle": "Add Work Permit Type",
+        "editTitle": "Edit Work Permit Type",
+        "addSuccess": "Type added successfully",
+        "editSuccess": "Type updated successfully",
+        "deleteTitle": "Delete Type",
+        "deleteConfirm": "Are you sure you want to delete this type?",
+        "deleteSuccess": "Type deleted successfully",
+        "deleteFailed": "Failed to delete type",
+        "addButton": "Add Type",
+        "searchPlaceholder": "Search types...",
+        "noTypes": "No types found",
+        "loadError": "Failed to load types",
+        "columns": {
+          "name": "Name",
+          "description": "Description",
+          "order": "Display Order",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "sections": {
+          "basicInfoTitle": "Basic Information",
+          "basicInfoSubtitle": "Enter type name in both languages",
+          "detailsTitle": "Details & Settings",
+          "detailsSubtitle": "Description and display configuration"
+        },
+        "fields": {
+          "nameAr": "Name (Arabic)",
+          "nameEn": "Name (English)",
+          "descriptionAr": "Description (Arabic)",
+          "descriptionEn": "Description (English)",
+          "displayOrder": "Display Order",
+          "isActive": "Active Status"
+        }
+      },
+      "templates": {
+        "pageTitle": "Work Permit Templates Management",
+        "listTitle": "Work Permit Templates",
+        "listSubtitle": "Manage permit template definitions",
+        "addTitle": "Add Work Permit Template",
+        "editTitle": "Edit Work Permit Template",
+        "addSuccess": "Template added successfully",
+        "editSuccess": "Template updated successfully",
+        "deleteTitle": "Delete Template",
+        "deleteConfirm": "Are you sure you want to delete this template?",
+        "deleteSuccess": "Template deleted successfully",
+        "deleteFailed": "Failed to delete template",
+        "addButton": "Add Template",
+        "searchPlaceholder": "Search templates...",
+        "noTemplates": "No templates found",
+        "loadError": "Failed to load templates",
+        "columns": {
+          "name": "Name",
+          "permitTypes": "Permit Types",
+          "requirements": "Requirements",
+          "status": "Status",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        },
+        "sections": {
+          "basicInfoTitle": "Basic Information",
+          "basicInfoSubtitle": "Enter template name and description in both languages",
+          "permitTypesTitle": "Permit Types",
+          "permitTypesSubtitle": "Associate this template with one or more permit types",
+          "requirementsTitle": "Safety Requirements",
+          "requirementsSubtitle": "Define the safety checklist items for this template"
+        },
+        "fields": {
+          "nameAr": "Name (Arabic)",
+          "nameEn": "Name (English)",
+          "descriptionAr": "Description (Arabic)",
+          "descriptionEn": "Description (English)",
+          "permitTypes": "Permit Types",
+          "isActive": "Active Status"
+        },
+        "requirements": {
+          "addRow": "Add Requirement",
+          "removeRow": "Remove",
+          "categoryEn": "Category (EN)",
+          "categoryAr": "Category (AR)",
+          "nameEn": "Name (EN)",
+          "nameAr": "Name (AR)",
+          "displayOrder": "Order",
+          "noRequirements": "No requirements added yet",
+          "addFirst": "Add your first requirement"
+        },
+        "formData": {
+          "sectionTitle": "Safety Form Data",
+          "sectionSubtitle": "Structured permit-specific data: PPE, gas levels, hazards, and entry conditions",
+          "ppeLabel": "Required PPE",
+          "ppePlaceholder": "Type PPE item and press Enter to add",
+          "oxygenLevel": "Oxygen Level",
+          "flammableGas": "Flammable Gas Limit",
+          "toxicGas": "Toxic Gas Limit",
+          "weldingType": "Welding Type",
+          "gasType": "Gas Type",
+          "fireWatchRequired": "Fire Watch Required",
+          "hazardsLabel": "Hazards",
+          "addHazard": "Add Hazard",
+          "hazardName": "Hazard",
+          "hazardSource": "Source",
+          "hazardSeverity": "Severity",
+          "hazardControl": "Control",
+          "entryConditionsLabel": "Entry Conditions",
+          "addCondition": "Add Condition",
+          "conditionLabel": "Condition",
+          "conditionValue": "Value",
+          "severity_critical": "Critical",
+          "severity_high": "High",
+          "severity_medium": "Medium",
+          "severity_low": "Low",
+          "severity_negligible": "Negligible"
+        }
+      },
+      "common": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "all": "All",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "back": "Back",
+        "next": "Next",
+        "operationFailed": "The operation failed, please try again",
+        "backToPermits": "Back to Permits"
+      }
     }
   },
   "spi": {

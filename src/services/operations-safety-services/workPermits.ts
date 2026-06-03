@@ -65,6 +65,7 @@ export interface WorkPermitTemplate {
   description: string | null
   descriptionAr: string | null
   permitTypes: WorkPermitType[]
+  formData: unknown | null
   requirements: RequirementModel[]
   isActive: boolean
   createdByName: string | null
@@ -351,7 +352,9 @@ export const deleteWorkPermitsType = async (id: number): Promise<void> => {
 
 // ── Permit Templates API ────────────────────────────────────────────────────
 
-export const getWorkPermitsTemplates = async (params: WorkPermitTemplatesParams = {}): Promise<WorkPermitTemplatesResponse> => {
+export const getWorkPermitsTemplates = async (
+  params: WorkPermitTemplatesParams = {}
+): Promise<WorkPermitTemplatesResponse> => {
   try {
     const response = await axiosInstance.get(`${EP.workPermitsTemplatesSettings}/paged`, { params })
     return response.data
@@ -391,7 +394,10 @@ export const addWorkPermitsTemplate = async (payload: CreatePermitTemplatePayloa
   }
 }
 
-export const updateWorkPermitsTemplate = async (id: string, payload: UpdatePermitTemplatePayload): Promise<WorkPermitTemplate> => {
+export const updateWorkPermitsTemplate = async (
+  id: string,
+  payload: UpdatePermitTemplatePayload
+): Promise<WorkPermitTemplate> => {
   try {
     const response = await axiosInstance.put(EP.templates.update(id), payload)
     return response.data
@@ -425,7 +431,15 @@ export const getPermits = async (params: WorkPermitParams = {}): Promise<WorkPer
   try {
     const response = await axiosInstance.get(EP.permits.list, { params })
     if (Array.isArray(response.data)) {
-      return { items: response.data, totalCount: response.data.length, page: 1, pageSize: response.data.length || 10, totalPages: 1, hasPreviousPage: false, hasNextPage: false }
+      return {
+        items: response.data,
+        totalCount: response.data.length,
+        page: 1,
+        pageSize: response.data.length || 10,
+        totalPages: 1,
+        hasPreviousPage: false,
+        hasNextPage: false
+      }
     }
     return response.data
   } catch (error) {
@@ -562,7 +576,11 @@ export const getPermitRequirements = async (permitId: string): Promise<PermitReq
   }
 }
 
-export const updatePermitRequirement = async (permitId: string, requirementId: string, payload: UpdatePermitRequirementPayload): Promise<void> => {
+export const updatePermitRequirement = async (
+  permitId: string,
+  requirementId: string,
+  payload: UpdatePermitRequirementPayload
+): Promise<void> => {
   try {
     await axiosInstance.put(EP.requirements.update(permitId, requirementId), { permitId, requirementId, ...payload })
   } catch (error) {
