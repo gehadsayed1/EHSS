@@ -118,7 +118,7 @@ const FormDataSection = ({
   t: ReturnType<typeof useWorkPermitTranslations>
 }) => {
   if (!formData || typeof formData !== 'object' || Array.isArray(formData)) return null
-  const d = formData as Record<string, unknown>
+  const d = formData as Record<string, any>
   if (Object.keys(d).length === 0) return null
 
   const ts = t?.settings?.templates

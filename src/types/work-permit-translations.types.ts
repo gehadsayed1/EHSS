@@ -24,6 +24,8 @@ export interface WorkPermitTranslations {
     title: string
     subtitle: string
     newPermit: string
+    templates: string
+    types: string
     empty: {
       noResults: string
       noResultsHint: string
@@ -92,11 +94,19 @@ export interface WorkPermitTranslations {
     sections: {
       templateTitle: string
       templateSubtitle: string
+      locationTitle: string
+      locationSubtitle: string
+      durationTitle: string
+      durationSubtitle: string
       assignmentTitle: string
       assignmentSubtitle: string
+      workersTitle: string
+      workersSubtitle: string
     }
     fields: {
       template: string
+      site: string
+      department: string
       locationEn: string
       locationAr: string
       startDate: string
@@ -111,6 +121,8 @@ export interface WorkPermitTranslations {
       create: string
       creating: string
       cancel: string
+      back: string
+      next: string
     }
     errors: {
       createFailed: string
@@ -145,8 +157,6 @@ export interface WorkPermitTranslations {
     timeline: {
       title: string
       subtitle: string
-      permitCreated: string
-      permitCreatedDesc: string
       permitCreated: string
       permitCreatedDesc: string
       deptHeadSigned: string
@@ -204,6 +214,9 @@ export interface WorkPermitTranslations {
     nameArRequired: string
     templateRequired: string
     locationRequired: string
+    siteRequired: string
+    departmentRequired: string
+    executorRequired: string
     startDateRequired: string
     endDateRequired: string
     displayOrderMin: string

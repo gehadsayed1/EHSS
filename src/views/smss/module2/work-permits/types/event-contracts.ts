@@ -12,7 +12,7 @@ export type ActionState = 'completed' | 'enabled' | 'disabled'
 
 export type ActionConfig = {
   action: WorkflowAction
-  labelKey: string
+  labelKey: WorkflowAction
   icon: string
   variant: 'contained' | 'outlined'
   color: 'warning' | 'info' | 'success' | 'primary' | 'secondary'

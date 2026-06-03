@@ -154,10 +154,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   icon: 'ri-file-list-3-line',
                   color: MENU_COLORS.teal,
                   exactMatch: false,
-                  activeUrls: [
-                    '/work-permits/templates',
-                    '/operations-safety/work-permits-settings/work-permits-templates-settings'
-                  ]
+                  activeUrls: ['/work-permits/templates']
                 },
                 {
                   label:
@@ -168,10 +165,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   icon: 'ri-price-tag-3-line',
                   color: MENU_COLORS.teal,
                   exactMatch: false,
-                  activeUrls: [
-                    '/work-permits/types',
-                    '/operations-safety/work-permits-settings/work-permits-types-settings'
-                  ]
+                  activeUrls: ['/work-permits/types']
                 }
               ]
             },

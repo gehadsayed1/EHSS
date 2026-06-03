@@ -8304,8 +8304,10 @@
     },
     "list": {
       "title": "Work Permits",
-      "subtitle": "Manage work permits",
-      "newPermit": "New Permit",
+        "subtitle": "Manage work permits",
+        "newPermit": "New Permit",
+        "templates": "Templates",
+        "types": "Types",
       "empty": {
         "noResults": "No Results Found",
         "noResultsHint": "Try adjusting your filters",
@@ -8369,11 +8371,19 @@
       "sections": {
         "templateTitle": "Template Selection",
         "templateSubtitle": "Choose a template for the permit",
+        "locationTitle": "Location",
+        "locationSubtitle": "Select site and department",
+        "durationTitle": "Duration",
+        "durationSubtitle": "Set permit validity period",
         "assignmentTitle": "Assignment Details",
-        "assignmentSubtitle": "Assign responsible persons"
+        "assignmentSubtitle": "Assign responsible persons",
+        "workersTitle": "Workers",
+        "workersSubtitle": "Select workers to assign to this permit"
       },
       "fields": {
         "template": "Template",
+        "site": "Site",
+        "department": "Department",
         "locationEn": "Location (EN)",
         "locationAr": "Location (AR)",
         "startDate": "Start Date",
@@ -8387,7 +8397,9 @@
       "actions": {
         "create": "Create",
         "creating": "Creating...",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "back": "Back",
+        "next": "Next"
       },
       "errors": {
         "createFailed": "Failed to create permit",
@@ -8475,6 +8487,9 @@
       "nameArRequired": "Name (AR) is required",
       "templateRequired": "Template is required",
       "locationRequired": "Location is required",
+      "siteRequired": "Site is required",
+      "departmentRequired": "Department is required",
+      "executorRequired": "Executor is required",
       "startDateRequired": "Start date is required",
       "endDateRequired": "End date is required",
       "displayOrderMin": "Must be 1 or more"

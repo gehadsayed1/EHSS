@@ -8263,8 +8263,10 @@
     },
     "list": {
       "title": "تصاريح العمل",
-      "subtitle": "إدارة تصاريح العمل",
-      "newPermit": "تصريح جديد",
+        "subtitle": "إدارة تصاريح العمل",
+        "newPermit": "تصريح جديد",
+        "templates": "القوالب",
+        "types": "الأنواع",
       "empty": {
         "noResults": "لا توجد نتائج",
         "noResultsHint": "حاول تعديل معايير البحث",
@@ -8328,11 +8330,19 @@
       "sections": {
         "templateTitle": "اختيار القالب",
         "templateSubtitle": "اختيار قالب التصريح",
+        "locationTitle": "الموقع",
+        "locationSubtitle": "اختيار الموقع والقسم",
+        "durationTitle": "المدة",
+        "durationSubtitle": "تحديد فترة صلاحية التصريح",
         "assignmentTitle": "معلومات التعيين",
-        "assignmentSubtitle": "تعيين الأشخاص المسؤولين"
+        "assignmentSubtitle": "تعيين الأشخاص المسؤولين",
+        "workersTitle": "العمال",
+        "workersSubtitle": "اختيار العمال لتعيينهم في هذا التصريح"
       },
       "fields": {
         "template": "القالب",
+        "site": "الموقع",
+        "department": "القسم",
         "locationEn": "الموقع (إنجليزي)",
         "locationAr": "الموقع (عربي)",
         "startDate": "تاريخ البداية",
@@ -8346,7 +8356,9 @@
       "actions": {
         "create": "إنشاء",
         "creating": "جار الإنشاء...",
-        "cancel": "إلغاء"
+        "cancel": "إلغاء",
+        "back": "رجوع",
+        "next": "التالي"
       },
       "errors": {
         "createFailed": "فشل إنشاء التصريح",
@@ -8434,6 +8446,9 @@
       "nameArRequired": "الاسم (عربي) مطلوب",
       "templateRequired": "القالب مطلوب",
       "locationRequired": "الموقع مطلوب",
+      "siteRequired": "الموقع مطلوب",
+      "departmentRequired": "القسم مطلوب",
+      "executorRequired": "المنفذ مطلوب",
       "startDateRequired": "تاريخ البداية مطلوب",
       "endDateRequired": "تاريخ النهاية مطلوب",
       "displayOrderMin": "يجب أن يكون 1 أو أكثر"
