@@ -7994,12 +7994,19 @@
       "all": "All Statuses"
     },
     "workflow": {
+      "title": "Workflow Actions",
+      "nextAction": "Next:",
+      "allDone": "All completed",
       "signSafetySupervisor": "Sign Safety Supervisor",
       "startWork": "Start Work",
       "completeWork": "Complete Work",
       "closePermit": "Close Permit",
       "edit": "Edit",
-      "delete": "Delete"
+      "delete": "Delete",
+      "actionSuccessful": "Action completed successfully",
+      "actionFailed": "Action failed",
+      "unexpectedError": "An unexpected error occurred",
+      "signatureRequired": "Signature is required"
     },
     "guardReasons": {
       "guardEntryConditionsNotMet": "Not all entry conditions are met",
@@ -8030,6 +8037,8 @@
         "locationSubtitle": "Enter permit details in both languages",
         "assignmentTitle": "Assignment",
         "assignmentSubtitle": "Assign supervisor and safety supervisor",
+        "durationTitle": "Duration",
+        "durationSubtitle": "Set permit validity period",
         "workersTitle": "Workers",
         "workersSubtitle": "Assign workers to this permit"
       },
@@ -8045,6 +8054,7 @@
         "safetySupervisor": "Safety Supervisor",
         "workers": "Workers"
       },
+      "permitNumberLabel": "Permit Number",
       "templatePreview": {
         "autoHazards": "hazards",
         "autoConditions": "conditions"
@@ -8082,6 +8092,12 @@
           "endDate": "End Date",
           "entryConditions": "Entry Conditions"
         },
+        "hazardsSectionTitle": "Hazards",
+        "sourcePrefix": "Source: ",
+        "controlPrefix": "Control: ",
+        "ppeSectionTitle": "Required PPE",
+        "safetySectionTitle": "Safety Requirements",
+        "workersSectionTitle": "Workers",
         "closedOn": "Closed on:",
         "closedBy": "by:"
       },
@@ -8105,7 +8121,15 @@
         "acknowledged": "Acknowledged",
         "completed": "Completed"
       },
-      "noWorkers": "No workers assigned to this permit"
+      "noWorkers": "No workers assigned to this permit",
+      "phaseIndicator": {
+        "title": "Workflow Phase",
+        "draft": "Draft",
+        "review": "Review",
+        "active": "Active",
+        "done": "Done",
+        "locked": "Locked"
+      }
     },
     "closePermit": {
       "button": "Close Permit",

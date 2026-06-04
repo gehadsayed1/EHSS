@@ -2,8 +2,8 @@
 
 import { Box, Typography, alpha, useTheme } from '@mui/material'
 
-import { usePermitDetail } from '../detail/PermitDetailContext'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
+import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 
 const TimelineEvent = ({
   icon,
@@ -109,8 +109,11 @@ const TimelineEvent = ({
   )
 }
 
-const PermitTimeline = () => {
-  const { permit } = usePermitDetail()
+interface Props {
+  permit: ConfinedSpacePermitDetailType | null
+}
+
+const PermitTimeline = ({ permit }: Props) => {
   const t = useConfinedSpaceTranslations()
 
   if (!permit) return null
@@ -178,7 +181,7 @@ const PermitTimeline = () => {
       key: 'closed',
       icon: 'ri-lock-line',
       title: t?.detail?.timeline?.permitClosed ?? 'Permit Closed',
-      description: (t?.detail?.timeline?.permitClosedDesc ?? 'Permit closed').replace('{number}', permit.permitNumber),
+      description: (t?.detail?.timeline?.permitClosedDesc ?? 'Permit closed by {name}').replace('{number}', permit.permitNumber).replace('{name}', permit.closedByName ?? ''),
       date: permit.closedAt,
       signature: permit.closeSignature,
       active: true,

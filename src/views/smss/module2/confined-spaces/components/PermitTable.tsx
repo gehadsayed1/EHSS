@@ -1,6 +1,11 @@
 'use client'
 
+import { useId } from 'react'
+
 import Link from 'next/link'
+
+import { useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -18,8 +23,7 @@ import {
   Divider,
   TablePagination
 } from '@mui/material'
-import { useId } from 'react'
-import { useParams } from 'next/navigation'
+
 import type { ConfinedSpacePermitListItemDTO } from '@/services/operations-safety-services/confinedSpace'
 import PermitStatusBadge from './PermitStatusBadge'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'

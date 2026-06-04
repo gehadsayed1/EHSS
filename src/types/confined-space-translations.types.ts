@@ -83,12 +83,19 @@ export interface ConfinedSpaceTranslations {
     all: string
   }
   workflow: {
+    title: string
+    nextAction: string
+    allDone: string
     signSafetySupervisor: string
     startWork: string
     completeWork: string
     closePermit: string
     edit: string
     delete: string
+    actionSuccessful: string
+    actionFailed: string
+    unexpectedError: string
+    signatureRequired: string
   }
   guardReasons: {
     guardEntryConditionsNotMet: string
@@ -120,7 +127,12 @@ export interface ConfinedSpaceTranslations {
       locationSubtitle: string
       assignmentTitle: string
       assignmentSubtitle: string
+      durationTitle: string
+      durationSubtitle: string
+      workersTitle: string
+      workersSubtitle: string
     }
+    permitNumberLabel: string
     fields: {
       template: string
       locationEn: string
@@ -171,6 +183,12 @@ export interface ConfinedSpaceTranslations {
         endDate: string
         entryConditions: string
       }
+      hazardsSectionTitle: string
+      sourcePrefix: string
+      controlPrefix: string
+      ppeSectionTitle: string
+      safetySectionTitle: string
+      workersSectionTitle: string
       closedOn: string
       closedBy: string
     }
@@ -196,6 +214,14 @@ export interface ConfinedSpaceTranslations {
     }
     notFound: string
     noWorkers: string
+    phaseIndicator: {
+      title: string
+      draft: string
+      review: string
+      active: string
+      done: string
+      locked: string
+    }
   }
 
   closePermit: {

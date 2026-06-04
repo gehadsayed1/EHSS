@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import {
   Box, Typography, Button, Alert, Snackbar, Tooltip,
   Dialog, DialogTitle, DialogContent, DialogActions, CircularProgress
@@ -99,7 +101,9 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }:
   const [filters, setFilters] = useState<PermitFilters>(() => {
     if (typeof window === 'undefined') return { searchTerm: '', status: '', from: '', to: '' }
     const p = new URLSearchParams(window.location.search)
-    return {
+
+    
+return {
       searchTerm: p.get('SearchTerm') || '',
       status: p.get('status') || '',
       from: p.get('from') || '',
@@ -115,6 +119,7 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }:
 
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback(
@@ -126,6 +131,7 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }:
     (newFilters: PermitFilters, newPage: number, newPageSize: number) => {
       if (typeof window === 'undefined') return
       const p = new URLSearchParams()
+
       if (newFilters.searchTerm) p.set('SearchTerm', newFilters.searchTerm)
       if (newFilters.status) p.set('status', newFilters.status)
       if (newFilters.from) p.set('from', newFilters.from)
@@ -133,6 +139,7 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }:
       if (newPage > 0) p.set('page', String(toUrlPage(newPage)))
       if (newPageSize !== DEFAULT_PAGE_SIZE) p.set('pageSize', String(newPageSize))
       const newUrl = `?${p.toString()}`
+
       if (newUrl !== window.location.search) routerRef.current.replace(newUrl, { scroll: false })
     },
     []
@@ -150,6 +157,7 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }:
 
   const handleClearFilters = useCallback(() => {
     const empty: PermitFilters = { searchTerm: '', status: '', from: '', to: '' }
+
     setFilters(empty)
     setPage(0)
     syncUrl(empty, 0, pageSize)
@@ -186,6 +194,7 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }:
   const handleEdit = useCallback(async (permit: ConfinedSpacePermitListItemDTO) => {
     try {
       const fullPermit = await getPermitById(permit.id)
+
       setEditPermitData(fullPermit)
       setEditDialogOpen(true)
     } catch {
@@ -208,12 +217,16 @@ const ConfinedSpacesList = ({ initialPermits, initialTemplates, ssrUsers = [] }:
   const handleDeleteConfirm = useCallback(async () => {
     if (!deleteTarget) return
     setDeleteSubmitting(true)
+
     try {
       const result = await deletePermitAction(deleteTarget.id)
+
       if (!result.success) {
         showSnackbar(result.error || 'Failed to delete permit', 'error')
-        return
+        
+return
       }
+
       setDeleteTarget(null)
       showSnackbar(t?.list?.snackbar?.deleteSuccess ?? 'Permit deleted successfully', 'success')
       routerRef.current.refresh()

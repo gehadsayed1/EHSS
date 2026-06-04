@@ -7953,12 +7953,19 @@
       "all": "جميع الحالات"
     },
     "workflow": {
+      "title": "إجراءات سير العمل",
+      "nextAction": "التالي:",
+      "allDone": "اكتمل الكل",
       "signSafetySupervisor": "توقيع مشرف السلامة",
       "startWork": "بدء العمل",
       "completeWork": "إنهاء العمل",
       "closePermit": "إغلاق التصريح",
       "edit": "تعديل",
-      "delete": "حذف"
+      "delete": "حذف",
+      "actionSuccessful": "تم تنفيذ الإجراء بنجاح",
+      "actionFailed": "فشل الإجراء",
+      "unexpectedError": "حدث خطأ غير متوقع",
+      "signatureRequired": "التوقيع مطلوب"
     },
     "guardReasons": {
       "guardEntryConditionsNotMet": "لم يتم استيفاء جميع شروط الدخول",
@@ -7989,6 +7996,8 @@
         "locationSubtitle": "حدد موقع المساحة المغلقة وحدودها",
         "assignmentTitle": "التعيينات",
         "assignmentSubtitle": "تعيين المشرف ومشرف السلامة والعمال",
+        "durationTitle": "المدة",
+        "durationSubtitle": "تحديد فترة صلاحية التصريح",
         "workersTitle": "العمال",
         "workersSubtitle": "تعيين أفراد طاقم العمل"
       },
@@ -8004,6 +8013,7 @@
         "safetySupervisor": "مشرف السلامة",
         "workers": "العمال"
       },
+      "permitNumberLabel": "رقم التصريح",
       "templatePreview": {
         "autoHazards": "مخاطر",
         "autoConditions": "شروط"
@@ -8041,6 +8051,12 @@
           "endDate": "تاريخ النهاية",
           "entryConditions": "شروط الدخول"
         },
+        "hazardsSectionTitle": "المخاطر",
+        "sourcePrefix": "المصدر: ",
+        "controlPrefix": "السيطرة: ",
+        "ppeSectionTitle": "معدات الحماية الشخصية",
+        "safetySectionTitle": "متطلبات السلامة",
+        "workersSectionTitle": "العمال",
         "closedOn": "تاريخ الإغلاق:",
         "closedBy": "المغلق بواسطة:"
       },
@@ -8064,7 +8080,15 @@
         "acknowledged": "تم الإقرار",
         "completed": "مكتمل"
       },
-      "noWorkers": "لا يوجد عمال معينون لهذا التصريح"
+      "noWorkers": "لا يوجد عمال معينون لهذا التصريح",
+      "phaseIndicator": {
+        "title": "مرحلة سير العمل",
+        "draft": "مسودة",
+        "review": "مراجعة",
+        "active": "نشط",
+        "done": "مكتمل",
+        "locked": "مغلق"
+      }
     },
     "closePermit": {
       "button": "إغلاق التصريح",

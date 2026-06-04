@@ -213,7 +213,7 @@ return p.safetyRequirementItems?.length
       {p.hazards.length > 0 && (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <CardContent>
-            <SectionTitle icon='ri-flask-line' label='Hazards' />
+            <SectionTitle icon='ri-flask-line' label={t?.detail?.overview?.hazardsSectionTitle ?? 'Hazards'} />
             <Grid container spacing={2}>
               {p.hazards.map((h, idx) => (
                 <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
@@ -221,9 +221,9 @@ return p.safetyRequirementItems?.length
                     <Typography variant='body2' fontWeight={700}>{isAr && h.nameAr ? h.nameAr : h.name}</Typography>
                     <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5, flexWrap: 'wrap' }}>
                       <Chip size='small' label={h.severity} color={h.severity === 'Critical' ? 'error' : h.severity === 'High' ? 'warning' : 'info'} variant='outlined' sx={{ height: 20, fontSize: '0.7rem' }} />
-                      {h.source && <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>Source: {isAr && h.sourceAr ? h.sourceAr : h.source}</Typography>}
+                      {h.source && <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>{t?.detail?.overview?.sourcePrefix ?? 'Source: '}{isAr && h.sourceAr ? h.sourceAr : h.source}</Typography>}
                     </Box>
-                    {h.control && <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>Control: {isAr && h.controlAr ? h.controlAr : h.control}</Typography>}
+                    {h.control && <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>{t?.detail?.overview?.controlPrefix ?? 'Control: '}{isAr && h.controlAr ? h.controlAr : h.control}</Typography>}
                   </Box>
                 </Grid>
               ))}
@@ -287,7 +287,7 @@ return (
       {ppeItems.length > 0 && (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <CardContent>
-            <SectionTitle icon='ri-shield-user-line' label='Required PPE' />
+            <SectionTitle icon='ri-shield-user-line' label={t?.detail?.overview?.ppeSectionTitle ?? 'Required PPE'} />
             <Stack spacing={1}>
               {ppeItems.map((item, idx) => {
                 const isToggling = togglingPpeIdx === idx
@@ -332,7 +332,7 @@ return (
       {safetyItems.length > 0 && (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <CardContent>
-            <SectionTitle icon='ri-safe-line' label='Safety Requirements' />
+            <SectionTitle icon='ri-safe-line' label={t?.detail?.overview?.safetySectionTitle ?? 'Safety Requirements'} />
             <Stack spacing={1}>
               {safetyItems.map((item, idx) => {
                 const isToggling = togglingSafetyIdx === idx
@@ -376,7 +376,7 @@ return (
       {/* Workers Stats */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
         <CardContent>
-          <SectionTitle icon='ri-team-line' label='Workers' />
+          <SectionTitle icon='ri-team-line' label={t?.detail?.overview?.workersSectionTitle ?? 'Workers'} />
           <Grid container spacing={2}>
             <Grid size={{ xs: 4 }}>
               <Typography variant='h6' fontWeight={700} color='text.primary'>{p.totalWorkers}</Typography>

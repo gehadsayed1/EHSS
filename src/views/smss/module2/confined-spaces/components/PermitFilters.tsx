@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+
 import { Box, TextField, Button, IconButton, Typography, Chip, Autocomplete, InputAdornment } from '@mui/material'
+
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 
 const INPUT_HEIGHT = 40
@@ -38,6 +40,7 @@ const DebouncedInput = ({
   const [value, setValue] = useState(initialValue)
   const isMounted = useRef(false)
   const onChangeRef = useRef(onChange)
+
   onChangeRef.current = onChange
 
   useEffect(() => {
@@ -47,10 +50,14 @@ const DebouncedInput = ({
   useEffect(() => {
     if (!isMounted.current) {
       isMounted.current = true
-      return
+      
+return
     }
+
     const timer = setTimeout(() => onChangeRef.current(value), debounce)
-    return () => clearTimeout(timer)
+
+    
+return () => clearTimeout(timer)
   }, [value, debounce])
 
   return (
@@ -111,18 +118,22 @@ const PermitFiltersComponent = ({ filters, onFiltersChange, onClearFilters }: Pe
     (v: string) => onFiltersChange({ ...filters, searchTerm: v }),
     [filters, onFiltersChange]
   )
+
   const handleSearchClear = useCallback(
     () => onFiltersChange({ ...filters, searchTerm: '' }),
     [filters, onFiltersChange]
   )
+
   const handleStatusChange = useCallback(
     (_: unknown, v: { value: string; label: string } | null) => onFiltersChange({ ...filters, status: v?.value ?? '' }),
     [filters, onFiltersChange]
   )
+
   const handleFromChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => onFiltersChange({ ...filters, from: e.target.value }),
     [filters, onFiltersChange]
   )
+
   const handleToChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => onFiltersChange({ ...filters, to: e.target.value }),
     [filters, onFiltersChange]

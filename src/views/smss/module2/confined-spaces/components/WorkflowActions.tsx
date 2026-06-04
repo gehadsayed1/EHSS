@@ -1,20 +1,95 @@
 'use client'
 
-import { Box, Button, Tooltip } from '@mui/material'
+import { Box, Button, Tooltip, Chip, Typography, Paper } from '@mui/material'
 import { useSession } from 'next-auth/react'
 
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import {
-  getAvailableActions,
   getActionConfig,
-  getGuardDisabledReason
+  getActionState,
+  getCurrentAction,
+  WORKFLOW_ORDER,
+  STATUS_CONFIG
 } from '../workflow/confinedSpaceStateMachine'
-import type { GuardReasonKey, WorkflowAction } from '../workflow/confinedSpaceStateMachine'
+import type { WorkflowAction, ActionState } from '../workflow/confinedSpaceStateMachine'
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 
 interface WorkflowActionsProps {
   permit: ConfinedSpacePermitDetailType | null
   onAction: (action: WorkflowAction) => void
+}
+
+const stateSx: Record<ActionState, Record<string, any>> = {
+  completed: {
+    opacity: 0.55,
+    cursor: 'default',
+    '& .MuiButton-startIcon': { opacity: 0.7 }
+  },
+  enabled: {},
+  disabled: {
+    opacity: 0.4,
+    cursor: 'not-allowed',
+    '& .MuiButton-startIcon': { opacity: 0.4 }
+  }
+}
+
+const ActionButton = ({
+  action,
+  state,
+  label,
+  config,
+  onClick
+}: {
+  action: WorkflowAction
+  state: ActionState
+  label: string
+  config: ReturnType<typeof getActionConfig>
+  onClick: () => void
+}) => {
+  const isDone = state === 'completed'
+  const color = isDone ? 'success' : config.color
+
+  const btn = (
+    <Button
+      variant={isDone ? 'outlined' : config.variant}
+      color={color}
+      size='small'
+      disabled={state !== 'enabled'}
+      onClick={state === 'enabled' ? onClick : undefined}
+      startIcon={
+        isDone
+          ? <i className='ri-check-line' />
+          : <i className={config.icon} />
+      }
+      sx={{
+        textTransform: 'none',
+        fontWeight: 600,
+        borderRadius: 2,
+        minWidth: 150,
+        ...stateSx[state]
+      }}
+    >
+      {isDone ? label : label}
+    </Button>
+  )
+
+  if (state === 'disabled') {
+    return (
+      <Tooltip key={action} title='Complete the previous action first' arrow>
+        <span>{btn}</span>
+      </Tooltip>
+    )
+  }
+
+  if (state === 'completed') {
+    return (
+      <Tooltip key={action} title='Action completed' arrow>
+        <span>{btn}</span>
+      </Tooltip>
+    )
+  }
+
+  return btn
 }
 
 const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
@@ -25,60 +100,61 @@ const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
 
   if (!permit) return null
 
-  let actions = getAvailableActions(permit.status, isAdmin)
-
-  // In InProgress state, show only startWork or completeWork based on workStartedAt
-  if (permit.status === 3) {
-    if (permit.workStartedAt) {
-      actions = actions.filter(a => a !== 'startWork')
-    } else {
-      actions = actions.filter(a => a !== 'completeWork')
-    }
-  }
-
-  if (actions.length === 0) return null
-
-  const getGuardReasonText = (key: GuardReasonKey): string =>
-    t?.guardReasons?.[key] ?? key
+  const currentAction = getCurrentAction(permit)
+  const currentPhaseConfig = STATUS_CONFIG[permit.status]
 
   return (
-    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-      {actions.map(action => {
-        const config = getActionConfig(action)
-        const guardKey = getGuardDisabledReason(action, permit)
-        const isDisabled = (!isAdmin) && guardKey !== null
+    <Paper sx={{ p: 2.5, borderRadius: '14px', border: '1px solid', borderColor: 'divider', width: '100%' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+        <Typography variant='subtitle2' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, color: 'text.secondary' }}>
+          {t?.workflow?.title ?? 'Workflow Actions'}
+        </Typography>
+        {isAdmin && (
+          <Chip label='Admin Override' size='small' color='warning' variant='tonal' sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
+        )}
+        <Box sx={{ flex: 1 }} />
+        <Typography variant='caption' color='text.disabled'>
+          {currentAction
+            ? (t?.workflow?.nextAction ?? 'Next:') + ' ' + (t?.workflow?.[currentAction as keyof typeof t.workflow] ?? currentAction)
+            : (t?.workflow?.allDone ?? 'All completed')}
+        </Typography>
+      </Box>
 
-        const label = t?.workflow?.[config.labelKey as keyof typeof t.workflow] ?? action
+      <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+        {WORKFLOW_ORDER.map(action => {
+          const config = getActionConfig(action)
+          const state = getActionState(action, permit)
+          const label = t?.workflow?.[config.labelKey as keyof typeof t.workflow] ?? action
 
-        const btn = (
-          <Button
-            key={action}
-            variant={config.variant}
-            color={config.color}
-            disabled={isDisabled}
-            startIcon={<i className={config.icon} />}
-            onClick={() => onAction(action)}
-            sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 600 }}
-          >
-            {label}
-          </Button>
-        )
-
-        if (guardKey) {
           return (
-            <Tooltip
+            <ActionButton
               key={action}
-              title={getGuardReasonText(guardKey)}
-              arrow
-            >
-              <span>{btn}</span>
-            </Tooltip>
+              action={action}
+              state={state}
+              label={label}
+              config={config}
+              onClick={() => onAction(action)}
+            />
           )
-        }
+        })}
+      </Box>
 
-        return btn
-      })}
-    </Box>
+      {currentPhaseConfig && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+          <Typography variant='caption' color='text.disabled' fontWeight={600} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            {t?.detail?.phaseIndicator?.title ?? 'Phase'}:
+          </Typography>
+          <Chip
+            icon={<i className={currentPhaseConfig.icon} />}
+            label={t?.status?.[currentPhaseConfig.labelKey as keyof typeof t.status] ?? currentPhaseConfig.labelKey}
+            size='small'
+            color={currentPhaseConfig.color}
+            variant='tonal'
+            sx={{ fontWeight: 600, fontSize: '0.72rem' }}
+          />
+        </Box>
+      )}
+    </Paper>
   )
 }
 

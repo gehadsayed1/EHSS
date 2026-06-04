@@ -123,6 +123,7 @@ export interface ConfinedSpacePermitListItemDTO {
   workStartedAt: string | null
   workCompletedAt: string | null
   closedAt: string | null
+  closedByName: string | null
   safetySupervisorSignature: string | null
   safetySupervisorSignedAt: string | null
   workStartSignature: string | null

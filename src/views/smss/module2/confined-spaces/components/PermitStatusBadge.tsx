@@ -1,6 +1,7 @@
 'use client'
 
 import { Box } from '@mui/material'
+
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import { getStatusConfig, PermitStatus } from '../workflow/confinedSpaceStateMachine'
 

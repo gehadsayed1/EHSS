@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useCallback } from 'react'
+
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 
 interface PermitDetailContextValue {
