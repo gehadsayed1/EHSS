@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useState, useMemo } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Dialog,
   DialogContent,
@@ -18,7 +21,6 @@ import {
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { useParams } from 'next/navigation'
 import { DoorOpen } from 'lucide-react'
 
 import { createPermitAction } from '@/server/actions/confinedSpaceActions'
@@ -77,13 +79,18 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
   const isAr = lang === 'ar'
   const t = useConfinedSpaceTranslations()
   const val = t?.validation
+
   const uniqueUsers = useMemo(() => {
     const seen = new Set<string>()
-    return ssrUsers.filter(u => {
+
+    
+return ssrUsers.filter(u => {
       const id = String(u.id)
+
       if (seen.has(id)) return false
       seen.add(id)
-      return true
+      
+return true
     })
   }, [ssrUsers])
 
@@ -166,6 +173,7 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
 
   const onSubmit = async (data: CreatePermitFormValues) => {
     setSubmitError(null)
+
     try {
       const result = await createPermitAction({
         templateId: data.templateId,
@@ -173,16 +181,19 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
         locationAr: data.locationAr,
         boundaries: data.boundaries,
         boundariesAr: data.boundariesAr,
-        startDate: data.startDate,
-        endDate: data.endDate,
+        startDate: new Date(data.startDate).toISOString(),
+        endDate: new Date(data.endDate).toISOString(),
         supervisorId: data.supervisorId,
         safetySupervisorId: data.safetySupervisorId,
         workerIds: data.workerIds
       })
+
       if (!result.success) {
         setSubmitError(result.error || (t?.form?.errors?.createFailed ?? 'Failed to create permit'))
-        return
+        
+return
       }
+
       onSuccess?.()
       handleClose()
     } catch {
@@ -221,7 +232,7 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
               <Box sx={{ mb: 4, p: 2, borderRadius: '10px', bgcolor: 'warning.lighter', border: '1px solid', borderColor: 'warning.light', display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <i className='ri-file-list-line' style={{ fontSize: 18, color: 'var(--mui-palette-warning-dark)' }} />
                 <Box>
-                  <Typography variant='caption' color='text.secondary' fontWeight={600}>Permit Number</Typography>
+                  <Typography variant='caption' color='text.secondary' fontWeight={600}>{t?.form?.permitNumberLabel ?? 'Permit Number'}</Typography>
                   <Typography variant='body1' fontWeight={700} color='warning.dark' sx={{ fontFamily: 'monospace' }}>{permitNumber}</Typography>
                 </Box>
               </Box>
@@ -261,8 +272,8 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
                       <Box>
                         <Typography variant='body2' fontWeight={600} color='warning.dark'>{isAr ? selectedTemplate.nameAr : selectedTemplate.name}</Typography>
                         <Box sx={{ display: 'flex', gap: 1, mt: 0.5, flexWrap: 'wrap' }}>
-                          <Chip size='small' label={`${selectedTemplate.hazards.length} hazards`} sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'warning.light', color: 'warning.dark' }} />
-                          <Chip size='small' label={`${selectedTemplate.entryConditions.length} conditions`} sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'info.lighter', color: 'info.dark' }} />
+                          <Chip size='small' label={`${selectedTemplate.hazards.length} ${t?.form?.templatePreview?.autoHazards ?? 'hazards'}`} sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'warning.light', color: 'warning.dark' }} />
+                          <Chip size='small' label={`${selectedTemplate.entryConditions.length} ${t?.form?.templatePreview?.autoConditions ?? 'conditions'}`} sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'info.lighter', color: 'info.dark' }} />
                         </Box>
                       </Box>
                     </Box>
@@ -275,7 +286,7 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
 
             {/* Duration */}
             <Box sx={{ mb: 4 }}>
-              <SectionHeader icon='ri-calendar-line' title={'Duration'} subtitle={'Set permit validity period'} />
+              <SectionHeader icon='ri-calendar-line' title={t?.form?.sections?.durationTitle ?? 'Duration'} subtitle={t?.form?.sections?.durationSubtitle ?? 'Set permit validity period'} />
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12, md: 6 }}>
                   <Controller name='startDate' control={control} render={({ field }) => (
@@ -360,7 +371,7 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
 
             {/* Workers Multi-Select */}
             <Box sx={{ mb: 4 }}>
-              <SectionHeader icon='ri-user-line' title={'Workers'} subtitle={'Select workers to assign to this permit'} />
+              <SectionHeader icon='ri-user-line' title={t?.form?.sections?.workersTitle ?? 'Workers'} subtitle={t?.form?.sections?.workersSubtitle ?? 'Select workers to assign to this permit'} />
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12 }}>
                   <Controller name='workerIds' control={control} render={({ field: { value, onChange } }) => (
@@ -377,7 +388,9 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
                       renderTags={(selected, getTagProps) =>
                         selected.map((u, idx) => {
                           const { key, ...tagProps } = getTagProps({ index: idx })
-                          return <Chip key={key} size='small' label={isAr ? u.fullNameAr || u.fullName : u.fullName} {...tagProps} sx={{ borderRadius: '8px', fontWeight: 600 }} />
+
+                          
+return <Chip key={key} size='small' label={isAr ? u.fullNameAr || u.fullName : u.fullName} {...tagProps} sx={{ borderRadius: '8px', fontWeight: 600 }} />
                         })
                       }
                     />

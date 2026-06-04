@@ -1,6 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -22,7 +25,6 @@ import {
   Card
 } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
-import { useParams } from 'next/navigation'
 import { Activity } from 'lucide-react'
 
 import { createGasReadingAction } from '@/server/actions/confinedSpaceActions'
@@ -56,6 +58,7 @@ const GasReadingsTable = ({ readings, permitId, onSuccess }: GasReadingsTablePro
   const [addOpen, setAddOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+
   const [form, setForm] = useState({
     oxygenLevel: '',
     flammableGas: '',
@@ -67,14 +70,19 @@ const GasReadingsTable = ({ readings, permitId, onSuccess }: GasReadingsTablePro
   const handleAdd = async () => {
     if (!form.oxygenLevel) {
       setError(g?.errors?.oxygenRequired ?? 'Oxygen level is required')
-      return
+      
+return
     }
+
     if (!form.flammableGas) {
       setError(g?.errors?.flammableRequired ?? 'Flammable gas is required')
-      return
+      
+return
     }
+
     setSubmitting(true)
     setError('')
+
     try {
       const result = await createGasReadingAction({
         permitId,
@@ -84,10 +92,13 @@ const GasReadingsTable = ({ readings, permitId, onSuccess }: GasReadingsTablePro
         hydrogenSulfide: Number(form.hydrogenSulfide || 0),
         notes: form.notes
       })
+
       if (!result.success) {
         setError(result.error || (g?.form?.failed ?? 'Failed to add reading'))
-        return
+        
+return
       }
+
       setAddOpen(false)
       setForm({ oxygenLevel: '', flammableGas: '', carbonMonoxide: '', hydrogenSulfide: '', notes: '' })
       onSuccess?.()

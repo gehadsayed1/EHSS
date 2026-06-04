@@ -17,7 +17,7 @@ import { Plus, X, Save, PenSquare } from 'lucide-react'
 import { updatePermitAction } from '@/server/actions/confinedSpaceActions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import { CONFINED_SPACE_PPE, CONFINED_SPACE_ENTRY_CONDITIONS } from '@/constants/confinedSpaceConstants'
-import type { ConfinedSpacePermitDetailType, ConfinedSpaceHazard, ConfinedSpaceEntryCondition } from '@/services/operations-safety-services/confinedSpace'
+import type { ConfinedSpacePermitDetailType, ConfinedSpaceHazard, ConfinedSpaceEntryCondition, PpeItemDto, SafetyRequirementItemDto } from '@/services/operations-safety-services/confinedSpace'
 
 interface Props {
   open: boolean
@@ -111,13 +111,19 @@ return true
     setError('')
 
     try {
+      const safetyReqs = permit.safetyRequirements ?? []
+      const requiredPpeItems: PpeItemDto[] = requiredPpe.map(p => ({ name: p, nameAr: p, isMet: false }))
+      const safetyRequirementItems: SafetyRequirementItemDto[] = safetyReqs.map(s => ({ name: s, nameAr: s, isMet: false }))
+
       const result = await updatePermitAction(permit.id, {
         id: permit.id,
         ...data,
         hazards,
         entryConditions,
         requiredPpe,
-        safetyRequirements: permit.safetyRequirements ?? [],
+        safetyRequirements: safetyReqs,
+        requiredPpeItems,
+        safetyRequirementItems,
       })
 
       if (!result.success) {

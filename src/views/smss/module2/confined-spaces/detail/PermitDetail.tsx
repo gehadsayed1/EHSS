@@ -1,8 +1,10 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
+
+import { useSession } from 'next-auth/react'
 
 import {
   Box, Typography, IconButton, Paper,
@@ -21,6 +23,7 @@ import GasReadingsTable from '../components/GasReadingsTable'
 import PermitTimeline from '../components/PermitTimeline'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
+import { PermitStatus, getPermitById } from '@/services/operations-safety-services/confinedSpace'
 import {
   signSafetySupervisorAction,
   startWorkAction,
@@ -38,7 +41,7 @@ interface Props {
 
 type WorkflowDialogMode = 'signSafetySupervisor' | 'startWork' | 'completeWork' | 'closePermit' | null
 
-const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
+const PermitDetail = ({ initialPermit }: Props) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
@@ -56,16 +59,63 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
     open: false, message: '', severity: 'success'
   })
 
+  const [permit, setPermit] = useState(initialPermit)
+  const permitIdRef = useRef(permit?.id)
+  const { data: session } = useSession()
+  const currentUserRef = useRef<string | null>(null)
+  const sessionUser = session?.user as { fullName?: string; fullNameAr?: string } | undefined
+
+  currentUserRef.current = sessionUser?.fullName ?? sessionUser?.fullNameAr ?? null
+
+  const signaturesRef = useRef<Record<string, string | null>>({
+    safetySupervisorSignature: null,
+    workStartSignature: null,
+    workCompletedSignature: null,
+    closeSignature: null
+  })
+
+  useEffect(() => {
+    if (initialPermit) {
+      setPermit(initialPermit)
+      permitIdRef.current = initialPermit.id
+    }
+  }, [initialPermit])
+
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity })
   }, [])
 
-  const refreshPermit = useCallback(() => {
-    router.refresh()
-  }, [router])
+  const refreshPermit = useCallback(async () => {
+    if (!permitIdRef.current) return
 
-  const workerTotal = initialPermit?.workers?.length ?? 0
-  const workerAcked = initialPermit?.acknowledgedWorkers ?? 0
+    try {
+      const updated = await getPermitById(permitIdRef.current)
+
+      setPermit(prev => {
+        if (!prev) return updated
+        const sigs = signaturesRef.current
+
+        
+return {
+          ...updated,
+          safetySupervisorSignature: updated.safetySupervisorSignature ?? sigs.safetySupervisorSignature,
+          safetySupervisorSignedAt: prev.safetySupervisorSignedAt ?? updated.safetySupervisorSignedAt,
+          workStartSignature: updated.workStartSignature ?? sigs.workStartSignature,
+          workStartedAt: prev.workStartedAt ?? updated.workStartedAt,
+          workCompletedSignature: updated.workCompletedSignature ?? sigs.workCompletedSignature,
+          workCompletedAt: prev.workCompletedAt ?? updated.workCompletedAt,
+          closeSignature: updated.closeSignature ?? sigs.closeSignature,
+          closedAt: prev.closedAt ?? updated.closedAt,
+          closedByName: prev.closedByName ?? updated.closedByName
+        }
+      })
+    } catch {
+      // silent background refresh
+    }
+  }, [])
+
+  const workerTotal = permit?.workers?.length ?? 0
+  const workerAcked = permit?.acknowledgedWorkers ?? 0
   const gasCount = gasReadings.length
 
   const openSignatureDialog = useCallback((mode: WorkflowDialogMode) => {
@@ -80,12 +130,12 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
 
   const handleSignatureConfirm = useCallback(async () => {
     if (!signature) {
-      setDialogError('Signature is required')
-      
-return
+      setDialogError(t?.workflow?.signatureRequired ?? 'Signature is required')
+
+      return
     }
 
-    if (!initialPermit) return
+    if (!permit) return
 
     setSubmitting(true)
     setDialogError('')
@@ -95,51 +145,105 @@ return
 
       switch (dialogMode) {
         case 'signSafetySupervisor':
-          result = await signSafetySupervisorAction(initialPermit.id, signature!)
+          result = await signSafetySupervisorAction(permit.id, signature!)
           break
         case 'startWork':
-          result = await startWorkAction(initialPermit.id, signature!)
+          result = await startWorkAction(permit.id, signature!)
           break
         case 'completeWork':
-          result = await completeWorkAction(initialPermit.id, signature!)
+          result = await completeWorkAction(permit.id, signature!)
           break
         case 'closePermit':
-          result = await closePermitAction(initialPermit.id, signature!)
+          result = await closePermitAction(permit.id, signature!)
           break
         default:
           return
       }
 
       if (!result.success) {
-        setDialogError(result.error || 'Action failed')
-        
-return
+        setDialogError(result.error || (t?.workflow?.actionFailed ?? 'Action failed'))
+
+        return
       }
 
-      showSnackbar('Action completed successfully', 'success')
+      showSnackbar(t?.workflow?.actionSuccessful ?? 'Action completed successfully', 'success')
       closeSignatureDialog()
+
+      const sig = signature
+      const now = new Date().toISOString()
+
+      setPermit(prev => {
+        if (!prev) return prev
+
+        switch (dialogMode) {
+          case 'signSafetySupervisor':
+            return {
+              ...prev,
+              safetySupervisorSignature: sig,
+              safetySupervisorSignedAt: now,
+              status: PermitStatus.InProgress
+            }
+          case 'startWork':
+            return {
+              ...prev,
+              workStartedAt: now,
+              status: PermitStatus.InProgress
+            }
+          case 'completeWork':
+            return {
+              ...prev,
+              workCompletedSignature: sig,
+              workCompletedAt: now,
+              status: PermitStatus.Completed
+            }
+          case 'closePermit':
+            return {
+              ...prev,
+              closeSignature: sig,
+              closedAt: now,
+              closedByName: currentUserRef.current,
+              status: PermitStatus.Closed
+            }
+          default:
+            return prev
+        }
+      })
+
+      const fieldMap: Record<string, keyof typeof signaturesRef.current> = {
+        signSafetySupervisor: 'safetySupervisorSignature',
+        startWork: 'workStartSignature',
+        completeWork: 'workCompletedSignature',
+        closePermit: 'closeSignature'
+      }
+
+      const sigKey = dialogMode ? fieldMap[dialogMode] : undefined
+
+      if (sigKey && signature) {
+        signaturesRef.current = { ...signaturesRef.current, [sigKey]: signature }
+      }
+
       refreshPermit()
     } catch {
-      setDialogError('An unexpected error occurred')
+      setDialogError(t?.workflow?.unexpectedError ?? 'An unexpected error occurred')
     } finally {
       setSubmitting(false)
     }
-  }, [signature, initialPermit, dialogMode, showSnackbar, closeSignatureDialog, refreshPermit])
+  }, [signature, permit, dialogMode, showSnackbar, closeSignatureDialog, refreshPermit, t])
 
   const handleWorkflowAction = useCallback((action: string) => {
     openSignatureDialog(action as WorkflowDialogMode)
   }, [openSignatureDialog])
 
   const dialogTitle = dialogMode
-    ? ({
-        signSafetySupervisor: t?.workflow?.signSafetySupervisor ?? 'Sign as Safety Supervisor',
-        startWork: t?.workflow?.startWork ?? 'Start Work',
-        completeWork: t?.workflow?.completeWork ?? 'Complete Work',
-        closePermit: t?.workflow?.closePermit ?? 'Close Permit',
-      }[dialogMode])
+      ? ({
+          signSafetySupervisor: t?.workflow?.signSafetySupervisor ?? 'Sign as Safety Supervisor',
+          startWork: t?.workflow?.startWork ?? 'Start Work',
+          completeWork: t?.workflow?.completeWork ?? 'Complete Work',
+          closePermit: t?.workflow?.closePermit ?? 'Close Permit',
+        }[dialogMode])
     : ''
 
-  if (!initialPermit) {
+  if (!permit) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 2 }}>
         <DoorOpen size={64} style={{ opacity: 0.4 }} />
@@ -151,7 +255,7 @@ return
   }
 
   return (
-    <PermitDetailProvider permit={initialPermit} refreshPermit={refreshPermit}>
+    <PermitDetailProvider permit={permit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         <Paper sx={{ p: 3, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -162,17 +266,17 @@ return
               <DoorOpen size={26} color='white' />
             </Box>
             <Box>
-              <Typography variant='h5' fontWeight={700}>{initialPermit.permitNumber}</Typography>
+              <Typography variant='h5' fontWeight={700}>{permit.permitNumber}</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                <Typography variant='body2' color='text.secondary'>{initialPermit.templateName}</Typography>
-                <PermitStatusBadge status={initialPermit.status} statusName={initialPermit.statusName} size='small' />
+                <Typography variant='body2' color='text.secondary'>{permit.templateName}</Typography>
+                <PermitStatusBadge status={permit.status} statusName={permit.statusName} size='small' />
               </Box>
             </Box>
           </Box>
         </Paper>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <WorkflowActions permit={initialPermit} onAction={handleWorkflowAction} />
+          <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
         </Box>
 
         <Paper sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
@@ -228,13 +332,13 @@ return
             </TabPanel>
             <TabPanel value='1' sx={{ px: 3, py: 3 }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {!initialPermit.workers || initialPermit.workers.length === 0 ? (
+                {!permit.workers || permit.workers.length === 0 ? (
                   <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'center', py: 4 }}>
                     {t?.detail?.noWorkers ?? 'No workers assigned'}
                   </Typography>
                 ) : (
-                  initialPermit.workers.map(w => (
-                    <WorkerWorkflow key={w.id} worker={w} permitId={initialPermit.id} onSuccess={refreshPermit} />
+                  permit.workers.map(w => (
+                    <WorkerWorkflow key={w.id} worker={w} permitId={permit.id} onSuccess={refreshPermit} />
                   ))
                 )}
               </Box>
@@ -242,12 +346,12 @@ return
             <TabPanel value='2' sx={{ px: 3, py: 3 }}>
               <GasReadingsTable
                 readings={gasReadings}
-                permitId={initialPermit.id}
+                permitId={permit.id}
                 onSuccess={reloadGasReadings}
               />
             </TabPanel>
             <TabPanel value='3' sx={{ px: 3, py: 3 }}>
-              <PermitTimeline />
+              <PermitTimeline permit={permit} />
             </TabPanel>
           </TabContext>
         </Paper>

@@ -364,7 +364,10 @@ export const ENDPOINT_PATHS = {
         close: (id: string) => `/ConfinedSpace/permits/${id}/close`,
 
         /** GET /ConfinedSpace/permits/generate-number */
-        generateNumber: '/ConfinedSpace/permits/generate-number'
+        generateNumber: '/ConfinedSpace/permits/generate-number',
+
+        /** PATCH /ConfinedSpace/permits/{id}/status */
+        updateStatus: (id: string) => `/ConfinedSpace/permits/${id}/status`
       },
       workers: {
         /** GET /ConfinedSpace/permits/{permitId}/workers — all workers */

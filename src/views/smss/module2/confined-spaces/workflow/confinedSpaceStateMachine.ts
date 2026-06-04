@@ -64,7 +64,7 @@ export interface ActionConfig {
 
 export const ACTION_CONFIGS: Record<WorkflowAction, ActionConfig> = {
   signSafetySupervisor: { action: 'signSafetySupervisor', labelKey: 'signSafetySupervisor', icon: 'ri-verified-badge-line', variant: 'contained', color: 'warning', endpoint: 'POST /permits/{id}/sign-safety-supervisor' },
-  startWork: { action: 'startWork', labelKey: 'startWork', icon: 'ri-play-circle-line', variant: 'contained', color: 'success', endpoint: 'POST /permits/{id}/start-work' },
+  startWork: { action: 'startWork', labelKey: 'startWork', icon: 'ri-play-circle-line', variant: 'contained', color: 'primary', endpoint: 'POST /permits/{id}/start-work' },
   completeWork: { action: 'completeWork', labelKey: 'completeWork', icon: 'ri-check-circle-line', variant: 'contained', color: 'primary', endpoint: 'POST /permits/{id}/complete-work' },
   closePermit: { action: 'closePermit', labelKey: 'closePermit', icon: 'ri-lock-line', variant: 'contained', color: 'error', endpoint: 'POST /permits/{id}/close' }
 }
@@ -72,8 +72,8 @@ export const ACTION_CONFIGS: Record<WorkflowAction, ActionConfig> = {
 export const STATUS_ACTIONS: Record<PermitStatus, WorkflowAction[]> = {
   [PermitStatus.Draft]: [],
   [PermitStatus.PendingApproval]: ['signSafetySupervisor'],
-  [PermitStatus.Approved]: ['startWork'],
-  [PermitStatus.InProgress]: ['completeWork'],
+  [PermitStatus.Approved]: [],
+  [PermitStatus.InProgress]: ['startWork', 'completeWork'],
   [PermitStatus.Completed]: ['closePermit'],
   [PermitStatus.Closed]: []
 }
@@ -104,9 +104,10 @@ export type GuardReasonKey =
   | 'guardWorkersNotCompleted'
   | 'guardSafetySupervisorNotSigned'
   | 'guardNotPendingApproval'
-  | 'guardNotApproved'
   | 'guardNotInProgress'
   | 'guardNotCompleted'
+  | 'guardWorkNotStarted'
+  | 'guardWorkAlreadyStarted'
 
 export function getReadyToStartDisabledReason(permit: ConfinedSpacePermitDetailType): GuardReasonKey | null {
   if (permit.entryConditions.length > 0 && !permit.entryConditions.every(x => x.isMet === true)) {
@@ -117,7 +118,22 @@ export function getReadyToStartDisabledReason(permit: ConfinedSpacePermitDetailT
     return 'guardNoHazards'
   }
 
-  if (permit.requiredPpe.length === 0) {
+  const hasRealPpeItems = permit.requiredPpeItems && permit.requiredPpeItems.length > 0
+  const hasRealSafetyItems = permit.safetyRequirementItems && permit.safetyRequirementItems.length > 0
+
+  if (hasRealPpeItems && !permit.requiredPpeItems!.every(x => x.isMet === true)) {
+    return 'guardNoRequiredPpe'
+  }
+
+  if (!hasRealPpeItems && permit.requiredPpe.length === 0) {
+    return 'guardNoRequiredPpe'
+  }
+
+  if (hasRealSafetyItems && !permit.safetyRequirementItems!.every(x => x.isMet === true)) {
+    return 'guardNoRequiredPpe'
+  }
+
+  if (!hasRealSafetyItems && permit.safetyRequirements.length === 0) {
     return 'guardNoRequiredPpe'
   }
 
@@ -150,17 +166,37 @@ export function getGuardDisabledReason(action: WorkflowAction, permit: ConfinedS
       }
 
       
-return getReadyToStartDisabledReason(permit)
+      return getReadyToStartDisabledReason(permit)
     case 'startWork':
-      if (permit.status !== PermitStatus.Approved) {
-        return 'guardNotApproved'
+      if (permit.status !== PermitStatus.InProgress) {
+        return 'guardNotInProgress'
       }
 
       
-return getReadyToStartDisabledReason(permit)
+      if (permit.workStartedAt) {
+        return 'guardWorkAlreadyStarted'
+      }
+
+      
+      if (!permit.allWorkersAcknowledged) {
+        return 'guardWorkersNotAcknowledged'
+      }
+
+      
+return null
     case 'completeWork':
       if (permit.status !== PermitStatus.InProgress) {
         return 'guardNotInProgress'
+      }
+
+      
+      if (!permit.workStartedAt) {
+        return 'guardWorkNotStarted'
+      }
+
+      
+      if (!permit.allWorkersCompleted) {
+        return 'guardWorkersNotCompleted'
       }
 
       
@@ -175,4 +211,63 @@ return getCloseDisabledReason(permit)
     default:
       return null
   }
+}
+
+export type ActionState = 'completed' | 'enabled' | 'disabled'
+
+export const WORKFLOW_ORDER: readonly WorkflowAction[] = [
+  'signSafetySupervisor',
+  'startWork',
+  'completeWork',
+  'closePermit'
+]
+
+function isActionCompleted(action: WorkflowAction, permit: ConfinedSpacePermitDetailType): boolean {
+  switch (action) {
+    case 'signSafetySupervisor':
+      return !!permit.safetySupervisorSignedAt || permit.status > PermitStatus.PendingApproval
+    case 'startWork':
+      return !!permit.workStartedAt || permit.status > PermitStatus.InProgress
+    case 'completeWork':
+      return !!permit.workCompletedAt || permit.status >= PermitStatus.Completed
+    case 'closePermit':
+      return permit.status >= PermitStatus.Closed
+  }
+}
+
+function getRequiredStatus(action: WorkflowAction): PermitStatus {
+  switch (action) {
+    case 'signSafetySupervisor': return PermitStatus.PendingApproval
+    case 'startWork': return PermitStatus.InProgress
+    case 'completeWork': return PermitStatus.InProgress
+    case 'closePermit': return PermitStatus.Completed
+  }
+}
+
+export function getActionState(
+  action: WorkflowAction,
+  permit: ConfinedSpacePermitDetailType
+): ActionState {
+  const completed = isActionCompleted(action, permit)
+
+  if (completed) return 'completed'
+
+  const enabled = permit.status === getRequiredStatus(action)
+
+  if (enabled) return 'enabled'
+
+  return 'disabled'
+}
+
+export function getCurrentAction(permit: ConfinedSpacePermitDetailType): WorkflowAction | null {
+  for (const action of WORKFLOW_ORDER) {
+    const completed = isActionCompleted(action, permit)
+    const atCorrectStatus = permit.status === getRequiredStatus(action)
+
+    if (atCorrectStatus && !completed) {
+      return action
+    }
+  }
+
+  return null
 }
