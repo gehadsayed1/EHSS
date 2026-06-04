@@ -173,8 +173,8 @@ const CreatePermitForm = ({ open, setOpen, ssrTemplates = [], ssrUsers = [], onS
         locationAr: data.locationAr,
         boundaries: data.boundaries,
         boundariesAr: data.boundariesAr,
-        startDate: data.startDate,
-        endDate: data.endDate,
+        startDate: new Date(data.startDate).toISOString(),
+        endDate: new Date(data.endDate).toISOString(),
         supervisorId: data.supervisorId,
         safetySupervisorId: data.safetySupervisorId,
         workerIds: data.workerIds

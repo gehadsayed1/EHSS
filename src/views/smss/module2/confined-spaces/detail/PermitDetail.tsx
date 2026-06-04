@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -60,9 +60,28 @@ const PermitDetail = ({ initialPermit, ssrUsers = [] }: Props) => {
     setSnackbar({ open: true, message, severity })
   }, [])
 
+  const [cachedSigs, setCachedSigs] = useState<Record<string, string | null>>({
+    safetySupervisorSignature: null,
+    workStartSignature: null,
+    workCompletedSignature: null,
+    closeSignature: null
+  })
+
   const refreshPermit = useCallback(() => {
     router.refresh()
   }, [router])
+
+  const mergedPermit = useMemo(() => {
+    if (!initialPermit) return initialPermit
+
+    return {
+      ...initialPermit,
+      safetySupervisorSignature: initialPermit.safetySupervisorSignature ?? cachedSigs.safetySupervisorSignature,
+      workStartSignature: initialPermit.workStartSignature ?? cachedSigs.workStartSignature,
+      workCompletedSignature: initialPermit.workCompletedSignature ?? cachedSigs.workCompletedSignature,
+      closeSignature: initialPermit.closeSignature ?? cachedSigs.closeSignature
+    }
+  }, [initialPermit, cachedSigs])
 
   const workerTotal = initialPermit?.workers?.length ?? 0
   const workerAcked = initialPermit?.acknowledgedWorkers ?? 0
@@ -116,6 +135,19 @@ return
 return
       }
 
+      const fieldMap: Record<string, keyof typeof cachedSigs> = {
+        signSafetySupervisor: 'safetySupervisorSignature',
+        startWork: 'workStartSignature',
+        completeWork: 'workCompletedSignature',
+        closePermit: 'closeSignature'
+      }
+
+      const sigKey = dialogMode ? fieldMap[dialogMode] : undefined
+
+      if (sigKey && signature) {
+        setCachedSigs(prev => ({ ...prev, [sigKey]: signature }))
+      }
+
       showSnackbar('Action completed successfully', 'success')
       closeSignatureDialog()
       refreshPermit()
@@ -131,12 +163,12 @@ return
   }, [openSignatureDialog])
 
   const dialogTitle = dialogMode
-    ? ({
-        signSafetySupervisor: t?.workflow?.signSafetySupervisor ?? 'Sign as Safety Supervisor',
-        startWork: t?.workflow?.startWork ?? 'Start Work',
-        completeWork: t?.workflow?.completeWork ?? 'Complete Work',
-        closePermit: t?.workflow?.closePermit ?? 'Close Permit',
-      }[dialogMode])
+      ? ({
+          signSafetySupervisor: t?.workflow?.signSafetySupervisor ?? 'Sign as Safety Supervisor',
+          startWork: t?.workflow?.startWork ?? 'Start Work',
+          completeWork: t?.workflow?.completeWork ?? 'Complete Work',
+          closePermit: t?.workflow?.closePermit ?? 'Close Permit',
+        }[dialogMode])
     : ''
 
   if (!initialPermit) {
@@ -151,7 +183,7 @@ return
   }
 
   return (
-    <PermitDetailProvider permit={initialPermit} refreshPermit={refreshPermit}>
+    <PermitDetailProvider permit={mergedPermit ?? initialPermit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         <Paper sx={{ p: 3, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>

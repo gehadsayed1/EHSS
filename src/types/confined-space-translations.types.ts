@@ -98,9 +98,10 @@ export interface ConfinedSpaceTranslations {
     guardWorkersNotCompleted: string
     guardSafetySupervisorNotSigned: string
     guardNotPendingApproval: string
-    guardNotApproved: string
     guardNotInProgress: string
     guardNotCompleted: string
+    guardWorkNotStarted: string
+    guardWorkAlreadyStarted: string
   }
   hazardSeverity: {
     low: string

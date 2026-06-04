@@ -7968,9 +7968,10 @@
       "guardWorkersNotCompleted": "لم يكمل جميع العمال",
       "guardSafetySupervisorNotSigned": "لم يوقع مشرف السلامة",
       "guardNotPendingApproval": "التصريح ليس في حالة الانتظار للموافقة",
-      "guardNotApproved": "التصريح غير معتمد",
       "guardNotInProgress": "التصريح ليس قيد التنفيذ",
-      "guardNotCompleted": "التصريح غير مكتمل"
+      "guardNotCompleted": "التصريح غير مكتمل",
+      "guardWorkNotStarted": "لم يبدأ العمل بعد",
+      "guardWorkAlreadyStarted": "العمل قد بدأ بالفعل"
     },
     "hazardSeverity": {
       "low": "منخفض",

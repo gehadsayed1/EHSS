@@ -23,6 +23,22 @@ export interface ConfinedSpaceHazard {
   controlAr: string | null
 }
 
+export interface PpeItemDto {
+  name: string
+  nameAr: string
+  isMet: boolean
+}
+
+export interface SafetyRequirementItemDto {
+  name: string
+  nameAr: string
+  isMet: boolean
+}
+
+export interface UpdatePermitStatusPayload {
+  status: number
+}
+
 export interface ConfinedSpaceEntryCondition {
   condition: string
   conditionAr: string
@@ -49,6 +65,7 @@ export interface ConfinedSpaceTemplateListItemDTO {
   createdAt: string
 }
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ConfinedSpaceTemplateDetailType extends ConfinedSpaceTemplateListItemDTO {}
 
 export interface ConfinedSpaceWorker {
@@ -95,7 +112,9 @@ export interface ConfinedSpacePermitListItemDTO {
   hazards: ConfinedSpaceHazard[]
   entryConditions: ConfinedSpaceEntryCondition[]
   requiredPpe: string[]
+  requiredPpeItems: PpeItemDto[]
   safetyRequirements: string[]
+  safetyRequirementItems: SafetyRequirementItemDto[]
   status: number
   statusName: string
   statusColor: string
@@ -106,6 +125,9 @@ export interface ConfinedSpacePermitListItemDTO {
   closedAt: string | null
   safetySupervisorSignature: string | null
   safetySupervisorSignedAt: string | null
+  workStartSignature: string | null
+  workCompletedSignature: string | null
+  closeSignature: string | null
   createdById: string
   createdByName: string
   createdAt: string
@@ -127,6 +149,7 @@ export interface ConfinedSpacePermitListResponse {
   hasNextPage: boolean
 }
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ConfinedSpacePermitDetailType extends ConfinedSpacePermitListItemDTO {}
 
 export interface ConfinedSpaceStatistics {
@@ -213,6 +236,8 @@ export interface UpdatePermitPayload {
   entryConditions: ConfinedSpaceEntryCondition[]
   requiredPpe: string[]
   safetyRequirements: string[]
+  requiredPpeItems: PpeItemDto[]
+  safetyRequirementItems: SafetyRequirementItemDto[]
 }
 
 export interface SignaturePayload {
@@ -275,7 +300,9 @@ export interface UpdateTemplatePayload extends CreateTemplatePayload {
 export const getPermits = async (params: ConfinedSpacePermitParams = {}): Promise<ConfinedSpacePermitListResponse> => {
   try {
     const response = await axiosInstance.get(EP.permits.list, { params })
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getPermits error:', error)
     throw error
@@ -285,7 +312,9 @@ export const getPermits = async (params: ConfinedSpacePermitParams = {}): Promis
 export const getPermitById = async (id: string): Promise<ConfinedSpacePermitDetailType> => {
   try {
     const response = await axiosInstance.get(EP.permits.detail(id))
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getPermitById error:', error)
     throw error
@@ -295,7 +324,9 @@ export const getPermitById = async (id: string): Promise<ConfinedSpacePermitDeta
 export const generatePermitNumber = async (): Promise<{ number: string }> => {
   try {
     const response = await axiosInstance.get(EP.permits.generateNumber)
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] generatePermitNumber error:', error)
     throw error
@@ -305,7 +336,9 @@ export const generatePermitNumber = async (): Promise<{ number: string }> => {
 export const getTemplates = async (): Promise<ConfinedSpaceTemplateListItemDTO[]> => {
   try {
     const response = await axiosInstance.get(EP.templates.list)
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getTemplates error:', error)
     throw error
@@ -315,7 +348,9 @@ export const getTemplates = async (): Promise<ConfinedSpaceTemplateListItemDTO[]
 export const getTemplateById = async (id: string): Promise<ConfinedSpaceTemplateDetailType> => {
   try {
     const response = await axiosInstance.get(EP.templates.detail(id))
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getTemplateById error:', error)
     throw error
@@ -340,6 +375,7 @@ export const getTemplatesPaged = async (params?: {
 }> => {
   try {
     const response = await axiosInstance.get(EP.templates.listPaged, { params })
+
     if (Array.isArray(response.data)) {
       return {
         items: response.data,
@@ -351,7 +387,9 @@ export const getTemplatesPaged = async (params?: {
         hasNextPage: false
       }
     }
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getTemplatesPaged error:', error)
     throw error
@@ -361,7 +399,9 @@ export const getTemplatesPaged = async (params?: {
 export const getWorkers = async (permitId: string): Promise<ConfinedSpaceWorker[]> => {
   try {
     const response = await axiosInstance.get(EP.workers.list(permitId))
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getWorkers error:', error)
     throw error
@@ -374,7 +414,9 @@ export const getWorkersPaged = async (
 ): Promise<ConfinedSpacePermitListResponse> => {
   try {
     const response = await axiosInstance.get(EP.workers.listPaged(permitId), { params })
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getWorkersPaged error:', error)
     throw error
@@ -384,7 +426,9 @@ export const getWorkersPaged = async (
 export const getGasReadings = async (permitId: string): Promise<ConfinedSpaceGasReading[]> => {
   try {
     const response = await axiosInstance.get(EP.gasReadings.list(permitId))
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getGasReadings error:', error)
     throw error
@@ -405,7 +449,9 @@ export const getGasReadingsPaged = async (
 }> => {
   try {
     const response = await axiosInstance.get(EP.gasReadings.listPaged(permitId), { params })
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getGasReadingsPaged error:', error)
     throw error
@@ -415,9 +461,23 @@ export const getGasReadingsPaged = async (
 export const getStatistics = async (): Promise<ConfinedSpaceStatistics> => {
   try {
     const response = await axiosInstance.get(EP.statistics.overview)
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[confinedSpace] getStatistics error:', error)
+    throw error
+  }
+}
+
+export const updatePermitStatus = async (id: string, payload: UpdatePermitStatusPayload): Promise<ConfinedSpacePermitDetailType> => {
+  try {
+    const response = await axiosInstance.patch(EP.permits.updateStatus(id), payload)
+
+    
+return response.data
+  } catch (error) {
+    console.error('[confinedSpace] updatePermitStatus error:', error)
     throw error
   }
 }

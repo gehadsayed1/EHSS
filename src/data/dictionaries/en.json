@@ -8009,9 +8009,10 @@
       "guardWorkersNotCompleted": "Not all workers have completed",
       "guardSafetySupervisorNotSigned": "Safety supervisor has not signed",
       "guardNotPendingApproval": "Permit is not in pending approval status",
-      "guardNotApproved": "Permit is not approved",
       "guardNotInProgress": "Permit is not in progress",
-      "guardNotCompleted": "Permit is not completed"
+      "guardNotCompleted": "Permit is not completed",
+      "guardWorkNotStarted": "Work has not started yet",
+      "guardWorkAlreadyStarted": "Work has already started"
     },
     "hazardSeverity": {
       "low": "Low",

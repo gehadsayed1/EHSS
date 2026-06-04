@@ -1,14 +1,16 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
+
 import { useParams } from 'next/navigation'
 
 import { Box, Typography, Card, CardContent, Grid, Chip, Stack, CircularProgress, Tooltip } from '@mui/material'
 
+import type { PpeItemDto, SafetyRequirementItemDto } from '@/services/operations-safety-services/confinedSpace'
+import { updatePermitAction } from '@/server/actions/confinedSpaceActions'
+import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import { usePermitDetail } from './PermitDetailContext'
 import PermitStatusBadge from '../components/PermitStatusBadge'
-import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
-import { updatePermitAction } from '@/server/actions/confinedSpaceActions'
 
 const DetailItem = ({ icon, label, value }: { icon: string; label: string; value: React.ReactNode }) => (
   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, py: 1 }}>
@@ -41,20 +43,33 @@ const PermitOverviewContent = () => {
   const { permit: p, refreshPermit } = usePermitDetail()
   const t = useConfinedSpaceTranslations()
   const [togglingIdx, setTogglingIdx] = useState<number | null>(null)
-  const [ppeMet, setPpeMet] = useState<Record<number, boolean>>({})
-  const [safetyMet, setSafetyMet] = useState<Record<number, boolean>>({})
+  const [togglingPpeIdx, setTogglingPpeIdx] = useState<number | null>(null)
+  const [togglingSafetyIdx, setTogglingSafetyIdx] = useState<number | null>(null)
 
-  const togglePpeItem = (idx: number) => setPpeMet(prev => ({ ...prev, [idx]: !prev[idx] }))
-  const toggleSafetyItem = (idx: number) => setSafetyMet(prev => ({ ...prev, [idx]: !prev[idx] }))
+  const ppeItems = useMemo<PpeItemDto[]>(() => {
+    if (!p) return []
+    
+return p.requiredPpeItems?.length
+      ? p.requiredPpeItems
+      : p.requiredPpe.map(item => ({ name: item, nameAr: item, isMet: false }))
+  }, [p])
 
-  if (!p) return null
+  const safetyItems = useMemo<SafetyRequirementItemDto[]>(() => {
+    if (!p) return []
+    
+return p.safetyRequirementItems?.length
+      ? p.safetyRequirementItems
+      : p.safetyRequirements.map(item => ({ name: item, nameAr: item, isMet: false }))
+  }, [p])
 
   const handleToggleCondition = useCallback(async (idx: number) => {
     if (!p || togglingIdx !== null) return
     setTogglingIdx(idx)
+
     const updated = p.entryConditions.map((c, i) =>
       i === idx ? { ...c, isMet: !c.isMet } : c
     )
+
     const result = await updatePermitAction(p.id, {
       id: p.id,
       location: p.location,
@@ -70,10 +85,77 @@ const PermitOverviewContent = () => {
       entryConditions: updated,
       requiredPpe: p.requiredPpe,
       safetyRequirements: p.safetyRequirements,
+      requiredPpeItems: ppeItems,
+      safetyRequirementItems: safetyItems,
     })
+
     setTogglingIdx(null)
     if (result.success) refreshPermit()
-  }, [p, togglingIdx, refreshPermit])
+  }, [p, togglingIdx, refreshPermit, ppeItems, safetyItems])
+
+  const handleTogglePpeItem = useCallback(async (idx: number) => {
+    if (!p || togglingPpeIdx !== null) return
+    setTogglingPpeIdx(idx)
+
+    const updated = ppeItems.map((item, i) =>
+      i === idx ? { ...item, isMet: !item.isMet } : item
+    )
+
+    const result = await updatePermitAction(p.id, {
+      id: p.id,
+      location: p.location,
+      locationAr: p.locationAr,
+      boundaries: p.boundaries,
+      boundariesAr: p.boundariesAr,
+      startDate: p.startDate,
+      endDate: p.endDate,
+      supervisorId: p.supervisorId,
+      safetySupervisorId: p.safetySupervisorId,
+      workerIds: p.workers?.map(w => w.workerId) ?? [],
+      hazards: p.hazards,
+      entryConditions: p.entryConditions,
+      requiredPpe: p.requiredPpe,
+      safetyRequirements: p.safetyRequirements,
+      requiredPpeItems: updated,
+      safetyRequirementItems: safetyItems,
+    })
+
+    setTogglingPpeIdx(null)
+    if (result.success) refreshPermit()
+  }, [p, togglingPpeIdx, refreshPermit, ppeItems, safetyItems])
+
+  const handleToggleSafetyItem = useCallback(async (idx: number) => {
+    if (!p || togglingSafetyIdx !== null) return
+    setTogglingSafetyIdx(idx)
+
+    const updated = safetyItems.map((item, i) =>
+      i === idx ? { ...item, isMet: !item.isMet } : item
+    )
+
+    const result = await updatePermitAction(p.id, {
+      id: p.id,
+      location: p.location,
+      locationAr: p.locationAr,
+      boundaries: p.boundaries,
+      boundariesAr: p.boundariesAr,
+      startDate: p.startDate,
+      endDate: p.endDate,
+      supervisorId: p.supervisorId,
+      safetySupervisorId: p.safetySupervisorId,
+      workerIds: p.workers?.map(w => w.workerId) ?? [],
+      hazards: p.hazards,
+      entryConditions: p.entryConditions,
+      requiredPpe: p.requiredPpe,
+      safetyRequirements: p.safetyRequirements,
+      requiredPpeItems: ppeItems,
+      safetyRequirementItems: updated,
+    })
+
+    setTogglingSafetyIdx(null)
+    if (result.success) refreshPermit()
+  }, [p, togglingSafetyIdx, refreshPermit, ppeItems, safetyItems])
+
+  if (!p) return null
 
   const ov = t?.detail?.overview
   const f = ov?.fields
@@ -158,7 +240,9 @@ const PermitOverviewContent = () => {
             <Grid container spacing={2}>
               {p.entryConditions.map((ec, idx) => {
                 const isToggling = togglingIdx === idx
-                return (
+
+                
+return (
                   <Grid key={idx} size={{ xs: 12, sm: 6 }}>
                     <Tooltip title={ec.isMet ? (isAr ? 'تعليم كغير محقق' : 'Mark as not met') : (isAr ? 'تعليم كمحقق' : 'Mark as met')} arrow>
                       <Box
@@ -200,33 +284,41 @@ const PermitOverviewContent = () => {
       )}
 
       {/* Required PPE */}
-      {p.requiredPpe.length > 0 && (
+      {ppeItems.length > 0 && (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <CardContent>
             <SectionTitle icon='ri-shield-user-line' label='Required PPE' />
             <Stack spacing={1}>
-              {p.requiredPpe.map((item, idx) => {
-                const met = ppeMet[idx] ?? false
-                return (
+              {ppeItems.map((item, idx) => {
+                const isToggling = togglingPpeIdx === idx
+                const met = item.isMet
+
+                
+return (
                   <Box
                     key={idx}
-                    onClick={() => togglePpeItem(idx)}
+                    onClick={() => handleTogglePpeItem(idx)}
                     sx={{
                       display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '8px',
                       cursor: 'pointer', transition: 'all 0.2s',
                       '&:hover': { bgcolor: 'action.hover' },
+                      opacity: isToggling ? 0.6 : 1,
                     }}
                   >
-                    <Box sx={{
-                      width: 22, height: 22, borderRadius: '4px', display: 'flex', alignItems: 'center',
-                      justifyContent: 'center', flexShrink: 0,
-                      bgcolor: met ? 'success.main' : 'action.disabledBackground',
-                      color: '#fff',
-                    }}>
-                      {met && <i className='ri-check-line' style={{ fontSize: 14 }} />}
-                    </Box>
+                    {isToggling ? (
+                      <CircularProgress size={20} sx={{ flexShrink: 0 }} />
+                    ) : (
+                      <Box sx={{
+                        width: 22, height: 22, borderRadius: '4px', display: 'flex', alignItems: 'center',
+                        justifyContent: 'center', flexShrink: 0,
+                        bgcolor: met ? 'success.main' : 'action.disabledBackground',
+                        color: '#fff',
+                      }}>
+                        {met && <i className='ri-check-line' style={{ fontSize: 14 }} />}
+                      </Box>
+                    )}
                     <Typography variant='body2' sx={{ color: met ? 'success.main' : 'text.primary', fontWeight: met ? 600 : 400 }}>
-                      {item}
+                      {item.name}
                     </Typography>
                   </Box>
                 )
@@ -237,33 +329,41 @@ const PermitOverviewContent = () => {
       )}
 
       {/* Safety Requirements */}
-      {p.safetyRequirements.length > 0 && (
+      {safetyItems.length > 0 && (
         <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
           <CardContent>
             <SectionTitle icon='ri-safe-line' label='Safety Requirements' />
             <Stack spacing={1}>
-              {p.safetyRequirements.map((item, idx) => {
-                const met = safetyMet[idx] ?? false
-                return (
+              {safetyItems.map((item, idx) => {
+                const isToggling = togglingSafetyIdx === idx
+                const met = item.isMet
+
+                
+return (
                   <Box
                     key={idx}
-                    onClick={() => toggleSafetyItem(idx)}
+                    onClick={() => handleToggleSafetyItem(idx)}
                     sx={{
                       display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '8px',
                       cursor: 'pointer', transition: 'all 0.2s',
                       '&:hover': { bgcolor: 'action.hover' },
+                      opacity: isToggling ? 0.6 : 1,
                     }}
                   >
-                    <Box sx={{
-                      width: 22, height: 22, borderRadius: '4px', display: 'flex', alignItems: 'center',
-                      justifyContent: 'center', flexShrink: 0,
-                      bgcolor: met ? 'success.main' : 'action.disabledBackground',
-                      color: '#fff',
-                    }}>
-                      {met && <i className='ri-check-line' style={{ fontSize: 14 }} />}
-                    </Box>
+                    {isToggling ? (
+                      <CircularProgress size={20} sx={{ flexShrink: 0 }} />
+                    ) : (
+                      <Box sx={{
+                        width: 22, height: 22, borderRadius: '4px', display: 'flex', alignItems: 'center',
+                        justifyContent: 'center', flexShrink: 0,
+                        bgcolor: met ? 'success.main' : 'action.disabledBackground',
+                        color: '#fff',
+                      }}>
+                        {met && <i className='ri-check-line' style={{ fontSize: 14 }} />}
+                      </Box>
+                    )}
                     <Typography variant='body2' sx={{ color: met ? 'success.main' : 'text.primary', fontWeight: met ? 600 : 400 }}>
-                      {item}
+                      {item.name}
                     </Typography>
                   </Box>
                 )

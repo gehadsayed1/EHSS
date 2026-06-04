@@ -25,7 +25,16 @@ const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
 
   if (!permit) return null
 
-  const actions = getAvailableActions(permit.status, isAdmin)
+  let actions = getAvailableActions(permit.status, isAdmin)
+
+  // In InProgress state, show only startWork or completeWork based on workStartedAt
+  if (permit.status === 3) {
+    if (permit.workStartedAt) {
+      actions = actions.filter(a => a !== 'startWork')
+    } else {
+      actions = actions.filter(a => a !== 'completeWork')
+    }
+  }
 
   if (actions.length === 0) return null
 
