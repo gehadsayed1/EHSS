@@ -11,7 +11,7 @@ import {
   WORKFLOW_ORDER,
   STATUS_CONFIG
 } from '../workflow/confinedSpaceStateMachine'
-import type { WorkflowAction, ActionState } from '../workflow/confinedSpaceStateMachine'
+import type { WorkflowAction, ActionState, PermitStatus } from '../workflow/confinedSpaceStateMachine'
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
 
 interface WorkflowActionsProps {
@@ -101,7 +101,7 @@ const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
   if (!permit) return null
 
   const currentAction = getCurrentAction(permit)
-  const currentPhaseConfig = STATUS_CONFIG[permit.status]
+  const currentPhaseConfig = STATUS_CONFIG[permit.status as PermitStatus]
 
   return (
     <Paper sx={{ p: 2.5, borderRadius: '14px', border: '1px solid', borderColor: 'divider', width: '100%' }}>
