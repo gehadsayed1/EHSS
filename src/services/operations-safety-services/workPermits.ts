@@ -130,6 +130,8 @@ export interface WorkPermitListItem {
   endTime: string
   location: string | null
   locationAr: string | null
+  siteId?: string | null
+  departmentId?: string | null
   executorId?: string | null
   executorName: string | null
   executorNameAr?: string | null
@@ -176,6 +178,8 @@ export interface WorkPermitDetail {
   endTime: string
   location: string | null
   locationAr: string | null
+  siteId?: string | null
+  departmentId?: string | null
   executorId: string | null
   executorName: string | null
   executorNameAr?: string | null

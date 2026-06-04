@@ -3,7 +3,7 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import WorkPermitDetail from '@/views/smss/module2/work-permits/detail/WorkPermitDetail'
 import { fetchWorkPermitById } from '@/server/queries/workPermitsQueries'
-import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
+import { fetchUsers, fetchDepartments, fetchSites } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
 
 type Props = {
@@ -13,11 +13,12 @@ type Props = {
 export default async function WorkPermitDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  const [dictionary, permitData, usersResult, departmentsResult] = await Promise.allSettled([
+  const [dictionary, permitData, usersResult, departmentsResult, sitesResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchWorkPermitById(id),
     fetchUsers(),
-    fetchDepartments()
+    fetchDepartments(),
+    fetchSites()
   ])
 
   if (permitData.status === 'rejected') {
@@ -30,6 +31,7 @@ export default async function WorkPermitDetailPage({ params }: Props) {
         <WorkPermitDetail
           initialPermit={permitData.value}
           ssrUsers={usersResult.status === 'fulfilled' ? usersResult.value : []}
+          ssrSites={sitesResult.status === 'fulfilled' ? sitesResult.value : []}
           ssrDepartments={departmentsResult.status === 'fulfilled' ? departmentsResult.value : []}
         />
       </LocaleProvider>

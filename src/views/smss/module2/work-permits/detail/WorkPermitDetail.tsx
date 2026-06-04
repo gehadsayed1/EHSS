@@ -37,6 +37,7 @@ import type { WorkflowAction } from '../types/event-contracts'
 interface Props {
   initialPermit: WorkPermitDetailType | undefined
   ssrUsers?: Array<{ id: string; fullName: string; fullNameAr: string }>
+  ssrSites?: Array<{ id: string; name: string; nameAr?: string }>
   ssrDepartments?: Array<{ id: string; name: string; nameAr?: string }>
 }
 
@@ -51,7 +52,7 @@ const ACTION_MAP: Record<WorkflowAction, (id: string, sig?: string) => Promise<{
   closePermit: (id, sig) => signSafetyManagerAction(id, sig ?? '')
 }
 
-const WorkPermitDetail = ({ initialPermit }: Props) => {
+const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }: Props) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
@@ -339,7 +340,7 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
             </TabList>
 
             <TabPanel value='0' sx={{ px: 3, py: 3 }}>
-              <WorkPermitOverviewContent />
+              <WorkPermitOverviewContent ssrSites={ssrSites} ssrDepartments={ssrDepartments} />
             </TabPanel>
             <TabPanel value='1' sx={{ px: 3, py: 3 }}>
               <RequirementsChecklist

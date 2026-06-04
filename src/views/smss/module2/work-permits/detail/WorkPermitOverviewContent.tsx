@@ -102,8 +102,8 @@ const SignatureBadge = ({
       )}
       {signed && signatureImg && (
         <Box sx={{ mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'success.light' }}>
-          <Box sx={{ display: 'inline-block', p: 0.75, borderRadius: 1, bgcolor: '#fff', border: '1px solid', borderColor: 'divider', lineHeight: 0 }}>
-            <img src={signatureImg} alt='signature' style={{ maxHeight: 48, maxWidth: 160, display: 'block', objectFit: 'contain' }} />
+          <Box sx={{ p: 0.75, borderRadius: 1, bgcolor: '#fff', border: '1px solid', borderColor: 'divider', lineHeight: 0, overflow: 'hidden' }}>
+            <img src={signatureImg} alt='signature' style={{ maxWidth: '100%', height: 'auto', maxHeight: 56, display: 'block', objectFit: 'contain' }} />
           </Box>
         </Box>
       )}
@@ -240,11 +240,31 @@ function statusName(s: number): string {
   }
 }
 
-const WorkPermitOverviewContent = () => {
+const WorkPermitOverviewContent = ({ ssrSites = [], ssrDepartments = [] }: { ssrSites?: Array<{ id: string; name: string; nameAr?: string }>; ssrDepartments?: Array<{ id: string; name: string; nameAr?: string }> }) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const { permit: p } = useWorkPermitDetail()
   const t = useWorkPermitTranslations()
+
+  const getLocationLabel = (() => {
+    const siteMap = new Map(ssrSites.map(s => [s.id, s]))
+    const deptMap = new Map(ssrDepartments.map(d => [d.id, d]))
+
+    return () => {
+      if (!p) return '\u2014'
+      if (isAr && p.locationAr) return p.locationAr
+      if (!isAr && p.location) return p.location
+      if (isAr && p.location) return p.location
+
+      const site = p.siteId ? siteMap.get(p.siteId) : undefined
+      const dept = p.departmentId ? deptMap.get(p.departmentId) : undefined
+      if (!site && !dept) return '\u2014'
+
+      const siteName = isAr ? (site?.nameAr || site?.name) : site?.name
+      const deptName = isAr ? (dept?.nameAr || dept?.name) : dept?.name
+      return [siteName, deptName].filter(Boolean).join(' / ')
+    }
+  })()
   const ov = t?.detail?.overview
   const f = ov?.fields
 
@@ -286,7 +306,7 @@ const WorkPermitOverviewContent = () => {
 
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, md: 6 }}>
-                <DetailItem icon={<MapPin size={15} style={{ opacity: 0.6 }} />} label={f?.location ?? 'Location'} value={isAr ? p.locationAr || p.location : p.location} />
+                <DetailItem icon={<MapPin size={15} style={{ opacity: 0.6 }} />} label={f?.location ?? 'Location'} value={getLocationLabel()} />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <DetailItem icon={<ShieldCheck size={15} style={{ opacity: 0.6 }} />} label={f?.status ?? 'Status'} value={<WorkPermitStatusBadge status={p.status} size='small' />} />

@@ -284,18 +284,18 @@ const WorkPermitTimeline = ({ permit }: Props) => {
                       </Typography>
                       <Box
                         sx={{
-                          display: 'inline-block',
                           p: 1,
                           borderRadius: 1.5,
                           bgcolor: '#fff',
                           border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
-                          lineHeight: 0
+                          lineHeight: 0,
+                          overflow: 'hidden'
                         }}
                       >
                         <img
                           src={ev.signature}
                           alt='signature'
-                          style={{ maxHeight: 56, maxWidth: 180, display: 'block', objectFit: 'contain' }}
+                          style={{ maxWidth: '100%', height: 'auto', maxHeight: 56, display: 'block', objectFit: 'contain' }}
                         />
                       </Box>
                     </Box>
