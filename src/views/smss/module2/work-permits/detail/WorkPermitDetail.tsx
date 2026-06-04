@@ -17,7 +17,7 @@ import {
   signSafetySupervisorAction,
   signExecutorCompletionAction,
   signSafetyManagerAction,
-  updatePermitStatusAction
+  startWorkAction
 } from '@/server/actions/workPermitActions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import { WorkPermitStatus, getPermitById } from '@/services/operations-safety-services/workPermits'
@@ -37,6 +37,7 @@ import type { WorkflowAction } from '../types/event-contracts'
 interface Props {
   initialPermit: WorkPermitDetailType | undefined
   ssrUsers?: Array<{ id: string; fullName: string; fullNameAr: string }>
+  ssrSites?: Array<{ id: string; name: string; nameAr?: string }>
   ssrDepartments?: Array<{ id: string; name: string; nameAr?: string }>
 }
 
@@ -46,12 +47,12 @@ const ACTION_MAP: Record<WorkflowAction, (id: string, sig?: string) => Promise<{
   approveSupervisor: (id, sig) => signDeptHeadAction(id, sig ?? ''),
   signGroupSupervisor: (id, sig) => signGroupSupervisorAction(id, sig ?? ''),
   approveSafetyManager: (id, sig) => signSafetySupervisorAction(id, sig ?? ''),
-  startWork: (id) => updatePermitStatusAction(id, String(WorkPermitStatus.InProgress)),
+  startWork: (id, sig) => startWorkAction(id, sig ?? ''),
   completeWork: (id, sig) => signExecutorCompletionAction(id, sig ?? ''),
   closePermit: (id, sig) => signSafetyManagerAction(id, sig ?? '')
 }
 
-const WorkPermitDetail = ({ initialPermit }: Props) => {
+const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }: Props) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
@@ -72,7 +73,7 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
     deptHeadSignature: null,
     groupSupervisorSignature: null,
     safetySupervisorSignature: null,
-    executorSignature: null,
+    executorCompletionSignature: null,
     safetyManagerSignature: null
   })
 
@@ -114,7 +115,7 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
           deptHeadSignature: updated.deptHeadSignature ?? sigs.deptHeadSignature,
           groupSupervisorSignature: updated.groupSupervisorSignature ?? sigs.groupSupervisorSignature,
           safetySupervisorSignature: updated.safetySupervisorSignature ?? sigs.safetySupervisorSignature,
-          executorSignature: updated.executorSignature ?? sigs.executorSignature,
+          executorCompletionSignature: updated.executorCompletionSignature ?? sigs.executorCompletionSignature,
           safetyManagerSignature: updated.safetyManagerSignature ?? sigs.safetyManagerSignature
         }
       })
@@ -168,62 +169,71 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
           signGroupSupervisor: 'groupSupervisorSignature',
           approveSupervisor: 'deptHeadSignature',
           approveSafetyManager: 'safetySupervisorSignature',
-          completeWork: 'executorSignature',
+          completeWork: 'executorCompletionSignature',
           closePermit: 'safetyManagerSignature'
         }
         const sigKey = fieldMap[dialogMode]
         if (sigKey) {
           signaturesRef.current = { ...signaturesRef.current, [sigKey]: signature }
         }
-
-        const now = new Date().toISOString()
-        setPermit(prev => {
-          if (!prev) return prev
-          switch (dialogMode) {
-            case 'signGroupSupervisor':
-              return {
-                ...prev,
-                isGroupSupervisorSigned: true,
-                groupSupervisorSignedAt: now,
-                groupSupervisorSignature: signature
-              }
-            case 'approveSupervisor':
-              return {
-                ...prev,
-                isDeptHeadSigned: true,
-                deptHeadSignedAt: now,
-                deptHeadSignature: signature
-              }
-            case 'approveSafetyManager':
-              return {
-                ...prev,
-                isSafetySupervisorSigned: true,
-                safetySupervisorSignedAt: now,
-                safetySupervisorSignature: signature
-              }
-            case 'completeWork':
-              return {
-                ...prev,
-                isExecutorCompleted: true,
-                executorCompletedAt: now,
-                executorSignature: signature
-              }
-            case 'closePermit':
-              return {
-                ...prev,
-                isSafetyManagerClosed: true,
-                safetyManagerClosedAt: now,
-                safetyManagerSignature: signature
-              }
-            default:
-              return prev
-          }
-        })
       }
 
-      if (dialogMode !== 'signGroupSupervisor') {
-        refreshPermit()
-      }
+      const now = new Date().toISOString()
+      const sig = signature ?? ''
+      setPermit(prev => {
+        if (!prev) return prev
+        switch (dialogMode) {
+          case 'signGroupSupervisor':
+            return {
+              ...prev,
+              isGroupSupervisorSigned: true,
+              groupSupervisorSignedAt: now,
+              groupSupervisorSignature: sig,
+              status: WorkPermitStatus.Approved
+            }
+          case 'approveSupervisor':
+            return {
+              ...prev,
+              isDeptHeadSigned: true,
+              deptHeadSignedAt: now,
+              deptHeadSignature: sig,
+              status: WorkPermitStatus.Pending
+            }
+          case 'approveSafetyManager':
+            return {
+              ...prev,
+              isSafetySupervisorSigned: true,
+              safetySupervisorSignedAt: now,
+              safetySupervisorSignature: sig,
+              status: WorkPermitStatus.Approved
+            }
+          case 'startWork':
+            return {
+              ...prev,
+              status: WorkPermitStatus.InProgress
+            }
+          case 'completeWork':
+            return {
+              ...prev,
+              isExecutorCompleted: true,
+              executorCompletedAt: now,
+              executorCompletionSignature: sig,
+              status: WorkPermitStatus.Completed
+            }
+          case 'closePermit':
+            return {
+              ...prev,
+              isSafetyManagerClosed: true,
+              safetyManagerClosedAt: now,
+              safetyManagerSignature: sig,
+              status: WorkPermitStatus.Closed
+            }
+          default:
+            return prev
+        }
+      })
+
+      refreshPermit()
     } catch {
       setDialogError('An unexpected error occurred')
     } finally {
@@ -330,7 +340,7 @@ const WorkPermitDetail = ({ initialPermit }: Props) => {
             </TabList>
 
             <TabPanel value='0' sx={{ px: 3, py: 3 }}>
-              <WorkPermitOverviewContent />
+              <WorkPermitOverviewContent ssrSites={ssrSites} ssrDepartments={ssrDepartments} />
             </TabPanel>
             <TabPanel value='1' sx={{ px: 3, py: 3 }}>
               <RequirementsChecklist

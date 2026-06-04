@@ -1,8 +1,9 @@
 'use client'
 
-import { Box, Typography, useTheme, alpha } from '@mui/material'
-import { History, FileCheck, UserCheck, UserCog, ShieldCheck, Play, ScrollText, Clock } from 'lucide-react'
+import { Box, Typography, useTheme, alpha, Chip } from '@mui/material'
+import { History, FileCheck, UserCheck, UserCog, ShieldCheck, Play, ScrollText, Clock, ArrowRight } from 'lucide-react'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
+import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
 import type { WorkPermitDetail } from '@/services/operations-safety-services/workPermits'
 
 type TimelineColor = 'info' | 'warning' | 'success' | 'primary' | 'secondary'
@@ -16,6 +17,7 @@ interface TimelineEvent {
   timestamp: string | null
   description: string
   signature?: string | null
+  statusChange?: string
 }
 
 interface Props {
@@ -26,6 +28,14 @@ const WorkPermitTimeline = ({ permit }: Props) => {
   const t = useWorkPermitTranslations()
   const theme = useTheme()
 
+  const statusName = (s: number) =>
+    s === WorkPermitStatus.Draft ? 'Draft' :
+    s === WorkPermitStatus.Pending ? 'Pending' :
+    s === WorkPermitStatus.Approved ? 'Approved' :
+    s === WorkPermitStatus.InProgress ? 'In Progress' :
+    s === WorkPermitStatus.Completed ? 'Completed' :
+    s === WorkPermitStatus.Closed ? 'Closed' : ''
+
   const events: TimelineEvent[] = [
     {
       key: 'created',
@@ -34,7 +44,8 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       title: t?.detail?.timeline?.permitCreated ?? 'Permit Created',
       timestamp: permit.createdAt,
       description: (t?.detail?.timeline?.permitCreatedDesc ?? 'Permit created by {name}')
-        .replace('{name}', permit.createdByName ?? '—')
+        .replace('{name}', permit.createdByName ?? '—'),
+      statusChange: `\u2192 ${statusName(WorkPermitStatus.Draft)}`
     },
     {
       key: 'deptHead',
@@ -45,7 +56,8 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       description: permit.isDeptHeadSigned
         ? (t?.detail?.timeline?.deptHeadSignedDesc ?? 'Department head approved the permit')
         : (t?.detail?.timeline?.empty ?? 'Pending'),
-      signature: permit.deptHeadSignature ?? null
+      signature: permit.deptHeadSignature ?? null,
+      statusChange: `${statusName(WorkPermitStatus.Draft)} \u2192 ${statusName(WorkPermitStatus.Pending)}`
     },
     {
       key: 'groupSupervisor',
@@ -56,7 +68,8 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       description: permit.isGroupSupervisorSigned
         ? (t?.detail?.timeline?.groupSupervisorSignedDesc ?? 'Group supervisor acknowledged')
         : (t?.detail?.timeline?.empty ?? 'Pending'),
-      signature: permit.groupSupervisorSignature ?? null
+      signature: permit.groupSupervisorSignature ?? null,
+      statusChange: `${statusName(WorkPermitStatus.Pending)} \u2192 ${statusName(WorkPermitStatus.Approved)}`
     },
     {
       key: 'safetySupervisor',
@@ -67,7 +80,8 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       description: permit.isSafetySupervisorSigned
         ? (t?.detail?.timeline?.safetySupervisorSignedDesc ?? 'Safety supervisor approved the permit')
         : (t?.detail?.timeline?.empty ?? 'Pending'),
-      signature: permit.safetySupervisorSignature ?? null
+      signature: permit.safetySupervisorSignature ?? null,
+      statusChange: `${statusName(WorkPermitStatus.Pending)} \u2192 ${statusName(WorkPermitStatus.Approved)}`
     },
     {
       key: 'workStarted',
@@ -77,7 +91,8 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       timestamp: permit.status >= 4 ? permit.startTime : null,
       description: permit.status >= 4
         ? (t?.detail?.timeline?.workStartedDesc ?? 'Work started on site')
-        : (t?.detail?.timeline?.empty ?? 'Pending')
+        : (t?.detail?.timeline?.empty ?? 'Pending'),
+      statusChange: `${statusName(WorkPermitStatus.Approved)} \u2192 ${statusName(WorkPermitStatus.InProgress)}`
     },
     {
       key: 'executorCompleted',
@@ -88,7 +103,8 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       description: permit.isExecutorCompleted
         ? (t?.detail?.timeline?.executorCompletedDesc ?? 'Executor completed the work')
         : (t?.detail?.timeline?.empty ?? 'Pending'),
-      signature: permit.executorSignature ?? null
+      signature: permit.executorCompletionSignature ?? null,
+      statusChange: `${statusName(WorkPermitStatus.InProgress)} \u2192 ${statusName(WorkPermitStatus.Completed)}`
     },
     {
       key: 'safetyManager',
@@ -99,7 +115,8 @@ const WorkPermitTimeline = ({ permit }: Props) => {
       description: permit.isSafetyManagerClosed
         ? (t?.detail?.timeline?.safetyManagerSignedDesc ?? 'Safety manager closed the permit')
         : (t?.detail?.timeline?.empty ?? 'Pending'),
-      signature: permit.safetyManagerSignature ?? null
+      signature: permit.safetyManagerSignature ?? null,
+      statusChange: `${statusName(WorkPermitStatus.Completed)} \u2192 ${statusName(WorkPermitStatus.Closed)}`
     }
   ]
 
@@ -187,6 +204,17 @@ const WorkPermitTimeline = ({ permit }: Props) => {
                     <Typography variant='subtitle2' fontWeight={700} color={isActive ? `${ev.color}.dark` : 'text.disabled'}>
                       {ev.title}
                     </Typography>
+                    {ev.statusChange && (
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
+                        <Chip
+                          label={ev.statusChange}
+                          size='small'
+                          variant='tonal'
+                          color={isActive ? ev.color : 'default'}
+                          sx={{ height: 20, fontSize: '0.62rem', fontWeight: 600 }}
+                        />
+                      </Box>
+                    )}
                     {ev.subtitle && (
                       <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.25 }}>
                         {ev.subtitle}
@@ -256,18 +284,18 @@ const WorkPermitTimeline = ({ permit }: Props) => {
                       </Typography>
                       <Box
                         sx={{
-                          display: 'inline-block',
                           p: 1,
                           borderRadius: 1.5,
                           bgcolor: '#fff',
                           border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
-                          lineHeight: 0
+                          lineHeight: 0,
+                          overflow: 'hidden'
                         }}
                       >
                         <img
                           src={ev.signature}
                           alt='signature'
-                          style={{ maxHeight: 56, maxWidth: 180, display: 'block', objectFit: 'contain' }}
+                          style={{ maxWidth: '100%', height: 'auto', maxHeight: 56, display: 'block', objectFit: 'contain' }}
                         />
                       </Box>
                     </Box>

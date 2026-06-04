@@ -189,7 +189,8 @@ export const ENDPOINT_PATHS = {
         signGroupSupervisor: (id: string) => `/Permits/${id}/sign/group-supervisor`,
         signSafetySupervisor: (id: string) => `/Permits/${id}/sign/safety-supervisor`,
         signExecutorCompletion: (id: string) => `/Permits/${id}/sign/executor-completion`,
-        signSafetyManager: (id: string) => `/Permits/${id}/sign/safety-manager`
+        signSafetyManager: (id: string) => `/Permits/${id}/sign/safety-manager`,
+        startWork: (id: string) => `/Permits/${id}/start-work`
       },
       safetyOfficerUsers: '/Users/get-safety-officer-users',
       safetyManagerUsers: '/Users/get-safety-manager-users',

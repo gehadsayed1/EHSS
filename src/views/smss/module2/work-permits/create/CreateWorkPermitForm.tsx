@@ -210,10 +210,16 @@ const CreateWorkPermitForm = ({
   const onSubmit = async (data: FormValues) => {
     setSubmitError(null)
     try {
+      const site = ssrSites.find(s => s.id === data.siteId)
+      const dept = ssrDepartments.find(d => d.id === data.departmentId)
+      const locationParts = [site?.name, dept?.name].filter(Boolean)
+      const locationArParts = [site?.nameAr || site?.name, dept?.nameAr || dept?.name].filter(Boolean)
       const payload: CreatePermitPayload = {
         templateId: data.templateId,
         startTime: new Date(data.startTime).toISOString(),
         endTime: new Date(data.endTime).toISOString(),
+        location: locationParts.join(' / ') || null,
+        locationAr: locationArParts.join(' / ') || null,
         departmentId: data.departmentId || null,
         siteId: data.siteId || null,
         executorId: data.executorId || null,
@@ -329,6 +335,7 @@ const CreateWorkPermitForm = ({
                         <Autocomplete
                           options={ssrSites}
                           getOptionLabel={opt => (isAr ? opt.nameAr || opt.name : opt.name)}
+                          getOptionKey={opt => opt.id}
                           value={ssrSites.find(s => s.id === value) || null}
                           onChange={(_, newVal) => onChange(newVal ? newVal.id : '')}
                           renderInput={params => (
@@ -342,6 +349,7 @@ const CreateWorkPermitForm = ({
                         <Autocomplete
                           options={ssrDepartments}
                           getOptionLabel={opt => (isAr ? opt.nameAr || opt.name : opt.name)}
+                          getOptionKey={opt => opt.id}
                           value={ssrDepartments.find(d => d.id === value) || null}
                           onChange={(_, newVal) => onChange(newVal ? newVal.id : '')}
                           renderInput={params => (

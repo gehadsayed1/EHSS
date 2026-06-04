@@ -338,6 +338,8 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
           onPageSizeChange={handlePageSizeChange}
           onEdit={handleEdit}
           onDelete={setDeleteTarget}
+          ssrSites={ssrSites}
+          ssrDepartments={ssrDepartments}
         />
       )}
 

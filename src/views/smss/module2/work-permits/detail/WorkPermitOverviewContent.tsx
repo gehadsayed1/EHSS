@@ -1,16 +1,17 @@
 'use client'
 
-import { Box, Typography, Card, CardContent, Grid, Chip, Stack } from '@mui/material'
+import { Box, Typography, Card, CardContent, Grid, Chip, Stack, Tooltip } from '@mui/material'
 import { useParams } from 'next/navigation'
 
 import {
   Building2, MapPin, CalendarClock, User, ShieldCheck, UserCog,
-  CheckCircle, Clock, FileKey, Users, ScrollText, PenTool
+  CheckCircle, Clock, FileKey, Users, ScrollText, PenTool, ArrowRight
 } from 'lucide-react'
 
 import { useWorkPermitDetail } from './WorkPermitDetailContext'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 import WorkPermitStatusBadge from '../components/WorkPermitStatusBadge'
+import { WorkPermitStatus } from '@/services/operations-safety-services/workPermits'
 
 const DetailItem = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) => (
   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, py: 1 }}>
@@ -38,7 +39,7 @@ const SectionTitle = ({ icon, label }: { icon: React.ReactNode; label: string })
 )
 
 const SignatureBadge = ({
-  signed, signedAt, assigneeName, label, signatureImg, icon
+  signed, signedAt, assigneeName, label, signatureImg, icon, stepLabel, stepDesc
 }: {
   signed: boolean
   signedAt: string | null
@@ -46,12 +47,14 @@ const SignatureBadge = ({
   label: string
   signatureImg?: string | null
   icon: React.ReactNode
+  stepLabel?: string
+  stepDesc?: string
 }) => {
   const fmt = (dateStr: string) => {
     try { return new Date(dateStr).toLocaleString() } catch { return dateStr }
   }
 
-  return (
+  const badge = (
     <Box sx={{
       p: 2, borderRadius: '12px', border: '1px solid',
       borderColor: signed ? 'success.main' : 'divider',
@@ -59,6 +62,7 @@ const SignatureBadge = ({
       transition: 'all 0.2s',
       position: 'relative',
       overflow: 'hidden',
+      height: '100%',
       '&::before': signed ? {
         content: '""',
         position: 'absolute',
@@ -82,6 +86,14 @@ const SignatureBadge = ({
           <Chip icon={<Clock size={12} />} label='Pending' size='small' variant='outlined' sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600, borderColor: 'divider' }} />
         )}
       </Box>
+      {stepLabel && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.75 }}>
+          <ArrowRight size={11} style={{ color: signed ? 'var(--mui-palette-success-main)' : 'var(--mui-palette-text-disabled)' }} />
+          <Typography variant='caption' sx={{ fontSize: '0.62rem', fontWeight: 600, color: signed ? 'success.dark' : 'text.disabled' }}>
+            {stepLabel}
+          </Typography>
+        </Box>
+      )}
       <Typography variant='body2' fontWeight={600}>{assigneeName || '\u2014'}</Typography>
       {signed && signedAt && (
         <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mt: 0.25 }}>
@@ -90,13 +102,23 @@ const SignatureBadge = ({
       )}
       {signed && signatureImg && (
         <Box sx={{ mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'success.light' }}>
-          <Box sx={{ display: 'inline-block', p: 0.75, borderRadius: 1, bgcolor: '#fff', border: '1px solid', borderColor: 'divider', lineHeight: 0 }}>
-            <img src={signatureImg} alt='signature' style={{ maxHeight: 48, maxWidth: 160, display: 'block', objectFit: 'contain' }} />
+          <Box sx={{ p: 0.75, borderRadius: 1, bgcolor: '#fff', border: '1px solid', borderColor: 'divider', lineHeight: 0, overflow: 'hidden' }}>
+            <img src={signatureImg} alt='signature' style={{ maxWidth: '100%', height: 'auto', maxHeight: 56, display: 'block', objectFit: 'contain' }} />
           </Box>
         </Box>
       )}
     </Box>
   )
+
+  if (stepDesc) {
+    return (
+      <Tooltip title={stepDesc} arrow placement='top'>
+        {badge}
+      </Tooltip>
+    )
+  }
+
+  return badge
 }
 
 const FormDataSection = ({ formData }: { formData: Record<string, unknown> | null | undefined }) => {
@@ -206,11 +228,43 @@ const FormDataSection = ({ formData }: { formData: Record<string, unknown> | nul
   )
 }
 
-const WorkPermitOverviewContent = () => {
+function statusName(s: number): string {
+  switch (s) {
+    case WorkPermitStatus.Draft: return 'Draft'
+    case WorkPermitStatus.Pending: return 'Pending'
+    case WorkPermitStatus.Approved: return 'Approved'
+    case WorkPermitStatus.InProgress: return 'In Progress'
+    case WorkPermitStatus.Completed: return 'Completed'
+    case WorkPermitStatus.Closed: return 'Closed'
+    default: return ''
+  }
+}
+
+const WorkPermitOverviewContent = ({ ssrSites = [], ssrDepartments = [] }: { ssrSites?: Array<{ id: string; name: string; nameAr?: string }>; ssrDepartments?: Array<{ id: string; name: string; nameAr?: string }> }) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const { permit: p } = useWorkPermitDetail()
   const t = useWorkPermitTranslations()
+
+  const getLocationLabel = (() => {
+    const siteMap = new Map(ssrSites.map(s => [s.id, s]))
+    const deptMap = new Map(ssrDepartments.map(d => [d.id, d]))
+
+    return () => {
+      if (!p) return '\u2014'
+      if (isAr && p.locationAr) return p.locationAr
+      if (!isAr && p.location) return p.location
+      if (isAr && p.location) return p.location
+
+      const site = p.siteId ? siteMap.get(p.siteId) : undefined
+      const dept = p.departmentId ? deptMap.get(p.departmentId) : undefined
+      if (!site && !dept) return '\u2014'
+
+      const siteName = isAr ? (site?.nameAr || site?.name) : site?.name
+      const deptName = isAr ? (dept?.nameAr || dept?.name) : dept?.name
+      return [siteName, deptName].filter(Boolean).join(' / ')
+    }
+  })()
   const ov = t?.detail?.overview
   const f = ov?.fields
 
@@ -252,7 +306,7 @@ const WorkPermitOverviewContent = () => {
 
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, md: 6 }}>
-                <DetailItem icon={<MapPin size={15} style={{ opacity: 0.6 }} />} label={f?.location ?? 'Location'} value={isAr ? p.locationAr || p.location : p.location} />
+                <DetailItem icon={<MapPin size={15} style={{ opacity: 0.6 }} />} label={f?.location ?? 'Location'} value={getLocationLabel()} />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <DetailItem icon={<ShieldCheck size={15} style={{ opacity: 0.6 }} />} label={f?.status ?? 'Status'} value={<WorkPermitStatusBadge status={p.status} size='small' />} />
@@ -280,21 +334,19 @@ const WorkPermitOverviewContent = () => {
         </CardContent>
       </Card>
 
-      {/* ═══ Signature Progress ═══ */}
+      {/* ═══ Signature Workflow ═══ */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
         <CardContent>
           <SectionTitle icon={<PenTool size={14} style={{ color: 'var(--mui-palette-warning-main)' }} />} label='Signature Workflow' />
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-              <SignatureBadge
-                signed={p.isGroupSupervisorSigned}
-                signedAt={p.groupSupervisorSignedAt}
-                assigneeName={p.requestedByGroupSupervisorName}
-                label={f?.groupSupervisor ?? 'Group Supervisor'}
-                signatureImg={p.groupSupervisorSignature}
-                icon={<UserCog size={18} />}
-              />
-            </Grid>
+            {/*
+              Workflow order:
+              1. Dept Head signs → Draft → Pending
+              2. Group Supervisor signs → Pending → Approved
+              3. Safety Supervisor signs → Pending → Approved
+              4. Executor completes → InProgress → Completed
+              5. Safety Manager closes → Completed → Closed
+            */}
             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <SignatureBadge
                 signed={p.isDeptHeadSigned}
@@ -303,6 +355,20 @@ const WorkPermitOverviewContent = () => {
                 label={f?.deptHead ?? 'Dept. Head'}
                 signatureImg={p.deptHeadSignature}
                 icon={<Building2 size={18} />}
+                stepLabel={`${statusName(WorkPermitStatus.Draft)} \u2192 ${statusName(WorkPermitStatus.Pending)}`}
+                stepDesc='Department head reviews and approves to send the permit for further processing.'
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+              <SignatureBadge
+                signed={p.isGroupSupervisorSigned}
+                signedAt={p.groupSupervisorSignedAt}
+                assigneeName={p.requestedByGroupSupervisorName}
+                label={f?.groupSupervisor ?? 'Group Supervisor'}
+                signatureImg={p.groupSupervisorSignature}
+                icon={<UserCog size={18} />}
+                stepLabel={`${statusName(WorkPermitStatus.Pending)} \u2192 ${statusName(WorkPermitStatus.Approved)}`}
+                stepDesc='Group supervisor acknowledges and approves the permit for execution.'
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -313,6 +379,8 @@ const WorkPermitOverviewContent = () => {
                 label={f?.safetySupervisor ?? 'Safety Supervisor'}
                 signatureImg={p.safetySupervisorSignature}
                 icon={<ShieldCheck size={18} />}
+                stepLabel={`${statusName(WorkPermitStatus.Pending)} \u2192 ${statusName(WorkPermitStatus.Approved)}`}
+                stepDesc='Safety supervisor reviews safety measures and approves the permit.'
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -321,8 +389,10 @@ const WorkPermitOverviewContent = () => {
                 signedAt={p.executorCompletedAt}
                 assigneeName={p.executorName}
                 label='Executor Completion'
-                signatureImg={p.executorSignature}
+                signatureImg={p.executorCompletionSignature}
                 icon={<ScrollText size={18} />}
+                stepLabel={`${statusName(WorkPermitStatus.InProgress)} \u2192 ${statusName(WorkPermitStatus.Completed)}`}
+                stepDesc='Executor confirms the work is completed and signs off.'
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -333,6 +403,8 @@ const WorkPermitOverviewContent = () => {
                 label='Safety Manager'
                 signatureImg={p.safetyManagerSignature}
                 icon={<Clock size={18} />}
+                stepLabel={`${statusName(WorkPermitStatus.Completed)} \u2192 ${statusName(WorkPermitStatus.Closed)}`}
+                stepDesc='Safety manager performs final review and closes the permit.'
               />
             </Grid>
           </Grid>

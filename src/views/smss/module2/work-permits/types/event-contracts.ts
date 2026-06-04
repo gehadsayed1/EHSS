@@ -24,7 +24,8 @@ export const WORKFLOW: Record<WorkPermitStatus, Partial<Record<WorkflowAction, {
     approveSupervisor: { nextStatus: WorkPermitStatus.Pending }
   },
   [WorkPermitStatus.Pending]: {
-    approveSafetyManager: { nextStatus: WorkPermitStatus.Approved }
+    approveSafetyManager: { nextStatus: WorkPermitStatus.Approved },
+    signGroupSupervisor: { nextStatus: WorkPermitStatus.Approved }
   },
   [WorkPermitStatus.Approved]: {
     startWork: { nextStatus: WorkPermitStatus.InProgress }
@@ -48,7 +49,7 @@ export const WORKFLOW_ORDER: readonly WorkflowAction[] = [
 
 export const ACTION_NEXT_STATUS: Record<WorkflowAction, WorkPermitStatus> = {
   approveSupervisor: WorkPermitStatus.Pending,
-  signGroupSupervisor: WorkPermitStatus.Draft,
+  signGroupSupervisor: WorkPermitStatus.Approved,
   approveSafetyManager: WorkPermitStatus.Approved,
   startWork: WorkPermitStatus.InProgress,
   completeWork: WorkPermitStatus.Completed,
@@ -86,7 +87,7 @@ export const ACTION_CONFIGS: Record<WorkflowAction, ActionConfig> = {
     icon: 'ri-play-circle-line',
     variant: 'contained',
     color: 'info',
-    needsSignature: false
+    needsSignature: true
   },
   completeWork: {
     action: 'completeWork',

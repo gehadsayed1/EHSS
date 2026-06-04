@@ -18,9 +18,11 @@ import {
   Divider,
   TablePagination
 } from '@mui/material'
-import { useId } from 'react'
+import { useId, useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import type { WorkPermitListItem } from '@/services/operations-safety-services/workPermits'
+import type { Site } from '@/services/sitesService'
+import type { Department } from '@/server/queries/lookupQueries'
 import WorkPermitStatusBadge from './WorkPermitStatusBadge'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 
@@ -35,6 +37,8 @@ interface WorkPermitTableProps {
   onPageSizeChange: (size: number) => void
   onEdit?: (permit: WorkPermitListItem) => void
   onDelete?: (permit: WorkPermitListItem) => void
+  ssrSites?: Site[]
+  ssrDepartments?: Department[]
 }
 
 const WorkPermitTable = ({
@@ -47,11 +51,32 @@ const WorkPermitTable = ({
   onPageChange,
   onPageSizeChange,
   onEdit,
-  onDelete
+  onDelete,
+  ssrSites = [],
+  ssrDepartments = []
 }: WorkPermitTableProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const t = useWorkPermitTranslations()
+
+  const getLocationLabel = useMemo(() => {
+    const siteMap = new Map(ssrSites.map(s => [s.id, s]))
+    const deptMap = new Map(ssrDepartments.map(d => [d.id, d]))
+
+    return (p: WorkPermitListItem) => {
+      if (isAr && p.locationAr) return p.locationAr
+      if (!isAr && p.location) return p.location
+      if (isAr && p.location) return p.location
+
+      const site = p.siteId ? siteMap.get(p.siteId) : undefined
+      const dept = p.departmentId ? deptMap.get(p.departmentId) : undefined
+      if (!site && !dept) return '\u2014'
+
+      const siteName = isAr ? (site?.nameAr || site?.name) : site?.name
+      const deptName = isAr ? (dept?.nameAr || dept?.name) : dept?.name
+      return [siteName, deptName].filter(Boolean).join(' / ')
+    }
+  }, [ssrSites, ssrDepartments, isAr])
   const paginationLabelId = useId()
   const paginationSelectId = useId()
 
@@ -198,7 +223,7 @@ const WorkPermitTable = ({
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75 }}>
                       <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5, marginTop: 2 }} />
                       <Typography variant='body2' color='text.primary'>
-                        {isAr ? p.locationAr || p.location : p.location ?? '\u2014'}
+                        {getLocationLabel(p)}
                       </Typography>
                     </Box>
                   </TableCell>
