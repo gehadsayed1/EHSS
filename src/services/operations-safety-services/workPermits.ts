@@ -153,7 +153,7 @@ export interface WorkPermitListItem {
   safetySupervisorSignature?: string | null
   isExecutorCompleted?: boolean
   executorCompletedAt?: string | null
-  executorSignature?: string | null
+  executorCompletionSignature?: string | null
   isSafetyManagerClosed?: boolean
   safetyManagerClosedAt?: string | null
   safetyManagerSignature?: string | null
@@ -199,7 +199,7 @@ export interface WorkPermitDetail {
   safetySupervisorSignature: string | null
   isExecutorCompleted: boolean
   executorCompletedAt: string | null
-  executorSignature: string | null
+  executorCompletionSignature: string | null
   isSafetyManagerClosed: boolean
   safetyManagerClosedAt: string | null
   safetyManagerSignature: string | null
@@ -489,9 +489,18 @@ export const generatePermitNumber = async (): Promise<string> => {
 
 export const updatePermitStatus = async (id: string, status: string): Promise<void> => {
   try {
-    await axiosInstance.patch(EP.permits.status(id), status, { headers: { 'Content-Type': 'application/json' } })
+    await axiosInstance.patch(EP.permits.status(id), { permitId: id, status }, { headers: { 'Content-Type': 'application/json' } })
   } catch (error) {
     console.error('[workPermits] updatePermitStatus error:', error)
+    throw error
+  }
+}
+
+export const startWork = async (id: string, signature: string): Promise<void> => {
+  try {
+    await axiosInstance.post(EP.permits.startWork(id), signature)
+  } catch (error) {
+    console.error('[workPermits] startWork error:', error)
     throw error
   }
 }

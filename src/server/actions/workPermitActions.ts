@@ -121,7 +121,21 @@ export async function updatePermitStatusAction(id: string, status: string) {
   try {
     await serverFetch<void>(EP.permits.status(id), {
       method: 'PATCH',
-      body: JSON.stringify(status)
+      body: JSON.stringify({ permitId: id, status })
+    })
+    updateTag(CACHE_TAGS.workPermits)
+    updateTag(CACHE_TAGS.workPermitById(id))
+    return { success: true }
+  } catch (error) {
+    return { success: false, error: extractError(error) }
+  }
+}
+
+export async function startWorkAction(id: string, signature: string) {
+  try {
+    await serverFetch<void>(EP.permits.startWork(id), {
+      method: 'POST',
+      body: JSON.stringify(signature)
     })
     updateTag(CACHE_TAGS.workPermits)
     updateTag(CACHE_TAGS.workPermitById(id))

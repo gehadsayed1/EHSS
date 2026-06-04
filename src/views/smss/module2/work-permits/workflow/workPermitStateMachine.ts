@@ -8,7 +8,7 @@ function isActionCompleted(action: WorkflowAction, permit: WorkPermitDetail, sta
     case 'approveSupervisor':
       return permit.isDeptHeadSigned || status > WorkPermitStatus.Draft
     case 'signGroupSupervisor':
-      return permit.isGroupSupervisorSigned
+      return permit.isGroupSupervisorSigned || status >= WorkPermitStatus.Approved
     case 'approveSafetyManager':
       return permit.isSafetySupervisorSigned || status > WorkPermitStatus.Pending
     case 'startWork':
