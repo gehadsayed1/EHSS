@@ -5,6 +5,8 @@ import { useId } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
+import { useSession } from 'next-auth/react'
+
 import {
   Box, Typography, IconButton, Tooltip, Skeleton,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
@@ -33,11 +35,13 @@ const ObservationTable = ({
   data, loading, error, pagination, totalCount, langValue,
   onPageChange, onPageSizeChange, onEdit, onDelete
 }: Props) => {
+  const { data: session } = useSession()
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const t = useObservationTranslations()
   const paginationLabelId = useId()
   const paginationSelectId = useId()
+  const sessionName = isAr ? session?.user?.fullNameAr || session?.user?.fullName : session?.user?.fullName
 
   const columns = [
     { key: 'observationNumber', label: t?.table?.columns?.observationNumber ?? '#' },
@@ -140,7 +144,7 @@ const ObservationTable = ({
                   </TableCell>
                   <TableCell sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}>
                     <Typography variant='body2' fontWeight={600} color='text.primary'>
-                      {isAr ? obs.reporterNameAr || obs.reporterName : obs.reporterName}
+                      {isAr ? obs.reporterNameAr || obs.reporterName || sessionName : obs.reporterName || sessionName}
                     </Typography>
                   </TableCell>
                   <TableCell sx={{ py: 2, px: 2, minWidth: 110, verticalAlign: 'top' }}>

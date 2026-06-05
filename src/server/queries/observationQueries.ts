@@ -71,7 +71,7 @@ export interface ObservationParams {
 export interface AttachmentDTO {
   id: string
   fileName: string
-  filePath: string
+  fileUrl: string
   contentType: string
   fileSize: number
   uploadedById: string

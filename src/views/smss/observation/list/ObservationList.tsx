@@ -18,6 +18,7 @@ import { deleteObservationAction } from '@/server/actions/observationActions'
 import type { ObservationListItemDTO, ObservationListResponse } from '@/server/queries/observationQueries'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { Site } from '@/services/sitesService'
+import type { User } from '@/services/usersService'
 import { DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { ObservationFilters } from './ObservationFilters'
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
@@ -60,9 +61,10 @@ type Props = {
   initialObservations: ObservationListResponse | undefined
   ssrDepartments?: Department[]
   ssrSites?: Site[]
+  ssrUsers?: User[]
 }
 
-const ObservationList = ({ initialObservations, ssrDepartments = [], ssrSites = [] }: Props) => {
+const ObservationList = ({ initialObservations, ssrDepartments = [], ssrSites = [], ssrUsers = [] }: Props) => {
   const router = useRouter()
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
@@ -76,7 +78,7 @@ const ObservationList = ({ initialObservations, ssrDepartments = [], ssrSites = 
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
 
   const [filters, setFilters] = useState<ObservationFilters>(() => {
-    if (typeof window === 'undefined') return { searchTerm: '', status: '', type: '', from: '', to: '' }
+    if (typeof window === 'undefined') return { searchTerm: '', status: '', type: '', assignedToId: '', from: '', to: '' }
     const p = new URLSearchParams(window.location.search)
 
     
@@ -84,6 +86,7 @@ return {
       searchTerm: p.get('SearchTerm') || '',
       status: p.get('status') || '',
       type: p.get('type') || '',
+      assignedToId: p.get('assignedToId') || '',
       from: p.get('from') || '',
       to: p.get('to') || ''
     }
@@ -109,6 +112,7 @@ return {
     if (newFilters.searchTerm) p.set('SearchTerm', newFilters.searchTerm)
     if (newFilters.status) p.set('status', newFilters.status)
     if (newFilters.type) p.set('type', newFilters.type)
+    if (newFilters.assignedToId) p.set('assignedToId', newFilters.assignedToId)
     if (newFilters.from) p.set('from', newFilters.from)
     if (newFilters.to) p.set('to', newFilters.to)
     if (newPage > 0) p.set('page', String(toUrlPage(newPage)))
@@ -126,7 +130,7 @@ return {
   }, [pageSize, syncUrl])
 
   const handleClearFilters = useCallback(() => {
-    const empty: ObservationFilters = { searchTerm: '', status: '', type: '', from: '', to: '' }
+    const empty: ObservationFilters = { searchTerm: '', status: '', type: '', assignedToId: '', from: '', to: '' }
 
     setFilters(empty)
     setPage(0)
@@ -213,6 +217,7 @@ return
         filters={filters}
         onFiltersChange={handleFiltersChange}
         onClearFilters={handleClearFilters}
+        ssrUsers={ssrUsers}
       />
 
       {data.length === 0 ? (

@@ -18,7 +18,7 @@ import ObservationTypeBadge from '../list/ObservationTypeBadge'
 import ObservationReviewDialog from '../forms/ObservationReviewDialog'
 import ObservationCompleteDialog from '../forms/ObservationCompleteDialog'
 import ObservationCloseDialog from '../forms/ObservationCloseDialog'
-import type { ObservationListItemDTO } from '@/server/queries/observationQueries'
+import type { ObservationListItemDTO, AttachmentDTO } from '@/server/queries/observationQueries'
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
 import { ObservationStatus } from '../constants/observationConstants'
 import type { User } from '@/services/usersService'
@@ -26,11 +26,12 @@ import type { Department } from '@/server/queries/lookupQueries'
 
 interface Props {
   initialObservation: ObservationListItemDTO | undefined
+  initialAttachments?: AttachmentDTO[]
   ssrUsers?: User[]
   ssrDepartments?: Department[]
 }
 
-const ObservationDetail = ({ initialObservation, ssrUsers = [], ssrDepartments = [] }: Props) => {
+const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUsers = [], ssrDepartments = [] }: Props) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
@@ -151,7 +152,7 @@ const ObservationDetail = ({ initialObservation, ssrUsers = [], ssrDepartments =
             <ObservationTimeline observation={initialObservation} />
           </TabPanel>
           <TabPanel value='2' sx={{ px: 3, py: 3 }}>
-            <ObservationAttachments observationId={initialObservation.id} />
+            <ObservationAttachments observationId={initialObservation.id} initialAttachments={initialAttachments} />
           </TabPanel>
         </TabContext>
       </Paper>

@@ -8207,10 +8207,13 @@
       "allLocations": "All Locations",
       "fromDate": "From Date",
       "toDate": "To Date",
+      "assignedTo": "Assigned To",
+      "allUsers": "All Users",
       "chips": {
         "search": "Search",
         "status": "Status",
-        "location": "Location",
+        "type": "Type",
+        "assignedTo": "Assignee",
         "from": "From",
         "to": "To"
       }

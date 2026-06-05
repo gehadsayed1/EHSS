@@ -8166,10 +8166,13 @@
       "allLocations": "جميع المواقع",
       "fromDate": "من تاريخ",
       "toDate": "إلى تاريخ",
+      "assignedTo": "مسند إلى",
+      "allUsers": "جميع المستخدمين",
       "chips": {
         "search": "بحث",
         "status": "الحالة",
-        "location": "الموقع",
+        "type": "النوع",
+        "assignedTo": "المسند إليه",
         "from": "من",
         "to": "إلى"
       }

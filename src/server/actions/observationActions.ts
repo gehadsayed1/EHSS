@@ -66,10 +66,10 @@ export interface ReviewObservationPayload {
 
 export async function reviewObservationAction(id: string, payload: ReviewObservationPayload) {
   try {
-    const result = await serverFetch<ObservationListItemDTO>(EP.review(id), {
-      method: 'POST',
-      body: JSON.stringify(payload)
-    })
+      const result = await serverFetch<ObservationListItemDTO>(EP.review(id), {
+        method: 'POST',
+        body: JSON.stringify({ ...payload, observationId: id })
+      })
 
     updateTag(CACHE_TAGS.observations)
     updateTag(CACHE_TAGS.observationById(id))
@@ -132,8 +132,7 @@ export async function uploadAttachmentAction(observationId: string, formData: Fo
   try {
     const result = await serverFetch<AttachmentResult>(EP.attachments.upload(observationId), {
       method: 'POST',
-      body: formData,
-      headers: {}
+      body: formData
     })
 
     updateTag(CACHE_TAGS.observations)

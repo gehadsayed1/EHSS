@@ -6,6 +6,7 @@ import { Box, TextField, Button, IconButton, Typography, Chip, Autocomplete, Inp
 
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
 import { OBSERVATION_TYPES } from '../constants/observationConstants'
+import type { User } from '@/services/usersService'
 
 const INPUT_HEIGHT = 40
 
@@ -64,6 +65,7 @@ export interface ObservationFilters {
   searchTerm: string
   status: string
   type: string
+  assignedToId: string
   from: string
   to: string
 }
@@ -72,6 +74,7 @@ interface Props {
   filters: ObservationFilters
   onFiltersChange: (filters: ObservationFilters) => void
   onClearFilters: () => void
+  ssrUsers?: User[]
 }
 
 const STATUS_OPTIONS_BASE = [
@@ -82,7 +85,7 @@ const STATUS_OPTIONS_BASE = [
   { value: '3', label: '' }
 ]
 
-const ObservationFiltersComponent = ({ filters, onFiltersChange, onClearFilters }: Props) => {
+const ObservationFiltersComponent = ({ filters, onFiltersChange, onClearFilters, ssrUsers = [] }: Props) => {
   const t = useObservationTranslations()
 
   const isAr = false
@@ -104,11 +107,13 @@ const ObservationFiltersComponent = ({ filters, onFiltersChange, onClearFilters 
 
   const selectedStatus = statusOptions.find(o => o.value === filters.status) ?? statusOptions[0]
   const selectedType = typeOptions.find(o => o.value === filters.type) ?? typeOptions[0]
+  const selectedUser = ssrUsers.find(u => u.id === filters.assignedToId) ?? null
 
   const activeCount =
     (filters.searchTerm ? 1 : 0) +
     (filters.status ? 1 : 0) +
     (filters.type ? 1 : 0) +
+    (filters.assignedToId ? 1 : 0) +
     (filters.from ? 1 : 0) +
     (filters.to ? 1 : 0)
 
@@ -191,6 +196,23 @@ const ObservationFiltersComponent = ({ filters, onFiltersChange, onClearFilters 
           />
         </Box>
 
+        <Box sx={{ flex: '0 0 auto', minWidth: 170 }}>
+          <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
+            {t?.filter?.assignedTo ?? 'Assigned To'}
+          </Typography>
+          <Autocomplete
+            size='small'
+            options={ssrUsers}
+            getOptionLabel={o => (isAr ? (o as any).fullNameAr || o.fullName : o.fullName)}
+            getOptionKey={o => o.id}
+            isOptionEqualToValue={(o, v) => o.id === v.id}
+            value={selectedUser}
+            onChange={(_, v) => onFiltersChange({ ...filters, assignedToId: v ? v.id : '' })}
+            disableClearable={false}
+            renderInput={params => <TextField {...params} placeholder={t?.filter?.allUsers ?? 'All Users'} sx={makeFieldSx(!!filters.assignedToId)} />}
+          />
+        </Box>
+
         <Box sx={{ flex: '0 0 auto', minWidth: 130 }}>
           <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}>
             {t?.filter?.fromDate ?? 'From Date'}
@@ -216,6 +238,9 @@ const ObservationFiltersComponent = ({ filters, onFiltersChange, onClearFilters 
           )}
           {filters.type && (
             <Chip size='small' label={`${t?.filter?.chips?.type ?? 'Type'}: ${typeOptions.find(o => o.value === filters.type)?.label}`} onDelete={() => onFiltersChange({ ...filters, type: '' })} color='primary' variant='outlined' sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }} />
+          )}
+          {filters.assignedToId && (
+            <Chip size='small' label={`${t?.filter?.chips?.assignedTo ?? 'Assignee'}: ${selectedUser ? (isAr ? (selectedUser as any).fullNameAr || selectedUser.fullName : selectedUser.fullName) : filters.assignedToId}`} onDelete={() => onFiltersChange({ ...filters, assignedToId: '' })} color='primary' variant='outlined' sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }} />
           )}
           {filters.from && (
             <Chip size='small' label={`${t?.filter?.chips?.from ?? 'From'}: ${filters.from}`} onDelete={() => onFiltersChange({ ...filters, from: '' })} color='primary' variant='outlined' sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }} />

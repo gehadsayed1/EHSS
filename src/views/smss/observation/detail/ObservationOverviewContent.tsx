@@ -2,6 +2,8 @@
 
 import { useParams } from 'next/navigation'
 
+import { useSession } from 'next-auth/react'
+
 import { Box, Typography, Grid, Chip, Divider } from '@mui/material'
 
 import type { ObservationListItemDTO } from '@/server/queries/observationQueries'
@@ -16,10 +18,10 @@ interface Props {
 
 const FieldRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-    <Typography variant='caption' color='text.secondary' fontWeight={600} sx={{ display: 'block', mb: 0.25 }}>
+    <Typography variant='caption' component='div' color='text.secondary' fontWeight={600} sx={{ display: 'block', mb: 0.25 }}>
       {label}
     </Typography>
-    <Typography variant='body2' fontWeight={500}>
+    <Typography variant='body2' component='div' fontWeight={500}>
       {value ?? '\u2014'}
     </Typography>
   </Grid>
@@ -32,10 +34,16 @@ const SectionTitle = ({ title }: { title: string }) => (
 )
 
 const ObservationOverviewContent = ({ observation }: Props) => {
+  const { data: session } = useSession()
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const t = useObservationTranslations()
   const f = t?.detail?.overview?.fields
+  const sessionName = isAr ? session?.user?.fullNameAr || session?.user?.fullName : session?.user?.fullName
+
+  const reporterName = isAr
+    ? observation.reporterNameAr || observation.reporterName || sessionName
+    : observation.reporterName || sessionName
 
   const urgency = observation.urgency != null
     ? OBSERVATION_URGENCY_LABELS.find(u => u.value === observation.urgency)
@@ -56,7 +64,7 @@ const ObservationOverviewContent = ({ observation }: Props) => {
           <FieldRow label={f?.type ?? 'Type'} value={<ObservationTypeBadge type={observation.type} size='small' />} />
           <FieldRow label={f?.status ?? 'Status'} value={<ObservationStatusBadge status={observation.status} statusName={observation.statusName} size='small' />} />
           <FieldRow label={f?.location ?? 'Location'} value={isAr ? observation.locationAr || observation.location : observation.location} />
-          <FieldRow label={f?.reporter ?? 'Reported by'} value={isAr ? observation.reporterNameAr || observation.reporterName : observation.reporterName} />
+          <FieldRow label={f?.reporter ?? 'Reported by'} value={reporterName} />
           <FieldRow label={f?.createdDate ?? 'Submitted on'} value={observation.createdAt ? new Date(observation.createdAt).toLocaleDateString() : '\u2014'} />
         </Grid>
       </Box>

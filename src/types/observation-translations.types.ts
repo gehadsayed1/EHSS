@@ -58,10 +58,13 @@ export interface ObservationTranslations {
     allTypes: string
     fromDate: string
     toDate: string
+    assignedTo: string
+    allUsers: string
     chips: {
       search: string
       status: string
       type: string
+      assignedTo: string
       from: string
       to: string
     }

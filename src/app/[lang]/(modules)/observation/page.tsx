@@ -1,7 +1,7 @@
 import DictionaryProvider from '@/contexts/DictionaryContext'
 import ObservationList from '@/views/smss/observation/list/ObservationList'
 import { fetchObservationsPaged } from '@/server/queries/observationQueries'
-import { fetchDepartments, fetchSites } from '@/server/queries/lookupQueries'
+import { fetchDepartments, fetchSites, fetchUsers } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { ObservationParams } from '@/server/queries/observationQueries'
@@ -21,15 +21,17 @@ export default async function ObservationListPage({ searchParams, params }: Prop
     SearchTerm: typeof sp.SearchTerm === 'string' ? sp.SearchTerm : undefined,
     status: typeof sp.status === 'string' ? sp.status : undefined,
     type: typeof sp.type === 'string' ? sp.type : undefined,
+    assignedToId: typeof sp.assignedToId === 'string' ? sp.assignedToId : undefined,
     from: typeof sp.from === 'string' ? sp.from : undefined,
     to: typeof sp.to === 'string' ? sp.to : undefined
   }
 
-  const [dictionaryResult, observationsResult, departmentsResult, sitesResult] = await Promise.allSettled([
+  const [dictionaryResult, observationsResult, departmentsResult, sitesResult, usersResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchObservationsPaged(queryParams),
     fetchDepartments(),
-    fetchSites()
+    fetchSites(),
+    fetchUsers()
   ])
 
   const initialObservations = observationsResult.status === 'fulfilled' ? observationsResult.value : undefined
@@ -40,6 +42,7 @@ export default async function ObservationListPage({ searchParams, params }: Prop
         initialObservations={initialObservations}
         ssrDepartments={departmentsResult.status === 'fulfilled' ? departmentsResult.value : []}
         ssrSites={sitesResult.status === 'fulfilled' ? sitesResult.value : []}
+        ssrUsers={usersResult.status === 'fulfilled' ? usersResult.value : []}
       />
     </DictionaryProvider>
   )

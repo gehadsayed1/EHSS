@@ -127,8 +127,7 @@ export async function uploadTaskAttachmentAction(taskId: string, formData: FormD
   try {
     const result = await serverFetch<AttachmentResult>(EP.attachments.upload(taskId), {
       method: 'POST',
-      body: formData,
-      headers: {}
+      body: formData
     })
 
     updateTag(CACHE_TAGS.tasks)
