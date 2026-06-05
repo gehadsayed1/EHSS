@@ -62,10 +62,22 @@ export interface EnvironmentalStatistics {
 
 export interface ObservationStatistics {
   totalObservations: number
-  openObservations: number
-  closedObservations: number
-  safeObservations: number
-  unsafeObservations: number
+  newCount: number
+  inProgressCount: number
+  completedCount: number
+  closedCount: number
+  rejectedCount: number
+  hazardCount: number
+  incidentCount: number
+  complaintCount: number
+  suggestionCount: number
+  questionCount: number
+  generalCount: number
+  overdueCount: number
+  averageResolutionDays: number
+  observationsByType: Record<string, number>
+  observationsByStatus: Record<string, number>
+  observationsByReporter: Record<string, number>
   [key: string]: unknown
 }
 
@@ -91,10 +103,19 @@ export interface ReportsStatistics {
 
 export interface TaskStatistics {
   totalTasks: number
-  openTasks: number
-  inProgressTasks: number
-  completedTasks: number
-  overdueTasks: number
+  inProgressCount: number
+  completedCount: number
+  approvedCount: number
+  overdueCount: number
+  manualCount: number
+  inspectionCount: number
+  auditCount: number
+  environmentalCount: number
+  observationCount: number
+  averageCompletionDays: number
+  approvalRate: number
+  tasksByStatus: Record<string, number>
+  tasksBySource: Record<string, number>
   [key: string]: unknown
 }
 

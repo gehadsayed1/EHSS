@@ -163,7 +163,10 @@
       "evacuation-team-assignments": "Team Assignments",
       "evacuation-templates": "Evacuation Templates",
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
-      "employee_observations": "Employee Observations & Feedback",
+      "employee_observations": "Employee Observations",
+      "observation-dashboard": "Observation Dashboard",
+      "tasks": "Tasks",
+      "task-dashboard": "Task Dashboard",
       "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
       "settings": "Inspection Types And Checklists Settings",
       "inspections-statistics": "Inspections Statistics"
@@ -213,6 +216,10 @@
       "expired": "Expired",
       "expiring_soon": "Expiring Soon"
     },
+    "observation": "Observation",
+    "observation-dashboard": "Observation Dashboard",
+    "tasks": "Tasks",
+    "task-dashboard": "Task Dashboard",
     "operationsSafety": "Operations & Safety",
     "incidentsAndInvestigation": "Incidents & Investigation",
     "incidentList": "Incident List",
@@ -4472,7 +4479,7 @@
         "subtitle": "Task backlog, completion & overdue tracking",
         "mainLabel": "Total Tasks",
         "kpis": {
-          "openTasks": "Open Tasks",
+          "newTasks": "New Tasks",
           "inProgress": "In Progress",
           "completedTasks": "Completed Tasks",
           "overdueTasks": "Overdue Tasks"
@@ -5190,6 +5197,230 @@
       "liSafe": "LI < 1 — Safe",
       "liModerate": "LI 1–3 — Moderate Risk",
       "liHigh": "LI > 3 — High Risk"
+    }
+  },
+  "observationModule": {
+    "common": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "view": "View",
+      "refresh": "Refresh",
+      "noResults": "No Results Found",
+      "unexpectedError": "An unexpected error occurred",
+      "rowsPerPage": "Rows per page",
+      "of": "of",
+      "yes": "Yes",
+      "no": "No",
+      "required": "Required",
+      "optional": "Optional"
+    },
+    "list": {
+      "title": "Employee Observations",
+      "subtitle": "Manage safety observations, reports, and feedback from employees",
+      "newObservation": "New Observation",
+      "empty": {
+        "noResults": "No Results Found",
+        "noResultsHint": "Try adjusting your search or filter criteria",
+        "noObservations": "No Observations Yet",
+        "noObservationsHint": "Employees haven't submitted any observations yet",
+        "createFirst": "Create New Observation"
+      },
+      "snackbar": {
+        "deleteSuccess": "Observation deleted successfully",
+        "deleteFailed": "Failed to delete observation",
+        "createSuccess": "Observation created successfully"
+      }
+    },
+    "table": {
+      "columns": {
+        "observationNumber": "#",
+        "type": "Type",
+        "location": "Location",
+        "reporter": "Reporter",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "empty": "No observations found"
+    },
+    "filter": {
+      "label": "Filters",
+      "clearAll": "Clear All",
+      "search": "Search",
+      "searchPlaceholder": "Search observations...",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "type": "Type",
+      "allTypes": "All Types",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "chips": {
+        "search": "Search",
+        "status": "Status",
+        "type": "Type",
+        "from": "From",
+        "to": "To"
+      }
+    },
+    "status": {
+      "new": "New",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "closed": "Closed",
+      "all": "All Statuses"
+    },
+    "observationTypes": {
+      "hazard": "Hazard",
+      "incident": "Incident",
+      "complaint": "Complaint",
+      "suggestion": "Suggestion",
+      "question": "Question",
+      "general": "General"
+    },
+    "workflow": {
+      "review": "Review",
+      "complete": "Complete",
+      "close": "Close",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "form": {
+      "createTitle": "New Observation",
+      "createSubtitle": "Report a hazard, incident, suggestion, or feedback",
+      "sections": {
+        "typeSection": "Observation Type",
+        "typeSubtitle": "Select the type of observation you are reporting",
+        "locationSection": "Location",
+        "locationSubtitle": "Select the department and site where this occurred",
+        "descriptionSection": "Description",
+        "descriptionSubtitle": "Provide details about this observation in both languages",
+        "signatureSection": "Reporter Signature",
+        "signatureSubtitle": "Sign to confirm the accuracy of this report"
+      },
+      "fields": {
+        "observationType": "Observation Type",
+        "department": "Department",
+        "site": "Site / Location",
+        "description": "Description (English)",
+        "descriptionAr": "Description (Arabic)",
+        "reporterSignature": "Signature"
+      },
+      "actions": {
+        "create": "Submit Report",
+        "creating": "Submitting...",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "createFailed": "Failed to create observation",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "timeline": "Timeline",
+        "attachments": "Attachments"
+      },
+      "overview": {
+        "title": "Observation Details",
+        "fields": {
+          "observationNumber": "Observation #",
+          "type": "Type",
+          "location": "Location",
+          "reporter": "Reported by",
+          "description": "Description",
+          "createdDate": "Submitted on",
+          "status": "Status"
+        },
+        "reviewSection": "Review & Assignment",
+        "assignedTo": "Assigned To",
+        "assignedDepartment": "Assigned Department",
+        "correctiveAction": "Corrective Action",
+        "dueDate": "Due Date",
+        "reviewerNotes": "Reviewer Notes",
+        "completionSection": "Completion",
+        "completedBy": "Completed By",
+        "completedAt": "Completed At",
+        "closeSection": "Closure",
+        "closedBy": "Closed By",
+        "closedAt": "Closed At"
+      },
+      "timeline": {
+        "title": "Activity Timeline",
+        "subtitle": "Track all actions performed on this observation",
+        "observationCreated": "Observation Created",
+        "observationCreatedDesc": "Observation {number} submitted by {name}",
+        "reviewed": "Reviewed & Assigned",
+        "reviewedDesc": "Observation reviewed and assigned to {name}",
+        "completed": "Corrective Action Completed",
+        "completedDesc": "Corrective action completed by {name}",
+        "closed": "Observation Closed",
+        "closedDesc": "Observation closed by {name}",
+        "empty": "No activity recorded yet"
+      },
+      "attachments": {
+        "title": "Attachments",
+        "subtitle": "Uploaded images, videos, and documents",
+        "upload": "Upload File",
+        "empty": "No attachments uploaded yet",
+        "deleteSuccess": "Attachment deleted successfully",
+        "deleteFailed": "Failed to delete attachment"
+      },
+      "notFound": "Observation not found"
+    },
+    "review": {
+      "dialogTitle": "Review Observation",
+      "signaturePrompt": "Sign to confirm review",
+      "signatureRequired": "Signature is required",
+      "fields": {
+        "urgency": "Urgency Level",
+        "assignedTo": "Assign To",
+        "assignedDepartment": "Assign Department",
+        "dueDate": "Due Date",
+        "correctiveAction": "Corrective Action (English)",
+        "correctiveActionAr": "Corrective Action (Arabic)",
+        "reviewerNotes": "Reviewer Notes",
+        "decision": "Decision",
+        "rejectionReason": "Rejection Reason"
+      },
+      "approve": "Approve & Assign",
+      "reject": "Reject",
+      "submitting": "Submitting...",
+      "success": "Observation reviewed successfully",
+      "failed": "Failed to review observation",
+      "cancel": "Cancel"
+    },
+    "complete": {
+      "dialogTitle": "Complete Corrective Action",
+      "signaturePrompt": "Sign to confirm completion of corrective action",
+      "signatureRequired": "Signature is required",
+      "completing": "Completing...",
+      "success": "Observation completed successfully",
+      "failed": "Failed to complete observation",
+      "cancel": "Cancel"
+    },
+    "closeDialog": {
+      "dialogTitle": "Close Observation",
+      "signaturePrompt": "Sign to confirm closure of this observation",
+      "signatureRequired": "Signature is required",
+      "closing": "Closing...",
+      "success": "Observation closed successfully",
+      "failed": "Failed to close observation",
+      "cancel": "Cancel"
+    },
+    "validation": {
+      "required": "This field is required",
+      "typeRequired": "Observation type is required",
+      "locationRequired": "Location is required",
+      "descriptionRequired": "Description is required",
+      "signatureRequired": "Signature is required",
+      "correctiveActionRequired": "Corrective action is required",
+      "assignedToRequired": "Assign to is required"
     }
   },
   "reports": {
@@ -7976,10 +8207,13 @@
       "allLocations": "All Locations",
       "fromDate": "From Date",
       "toDate": "To Date",
+      "assignedTo": "Assigned To",
+      "allUsers": "All Users",
       "chips": {
         "search": "Search",
         "status": "Status",
-        "location": "Location",
+        "type": "Type",
+        "assignedTo": "Assignee",
         "from": "From",
         "to": "To"
       }
@@ -8708,6 +8942,227 @@
     "toDate": "To Date",
     "hoursPerDay": "Hours/Day",
     "calculated": "Calculated"
+  },
+  "taskModule": {
+    "common": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "view": "View",
+      "refresh": "Refresh",
+      "noResults": "No Results Found",
+      "unexpectedError": "An unexpected error occurred",
+      "rowsPerPage": "Rows per page",
+      "of": "of",
+      "yes": "Yes",
+      "no": "No",
+      "required": "Required",
+      "optional": "Optional"
+    },
+    "list": {
+      "title": "Tasks",
+      "subtitle": "Manage, track, and complete safety tasks across all modules",
+      "newTask": "New Task",
+      "empty": {
+        "noResults": "No Results Found",
+        "noResultsHint": "Try adjusting your search or filter criteria",
+        "noTasks": "No Tasks Yet",
+        "noTasksHint": "No tasks have been created yet. Create one to get started.",
+        "createFirst": "Create New Task"
+      },
+      "snackbar": {
+        "deleteSuccess": "Task deleted successfully",
+        "deleteFailed": "Failed to delete task",
+        "createSuccess": "Task created successfully"
+      }
+    },
+    "table": {
+      "columns": {
+        "taskNumber": "#",
+        "title": "Title",
+        "source": "Source",
+        "location": "Location",
+        "assignedTo": "Assigned To",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "empty": "No tasks found"
+    },
+    "filter": {
+      "label": "Filters",
+      "clearAll": "Clear All",
+      "search": "Search",
+      "searchPlaceholder": "Search tasks...",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "source": "Source",
+      "allSources": "All Sources",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "chips": {
+        "search": "Search",
+        "status": "Status",
+        "source": "Source",
+        "from": "From",
+        "to": "To"
+      }
+    },
+    "status": {
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "approved": "Approved",
+      "overdue": "Overdue",
+      "all": "All Statuses"
+    },
+    "sources": {
+      "manual": "Manual",
+      "inspection": "Inspection",
+      "audit": "Audit",
+      "environmental": "Environmental",
+      "observation": "Observation",
+      "confinedSpace": "Confined Space",
+      "equipment": "Equipment"
+    },
+    "workflow": {
+      "review": "Review & Assign",
+      "complete": "Complete",
+      "approve": "Approve",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "form": {
+      "createTitle": "New Task",
+      "createSubtitle": "Create a new safety task with description, priority, and due date",
+      "sections": {
+        "titleSection": "Task Title",
+        "titleSubtitle": "Enter a clear title for this task in both languages",
+        "sourceSection": "Task Source",
+        "sourceSubtitle": "Select the origin of this task",
+        "locationSection": "Location",
+        "locationSubtitle": "Select the department and site for this task",
+        "descriptionSection": "Description",
+        "descriptionSubtitle": "Provide task details in both languages"
+      },
+      "fields": {
+        "title": "Title (English)",
+        "titleAr": "Title (Arabic)",
+        "source": "Source",
+        "department": "Department",
+        "site": "Site / Location",
+        "description": "Description (English)",
+        "descriptionAr": "Description (Arabic)",
+        "priority": "Priority",
+        "dueDate": "Due Date"
+      },
+      "actions": {
+        "create": "Create Task",
+        "creating": "Creating...",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "createFailed": "Failed to create task",
+        "unexpectedError": "An unexpected error occurred"
+      }
+    },
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "timeline": "Timeline",
+        "attachments": "Attachments"
+      },
+      "overview": {
+        "title": "Task Details",
+        "fields": {
+          "taskNumber": "Task #",
+          "title": "Title",
+          "source": "Source",
+          "location": "Location",
+          "assignedTo": "Assigned To",
+          "description": "Description",
+          "createdDate": "Created on",
+          "status": "Status",
+          "priority": "Priority",
+          "dueDate": "Due Date"
+        },
+        "reviewSection": "Review & Assignment",
+        "assignedDepartment": "Assigned Department",
+        "completionSection": "Completion",
+        "completedBy": "Completed By",
+        "completedAt": "Completed At",
+        "approveSection": "Approval",
+        "approvedBy": "Approved By",
+        "approvedAt": "Approved At",
+        "reviewerNotes": "Reviewer Notes"
+      },
+      "timeline": {
+        "title": "Activity Timeline",
+        "subtitle": "Track all actions performed on this task",
+        "taskCreated": "Task Created",
+        "taskCreatedDesc": "Task {number} created by {name}",
+        "reviewed": "Reviewed & Assigned",
+        "reviewedDesc": "Task reviewed and assigned to {name}",
+        "completed": "Completed",
+        "completedDesc": "Task completed by {name}",
+        "approved": "Approved",
+        "approvedDesc": "Task approved by {name}",
+        "empty": "No activity recorded yet"
+      },
+      "attachments": {
+        "title": "Attachments",
+        "subtitle": "Uploaded images, videos, and documents",
+        "upload": "Upload File",
+        "empty": "No attachments uploaded yet",
+        "deleteSuccess": "Attachment deleted successfully",
+        "deleteFailed": "Failed to delete attachment"
+      },
+      "notFound": "Task not found"
+    },
+    "review": {
+      "dialogTitle": "Review & Assign Task",
+      "fields": {
+        "assignedTo": "Assign To",
+        "assignedDepartment": "Assign Department",
+        "dueDate": "Due Date",
+        "reviewerNotes": "Reviewer Notes",
+        "priority": "Priority"
+      },
+      "submitting": "Submitting...",
+      "success": "Task reviewed successfully",
+      "failed": "Failed to review task",
+      "cancel": "Cancel"
+    },
+    "complete": {
+      "dialogTitle": "Complete Task",
+      "signaturePrompt": "Sign to confirm completion of this task",
+      "signatureRequired": "Signature is required",
+      "completing": "Completing...",
+      "success": "Task completed successfully",
+      "failed": "Failed to complete task",
+      "cancel": "Cancel"
+    },
+    "approveDialog": {
+      "dialogTitle": "Approve Task",
+      "signaturePrompt": "Sign to approve this completed task",
+      "signatureRequired": "Signature is required",
+      "approving": "Approving...",
+      "success": "Task approved successfully",
+      "failed": "Failed to approve task",
+      "cancel": "Cancel"
+    },
+    "validation": {
+      "required": "This field is required",
+      "titleRequired": "Title is required",
+      "sourceRequired": "Source is required",
+      "locationRequired": "Location is required",
+      "descriptionRequired": "Description is required",
+      "signatureRequired": "Signature is required",
+      "assignedToRequired": "Assignee is required"
+    }
   },
   "search": {
     "popularSearches": "عمليات البحث الشائعة",

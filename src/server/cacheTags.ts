@@ -340,5 +340,42 @@ export const CACHE_TAGS = {
   workPermitTemplates: 'work-permit-templates',
 
   /** Invalidate: create, update, delete of work permit types */
-  workPermitTypes: 'work-permit-types'
+  workPermitTypes: 'work-permit-types',
+
+  // ── Observation domain ─────────────────────────────────────────────────────
+  //
+  // Invalidation rules:
+  //   observations               → create, delete, status change (list-level)
+  //   observationById(id)        → update, workflow of a specific observation (detail-level)
+  //   observationStats           → any mutation that changes aggregate counts
+  //
+  // Usage contract:
+  //   server/queries/observationQueries.ts  → tags: [CACHE_TAGS.observations]
+  //   server/actions/observationActions.ts  → updateTag(CACHE_TAGS.observations)
+  //   NO inline tag strings anywhere else.
+
+  /** Invalidate: create, delete, workflow change — busts the paginated list */
+  observations: 'observations',
+
+  /** Invalidate: update or workflow of a specific observation — busts the detail page */
+  observationById: (id: string) => `observation-${id}`,
+
+  /** Invalidate: any mutation that changes observation aggregate counts */
+  observationStats: 'observation-stats',
+
+  // ── Task domain ──────────────────────────────────────────────────────────
+  //
+  // Invalidation rules:
+  //   tasks                    → create, delete, status change (list-level)
+  //   taskById(id)             → update, workflow of a specific task (detail-level)
+  //
+  // Usage contract:
+  //   server/queries/taskQueries.ts  → tags: [CACHE_TAGS.tasks]
+  //   server/actions/taskActions.ts  → updateTag(CACHE_TAGS.tasks)
+
+  /** Invalidate: create, delete, workflow change — busts the paginated list */
+  tasks: 'tasks',
+
+  /** Invalidate: update or workflow of a specific task — busts the detail page */
+  taskById: (id: string) => `task-${id}`
 } as const

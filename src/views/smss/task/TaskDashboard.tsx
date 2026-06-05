@@ -63,9 +63,13 @@ const TaskDashboard = () => {
     )
   }, [])
 
+  const openTasks = 0
+  const inProgressTasks = data?.inProgressCount ?? 0
+  const completedTasks = (data?.completedCount ?? 0) + (data?.approvedCount ?? 0)
+  const overdueTasks = data?.overdueCount ?? 0
   const total = data?.totalTasks || 1
-  const completionRate = Math.round(((data?.completedTasks ?? 0) / total) * 100)
-  const overdueRate = Math.round(((data?.overdueTasks ?? 0) / total) * 100)
+  const completionRate = Math.round((completedTasks / total) * 100)
+  const overdueRate = Math.round((overdueTasks / total) * 100)
 
   return (
     <Box sx={{ pb: 6 }}>
@@ -98,15 +102,15 @@ const TaskDashboard = () => {
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
           { label: 'Total Tasks', value: data?.totalTasks ?? 0, icon: 'ri-task-line', color: '#008FFB' },
-          { label: 'Open Tasks', value: data?.openTasks ?? 0, icon: 'ri-inbox-line', color: '#FEB019' },
-          { label: 'In Progress', value: data?.inProgressTasks ?? 0, icon: 'ri-loader-4-line', color: '#775DD0' },
+          { label: 'Open Tasks', value: openTasks, icon: 'ri-inbox-line', color: '#FEB019' },
+          { label: 'In Progress', value: inProgressTasks, icon: 'ri-loader-4-line', color: '#775DD0' },
           {
             label: 'Completed Tasks',
-            value: data?.completedTasks ?? 0,
+            value: completedTasks,
             icon: 'ri-checkbox-circle-line',
             color: '#00E396'
           },
-          { label: 'Overdue Tasks', value: data?.overdueTasks ?? 0, icon: 'ri-time-line', color: '#FF4560' }
+          { label: 'Overdue Tasks', value: overdueTasks, icon: 'ri-time-line', color: '#FF4560' }
         ].map(card => (
           <Grid key={card.label} size={{ xs: 12, sm: 6, md: 4 }}>
             <ModuleStatCard {...card} loading={loading} />
@@ -123,10 +127,10 @@ const TaskDashboard = () => {
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
-                  <ProgressRow label='Completed' value={data?.completedTasks ?? 0} total={total} color='#00E396' />
-                  <ProgressRow label='In Progress' value={data?.inProgressTasks ?? 0} total={total} color='#775DD0' />
-                  <ProgressRow label='Open' value={data?.openTasks ?? 0} total={total} color='#FEB019' />
-                  <ProgressRow label='Overdue' value={data?.overdueTasks ?? 0} total={total} color='#FF4560' />
+                  <ProgressRow label='Completed' value={completedTasks} total={total} color='#00E396' />
+                  <ProgressRow label='In Progress' value={inProgressTasks} total={total} color='#775DD0' />
+                  <ProgressRow label='Open' value={openTasks} total={total} color='#FEB019' />
+                  <ProgressRow label='Overdue' value={overdueTasks} total={total} color='#FF4560' />
                 </>
               )}
             </CardContent>
@@ -188,7 +192,7 @@ const TaskDashboard = () => {
                   <Skeleton height={28} />
                 ) : (
                   <Typography variant='body2' color='text.secondary'>
-                    <strong color='#FF4560'>{data?.overdueTasks ?? 0}</strong> overdue out of{' '}
+                    <strong color='#FF4560'>{overdueTasks}</strong> overdue out of{' '}
                     <strong>{data?.totalTasks ?? 0}</strong> total tasks
                   </Typography>
                 )}

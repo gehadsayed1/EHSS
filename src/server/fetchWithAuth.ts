@@ -11,6 +11,7 @@
  */
 
 import { getServerSession } from 'next-auth'
+
 import { authOptions } from '@/libs/auth'
 
 // Prefer the server-only API_URL; fall back to the public one for compatibility
@@ -22,8 +23,10 @@ if (!API_BASE) {
 }
 
 export type FetchOptions = Omit<RequestInit, 'headers'> & {
+
   /** Additional headers merged on top of the defaults */
   headers?: Record<string, string>
+
   /**
    * Next.js fetch extension.
    * - { revalidate: 0 }   → always fresh / no cache (default for user-specific data)
@@ -41,8 +44,10 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
   const session = await getServerSession(authOptions)
 
   const hasBody = options.body !== undefined && options.body !== null
+  const isFormData = options.body instanceof FormData
+
   const headers: Record<string, string> = {
-    ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+    ...(hasBody && !isFormData ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers ?? {})
   }
 
@@ -59,6 +64,7 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
 
   const response = await fetch(url, {
     ...options,
+
     // next: { revalidate: 0 } is the Next.js 15/16 equivalent of cache: 'no-store'
     next: { revalidate: 0, ...options.next },
     headers
@@ -66,6 +72,7 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
 
   if (!response.ok) {
     let errorBody: string
+
     try {
       errorBody = await response.text()
     } catch {
@@ -105,6 +112,8 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
  */
 export function buildQuery(params: Record<string, string | number | boolean | undefined | null>): string {
   const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+
   if (entries.length === 0) return ''
-  return '?' + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
+  
+return '?' + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
 }

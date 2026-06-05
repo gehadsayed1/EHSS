@@ -18,7 +18,7 @@ interface Props {
   lang: string
 }
 
-const n = (v: number | null | undefined) => v ?? 0
+const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
 const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0)
 const formatPercent = (value: number | null | undefined) => {
   const num = n(value)
@@ -355,10 +355,10 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
   const incidentStatus: StatusKey =
     n(s.incident?.overdueTasks) > 5 ? 'critical' : n(s.incident?.openIncidents) > 10 ? 'warning' : 'healthy'
   const taskStatus: StatusKey =
-    n(s.task?.overdueTasks) > 10 ? 'critical' : n(s.task?.overdueTasks) > 3 ? 'warning' : 'healthy'
+    n(s.task?.overdueCount) > 10 ? 'critical' : n(s.task?.overdueCount) > 3 ? 'warning' : 'healthy'
   const firstAidStatus: StatusKey =
     n(s.firstAid?.expiredItems) > 0 ? 'critical' : n(s.firstAid?.lowStockItems) > 0 ? 'warning' : 'healthy'
-  const overdueTotal = n(s.task?.overdueTasks) + n(s.incident?.overdueTasks)
+  const overdueTotal = n(s.task?.overdueCount) + n(s.incident?.overdueTasks)
   const highRisks = n(s.risk?.highRisks) + n(s.risk?.veryHighRisks)
   const hasAlerts =
     overdueTotal > 0 || n(s.firstAid?.expiredItems) > 0 || highRisks > 0 || n(s.incident?.openIncidents) > 0
@@ -537,7 +537,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
           {
             label: tk.totalTasks ?? 'Total Tasks',
             value: n(s.task?.totalTasks),
-            sub: (tk.overdue ?? '{count} overdue').replace('{count}', String(n(s.task?.overdueTasks))),
+            sub: (tk.overdue ?? '{count} overdue').replace('{count}', String(n(s.task?.overdueCount))),
             icon: 'ri-task-line',
             color: '#008FFB',
             gradient: 'linear-gradient(135deg,#008FFB,#4DB8FF)'
@@ -545,7 +545,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
           {
             label: tk.observations ?? 'Observations',
             value: n(s.observation?.totalObservations),
-            sub: (tk.open ?? '{count} open').replace('{count}', String(n(s.observation?.openObservations))),
+            sub: (tk.open ?? '{count} open').replace('{count}', String(n(s.observation?.newCount) + n(s.observation?.inProgressCount))),
             icon: 'ri-eye-line',
             color: '#775DD0',
             gradient: 'linear-gradient(135deg,#775DD0,#A78BFA)'
@@ -764,43 +764,51 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               color='#775DD0'
               gradient='linear-gradient(135deg,#775DD0,#A78BFA)'
               href={`/${lang}/observation/dashboard`}
-              status={n(s.observation?.unsafeObservations) > 5 ? 'warning' : 'healthy'}
-              statusLabel={getStatusLabel(n(s.observation?.unsafeObservations) > 5 ? 'warning' : 'healthy')}
+              status={
+                n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount) > 5
+                  ? 'warning'
+                  : 'healthy'
+              }
+              statusLabel={getStatusLabel(
+                n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount) > 5
+                  ? 'warning'
+                  : 'healthy'
+              )}
               openDashboardLabel={openDashboardLabel}
               mainValue={n(s.observation?.totalObservations)}
               mainLabel={tm.safetyObservations?.mainLabel ?? 'Total Observations'}
               kpis={[
                 {
                   label: tm.safetyObservations?.kpis?.openObservations ?? 'Open Observations',
-                  value: n(s.observation?.openObservations),
+                  value: n(s.observation?.newCount) + n(s.observation?.inProgressCount),
                   color: '#FEB019'
                 },
                 {
                   label: tm.safetyObservations?.kpis?.closedObservations ?? 'Closed Observations',
-                  value: n(s.observation?.closedObservations),
+                  value: n(s.observation?.completedCount) + n(s.observation?.closedCount),
                   color: '#00E396'
                 },
                 {
                   label: tm.safetyObservations?.kpis?.safeObservations ?? 'Safe Observations',
-                  value: n(s.observation?.safeObservations),
+                  value: n(s.observation?.suggestionCount) + n(s.observation?.questionCount) + n(s.observation?.generalCount),
                   color: '#00E396'
                 },
                 {
                   label: tm.safetyObservations?.kpis?.unsafeObservations ?? 'Unsafe Observations',
-                  value: n(s.observation?.unsafeObservations),
+                  value: n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount),
                   color: '#FF4560'
                 }
               ]}
               bars={[
                 {
                   label: tm.safetyObservations?.bars?.closureRate ?? 'Closure Rate',
-                  value: n(s.observation?.closedObservations),
+                  value: n(s.observation?.completedCount) + n(s.observation?.closedCount),
                   total: n(s.observation?.totalObservations) || 1,
                   color: '#00E396'
                 },
                 {
                   label: tm.safetyObservations?.bars?.safeRate ?? 'Safe Rate',
-                  value: n(s.observation?.safeObservations),
+                  value: n(s.observation?.suggestionCount) + n(s.observation?.questionCount) + n(s.observation?.generalCount),
                   total: n(s.observation?.totalObservations) || 1,
                   color: '#775DD0'
                 }
@@ -1233,36 +1241,36 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               mainLabel={tm.taskManagement?.mainLabel ?? 'Total Tasks'}
               kpis={[
                 {
-                  label: tm.taskManagement?.kpis?.openTasks ?? 'Open Tasks',
-                  value: n(s.task?.openTasks),
+                  label: tm.taskManagement?.kpis?.newTasks ?? 'New Tasks',
+                  value: n(s.task?.inProgressCount),
                   color: '#FEB019'
                 },
                 {
                   label: tm.taskManagement?.kpis?.inProgress ?? 'In Progress',
-                  value: n(s.task?.inProgressTasks),
+                  value: n(s.task?.inProgressCount),
                   color: '#008FFB'
                 },
                 {
                   label: tm.taskManagement?.kpis?.completedTasks ?? 'Completed Tasks',
-                  value: n(s.task?.completedTasks),
+                  value: n(s.task?.completedCount) + n(s.task?.approvedCount),
                   color: '#00E396'
                 },
                 {
                   label: tm.taskManagement?.kpis?.overdueTasks ?? 'Overdue Tasks',
-                  value: n(s.task?.overdueTasks),
+                  value: n(s.task?.overdueCount),
                   color: '#FF4560'
                 }
               ]}
               bars={[
                 {
                   label: tm.taskManagement?.bars?.completionRate ?? 'Completion Rate',
-                  value: n(s.task?.completedTasks),
+                  value: n(s.task?.completedCount) + n(s.task?.approvedCount),
                   total: n(s.task?.totalTasks) || 1,
                   color: '#00E396'
                 },
                 {
                   label: tm.taskManagement?.bars?.onTimeRate ?? 'On-Time Rate',
-                  value: n(s.task?.totalTasks) - n(s.task?.overdueTasks),
+                  value: n(s.task?.totalTasks) - n(s.task?.overdueCount),
                   total: n(s.task?.totalTasks) || 1,
                   color: '#008FFB'
                 }

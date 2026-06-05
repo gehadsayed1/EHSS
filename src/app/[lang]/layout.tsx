@@ -59,6 +59,14 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['dashboards/dashboard', 'Company Dashboard', 'لوحة التحكم الرئيسية'],
   ['dashboards/landing', 'Home', 'الرئيسية'],
 
+  // Observation
+  ['observation/dashboard', 'Observation Dashboard', 'لوحة تحكم الرصد'],
+  ['observation', 'Employee Observations', 'مشاركات العاملين'],
+
+  // Tasks
+  ['task/dashboard', 'Task Dashboard', 'لوحة تحكم المهام'],
+  ['task', 'Tasks', 'المهام'],
+
   // Operations Safety — Evacuations
   ['operations-safety/evacuations', 'Evacuations', 'الإخلاء'],
   ['evacuation/dashboard', 'Evacuation Dashboard', 'لوحة تحكم الإخلاء'],
