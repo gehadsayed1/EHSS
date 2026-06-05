@@ -214,65 +214,108 @@ const EmployeeViewDialog = ({ open, setOpen, employeeData }: EmployeeViewDialogP
             borderRadius: '8px'
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-            {isPrint ? (
-              <Box
-                sx={{
-                  width: 60,
-                  height: 60,
-                  borderRadius: '50%',
-                  bgcolor: '#1976d2',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                  fontWeight: 700,
-                  fontSize: 24
-                }}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 3,
+              mb: 3,
+              flexWrap: 'wrap'
+            }}
+          >
+            <Box
+              sx={{
+                borderRadius: '50%',
+                border: '5px solid',
+                borderColor: 'background.paper',
+                bgcolor: 'background.paper',
+                p: 0.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <Avatar
+                src={employeeData.profilePictureUrl || '/images/avatars/1.png'}
+                alt={employeeData.fullName}
+                sx={{ width: 120, height: 120 }}
               >
                 {employeeData.fullName?.charAt(0)}
-              </Box>
-            ) : (
-              <Avatar src={employeeData.profilePictureUrl} alt={employeeData.fullName} sx={{ width: 60, height: 60 }} />
-            )}
-            <Box>
-              <Typography variant='h6' sx={{ fontWeight: 800, color: isPrint ? '#000000' : 'text.primary' }}>
+              </Avatar>
+            </Box>
+
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, minWidth: 0 }}>
+              <Typography variant='h5' sx={{ fontWeight: 800, color: isPrint ? '#000000' : 'text.primary' }}>
                 {employeeData.fullName}
               </Typography>
-              <Typography variant='body2' color='textSecondary'>
-                {employeeData.jobTitle}
-                {employeeData.employeeNumber ? ` - ${employeeData.employeeNumber}` : ''}
-              </Typography>
-              <Box sx={{ mt: 0.5 }}>
-                {isPrint ? (
-                  <Typography
-                    variant='caption'
-                    sx={{ fontWeight: 700, color: employeeData.employmentStatus === 'active' ? '#2e7d32' : '#d32f2f' }}
-                  >
-                    {employeeData.employmentStatus === 'active'
-                      ? isRtl
-                        ? 'نشط'
-                        : 'Active'
-                      : isRtl
-                        ? 'غير نشط'
-                        : 'Inactive'}
+
+              <Chip
+                label={
+                  employeeData.employmentStatus === 'active'
+                    ? isRtl
+                      ? 'نشط'
+                      : 'Active'
+                    : isRtl
+                      ? 'غير نشط'
+                      : 'Inactive'
+                }
+                color={employeeData.employmentStatus === 'active' ? 'success' : 'default'}
+                size='small'
+                sx={{ fontWeight: 600, maxWidth: '160px' }}
+              />
+
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 180 }}>
+                  <i className='ri-briefcase-line text-textSecondary' style={{ fontSize: 18 }} />
+                  <Typography variant='body2' color='textSecondary' sx={{ fontWeight: 600 }}>
+                    {locale === 'ar' ? employeeData.jobTitleAr || employeeData.jobTitle : employeeData.jobTitle}
                   </Typography>
-                ) : (
-                  <Chip
-                    label={
-                      employeeData.employmentStatus === 'active'
-                        ? isRtl
-                          ? 'نشط'
-                          : 'Active'
-                        : isRtl
-                          ? 'غير نشط'
-                          : 'Inactive'
+                </Box>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 180 }}>
+                  <i className='ri-map-pin-2-line text-textSecondary' style={{ fontSize: 18 }} />
+                  <Typography variant='body2' color='textSecondary' sx={{ fontWeight: 600 }}>
+                    {locale === 'ar' ? employeeData.siteNameAr || employeeData.siteName : employeeData.siteName}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 180 }}>
+                  <i className='ri-building-line text-textSecondary' style={{ fontSize: 18 }} />
+                  <Typography variant='body2' color='textSecondary' sx={{ fontWeight: 600 }}>
+                    {locale === 'ar'
+                      ? employeeData.departmentNameAr || employeeData.departmentName
+                      : employeeData.departmentName}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 140 }}>
+                  <i
+                    className={
+                      (employeeData.gender === 'female' ? 'ri-women-line' : 'ri-men-line') + ' text-textSecondary'
                     }
-                    color={employeeData.employmentStatus === 'active' ? 'success' : 'default'}
-                    size='small'
-                    sx={{ fontWeight: 600 }}
+                    style={{ fontSize: 18 }}
                   />
-                )}
+                  <Typography variant='body2' color='textSecondary' sx={{ fontWeight: 600 }}>
+                    {employeeData.gender === 'male'
+                      ? isRtl
+                        ? 'ذكر'
+                        : 'Male'
+                      : employeeData.gender === 'female'
+                        ? isRtl
+                          ? 'أنثى'
+                          : 'Female'
+                        : '--'}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 180 }}>
+                  <Typography variant='body2' color='textSecondary' sx={{ fontWeight: 600 }}>
+                    {isRtl ? 'رقم الموظف' : 'Employee Number'}:
+                  </Typography>
+                  <Typography variant='body2' sx={{ fontWeight: 800 }}>
+                    {employeeData.employeeNumber || '--'}
+                  </Typography>
+                </Box>
               </Box>
             </Box>
           </Box>
