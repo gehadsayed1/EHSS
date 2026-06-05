@@ -4528,7 +4528,7 @@
         "subtitle": "متأخرات المهام والإكمال وتتبع التأخير",
         "mainLabel": "إجمالي المهام",
         "kpis": {
-          "openTasks": "المهام المفتوحة",
+          "newTasks": "مهام جديدة",
           "inProgress": "قيد التنفيذ",
           "completedTasks": "المهام المكتملة",
           "overdueTasks": "المهام المتأخرة"

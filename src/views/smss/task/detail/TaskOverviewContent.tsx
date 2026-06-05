@@ -82,7 +82,7 @@ const TaskOverviewContent = ({ task }: Props) => {
           <SectionTitle title={t?.detail?.overview?.reviewSection ?? 'Review & Assignment'} />
           <Grid container spacing={2}>
             {task.assignedToUserName && (
-              <FieldRow label={t?.detail?.overview?.assignedTo ?? 'Assigned To'} value={task.assignedToUserName} />
+              <FieldRow label={f?.assignedTo ?? 'Assigned To'} value={task.assignedToUserName} />
             )}
             {task.assignedToDepartmentName && (
               <FieldRow label={t?.detail?.overview?.assignedDepartment ?? 'Assigned Department'} value={

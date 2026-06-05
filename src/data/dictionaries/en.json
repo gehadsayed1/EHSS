@@ -4479,7 +4479,7 @@
         "subtitle": "Task backlog, completion & overdue tracking",
         "mainLabel": "Total Tasks",
         "kpis": {
-          "openTasks": "Open Tasks",
+          "newTasks": "New Tasks",
           "inProgress": "In Progress",
           "completedTasks": "Completed Tasks",
           "overdueTasks": "Overdue Tasks"
