@@ -28,9 +28,11 @@ return message
 }
 
 export interface CreateTaskPayload {
+  model: string
   title: string
-  titleAr: string | null
+  titleAr: string
   source: number
+  sourceId: string | null
   location: string
   locationAr: string | null
   description: string
@@ -39,11 +41,11 @@ export interface CreateTaskPayload {
   dueDate: string | null
 }
 
-export async function createTaskAction(payload: CreateTaskPayload) {
+export async function createTaskAction(payload: Omit<CreateTaskPayload, 'model'>) {
   try {
     const result = await serverFetch<TaskListItemDTO>(EP.create, {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ model: '', ...payload })
     })
 
     updateTag(CACHE_TAGS.tasks)
@@ -64,9 +66,32 @@ export interface ReviewTaskPayload {
 
 export async function reviewTaskAction(id: string, payload: ReviewTaskPayload) {
   try {
-    const result = await serverFetch<TaskListItemDTO>(EP.review(id), {
-      method: 'POST',
-      body: JSON.stringify(payload)
+    const { fetchTaskById } = await import('@/server/queries/taskQueries')
+    const current = await fetchTaskById(id)
+
+    const body = {
+      model: '',
+      id: current.id,
+      taskNumber: current.taskNumber,
+      title: current.title,
+      titleAr: current.titleAr,
+      description: current.description,
+      descriptionAr: current.descriptionAr ?? '',
+      source: current.source,
+      sourceId: current.sourceReferenceId,
+      status: current.status,
+      location: current.location ?? '',
+      locationAr: current.locationAr ?? '',
+      priority: payload.priority ?? current.priority ?? 0,
+      dueDate: payload.dueDate ?? current.dueDate,
+      startDate: null,
+      assignedToUserId: payload.assignedToUserId,
+      assignedToDepartmentId: payload.assignedToDepartmentId
+    }
+
+    const result = await serverFetch<TaskListItemDTO>(EP.update(id), {
+      method: 'PUT',
+      body: JSON.stringify(body)
     })
 
     updateTag(CACHE_TAGS.tasks)
@@ -78,10 +103,14 @@ return { success: true, data: result }
   }
 }
 
-export async function completeTaskAction(id: string) {
+export async function completeTaskAction(id: string, payload: { taskId: string; signature: string }) {
   try {
+    const { fetchTaskById } = await import('@/server/queries/taskQueries')
+    const current = await fetchTaskById(id)
+
     const result = await serverFetch<TaskListItemDTO>(EP.complete(id), {
-      method: 'POST'
+      method: 'POST',
+      body: JSON.stringify({ ...payload, taskNumber: current.taskNumber })
     })
 
     updateTag(CACHE_TAGS.tasks)
@@ -93,10 +122,14 @@ return { success: true, data: result }
   }
 }
 
-export async function approveTaskAction(id: string) {
+export async function approveTaskAction(id: string, payload: { taskId: string; signature: string }) {
   try {
+    const { fetchTaskById } = await import('@/server/queries/taskQueries')
+    const current = await fetchTaskById(id)
+
     const result = await serverFetch<TaskListItemDTO>(EP.approve(id), {
-      method: 'POST'
+      method: 'POST',
+      body: JSON.stringify({ ...payload, taskNumber: current.taskNumber })
     })
 
     updateTag(CACHE_TAGS.tasks)

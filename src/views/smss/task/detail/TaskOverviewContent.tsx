@@ -18,7 +18,7 @@ const FieldRow = ({ label, value }: { label: string; value: React.ReactNode }) =
     <Typography variant='caption' color='text.secondary' fontWeight={600} sx={{ display: 'block', mb: 0.25 }}>
       {label}
     </Typography>
-    <Typography variant='body2' fontWeight={500}>
+    <Typography variant='body2' component='div' fontWeight={500}>
       {value ?? '\u2014'}
     </Typography>
   </Grid>

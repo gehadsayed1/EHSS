@@ -867,8 +867,11 @@ export const ENDPOINT_PATHS = {
     /** GET /Task/my/paged — current user's tasks (paginated) */
     myListPaged: '/Task/my/paged',
 
-    /** POST /Task/{id}/review — review & assign */
+    /** PUT /Task/{id} — review & assign (full update) */
     review: (id: string) => `/Task/${id}/review`,
+
+    /** PUT /Task/{id} — update existing task */
+    update: (id: string) => `/Task/${id}`,
 
     /** POST /Task/{id}/complete — complete (InProgress → Completed) */
     complete: (id: string) => `/Task/${id}/complete`,

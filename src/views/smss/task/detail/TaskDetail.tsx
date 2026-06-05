@@ -18,7 +18,7 @@ import TaskSourceBadge from '../list/TaskSourceBadge'
 import TaskReviewDialog from '../forms/TaskReviewDialog'
 import TaskCompleteDialog from '../forms/TaskCompleteDialog'
 import TaskApproveDialog from '../forms/TaskApproveDialog'
-import type { TaskListItemDTO } from '@/server/queries/taskQueries'
+import type { TaskListItemDTO, AttachmentDTO } from '@/server/queries/taskQueries'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import { TaskStatus } from '../constants/taskConstants'
 import type { User } from '@/services/usersService'
@@ -26,11 +26,12 @@ import type { Department } from '@/server/queries/lookupQueries'
 
 interface Props {
   initialTask: TaskListItemDTO | undefined
+  initialAttachments?: AttachmentDTO[]
   ssrUsers?: User[]
   ssrDepartments?: Department[]
 }
 
-const TaskDetail = ({ initialTask, ssrUsers = [], ssrDepartments = [] }: Props) => {
+const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDepartments = [] }: Props) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
@@ -151,7 +152,7 @@ const TaskDetail = ({ initialTask, ssrUsers = [], ssrDepartments = [] }: Props) 
             <TaskTimeline task={initialTask} />
           </TabPanel>
           <TabPanel value='2' sx={{ px: 3, py: 3 }}>
-            <TaskAttachments taskId={initialTask.id} />
+            <TaskAttachments taskId={initialTask.id} initialAttachments={initialAttachments} />
           </TabPanel>
         </TabContext>
       </Paper>

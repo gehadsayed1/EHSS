@@ -123,8 +123,9 @@ const TaskCreateForm = ({ open, setOpen, ssrDepartments = [], ssrSites = [], onS
 
       const result = await createTaskAction({
         title: data.title,
-        titleAr: data.titleAr || null,
+        titleAr: data.titleAr || '',
         source: data.source,
+        sourceId: null,
         location,
         locationAr,
         description: data.description,

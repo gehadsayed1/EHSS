@@ -63,6 +63,11 @@ const ObservationDashboard = () => {
     )
   }, [])
 
+  const openObservations = (data?.newCount ?? 0) + (data?.inProgressCount ?? 0)
+  const closedObservations = (data?.completedCount ?? 0) + (data?.closedCount ?? 0)
+  const safeObservations = (data?.suggestionCount ?? 0) + (data?.questionCount ?? 0) + (data?.generalCount ?? 0)
+  const unsafeObservations =
+    (data?.hazardCount ?? 0) + (data?.incidentCount ?? 0) + (data?.complaintCount ?? 0)
   const total = data?.totalObservations || 1
 
   return (
@@ -98,25 +103,25 @@ const ObservationDashboard = () => {
           { label: 'Total Observations', value: data?.totalObservations ?? 0, icon: 'ri-eye-line', color: '#008FFB' },
           {
             label: 'Open Observations',
-            value: data?.openObservations ?? 0,
+            value: openObservations,
             icon: 'ri-error-warning-line',
             color: '#FEB019'
           },
           {
             label: 'Closed Observations',
-            value: data?.closedObservations ?? 0,
+            value: closedObservations,
             icon: 'ri-checkbox-circle-line',
             color: '#00E396'
           },
           {
             label: 'Safe Observations',
-            value: data?.safeObservations ?? 0,
+            value: safeObservations,
             icon: 'ri-shield-check-line',
             color: '#00E396'
           },
           {
             label: 'Unsafe Observations',
-            value: data?.unsafeObservations ?? 0,
+            value: unsafeObservations,
             icon: 'ri-alert-line',
             color: '#FF4560'
           }
@@ -136,20 +141,10 @@ const ObservationDashboard = () => {
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
-                  <ProgressRow
-                    label='Safe Observations'
-                    value={data?.safeObservations ?? 0}
-                    total={total}
-                    color='#00E396'
-                  />
-                  <ProgressRow
-                    label='Unsafe Observations'
-                    value={data?.unsafeObservations ?? 0}
-                    total={total}
-                    color='#FF4560'
-                  />
-                  <ProgressRow label='Open' value={data?.openObservations ?? 0} total={total} color='#FEB019' />
-                  <ProgressRow label='Closed' value={data?.closedObservations ?? 0} total={total} color='#008FFB' />
+                  <ProgressRow label='Safe Observations' value={safeObservations} total={total} color='#00E396' />
+                  <ProgressRow label='Unsafe Observations' value={unsafeObservations} total={total} color='#FF4560' />
+                  <ProgressRow label='Open' value={openObservations} total={total} color='#FEB019' />
+                  <ProgressRow label='Closed' value={closedObservations} total={total} color='#008FFB' />
                 </>
               )}
             </CardContent>
@@ -169,14 +164,14 @@ const ObservationDashboard = () => {
                       variant='h2'
                       fontWeight={800}
                       color={
-                        (data?.safeObservations ?? 0) / total > 0.7
+                        safeObservations / total > 0.7
                           ? '#00E396'
-                          : (data?.safeObservations ?? 0) / total > 0.4
+                          : safeObservations / total > 0.4
                             ? '#FEB019'
                             : '#FF4560'
                       }
                     >
-                      {Math.round(((data?.safeObservations ?? 0) / total) * 100)}%
+                      {Math.round((safeObservations / total) * 100)}%
                     </Typography>
                     <Typography variant='body1' color='text.secondary' fontWeight={600}>
                       Safe Observation Rate
@@ -190,7 +185,7 @@ const ObservationDashboard = () => {
                     <Skeleton height={28} />
                   ) : (
                     <Typography variant='h5' fontWeight={700} color='#00E396'>
-                      {data?.safeObservations ?? 0}
+                      {safeObservations}
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>
@@ -202,7 +197,7 @@ const ObservationDashboard = () => {
                     <Skeleton height={28} />
                   ) : (
                     <Typography variant='h5' fontWeight={700} color='#FF4560'>
-                      {data?.unsafeObservations ?? 0}
+                      {unsafeObservations}
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>
@@ -214,7 +209,7 @@ const ObservationDashboard = () => {
                     <Skeleton height={28} />
                   ) : (
                     <Typography variant='h5' fontWeight={700} color='#008FFB'>
-                      {data?.closedObservations ?? 0}
+                      {closedObservations}
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>

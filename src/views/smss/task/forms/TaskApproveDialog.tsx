@@ -36,11 +36,11 @@ const TaskApproveDialog = ({ open, setOpen, taskId, onSuccess }: Props) => {
 
   const handleClose = () => { if (!isSubmitting) setOpen(false) }
 
-  const onSubmit = async () => {
+  const onSubmit = async (data: { signature: string }) => {
     setSubmitError(null)
 
     try {
-      const result = await approveTaskAction(taskId)
+      const result = await approveTaskAction(taskId, { taskId, signature: data.signature })
 
       if (!result.success) {
         setSubmitError(result.error || (t?.approveDialog?.failed ?? 'Failed to approve task'))

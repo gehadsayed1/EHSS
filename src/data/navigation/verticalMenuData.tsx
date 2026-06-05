@@ -381,7 +381,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   icon: 'ri-list-check',
                   color: MENU_COLORS.teal,
                   exactMatch: false,
-                  activeUrls: ['/observation']
+                  activeUrls: ['/observation'],
+                  notActiveUrls: ['/observation/dashboard']
                 },
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['observation-dashboard'] || 'Observation Dashboard',
@@ -762,7 +763,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-list-check',
               color: MENU_COLORS.teal,
               exactMatch: false,
-              activeUrls: ['/task']
+              activeUrls: ['/task'],
+              notActiveUrls: ['/task/dashboard']
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services['task-dashboard'] || 'Task Dashboard',
