@@ -64,7 +64,9 @@ export const licenseSchema = (dictionary: any) =>
 
     renewalDate: v.pipe(v.string(), v.nonEmpty(dictionary?.validation?.renewalDate || 'Renewal date is required')),
 
-    notes: v.optional(v.string())
+    notes: v.optional(v.string()),
+
+    attachment: v.optional(v.any())
   })
 
 export type LicenseSchemaType = v.InferOutput<ReturnType<typeof licenseSchema>>

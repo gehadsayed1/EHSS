@@ -4,16 +4,7 @@ import { useEffect, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
-import {
-  Dialog,
-  DialogTitle,
-  TextField,
-  MenuItem,
-  Button,
-  Typography,
-  Autocomplete,
-  CircularProgress
-} from '@mui/material'
+import { Dialog, DialogTitle, TextField, Button, Autocomplete } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import classNames from 'classnames'
 import { Award } from 'lucide-react'
@@ -79,7 +70,8 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
       issueDate: '',
       expiryDate: '',
       renewalDate: '',
-      notes: ''
+      notes: '',
+      attachment: null
     }
   })
 
@@ -133,15 +125,32 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
     setIsSubmitting(true)
 
     try {
+      const { attachment, ...licensePayload } = data
       let response = null
 
       if (licenseData && licenseData.id) {
-        response = await licenseService.updateLicense(licenseData.id, data)
+        response = await licenseService.updateLicense(licenseData.id, licensePayload)
       } else {
-        response = await licenseService.createLicense(data)
+        response = await licenseService.createLicense(licensePayload)
       }
 
       if (response) {
+        const licenseId = licenseData?.id || response.id
+
+        if (attachment) {
+          const formData = new FormData()
+
+          if (Array.isArray(attachment)) {
+            attachment.forEach((file: File) => {
+              formData.append('File', file)
+            })
+          } else {
+            formData.append('File', attachment as File)
+          }
+
+          await licenseService.uploadAttachments(licenseId, formData)
+        }
+
         toast.success(t.messages.success)
 
         console.log('Created successfully:', response)
@@ -263,7 +272,7 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
               <Controller
                 name='issueDate'
                 control={control}
-                render={({ field, fieldState }) => (
+                render={({ field }) => (
                   <AppReactDatepicker
                     selected={field.value ? new Date(field.value) : null}
                     onChange={(date: Date | null) => field.onChange(date?.toISOString())}
@@ -324,6 +333,21 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
                 )}
               />
 
+              <div className='md:col-span-2'>
+                <Controller
+                  name='attachment'
+                  control={control}
+                  render={({ field }) => (
+                    <FileUploader
+                      value={field.value}
+                      onChange={field.onChange}
+                      acceptType='all'
+                      label={dictionary['shared']?.Attachments || t.fields.attachments || 'Attachments'}
+                    />
+                  )}
+                />
+              </div>
+
               {/* Notes (Full Width) */}
               <div className='md:col-span-2'>
                 <Controller
@@ -344,11 +368,11 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
               </div>
 
               {/* Alert */}
-              <div className='md:col-span-2'>
+              {/* <div className='md:col-span-2'>
                 <Typography variant='body2' color='warning.main' className='flex items-center gap-2'>
                   <span>⚠</span> {t.alerts.renewal}
                 </Typography>
-              </div>
+              </div> */}
 
               {/* Actions */}
               <div className='flex gap-4 md:col-span-2 justify-end'>
