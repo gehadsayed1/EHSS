@@ -166,7 +166,10 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
                 {isRtl ? 'الحالة' : 'Status'}
               </Typography>
               {isPrint ? (
-                <Typography variant='body1' sx={{ fontWeight: 700, color: statusInfo?.color === 'error' ? '#d32f2f' : '#2e7d32' }}>
+                <Typography
+                  variant='body1'
+                  sx={{ fontWeight: 700, color: statusInfo?.color === 'error' ? '#d32f2f' : '#2e7d32' }}
+                >
                   {isRtl ? statusInfo?.labelAr : statusInfo?.labelEn}
                 </Typography>
               ) : (
@@ -304,7 +307,7 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
                     startIcon={<i className='ri-arrow-left-line' />}
                     onClick={() => router.back()}
                   >
-                    {dictionary.shared?.Back || 'Back'}
+                    {dictionary.shared?.back || 'Back'}
                   </Button>
                   <Typography className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
                     {license?.licenseNumber || 'License'}
