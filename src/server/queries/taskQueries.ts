@@ -153,23 +153,24 @@ export async function generateTaskNumber(): Promise<{ number: string }> {
   })
 }
 
-export interface MyRatingDTO {
-  taskId: string
-  taskNumber: string
-  title: string
-  titleAr: string
+export interface MyMonthlyRatingDTO {
+  id: string
+  userId: string
+  userName: string
+  year: number
+  month: number
+  completedTasksCount: number
+  overdueTasksCount: number
+  totalTasksCount: number
   rating: number
   ratingName: string
-  ratingStars: string
-  ratingNotes: string | null
-  approvedById: string
-  approvedByName: string
-  approvedAt: string
+  stars: string
+  calculatedAt: string
 }
 
 export interface MyRatingsParams {
-  year?: number
-  month?: number
+  year: number
+  month: number
 }
 
 export async function fetchMyTasks(): Promise<TaskListItemDTO[]> {
@@ -178,17 +179,14 @@ export async function fetchMyTasks(): Promise<TaskListItemDTO[]> {
   })
 }
 
-export async function fetchMyRatings(params?: MyRatingsParams): Promise<MyRatingDTO[]> {
-  const query = buildQuery({
-    year: params?.year,
-    month: params?.month
-  })
+export async function fetchMyRatings(params: MyRatingsParams): Promise<MyMonthlyRatingDTO | null> {
+  const query = buildQuery({ year: params.year, month: params.month })
 
   try {
-    return await serverFetch<MyRatingDTO[]>(`${EP.ratings.myList}${query}`, {
+    return await serverFetch<MyMonthlyRatingDTO>(`${EP.ratings.myList}${query}`, {
       next: { tags: [CACHE_TAGS.tasks] }
     })
   } catch {
-    return []
+    return null
   }
 }

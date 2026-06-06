@@ -1,7 +1,6 @@
 'use client'
 
-import { useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useState, useEffect } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -12,52 +11,62 @@ import TextField from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
 import Skeleton from '@mui/material/Skeleton'
 import Chip from '@mui/material/Chip'
+import LinearProgress from '@mui/material/LinearProgress'
 
-import { PERFORMANCE_RATING_CONFIG } from '@/server/queries/taskQueries'
-import type { MyRatingDTO } from '@/server/queries/taskQueries'
+import { fetchMyRatingsClient } from '@/services/taskService'
+import type { MyMonthlyRatingDTO } from '@/services/taskService'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 
 interface Props {
-  initialRatings: MyRatingDTO[]
+  initialRating: MyMonthlyRatingDTO | null
 }
 
 const currentYear = new Date().getFullYear()
+const currentMonth = new Date().getMonth() + 1
 const years = Array.from({ length: 5 }, (_, i) => currentYear - i)
 
-const MyRatings = ({ initialRatings }: Props) => {
-  const { lang } = useParams()
-  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
+const MONTH_NAMES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December']
+const MONTH_NAMES_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+
+const RatingStars = ({ stars, rating }: { stars: string; rating: number }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+    <Typography variant='h3' fontWeight={800} sx={{ lineHeight: 1 }}>
+      {rating}
+    </Typography>
+    <Typography variant='body2' sx={{ letterSpacing: 2 }}>
+      {stars}
+    </Typography>
+  </Box>
+)
+
+const MyRatings = ({ initialRating }: Props) => {
   const t = useTaskTranslations()
   const rt = t?.ratings
 
-  const months = [
-    { value: 0, label: rt?.allMonths ?? 'All Months' },
-    ...(rt?.months ?? ['January','February','March','April','May','June','July','August','September','October','November','December']).map((name, i) => ({ value: i + 1, label: name }))
-  ]
-
   const [year, setYear] = useState<number>(currentYear)
-  const [month, setMonth] = useState<number>(0)
-  const [ratings, setRatings] = useState<MyRatingDTO[]>(initialRatings)
+  const [month, setMonth] = useState<number>(currentMonth)
+  const [rating, setRating] = useState<MyMonthlyRatingDTO | null>(initialRating)
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    setRating(initialRating)
+  }, [initialRating])
 
   const handleFilterChange = async (newYear: number, newMonth: number) => {
     setYear(newYear)
     setMonth(newMonth)
     setLoading(true)
-
     try {
-      const { fetchMyRatings } = await import('@/server/queries/taskQueries')
-      const data = await fetchMyRatings({
-        year: newMonth > 0 ? newYear : undefined,
-        month: newMonth > 0 ? newMonth : undefined
-      })
-      setRatings(data)
+      const data = await fetchMyRatingsClient(newYear, newMonth)
+      setRating(data)
     } catch {
-      setRatings([])
+      setRating(null)
     } finally {
       setLoading(false)
     }
   }
+
+  const monthName = MONTH_NAMES_EN[month - 1] ?? ''
 
   return (
     <Box sx={{ pb: 6 }}>
@@ -83,7 +92,9 @@ const MyRatings = ({ initialRatings }: Props) => {
           <TextField select size='small' value={month}
             onChange={e => handleFilterChange(year, Number(e.target.value))}
             sx={{ minWidth: 130, '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}>
-            {months.map(m => <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>)}
+            {MONTH_NAMES_EN.map((name, i) => (
+              <MenuItem key={i + 1} value={i + 1}>{name}</MenuItem>
+            ))}
           </TextField>
         </Box>
       </Box>
@@ -93,57 +104,68 @@ const MyRatings = ({ initialRatings }: Props) => {
           {[1, 2, 3].map(i => (
             <Grid key={i} size={{ xs: 12, sm: 6, md: 4 }}>
               <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px' }}>
-                <CardContent><Skeleton height={120} /></CardContent>
+                <CardContent><Skeleton height={200} /></CardContent>
               </Card>
             </Grid>
           ))}
         </Grid>
-      ) : ratings.length === 0 ? (
+      ) : !rating ? (
         <Box sx={{ textAlign: 'center', py: 12 }}>
           <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'warning.lighter', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
             <i className='ri-star-line' style={{ fontSize: 32, color: 'var(--mui-palette-warning-main)', opacity: 0.6 }} />
           </Box>
           <Typography variant='h6' fontWeight={600} color='text.secondary'>{rt?.emptyTitle ?? 'No Ratings Found'}</Typography>
           <Typography variant='body2' color='text.disabled' sx={{ mt: 1 }}>
-            {rt?.emptyHint ?? 'No completed tasks with ratings match your filters'}
+            {'No performance rating available for this period'}
           </Typography>
         </Box>
       ) : (
         <Grid container spacing={3}>
-          {ratings.map(r => {
-            const cfg = PERFORMANCE_RATING_CONFIG[r.rating as keyof typeof PERFORMANCE_RATING_CONFIG]
-
-            return (
-              <Grid key={r.taskId} size={{ xs: 12, sm: 6, md: 4 }}>
-                <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px',
-                  transition: 'box-shadow 0.2s', '&:hover': { boxShadow: '0 4px 20px rgba(0,0,0,0.06)' } }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                      <Typography variant='caption' fontWeight={700} sx={{ fontFamily: 'monospace', color: 'info.dark' }}>
-                        {r.taskNumber}
-                      </Typography>
-                      <Chip size='small' label={cfg?.stars || r.ratingStars}
-                        sx={{ fontWeight: 600, borderRadius: '6px', bgcolor: 'warning.lighter' }} />
-                    </Box>
-                    <Typography variant='body2' fontWeight={600} sx={{ mb: 0.5 }}>
-                      {r.title}
+          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px',
+              transition: 'box-shadow 0.2s', '&:hover': { boxShadow: '0 4px 20px rgba(0,0,0,0.06)' } }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                  <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                    {monthName} {rating.year}
+                  </Typography>
+                  <Chip size='small' label={rating.stars}
+                    sx={{ fontWeight: 600, borderRadius: '6px', bgcolor: 'warning.lighter' }} />
+                </Box>
+                <RatingStars stars={rating.stars} rating={rating.rating} />
+                <Box sx={{ mt: 2, display: 'flex', gap: 3 }}>
+                  <Box>
+                    <Typography variant='caption' color='text.disabled'>{'Completed'}</Typography>
+                    <Typography variant='h6' fontWeight={700}>{rating.completedTasksCount}</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant='caption' color='text.disabled'>{'Overdue'}</Typography>
+                    <Typography variant='h6' fontWeight={700} color='error.main'>{rating.overdueTasksCount}</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant='caption' color='text.disabled'>{'Total'}</Typography>
+                    <Typography variant='h6' fontWeight={700}>{rating.totalTasksCount}</Typography>
+                  </Box>
+                </Box>
+                <Box sx={{ mt: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant='caption' color='text.secondary'>{'Performance'}</Typography>
+                    <Typography variant='caption' fontWeight={700}>
+                      {rating.completedTasksCount}/{rating.totalTasksCount}
                     </Typography>
-                    <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 1.5 }}>
-                      {rt?.approvedBy ?? 'Approved by'} {r.approvedByName}
-                    </Typography>
-                    <Typography variant='caption' color='text.disabled'>
-                      {new Date(r.approvedAt).toLocaleDateString()}
-                    </Typography>
-                    {r.ratingNotes && (
-                      <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 1, fontStyle: 'italic' }}>
-                        &ldquo;{r.ratingNotes}&rdquo;
-                      </Typography>
-                    )}
-                  </CardContent>
-                </Card>
-              </Grid>
-            )
-          })}
+                  </Box>
+                  <LinearProgress
+                    variant='determinate'
+                    value={rating.totalTasksCount > 0 ? (rating.completedTasksCount / rating.totalTasksCount) * 100 : 0}
+                    sx={{ height: 6, borderRadius: 3, bgcolor: 'action.hover', '& .MuiLinearProgress-bar': { borderRadius: 3, bgcolor: 'warning.main' } }}
+                  />
+                </Box>
+                <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mt: 2 }}>
+                  {'Calculated'}: {new Date(rating.calculatedAt).toLocaleDateString()}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
         </Grid>
       )}
     </Box>
