@@ -18,6 +18,12 @@ const JSARiskSummaryBar = ({ stepsCount, summary }: Props) => {
       value: summary.totalRequiredPPE.length,
       icon: 'ri-hard-hat-line',
       color: 'warning.main'
+    },
+    {
+      label: s?.highRiskHazards ?? 'High-Risk Hazards',
+      value: summary.highRiskHazardCount,
+      icon: 'ri-error-warning-line',
+      color: 'error.dark'
     }
   ]
 
@@ -26,7 +32,7 @@ const JSARiskSummaryBar = ({ stepsCount, summary }: Props) => {
       <CardContent sx={{ py: '16px !important' }}>
         <Grid container>
           {stats.map((stat, index) => (
-            <Grid size={{ xs: 6, sm: 3 }} key={stat.label}>
+            <Grid size={{ xs: 6, sm: 3, md: 2.4 }} key={stat.label}>
               <Box
                 sx={{
                   textAlign: 'center',

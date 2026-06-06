@@ -238,7 +238,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
 
       let actionResult =
         isEdit && editItem
-          ? await updateHazardAction(editItem.id, { ...payload, id: editItem.id })
+          ? await updateHazardAction(editItem.id, { ...payload, id: editItem.id, status: form.status })
           : await createHazardAction(payload)
 
       if (!actionResult.success || !actionResult.data) throw new Error(actionResult.error ?? 'Failed to save hazard.')
@@ -387,7 +387,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
                 }
               : handleSubmit
           }
-          isEdit={isReviewStep ? false : isEdit}
+          isEdit={isEdit}
         />
       </Box>
     </Modal>

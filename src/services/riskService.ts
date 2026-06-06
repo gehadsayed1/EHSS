@@ -33,6 +33,7 @@ export interface RiskListItemDTO {
   responsibleDepartmentName: string | null
   hazardIcon: string
   hazardIconUrl: string | null
+  isChemical: boolean
   locationId: string | null
   locationName: string | null
   activityId: number | null
@@ -58,6 +59,7 @@ export interface RiskParams {
   PageSize?: number
   status?: string
   departmentId?: string
+  isChemical?: boolean
   SearchTerm?: string
   SortBy?: string
   SortOrder?: 'asc' | 'desc'
@@ -77,6 +79,7 @@ export interface RiskDataType {
   descriptionAr: string
   hazardIcon: string
   hazardIconUrl: string | null
+  isChemical: boolean
   chemicalProductIdentifier: string | null
   chemicalHazardIdentification: string | null
   chemicalComposition: string | null

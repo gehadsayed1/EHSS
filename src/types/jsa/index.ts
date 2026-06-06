@@ -32,6 +32,16 @@ export interface JSAHazardReference {
   descriptionAr: string
   /** Controls resolved through this hazard — NOT owned by JSAS */
   controls: JSAControlReference[]
+  /** Inherent risk severity from latest RiskAssessment */
+  inherentLikelihood?: number | null
+  inherentSeverity?: number | null
+  inherentRiskRating?: number | null
+  inherentRiskLevel?: string | null
+  /** Residual risk severity from latest RiskAssessment */
+  residualLikelihood?: number | null
+  residualSeverity?: number | null
+  residualRiskRating?: number | null
+  residualRiskLevel?: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -94,5 +104,6 @@ export interface JSARiskSummary {
   totalHazards: number
   totalControls: number
   totalRequiredPPE: string[]
+  highRiskHazardCount: number
   stepSummaries: JSAStepRiskSummary[]
 }

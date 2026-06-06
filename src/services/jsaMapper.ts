@@ -50,7 +50,15 @@ function mapHazardWire(wire: JSAHazardWire): JSAHazardReference {
     hazardTypeAr: wire.hazardTypeAr,
     description: wire.description,
     descriptionAr: wire.descriptionAr,
-    controls: (wire.controls ?? []).map(mapControlWire)
+    controls: (wire.controls ?? []).map(mapControlWire),
+    inherentLikelihood: wire.inherentLikelihood,
+    inherentSeverity: wire.inherentSeverity,
+    inherentRiskRating: wire.inherentRiskRating,
+    inherentRiskLevel: wire.inherentRiskLevel,
+    residualLikelihood: wire.residualLikelihood,
+    residualSeverity: wire.residualSeverity,
+    residualRiskRating: wire.residualRiskRating,
+    residualRiskLevel: wire.residualRiskLevel
   }
 }
 
@@ -153,5 +161,11 @@ export function computeJSARiskSummary(aggregate: JSAAggregate): JSARiskSummary {
   const totalControls = stepSummaries.reduce((s, x) => s + x.controlCount, 0)
   const allPPE = [...new Set(stepSummaries.flatMap(s => s.requiredPPEItems))]
 
-  return { totalHazards, totalControls, totalRequiredPPE: allPPE, stepSummaries }
+  const highRiskHazardCount = aggregate.steps.reduce(
+    (count, step) =>
+      count + step.hazards.filter(h => h.inherentRiskLevel === 'High' || h.inherentRiskLevel === 'Critical').length,
+    0
+  )
+
+  return { totalHazards, totalControls, totalRequiredPPE: allPPE, highRiskHazardCount, stepSummaries }
 }

@@ -44,7 +44,8 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
       typeof params.status === 'string' && params.status !== ''
         ? (STATUS_MAP[params.status] ?? params.status)
         : undefined,
-    departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined
+    departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined,
+    isChemical: typeof params.isChemical === 'string' && params.isChemical !== '' ? params.isChemical === 'true' : undefined
   }
 
   // Fetch risks + all form lookups in parallel with better error handling

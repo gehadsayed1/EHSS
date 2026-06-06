@@ -52,6 +52,7 @@ const makeFieldSx = (active: boolean) => ({
 export type RiskFilters = {
   status: string
   departmentId: string
+  isChemical: string
 }
 
 type Props = {
@@ -93,15 +94,22 @@ const RiskTableFilters = ({
     }))
   ]
 
+  const CHEMICAL_OPTIONS = [
+    { value: '', label: t?.table?.filter?.allTypes ?? 'All Types' },
+    { value: 'true', label: t?.table?.filter?.chemicalRisks ?? 'Chemical Risks' },
+    { value: 'false', label: t?.table?.filter?.nonChemicalRisks ?? 'Non-Chemical Risks' }
+  ]
+
   const selectedStatus = STATUS_OPTIONS.find(o => o.value === filters.status) ?? STATUS_OPTIONS[0]
   const selectedDepartment = DEPARTMENT_OPTIONS.find(o => o.value === filters.departmentId) ?? DEPARTMENT_OPTIONS[0]
+  const selectedChemical = CHEMICAL_OPTIONS.find(o => o.value === filters.isChemical) ?? CHEMICAL_OPTIONS[0]
 
   const activeFilterCount =
-    (filters.status !== '' ? 1 : 0) + (filters.departmentId !== '' ? 1 : 0) + (globalFilter ? 1 : 0)
+    (filters.status !== '' ? 1 : 0) + (filters.departmentId !== '' ? 1 : 0) + (filters.isChemical !== '' ? 1 : 0) + (globalFilter ? 1 : 0)
 
   const handleClearAll = () => {
     onGlobalFilterChange('')
-    onFiltersChange({ status: '', departmentId: '' })
+    onFiltersChange({ status: '', departmentId: '', isChemical: '' })
   }
 
   return (
@@ -267,6 +275,49 @@ const RiskTableFilters = ({
           />
         </Box>
 
+        {/* Chemical Type */}
+        <Box sx={{ minWidth: 155 }}>
+          <Typography
+            variant='caption'
+            fontWeight={600}
+            color='text.secondary'
+            sx={{ display: 'block', mb: 0.75, fontSize: '0.78rem' }}
+          >
+            {t?.table?.filter?.type ?? 'Type'}
+          </Typography>
+          <Autocomplete
+            size='small'
+            options={CHEMICAL_OPTIONS}
+            getOptionLabel={o => o.label}
+            isOptionEqualToValue={(o, v) => o.value === v.value}
+            value={selectedChemical}
+            onChange={(_, v) => onFiltersChange({ ...filters, isChemical: v?.value ?? '' })}
+            disableClearable
+            renderOption={(props, o) => {
+              const { key, ...r } = props
+              return (
+                <Box
+                  key={key}
+                  component='li'
+                  {...r}
+                  sx={{ flexDirection: 'column', alignItems: 'flex-start !important', py: '6px !important' }}
+                >
+                  <Typography variant='body2' fontWeight={500}>
+                    {o.label}
+                  </Typography>
+                </Box>
+              )
+            }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                placeholder={t?.table?.filter?.allTypes ?? 'All Types'}
+                sx={makeFieldSx(filters.isChemical !== '')}
+              />
+            )}
+          />
+        </Box>
+
         {/* Department */}
         <Box sx={{ minWidth: 175 }}>
           <Typography
@@ -339,6 +390,16 @@ const RiskTableFilters = ({
               size='small'
               label={`${t?.table?.columns?.department ?? 'Department'}: ${DEPARTMENT_OPTIONS.find(o => o.value === filters.departmentId)?.label}`}
               onDelete={() => onFiltersChange({ ...filters, departmentId: '' })}
+              color='primary'
+              variant='outlined'
+              sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+            />
+          )}
+          {filters.isChemical !== '' && (
+            <Chip
+              size='small'
+              label={`${t?.table?.filter?.type ?? 'Type'}: ${CHEMICAL_OPTIONS.find(o => o.value === filters.isChemical)?.label}`}
+              onDelete={() => onFiltersChange({ ...filters, isChemical: '' })}
               color='primary'
               variant='outlined'
               sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}

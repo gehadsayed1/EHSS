@@ -307,7 +307,7 @@ const JSADetailView = ({ id }: Props) => {
               <>
                 <Divider sx={{ my: 2 }} />
                 <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 1 }}>
-                  {t?.review?.closed?.closureSignature}
+                  {'Approver Signature'}
                 </Typography>
                 <Box
                   sx={{
