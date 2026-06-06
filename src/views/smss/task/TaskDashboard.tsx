@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -9,8 +11,12 @@ import Grid from '@mui/material/Grid'
 import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
+import TaskStatusBadge from '@/views/smss/task/list/TaskStatusBadge'
+import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { TaskStatistics } from '@/server/queries/dashboardStatisticsQueries'
+import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 
 const ProgressRow = ({
   label,
@@ -50,8 +56,14 @@ const ProgressRow = ({
 }
 
 const TaskDashboard = () => {
+  const { lang } = useParams()
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
+  const t = useTaskTranslations()
+  const d = t?.dashboard
   const [data, setData] = useState<TaskStatistics | null>(null)
   const [loading, setLoading] = useState(true)
+  const [myTasks, setMyTasks] = useState<TaskListItemDTO[]>([])
+  const [myTasksLoading, setMyTasksLoading] = useState(true)
 
   useEffect(() => {
     import('@/libs/axios').then(({ default: axiosInstance }) =>
@@ -60,6 +72,15 @@ const TaskDashboard = () => {
         .then(r => setData(r.data))
         .catch(() => setData(null))
         .finally(() => setLoading(false))
+    )
+  }, [])
+
+  useEffect(() => {
+    import('@/server/queries/taskQueries').then(({ fetchMyTasks }) =>
+      fetchMyTasks()
+        .then(setMyTasks)
+        .catch(() => setMyTasks([]))
+        .finally(() => setMyTasksLoading(false))
     )
   }, [])
 
@@ -116,6 +137,78 @@ const TaskDashboard = () => {
             <ModuleStatCard {...card} loading={loading} />
           </Grid>
         ))}
+      </Grid>
+
+      {/* My Tasks + Ratings */}
+      <Grid container spacing={4} sx={{ mb: 6 }}>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+            <CardHeader
+              title={d?.myTasks ?? 'My Tasks'}
+              action={
+                <Button component={Link} href={`/${langValue}/task`} size='small' variant='outlined'
+                  sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}>
+                  {t?.common?.viewAll ?? 'View All'}
+                </Button>
+              }
+            />
+            <CardContent>
+              {myTasksLoading ? (
+                [1, 2, 3].map(i => <Skeleton key={i} height={40} sx={{ mb: 1 }} />)
+              ) : myTasks.length === 0 ? (
+                <Box sx={{ textAlign: 'center', py: 3 }}>
+                  <i className='ri-task-line' style={{ fontSize: 32, opacity: 0.2 }} />
+                  <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
+                    {d?.myTasksEmpty ?? 'No tasks assigned to you'}
+                  </Typography>
+                </Box>
+              ) : (
+                myTasks.slice(0, 5).map(task => (
+                  <Box key={task.id} component={Link} href={`/${langValue}/task/${task.id}`}
+                    sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5, px: 1.5,
+                      borderRadius: '10px', textDecoration: 'none', mb: 0.5,
+                      '&:hover': { bgcolor: 'action.hover' } }}>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography variant='body2' fontWeight={600} color='text.primary' noWrap>
+                        {task.title}
+                      </Typography>
+                      <Typography variant='caption' color='text.disabled'>
+                        {task.taskNumber}
+                      </Typography>
+                    </Box>
+                    <TaskStatusBadge status={task.status} statusName={task.statusName} size='small' />
+                  </Box>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+            <CardHeader
+              title={d?.myRatings ?? 'My Ratings'}
+              action={
+                <Button component={Link} href={`/${langValue}/task/ratings`} size='small' variant='outlined'
+                  sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}>
+                  {t?.common?.viewAll ?? 'View All'}
+                </Button>
+              }
+            />
+            <CardContent>
+              <Box sx={{ textAlign: 'center', py: 3 }}>
+                <i className='ri-star-line' style={{ fontSize: 32, opacity: 0.2 }} />
+                <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
+                  {d?.myRatingsHint ?? 'View your performance ratings on the ratings page'}
+                </Typography>
+                <Button component={Link} href={`/${langValue}/task/ratings`} variant='text' color='info'
+                  sx={{ mt: 1, textTransform: 'none', fontWeight: 600 }}>
+                  {d?.goToRatings ?? 'Go to Ratings'}
+                </Button>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
       </Grid>
 
       <Grid container spacing={4}>

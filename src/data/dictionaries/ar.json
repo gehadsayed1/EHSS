@@ -167,6 +167,7 @@
       "observation-dashboard": "لوحة الرصد",
       "tasks": "المهام",
       "task-dashboard": "لوحة تحكم المهام",
+      "task-ratings": "تقييماتي",
       "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين",
       "settings": "إعدادات أنواع و قوائم التفتيش",
       "inspections-statistics": "إحصائيات التفتيش"
@@ -1896,8 +1897,24 @@
         "save": "حفظ",
         "saving": "جاري الحفظ..."
       },
-      "validation": {
-        "required": "هذا الحقل مطلوب",
+    "dashboard": {
+      "myTasks": "مهامي",
+      "myTasksEmpty": "لا توجد مهام مسندة إليك",
+      "myRatings": "تقييماتي",
+      "myRatingsHint": "عرض تقييمات أدائك في صفحة التقييمات",
+      "goToRatings": "انتقل إلى التقييمات"
+    },
+    "ratings": {
+      "pageTitle": "تقييماتي",
+      "pageSubtitle": "عرض تقييمات أدائك عبر المهام المعتمدة",
+      "emptyTitle": "لا توجد تقييمات",
+      "emptyHint": "لا توجد مهام مكتملة بتقييمات تطابق معايير البحث",
+      "approvedBy": "اعتمد بواسطة",
+      "allMonths": "جميع الأشهر",
+      "months": ["يناير","فبراير","مارس","إبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
+    },
+    "validation": {
+      "required": "هذا الحقل مطلوب",
         "invalid_email": "البريد الإلكتروني غير صحيح"
       },
       "safetyEmployee": "موظف سلامة",
@@ -8914,6 +8931,7 @@
       "add": "إضافة",
       "view": "عرض",
       "refresh": "تحديث",
+      "viewAll": "عرض الكل",
       "noResults": "لا توجد نتائج",
       "unexpectedError": "حدث خطأ غير متوقع",
       "rowsPerPage": "عدد الصفوف",
@@ -8991,6 +9009,7 @@
       "review": "مراجعة وتعيين",
       "complete": "إكمال",
       "approve": "اعتماد",
+      "reassign": "إعادة تعيين",
       "edit": "تعديل",
       "delete": "حذف"
     },
@@ -9046,7 +9065,9 @@
           "createdDate": "تاريخ الإنشاء",
           "status": "الحالة",
           "priority": "الأولوية",
-          "dueDate": "تاريخ الاستحقاق"
+          "dueDate": "تاريخ الاستحقاق",
+          "assignToUser": "تعيين لمستخدم",
+          "assignToDepartment": "تعيين لقسم"
         },
         "reviewSection": "المراجعة والتعيين",
         "assignedDepartment": "القسم المسند",
@@ -9056,7 +9077,12 @@
         "approveSection": "الاعتماد",
         "approvedBy": "اعتمد بواسطة",
         "approvedAt": "تاريخ الاعتماد",
-        "reviewerNotes": "ملاحظات المراجع"
+        "reviewerNotes": "ملاحظات المراجع",
+        "assignmentType": "نوع التعيين",
+        "daysRemaining": "الأيام المتبقية",
+        "rating": "التقييم",
+        "ratingNotes": "ملاحظات التقييم",
+        "startDate": "تاريخ البداية"
       },
       "timeline": {
         "title": "الجدول الزمني",
@@ -9084,6 +9110,9 @@
     "review": {
       "dialogTitle": "مراجعة وتعيين المهمة",
       "fields": {
+        "assignTo": "تعيين إلى",
+        "assignToUser": "تعيين لمستخدم",
+        "assignToDepartment": "تعيين لقسم",
         "assignedTo": "تعيين إلى",
         "assignedDepartment": "تعيين القسم",
         "dueDate": "تاريخ الاستحقاق",
@@ -9111,6 +9140,19 @@
       "approving": "جاري الاعتماد...",
       "success": "تم اعتماد المهمة بنجاح",
       "failed": "فشل اعتماد المهمة",
+      "cancel": "إلغاء",
+      "ratingLabel": "تقييم الأداء",
+      "ratingNotesLabel": "ملاحظات التقييم (إنجليزية)",
+      "ratingNotesArLabel": "ملاحظات التقييم (عربية)",
+      "ratingNotesPlaceholder": "أدخل ملاحظات التقييم باللغة الإنجليزية",
+      "ratingNotesArPlaceholder": "أدخل ملاحظات التقييم باللغة العربية"
+    },
+    "reassignDialog": {
+      "dialogTitle": "إعادة تعيين المهمة",
+      "prompt": "اختر مسنداً جديداً لهذه المهمة",
+      "reassigning": "جاري إعادة التعيين...",
+      "success": "تم إعادة تعيين المهمة بنجاح",
+      "failed": "فشل إعادة تعيين المهمة",
       "cancel": "إلغاء"
     },
     "validation": {

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { Box, Typography, Grid, Chip, Divider } from '@mui/material'
 
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
+import { PERFORMANCE_RATING_CONFIG } from '@/server/queries/taskQueries'
 import TaskStatusBadge from '../list/TaskStatusBadge'
 import TaskSourceBadge from '../list/TaskSourceBadge'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
@@ -36,6 +37,8 @@ const TaskOverviewContent = ({ task }: Props) => {
   const t = useTaskTranslations()
   const f = t?.detail?.overview?.fields
 
+  const daysColor = task.isOverdue ? 'error.main' : task.daysRemaining <= 7 ? 'warning.main' : 'success.main'
+
   return (
     <Box>
       <Box sx={{ mb: 3 }}>
@@ -62,6 +65,12 @@ const TaskOverviewContent = ({ task }: Props) => {
           {task.dueDate && (
             <FieldRow label={f?.dueDate ?? 'Due Date'} value={new Date(task.dueDate).toLocaleDateString()} />
           )}
+          <FieldRow label={t?.detail?.overview?.assignmentType ?? 'Assignment Type'} value={task.assignmentType} />
+          <FieldRow label={t?.detail?.overview?.daysRemaining ?? 'Days Remaining'} value={
+            <Typography variant='body2' fontWeight={700} sx={{ color: daysColor }}>
+              {task.daysRemaining}
+            </Typography>
+          } />
         </Grid>
       </Box>
 
@@ -76,17 +85,25 @@ const TaskOverviewContent = ({ task }: Props) => {
         </Typography>
       </Box>
 
-      {task.assignedToUserId && (
+      {(task.assignedToUserId || task.assignedToDepartmentId) && (
         <>
           <Divider sx={{ my: 3 }} />
           <SectionTitle title={t?.detail?.overview?.reviewSection ?? 'Review & Assignment'} />
           <Grid container spacing={2}>
             {task.assignedToUserName && (
-              <FieldRow label={f?.assignedTo ?? 'Assigned To'} value={task.assignedToUserName} />
+              <FieldRow label={f?.assignedTo ?? 'Assigned To'} value={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <i className='ri-user-line' style={{ fontSize: 14, opacity: 0.5 }} />
+                  <span>{task.assignedToUserName}</span>
+                </Box>
+              } />
             )}
             {task.assignedToDepartmentName && (
               <FieldRow label={t?.detail?.overview?.assignedDepartment ?? 'Assigned Department'} value={
-                isAr ? task.assignedToDepartmentNameAr || task.assignedToDepartmentName : task.assignedToDepartmentName
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <i className='ri-building-line' style={{ fontSize: 14, opacity: 0.5 }} />
+                  <span>{isAr ? task.assignedToDepartmentNameAr || task.assignedToDepartmentName : task.assignedToDepartmentName}</span>
+                </Box>
               } />
             )}
             {task.reviewerNotes && (
@@ -118,6 +135,17 @@ const TaskOverviewContent = ({ task }: Props) => {
               <FieldRow label={t?.detail?.overview?.approvedBy ?? 'Approved By'} value={task.approvedByName} />
             )}
             <FieldRow label={t?.detail?.overview?.approvedAt ?? 'Approved At'} value={new Date(task.approvedAt).toLocaleDateString()} />
+            {task.rating !== null && task.rating !== undefined && (
+              <FieldRow label={t?.detail?.overview?.rating ?? 'Rating'} value={
+                <Chip
+                  size='small'
+                  label={task.ratingStars || PERFORMANCE_RATING_CONFIG[task.rating as keyof typeof PERFORMANCE_RATING_CONFIG]?.stars}
+                  sx={{ fontWeight: 600, borderRadius: '6px', bgcolor: 'info.lighter' }} />
+              } />
+            )}
+            {task.ratingNotes && (
+              <FieldRow label={t?.detail?.overview?.ratingNotes ?? 'Rating Notes'} value={task.ratingNotes} />
+            )}
           </Grid>
         </>
       )}

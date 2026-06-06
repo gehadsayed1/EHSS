@@ -122,19 +122,87 @@ return { success: true, data: result }
   }
 }
 
-export async function approveTaskAction(id: string, payload: { taskId: string; signature: string }) {
+export async function approveTaskAction(id: string, payload: {
+  taskId: string
+  signature: string
+  rating?: number | null
+  ratingNotes?: string | null
+  ratingNotesAr?: string | null
+}) {
   try {
     const { fetchTaskById } = await import('@/server/queries/taskQueries')
     const current = await fetchTaskById(id)
 
+    const body: Record<string, unknown> = {
+      taskId: payload.taskId,
+      signature: payload.signature,
+      taskNumber: current.taskNumber
+    }
+
+    if (payload.rating !== undefined && payload.rating !== null) {
+      body.rating = payload.rating
+    }
+
+    if (payload.ratingNotes !== undefined && payload.ratingNotes !== null) {
+      body.ratingNotes = payload.ratingNotes
+    }
+
+    if (payload.ratingNotesAr !== undefined && payload.ratingNotesAr !== null) {
+      body.ratingNotesAr = payload.ratingNotesAr
+    }
+
     const result = await serverFetch<TaskListItemDTO>(EP.approve(id), {
       method: 'POST',
-      body: JSON.stringify({ ...payload, taskNumber: current.taskNumber })
+      body: JSON.stringify(body)
     })
 
     updateTag(CACHE_TAGS.tasks)
     updateTag(CACHE_TAGS.taskById(id))
-    
+
+return { success: true, data: result }
+  } catch (error) {
+    return { success: false, error: extractError(error) }
+  }
+}
+
+export interface ReassignTaskPayload {
+  assignedToUserId?: string | null
+  assignedToDepartmentId?: string | null
+}
+
+export async function reassignTaskAction(id: string, payload: ReassignTaskPayload) {
+  try {
+    const { fetchTaskById } = await import('@/server/queries/taskQueries')
+    const current = await fetchTaskById(id)
+
+    const body = {
+      model: '',
+      id: current.id,
+      taskNumber: current.taskNumber,
+      title: current.title,
+      titleAr: current.titleAr,
+      description: current.description,
+      descriptionAr: current.descriptionAr ?? '',
+      source: current.source,
+      sourceId: current.sourceReferenceId,
+      status: current.status,
+      location: current.location ?? '',
+      locationAr: current.locationAr ?? '',
+      priority: current.priority ?? 0,
+      dueDate: current.dueDate,
+      startDate: null,
+      assignedToUserId: payload.assignedToUserId ?? current.assignedToUserId,
+      assignedToDepartmentId: payload.assignedToDepartmentId ?? current.assignedToDepartmentId
+    }
+
+    const result = await serverFetch<TaskListItemDTO>(EP.update(id), {
+      method: 'PUT',
+      body: JSON.stringify(body)
+    })
+
+    updateTag(CACHE_TAGS.tasks)
+    updateTag(CACHE_TAGS.taskById(id))
+
 return { success: true, data: result }
   } catch (error) {
     return { success: false, error: extractError(error) }

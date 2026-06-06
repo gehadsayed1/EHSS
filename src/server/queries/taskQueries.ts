@@ -4,6 +4,20 @@ import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 const EP = ENDPOINT_PATHS.task
 
+export enum PerformanceRating {
+  Excellent = 0,
+  VeryGood = 1,
+  Good = 2,
+  Fair = 3
+}
+
+export const PERFORMANCE_RATING_CONFIG: Record<PerformanceRating, { labelEn: string; labelAr: string; stars: string }> = {
+  [PerformanceRating.Excellent]: { labelEn: 'Excellent', labelAr: 'ممتاز', stars: '⭐⭐⭐⭐⭐' },
+  [PerformanceRating.VeryGood]: { labelEn: 'Very Good', labelAr: 'جيد جداً', stars: '⭐⭐⭐⭐' },
+  [PerformanceRating.Good]: { labelEn: 'Good', labelAr: 'جيد', stars: '⭐⭐⭐' },
+  [PerformanceRating.Fair]: { labelEn: 'Fair', labelAr: 'مقبول', stars: '⭐⭐' }
+}
+
 export interface TaskListItemDTO {
   id: string
   taskNumber: string
@@ -15,11 +29,14 @@ export interface TaskListItemDTO {
   locationAr: string
   status: number
   statusName: string
+  statusColor: string
   source: number
   sourceName: string
   sourceReferenceId: string | null
+  assignmentType: string
   priority: number | null
   dueDate: string | null
+  startDate: string
   assignedToUserId: string | null
   assignedToUserName: string | null
   assignedToDepartmentId: string | null
@@ -36,9 +53,18 @@ export interface TaskListItemDTO {
   completedById: string | null
   completedByName: string | null
   completedAt: string | null
+  completedBySignature: string | null
   approvedById: string | null
   approvedByName: string | null
   approvedAt: string | null
+  approvedBySignature: string | null
+  rating: number | null
+  ratingName: string | null
+  ratingStars: string | null
+  ratingNotes: string | null
+  daysRemaining: number
+  isOverdue: boolean
+  attachments: unknown[]
 }
 
 export interface TaskListResponse {
@@ -125,4 +151,44 @@ export async function generateTaskNumber(): Promise<{ number: string }> {
   return serverFetch<{ number: string }>(EP.generateNumber, {
     next: { revalidate: 0 }
   })
+}
+
+export interface MyRatingDTO {
+  taskId: string
+  taskNumber: string
+  title: string
+  titleAr: string
+  rating: number
+  ratingName: string
+  ratingStars: string
+  ratingNotes: string | null
+  approvedById: string
+  approvedByName: string
+  approvedAt: string
+}
+
+export interface MyRatingsParams {
+  year?: number
+  month?: number
+}
+
+export async function fetchMyTasks(): Promise<TaskListItemDTO[]> {
+  return serverFetch<TaskListItemDTO[]>(EP.myList, {
+    next: { tags: [CACHE_TAGS.tasks] }
+  })
+}
+
+export async function fetchMyRatings(params?: MyRatingsParams): Promise<MyRatingDTO[]> {
+  const query = buildQuery({
+    year: params?.year,
+    month: params?.month
+  })
+
+  try {
+    return await serverFetch<MyRatingDTO[]>(`${EP.ratings.myList}${query}`, {
+      next: { tags: [CACHE_TAGS.tasks] }
+    })
+  } catch {
+    return []
+  }
 }

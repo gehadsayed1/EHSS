@@ -167,6 +167,7 @@
       "observation-dashboard": "Observation Dashboard",
       "tasks": "Tasks",
       "task-dashboard": "Task Dashboard",
+      "task-ratings": "My Ratings",
       "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
       "settings": "Inspection Types And Checklists Settings",
       "inspections-statistics": "Inspections Statistics"
@@ -2424,8 +2425,24 @@
           "responsibleSignature": "Responsible Signature",
           "signatureDescription": "Please provide your signature to confirm the inspection results"
         },
-        "validation": {
-          "required": "This field is required",
+    "dashboard": {
+      "myTasks": "My Tasks",
+      "myTasksEmpty": "No tasks assigned to you",
+      "myRatings": "My Ratings",
+      "myRatingsHint": "View your performance ratings on the ratings page",
+      "goToRatings": "Go to Ratings"
+    },
+    "ratings": {
+      "pageTitle": "My Ratings",
+      "pageSubtitle": "View your performance ratings across approved tasks",
+      "emptyTitle": "No Ratings Found",
+      "emptyHint": "No completed tasks with ratings match your filters",
+      "approvedBy": "Approved by",
+      "allMonths": "All Months",
+      "months": ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    },
+    "validation": {
+      "required": "This field is required",
           "invalidDate": "Invalid date format",
           "invalidNumber": "Invalid number format"
         },
@@ -8955,6 +8972,7 @@
       "add": "Add",
       "view": "View",
       "refresh": "Refresh",
+      "viewAll": "View All",
       "noResults": "No Results Found",
       "unexpectedError": "An unexpected error occurred",
       "rowsPerPage": "Rows per page",
@@ -9032,6 +9050,7 @@
       "review": "Review & Assign",
       "complete": "Complete",
       "approve": "Approve",
+      "reassign": "Reassign",
       "edit": "Edit",
       "delete": "Delete"
     },
@@ -9087,7 +9106,9 @@
           "createdDate": "Created on",
           "status": "Status",
           "priority": "Priority",
-          "dueDate": "Due Date"
+          "dueDate": "Due Date",
+          "assignToUser": "Assign to User",
+          "assignToDepartment": "Assign to Department"
         },
         "reviewSection": "Review & Assignment",
         "assignedDepartment": "Assigned Department",
@@ -9097,7 +9118,12 @@
         "approveSection": "Approval",
         "approvedBy": "Approved By",
         "approvedAt": "Approved At",
-        "reviewerNotes": "Reviewer Notes"
+        "reviewerNotes": "Reviewer Notes",
+        "assignmentType": "Assignment Type",
+        "daysRemaining": "Days Remaining",
+        "rating": "Rating",
+        "ratingNotes": "Rating Notes",
+        "startDate": "Start Date"
       },
       "timeline": {
         "title": "Activity Timeline",
@@ -9125,6 +9151,9 @@
     "review": {
       "dialogTitle": "Review & Assign Task",
       "fields": {
+        "assignTo": "Assign To",
+        "assignToUser": "Assign to User",
+        "assignToDepartment": "Assign to Department",
         "assignedTo": "Assign To",
         "assignedDepartment": "Assign Department",
         "dueDate": "Due Date",
@@ -9152,6 +9181,19 @@
       "approving": "Approving...",
       "success": "Task approved successfully",
       "failed": "Failed to approve task",
+      "cancel": "Cancel",
+      "ratingLabel": "Performance Rating",
+      "ratingNotesLabel": "Rating Notes (English)",
+      "ratingNotesArLabel": "Rating Notes (Arabic)",
+      "ratingNotesPlaceholder": "Enter rating notes in English",
+      "ratingNotesArPlaceholder": "Enter rating notes in Arabic"
+    },
+    "reassignDialog": {
+      "dialogTitle": "Reassign Task",
+      "prompt": "Select a new assignee for this task",
+      "reassigning": "Reassigning...",
+      "success": "Task reassigned successfully",
+      "failed": "Failed to reassign task",
       "cancel": "Cancel"
     },
     "validation": {

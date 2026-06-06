@@ -145,9 +145,28 @@ const TaskTable = ({
                     </Box>
                   </TableCell>
                   <TableCell sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}>
-                    <Typography variant='body2' fontWeight={600} color='text.primary'>
-                      {task.assignedToUserName || '\u2014'}
-                    </Typography>
+                    {task.assignedToUserName || task.assignedToDepartmentName ? (
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                        {task.assignedToUserName && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-user-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='body2' fontWeight={600} color='text.primary'>
+                              {task.assignedToUserName}
+                            </Typography>
+                          </Box>
+                        )}
+                        {task.assignedToDepartmentName && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
+                            <Typography variant='caption' color='text.secondary'>
+                              {isAr ? task.assignedToDepartmentNameAr || task.assignedToDepartmentName : task.assignedToDepartmentName}
+                            </Typography>
+                          </Box>
+                        )}
+                      </Box>
+                    ) : (
+                      <Typography variant='body2' color='text.disabled'>{'\u2014'}</Typography>
+                    )}
                   </TableCell>
                   <TableCell sx={{ py: 2, px: 2, minWidth: 110, verticalAlign: 'top' }}>
                     <TaskStatusBadge status={task.status} statusName={task.statusName} size='small' />

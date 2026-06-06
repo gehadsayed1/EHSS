@@ -12,12 +12,13 @@ import * as v from 'valibot'
 import { completeTaskAction } from '@/server/actions/taskActions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 
 interface Props {
   open: boolean
   setOpen: (open: boolean) => void
   taskId: string
-  onSuccess?: () => void
+  onSuccess?: (data?: TaskListItemDTO) => void
 }
 
 const TaskCompleteDialog = ({ open, setOpen, taskId, onSuccess }: Props) => {
@@ -44,11 +45,11 @@ const TaskCompleteDialog = ({ open, setOpen, taskId, onSuccess }: Props) => {
 
       if (!result.success) {
         setSubmitError(result.error || (t?.complete?.failed ?? 'Failed to complete task'))
-        
+
 return
       }
 
-      onSuccess?.()
+      onSuccess?.(result.data)
       handleClose()
     } catch {
       setSubmitError(t?.complete?.failed ?? 'Failed to complete task')
