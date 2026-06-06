@@ -417,28 +417,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           ]
         },
 
-        // Tasks — Safety Tasks Management
-        {
-          label: (dictionary['navigation'] as any)?.tasks || 'Tasks',
-          icon: 'ri-task-line',
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.module2_services.tasks || 'Tasks List',
-              href: '/task',
-              icon: 'ri-list-check'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services['task-dashboard'] || 'Task Dashboard',
-              href: '/task/dashboard',
-              icon: 'ri-dashboard-line'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module2_services['task-ratings'] || 'My Ratings',
-              href: '/task/ratings',
-              icon: 'ri-star-line'
-            }
-          ]
-        }
+
       ]
     }
 
