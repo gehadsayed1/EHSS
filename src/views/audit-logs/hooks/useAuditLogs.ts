@@ -33,6 +33,7 @@ export interface UseAuditLogsOptions {
   entityName?: string
   from?: string
   to?: string
+  isSuccess?: string
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
   enabled?: boolean

@@ -50,11 +50,15 @@ const FALLBACK = {
     entityPlaceholder: 'e.g. Risk, Incident',
     from: 'From',
     to: 'To',
+    status: 'Status',
+    statusAll: 'All',
+    statusSuccess: 'Success',
+    statusFailed: 'Failed',
     clearAll: 'Clear all',
     refresh: 'Refresh',
     results: 'results',
     result: 'result',
-    chips: { search: 'Search', user: 'User', entity: 'Entity', from: 'From', to: 'To' }
+    chips: { search: 'Search', user: 'User', entity: 'Entity', from: 'From', to: 'To', status: 'Status' }
   },
   stats: {
     totalLogs: 'Total Logs',

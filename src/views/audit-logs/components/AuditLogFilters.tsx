@@ -7,7 +7,7 @@
  * All values and callbacks come from the container via props.
  */
 
-import { Box, TextField, IconButton, Tooltip, InputAdornment, Typography, Chip, Button } from '@mui/material'
+import { Box, TextField, IconButton, Tooltip, InputAdornment, Typography, Chip, Button, MenuItem } from '@mui/material'
 import type { AuditLogFilters as FiltersType } from '../types/auditLog.types'
 import { EMPTY_FILTERS } from '../types/auditLog.types'
 import { useAuditLogTranslations } from '../hooks/useAuditLogTranslations'
@@ -236,6 +236,32 @@ const AuditLogFilters = ({ filters, totalRows, loading, onFiltersChange, onRefre
             sx={fieldSx(!!filters.to)}
           />
         </Box>
+
+        {/* Status filter */}
+        <Box sx={{ minWidth: 160 }}>
+          <Typography variant='caption' fontWeight={600} color='text.secondary' sx={{ display: 'block', mb: 0.75 }}>
+            {t.filters.status}
+          </Typography>
+          <TextField
+            select
+            size='small'
+            fullWidth
+            value={filters.isSuccess || ''}
+            onChange={e => set('isSuccess', e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='ri-checkbox-circle-line' style={{ fontSize: 15, opacity: 0.45 }} />
+                </InputAdornment>
+              )
+            }}
+            sx={fieldSx(!!filters.isSuccess)}
+          >
+            <MenuItem value=''>{t.filters.statusAll}</MenuItem>
+            <MenuItem value='true'>{t.filters.statusSuccess}</MenuItem>
+            <MenuItem value='false'>{t.filters.statusFailed}</MenuItem>
+          </TextField>
+        </Box>
       </Box>
 
       {/* ── Active filter chips ── */}
@@ -286,6 +312,16 @@ const AuditLogFilters = ({ filters, totalRows, loading, onFiltersChange, onRefre
               size='small'
               label={`${t.filters.chips.to}: ${new Date(filters.to).toLocaleDateString()}`}
               onDelete={() => set('to', '')}
+              color='primary'
+              variant='outlined'
+              sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
+            />
+          )}
+          {filters.isSuccess && (
+            <Chip
+              size='small'
+              label={`${t.filters.chips.status}: ${filters.isSuccess === 'true' ? t.filters.statusSuccess : t.filters.statusFailed}`}
+              onDelete={() => set('isSuccess', '')}
               color='primary'
               variant='outlined'
               sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}

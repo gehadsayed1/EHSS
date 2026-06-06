@@ -4686,19 +4686,24 @@
       "userIdPlaceholder": "تصفية حسب معرّف المستخدم",
       "entity": "الكيان",
       "entityPlaceholder": "مثال: Risk, Incident",
-      "from": "من",
-      "to": "إلى",
-      "clearAll": "مسح الكل",
+          "from": "من",
+          "to": "إلى",
+          "status": "الحالة",
+          "statusAll": "الكل",
+          "statusSuccess": "ناجح",
+          "statusFailed": "فاشل",
+          "clearAll": "مسح الكل",
       "refresh": "تحديث",
       "results": "نتائج",
       "result": "نتيجة",
-      "chips": {
-        "search": "بحث",
-        "user": "مستخدم",
-        "entity": "كيان",
-        "from": "من",
-        "to": "إلى"
-      }
+          "chips": {
+            "search": "بحث",
+            "user": "مستخدم",
+            "entity": "كيان",
+            "from": "من",
+            "to": "إلى",
+            "status": "الحالة"
+          }
     },
     "stats": {
       "totalLogs": "إجمالي السجلات",

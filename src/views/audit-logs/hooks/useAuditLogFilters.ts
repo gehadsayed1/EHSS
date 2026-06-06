@@ -47,7 +47,8 @@ export function useAuditLogFilters(): AuditLogFilterState {
     userId: sp.userId ?? '',
     entityName: sp.entityName ?? '',
     from: sp.from ?? '',
-    to: sp.to ?? ''
+    to: sp.to ?? '',
+    isSuccess: sp.isSuccess ?? ''
   }))
   const [page, setPageState] = useState(() => toUiPage(parsePage(sp)))
   const [pageSize, setPageSizeState] = useState(() => parsePageSize(sp))
@@ -74,13 +75,12 @@ export function useAuditLogFilters(): AuditLogFilterState {
       if (nextFilters.entityName) params.set('entityName', nextFilters.entityName)
       if (nextFilters.from) params.set('from', nextFilters.from)
       if (nextFilters.to) params.set('to', nextFilters.to)
+      if (nextFilters.isSuccess) params.set('isSuccess', nextFilters.isSuccess)
       if (nextPage > 0) params.set('page', String(toUrlPage(nextPage)))
       if (nextPageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(nextPageSize))
       router.replace(`?${params.toString()}`, { scroll: false })
     },
     [router]
-    // router is stable — Next.js router reference does not change between renders.
-    // No other dependencies needed because all values come from explicit parameters.
   )
 
   // ── Setters — read latest values from refs, not from stale closures ──
@@ -124,7 +124,7 @@ export function useAuditLogFilters(): AuditLogFilterState {
   }, [syncUrl])
 
   const hasActiveFilters =
-    !!filters.searchTerm || !!filters.userId || !!filters.entityName || !!filters.from || !!filters.to
+    !!filters.searchTerm || !!filters.userId || !!filters.entityName || !!filters.from || !!filters.to || !!filters.isSuccess
 
   return { filters, page, pageSize, setFilters, setPage, setPageSize, resetFilters, hasActiveFilters }
 }

@@ -77,6 +77,7 @@ export async function exportAuditLogs(params: {
   to?: string
   userId?: string
   entityName?: string
+  isSuccess?: boolean
 }): Promise<Blob> {
   const response = await axiosInstance.get('/AuditLogs/export', {
     params,
