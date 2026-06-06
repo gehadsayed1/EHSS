@@ -114,7 +114,7 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
     fetchAllOptions()
   }, [open])
   useEffect(() => {
-    if (licenseData && open) {
+    if (licenseData) {
       reset(formatDatesForInput(licenseData))
     }
   }, [licenseData, reset])
