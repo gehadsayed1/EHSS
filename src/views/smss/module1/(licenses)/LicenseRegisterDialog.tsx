@@ -114,9 +114,8 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
     fetchAllOptions()
   }, [open])
   useEffect(() => {
-    if (licenseData) {
+    if (licenseData && open) {
       reset(formatDatesForInput(licenseData))
-      console.log(licenseData)
     }
   }, [licenseData, reset])
   const [isSubmitting, setIsSubmitting] = useState(false)
