@@ -121,7 +121,7 @@
       "safety_structure": "الهيكل الوظيفي لإدارة السلامة",
       "licenses_management": "إدارة التراخيص",
       "contracts_management": "إدارة العقود",
-      "external_entities_management": "إدارة الجهات الخارجية",
+      "external_entities_management": "إدارة التواصل الخارجي",
       "employees_management": "إدارة بيانات الموظفين",
       "departments_sites": "الإدارات و المواقع",
       "users_permissions": "صلاحيات المستخدمين",
@@ -1897,24 +1897,37 @@
         "save": "حفظ",
         "saving": "جاري الحفظ..."
       },
-    "dashboard": {
-      "myTasks": "مهامي",
-      "myTasksEmpty": "لا توجد مهام مسندة إليك",
-      "myRatings": "تقييماتي",
-      "myRatingsHint": "عرض تقييمات أدائك في صفحة التقييمات",
-      "goToRatings": "انتقل إلى التقييمات"
-    },
-    "ratings": {
-      "pageTitle": "تقييماتي",
-      "pageSubtitle": "عرض تقييمات أدائك عبر المهام المعتمدة",
-      "emptyTitle": "لا توجد تقييمات",
-      "emptyHint": "لا توجد مهام مكتملة بتقييمات تطابق معايير البحث",
-      "approvedBy": "اعتمد بواسطة",
-      "allMonths": "جميع الأشهر",
-      "months": ["يناير","فبراير","مارس","إبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
-    },
-    "validation": {
-      "required": "هذا الحقل مطلوب",
+      "dashboard": {
+        "myTasks": "مهامي",
+        "myTasksEmpty": "لا توجد مهام مسندة إليك",
+        "myRatings": "تقييماتي",
+        "myRatingsHint": "عرض تقييمات أدائك في صفحة التقييمات",
+        "goToRatings": "انتقل إلى التقييمات"
+      },
+      "ratings": {
+        "pageTitle": "تقييماتي",
+        "pageSubtitle": "عرض تقييمات أدائك عبر المهام المعتمدة",
+        "emptyTitle": "لا توجد تقييمات",
+        "emptyHint": "لا توجد مهام مكتملة بتقييمات تطابق معايير البحث",
+        "approvedBy": "اعتمد بواسطة",
+        "allMonths": "جميع الأشهر",
+        "months": [
+          "يناير",
+          "فبراير",
+          "مارس",
+          "إبريل",
+          "مايو",
+          "يونيو",
+          "يوليو",
+          "أغسطس",
+          "سبتمبر",
+          "أكتوبر",
+          "نوفمبر",
+          "ديسمبر"
+        ]
+      },
+      "validation": {
+        "required": "هذا الحقل مطلوب",
         "invalid_email": "البريد الإلكتروني غير صحيح"
       },
       "safetyEmployee": "موظف سلامة",
@@ -8539,10 +8552,10 @@
     },
     "list": {
       "title": "تصاريح العمل",
-        "subtitle": "إدارة تصاريح العمل",
-        "newPermit": "تصريح جديد",
-        "templates": "القوالب",
-        "types": "الأنواع",
+      "subtitle": "إدارة تصاريح العمل",
+      "newPermit": "تصريح جديد",
+      "templates": "القوالب",
+      "types": "الأنواع",
       "empty": {
         "noResults": "لا توجد نتائج",
         "noResultsHint": "حاول تعديل معايير البحث",

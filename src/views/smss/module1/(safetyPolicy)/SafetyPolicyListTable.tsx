@@ -3,6 +3,7 @@
 // React Imports
 import { useState, useMemo, useEffect, useRef } from 'react'
 
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 import html2canvas from 'html2canvas'
@@ -53,7 +54,6 @@ import { ConfirmationDialog } from './ConfirmationDialog'
 import { SafetyApprovalsDialog } from './SafetyApprovalsDialog'
 import { SafetyDistributeDialog } from './SafetyDistributeDialog'
 import OptionMenu from '@/@core/components/option-menu'
-import SafetyPolicyViewDialog from './SafetyPolicyViewDialog'
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import type { DepartmentType } from '@/types/smss/module1Types'
@@ -329,15 +329,15 @@ const SafetyPolicyListTable = () => {
                   }}
                 >
                   <span>
-                    <OpenDialogOnElementClick
-                      element={IconButton}
-                      elementProps={{
-                        className: 'text-primary',
-                        children: <i className='ri-eye-line text-textPrimary' />
-                      }}
-                      dialog={SafetyPolicyViewDialog}
-                      dialogProps={{ policyId: policyId, refetch: refetch }}
-                    />
+                    <Link
+                      href={`/${locale}/master-data-compliance-management/safety-policy/${policyId}`}
+                      prefetch={false}
+                      className='inline-flex'
+                    >
+                      <IconButton className='text-primary'>
+                        <i className='ri-eye-line text-textPrimary' />
+                      </IconButton>
+                    </Link>
                   </span>
                 </Tooltip>
 

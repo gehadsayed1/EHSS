@@ -3,6 +3,12 @@ import axiosInstance from '@/libs/axios'
 const API_BASE_URL = '/Licenses'
 
 export const licenseService = {
+  getLicenseById: async (id: string) => {
+    const { data } = await axiosInstance.get(`${API_BASE_URL}/${id}`)
+
+    return data
+  },
+
   getPagedLicenses: async (params: any) => {
     const { data } = await axiosInstance.get(`${API_BASE_URL}/paged`, { params })
 

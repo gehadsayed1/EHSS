@@ -95,8 +95,6 @@ const Navigation = (props: Props) => {
 
   const logoUrl = useAppSelector(selectCompanyLogoUrl)
 
-  console.log(logoUrl)
-
   useEffect(() => {
     // Fetch company data on component mount
     if (!logoUrl) dispatch(fetchCompany())

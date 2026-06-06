@@ -121,7 +121,7 @@
       "safety_structure": "Safety Management Organizational Structure",
       "licenses_management": "Licenses Management",
       "contracts_management": "Contracts Management",
-      "external_entities_management": "External Entities Management",
+      "external_entities_management": "External Communication Management",
       "employees_management": "Employee Data Management",
       "departments_sites": "Departments & Sites",
       "users_permissions": "Users Permissions",
@@ -2425,24 +2425,37 @@
           "responsibleSignature": "Responsible Signature",
           "signatureDescription": "Please provide your signature to confirm the inspection results"
         },
-    "dashboard": {
-      "myTasks": "My Tasks",
-      "myTasksEmpty": "No tasks assigned to you",
-      "myRatings": "My Ratings",
-      "myRatingsHint": "View your performance ratings on the ratings page",
-      "goToRatings": "Go to Ratings"
-    },
-    "ratings": {
-      "pageTitle": "My Ratings",
-      "pageSubtitle": "View your performance ratings across approved tasks",
-      "emptyTitle": "No Ratings Found",
-      "emptyHint": "No completed tasks with ratings match your filters",
-      "approvedBy": "Approved by",
-      "allMonths": "All Months",
-      "months": ["January","February","March","April","May","June","July","August","September","October","November","December"]
-    },
-    "validation": {
-      "required": "This field is required",
+        "dashboard": {
+          "myTasks": "My Tasks",
+          "myTasksEmpty": "No tasks assigned to you",
+          "myRatings": "My Ratings",
+          "myRatingsHint": "View your performance ratings on the ratings page",
+          "goToRatings": "Go to Ratings"
+        },
+        "ratings": {
+          "pageTitle": "My Ratings",
+          "pageSubtitle": "View your performance ratings across approved tasks",
+          "emptyTitle": "No Ratings Found",
+          "emptyHint": "No completed tasks with ratings match your filters",
+          "approvedBy": "Approved by",
+          "allMonths": "All Months",
+          "months": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ]
+        },
+        "validation": {
+          "required": "This field is required",
           "invalidDate": "Invalid date format",
           "invalidNumber": "Invalid number format"
         },
@@ -8580,10 +8593,10 @@
     },
     "list": {
       "title": "Work Permits",
-        "subtitle": "Manage work permits",
-        "newPermit": "New Permit",
-        "templates": "Templates",
-        "types": "Types",
+      "subtitle": "Manage work permits",
+      "newPermit": "New Permit",
+      "templates": "Templates",
+      "types": "Types",
       "empty": {
         "noResults": "No Results Found",
         "noResultsHint": "Try adjusting your filters",
