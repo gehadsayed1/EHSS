@@ -138,6 +138,7 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
     entityName: filters.entityName,
     from: filters.from,
     to: filters.to,
+    isSuccess: filters.isSuccess,
     sortBy,
     sortOrder
   })

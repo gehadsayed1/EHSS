@@ -29,7 +29,8 @@ const AuditLogExportButton = ({ filters }: Props) => {
         from: filters.from || undefined,
         to: filters.to || undefined,
         userId: filters.userId || undefined,
-        entityName: filters.entityName || undefined
+        entityName: filters.entityName || undefined,
+        isSuccess: filters.isSuccess ? filters.isSuccess === 'true' : undefined
       })
 
       // Create a temporary URL and trigger download

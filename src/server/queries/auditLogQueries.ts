@@ -26,7 +26,8 @@ export async function fetchAuditLogs(params: AuditLogParams = {}): Promise<Audit
     ...(params.userId && { userId: params.userId }),
     ...(params.entityName && { entityName: params.entityName }),
     ...(params.from && { from: params.from }),
-    ...(params.to && { to: params.to })
+    ...(params.to && { to: params.to }),
+    ...(params.isSuccess !== undefined && { isSuccess: params.isSuccess })
   })
 
   return serverFetch<AuditLogPagedResponse>(`/AuditLogs${query}`, {

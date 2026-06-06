@@ -47,6 +47,7 @@ export interface AuditLogParams {
   entityName?: string
   from?: string // ISO datetime
   to?: string // ISO datetime
+  isSuccess?: boolean
 }
 
 // ─── Statistics ───────────────────────────────────────────────────────────────
@@ -81,6 +82,7 @@ export interface AuditLogFilters {
   entityName: string
   from: string
   to: string
+  isSuccess: string // '' = all, 'true' = success only, 'false' = failed only
 }
 
 export const EMPTY_FILTERS: AuditLogFilters = {
@@ -88,7 +90,8 @@ export const EMPTY_FILTERS: AuditLogFilters = {
   userId: '',
   entityName: '',
   from: '',
-  to: ''
+  to: '',
+  isSuccess: ''
 }
 
 // ─── Real-time (SignalR) ──────────────────────────────────────────────────────

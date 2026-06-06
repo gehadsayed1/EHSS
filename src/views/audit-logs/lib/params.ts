@@ -32,6 +32,7 @@ export interface BuildAuditLogParamsInput {
   to?: string
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
+  isSuccess?: string // '' = all, 'true' = success only, 'false' = failed only
 }
 
 /**
@@ -41,7 +42,7 @@ export interface BuildAuditLogParamsInput {
  * Strips all empty/undefined values so the query string stays minimal.
  */
 export function buildAuditLogQueryParams(input: BuildAuditLogParamsInput): AuditLogParams {
-  const { page, pageSize, searchTerm, userId, entityName, from, to, sortBy = 'timestamp', sortOrder = 'desc' } = input
+  const { page, pageSize, searchTerm, userId, entityName, from, to, isSuccess, sortBy = 'timestamp', sortOrder = 'desc' } = input
 
   const params: AuditLogParams = {
     Page: toUrlPage(page), // 0-based → 1-based
@@ -57,6 +58,7 @@ export function buildAuditLogQueryParams(input: BuildAuditLogParamsInput): Audit
   if (entityName) params.entityName = entityName
   if (from) params.from = from
   if (to) params.to = to
+  if (isSuccess) params.isSuccess = isSuccess === 'true'
 
   return params
 }
@@ -99,6 +101,7 @@ export function buildAuditLogQueryParamsFromUrl(
     entityName: str('entityName'),
     from: str('from'),
     to: str('to'),
+    isSuccess: str('isSuccess'),
     sortBy: str('SortBy') || 'timestamp',
     sortOrder: (str('SortOrder') as 'asc' | 'desc') || 'desc',
     ...overrides
