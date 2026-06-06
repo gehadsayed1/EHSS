@@ -58,9 +58,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
 
   useEffect(() => {
     if (riskData && isEdit) {
-      // Backend doesn't return isChemical — infer from presence of any chemical SDS field
-      const isChemical = !!(
-        riskData.isChemical ||
+      const isChemical = riskData.isChemical ?? !!(
         riskData.chemicalProductIdentifier ||
         riskData.chemicalHazardIdentification ||
         riskData.chemicalComposition ||
@@ -252,6 +250,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
     if (riskType === 'chemical') {
       return {
         ...base,
+        isChemical: true,
         chemicalProductIdentifier: toStringOrNull(chemicalFormData.chemicalProductIdentifier),
         chemicalHazardIdentification: toStringOrNull(chemicalFormData.chemicalHazardIdentification),
         chemicalComposition: toStringOrNull(chemicalFormData.chemicalComposition),
@@ -270,7 +269,10 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         chemicalOtherInfo: toStringOrNull(chemicalFormData.chemicalOtherInfo)
       }
     } else {
-      return base
+      return {
+        ...base,
+        isChemical: false
+      }
     }
   }
 

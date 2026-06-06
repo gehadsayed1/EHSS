@@ -1011,7 +1011,7 @@ const ControlModal = ({
                 }
               : handleSubmit
           }
-          isEdit={isReviewStep ? false : isEdit}
+          isEdit={isEdit}
         />
       </Box>
     </Modal>

@@ -3066,7 +3066,10 @@
       "locked": "Locked",
       "overdue": "Overdue",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "score": "Score",
+      "inherent": "Inherent",
+      "residual": "Residual"
     },
     "enums": {
       "likelihood": {
@@ -3177,7 +3180,11 @@
         "status": "Filter by Status",
         "department": "Filter by Department",
         "allStatuses": "All Statuses",
-        "allDepartments": "All Departments"
+        "allDepartments": "All Departments",
+        "type": "Type",
+        "allTypes": "All Types",
+        "chemicalRisks": "Chemical Risks",
+        "nonChemicalRisks": "Non-Chemical Risks"
       },
       "delete": {
         "title": "Delete Risk",
@@ -3943,7 +3950,8 @@
         "reported": "Reported",
         "linkedRisk": "Linked Risk",
         "actions": "Actions",
-        "ppe": "PPE"
+        "ppe": "PPE",
+        "riskLevel": "Risk Level"
       },
       "linkRisk": {
         "linkButton": "Link to Risk",
@@ -4220,7 +4228,8 @@
         "totalHazards": "Total Hazards",
         "totalJSAs": "Total JSAs",
         "openHazards": "Open Hazards",
-        "closedHazards": "Closed Hazards"
+        "closedHazards": "Closed Hazards",
+        "highRiskHazards": "High-Risk Hazards"
       },
       "charts": {
         "byStatus": "Risks by Status",

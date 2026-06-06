@@ -424,6 +424,27 @@ const JSAFormStepsHazards = ({
                                   sx={{ fontSize: '0.65rem', height: 18, opacity: 0.6 }}
                                 />
                               )}
+                              {(() => {
+                                const h = hazardsList.find(x => x.id === hazard.hazardId)
+                                if (!h?.inherentRiskLevel) return null
+                                return (
+                                  <Chip
+                                    label={h.inherentRiskLevel}
+                                    size='small'
+                                    color={
+                                      h.inherentRiskLevel === 'Critical'
+                                        ? 'error'
+                                        : h.inherentRiskLevel === 'High'
+                                          ? 'warning'
+                                          : h.inherentRiskLevel === 'Medium'
+                                            ? 'info'
+                                            : 'success'
+                                    }
+                                    variant='tonal'
+                                    sx={{ fontSize: '0.65rem', height: 18, fontWeight: 600 }}
+                                  />
+                                )
+                              })()}
                             </Box>
                             <Box sx={{ display: 'flex', gap: 0.5 }}>
                               <Tooltip title={hazard.expanded ? f.collapse : f.expand}>
@@ -487,6 +508,23 @@ const JSAFormStepsHazards = ({
                                               size='small'
                                               variant='outlined'
                                               sx={{ fontSize: '0.65rem', height: 18 }}
+                                            />
+                                          )}
+                                          {h.inherentRiskLevel && (
+                                            <Chip
+                                              label={h.inherentRiskLevel}
+                                              size='small'
+                                              color={
+                                                h.inherentRiskLevel === 'Critical'
+                                                  ? 'error'
+                                                  : h.inherentRiskLevel === 'High'
+                                                    ? 'warning'
+                                                    : h.inherentRiskLevel === 'Medium'
+                                                      ? 'info'
+                                                      : 'success'
+                                              }
+                                              variant='tonal'
+                                              sx={{ fontSize: '0.65rem', height: 18, fontWeight: 600 }}
                                             />
                                           )}
                                         </Box>

@@ -412,7 +412,7 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
               renderOption={(props, u) => {
                 const { key, ...rest } = props
                 return (
-                  <Box key={key} component='li' {...rest}>
+                  <Box key={u.id} component='li' {...rest}>
                     <Box>
                       <Typography variant='body1'>{u.fullName}</Typography>
                       <Typography variant='body2' color='text.secondary'>

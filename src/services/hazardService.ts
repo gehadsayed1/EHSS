@@ -48,6 +48,16 @@ export interface HazardListItem {
   riskTitle?: string | null
   riskTitleAr?: string | null
   riskNumber?: string | null
+  /** Inherent risk severity from latest RiskAssessment */
+  inherentLikelihood?: number | null
+  inherentSeverity?: number | null
+  inherentRiskRating?: number | null
+  inherentRiskLevel?: string | null
+  /** Residual risk severity from latest RiskAssessment */
+  residualLikelihood?: number | null
+  residualSeverity?: number | null
+  residualRiskRating?: number | null
+  residualRiskLevel?: string | null
   /** Embedded controls — present in GET /Risk/hazards/{id} */
   controls?: HazardControl[]
   createdAt: string

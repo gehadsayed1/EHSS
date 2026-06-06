@@ -12,7 +12,8 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Stack
+  Stack,
+  Tooltip
 } from '@mui/material'
 import type { JSAStepResponse } from '@/services/jsaService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -103,13 +104,17 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
             <Table size='small'>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'error.lighter' }}>
-                  {[h?.columns?.hazard, h?.columns?.taskScope, t?.controls?.title, h?.columns?.ppe ?? 'PPE'].map(
-                    col => (
-                      <TableCell key={col} sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark', py: 1.25 }}>
-                        {col}
-                      </TableCell>
-                    )
-                  )}
+                  {[
+                    h?.columns?.hazard,
+                    h?.columns?.taskScope,
+                    h?.columns?.riskLevel ?? 'Risk Level',
+                    t?.controls?.title,
+                    h?.columns?.ppe ?? 'PPE'
+                  ].map(col => (
+                    <TableCell key={col} sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'error.dark', py: 1.25 }}>
+                      {col}
+                    </TableCell>
+                  ))}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -133,6 +138,36 @@ const JSAStepAccordion = ({ step, defaultExpanded = false }: Props) => {
                       {hazard.descriptionAr && (
                         <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
                           {hazard.descriptionAr}
+                        </Typography>
+                      )}
+                    </TableCell>
+
+                    {/* Risk Level */}
+                    <TableCell sx={{ py: 1.5, verticalAlign: 'top', minWidth: 100 }}>
+                      {hazard.inherentRiskLevel ? (
+                        <Tooltip
+                          title={`${t?.common?.inherent ?? 'Inherent'}: ${hazard.inherentRiskLevel}${hazard.inherentRiskRating ? ` (${hazard.inherentRiskRating})` : ''}${hazard.residualRiskLevel ? `\n${t?.common?.residual ?? 'Residual'}: ${hazard.residualRiskLevel}${hazard.residualRiskRating ? ` (${hazard.residualRiskRating})` : ''}` : ''}`}
+                          arrow
+                        >
+                          <Chip
+                            label={hazard.inherentRiskLevel}
+                            size='small'
+                            color={
+                              hazard.inherentRiskLevel === 'Critical'
+                                ? 'error'
+                                : hazard.inherentRiskLevel === 'High'
+                                  ? 'warning'
+                                  : hazard.inherentRiskLevel === 'Medium'
+                                    ? 'info'
+                                    : 'success'
+                            }
+                            variant='tonal'
+                            sx={{ fontSize: '0.7rem', fontWeight: 600 }}
+                          />
+                        </Tooltip>
+                      ) : (
+                        <Typography variant='caption' color='text.disabled'>
+                          —
                         </Typography>
                       )}
                     </TableCell>

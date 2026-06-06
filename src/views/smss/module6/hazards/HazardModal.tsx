@@ -387,7 +387,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
                 }
               : handleSubmit
           }
-          isEdit={isReviewStep ? false : isEdit}
+          isEdit={isEdit}
         />
       </Box>
     </Modal>

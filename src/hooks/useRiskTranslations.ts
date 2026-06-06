@@ -51,6 +51,9 @@ export interface RiskDict {
     overdue: string
     yes: string
     no: string
+    score: string
+    inherent: string
+    residual: string
   }
   enums: {
     likelihood: Record<string, string>
@@ -74,15 +77,19 @@ export interface RiskDict {
     noRisksHint: string
     columns: Record<string, string>
     actions: Record<string, string>
-    filter: {
-      label: string
-      searchLabel: string
-      clearAll: string
-      status: string
-      department: string
-      allStatuses: string
-      allDepartments: string
-    }
+      filter: {
+        label: string
+        searchLabel: string
+        clearAll: string
+        status: string
+        department: string
+        allStatuses: string
+        allDepartments: string
+        type: string
+        allTypes: string
+        chemicalRisks: string
+        nonChemicalRisks: string
+      }
     delete: { title: string; message: string; success: string; failed: string; failedHasRelated: string }
     snackbar: {
       created: string
@@ -223,7 +230,7 @@ export interface RiskDict {
       searchPlaceholder: string
       noReviews: string
       noReviewsHint: string
-      columns: Record<string, string>
+    columns: Record<string, string>
     }
   }
   jsa: {
@@ -330,6 +337,7 @@ export interface RiskDict {
     loadFailed: string
     noData: string
     cards: Record<string, string>
+    highRiskHazardTitle: string
     charts: Record<string, string>
     progress: Record<string, string>
     tooltip: Record<string, string>

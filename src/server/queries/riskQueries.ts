@@ -32,6 +32,7 @@ export async function fetchRisks(params: RiskParams = {}): Promise<RiskListRespo
     SearchTerm: params.SearchTerm,
     status: params.status,
     departmentId: params.departmentId,
+    isChemical: params.isChemical,
     SortBy: params.SortBy,
     SortOrder: params.SortOrder,
     riskLevel: params.riskLevel

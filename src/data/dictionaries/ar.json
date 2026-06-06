@@ -3115,7 +3115,10 @@
       "locked": "مقفل",
       "overdue": "متأخر",
       "yes": "نعم",
-      "no": "لا"
+      "no": "لا",
+      "score": "الدرجة",
+      "inherent": "أولي",
+      "residual": "متبقي"
     },
     "enums": {
       "likelihood": {
@@ -3226,7 +3229,11 @@
         "status": "تصفية حسب الحالة",
         "department": "تصفية حسب القسم",
         "allStatuses": "جميع الحالات",
-        "allDepartments": "جميع الأقسام"
+        "allDepartments": "جميع الأقسام",
+        "type": "النوع",
+        "allTypes": "جميع الأنواع",
+        "chemicalRisks": "مخاطر كيميائية",
+        "nonChemicalRisks": "مخاطر غير كيميائية"
       },
       "delete": {
         "title": "حذف الخطر",
@@ -3992,7 +3999,8 @@
         "reported": "تاريخ الإبلاغ",
         "linkedRisk": "الخطر المرتبط",
         "actions": "الإجراءات",
-        "ppe": "معدات الوقاية الشخصية"
+        "ppe": "معدات الوقاية الشخصية",
+        "riskLevel": "مستوى الخطر"
       },
       "linkRisk": {
         "linkButton": "ربط بخطر",
@@ -4269,7 +4277,8 @@
         "totalHazards": "إجمالي الأخطار",
         "totalJSAs": "إجمالي تحليلات السلامة",
         "openHazards": "الأخطار المفتوحة",
-        "closedHazards": "الأخطار المغلقة"
+        "closedHazards": "الأخطار المغلقة",
+        "highRiskHazards": "الأخطار عالية المخاطر"
       },
       "charts": {
         "byStatus": "المخاطر حسب الحالة",

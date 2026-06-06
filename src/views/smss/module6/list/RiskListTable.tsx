@@ -141,7 +141,8 @@ const RiskListTable = ({
 
   const [filters, setFilters] = useState(() => ({
     status: searchParams.get('status') || '',
-    departmentId: searchParams.get('departmentId') || ''
+    departmentId: searchParams.get('departmentId') || '',
+    isChemical: searchParams.get('isChemical') || ''
   }))
 
   // ── Lookup data — SSR-fetched, passed as props, with client-side fallback for auth failures
@@ -310,7 +311,8 @@ const RiskListTable = ({
         PageSize: pageSize,
         SearchTerm: globalFilter || undefined,
         ...(filters.status !== '' && { status: statusMap[filters.status] || filters.status }),
-        ...(filters.departmentId !== '' && { departmentId: filters.departmentId })
+        ...(filters.departmentId !== '' && { departmentId: filters.departmentId }),
+        ...(filters.isChemical !== '' && { isChemical: filters.isChemical === 'true' })
       }
 
       const response: RiskResponse = await getRisks(params)
@@ -346,12 +348,13 @@ return
     if (globalFilter) params.set('SearchTerm', globalFilter)
     if (filters.status) params.set('status', filters.status)
     if (filters.departmentId) params.set('departmentId', filters.departmentId)
+    if (filters.isChemical) params.set('isChemical', filters.isChemical)
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [globalFilter, filters, page, pageSize])
 
-  const hasFilters = !!globalFilter || !!filters.status || !!filters.departmentId
+  const hasFilters = !!globalFilter || !!filters.status || !!filters.departmentId || !!filters.isChemical
   const navigateTo = (id: string) => router.push(getLocalizedUrl(`/apps/risk/${id}/overview`, locale as Locale))
 
   return (
