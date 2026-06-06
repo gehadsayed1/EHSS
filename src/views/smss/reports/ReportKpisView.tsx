@@ -119,12 +119,13 @@ const ReportKpisView = ({ initialData }: Props) => {
 
   const handleToggle = async (id: string, currentIsActive: boolean) => {
     setTogglingId(id)
+    setData(prev => prev.map(kpi => (kpi.id === id ? { ...kpi, isActive: !kpi.isActive } : kpi)))
     const result = await toggleKpiAction(id, !currentIsActive)
-    if (result.success) {
-      await fetchData()
-      showSnackbar(t?.kpis?.snackbar?.toggleSuccess ?? 'KPI updated', 'success')
-    } else {
+    if (!result.success) {
+      setData(prev => prev.map(kpi => (kpi.id === id ? { ...kpi, isActive: currentIsActive } : kpi)))
       showSnackbar(result.error ?? t?.kpis?.snackbar?.toggleFailed ?? 'Failed to toggle KPI', 'error')
+    } else {
+      showSnackbar(t?.kpis?.snackbar?.toggleSuccess ?? 'KPI updated', 'success')
     }
     setTogglingId(null)
   }

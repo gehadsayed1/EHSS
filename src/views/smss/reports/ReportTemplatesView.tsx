@@ -109,12 +109,13 @@ const ReportTemplatesView = ({ initialData }: Props) => {
 
   const handleToggle = async (id: string, currentIsActive: boolean) => {
     setTogglingId(id)
+    setData(prev => prev.map(tmpl => (tmpl.id === id ? { ...tmpl, isActive: !tmpl.isActive } : tmpl)))
     const result = await toggleTemplateAction(id, !currentIsActive)
-    if (result.success) {
-      await fetchData()
-      showSnackbar(t?.templates?.snackbar?.toggleSuccess ?? 'Template updated', 'success')
-    } else {
+    if (!result.success) {
+      setData(prev => prev.map(tmpl => (tmpl.id === id ? { ...tmpl, isActive: currentIsActive } : tmpl)))
       showSnackbar(result.error ?? t?.templates?.snackbar?.toggleFailed ?? 'Failed to toggle template', 'error')
+    } else {
+      showSnackbar(t?.templates?.snackbar?.toggleSuccess ?? 'Template updated', 'success')
     }
     setTogglingId(null)
   }
