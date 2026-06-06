@@ -367,7 +367,6 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                       </Typography>
                     </Grid>
                   </Grid>
-
                 </CardContent>
               </Card>
             ))}
@@ -529,7 +528,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                     startIcon={<i className='ri-arrow-left-line' />}
                     onClick={() => router.back()}
                   >
-                    {dictionary.shared?.Back || 'Back'}
+                    {dictionary.shared?.back || 'Back'}
                   </Button>
                   <Typography className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
                     {policy?.policyNumber || dict.title}
