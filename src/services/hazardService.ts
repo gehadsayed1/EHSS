@@ -104,6 +104,7 @@ export interface HazardCreatePayload {
 
 export interface HazardUpdatePayload extends HazardCreatePayload {
   id: string
+  status?: number
 }
 
 // ─── HTTP functions ───────────────────────────────────────────────────────────
