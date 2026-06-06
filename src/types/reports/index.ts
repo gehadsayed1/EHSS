@@ -47,6 +47,7 @@ export interface PagedResponse<T> {
 
 export interface ReportListItemDTO {
   id: string
+  reportNumber: string | null
   title: string
   titleAr: string
   type: number
@@ -55,6 +56,7 @@ export interface ReportListItemDTO {
   formatName: string
   startDate: string | null
   endDate: string | null
+  fileUrl: string | null
   departmentId: string | null
   departmentName: string | null
   locationId: string | null
