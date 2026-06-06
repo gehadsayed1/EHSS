@@ -879,6 +879,29 @@ export const ENDPOINT_PATHS = {
     /** POST /Task/{id}/approve — approve (Completed → Approved) */
     approve: (id: string) => `/Task/${id}/approve`,
 
+    /** POST /Task/{id}/reassign/{newAssigneeId} — reassign task */
+    reassign: (id: string, newAssigneeId: string) => `/Task/${id}/reassign/${newAssigneeId}`,
+
+    /** GET /Task/department/{departmentId} — department tasks (flat) */
+    departmentList: (departmentId: string) => `/Task/department/${departmentId}`,
+
+    /** GET /Task/department/{departmentId}/paged — department tasks (paginated) */
+    departmentPaged: (departmentId: string) => `/Task/department/${departmentId}/paged`,
+
+    ratings: {
+      /** GET /Task/ratings — all ratings */
+      list: '/Task/ratings',
+
+      /** GET /Task/ratings/paged — paginated ratings (year/month filters) */
+      listPaged: '/Task/ratings/paged',
+
+      /** GET /Task/ratings/my — current user's ratings */
+      myList: '/Task/ratings/my'
+    },
+
+    /** GET /Task/leaderboard — top performers */
+    leaderboard: '/Task/leaderboard',
+
     attachments: {
       /** GET /Task/{taskId}/attachments — list */
       list: (taskId: string) => `/Task/${taskId}/attachments`,

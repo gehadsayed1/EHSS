@@ -10,6 +10,7 @@ export interface TaskTranslations {
     add: string
     view: string
     refresh: string
+    viewAll: string
     noResults: string
     unexpectedError: string
     rowsPerPage: string
@@ -83,13 +84,14 @@ export interface TaskTranslations {
     confinedSpace: string
     equipment: string
   }
-  workflow: {
-    review: string
-    complete: string
-    approve: string
-    edit: string
-    delete: string
-  }
+    workflow: {
+      review: string
+      complete: string
+      approve: string
+      reassign: string
+      edit: string
+      delete: string
+    }
   form: {
     createTitle: string
     createSubtitle: string
@@ -112,37 +114,9 @@ export interface TaskTranslations {
       description: string
       descriptionAr: string
       priority: string
-      dueDate: string
-    }
-    actions: {
-      create: string
-      creating: string
-      cancel: string
-    }
-    errors: {
-      createFailed: string
-      unexpectedError: string
-    }
-  }
-  detail: {
-    tabs: {
-      overview: string
-      timeline: string
-      attachments: string
-    }
-    overview: {
-      title: string
-      fields: {
-        taskNumber: string
-        title: string
-        source: string
-        location: string
-        assignedTo: string
-        description: string
-        createdDate: string
-        status: string
-        priority: string
         dueDate: string
+        assignToUser: string
+        assignToDepartment: string
       }
       reviewSection: string
       assignedDepartment: string
@@ -180,6 +154,9 @@ export interface TaskTranslations {
   review: {
     dialogTitle: string
     fields: {
+      assignTo: string
+      assignToUser: string
+      assignToDepartment: string
       assignedTo: string
       assignedDepartment: string
       dueDate: string
@@ -208,6 +185,35 @@ export interface TaskTranslations {
     success: string
     failed: string
     cancel: string
+    ratingLabel: string
+    ratingNotesLabel: string
+    ratingNotesArLabel: string
+    ratingNotesPlaceholder: string
+    ratingNotesArPlaceholder: string
+  }
+  reassignDialog: {
+    dialogTitle: string
+    prompt: string
+    reassigning: string
+    success: string
+    failed: string
+    cancel: string
+  }
+  dashboard: {
+    myTasks: string
+    myTasksEmpty: string
+    myRatings: string
+    myRatingsHint: string
+    goToRatings: string
+  }
+  ratings: {
+    pageTitle: string
+    pageSubtitle: string
+    emptyTitle: string
+    emptyHint: string
+    approvedBy: string
+    allMonths: string
+    months: string[]
   }
   validation: {
     required: string

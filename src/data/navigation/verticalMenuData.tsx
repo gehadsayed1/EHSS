@@ -396,9 +396,31 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label:
                 (dictionary['navigation'] as any)?.module2_services.safety_tasks_evaluation ||
                 'Safety Tasks Evaluation',
-              href: '/operations-safety/safety-tasks-evaluation',
               icon: 'ri-task-line',
-              color: MENU_COLORS.teal
+              color: MENU_COLORS.teal,
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['task-dashboard'] || 'Task Dashboard',
+                  href: '/task/dashboard',
+                  icon: 'ri-dashboard-line',
+                  color: MENU_COLORS.teal
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services.tasks || 'Tasks',
+                  href: '/task',
+                  icon: 'ri-list-check',
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: ['/task'],
+                  notActiveUrls: ['/task/dashboard', '/task/ratings']
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['task-ratings'] || 'My Ratings',
+                  href: '/task/ratings',
+                  icon: 'ri-star-line',
+                  color: MENU_COLORS.teal
+                }
+              ]
             }
           ]
         },
@@ -770,6 +792,12 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module2_services['task-dashboard'] || 'Task Dashboard',
               href: '/task/dashboard',
               icon: 'ri-dashboard-line',
+              color: MENU_COLORS.teal
+            },
+            {
+              label: (dictionary['navigation'] as any)?.module2_services['task-ratings'] || 'My Ratings',
+              href: '/task/ratings',
+              icon: 'ri-star-line',
               color: MENU_COLORS.teal
             }
           ]

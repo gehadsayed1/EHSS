@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 
 import { useParams } from 'next/navigation'
 
 import {
   Dialog, DialogContent, DialogTitle, Grid, TextField, Button, Box,
-  Autocomplete, Alert, CircularProgress
+  Autocomplete, Alert, CircularProgress, ToggleButtonGroup, ToggleButton, Typography
 } from '@mui/material'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -50,7 +50,7 @@ interface Props {
   task: TaskListItemDTO
   ssrUsers?: User[]
   ssrDepartments?: Department[]
-  onSuccess?: () => void
+  onSuccess?: (data?: TaskListItemDTO) => void
 }
 
 const TaskReviewDialog = ({ open, setOpen, task, ssrUsers = [], ssrDepartments = [], onSuccess }: Props) => {
@@ -59,8 +59,12 @@ const TaskReviewDialog = ({ open, setOpen, task, ssrUsers = [], ssrDepartments =
   const t = useTaskTranslations()
   const val = t?.validation
 
+  const [ownershipType, setOwnershipType] = useState<'user' | 'department'>(() =>
+    task.assignedToDepartmentId ? 'department' : 'user'
+  )
+
   const ReviewSchema = v.object({
-    assignedToUserId: v.pipe(v.string(), v.minLength(1, val?.assignedToRequired ?? 'Assignee is required')),
+    assignedToUserId: v.pipe(v.string()),
     assignedToDepartmentId: v.pipe(v.string()),
     dueDate: v.pipe(v.string()),
     reviewerNotes: v.pipe(v.string()),
@@ -69,23 +73,46 @@ const TaskReviewDialog = ({ open, setOpen, task, ssrUsers = [], ssrDepartments =
 
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<ReviewFormValues>({
+  const { control, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<ReviewFormValues>({
     resolver: valibotResolver(ReviewSchema),
     defaultValues: {
-      assignedToUserId: '', assignedToDepartmentId: '',
-      dueDate: '', reviewerNotes: '', priority: 0
+      assignedToUserId: task.assignedToUserId ?? '',
+      assignedToDepartmentId: task.assignedToDepartmentId ?? '',
+      dueDate: task.dueDate ?? '',
+      reviewerNotes: task.reviewerNotes ?? '',
+      priority: task.priority ?? 0
     }
   })
 
   const handleClose = () => { if (!isSubmitting) setOpen(false) }
 
+  const handleOwnershipTypeChange = useCallback((_: React.MouseEvent<HTMLElement>, newType: 'user' | 'department' | null) => {
+    if (!newType) return
+    setOwnershipType(newType)
+
+    if (newType === 'department') {
+      setValue('assignedToUserId', '')
+    } else {
+      setValue('assignedToDepartmentId', '')
+    }
+  }, [setValue])
+
   const onSubmit = async (data: ReviewFormValues) => {
     setSubmitError(null)
 
+    const assignedToUserId = ownershipType === 'user' ? data.assignedToUserId || null : null
+    const assignedToDepartmentId = ownershipType === 'department' ? data.assignedToDepartmentId || null : null
+
+    if (!assignedToUserId && !assignedToDepartmentId) {
+      setSubmitError(val?.assignedToRequired ?? 'Please assign to a user or department')
+
+      return
+    }
+
     try {
       const result = await reviewTaskAction(task.id, {
-        assignedToUserId: data.assignedToUserId || null,
-        assignedToDepartmentId: data.assignedToDepartmentId || null,
+        assignedToUserId,
+        assignedToDepartmentId,
         dueDate: data.dueDate || null,
         reviewerNotes: data.reviewerNotes || null,
         priority: data.priority
@@ -93,11 +120,11 @@ const TaskReviewDialog = ({ open, setOpen, task, ssrUsers = [], ssrDepartments =
 
       if (!result.success) {
         setSubmitError(result.error || (t?.review?.failed ?? 'Failed to review task'))
-        
-return
+
+        return
       }
 
-      onSuccess?.()
+      onSuccess?.(result.data)
       handleClose()
     } catch {
       setSubmitError(t?.review?.failed ?? 'Failed to review task')
@@ -141,35 +168,56 @@ return
               )} />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Controller name='assignedToUserId' control={control} render={({ field: { value, onChange } }) => (
-                <Autocomplete
-                  options={ssrUsers}
-                  getOptionKey={opt => String(opt.id)}
-                  getOptionLabel={opt => (isAr ? (opt as any).fullNameAr || opt.fullName : opt.fullName)}
-                  value={ssrUsers.find(u => u.id === value) || null}
-                  onChange={(_, v) => onChange(v ? v.id : '')}
-                  renderInput={params => (
-                    <TextField {...params} fullWidth label={t?.review?.fields?.assignedTo ?? 'Assign To'}
-                      error={!!errors.assignedToUserId} helperText={errors.assignedToUserId?.message} sx={fieldSx} />
-                  )}
-                />
-              )} />
-            </Grid>
+            <Grid size={{ xs: 12 }}>
+              <Typography variant='body2' fontWeight={600} color='text.secondary' sx={{ mb: 1 }}>
+                {t?.review?.fields?.assignTo ?? 'Assign To'}
+              </Typography>
+              <ToggleButtonGroup
+                value={ownershipType}
+                exclusive
+                onChange={handleOwnershipTypeChange}
+                sx={{ mb: 2, '& .MuiToggleButton-root': { borderRadius: '10px !important', px: 3, py: 1, textTransform: 'none', gap: 1 } }}
+              >
+                <ToggleButton value='user'>
+                  <i className='ri-user-line' />
+                  {t?.review?.fields?.assignToUser ?? 'Assign to User'}
+                </ToggleButton>
+                <ToggleButton value='department'>
+                  <i className='ri-building-line' />
+                  {t?.review?.fields?.assignToDepartment ?? 'Assign to Department'}
+                </ToggleButton>
+              </ToggleButtonGroup>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Controller name='assignedToDepartmentId' control={control} render={({ field: { value, onChange } }) => (
-                <Autocomplete
-                  options={ssrDepartments}
-                  getOptionKey={opt => opt.id}
-                  getOptionLabel={opt => (isAr ? opt.nameAr || opt.name : opt.name)}
-                  value={ssrDepartments.find(d => d.id === value) || null}
-                  onChange={(_, v) => onChange(v ? v.id : '')}
-                  renderInput={params => (
-                    <TextField {...params} fullWidth label={t?.review?.fields?.assignedDepartment ?? 'Assign Department'} sx={fieldSx} />
-                  )}
-                />
-              )} />
+              {ownershipType === 'user' && (
+                <Controller name='assignedToUserId' control={control} render={({ field: { value, onChange } }) => (
+                  <Autocomplete
+                    options={ssrUsers}
+                    getOptionKey={opt => String(opt.id)}
+                    getOptionLabel={opt => (isAr ? (opt as any).fullNameAr || opt.fullName : opt.fullName)}
+                    value={ssrUsers.find(u => u.id === value) || null}
+                    onChange={(_, v) => onChange(v ? v.id : '')}
+                    renderInput={params => (
+                      <TextField {...params} fullWidth label={t?.review?.fields?.assignedTo ?? 'Assign To'}
+                        error={!!errors.assignedToUserId} helperText={errors.assignedToUserId?.message} sx={fieldSx} />
+                    )}
+                  />
+                )} />
+              )}
+
+              {ownershipType === 'department' && (
+                <Controller name='assignedToDepartmentId' control={control} render={({ field: { value, onChange } }) => (
+                  <Autocomplete
+                    options={ssrDepartments}
+                    getOptionKey={opt => opt.id}
+                    getOptionLabel={opt => (isAr ? opt.nameAr || opt.name : opt.name)}
+                    value={ssrDepartments.find(d => d.id === value) || null}
+                    onChange={(_, v) => onChange(v ? v.id : '')}
+                    renderInput={params => (
+                      <TextField {...params} fullWidth label={t?.review?.fields?.assignedDepartment ?? 'Assign Department'} sx={fieldSx} />
+                    )}
+                  />
+                )} />
+              )}
             </Grid>
 
             <Grid size={{ xs: 12 }}>

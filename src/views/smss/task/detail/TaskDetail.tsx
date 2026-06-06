@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
 import {
-  Box, Typography, IconButton, Paper, Button, Tab, Alert, Snackbar, Tooltip
+  Box, Typography, IconButton, Paper, Tab, Alert, Snackbar
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { ArrowLeft, ArrowRight, ListTodo } from 'lucide-react'
@@ -15,12 +15,14 @@ import TaskTimeline from './TaskTimeline'
 import TaskAttachments from './TaskAttachments'
 import TaskStatusBadge from '../list/TaskStatusBadge'
 import TaskSourceBadge from '../list/TaskSourceBadge'
+import WorkflowActions from '../components/WorkflowActions'
 import TaskReviewDialog from '../forms/TaskReviewDialog'
 import TaskCompleteDialog from '../forms/TaskCompleteDialog'
 import TaskApproveDialog from '../forms/TaskApproveDialog'
+import TaskReassignDialog from '../forms/TaskReassignDialog'
 import type { TaskListItemDTO, AttachmentDTO } from '@/server/queries/taskQueries'
+import type { WorkflowAction } from '../workflow/taskWorkflowStateMachine'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
-import { TaskStatus } from '../constants/taskConstants'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
 
@@ -37,6 +39,7 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
   const router = useRouter()
   const t = useTaskTranslations()
 
+  const [task, setTask] = useState<TaskListItemDTO | undefined>(initialTask)
   const [activeTab, setActiveTab] = useState('0')
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -46,21 +49,33 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
   const [reviewOpen, setReviewOpen] = useState(false)
   const [completeOpen, setCompleteOpen] = useState(false)
   const [approveOpen, setApproveOpen] = useState(false)
+  const [reassignOpen, setReassignOpen] = useState(false)
+
+  useEffect(() => {
+    setTask(initialTask)
+  }, [initialTask])
 
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity })
   }, [])
 
-  const refresh = useCallback(() => {
-    router.refresh()
-  }, [router])
-
-  const handleWorkflowSuccess = useCallback((msg: string) => {
+  const handleWorkflowSuccess = useCallback((msg: string, updatedData?: TaskListItemDTO) => {
     showSnackbar(msg, 'success')
-    refresh()
-  }, [showSnackbar, refresh])
 
-  if (!initialTask) {
+    if (updatedData) {
+      setTask(updatedData)
+    }
+  }, [showSnackbar])
+
+  const handleAction = useCallback((action: WorkflowAction) => {
+    switch (action) {
+      case 'review': setReviewOpen(true); break
+      case 'complete': setCompleteOpen(true); break
+      case 'approve': setApproveOpen(true); break
+    }
+  }, [])
+
+  if (!task) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 2 }}>
         <ListTodo size={64} style={{ opacity: 0.4 }} />
@@ -70,11 +85,6 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
       </Box>
     )
   }
-
-  const status = initialTask.status as TaskStatus
-  const canReview = status === TaskStatus.InProgress && !initialTask.assignedToUserId
-  const canComplete = status === TaskStatus.InProgress && !!initialTask.assignedToUserId
-  const canApprove = status === TaskStatus.Completed
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -89,46 +99,19 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
               <ListTodo size={26} color='white' />
             </Box>
             <Box>
-              <Typography variant='h5' fontWeight={700}>{initialTask.taskNumber}</Typography>
+              <Typography variant='h5' fontWeight={700}>{task.taskNumber}</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                <TaskSourceBadge source={initialTask.source} size='small' />
-                <TaskStatusBadge status={initialTask.status} statusName={initialTask.statusName} size='small' />
+                <TaskSourceBadge source={task.source} size='small' />
+                <TaskStatusBadge status={task.status} statusName={task.statusName} size='small' />
               </Box>
             </Box>
           </Box>
 
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            {canReview && (
-              <Tooltip title={t?.workflow?.review ?? 'Review & Assign'} arrow>
-                <Button variant='contained' color='info' size='small'
-                  startIcon={<i className='ri-mental-health-line' />}
-                  onClick={() => setReviewOpen(true)}
-                  sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.workflow?.review ?? 'Review & Assign'}
-                </Button>
-              </Tooltip>
-            )}
-            {canComplete && (
-              <Tooltip title={t?.workflow?.complete ?? 'Complete'} arrow>
-                <Button variant='contained' color='success' size='small'
-                  startIcon={<i className='ri-check-double-line' />}
-                  onClick={() => setCompleteOpen(true)}
-                  sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.workflow?.complete ?? 'Complete'}
-                </Button>
-              </Tooltip>
-            )}
-            {canApprove && (
-              <Tooltip title={t?.workflow?.approve ?? 'Approve'} arrow>
-                <Button variant='contained' size='small'
-                  startIcon={<i className='ri-check-double-line' />}
-                  onClick={() => setApproveOpen(true)}
-                  sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.workflow?.approve ?? 'Approve'}
-                </Button>
-              </Tooltip>
-            )}
-          </Box>
+          <WorkflowActions
+            task={task}
+            onReassign={() => setReassignOpen(true)}
+            onAction={handleAction}
+          />
         </Box>
       </Paper>
 
@@ -146,39 +129,49 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
               iconPosition='start' label={t?.detail?.tabs?.attachments ?? 'Attachments'} value='2' />
           </TabList>
           <TabPanel value='0' sx={{ px: 3, py: 3 }}>
-            <TaskOverviewContent task={initialTask} />
+            <TaskOverviewContent task={task} />
           </TabPanel>
           <TabPanel value='1' sx={{ px: 3, py: 3 }}>
-            <TaskTimeline task={initialTask} />
+            <TaskTimeline task={task} />
           </TabPanel>
           <TabPanel value='2' sx={{ px: 3, py: 3 }}>
-            <TaskAttachments taskId={initialTask.id} initialAttachments={initialAttachments} />
+            <TaskAttachments taskId={task.id} initialAttachments={initialAttachments} />
           </TabPanel>
         </TabContext>
       </Paper>
 
       {/* Dialogs */}
-      {initialTask && (
+      {task && (
         <>
           <TaskReviewDialog
             open={reviewOpen}
             setOpen={setReviewOpen}
-            task={initialTask}
+            task={task}
             ssrUsers={ssrUsers}
             ssrDepartments={ssrDepartments}
-            onSuccess={() => handleWorkflowSuccess(t?.review?.success ?? 'Task reviewed successfully')}
+            onSuccess={(data) => handleWorkflowSuccess(t?.review?.success ?? 'Task reviewed successfully', data)}
           />
           <TaskCompleteDialog
             open={completeOpen}
             setOpen={setCompleteOpen}
-            taskId={initialTask.id}
-            onSuccess={() => handleWorkflowSuccess(t?.complete?.success ?? 'Task completed successfully')}
+            taskId={task.id}
+            onSuccess={(data) => handleWorkflowSuccess(t?.complete?.success ?? 'Task completed successfully', data)}
           />
           <TaskApproveDialog
             open={approveOpen}
             setOpen={setApproveOpen}
-            taskId={initialTask.id}
-            onSuccess={() => handleWorkflowSuccess(t?.approveDialog?.success ?? 'Task approved successfully')}
+            taskId={task.id}
+            onSuccess={(data) => handleWorkflowSuccess(t?.approveDialog?.success ?? 'Task approved successfully', data)}
+          />
+          <TaskReassignDialog
+            open={reassignOpen}
+            setOpen={setReassignOpen}
+            taskId={task.id}
+            currentAssigneeId={task.assignedToUserId}
+            currentDepartmentId={task.assignedToDepartmentId}
+            ssrUsers={ssrUsers}
+            ssrDepartments={ssrDepartments}
+            onSuccess={(data) => handleWorkflowSuccess(t?.reassignDialog?.success ?? 'Task reassigned successfully', data)}
           />
         </>
       )}
