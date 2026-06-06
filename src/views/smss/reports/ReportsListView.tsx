@@ -57,6 +57,7 @@ import { getReports } from '@/services/reportService'
 import { deleteReportAction } from '@/server/actions/reportActions'
 import { triggerBlobDownloadAndOpen } from '@/services/reportService'
 import { generateReport } from '@/services/reportExecutionEngine'
+import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { ReportListResponse, ReportListItemDTO } from '@/types/reports'
             import { useReportsTranslations } from '@/hooks/useReportsTranslations'
@@ -216,8 +217,10 @@ return
         return
       }
 
+      const reportCode = mapApiTypeToReportCode(row.type)
       const { blob, extension } = await generateReport({
-        apiType: row.type,
+        reportCode,
+        apiType: reportCode ? undefined : row.type,
         format: row.format,
         title: row.title,
         parameters: {
@@ -475,10 +478,16 @@ return
                         color: 'text.secondary',
                         py: 1.5,
                         px: 2,
-                        whiteSpace: 'nowrap'
+                        whiteSpace: 'nowrap',
+                        position: 'sticky',
+                        left: 0,
+                        zIndex: 2,
+                        bgcolor: 'customColors.tableHeaderBg',
+                        borderRight: '1px solid',
+                        borderColor: 'divider'
                       }}
                     >
-                      {t?.list?.columns?.title ?? 'Title'}
+                      {'Report #'}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -492,7 +501,7 @@ return
                         whiteSpace: 'nowrap'
                       }}
                     >
-                      {'Report #'}
+                      {t?.list?.columns?.title ?? 'Title'}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -591,6 +600,22 @@ return
                 <TableBody>
                   {data.map(row => (
                     <TableRow key={row.id} hover sx={{ '&:last-child td': { border: 0 } }}>
+                      <TableCell
+                        sx={{
+                          py: 2,
+                          px: 2,
+                          position: 'sticky',
+                          left: 0,
+                          zIndex: 1,
+                          bgcolor: 'background.paper',
+                          borderRight: '1px solid',
+                          borderColor: 'divider'
+                        }}
+                      >
+                        <Typography variant='body2' fontWeight={600} color='text.secondary' sx={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>
+                          {row.reportNumber || '—'}
+                        </Typography>
+                      </TableCell>
                       <TableCell sx={{ py: 2, px: 2 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                           <i className='ri-file-text-line' style={{ fontSize: 13, color: '#775DD0', opacity: 0.8 }} />
@@ -598,11 +623,6 @@ return
                             {row.title || row.typeName}
                           </Typography>
                         </Box>
-                      </TableCell>
-                      <TableCell sx={{ py: 2, px: 2 }}>
-                        <Typography variant='body2' fontWeight={600} color='text.secondary' sx={{ fontFamily: 'monospace' }}>
-                          {row.reportNumber || '—'}
-                        </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 2, px: 2 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>

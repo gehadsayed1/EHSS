@@ -137,7 +137,7 @@ function formatToMime(format: number): string {
  */
 export async function generateReport(input: GenerateReportInput): Promise<GenerateReportResult> {
   const { reportCode, parameters = {} } = input
-  const format = 2 // CSV is the only supported format
+  const format = input.format ?? 2
 
   // Resolve apiType: prefer explicit value, then derive from taxonomy
   const apiType = input.apiType ?? (reportCode ? mapReportCodeToApiType(reportCode) : undefined)
