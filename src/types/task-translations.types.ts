@@ -84,14 +84,14 @@ export interface TaskTranslations {
     confinedSpace: string
     equipment: string
   }
-    workflow: {
-      review: string
-      complete: string
-      approve: string
-      reassign: string
-      edit: string
-      delete: string
-    }
+  workflow: {
+    review: string
+    complete: string
+    approve: string
+    reassign: string
+    edit: string
+    delete: string
+  }
   form: {
     createTitle: string
     createSubtitle: string
@@ -114,6 +114,38 @@ export interface TaskTranslations {
       description: string
       descriptionAr: string
       priority: string
+      dueDate: string
+      assignToUser: string
+      assignToDepartment: string
+    }
+    actions: {
+      create: string
+      creating: string
+      cancel: string
+    }
+    errors: {
+      createFailed: string
+      unexpectedError: string
+    }
+  }
+  detail: {
+    tabs: {
+      overview: string
+      timeline: string
+      attachments: string
+    }
+    overview: {
+      title: string
+      fields: {
+        taskNumber: string
+        title: string
+        source: string
+        location: string
+        assignedTo: string
+        description: string
+        createdDate: string
+        status: string
+        priority: string
         dueDate: string
         assignToUser: string
         assignToDepartment: string
@@ -127,6 +159,11 @@ export interface TaskTranslations {
       approvedBy: string
       approvedAt: string
       reviewerNotes: string
+      assignmentType: string
+      daysRemaining: string
+      rating: string
+      ratingNotes: string
+      startDate: string
     }
     timeline: {
       title: string

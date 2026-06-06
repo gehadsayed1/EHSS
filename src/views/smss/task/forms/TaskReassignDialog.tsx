@@ -152,7 +152,7 @@ const TaskReassignDialog = ({ open, setOpen, taskId, currentAssigneeId, currentD
             value={ssrDepartments.find(d => d.id === (selectedDeptId ?? currentDepartmentId)) || null}
             onChange={(_, v) => setSelectedDeptId(v ? v.id : null)}
             renderInput={params => (
-              <TextField {...params} fullWidth label={f?.assignedDepartment ?? 'Assign Department'} sx={fieldSx} />
+              <TextField {...params} fullWidth label={t?.detail?.overview?.assignedDepartment ?? 'Assign Department'} sx={fieldSx} />
             )}
           />
         )}

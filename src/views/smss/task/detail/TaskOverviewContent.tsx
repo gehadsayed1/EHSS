@@ -65,8 +65,8 @@ const TaskOverviewContent = ({ task }: Props) => {
           {task.dueDate && (
             <FieldRow label={f?.dueDate ?? 'Due Date'} value={new Date(task.dueDate).toLocaleDateString()} />
           )}
-          <FieldRow label={f?.assignmentType ?? 'Assignment Type'} value={task.assignmentType} />
-          <FieldRow label={f?.daysRemaining ?? 'Days Remaining'} value={
+          <FieldRow label={t?.detail?.overview?.assignmentType ?? 'Assignment Type'} value={task.assignmentType} />
+          <FieldRow label={t?.detail?.overview?.daysRemaining ?? 'Days Remaining'} value={
             <Typography variant='body2' fontWeight={700} sx={{ color: daysColor }}>
               {task.daysRemaining}
             </Typography>
@@ -136,7 +136,7 @@ const TaskOverviewContent = ({ task }: Props) => {
             )}
             <FieldRow label={t?.detail?.overview?.approvedAt ?? 'Approved At'} value={new Date(task.approvedAt).toLocaleDateString()} />
             {task.rating !== null && task.rating !== undefined && (
-              <FieldRow label={f?.rating ?? 'Rating'} value={
+              <FieldRow label={t?.detail?.overview?.rating ?? 'Rating'} value={
                 <Chip
                   size='small'
                   label={task.ratingStars || PERFORMANCE_RATING_CONFIG[task.rating as keyof typeof PERFORMANCE_RATING_CONFIG]?.stars}
@@ -144,7 +144,7 @@ const TaskOverviewContent = ({ task }: Props) => {
               } />
             )}
             {task.ratingNotes && (
-              <FieldRow label={f?.ratingNotes ?? 'Rating Notes'} value={task.ratingNotes} />
+              <FieldRow label={t?.detail?.overview?.ratingNotes ?? 'Rating Notes'} value={task.ratingNotes} />
             )}
           </Grid>
         </>
