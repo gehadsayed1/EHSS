@@ -795,7 +795,7 @@ export const ENDPOINT_PATHS = {
     templates: {
       list: '/Reports/templates',
       byId: (id: string) => `/Reports/templates/${id}`,
-      toggle: (id: string) => `/Reports/templates/${id}/toggle`
+      toggle: (id: string, isActive: boolean) => `/Reports/templates/${id}/toggle?isActive=${isActive}`
     },
     schedules: {
       list: '/Reports/schedules',

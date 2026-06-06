@@ -104,9 +104,9 @@ export async function deleteTemplateAction(id: string): Promise<ActionResult> {
   }
 }
 
-export async function toggleTemplateAction(id: string): Promise<ActionResult> {
+export async function toggleTemplateAction(id: string, isActive: boolean): Promise<ActionResult> {
   try {
-    await serverFetch(R.templates.toggle(id), { method: 'PATCH' })
+    await serverFetch(R.templates.toggle(id, isActive), { method: 'PATCH' })
     updateTag(CACHE_TAGS.reportTemplates)
     updateTag(CACHE_TAGS.reportTemplateById(id))
     return { success: true }

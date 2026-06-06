@@ -107,11 +107,11 @@ const ReportTemplatesView = ({ initialData }: Props) => {
     router.replace(`?${params.toString()}`, { scroll: false })
   }, [search, page, pageSize])
 
-  const handleToggle = async (id: string) => {
+  const handleToggle = async (id: string, currentIsActive: boolean) => {
     setTogglingId(id)
-    const result = await toggleTemplateAction(id)
+    const result = await toggleTemplateAction(id, !currentIsActive)
     if (result.success) {
-      setData(prev => prev.map(tmpl => (tmpl.id === id ? { ...tmpl, isActive: !tmpl.isActive } : tmpl)))
+      await fetchData()
       showSnackbar(t?.templates?.snackbar?.toggleSuccess ?? 'Template updated', 'success')
     } else {
       showSnackbar(result.error ?? t?.templates?.snackbar?.toggleFailed ?? 'Failed to toggle template', 'error')
@@ -259,7 +259,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
                       <TableCell>
                         <Switch
                           checked={row.isActive}
-                          onChange={() => handleToggle(row.id)}
+                          onChange={() => handleToggle(row.id, row.isActive)}
                           disabled={togglingId === row.id}
                           size='small'
                           color='success'
