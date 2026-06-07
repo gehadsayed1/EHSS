@@ -9,6 +9,7 @@ import { getDictionary } from '@/utils/getDictionary'
 import type { Locale } from '@/configs/i18n'
 import { i18n } from '@/configs/i18n'
 import CompanyProfileCompletionChart from '@/components/dashboard/CompanyProfileCompletionChart'
+import CompanyProfileWithPolicy from '@/components/dashboard/CompanyProfileWithPolicy'
 import { LicensesChart } from '@/components/dashboard/LicensesChart'
 import { ContractsChart } from '@/components/dashboard/ContractsChart'
 import DictionaryProvider from '@/contexts/DictionaryContext'
@@ -16,6 +17,8 @@ import { TasksChart } from '@/components/dashboard/TasksChart'
 import { SafetyStatsChart } from '@/components/dashboard/SafetyStatsChart'
 import { TrainingChart } from '@/components/dashboard/TrainingChart'
 import { DonutChart } from '@/components/layout/shared/DonutChart'
+import { getCompany } from '@/services/(companyDataModule)/companyInfoService'
+import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 
 const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
   const params = await props.params
@@ -24,12 +27,42 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
 
   const dictionary = await getDictionary(lang)
 
+  let company = null
+  let latestPolicy = null
+
+  try {
+    company = await getCompany()
+  } catch {
+    company = null
+  }
+
+  try {
+    const response = await safetyPolicyService.getPagedPolicies({
+      Page: 1,
+      PageSize: 1,
+      SortBy: 'createdAt',
+      SortOrder: 'desc'
+    })
+
+    const data = (response.data as any) || {}
+    const items = data.items ?? data.data ?? []
+
+    latestPolicy = Array.isArray(items) ? items[0] : null
+  } catch {
+    latestPolicy = null
+  }
+
   return (
     <DictionaryProvider dictionary={dictionary}>
       <Grid container spacing={6}>
-        {/* <Grid size={{ xs: 12 }}>
-          <CompanyProfileCardNotify />
-        </Grid> */}
+        <Grid size={{ xs: 12 }}>
+          <CompanyProfileWithPolicy
+            company={company}
+            latestPolicy={latestPolicy}
+            locale={lang}
+            dictionary={dictionary}
+          />
+        </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <CompanyProfileCompletionChart completedFields={18} totalFields={25} />
         </Grid>

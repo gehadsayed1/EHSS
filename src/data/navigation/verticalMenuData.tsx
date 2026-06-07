@@ -21,8 +21,16 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
   return [
     {
       label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
-      href: '/dashboards/landing',
+      href: '/dashboards/dashboard',
       icon: 'ri-home-smile-line',
+      color: MENU_COLORS.cyan,
+      exactMatch: false,
+      activeUrls: ['/dashboards/dashboard']
+    },
+    {
+      label: (dictionary['landing'] as any)?.hero.title || 'System Global Statistics',
+      href: '/dashboards/landing',
+      icon: 'ri-shield-flash-line',
       color: MENU_COLORS.cyan,
       exactMatch: false,
       activeUrls: ['/dashboards/landing']
@@ -37,14 +45,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-database-2-line',
           color: MENU_COLORS.indigo,
           children: [
-            {
+            /* {
               label: (dictionary['navigation'] as any)?.companyGlobalDashboard || 'Company Statistics',
               href: '/dashboards/dashboard',
               icon: 'ri-layout-grid-line',
               color: MENU_COLORS.indigo,
               exactMatch: false,
               activeUrls: ['/dashboards/dashboard']
-            },
+            }, */
             {
               label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
               href: '/master-data-compliance-management/company-info',
@@ -109,7 +117,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               label: (dictionary['navigation'] as any)?.module1_services.users_permissions || 'Users Permissions',
               href: '/master-data-compliance-management/users-permissions',
               icon: 'ri-user-3-line',
-              color: MENU_COLORS.indigo
+              color: MENU_COLORS.indigo,
+              permissionKey: 'Users.View'
             }
 
             // {
@@ -376,7 +385,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               color: MENU_COLORS.teal,
               children: [
                 {
-                  label: (dictionary['navigation'] as any)?.module2_services.employee_observations || 'Employee Observations',
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services.employee_observations ||
+                    'Employee Observations',
                   href: '/observation',
                   icon: 'ri-list-check',
                   color: MENU_COLORS.teal,
@@ -385,7 +396,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   notActiveUrls: ['/observation/dashboard']
                 },
                 {
-                  label: (dictionary['navigation'] as any)?.module2_services['observation-dashboard'] || 'Observation Dashboard',
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['observation-dashboard'] ||
+                    'Observation Dashboard',
                   href: '/observation/dashboard',
                   icon: 'ri-dashboard-line',
                   color: MENU_COLORS.teal
@@ -771,9 +784,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               color: MENU_COLORS.purple
             }
           ]
-        },
-
-
+        }
       ]
     }
 
