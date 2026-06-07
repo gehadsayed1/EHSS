@@ -16,18 +16,21 @@ interface BarChartProps {
   horizontal?: boolean
 }
 
+const safe = (v: unknown, d = 0): number => (typeof v === 'number' && !Number.isNaN(v) ? v : d)
+
 const BarChart = ({ series = [], categories = [], colors = [], height = 220, horizontal = true }: BarChartProps) => {
   const theme = useTheme()
+  const safeCategories = categories.filter(Boolean)
+  const safeColors = colors.filter(Boolean)
 
   const safeSeries = series
     .filter(s => s && Array.isArray(s.data))
     .map(s => ({
-      ...s,
-      data: s.data.map(v => (typeof v === 'number' && !Number.isNaN(v) ? v : 0))
+      name: s.name ?? '',
+      data: s.data.map(v => safe(v))
     }))
 
   const hasData = safeSeries.length > 0 && safeSeries.some(s => s.data.some(v => v > 0))
-  const safeCategories = categories.slice(0, Math.max(...safeSeries.map(s => s.data.length), 0))
 
   if (!hasData) {
     return (
@@ -52,13 +55,12 @@ const BarChart = ({ series = [], categories = [], colors = [], height = 220, hor
         animateGradually: { enabled: true, delay: 100 }
       }
     },
-    colors,
+    colors: safeColors,
     plotOptions: {
       bar: {
         horizontal,
-        borderRadius: 6,
-        borderRadiusApplication: 'end',
-        columnWidth: '50%',
+        borderRadius: 4,
+        columnWidth: '55%',
         barHeight: '65%',
         distributed: safeSeries.length <= 1,
         dataLabels: { position: horizontal ? 'center' : 'top' }
@@ -69,7 +71,7 @@ const BarChart = ({ series = [], categories = [], colors = [], height = 220, hor
       offsetY: horizontal ? 0 : -8,
       offsetX: horizontal ? 6 : 0,
       style: { fontSize: '10px', fontWeight: 700, colors: [theme.palette.text.secondary], fontFamily: 'inherit' },
-      formatter: (val: number) => (val > 0 ? String(val) : '')
+      formatter: (val: number) => (safe(val) > 0 ? String(safe(val)) : '')
     },
     grid: {
       borderColor: theme.palette.divider,
@@ -85,18 +87,7 @@ const BarChart = ({ series = [], categories = [], colors = [], height = 220, hor
     yaxis: {
       labels: {
         style: { fontSize: '10px', fontWeight: 500, colors: theme.palette.text.secondary, fontFamily: 'inherit' },
-        formatter: (val: number) => (Number.isInteger(val) ? String(val) : '')
-      }
-    },
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shade: 'dark',
-        type: 'vertical',
-        gradientToColors: colors.map(c => c),
-        stops: [0, 100],
-        opacityFrom: 0.9,
-        opacityTo: 0.6
+        formatter: (val: number) => (Number.isInteger(safe(val)) ? String(safe(val)) : '')
       }
     },
     tooltip: {
