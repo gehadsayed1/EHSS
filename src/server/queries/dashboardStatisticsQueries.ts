@@ -18,28 +18,50 @@ import type { LibraryStatistics } from '@/types/smss/documentLibraryTypes'
 export interface ConfinedSpaceStatistics {
   totalPermits: number
   activePermits: number
-  expiredPermits: number
+  approvedPermits: number
+  inProgressPermits: number
   completedPermits: number
-  pendingPermits: number
-  totalEntries: number
+  closedPermits: number
+  totalWorkers: number
+  workersAcknowledged: number
+  workersCompleted: number
+  totalTemplates: number
+  activeTemplates: number
+  permitsByStatus: Record<string, number>
+  completionRate: number
   [key: string]: unknown
 }
 
 export interface EvacuationStatistics {
-  totalDrills: number
-  completedDrills: number
-  pendingDrills: number
-  totalParticipants: number
-  averageEvacuationTime: number
+  totalEvacuations: number
+  drills: number
+  actualEmergencies: number
+  completed: number
+  inProgress: number
+  planned: number
+  emergencyTriggered: number
+  averageEvacuationTimeMinutes: number
+  totalInjuries: number
+  evacuationsByEmergencyType: Record<string, number>
+  evacuationsByStatus: Record<string, number>
   [key: string]: unknown
 }
 
 export interface EquipmentStatistics {
-  totalEquipment: number
-  activeEquipment: number
-  underMaintenance: number
-  outOfService: number
-  maintenanceDue: number
+  totalEquipments: number
+  readyCount: number
+  needsMaintenanceCount: number
+  damagedCount: number
+  expiredCount: number
+  totalTypes: number
+  totalInspections: number
+  totalPpms: number
+  totalCalibrations: number
+  expiringCalibrations: number
+  overdueCalibrations: number
+  upcomingPpms: number
+  equipmentByType: Record<string, number>
+  equipmentByStatus: Record<string, number>
   [key: string]: unknown
 }
 
@@ -96,8 +118,12 @@ export interface AuditLogStatistics {
 
 export interface ReportsStatistics {
   totalReports: number
-  generatedThisMonth: number
-  scheduledReports: number
+  reportsByType: Record<string, number>
+  totalSchedules: number
+  activeSchedules: number
+  totalKpis: number
+  activeKpis: number
+  kpisByCategory: Record<string, number>
   [key: string]: unknown
 }
 
