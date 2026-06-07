@@ -94,7 +94,7 @@ const NavbarContent = () => {
         <NavToggle />
         {/* Hide Logo on Smaller screens */}
         {!isBreakpointReached && (
-          <Link href={getLocalizedUrl('/dashboards/landing', locale as Locale)}>
+          <Link href={getLocalizedUrl('/dashboards/dashboard', locale as Locale)}>
             {logoUrl ? (
               <Logo width={140} height={120} companyLogo={`${process.env.NEXT_PUBLIC_DATABASE_URL}` + logoUrl} />
             ) : (

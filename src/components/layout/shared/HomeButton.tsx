@@ -1,6 +1,7 @@
 'use client'
 
 import { useParams, usePathname } from 'next/navigation'
+
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 
@@ -8,7 +9,7 @@ const HomeButton = () => {
   const { lang } = useParams()
   const pathname = usePathname()
 
-  const homeUrl = `/${lang as string}/dashboards/landing`
+  const homeUrl = `/${lang as string}/dashboards/dashboard`
   const isActive = pathname === homeUrl
 
   return (
