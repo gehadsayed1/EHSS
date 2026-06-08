@@ -308,8 +308,8 @@ const ModuleCard = ({
         </Box>
         {bars && bars.length > 0 && (
           <Box sx={{ mb: 2.5, pt: 1 }}>
-            {bars.map(b => (
-              <PBar key={b.label} label={b.label} value={b.value} total={b.total} color={b.color} />
+            {bars.map((b, i) => (
+              <PBar key={`${b.label}-${i}`} label={b.label} value={b.value} total={b.total} color={b.color} />
             ))}
           </Box>
         )}
