@@ -7,6 +7,7 @@
     "main": "Main",
     "dashboards": "Dashboards",
     "mainPage": "Main Page",
+    "executiveDashboard": "Executive Dashboard",
     "crm": "CRM",
     "analytics": "Analytics",
     "eCommerce": "eCommerce",
@@ -4589,6 +4590,222 @@
       },
       "bars": {
         "categoryUtilization": "Category Utilization"
+      }
+    }
+  },
+  "executiveDashboard": {
+    "healthScore": {
+      "title": "Key Performance Indicators",
+      "complianceLabel": "Compliance Rate",
+      "taskApprovalLabel": "Task Approval Rate",
+      "investigationLabel": "Investigation Rate",
+      "attendanceLabel": "Training Attendance",
+      "findingsCompletionLabel": "Findings Completion",
+      "openIncidents": "Open Incidents",
+      "overdueTasks": "Overdue Tasks",
+      "highRisks": "High Risks",
+      "openFindings": "Open Findings",
+      "correctiveActions": "Open Corrective Actions",
+      "activeAlerts": "Active Alerts",
+      "sourceBadge": "Data source: live statistics from all modules"
+    },
+    "globalKpis": {
+      "totalRecords": "Total Risks",
+      "totalRecordsSub": "Risk register entries",
+      "activeThisMonth": "Total Incidents",
+      "activeThisMonthSub": "Incident records",
+      "modulesOnline": "Total Tasks",
+      "modulesOnlineSub": "Safety task items",
+      "overdueItems": "Overdue Tasks",
+      "overdueItemsSub": "Tasks past deadline"
+    },
+    "sections": {
+      "safetyIntelligence": {
+        "title": "Safety Intelligence",
+        "subtitle": "Core risk, incident and observation management"
+      },
+      "operationalSafety": {
+        "title": "Operational Safety",
+        "subtitle": "Permits, inspections, observations, tasks, environmental & compliance"
+      },
+      "assetWorkforce": {
+        "title": "Asset & Workforce",
+        "subtitle": "Equipment and first aid readiness"
+      },
+      "humanCapability": {
+        "title": "Human Capability",
+        "subtitle": "Training programs & certificates"
+      },
+      "knowledgeReports": {
+        "title": "Knowledge & Reports",
+        "subtitle": "Document library and report analytics"
+      },
+      "corporateGovernance": {
+        "title": "Corporate Governance",
+        "subtitle": "Licenses, contracts, workforce & organizational structure"
+      }
+    },
+    "view": "View",
+    "companyHeader": {
+      "systemName": "Safety & Security Management System",
+      "employees": "Employees"
+    },
+    "footerText": "Executive Dashboard generated • {date}",
+    "noData": "No data available",
+    "modules": {
+      "risk": {
+        "title": "Risk Management",
+        "subtitle": "Risks, hazards, controls & JSAs",
+        "chartTitle": "Risk Status",
+        "stats": ["Total Risks", "Open Risks", "In Progress", "Closed Risks"],
+        "chartLabels": ["Open", "In Progress", "Monitored", "Closed"]
+      },
+      "incident": {
+        "title": "Incident Management",
+        "subtitle": "Accidents, near misses & investigations",
+        "chartTitle": "Incident Status",
+        "stats": ["Total Incidents", "Open Incidents", "Under Investigation", "Closed Incidents"],
+        "chartLabels": ["Open", "Under Investigation", "Pending Completion", "Closed"]
+      },
+      "observation": {
+        "title": "Safety Observations",
+        "subtitle": "Safe & unsafe observations",
+        "chartTitle": "Observation Status",
+        "stats": ["Total Observations", "New Observations", "In Progress", "Completed"],
+        "chartLabels": ["New", "In Progress", "Completed", "Closed"]
+      },
+      "training": {
+        "title": "Training Management",
+        "subtitle": "Programs, sessions & certificates",
+        "chartTitle": "Session Status",
+        "stats": ["Total Programs", "Active Programs", "Total Sessions", "Completed Sessions"],
+        "chartLabels": ["Planned", "In Progress", "Completed"]
+      },
+      "equipment": {
+        "title": "Equipment Management",
+        "subtitle": "Assets, inspections & maintenance",
+        "chartTitle": "Equipment Status",
+        "stats": ["Total Equipment", "Ready Equipment", "Needs Maintenance", "Damaged Equipment"],
+        "chartLabels": ["Ready", "Needs Maintenance", "Damaged", "Expired"]
+      },
+      "confinedSpace": {
+        "title": "Confined Space",
+        "subtitle": "Permit tracking & entry management",
+        "chartTitle": "Permit Status",
+        "stats": ["Total Permits", "Active Permits", "Approved Permits", "Completed Permits"],
+        "chartLabels": ["Active", "Approved", "In Progress", "Completed"]
+      },
+      "environmental": {
+        "title": "Environmental Monitoring",
+        "subtitle": "Environmental cases & requirements",
+        "chartTitle": "Requirements Progress",
+        "stats": ["Total Cases", "Open Cases", "In Progress", "Completed Cases"],
+        "chartLabels": ["Open", "In Progress", "Completed", "Approved"]
+      },
+      "firstAid": {
+        "title": "First Aid",
+        "subtitle": "Boxes, items, usages & alerts",
+        "chartTitle": "Box Status",
+        "stats": ["Total Boxes", "Active Boxes", "Inactive Boxes", "Total Items"],
+        "chartLabels": ["Active", "Inactive"]
+      },
+      "evacuation": {
+        "title": "Evacuation Drills",
+        "subtitle": "Drill scheduling & participant tracking",
+        "chartTitle": "Drill Completion",
+        "stats": ["Total Evacuations", "Completed Drills", "Planned Drills", "In Progress"],
+        "chartLabels": ["Completed", "Total"]
+      },
+      "workPermits": {
+        "title": "Work Permits",
+        "subtitle": "Permit lifecycle & approvals",
+        "chartTitle": "Permit Status",
+        "stats": ["Total Permits", "Active Permits", "Pending Permits", "Completed Permits"],
+        "chartLabels": ["Active", "Pending", "Completed"]
+      },
+      "inspection": {
+        "title": "Inspections",
+        "subtitle": "Checklists, findings & compliance",
+        "chartTitle": "Finding Status",
+        "stats": ["Total Inspections", "Total Findings", "Open Findings", "Approved Findings"],
+        "chartLabels": ["Open", "In Progress", "Completed", "Approved"]
+      },
+      "task": {
+        "title": "Task Management",
+        "subtitle": "Task tracking, approval & ratings",
+        "chartTitle": "Tasks by Source",
+        "stats": ["Total Tasks", "In Progress", "Completed", "Overdue Tasks"],
+        "chartLabels": ["Manual", "Inspection", "Audit", "Observation"]
+      },
+      "reports": {
+        "title": "Reports Management",
+        "subtitle": "Generated reports, schedules & KPIs",
+        "chartTitle": "Reports by Type",
+        "stats": ["Total Reports", "Total Schedules", "Active Schedules", "Total KPIs"],
+        "chartLabels": ["Total Reports", "Active Schedules", "KPIs"]
+      },
+      "documentLibrary": {
+        "title": "Document Library",
+        "subtitle": "Documents, categories & storage",
+        "chartTitle": "File Type Distribution",
+        "stats": ["Total Documents", "Categories", "Total Usages", "Storage Size"],
+        "chartLabels": ["PDF", "Word", "Excel", "Images", "Videos"]
+      },
+      "licenses": {
+        "title": "Licenses Management",
+        "subtitle": "Licenses, renewals & compliance",
+        "chartTitle": "",
+        "stats": ["Total Licenses", "Expiring Soon", "Expired Licenses"],
+        "chartLabels": []
+      },
+      "contracts": {
+        "title": "Contracts Management",
+        "subtitle": "Contracts, renewals & obligations",
+        "chartTitle": "",
+        "stats": ["Total Contracts", "Expiring Soon", "Expired Contracts"],
+        "chartLabels": []
+      },
+      "employees": {
+        "title": "Workforce",
+        "subtitle": "Employees & organizational structure",
+        "chartTitle": "",
+        "stats": ["Registered Employees"],
+        "chartLabels": []
+      },
+      "safetyRoles": {
+        "title": "Safety Roles",
+        "subtitle": "Safety organization & assignments",
+        "chartTitle": "",
+        "stats": ["Total Roles", "Active Roles", "Assigned Employees"],
+        "chartLabels": []
+      },
+      "externalEntities": {
+        "title": "External Entities",
+        "subtitle": "Suppliers, partners & stakeholders",
+        "chartTitle": "",
+        "stats": ["External Entities"],
+        "chartLabels": []
+      },
+      "safetyPolicies": {
+        "title": "Safety Policies",
+        "subtitle": "Policies, procedures & compliance",
+        "chartTitle": "",
+        "stats": ["Safety Policies"],
+        "chartLabels": []
+      },
+      "departments": {
+        "title": "Departments",
+        "subtitle": "Organizational units & structure",
+        "chartTitle": "",
+        "stats": ["Departments"],
+        "chartLabels": []
+      },
+      "sites": {
+        "title": "Sites & Facilities",
+        "subtitle": "Branches, factories & facilities",
+        "chartTitle": "",
+        "stats": ["Sites & Facilities"],
+        "chartLabels": []
       }
     }
   },

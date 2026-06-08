@@ -66,8 +66,24 @@ export const CACHE_TAGS = {
   hazardById: (id: string) => `hazard-${id}`,
 
   // ── Statistics ─────────────────────────────────────────────────────────────
-  /** Invalidate: any mutation that changes aggregate counts */
+  /** Invalidate: any mutation that changes aggregate counts (legacy — use per-domain tags) */
   statistics: 'statistics',
+
+  /** Per-domain statistics tags — granular invalidation, one domain at a time */
+  riskStatistics: 'risk-stats',
+  incidentStatistics: 'incident-stats',
+  trainingStatistics: 'training-stats',
+  taskStatistics: 'task-stats',
+  observationStatistics: 'observation-stats',
+  equipmentStatistics: 'equipment-stats',
+  confinedSpaceStatistics: 'confined-space-stats',
+  environmentalStatistics: 'env-stats',
+  firstAidStatistics: 'first-aid-stats',
+  evacuationStatistics: 'evacuation-stats',
+  inspectionStatistics: 'inspection-stats',
+  reportsStatistics: 'reports-stats',
+  documentLibraryStatistics: 'doc-library-stats',
+  auditLogStatistics: 'audit-log-stats',
 
   // ── Lookup / reference data ────────────────────────────────────────────────
   /** Departments list — rarely changes; revalidate on department mutations */
@@ -248,9 +264,6 @@ export const CACHE_TAGS = {
   /** Invalidate: upload, delete of attachments for one equipment */
   equipmentAttachments: (equipmentId: string) => `equipment-attachments-${equipmentId}`,
 
-  /** Invalidate: any mutation that changes equipment aggregate counts */
-  equipmentStatistics: 'equipment-statistics',
-
   // ── Audit domain ────────────────────────────────────────────────────────────
 
   /** Invalidate: create, delete, status change */
@@ -318,9 +331,6 @@ export const CACHE_TAGS = {
 
   /** Invalidate: create, update, delete of confined space permit types */
   confinedSpacePermitTypes: 'confined-space-permit-types',
-
-  /** Invalidate: any mutation that changes confined space aggregate counts */
-  confinedSpaceStatistics: 'confined-space-statistics',
 
   // ── Work Permits domain ───────────────────────────────────────────────────
   //

@@ -20,17 +20,18 @@ export const MENU_COLORS = {
 const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>): VerticalMenuDataType[] => {
   return [
     {
-      label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
-      href: '/dashboards/dashboard',
-      icon: 'ri-home-smile-line',
-      color: MENU_COLORS.cyan,
+      label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
+      href: '/dashboards/executive',
+      icon: 'ri-bar-chart-box-line',
+      color: MENU_COLORS.purple,
+      permissionKey: 'Dashboard.View',
       exactMatch: false,
-      activeUrls: ['/dashboards/dashboard']
+      activeUrls: ['/dashboards/executive']
     },
     {
-      label: (dictionary['landing'] as any)?.hero.title || 'System Global Statistics',
+      label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
       href: '/dashboards/landing',
-      icon: 'ri-shield-flash-line',
+      icon: 'ri-home-smile-line',
       color: MENU_COLORS.cyan,
       exactMatch: false,
       activeUrls: ['/dashboards/landing']

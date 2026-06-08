@@ -58,6 +58,7 @@ const ROUTE_TITLES: [string, string, string][] = [
   // Dashboards
   ['dashboards/dashboard', 'Company Dashboard', 'لوحة التحكم الرئيسية'],
   ['dashboards/landing', 'Home', 'الرئيسية'],
+  ['dashboards/executive', 'Executive Dashboard', 'لوحة التنفيذيين'],
 
   // Observation
   ['observation/dashboard', 'Observation Dashboard', 'لوحة تحكم الرصد'],

@@ -308,8 +308,8 @@ const ModuleCard = ({
         </Box>
         {bars && bars.length > 0 && (
           <Box sx={{ mb: 2.5, pt: 1 }}>
-            {bars.map(b => (
-              <PBar key={b.label} label={b.label} value={b.value} total={b.total} color={b.color} />
+            {bars.map((b, i) => (
+              <PBar key={`${b.label}-${i}`} label={b.label} value={b.value} total={b.total} color={b.color} />
             ))}
           </Box>
         )}
@@ -835,8 +835,8 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               color='#008FFB'
               gradient='linear-gradient(135deg,#008FFB,#4DB8FF)'
               href={`/${lang}/confined-space/dashboard`}
-              status={n(s.confinedSpace?.expiredPermits) > 0 ? 'warning' : 'healthy'}
-              statusLabel={getStatusLabel(n(s.confinedSpace?.expiredPermits) > 0 ? 'warning' : 'healthy')}
+              status={n(s.confinedSpace?.totalPermits) > n(s.confinedSpace?.completedPermits) ? 'warning' : 'healthy'}
+              statusLabel={getStatusLabel(n(s.confinedSpace?.totalPermits) > n(s.confinedSpace?.completedPermits) ? 'warning' : 'healthy')}
               openDashboardLabel={openDashboardLabel}
               mainValue={n(s.confinedSpace?.totalPermits)}
               mainLabel={tm.confinedSpace?.mainLabel ?? 'Total Permits'}
@@ -847,8 +847,8 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                   color: '#00E396'
                 },
                 {
-                  label: tm.confinedSpace?.kpis?.pendingPermits ?? 'Pending Permits',
-                  value: n(s.confinedSpace?.pendingPermits),
+                  label: tm.confinedSpace?.kpis?.pendingPermits ?? 'Approved Permits',
+                  value: n(s.confinedSpace?.approvedPermits),
                   color: '#FEB019'
                 },
                 {
@@ -857,13 +857,9 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                   color: '#008FFB'
                 },
                 {
-                  label: tm.confinedSpace?.kpis?.expiredPermits ?? 'Expired Permits',
-                  value: n(s.confinedSpace?.expiredPermits),
+                  label: tm.confinedSpace?.kpis?.expiredPermits ?? 'Closed Permits',
+                  value: n(s.confinedSpace?.closedPermits),
                   color: '#FF4560'
-                },
-                {
-                  label: tm.confinedSpace?.kpis?.totalEntries ?? 'Total Entries',
-                  value: n(s.confinedSpace?.totalEntries)
                 }
               ]}
               bars={[
@@ -884,39 +880,47 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               color='#FEB019'
               gradient='linear-gradient(135deg,#FEB019,#FFD166)'
               href={`/${lang}/evacuation/dashboard`}
-              status={n(s.evacuation?.pendingDrills) > 3 ? 'warning' : 'healthy'}
-              statusLabel={getStatusLabel(n(s.evacuation?.pendingDrills) > 3 ? 'warning' : 'healthy')}
+              status={n(s.evacuation?.planned) > 3 ? 'warning' : 'healthy'}
+              statusLabel={getStatusLabel(n(s.evacuation?.planned) > 3 ? 'warning' : 'healthy')}
               openDashboardLabel={openDashboardLabel}
-              mainValue={n(s.evacuation?.totalDrills)}
-              mainLabel={tm.evacuationDrills?.mainLabel ?? 'Total Drills'}
+              mainValue={n(s.evacuation?.totalEvacuations)}
+              mainLabel={tm.evacuationDrills?.mainLabel ?? 'Total Evacuations'}
               kpis={[
                 {
-                  label: tm.evacuationDrills?.kpis?.completedDrills ?? 'Completed Drills',
-                  value: n(s.evacuation?.completedDrills),
+                  label: tm.evacuationDrills?.kpis?.completedDrills ?? 'Completed',
+                  value: n(s.evacuation?.completed),
                   color: '#00E396'
                 },
                 {
-                  label: tm.evacuationDrills?.kpis?.pendingDrills ?? 'Pending Drills',
-                  value: n(s.evacuation?.pendingDrills),
-                  color: '#FF4560'
+                  label: tm.evacuationDrills?.kpis?.pendingDrills ?? 'Planned',
+                  value: n(s.evacuation?.planned),
+                  color: '#FEB019'
                 },
                 {
-                  label: tm.evacuationDrills?.kpis?.totalParticipants ?? 'Total Participants',
-                  value: n(s.evacuation?.totalParticipants)
+                  label: tm.evacuationDrills?.kpis?.totalParticipants ?? 'Total Drills',
+                  value: n(s.evacuation?.drills),
+                  color: '#008FFB'
                 },
                 {
                   label: tm.evacuationDrills?.kpis?.avgEvacuationTime ?? 'Avg Evacuation Time',
                   value: (tm.evacuationDrills?.kpis?.minutes ?? '{value} min').replace(
                     '{value}',
-                    String(n(s.evacuation?.averageEvacuationTime))
-                  )
+                    String(n(s.evacuation?.averageEvacuationTimeMinutes))
+                  ),
+                  color: '#775DD0'
                 }
               ]}
               bars={[
                 {
                   label: tm.evacuationDrills?.bars?.drillCompletionRate ?? 'Drill Completion Rate',
-                  value: n(s.evacuation?.completedDrills),
-                  total: n(s.evacuation?.totalDrills) || 1,
+                  value: n(s.evacuation?.completed),
+                  total: n(s.evacuation?.totalEvacuations) || 1,
+                  color: '#00E396'
+                },
+                {
+                  label: tm.evacuationDrills?.bars?.drillCompletionRate ?? 'Drill Completion Rate',
+                  value: n(s.evacuation?.completed),
+                  total: n(s.evacuation?.totalEvacuations) || 1,
                   color: '#FEB019'
                 }
               ]}
@@ -1056,44 +1060,44 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               color='#00B8A9'
               gradient='linear-gradient(135deg,#00B8A9,#2DD4BF)'
               href={`/${lang}/equipment/dashboard`}
-              status={n(s.equipment?.outOfService) > 0 ? 'warning' : 'healthy'}
-              statusLabel={getStatusLabel(n(s.equipment?.outOfService) > 0 ? 'warning' : 'healthy')}
+              status={n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount) > 0 ? 'warning' : 'healthy'}
+              statusLabel={getStatusLabel(n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount) > 0 ? 'warning' : 'healthy')}
               openDashboardLabel={openDashboardLabel}
-              mainValue={n(s.equipment?.totalEquipment)}
+              mainValue={n(s.equipment?.totalEquipments)}
               mainLabel={tm.equipmentManagement?.mainLabel ?? 'Total Equipment'}
               kpis={[
                 {
                   label: tm.equipmentManagement?.kpis?.activeEquipment ?? 'Active Equipment',
-                  value: n(s.equipment?.activeEquipment),
+                  value: n(s.equipment?.readyCount),
                   color: '#00E396'
                 },
                 {
                   label: tm.equipmentManagement?.kpis?.underMaintenance ?? 'Under Maintenance',
-                  value: n(s.equipment?.underMaintenance),
+                  value: n(s.equipment?.needsMaintenanceCount),
                   color: '#FEB019'
                 },
                 {
                   label: tm.equipmentManagement?.kpis?.outOfService ?? 'Out of Service',
-                  value: n(s.equipment?.outOfService),
+                  value: n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount),
                   color: '#FF4560'
                 },
                 {
                   label: tm.equipmentManagement?.kpis?.maintenanceDue ?? 'Maintenance Due',
-                  value: n(s.equipment?.maintenanceDue),
+                  value: n(s.equipment?.overdueCalibrations) + n(s.equipment?.upcomingPpms),
                   color: '#FF4560'
                 }
               ]}
               bars={[
                 {
                   label: tm.equipmentManagement?.bars?.activeRate ?? 'Active Rate',
-                  value: n(s.equipment?.activeEquipment),
-                  total: n(s.equipment?.totalEquipment) || 1,
+                  value: n(s.equipment?.readyCount),
+                  total: n(s.equipment?.totalEquipments) || 1,
                   color: '#00E396'
                 },
                 {
                   label: tm.equipmentManagement?.bars?.maintenanceCompliance ?? 'Maintenance Compliance',
-                  value: n(s.equipment?.totalEquipment) - n(s.equipment?.maintenanceDue),
-                  total: n(s.equipment?.totalEquipment) || 1,
+                  value: n(s.equipment?.totalEquipments) - (n(s.equipment?.overdueCalibrations) + n(s.equipment?.upcomingPpms)),
+                  total: n(s.equipment?.totalEquipments) || 1,
                   color: '#008FFB'
                 }
               ]}
@@ -1292,13 +1296,13 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               mainLabel={tm.reportsManagement?.mainLabel ?? 'Total Reports'}
               kpis={[
                 {
-                  label: tm.reportsManagement?.kpis?.generatedThisMonth ?? 'Generated This Month',
-                  value: n(s.reports?.generatedThisMonth),
+                  label: tm.reportsManagement?.kpis?.generatedThisMonth ?? 'Active Schedules',
+                  value: n(s.reports?.activeSchedules),
                   color: '#00E396'
                 },
                 {
-                  label: tm.reportsManagement?.kpis?.scheduledReports ?? 'Scheduled Reports',
-                  value: n(s.reports?.scheduledReports),
+                  label: tm.reportsManagement?.kpis?.scheduledReports ?? 'Total Schedules',
+                  value: n(s.reports?.totalSchedules),
                   color: '#775DD0'
                 }
               ]}
