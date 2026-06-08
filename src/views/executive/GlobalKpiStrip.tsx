@@ -85,7 +85,7 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
     n(s.observation?.newCount) +
     n(s.inspection?.thisMonthInspections)
 
-  const totalModules = 13
+  const totalModules = 14
   const onlineModules = [
     s.risk,
     s.incident,
@@ -98,7 +98,9 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
     s.firstAid,
     s.evacuation,
     s.inspection,
-    s.documentLibrary
+    s.documentLibrary,
+    s.reports,
+    s.workPermits
   ].filter(Boolean).length
 
   const overdueTotal = n(s.task?.overdueCount) + n(s.incident?.overdueTasks)

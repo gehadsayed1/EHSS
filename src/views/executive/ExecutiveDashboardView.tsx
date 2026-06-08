@@ -27,25 +27,33 @@ const MODULE_GROUPS = [
     titleKey: 'safetyIntelligence',
     icon: 'ri-shield-flash-line',
     color: '#FF4560',
-    modules: ['risk', 'incident', 'observation']
+    modules: ['risk', 'incident']
   },
   {
     titleKey: 'operationalSafety',
     icon: 'ri-building-line',
     color: '#FEB019',
-    modules: ['confinedSpace', 'evacuation', 'inspection']
+    modules: [
+      'confinedSpace',
+      'evacuation',
+      'inspection',
+      'workPermits',
+      'observation',
+      'task',
+      'environmental'
+    ]
   },
   {
     titleKey: 'assetWorkforce',
     icon: 'ri-tools-line',
     color: '#00B8A9',
-    modules: ['equipment', 'environmental', 'firstAid']
+    modules: ['equipment', 'firstAid']
   },
   {
     titleKey: 'humanCapability',
     icon: 'ri-government-line',
     color: '#008FFB',
-    modules: ['training', 'task']
+    modules: ['training']
   },
   {
     titleKey: 'knowledgeReports',
@@ -131,7 +139,8 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang }: Props) => 
     evacuation: s.evacuation,
     inspection: s.inspection,
     reports: s.reports,
-    documentLibrary: s.documentLibrary
+    documentLibrary: s.documentLibrary,
+    workPermits: s.workPermits
   }
 
   const governanceDataMap: Record<string, unknown | null> = {

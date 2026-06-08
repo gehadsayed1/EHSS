@@ -4626,15 +4626,15 @@
       },
       "operationalSafety": {
         "title": "Operational Safety",
-        "subtitle": "Permits, drills, inspections and compliance"
+        "subtitle": "Permits, inspections, observations, tasks, environmental & compliance"
       },
       "assetWorkforce": {
         "title": "Asset & Workforce",
-        "subtitle": "Equipment, environmental cases and first aid readiness"
+        "subtitle": "Equipment and first aid readiness"
       },
       "humanCapability": {
-        "title": "Human Capability & Governance",
-        "subtitle": "Training, tasks, and capability development"
+        "title": "Human Capability",
+        "subtitle": "Training programs & certificates"
       },
       "knowledgeReports": {
         "title": "Knowledge & Reports",

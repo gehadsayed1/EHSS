@@ -237,6 +237,25 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     linkLabel: 'Inspections'
   },
 
+  // ── Work Permits — donut: status breakdown ──────────────────────────────
+  // Backend returns counts by status via /Permits/paged with status filter
+  {
+    key: 'workPermits',
+    title: 'Work Permits',
+    subtitle: 'Permit lifecycle & approvals',
+    icon: 'ri-file-shield-2-line',
+    color: '#008FFB',
+    gradient: 'linear-gradient(135deg,#008FFB,#4DB8FF)',
+    href: '/operations-safety/work-permits',
+    statKeys: ['totalPermits', 'activePermits', 'pendingPermits', 'completedPermits'],
+    statLabels: ['Total', 'Active', 'Pending', 'Completed'],
+    chartKind: 'donut',
+    chartTitle: 'Permit Status',
+    chartSeriesKeys: ['activePermits', 'pendingPermits', 'completedPermits'],
+    chartLabels: ['Active', 'Pending', 'Completed'],
+    linkLabel: 'Work Permits'
+  },
+
   // ── Reports — bar: summary counts ────────────────────────────────────────
   // Landing uses: totalReports, totalSchedules, activeSchedules
   {
