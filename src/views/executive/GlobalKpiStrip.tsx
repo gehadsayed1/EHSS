@@ -27,6 +27,7 @@ const SvgRadial = ({ pct, color }: { pct: number; color: string }) => {
   const r = 22
   const circ = Math.PI * r // half circumference (180° arc)
   const filled = (safe / 100) * circ
+
   const cx = 28,
     cy = 28
 
@@ -63,8 +64,10 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const d = useDictionary()
+
   const gk =
     ((d['executiveDashboard'] as Record<string, unknown>)?.globalKpis as Record<string, string> | undefined) ?? {}
+
   const s = stats
 
   const totalRecords =
@@ -85,7 +88,8 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
     n(s.observation?.newCount) +
     n(s.inspection?.thisMonthInspections)
 
-  const totalModules = 14
+  const totalModules = 13
+
   const onlineModules = [
     s.risk,
     s.incident,
@@ -99,8 +103,7 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
     s.evacuation,
     s.inspection,
     s.documentLibrary,
-    s.reports,
-    s.workPermits
+    s.reports
   ].filter(Boolean).length
 
   const overdueTotal = n(s.task?.overdueCount) + n(s.incident?.overdueTasks)

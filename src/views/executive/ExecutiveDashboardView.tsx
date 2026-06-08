@@ -8,6 +8,7 @@ import Divider from '@mui/material/Divider'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import type { CompanyInfo, CompanyGovernanceStatistics } from '@/server/queries/companyQueries'
+import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 import CompanyHeader from './CompanyHeader'
 import HealthScoreBanner from './HealthScoreBanner'
 import GlobalKpiStrip from './GlobalKpiStrip'
@@ -20,6 +21,7 @@ interface Props {
   company: CompanyInfo | null
   governance: CompanyGovernanceStatistics | null
   lang: string
+  myTasks: TaskListItemDTO[]
 }
 
 const MODULE_GROUPS = [
@@ -37,7 +39,6 @@ const MODULE_GROUPS = [
       'confinedSpace',
       'evacuation',
       'inspection',
-      'workPermits',
       'observation',
       'task',
       'environmental'
@@ -119,7 +120,7 @@ const SectionStrip = ({
   </Box>
 )
 
-const ExecutiveDashboardView = ({ stats, company, governance, lang }: Props) => {
+const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks }: Props) => {
   const dictionary = useDictionary()
   const ed = dictionary['executiveDashboard']
   const sections = ed?.sections ?? {}
@@ -139,8 +140,7 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang }: Props) => 
     evacuation: s.evacuation,
     inspection: s.inspection,
     reports: s.reports,
-    documentLibrary: s.documentLibrary,
-    workPermits: s.workPermits
+    documentLibrary: s.documentLibrary
   }
 
   const governanceDataMap: Record<string, unknown | null> = {
@@ -160,6 +160,7 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang }: Props) => 
   ) => {
     const sec = (sections as Record<string, { title?: string; subtitle?: string }>)[group.titleKey] ?? {}
     const available = group.modules.filter(m => dataMap[m] != null)
+
     if (available.length === 0) return null
 
     return (
@@ -173,8 +174,10 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang }: Props) => 
         <Grid container spacing={2.5}>
           {available.map(modKey => {
             const config = MODULE_CONFIGS.find(m => m.key === modKey)
+
             if (!config) return null
-            return (
+            
+return (
               <Grid key={modKey} size={{ xs: 12, sm: 6, lg: 6, xl: 4 }}>
                 <ExecutiveModuleSection
                   config={config}
@@ -216,7 +219,7 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang }: Props) => 
         />
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MyTasksWidget lang={lang} />
+            <MyTasksWidget lang={lang} tasks={myTasks} />
           </Grid>
         </Grid>
       </Box>

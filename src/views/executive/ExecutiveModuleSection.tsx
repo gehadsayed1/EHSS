@@ -185,22 +185,30 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
   ]
 
   // ── Stat pills ──────────────────────────────────────────────────────────
+  const rawPillValues = config.statKeys.slice(0, 4).map((key) =>
+    key === 'totalStorageSizeFormatted'
+      ? typeof data[key] === 'string'
+        ? (data[key] as string)
+        : String(data[key] ?? '–')
+      : n(data[key])
+  )
+  // Override first pill with sum of breakdown for visual consistency
+  const breakdownNumeric = rawPillValues.slice(1).every((v) => typeof v === 'number')
+  if (breakdownNumeric && rawPillValues.length >= 4) {
+    rawPillValues[0] = (rawPillValues.slice(1) as number[]).reduce((a, b) => a + b, 0)
+  }
   const pills = config.statKeys.slice(0, 4).map((key, i) => ({
     label: (Array.isArray(mod.stats) ? (mod.stats as string[])[i] : undefined) ?? config.statLabels[i] ?? key,
-    value:
-      key === 'totalStorageSizeFormatted'
-        ? typeof data[key] === 'string'
-          ? (data[key] as string)
-          : String(data[key] ?? '–')
-        : n(data[key]),
+    value: rawPillValues[i],
     icon: getStatIcon(key),
     color: PALETTE[i % PALETTE.length]
   }))
 
   // ── Completion chip ─────────────────────────────────────────────────────
-  const mainTotal = n(data[config.statKeys[0]])
-  const mainDone = n(data[config.statKeys[2]] ?? data[config.statKeys[3]])
-  const cpct = safePct(mainDone, mainTotal)
+  // Uses the sum-computed first pill (total) and the last pill (closed/completed)
+  const chipTotal = typeof rawPillValues[0] === 'number' ? rawPillValues[0] : 0
+  const chipDone = typeof rawPillValues[rawPillValues.length - 1] === 'number' ? (rawPillValues[rawPillValues.length - 1] as number) : 0
+  const cpct = safePct(chipDone, chipTotal)
   const chipColor = cpct >= 75 ? '#00E396' : cpct >= 50 ? '#FEB019' : '#FF4560'
   const moduleHref = `/${lang}${config.href}`
 
@@ -284,8 +292,8 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
-            {mainTotal > 0 && (
-              <Tooltip title={`${mainDone.toLocaleString()} / ${mainTotal.toLocaleString()}`} placement='top'>
+            {chipTotal > 0 && (
+              <Tooltip title={`${chipDone.toLocaleString()} / ${chipTotal.toLocaleString()}`} placement='top'>
                 <Chip
                   label={`${cpct}%`}
                   size='small'
@@ -355,6 +363,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
                     colors={chartColors}
                     height={220}
                     centerLabel={chartTitle}
+                    lang={lang}
                   />
                 </Box>
               </ChartContainer>
@@ -372,6 +381,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
                     colors={chartColors}
                     horizontal
                     height={Math.max(160, chartLabels.length * 38)}
+                    lang={lang}
                   />
                 </Box>
               </ChartContainer>
@@ -379,7 +389,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
               <ChartContainer title={chartTitle} color={config.color} isDark={isDark} minH={220}>
                 {/* GaugeChart receives the module's own colour — no semantic override */}
                 <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-                  <GaugeChart value={gaugeVal} total={gaugeTot} label={chartTitle} color={config.color} height={200} />
+                  <GaugeChart value={gaugeVal} total={gaugeTot} label={chartTitle} color={config.color} height={200} lang={lang} />
                 </Box>
               </ChartContainer>
             ) : null}

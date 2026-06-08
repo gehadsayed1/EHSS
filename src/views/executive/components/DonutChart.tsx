@@ -10,15 +10,24 @@ interface DonutChartProps {
   colors: string[]
   height?: number
   centerLabel?: string
+  lang?: string
 }
 
 const safe = (v: unknown, d = 0): number => (typeof v === 'number' && !Number.isNaN(v) && isFinite(v) ? v : d)
 
-const DonutChart = ({ series = [], labels = [], colors = [], height = 210, centerLabel }: DonutChartProps) => {
+const DonutChart = ({
+  series = [],
+  labels = [],
+  colors = [],
+  height = 210,
+  centerLabel,
+  lang = 'en'
+}: DonutChartProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const textPrimary = theme.palette.text.primary
   const textSecondary = theme.palette.text.secondary
+  const isRtl = lang === 'ar'
 
   const hasData = series.some(v => safe(v) > 0)
 
@@ -46,7 +55,13 @@ const DonutChart = ({ series = [], labels = [], colors = [], height = 210, cente
   const arcs = series.map((val, i) => {
     const pct = total > 0 ? safe(val) / total : 0
     const dash = pct * circumference
-    const seg = { dash, offset, color: safeColors[i] || safeColors[0] || '#008FFB', label: safeLabels[i] || '', val: safe(val) }
+    const seg = {
+      dash,
+      offset,
+      color: safeColors[i] || safeColors[0] || '#008FFB',
+      label: safeLabels[i] || '',
+      val: safe(val)
+    }
     offset += dash
     return seg
   })
@@ -54,26 +69,52 @@ const DonutChart = ({ series = [], labels = [], colors = [], height = 210, cente
   const legendItems = arcs.filter(a => a.val > 0)
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%' }}>
-      <Box sx={{ position: 'relative', width: 200, height: 200, flexShrink: 0 }}>
-        <svg width={200} height={200} viewBox='0 0 200 200'>
-          <circle cx={cx} cy={cy} r={r} fill='none' stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'} strokeWidth={strokeW} />
-          {arcs.filter(a => a.dash > 0).map((seg, i) => (
-            <circle
-              key={i}
-              cx={cx}
-              cy={cy}
-              r={r}
-              fill='none'
-              stroke={seg.color}
-              strokeWidth={strokeW}
-              strokeDasharray={`${seg.dash} ${circumference - seg.dash}`}
-              strokeDashoffset={-seg.offset}
-              strokeLinecap='butt'
-              transform={`rotate(-90 ${cx} ${cy})`}
-              style={{ transition: 'stroke-dasharray 0.6s ease' }}
-            />
-          ))}
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        height: '100%',
+        width: '100%',
+        maxWidth: 320,
+        mx: 'auto'
+      }}
+    >
+      <Box
+        sx={{
+          position: 'relative',
+          width: { xs: 160, sm: 200 },
+          height: { xs: 160, sm: 200 },
+          flexShrink: 0
+        }}
+      >
+        <svg width='100%' height='100%' viewBox='0 0 200 200' preserveAspectRatio='xMidYMid meet'>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill='none'
+            stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}
+            strokeWidth={strokeW}
+          />
+          {arcs
+            .filter(a => a.dash > 0)
+            .map((seg, i) => (
+              <circle
+                key={i}
+                cx={cx}
+                cy={cy}
+                r={r}
+                fill='none'
+                stroke={seg.color}
+                strokeWidth={strokeW}
+                strokeDasharray={`${seg.dash} ${circumference - seg.dash}`}
+                strokeDashoffset={-seg.offset}
+                strokeLinecap='butt'
+                transform={`rotate(-90 ${cx} ${cy})`}
+                style={{ transition: 'stroke-dasharray 0.6s ease' }}
+              />
+            ))}
         </svg>
         <Box
           sx={{
@@ -96,14 +137,40 @@ const DonutChart = ({ series = [], labels = [], colors = [], height = 210, cente
           </Typography>
         </Box>
       </Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, mt: 0.5, px: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          gap: 0.75,
+          mt: 0.5,
+          px: 1,
+          width: '100%',
+          flexDirection: isRtl ? 'row-reverse' : 'row'
+        }}
+      >
         {legendItems.map((item, i) => (
-          <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Box
+            key={i}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.4,
+              maxWidth: '45%',
+              overflow: 'hidden'
+            }}
+          >
             <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: item.color, flexShrink: 0 }} />
-            <Typography variant='caption' fontSize='0.65rem' fontWeight={600} sx={{ color: textSecondary }}>
+            <Typography
+              variant='caption'
+              fontSize='0.65rem'
+              fontWeight={600}
+              noWrap
+              sx={{ color: textSecondary, maxWidth: 80, textOverflow: 'ellipsis' }}
+            >
               {item.label}
             </Typography>
-            <Typography variant='caption' fontSize='0.65rem' fontWeight={800} sx={{ color: textPrimary }}>
+            <Typography variant='caption' fontSize='0.65rem' fontWeight={800} sx={{ color: textPrimary, flexShrink: 0 }}>
               {item.val.toLocaleString()}
             </Typography>
           </Box>

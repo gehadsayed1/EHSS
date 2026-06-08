@@ -8,12 +8,15 @@ export interface ModuleConfigEntry {
   color: string
   gradient: string
   href: string
+
   /** Up to 4 stat pill field keys — exact API field names */
   statKeys: string[]
   statLabels: string[]
+
   /** Single chart */
   chartKind: ChartKind
   chartTitle: string
+
   /** For donut/bar: the values to chart.  For gauge: [valueKey, totalKey] */
   chartSeriesKeys: string[]
   chartLabels: string[]
@@ -35,8 +38,8 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#FF4560',
     gradient: 'linear-gradient(135deg,#FF4560,#FF7B8A)',
     href: '/risk-management/statistics',
-    statKeys: ['totalRisks', 'openRisks', 'closedRisks', 'highRisks'],
-    statLabels: ['Total', 'Open', 'Closed', 'High'],
+    statKeys: ['totalRisks', 'openRisks', 'inProgressRisks', 'closedRisks'],
+    statLabels: ['Total', 'Open', 'In Progress', 'Closed'],
     chartKind: 'donut',
     chartTitle: 'Risk Level Distribution',
     chartSeriesKeys: ['veryHighRisks', 'highRisks', 'mediumRisks', 'lowRisks'],
@@ -73,10 +76,11 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#008FFB',
     gradient: 'linear-gradient(135deg,#008FFB,#4DB8FF)',
     href: '/task/dashboard',
-    statKeys: ['totalTasks', 'inProgressCount', 'completedCount', 'overdueCount'],
-    statLabels: ['Total', 'In Progress', 'Completed', 'Overdue'],
+    statKeys: ['totalTasks', 'inProgressCount', 'approvedCount', 'overdueCount'],
+    statLabels: ['Total', 'In Progress', 'Approved', 'Overdue'],
     chartKind: 'gauge',
     chartTitle: 'Completion Rate',
+
     // [value, total] — completedCount / totalTasks
     chartSeriesKeys: ['completedCount', 'totalTasks'],
     chartLabels: ['Completed', 'Total'],
@@ -93,8 +97,8 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#775DD0',
     gradient: 'linear-gradient(135deg,#775DD0,#A78BFA)',
     href: '/observation/dashboard',
-    statKeys: ['totalObservations', 'newCount', 'completedCount', 'overdueCount'],
-    statLabels: ['Total', 'New', 'Completed', 'Overdue'],
+    statKeys: ['totalObservations', 'newCount', 'inProgressCount', 'completedCount'],
+    statLabels: ['Total', 'New', 'In Progress', 'Completed'],
     chartKind: 'donut',
     chartTitle: 'Observation Status',
     chartSeriesKeys: ['newCount', 'inProgressCount', 'completedCount', 'closedCount'],
@@ -150,8 +154,8 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#8C57FF',
     gradient: 'linear-gradient(135deg,#8C57FF,#B088FF)',
     href: '/confined-space/dashboard',
-    statKeys: ['totalPermits', 'activePermits', 'completedPermits', 'totalWorkers'],
-    statLabels: ['Total', 'Active', 'Completed', 'Workers'],
+    statKeys: ['totalPermits', 'activePermits', 'approvedPermits', 'completedPermits'],
+    statLabels: ['Total', 'Active', 'Approved', 'Completed'],
     chartKind: 'donut',
     chartTitle: 'Permit Status',
     chartSeriesKeys: ['activePermits', 'approvedPermits', 'inProgressPermits', 'completedPermits'],
@@ -192,6 +196,7 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     statLabels: ['Total Boxes', 'Active', 'Expired Items', 'Alerts'],
     chartKind: 'gauge',
     chartTitle: 'Box Active Rate',
+
     // [value, total]
     chartSeriesKeys: ['activeBoxes', 'totalBoxes'],
     chartLabels: ['Active', 'Total'],
@@ -212,6 +217,7 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     statLabels: ['Total', 'Completed', 'Planned', 'Drills'],
     chartKind: 'gauge',
     chartTitle: 'Drill Completion Rate',
+
     // [value, total]
     chartSeriesKeys: ['completed', 'totalEvacuations'],
     chartLabels: ['Completed', 'Total'],
@@ -235,25 +241,6 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     chartSeriesKeys: ['openFindings', 'inProgressFindings', 'completedFindings', 'approvedFindings'],
     chartLabels: ['Open', 'In Progress', 'Completed', 'Approved'],
     linkLabel: 'Inspections'
-  },
-
-  // ── Work Permits — donut: status breakdown ──────────────────────────────
-  // Backend returns counts by status via /Permits/paged with status filter
-  {
-    key: 'workPermits',
-    title: 'Work Permits',
-    subtitle: 'Permit lifecycle & approvals',
-    icon: 'ri-file-shield-2-line',
-    color: '#008FFB',
-    gradient: 'linear-gradient(135deg,#008FFB,#4DB8FF)',
-    href: '/operations-safety/work-permits',
-    statKeys: ['totalPermits', 'activePermits', 'pendingPermits', 'completedPermits'],
-    statLabels: ['Total', 'Active', 'Pending', 'Completed'],
-    chartKind: 'donut',
-    chartTitle: 'Permit Status',
-    chartSeriesKeys: ['activePermits', 'pendingPermits', 'completedPermits'],
-    chartLabels: ['Active', 'Pending', 'Completed'],
-    linkLabel: 'Work Permits'
   },
 
   // ── Reports — bar: summary counts ────────────────────────────────────────
@@ -285,11 +272,13 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#1E88E5',
     gradient: 'linear-gradient(135deg,#1E88E5,#64B5F6)',
     href: '/document-library/dashboard',
+
     // totalStorageSizeFormatted is a string — handled specially in the component
     statKeys: ['totalDocuments', 'totalCategories', 'totalUsages', 'totalStorageSizeFormatted'],
     statLabels: ['Documents', 'Categories', 'Usages', 'Storage'],
     chartKind: 'bar',
     chartTitle: 'File Type Distribution',
+
     // Exact field names from LibraryStatistics (documentLibraryTypes.ts)
     chartSeriesKeys: ['pdfCount', 'wordCount', 'excelCount', 'imagesCount', 'videosCount', 'otherCount'],
     chartLabels: ['PDF', 'Word', 'Excel', 'Images', 'Videos', 'Other'],
@@ -483,5 +472,6 @@ export function getStatIcon(statKey: string): string {
   if (/absent/i.test(statKey)) return 'ri-user-unfollow-line'
   if (/compliant/i.test(statKey)) return 'ri-shield-check-line'
   if (/plan/i.test(statKey)) return 'ri-calendar-event-line'
-  return 'ri-bar-chart-line'
+  
+return 'ri-bar-chart-line'
 }

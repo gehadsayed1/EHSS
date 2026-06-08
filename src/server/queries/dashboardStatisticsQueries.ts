@@ -145,17 +145,6 @@ export interface TaskStatistics {
   [key: string]: unknown
 }
 
-export interface WorkPermitStatistics {
-  totalPermits: number
-  draftPermits: number
-  pendingPermits: number
-  approvedPermits: number
-  activePermits: number
-  completedPermits: number
-  closedPermits: number
-  [key: string]: unknown
-}
-
 export interface InspectionStatistics {
   totalInspections: number
   openInspections: number
@@ -196,49 +185,17 @@ export interface AllDashboardStatistics {
   training: TrainingStatistics | null
   documentLibrary: LibraryStatistics | null
   inspection: InspectionStatistics | null
-  workPermits: WorkPermitStatistics | null
 }
 
 const REVALIDATE = 120
-const TAGS = [CACHE_TAGS.statistics]
 
-async function safeFetch<T>(path: string): Promise<T | null> {
+async function safeFetch<T>(path: string, tag: string): Promise<T | null> {
   try {
     return await serverFetch<T>(path, {
-      next: { revalidate: REVALIDATE, tags: TAGS }
+      next: { revalidate: REVALIDATE, tags: [tag] }
     })
   } catch {
     return null
-  }
-}
-
-/**
- * Fetches work permit counts by status via /Permits/paged with status filter.
- * Partial failures are tolerated — each status resolves independently.
- */
-async function fetchWorkPermitStatistics(): Promise<WorkPermitStatistics | null> {
-  // Use the status-filtered paged endpoint — each returns totalCount for that status
-  // Status values: 1=Draft, 2=Pending, 3=Approved, 4=InProgress, 5=Completed, 6=Closed
-  const [total, draft, pending, approved, active, completed, closed] = await Promise.all([
-    safeFetch<{ totalCount: number }>('/Permits/paged?Page=1&PageSize=1'),
-    safeFetch<{ totalCount: number }>('/Permits/paged?Page=1&PageSize=1&status=1'),
-    safeFetch<{ totalCount: number }>('/Permits/paged?Page=1&PageSize=1&status=2'),
-    safeFetch<{ totalCount: number }>('/Permits/paged?Page=1&PageSize=1&status=3'),
-    safeFetch<{ totalCount: number }>('/Permits/paged?Page=1&PageSize=1&status=4'),
-    safeFetch<{ totalCount: number }>('/Permits/paged?Page=1&PageSize=1&status=5'),
-    safeFetch<{ totalCount: number }>('/Permits/paged?Page=1&PageSize=1&status=6')
-  ])
-
-  if (!total) return null
-
-  return {
-    totalPermits: total.totalCount,
-    draftPermits: draft?.totalCount ?? 0,
-    pendingPermits: pending?.totalCount ?? 0,
-    approvedPermits: approved?.totalCount ?? 0,
-    activePermits: active?.totalCount ?? 0,
-    completedPermits: completed?.totalCount ?? 0,
-    closedPermits: closed?.totalCount ?? 0
   }
 }
 
@@ -257,24 +214,22 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     task,
     training,
     documentLibrary,
-    inspection,
-    workPermits
+    inspection
   ] = await Promise.all([
-    safeFetch<RiskStatisticsResponse>('/Risk/statistics'),
-    safeFetch<IncidentStatistics>('/Incident/statistics'),
-    safeFetch<ConfinedSpaceStatistics>('/ConfinedSpace/statistics'),
-    safeFetch<EvacuationStatistics>('/Evacuation/statistics'),
-    safeFetch<EquipmentStatistics>('/Equipment/statistics'),
-    safeFetch<FirstAidStatistics>('/FirstAid/statistics'),
-    safeFetch<EnvironmentalStatistics>('/Environmental/statistics'),
-    safeFetch<ObservationStatistics>('/Observation/statistics'),
-    safeFetch<AuditLogStatistics>('/AuditLogs/statistics'),
-    safeFetch<ReportsStatistics>('/Reports/statistics'),
-    safeFetch<TaskStatistics>('/Task/statistics'),
-    safeFetch<TrainingStatistics>('/Training/statistics'),
-    safeFetch<LibraryStatistics>('/DocumentLibrary/statistics'),
-    safeFetch<InspectionStatistics>('/Inspections/statistics'),
-    fetchWorkPermitStatistics()
+    safeFetch<RiskStatisticsResponse>('/Risk/statistics', CACHE_TAGS.riskStatistics),
+    safeFetch<IncidentStatistics>('/Incident/statistics', CACHE_TAGS.incidentStatistics),
+    safeFetch<ConfinedSpaceStatistics>('/ConfinedSpace/statistics', CACHE_TAGS.confinedSpaceStatistics),
+    safeFetch<EvacuationStatistics>('/Evacuation/statistics', CACHE_TAGS.evacuationStatistics),
+    safeFetch<EquipmentStatistics>('/Equipment/statistics', CACHE_TAGS.equipmentStatistics),
+    safeFetch<FirstAidStatistics>('/FirstAid/statistics', CACHE_TAGS.firstAidStatistics),
+    safeFetch<EnvironmentalStatistics>('/Environmental/statistics', CACHE_TAGS.environmentalStatistics),
+    safeFetch<ObservationStatistics>('/Observation/statistics', CACHE_TAGS.observationStatistics),
+    safeFetch<AuditLogStatistics>('/AuditLogs/statistics', CACHE_TAGS.auditLogStatistics),
+    safeFetch<ReportsStatistics>('/Reports/statistics', CACHE_TAGS.reportsStatistics),
+    safeFetch<TaskStatistics>('/Task/statistics', CACHE_TAGS.taskStatistics),
+    safeFetch<TrainingStatistics>('/Training/statistics', CACHE_TAGS.trainingStatistics),
+    safeFetch<LibraryStatistics>('/DocumentLibrary/statistics', CACHE_TAGS.documentLibraryStatistics),
+    safeFetch<InspectionStatistics>('/Inspections/statistics', CACHE_TAGS.inspectionStatistics)
   ])
 
   return {
@@ -291,7 +246,6 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     task,
     training,
     documentLibrary,
-    inspection,
-    workPermits
+    inspection
   }
 }

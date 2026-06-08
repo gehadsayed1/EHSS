@@ -10,12 +10,13 @@ interface GaugeChartProps {
   label: string
   color: string
   height?: number
+  lang?: string
 }
 
 const safeNum = (v: unknown, fallback = 0): number =>
   typeof v === 'number' && !Number.isNaN(v) && isFinite(v) ? v : fallback
 
-const GaugeChart = ({ value, total, label, color, height = 200 }: GaugeChartProps) => {
+const GaugeChart = ({ value, total, label, color, height = 200, lang = 'en' }: GaugeChartProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const textSecondary = theme.palette.text.secondary
@@ -33,9 +34,9 @@ const GaugeChart = ({ value, total, label, color, height = 200 }: GaugeChartProp
   const trackColor = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height }}>
-      <Box sx={{ position: 'relative', width: 200, height: 130 }}>
-        <svg width={200} height={130} viewBox='0 0 200 130'>
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height, width: '100%' }}>
+      <Box sx={{ position: 'relative', width: { xs: 160, sm: 200 }, height: { xs: 104, sm: 130 }, flexShrink: 0 }}>
+        <svg width='100%' height='100%' viewBox='0 0 200 130' preserveAspectRatio='xMidYMid meet'>
           <path
             d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
             fill='none'

@@ -1,41 +1,30 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-
 import Link from 'next/link'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
-import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import TaskStatusBadge from '@/views/smss/task/list/TaskStatusBadge'
-import { fetchMyTasksClient } from '@/services/taskService'
-import type { MyTaskListItem } from '@/services/taskService'
+import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 
 interface MyTasksWidgetProps {
   lang: string
+  tasks: TaskListItemDTO[]
 }
 
-const MyTasksWidget = ({ lang }: MyTasksWidgetProps) => {
+const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const d = useDictionary()
   const color = '#008FFB'
 
-  const [myTasks, setMyTasks] = useState<MyTaskListItem[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    fetchMyTasksClient()
-      .then(setMyTasks)
-      .catch(() => setMyTasks([]))
-      .finally(() => setLoading(false))
-  }, [])
+  const myTasks = tasks
 
   return (
     <Card
@@ -105,9 +94,7 @@ const MyTasksWidget = ({ lang }: MyTasksWidgetProps) => {
       </Box>
 
       <CardContent sx={{ px: 2, pt: 0, pb: '14px !important' }}>
-        {loading ? (
-          [1, 2, 3].map(i => <Skeleton key={i} height={44} sx={{ mb: 0.5, borderRadius: '10px', transform: 'none' }} />)
-        ) : myTasks.length === 0 ? (
+        {myTasks.length === 0 ? (
           <Box
             sx={{
               textAlign: 'center',
