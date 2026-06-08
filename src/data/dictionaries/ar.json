@@ -4659,14 +4659,14 @@
       "sourceBadge": "مصدر البيانات: إحصائيات مباشرة من جميع الوحدات"
     },
     "globalKpis": {
-      "totalRecords": "إجمالي السجلات",
-      "totalRecordsSub": "عبر جميع الوحدات",
-      "activeThisMonth": "نشط هذا الشهر",
-      "activeThisMonthSub": "سجل جديد وتحديثات",
-      "modulesOnline": "الوحدات النشطة",
-      "modulesOnlineSub": "جميع الأنظمة تعمل",
-      "overdueItems": "العناصر المتأخرة",
-      "overdueItemsSub": "بحاجة للانتباه"
+      "totalRecords": "إجمالي المخاطر",
+      "totalRecordsSub": "سجل المخاطر",
+      "activeThisMonth": "إجمالي الحوادث",
+      "activeThisMonthSub": "سجل الحوادث",
+      "modulesOnline": "إجمالي المهام",
+      "modulesOnlineSub": "مهام السلامة",
+      "overdueItems": "المهام المتأخرة",
+      "overdueItemsSub": "مهام تجاوزت الموعد"
     },
     "sections": {
       "safetyIntelligence": {

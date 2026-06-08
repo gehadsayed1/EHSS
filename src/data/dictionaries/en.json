@@ -4610,14 +4610,14 @@
       "sourceBadge": "Data source: live statistics from all modules"
     },
     "globalKpis": {
-      "totalRecords": "Total Records",
-      "totalRecordsSub": "across all modules",
-      "activeThisMonth": "Active This Month",
-      "activeThisMonthSub": "new records & updates",
-      "modulesOnline": "Modules Online",
-      "modulesOnlineSub": "all systems operational",
-      "overdueItems": "Overdue Items",
-      "overdueItemsSub": "requires attention"
+      "totalRecords": "Total Risks",
+      "totalRecordsSub": "Risk register entries",
+      "activeThisMonth": "Total Incidents",
+      "activeThisMonthSub": "Incident records",
+      "modulesOnline": "Total Tasks",
+      "modulesOnlineSub": "Safety task items",
+      "overdueItems": "Overdue Tasks",
+      "overdueItemsSub": "Tasks past deadline"
     },
     "sections": {
       "safetyIntelligence": {

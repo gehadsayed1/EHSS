@@ -28,8 +28,7 @@ export interface ModuleConfigEntry {
 // Every field below is used identically in LandingDashboardView.
 
 export const MODULE_CONFIGS: ModuleConfigEntry[] = [
-  // ── Risk — donut: level distribution ────────────────────────────────────
-  // Landing uses: veryHighRisks, highRisks, mediumRisks, lowRisks
+  // ── Risk — donut: status breakdown ──────────────────────────────────────
   {
     key: 'risk',
     title: 'Risk Management',
@@ -41,9 +40,9 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     statKeys: ['totalRisks', 'openRisks', 'inProgressRisks', 'closedRisks'],
     statLabels: ['Total', 'Open', 'In Progress', 'Closed'],
     chartKind: 'donut',
-    chartTitle: 'Risk Level Distribution',
-    chartSeriesKeys: ['veryHighRisks', 'highRisks', 'mediumRisks', 'lowRisks'],
-    chartLabels: ['Very High', 'High', 'Medium', 'Low'],
+    chartTitle: 'Risk Status',
+    chartSeriesKeys: ['openRisks', 'inProgressRisks', 'closedRisks'],
+    chartLabels: ['Open', 'In Progress', 'Closed'],
     linkLabel: 'Risk Register'
   },
 
@@ -66,8 +65,7 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     linkLabel: 'Incidents'
   },
 
-  // ── Task — gauge: completion rate ────────────────────────────────────────
-  // Landing uses: completedCount + approvedCount / totalTasks
+  // ── Task — donut: status breakdown ───────────────────────────────────────
   {
     key: 'task',
     title: 'Task Management',
@@ -78,12 +76,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     href: '/task/dashboard',
     statKeys: ['totalTasks', 'inProgressCount', 'approvedCount', 'overdueCount'],
     statLabels: ['Total', 'In Progress', 'Approved', 'Overdue'],
-    chartKind: 'gauge',
-    chartTitle: 'Completion Rate',
-
-    // [value, total] — completedCount / totalTasks
-    chartSeriesKeys: ['completedCount', 'totalTasks'],
-    chartLabels: ['Completed', 'Total'],
+    chartKind: 'donut',
+    chartTitle: 'Task Status',
+    chartSeriesKeys: ['inProgressCount', 'completedCount', 'approvedCount', 'overdueCount'],
+    chartLabels: ['In Progress', 'Completed', 'Approved', 'Overdue'],
     linkLabel: 'Tasks'
   },
 
@@ -145,7 +141,6 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
   },
 
   // ── Confined Space — donut: permit status ────────────────────────────────
-  // Landing uses: activePermits, approvedPermits, completedPermits, closedPermits
   {
     key: 'confinedSpace',
     title: 'Confined Space',
@@ -158,13 +153,12 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     statLabels: ['Total', 'Active', 'Approved', 'Completed'],
     chartKind: 'donut',
     chartTitle: 'Permit Status',
-    chartSeriesKeys: ['activePermits', 'approvedPermits', 'inProgressPermits', 'completedPermits'],
-    chartLabels: ['Active', 'Approved', 'In Progress', 'Completed'],
+    chartSeriesKeys: ['activePermits', 'approvedPermits', 'inProgressPermits', 'closedPermits'],
+    chartLabels: ['Active', 'Approved', 'In Progress', 'Closed'],
     linkLabel: 'Confined Space'
   },
 
-  // ── Environmental — donut: case status ──────────────────────────────────
-  // Landing uses: openCases, inProgressCases, completedCases, closedCases
+  // ── Environmental — bar: case & requirement counts ──────────────────────
   {
     key: 'environmental',
     title: 'Environmental Monitoring',
@@ -175,10 +169,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     href: '/environmental/dashboard',
     statKeys: ['totalCases', 'openCases', 'completedCases', 'overdueRequirements'],
     statLabels: ['Total Cases', 'Open', 'Completed', 'Overdue Reqs'],
-    chartKind: 'donut',
-    chartTitle: 'Case Status',
-    chartSeriesKeys: ['openCases', 'inProgressCases', 'completedCases', 'closedCases'],
-    chartLabels: ['Open', 'In Progress', 'Completed', 'Closed'],
+    chartKind: 'bar',
+    chartTitle: 'Cases & Requirements',
+    chartSeriesKeys: ['totalCases', 'completedCases', 'totalRequirements', 'approvedRequirements'],
+    chartLabels: ['Total Cases', 'Completed', 'Total Reqs', 'Approved Reqs'],
     linkLabel: 'Environmental'
   },
 

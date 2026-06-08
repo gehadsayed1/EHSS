@@ -7,8 +7,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
-import Chip from '@mui/material/Chip'
-import Tooltip from '@mui/material/Tooltip'
 import { useTheme } from '@mui/material/styles'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -29,8 +27,6 @@ interface Props {
 
 // ── safe number — never throws ───────────────────────────────────────────────
 const n = (v: unknown): number => (typeof v === 'number' && isFinite(v) && !Number.isNaN(v) ? v : 0)
-
-const safePct = (a: number, b: number) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0)
 
 // ── Stat pill ────────────────────────────────────────────────────────────────
 const StatPill = ({
@@ -192,11 +188,6 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
         : String(data[key] ?? '–')
       : n(data[key])
   )
-  // Override first pill with sum of breakdown for visual consistency
-  const breakdownNumeric = rawPillValues.slice(1).every((v) => typeof v === 'number')
-  if (breakdownNumeric && rawPillValues.length >= 4) {
-    rawPillValues[0] = (rawPillValues.slice(1) as number[]).reduce((a, b) => a + b, 0)
-  }
   const pills = config.statKeys.slice(0, 4).map((key, i) => ({
     label: (Array.isArray(mod.stats) ? (mod.stats as string[])[i] : undefined) ?? config.statLabels[i] ?? key,
     value: rawPillValues[i],
@@ -204,12 +195,6 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
     color: PALETTE[i % PALETTE.length]
   }))
 
-  // ── Completion chip ─────────────────────────────────────────────────────
-  // Uses the sum-computed first pill (total) and the last pill (closed/completed)
-  const chipTotal = typeof rawPillValues[0] === 'number' ? rawPillValues[0] : 0
-  const chipDone = typeof rawPillValues[rawPillValues.length - 1] === 'number' ? (rawPillValues[rawPillValues.length - 1] as number) : 0
-  const cpct = safePct(chipDone, chipTotal)
-  const chipColor = cpct >= 75 ? '#00E396' : cpct >= 50 ? '#FEB019' : '#FF4560'
   const moduleHref = `/${lang}${config.href}`
 
   // ── Chart series ────────────────────────────────────────────────────────
@@ -292,23 +277,6 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
-            {chipTotal > 0 && (
-              <Tooltip title={`${chipDone.toLocaleString()} / ${chipTotal.toLocaleString()}`} placement='top'>
-                <Chip
-                  label={`${cpct}%`}
-                  size='small'
-                  sx={{
-                    bgcolor: isDark ? `${chipColor}1E` : `${chipColor}14`,
-                    color: chipColor,
-                    fontWeight: 800,
-                    fontSize: '0.65rem',
-                    height: 20,
-                    cursor: 'default',
-                    borderRadius: '6px'
-                  }}
-                />
-              </Tooltip>
-            )}
             <Link href={moduleHref} style={{ textDecoration: 'none' }}>
               <Box
                 sx={{

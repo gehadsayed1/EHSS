@@ -10,55 +10,11 @@ import { useTheme } from '@mui/material/styles'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 
-// ── No ApexCharts — all radials are pure SVG to avoid the null[1] crash ──────
-
 interface GlobalKpiStripProps {
   stats: AllDashboardStatistics
 }
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
-
-/**
- * Pure-SVG semi-circle radial. Uses a clipped arc path so there is zero
- * dependency on ApexCharts — eliminating the Turbopack null[1] crash entirely.
- */
-const SvgRadial = ({ pct, color }: { pct: number; color: string }) => {
-  const safe = Math.min(100, Math.max(0, Math.round(pct)))
-  const r = 22
-  const circ = Math.PI * r // half circumference (180° arc)
-  const filled = (safe / 100) * circ
-
-  const cx = 28,
-    cy = 28
-
-  return (
-    <svg width={56} height={36} viewBox='0 0 56 36' style={{ overflow: 'visible' }}>
-      {/* track */}
-      <path
-        d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-        fill='none'
-        stroke={color}
-        strokeOpacity={0.18}
-        strokeWidth={7}
-        strokeLinecap='round'
-      />
-      {/* filled arc */}
-      <path
-        d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-        fill='none'
-        stroke={color}
-        strokeWidth={7}
-        strokeLinecap='round'
-        strokeDasharray={`${filled} ${circ}`}
-        style={{ transition: 'stroke-dasharray 0.7s ease' }}
-      />
-      {/* label */}
-      <text x={cx} y={cy - 2} textAnchor='middle' fontSize={10} fontWeight={800} fill={color}>
-        {safe}%
-      </text>
-    </svg>
-  )
-}
 
 const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
   const theme = useTheme()
@@ -70,77 +26,34 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
 
   const s = stats
 
-  const totalRecords =
-    n(s.risk?.totalRisks) +
-    n(s.incident?.totalIncidents) +
-    n(s.task?.totalTasks) +
-    n(s.observation?.totalObservations) +
-    n(s.training?.totalPrograms) +
-    n(s.equipment?.totalEquipments) +
-    n(s.confinedSpace?.totalPermits) +
-    n(s.evacuation?.totalEvacuations) +
-    n(s.inspection?.totalInspections) +
-    n(s.documentLibrary?.totalDocuments)
-
-  const activeThisMonth =
-    n(s.incident?.underInvestigation) +
-    n(s.task?.inProgressCount) +
-    n(s.observation?.newCount) +
-    n(s.inspection?.thisMonthInspections)
-
-  const totalModules = 13
-
-  const onlineModules = [
-    s.risk,
-    s.incident,
-    s.task,
-    s.observation,
-    s.training,
-    s.equipment,
-    s.confinedSpace,
-    s.environmental,
-    s.firstAid,
-    s.evacuation,
-    s.inspection,
-    s.documentLibrary,
-    s.reports
-  ].filter(Boolean).length
-
-  const overdueTotal = n(s.task?.overdueCount) + n(s.incident?.overdueTasks)
-  const overdueColor = overdueTotal > 0 ? '#FF4560' : '#00E396'
-
   const kpis = [
     {
-      label: gk.totalRecords ?? 'Total Records',
-      value: totalRecords.toLocaleString(),
-      sub: gk.totalRecordsSub ?? 'Across all modules',
-      icon: 'ri-database-2-line',
-      color: '#775DD0',
-      pct: Math.min(100, Math.round((totalRecords / Math.max(totalRecords, 1000)) * 100))
+      label: gk.totalRecords ?? 'Total Risks',
+      value: n(s.risk?.totalRisks).toLocaleString(),
+      sub: gk.totalRecordsSub ?? 'Risk register entries',
+      icon: 'ri-shield-line',
+      color: '#775DD0'
     },
     {
-      label: gk.activeThisMonth ?? 'Active This Month',
-      value: activeThisMonth.toLocaleString(),
-      sub: gk.activeThisMonthSub ?? 'New activity detected',
-      icon: 'ri-bar-chart-line',
-      color: '#00E396',
-      pct: Math.min(100, Math.round((activeThisMonth / Math.max(totalRecords, 1)) * 100))
+      label: gk.activeThisMonth ?? 'Total Incidents',
+      value: n(s.incident?.totalIncidents).toLocaleString(),
+      sub: gk.activeThisMonthSub ?? 'Incident records',
+      icon: 'ri-first-aid-kit-line',
+      color: '#00E396'
     },
     {
-      label: gk.modulesOnline ?? 'Modules Online',
-      value: `${onlineModules} / ${totalModules}`,
-      sub: gk.modulesOnlineSub ?? 'Data sources active',
-      icon: 'ri-checkbox-circle-line',
-      color: '#008FFB',
-      pct: Math.round((onlineModules / totalModules) * 100)
+      label: gk.modulesOnline ?? 'Total Tasks',
+      value: n(s.task?.totalTasks).toLocaleString(),
+      sub: gk.modulesOnlineSub ?? 'Safety task items',
+      icon: 'ri-task-line',
+      color: '#008FFB'
     },
     {
-      label: gk.overdueItems ?? 'Overdue Items',
-      value: overdueTotal.toLocaleString(),
-      sub: gk.overdueItemsSub ?? 'Tasks & incidents overdue',
+      label: gk.overdueItems ?? 'Overdue Tasks',
+      value: n(s.task?.overdueCount).toLocaleString(),
+      sub: gk.overdueItemsSub ?? 'Tasks past deadline',
       icon: 'ri-alarm-warning-line',
-      color: overdueColor,
-      pct: overdueTotal > 0 ? Math.min(100, Math.round((overdueTotal / Math.max(n(s.task?.totalTasks), 1)) * 100)) : 0
+      color: n(s.task?.overdueCount) > 0 ? '#FF4560' : '#00E396'
     }
   ]
 
@@ -167,44 +80,36 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
             <Box sx={{ height: 3, background: k.color, opacity: 0.85, borderRadius: '14px 14px 0 0' }} />
 
             <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-                {/* left: icon + text */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
-                  <Box
-                    sx={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: '12px',
-                      flexShrink: 0,
-                      background: isDark ? `${k.color}22` : `${k.color}16`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: `0 4px 10px ${k.color}28`
-                    }}
-                  >
-                    <i className={k.icon} style={{ fontSize: 22, color: k.color }} />
-                  </Box>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography
-                      fontWeight={900}
-                      lineHeight={1.1}
-                      sx={{ color: 'text.primary', fontSize: { xs: '1.4rem', md: '1.55rem' } }}
-                    >
-                      {k.value}
-                    </Typography>
-                    <Typography fontWeight={700} noWrap sx={{ color: k.color, display: 'block', fontSize: '0.72rem' }}>
-                      {k.label}
-                    </Typography>
-                    <Typography color='text.disabled' noWrap sx={{ display: 'block', fontSize: '0.67rem' }}>
-                      {k.sub}
-                    </Typography>
-                  </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                <Box
+                  sx={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: '12px',
+                    flexShrink: 0,
+                    background: isDark ? `${k.color}22` : `${k.color}16`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: `0 4px 10px ${k.color}28`
+                  }}
+                >
+                  <i className={k.icon} style={{ fontSize: 22, color: k.color }} />
                 </Box>
-
-                {/* right: pure SVG arc */}
-                <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <SvgRadial pct={k.pct} color={k.color} />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    fontWeight={900}
+                    lineHeight={1.1}
+                    sx={{ color: 'text.primary', fontSize: { xs: '1.4rem', md: '1.55rem' } }}
+                  >
+                    {k.value}
+                  </Typography>
+                  <Typography fontWeight={700} noWrap sx={{ color: k.color, display: 'block', fontSize: '0.72rem' }}>
+                    {k.label}
+                  </Typography>
+                  <Typography color='text.disabled' noWrap sx={{ display: 'block', fontSize: '0.67rem' }}>
+                    {k.sub}
+                  </Typography>
                 </Box>
               </Box>
             </CardContent>
