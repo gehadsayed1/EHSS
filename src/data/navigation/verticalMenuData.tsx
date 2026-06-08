@@ -20,22 +20,6 @@ export const MENU_COLORS = {
 const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>): VerticalMenuDataType[] => {
   return [
     {
-      label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
-      href: '/dashboards/dashboard',
-      icon: 'ri-home-smile-line',
-      color: MENU_COLORS.cyan,
-      exactMatch: false,
-      activeUrls: ['/dashboards/dashboard']
-    },
-    {
-      label: (dictionary['landing'] as any)?.hero.title || 'System Global Statistics',
-      href: '/dashboards/landing',
-      icon: 'ri-shield-flash-line',
-      color: MENU_COLORS.cyan,
-      exactMatch: false,
-      activeUrls: ['/dashboards/landing']
-    },
-    {
       label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
       href: '/dashboards/executive',
       icon: 'ri-bar-chart-box-line',
@@ -43,6 +27,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       permissionKey: 'Dashboard.View',
       exactMatch: false,
       activeUrls: ['/dashboards/executive']
+    },
+    {
+      label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
+      href: '/dashboards/landing',
+      icon: 'ri-home-smile-line',
+      color: MENU_COLORS.cyan,
+      exactMatch: false,
+      activeUrls: ['/dashboards/landing']
     },
     {
       label: (dictionary['navigation'] as any)?.modules || 'EHSS Modules',

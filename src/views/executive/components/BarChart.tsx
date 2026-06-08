@@ -17,12 +17,13 @@ interface BarChartProps {
 const safe = (v: unknown, d = 0): number => (typeof v === 'number' && !Number.isNaN(v) && isFinite(v) ? v : d)
 
 function measureTextWidth(text: string, fontSize = 10): number {
-  if (typeof document === 'undefined') return text.length * (fontSize * 0.6)
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return text.length * (fontSize * 0.6)
-  ctx.font = `600 ${fontSize}px sans-serif`
-  return ctx.measureText(text).width
+  let w = 0
+  for (const ch of text) {
+    if (ch >= '\u0600' && ch <= '\u06FF') w += fontSize * 0.9
+    else if (ch >= '\u4E00' && ch <= '\u9FFF') w += fontSize * 1.2
+    else w += fontSize * 0.62
+  }
+  return w
 }
 
 const BarChart = ({

@@ -264,9 +264,6 @@ export const CACHE_TAGS = {
   /** Invalidate: upload, delete of attachments for one equipment */
   equipmentAttachments: (equipmentId: string) => `equipment-attachments-${equipmentId}`,
 
-  /** Invalidate: any mutation that changes equipment aggregate counts */
-  equipmentStatistics: 'equipment-statistics',
-
   // ── Audit domain ────────────────────────────────────────────────────────────
 
   /** Invalidate: create, delete, status change */
