@@ -41,8 +41,8 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     statLabels: ['Total', 'Open', 'In Progress', 'Closed'],
     chartKind: 'donut',
     chartTitle: 'Risk Status',
-    chartSeriesKeys: ['openRisks', 'inProgressRisks', 'closedRisks'],
-    chartLabels: ['Open', 'In Progress', 'Closed'],
+    chartSeriesKeys: ['openRisks', 'inProgressRisks', 'monitoredRisks', 'closedRisks'],
+    chartLabels: ['Open', 'In Progress', 'Monitored', 'Closed'],
     linkLabel: 'Risk Register'
   },
 
@@ -60,8 +60,8 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     statLabels: ['Total', 'Open', 'Under Investigation', 'Closed'],
     chartKind: 'donut',
     chartTitle: 'Incident Status',
-    chartSeriesKeys: ['openIncidents', 'underInvestigation', 'closedIncidents'],
-    chartLabels: ['Open', 'Under Investigation', 'Closed'],
+    chartSeriesKeys: ['openIncidents', 'underInvestigation', 'pendingCompletion', 'closedIncidents'],
+    chartLabels: ['Open', 'Under Investigation', 'Pending Completion', 'Closed'],
     linkLabel: 'Incidents'
   },
 

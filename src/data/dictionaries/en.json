@@ -4656,16 +4656,16 @@
       "risk": {
         "title": "Risk Management",
         "subtitle": "Risks, hazards, controls & JSAs",
-        "chartTitle": "Risk Level Distribution",
+        "chartTitle": "Risk Status",
         "stats": ["Total Risks", "Open Risks", "In Progress", "Closed Risks"],
-        "chartLabels": ["Very High", "High", "Medium", "Low"]
+        "chartLabels": ["Open", "In Progress", "Monitored", "Closed"]
       },
       "incident": {
         "title": "Incident Management",
         "subtitle": "Accidents, near misses & investigations",
         "chartTitle": "Incident Status",
         "stats": ["Total Incidents", "Open Incidents", "Under Investigation", "Closed Incidents"],
-        "chartLabels": ["Open", "Under Investigation", "Closed"]
+        "chartLabels": ["Open", "Under Investigation", "Pending Completion", "Closed"]
       },
       "observation": {
         "title": "Safety Observations",

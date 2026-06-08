@@ -57,8 +57,8 @@ const BarChart = ({
   const maxVal = Math.max(...safeData, 1)
   const maxLabelWidth = Math.max(...safeCategories.map(l => measureTextWidth(l, 10)), 0)
   const labelW = Math.min(Math.max(maxLabelWidth + 14, 60), 160)
-  const barH = 24
-  const gap = 10
+  const barH = 18
+  const gap = 6
   const valueW = 50
   const padL = horizontal ? labelW : 0
   const padR = valueW + 10
@@ -87,24 +87,26 @@ const BarChart = ({
           const color = safeColors[i] || safeColors[0] || '#008FFB'
 
           if (isRtl) {
-            const leftEdge = padL
-            const barRight = leftEdge + Math.max(barW, 4)
+            const rightEdge = chartW - 10
+            const barRight = chartW - padL - 6
+            const barLeft = barRight - Math.max(barW, 4)
             return (
               <g key={i}>
                 <text
-                  x={leftEdge + 6}
+                  x={rightEdge}
                   y={y + barH - 6}
-                  textAnchor='start'
+                  textAnchor='end'
                   fontSize='10'
                   fontWeight={600}
                   fill={textSecondary}
                 >
                   {safeCategories[i]}
                 </text>
-                <rect x={leftEdge} y={y} width={Math.max(barW, 4)} height={barH} rx={4} fill={color} />
+                <rect x={barLeft} y={y} width={Math.max(barW, 4)} height={barH} rx={4} fill={color} />
                 <text
-                  x={barRight + 4}
+                  x={barLeft - 4}
                   y={y + barH - 6}
+                  textAnchor='end'
                   fontSize='10'
                   fontWeight={800}
                   fill={textSecondary}
