@@ -70,7 +70,7 @@ const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
             <i className='ri-task-line' style={{ fontSize: 16, color: '#fff' }} />
           </Box>
           <Typography fontWeight={800} sx={{ color, fontSize: '0.9rem' }}>
-            {d?.taskModule?.dashboard?.myTasks ?? 'My Tasks'}
+            {'My Tasks'}
           </Typography>
         </Box>
         <Button
@@ -106,7 +106,7 @@ const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
           >
             <i className='ri-task-line' style={{ fontSize: 28, opacity: 0.2 }} />
             <Typography variant='body2' color='text.disabled' sx={{ mt: 0.75, fontSize: '0.8rem' }}>
-              {d?.taskModule?.dashboard?.myTasksEmpty ?? 'No tasks assigned to you'}
+              {'No tasks assigned to you'}
             </Typography>
           </Box>
         ) : (

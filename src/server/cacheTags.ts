@@ -332,9 +332,6 @@ export const CACHE_TAGS = {
   /** Invalidate: create, update, delete of confined space permit types */
   confinedSpacePermitTypes: 'confined-space-permit-types',
 
-  /** Invalidate: any mutation that changes confined space aggregate counts */
-  confinedSpaceStatistics: 'confined-space-statistics',
-
   // ── Work Permits domain ───────────────────────────────────────────────────
   //
   // Invalidation rules:

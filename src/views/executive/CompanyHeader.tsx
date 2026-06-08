@@ -117,7 +117,7 @@ const CompanyHeader = ({ company, lang }: CompanyHeaderProps) => {
                 (isRtl ? 'نظام إدارة السلامة والأمن' : 'Safety & Security Management System')}
             </Typography>
             <Typography variant='h3' fontWeight={800} sx={{ color: '#fff', lineHeight: 1.2 }}>
-              {name || (ed?.healthScore?.score ?? 'Executive Dashboard')}
+              {name || 'Executive Dashboard'}
             </Typography>
             <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }}>
               {activity || (ed?.sections?.knowledgeReports?.subtitle ?? '')}

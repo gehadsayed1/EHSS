@@ -862,19 +862,6 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                   color: '#FF4560'
                 }
               ]}
-              extraKpi={{
-                label: tm.confinedSpace?.kpis?.totalEntries ?? 'Total Workers',
-                value: n(s.confinedSpace?.totalWorkers),
-                color: '#775DD0'
-              }}
-              bars={[
-                {
-                  label: tm.confinedSpace?.bars?.completionRate ?? 'Completion Rate',
-                  value: n(s.confinedSpace?.completedPermits),
-                  total: n(s.confinedSpace?.totalPermits) || 1,
-                  color: '#00E396'
-                }
-              ]}
               bars={[
                 {
                   label: tm.confinedSpace?.bars?.completionRate ?? 'Completion Rate',
@@ -929,9 +916,7 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                   value: n(s.evacuation?.completed),
                   total: n(s.evacuation?.totalEvacuations) || 1,
                   color: '#00E396'
-                }
-              ]}
-              bars={[
+                },
                 {
                   label: tm.evacuationDrills?.bars?.drillCompletionRate ?? 'Drill Completion Rate',
                   value: n(s.evacuation?.completed),
