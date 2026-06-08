@@ -30,8 +30,16 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
     },
     {
       label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
-      href: '/dashboards/landing',
+      href: '/dashboards/dashboard',
       icon: 'ri-home-smile-line',
+      color: MENU_COLORS.cyan,
+      exactMatch: false,
+      activeUrls: ['/dashboards/dashboard']
+    },
+    {
+      label: (dictionary['landing'] as any)?.hero.title || 'System Global Statistics',
+      href: '/dashboards/landing',
+      icon: 'ri-shield-flash-line',
       color: MENU_COLORS.cyan,
       exactMatch: false,
       activeUrls: ['/dashboards/landing']
