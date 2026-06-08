@@ -7,9 +7,11 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
+import Chip from '@mui/material/Chip'
+import Tooltip from '@mui/material/Tooltip'
+import { useTheme } from '@mui/material/styles'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import DonutChart from './components/DonutChart'
 import BarChart from './components/BarChart'
 import GaugeChart from './components/GaugeChart'
@@ -19,212 +21,369 @@ import { getStatIcon } from './data/moduleConfig'
 interface ModuleData {
   [key: string]: unknown
 }
-
-interface ExecutiveModuleSectionProps {
+interface Props {
   config: ModuleConfigEntry
   data: ModuleData | null
   lang: string
 }
 
-const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
+// ── safe number — never throws ───────────────────────────────────────────────
+const n = (v: unknown): number => (typeof v === 'number' && isFinite(v) && !Number.isNaN(v) ? v : 0)
 
-const ExecutiveModuleSection = ({ config, data, lang }: ExecutiveModuleSectionProps) => {
+const safePct = (a: number, b: number) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0)
+
+// ── Stat pill ────────────────────────────────────────────────────────────────
+const StatPill = ({
+  label,
+  value,
+  icon,
+  color,
+  isDark
+}: {
+  label: string
+  value: number | string
+  icon: string
+  color: string
+  isDark: boolean
+}) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1,
+      p: '6px 10px',
+      borderRadius: '10px',
+      border: '1px solid',
+      borderColor: isDark ? `${color}24` : `${color}1C`,
+      background: isDark ? `${color}0E` : `${color}07`,
+      height: '100%',
+      minWidth: 0
+    }}
+  >
+    <Box
+      sx={{
+        width: 26,
+        height: 26,
+        borderRadius: '8px',
+        flexShrink: 0,
+        background: isDark ? `${color}1E` : `${color}14`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
+      <i className={icon} style={{ fontSize: 13, color }} />
+    </Box>
+    <Box sx={{ minWidth: 0, flex: 1, overflow: 'hidden' }}>
+      <Typography sx={{ display: 'block', fontWeight: 800, lineHeight: 1.1, color, fontSize: '0.77rem' }}>
+        {typeof value === 'number' ? value.toLocaleString() : value}
+      </Typography>
+      <Typography
+        color='text.disabled'
+        sx={{
+          display: 'block',
+          fontSize: '0.6rem',
+          lineHeight: 1.2,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis'
+        }}
+      >
+        {label}
+      </Typography>
+    </Box>
+  </Box>
+)
+
+// ── Chart container ──────────────────────────────────────────────────────────
+// Top corners flat (flush against stats grid above), bottom corners 12 px.
+// All content is flexed to centre so the chart never floats to one side.
+const ChartContainer = ({
+  title,
+  color,
+  isDark,
+  children,
+  minH = 220
+}: {
+  title: string
+  color: string
+  isDark: boolean
+  children: React.ReactNode
+  minH?: number
+}) => (
+  <Box
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      borderRadius: '0 0 12px 12px', // flat top, 12 px bottom
+      border: '1px solid',
+      borderTop: 'none', // merge visually with stat pills above
+      borderColor: isDark ? `${color}1C` : `${color}12`,
+      background: isDark ? `${color}06` : `${color}03`,
+      overflow: 'hidden',
+      minHeight: minH
+    }}
+  >
+    {/* label row */}
+    <Typography
+      variant='caption'
+      fontWeight={700}
+      sx={{
+        display: 'block',
+        px: 1.5,
+        pt: 1,
+        pb: 0.5,
+        color: 'text.secondary',
+        fontSize: '0.65rem',
+        letterSpacing: 0.5,
+        textTransform: 'uppercase',
+        flexShrink: 0
+      }}
+    >
+      {title}
+    </Typography>
+
+    {/* centred chart */}
+    <Box
+      sx={{
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        px: 0.5,
+        pb: 1
+      }}
+    >
+      {children}
+    </Box>
+  </Box>
+)
+
+// ── Main component ────────────────────────────────────────────────────────────
+const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
   const dictionary = useDictionary()
   const ed = dictionary['executiveDashboard']
-  const mod = ed?.modules?.[config.key] ?? {}
+  const mod = (ed?.modules as Record<string, Record<string, unknown>> | undefined)?.[config.key] ?? {}
 
   if (!data) return null
 
-  const moduleColors = ['#FF4560', '#FEB019', '#008FFB', '#00E396', '#775DD0', '#FF6B6B', '#8C57FF', '#00B8A9', '#1E88E5']
-  const labels = (mod.chartLabels ?? config.chartLabels) as string[]
-  const chartTitle = mod.chartTitle ?? config.chartTitle
+  // Ordered palette — first colour is always the module's own colour
+  const PALETTE = [
+    config.color,
+    '#FEB019',
+    '#00E396',
+    '#008FFB',
+    '#775DD0',
+    '#FF6B6B',
+    '#00B8A9',
+    '#8C57FF',
+    '#FF4560',
+    '#34D399'
+  ]
 
-  const stats = config.statKeys.slice(0, 4).map((key, idx) => ({
-    label: (mod.stats as string[])?.[idx] ?? config.statLabels[idx] ?? key
-      .replace(/([A-Z])/g, ' $1')
-      .replace(/^./, s => s.toUpperCase())
-      .replace(/Count$/, '')
-      .trim(),
-    value: n(data[key]),
+  // ── Stat pills ──────────────────────────────────────────────────────────
+  const pills = config.statKeys.slice(0, 4).map((key, i) => ({
+    label: (Array.isArray(mod.stats) ? (mod.stats as string[])[i] : undefined) ?? config.statLabels[i] ?? key,
+    value:
+      key === 'totalStorageSizeFormatted'
+        ? typeof data[key] === 'string'
+          ? (data[key] as string)
+          : String(data[key] ?? '–')
+        : n(data[key]),
     icon: getStatIcon(key),
-    color: idx === 0 ? config.color : moduleColors[idx % moduleColors.length]
+    color: PALETTE[i % PALETTE.length]
   }))
 
-  const primaryChart = config.chartKind === 'donut'
-    ? {
-        chart: (
-          <DonutChart
-            series={config.chartSeriesKeys.map(k => n(data[k]))}
-            labels={labels}
-            colors={moduleColors.slice(0, config.chartSeriesKeys.length)}
-            height={200}
-          />
-        )
-      }
-    : config.chartKind === 'bar'
-      ? {
-          chart: (
-            <BarChart
-              series={[{ name: chartTitle, data: config.chartSeriesKeys.map(k => n(data[k])) }]}
-              categories={labels}
-              colors={[config.color]}
-              horizontal
-              height={200}
-            />
-          )
-        }
-      : config.chartKind === 'gauge'
-        ? {
-            chart: (
-              <GaugeChart
-                value={config.chartSeriesKeys.length >= 1 ? n(data[config.chartSeriesKeys[0]]) : 0}
-                total={config.chartSeriesKeys.length >= 2 ? n(data[config.chartSeriesKeys[1]]) : n(data[config.chartSeriesKeys[0]]) || 1}
-                label={chartTitle}
-                color={config.color}
-                height={200}
-              />
-            )
-          }
-        : null
-
-  const hasSecondaryChart = config.chartKind !== 'none' && stats.length >= 3
-
+  // ── Completion chip ─────────────────────────────────────────────────────
+  const mainTotal = n(data[config.statKeys[0]])
+  const mainDone = n(data[config.statKeys[2]] ?? data[config.statKeys[3]])
+  const cpct = safePct(mainDone, mainTotal)
+  const chipColor = cpct >= 75 ? '#00E396' : cpct >= 50 ? '#FEB019' : '#FF4560'
   const moduleHref = `/${lang}${config.href}`
+
+  // ── Chart series ────────────────────────────────────────────────────────
+  const hasChart = config.chartKind !== 'none' && config.chartSeriesKeys.length > 0
+  const rawSeries = config.chartSeriesKeys.map(k => n(data[k]))
+  const hasData = rawSeries.some(v => v > 0)
+  const dictLabels = mod.chartLabels as string[] | undefined
+  const chartLabels = (dictLabels && dictLabels.length > 0 ? dictLabels : config.chartLabels).slice(
+    0,
+    config.chartSeriesKeys.length
+  )
+  const chartTitle = (mod.chartTitle as string | undefined) ?? config.chartTitle
+  const chartColors = config.chartSeriesKeys.map((_, i) => PALETTE[i % PALETTE.length])
+
+  // For gauge: series[0] = value, series[1] = total
+  const gaugeVal = rawSeries[0] ?? 0
+  const gaugeTot = rawSeries[1] != null && rawSeries[1] > 0 ? rawSeries[1] : Math.max(gaugeVal, 1)
 
   return (
     <Card
       elevation={0}
       sx={{
         border: '1px solid',
-        borderColor: 'divider',
+        borderColor: isDark ? `${config.color}1E` : `${config.color}14`,
+        borderRadius: '14px',
         height: '100%',
         position: 'relative',
         overflow: 'hidden',
+        background: isDark
+          ? `linear-gradient(160deg, ${config.color}08 0%, transparent 50%)`
+          : `linear-gradient(160deg, ${config.color}04 0%, transparent 50%)`,
         transition: 'transform 0.2s, box-shadow 0.2s',
-        '&:hover': { transform: 'translateY(-3px)', boxShadow: `0 12px 32px ${config.color}14` }
+        '&:hover': { transform: 'translateY(-2px)', boxShadow: `0 10px 28px ${config.color}14` }
       }}
     >
-      <Box sx={{ height: 4, background: config.gradient }} />
-      <Box sx={{ position: 'absolute', top: -4, right: -4, opacity: 0.04, pointerEvents: 'none' }}>
+      {/* 3 px gradient top bar */}
+      <Box sx={{ height: 3, background: config.gradient, flexShrink: 0 }} />
+
+      {/* faint watermark */}
+      <Box
+        sx={{
+          position: 'absolute',
+          top: 6,
+          right: 6,
+          opacity: isDark ? 0.04 : 0.025,
+          pointerEvents: 'none',
+          lineHeight: 0
+        }}
+      >
         <i className={config.icon} style={{ fontSize: 80, color: config.color }} />
       </Box>
-      <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 1.5 }}>
+
+      <CardContent sx={{ p: 2, pb: '14px !important', position: 'relative', zIndex: 1 }}>
+        {/* ── Header ── */}
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.25, mb: 1.75 }}>
           <Box
             sx={{
-              width: 36,
-              height: 36,
-              minWidth: 36,
-              borderRadius: '8px',
+              width: 34,
+              height: 34,
+              minWidth: 34,
+              borderRadius: '10px',
               background: config.gradient,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: `0 4px 12px ${config.color}30`
+              boxShadow: `0 3px 10px ${config.color}30`
             }}
           >
-            <i className={config.icon} style={{ fontSize: 18, color: '#fff' }} />
+            <i className={config.icon} style={{ fontSize: 17, color: '#fff' }} />
           </Box>
+
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography
-              variant='subtitle2'
-              fontWeight={700}
-              lineHeight={1.2}
-              sx={{ color: config.color, fontSize: '0.82rem', wordBreak: 'break-word' }}
-            >
-              {mod.title ?? config.title}
+            <Typography fontWeight={800} lineHeight={1.2} noWrap sx={{ color: config.color, fontSize: '0.82rem' }}>
+              {(mod.title as string | undefined) ?? config.title}
             </Typography>
-            <Typography
-              variant='caption'
-              color='text.secondary'
-              sx={{ lineHeight: 1.3, wordBreak: 'break-word', display: 'block' }}
-            >
-              {mod.subtitle ?? config.subtitle}
+            <Typography color='text.secondary' noWrap sx={{ fontSize: '0.66rem', lineHeight: 1.3, display: 'block' }}>
+              {(mod.subtitle as string | undefined) ?? config.subtitle}
             </Typography>
           </Box>
-          <Link href={moduleHref} style={{ textDecoration: 'none', flexShrink: 0 }}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.25,
-                color: config.color,
-                fontWeight: 700,
-                fontSize: '0.68rem',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                mt: 0.25,
-                '&:hover': { opacity: 0.8 }
-              }}
-            >
-              {ed?.view ?? 'View'}
-              <i className={lang === 'ar' ? 'ri-arrow-left-s-line' : 'ri-arrow-right-s-line'} style={{ fontSize: 14 }} />
-            </Box>
-          </Link>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
+            {mainTotal > 0 && (
+              <Tooltip title={`${mainDone.toLocaleString()} / ${mainTotal.toLocaleString()}`} placement='top'>
+                <Chip
+                  label={`${cpct}%`}
+                  size='small'
+                  sx={{
+                    bgcolor: isDark ? `${chipColor}1E` : `${chipColor}14`,
+                    color: chipColor,
+                    fontWeight: 800,
+                    fontSize: '0.65rem',
+                    height: 20,
+                    cursor: 'default',
+                    borderRadius: '6px'
+                  }}
+                />
+              </Tooltip>
+            )}
+            <Link href={moduleHref} style={{ textDecoration: 'none' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  color: config.color,
+                  fontWeight: 700,
+                  fontSize: '0.67rem',
+                  opacity: 0.75,
+                  whiteSpace: 'nowrap',
+                  '&:hover': { opacity: 1 }
+                }}
+              >
+                {(ed?.view as string | undefined) ?? 'View'}
+                <i
+                  className={lang === 'ar' ? 'ri-arrow-left-s-line' : 'ri-arrow-right-s-line'}
+                  style={{ fontSize: 13 }}
+                />
+              </Box>
+            </Link>
+          </Box>
         </Box>
 
-        <Grid container spacing={1} sx={{ mb: config.chartKind !== 'none' ? 1.5 : 0 }}>
-          {stats.map(st => (
-            <Grid key={st.label} size={{ xs: 6 }}>
-              <ModuleStatCard
-                label={st.label}
-                value={st.value}
-                icon={st.icon}
-                color={st.color}
-              />
+        {/* ── Stat pills 2 × 2 ── */}
+        <Grid
+          container
+          spacing={0.75}
+          sx={{ mb: hasChart ? 0 : 0 }} // no bottom margin — chart container sits flush below
+        >
+          {pills.map(p => (
+            <Grid key={p.label} size={{ xs: 6 }}>
+              <StatPill label={p.label} value={p.value} icon={p.icon} color={p.color} isDark={isDark} />
             </Grid>
           ))}
         </Grid>
 
-        {primaryChart && (
-          <Grid container spacing={1.5}>
-            <Grid size={{ xs: 12, md: hasSecondaryChart ? 6 : 12 }}>
-              <Box
-                sx={{
-                  borderRadius: 1.5,
-                  p: 1,
-                  bgcolor: 'action.hover',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  height: '100%'
-                }}
-              >
-                <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 0.25 }}>
-                  {chartTitle}
+        {/* ── Chart — single, full width ── */}
+        {hasChart && (
+          <Box sx={{ mt: 0.75 }}>
+            {!hasData ? (
+              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} minH={160}>
+                <Typography variant='caption' color='text.disabled' fontSize='0.74rem'>
+                  {(ed?.noData as string | undefined) ?? 'No data'}
                 </Typography>
-                {primaryChart.chart}
-              </Box>
-            </Grid>
-            {hasSecondaryChart && (
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Box
-                  sx={{
-                    borderRadius: 1.5,
-                    p: 1,
-                    bgcolor: 'action.hover',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    height: '100%'
-                  }}
-                >
-                  <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 0.25 }}>
-                    {stats[0]?.label ?? ''}
-                  </Typography>
-                  <BarChart
-                    series={[{
-                      name: stats[0]?.label ?? '',
-                      data: stats.slice(1).map(s => s.value)
-                    }]}
-                    categories={stats.slice(1).map(s => s.label)}
-                    colors={[config.color]}
-                    horizontal
-                    height={180}
+              </ChartContainer>
+            ) : config.chartKind === 'donut' ? (
+              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} minH={240}>
+                <Box sx={{ width: '100%' }}>
+                  <DonutChart
+                    series={rawSeries}
+                    labels={chartLabels}
+                    colors={chartColors}
+                    height={220}
+                    centerLabel={chartTitle}
                   />
                 </Box>
-              </Grid>
-            )}
-          </Grid>
+              </ChartContainer>
+            ) : config.chartKind === 'bar' ? (
+              <ChartContainer
+                title={chartTitle}
+                color={config.color}
+                isDark={isDark}
+                minH={Math.max(180, chartLabels.length * 38 + 40)}
+              >
+                <Box sx={{ width: '100%' }}>
+                  <BarChart
+                    series={[{ name: chartTitle, data: rawSeries }]}
+                    categories={chartLabels}
+                    colors={chartColors}
+                    horizontal
+                    height={Math.max(160, chartLabels.length * 38)}
+                  />
+                </Box>
+              </ChartContainer>
+            ) : config.chartKind === 'gauge' ? (
+              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} minH={220}>
+                {/* GaugeChart receives the module's own colour — no semantic override */}
+                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                  <GaugeChart value={gaugeVal} total={gaugeTot} label={chartTitle} color={config.color} height={200} />
+                </Box>
+              </ChartContainer>
+            ) : null}
+          </Box>
         )}
       </CardContent>
     </Card>

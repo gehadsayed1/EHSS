@@ -2,8 +2,8 @@
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import LinearProgress from '@mui/material/LinearProgress'
 import Chip from '@mui/material/Chip'
+import { useTheme } from '@mui/material/styles'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
@@ -14,117 +14,212 @@ interface HealthScoreBannerProps {
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
 
-const computeHealthScore = (stats: AllDashboardStatistics) => {
-  const s = stats
-  const incidentHealth = Math.max(0, 100 - n(s.incident?.openIncidents) * 5)
-  const taskHealth = Math.max(0, 100 - n(s.task?.overdueCount) * 8)
-  const riskHealth = Math.max(0, 100 - (n(s.risk?.highRisks) + n(s.risk?.veryHighRisks)) * 10)
-  const trainingHealth = n(s.training?.completionRate) || 70
-  const inspectionHealth = n(s.inspection?.complianceRate) || 70
-
-  const score = Math.round(
-    incidentHealth * 0.25 +
-    taskHealth * 0.25 +
-    riskHealth * 0.20 +
-    trainingHealth * 0.15 +
-    inspectionHealth * 0.15
-  )
-
-  return Math.max(0, Math.min(100, score))
+interface KpiCard {
+  label: string
+  value: string
+  pct: number
+  color: string
+  icon: string
+  source: string
 }
 
+interface AlertChip {
+  count: number
+  label: string
+  color: string
+  icon: string
+}
+
+const KpiCardBox = ({ card, isDark }: { card: KpiCard; isDark: boolean }) => (
+  <Box
+    sx={{
+      px: 1.75,
+      py: 1.25,
+      borderRadius: '10px',
+      border: '1px solid',
+      borderColor: isDark ? `${card.color}28` : `${card.color}20`,
+      background: isDark
+        ? `linear-gradient(135deg, ${card.color}12 0%, transparent 70%)`
+        : `linear-gradient(135deg, ${card.color}08 0%, transparent 70%)`,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.5,
+      minWidth: 0,
+      flex: { xs: '1 1 40%', md: '1 1 18%' }
+    }}
+  >
+    <Box
+      sx={{
+        width: 34,
+        height: 34,
+        borderRadius: '9px',
+        flexShrink: 0,
+        background: isDark ? `${card.color}22` : `${card.color}16`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
+      <i className={card.icon} style={{ fontSize: 16, color: card.color }} />
+    </Box>
+    <Box sx={{ minWidth: 0 }}>
+      <Typography fontWeight={900} lineHeight={1.1} sx={{ color: 'text.primary', fontSize: '1rem' }}>
+        {card.value}
+      </Typography>
+      <Typography fontWeight={600} noWrap sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+        {card.label}
+      </Typography>
+      <Typography
+        variant='caption'
+        sx={{ color: 'text.disabled', fontSize: '0.55rem', lineHeight: 1.1, display: 'block', mt: 0.25 }}
+      >
+        {card.source}
+      </Typography>
+    </Box>
+  </Box>
+)
+
+const AlertChipBox = ({ chip, isDark }: { chip: AlertChip; isDark: boolean }) => (
+  <Chip
+    icon={<i className={chip.icon} style={{ fontSize: 12, color: chip.color }} />}
+    label={`${chip.count.toLocaleString()} ${chip.label}`}
+    size='small'
+    sx={{
+      bgcolor: isDark ? `${chip.color}20` : `${chip.color}12`,
+      color: chip.color,
+      fontWeight: 700,
+      fontSize: '0.68rem',
+      height: 24,
+      borderRadius: '8px',
+      '& .MuiChip-icon': { color: chip.color }
+    }}
+  />
+)
+
 const HealthScoreBanner = ({ stats }: HealthScoreBannerProps) => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
   const d = useDictionary()
   const ed = d['executiveDashboard']
   const hs = ed?.healthScore ?? {}
+  const mods = (ed?.modules as Record<string, { title?: string }>) ?? {}
   const s = stats
-  const score = computeHealthScore(stats)
-  const color = score >= 80 ? '#00E396' : score >= 60 ? '#FEB019' : '#FF4560'
-  const label = score >= 80 ? hs.excellent : score >= 60 ? hs.good : hs.needsImprovement
 
-  const chipData = [
+  const kpiCards: KpiCard[] = [
+    {
+      label: hs.complianceLabel ?? 'Compliance Rate',
+      value: `${n(s.inspection?.complianceRate).toFixed(1)}%`,
+      pct: n(s.inspection?.complianceRate),
+      color: n(s.inspection?.complianceRate) >= 70 ? '#00E396' : n(s.inspection?.complianceRate) >= 50 ? '#FEB019' : '#FF4560',
+      icon: 'ri-shield-check-line',
+      source: mods.inspection?.title ?? 'Inspections'
+    },
+    {
+      label: hs.taskApprovalLabel ?? 'Task Approval Rate',
+      value: `${n(s.task?.approvalRate).toFixed(1)}%`,
+      pct: n(s.task?.approvalRate),
+      color: n(s.task?.approvalRate) >= 70 ? '#00E396' : n(s.task?.approvalRate) >= 50 ? '#FEB019' : '#FF4560',
+      icon: 'ri-task-line',
+      source: mods.task?.title ?? 'Tasks'
+    },
+    {
+      label: hs.investigationLabel ?? 'Investigation Rate',
+      value: `${n(s.incident?.investigationRate).toFixed(1)}%`,
+      pct: n(s.incident?.investigationRate),
+      color: n(s.incident?.investigationRate) >= 70 ? '#00E396' : n(s.incident?.investigationRate) >= 50 ? '#FEB019' : '#FF4560',
+      icon: 'ri-search-eye-line',
+      source: mods.incident?.title ?? 'Incidents'
+    },
+    {
+      label: hs.attendanceLabel ?? 'Training Attendance',
+      value: `${n(s.training?.attendanceRate).toFixed(1)}%`,
+      pct: n(s.training?.attendanceRate),
+      color: n(s.training?.attendanceRate) >= 70 ? '#00E396' : n(s.training?.attendanceRate) >= 50 ? '#FEB019' : '#FF4560',
+      icon: 'ri-group-line',
+      source: mods.training?.title ?? 'Training'
+    },
+    {
+      label: hs.findingsCompletionLabel ?? 'Findings Completion',
+      value: `${n(s.inspection?.findingsCompletionRate).toFixed(1)}%`,
+      pct: n(s.inspection?.findingsCompletionRate),
+      color: n(s.inspection?.findingsCompletionRate) >= 70 ? '#00E396' : n(s.inspection?.findingsCompletionRate) >= 50 ? '#FEB019' : '#FF4560',
+      icon: 'ri-check-double-line',
+      source: mods.inspection?.title ?? 'Inspections'
+    }
+  ]
+
+  const alertChips: AlertChip[] = [
     {
       count: n(s.incident?.openIncidents),
-      label: hs.openIncidents,
-      color: n(s.incident?.openIncidents) > 5 ? '#FF4560' : '#00E396'
+      label: hs.openIncidents ?? 'Open Incidents',
+      color: n(s.incident?.openIncidents) > 5 ? '#FF4560' : '#00E396',
+      icon: 'ri-first-aid-kit-line'
     },
     {
       count: n(s.task?.overdueCount),
-      label: hs.overdueTasks,
-      color: n(s.task?.overdueCount) > 5 ? '#FF4560' : n(s.task?.overdueCount) > 2 ? '#FEB019' : '#00E396'
+      label: hs.overdueTasks ?? 'Overdue Tasks',
+      color: n(s.task?.overdueCount) > 5 ? '#FF4560' : n(s.task?.overdueCount) > 2 ? '#FEB019' : '#00E396',
+      icon: 'ri-alarm-warning-line'
     },
     {
-      count: n(s.risk?.highRisks) + n(s.risk?.veryHighRisks),
-      label: hs.highRisks,
-      color: n(s.risk?.highRisks) + n(s.risk?.veryHighRisks) > 3 ? '#FF4560' : '#00E396'
+      count: n(s.incident?.correctiveActionsOpen),
+      label: hs.correctiveActions ?? 'Open Corrective Actions',
+      color: n(s.incident?.correctiveActionsOpen) > 5 ? '#FF4560' : '#00E396',
+      icon: 'ri-tools-line'
     },
     {
-      count: n(s.inspection?.totalFindings),
-      label: hs.openFindings,
-      color: n(s.inspection?.openFindings) > 10 ? '#FEB019' : '#00E396'
+      count: n(s.inspection?.openFindings),
+      label: hs.openFindings ?? 'Open Findings',
+      color: n(s.inspection?.openFindings) > 10 ? '#FEB019' : '#00E396',
+      icon: 'ri-search-eye-line'
+    },
+    {
+      count: n(s.firstAid?.activeAlerts),
+      label: hs.activeAlerts ?? 'Active Alerts',
+      color: n(s.firstAid?.activeAlerts) > 10 ? '#FF4560' : '#FEB019',
+      icon: 'ri-alert-line'
     }
   ]
 
   return (
     <Box
       sx={{
-        p: { xs: 2.5, md: 3 },
-        borderRadius: 3,
+        p: { xs: 2, md: 2.5 },
+        borderRadius: '14px',
         border: '1px solid',
-        borderColor: `${color}30`,
-        bgcolor: `${color}08`,
-        display: 'flex',
-        alignItems: 'center',
-        gap: { xs: 2, md: 4 },
-        flexWrap: 'wrap'
+        borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+        background: isDark
+          ? 'linear-gradient(135deg, rgba(0,179,255,0.06) 0%, transparent 60%)'
+          : 'linear-gradient(135deg, rgba(0,179,255,0.04) 0%, transparent 60%)'
       }}
     >
-      <Box sx={{ textAlign: 'center', flexShrink: 0, minWidth: 100 }}>
-        <Typography variant='h2' fontWeight={900} color={color} lineHeight={1}>
-          {score}
-        </Typography>
-        <Box sx={{ mt: 0.5, mb: 0.5, width: 80, mx: 'auto' }}>
-          <LinearProgress
-            variant='determinate'
-            value={score}
-            sx={{
-              height: 5,
-              borderRadius: 3,
-              bgcolor: 'action.hover',
-              '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 3 }
-            }}
-          />
-        </Box>
-        <Typography variant='caption' fontWeight={700} color={color}>
-          {hs.score}
-        </Typography>
-      </Box>
+      {/* ── Title ── */}
+      <Typography variant='subtitle2' fontWeight={800} sx={{ mb: 1.5, color: 'text.primary' }}>
+        {hs.title ?? 'Key Performance Indicators'}
+      </Typography>
 
-      <Box sx={{ flex: 1, minWidth: 150 }}>
-        <Typography variant='h6' fontWeight={700} color={color}>
-          {hs.systemStatus?.replace?.('{label}', label) ?? `System Status: ${label}`}
-        </Typography>
-        <Typography variant='caption' color='text.secondary'>
-          {hs.subtitle}
-        </Typography>
-      </Box>
-
-      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-        {chipData.map(chip => (
-          <Chip
-            key={chip.label}
-            label={`${chip.count} ${chip.label}`}
-            size='small'
-            sx={{
-              bgcolor: `${chip.color}18`,
-              color: chip.color,
-              fontWeight: 700,
-              fontSize: '0.72rem',
-              height: 24
-            }}
-          />
+      {/* ── KPI Cards ── */}
+      <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 1.5 }}>
+        {kpiCards.map(card => (
+          <KpiCardBox key={card.label} card={card} isDark={isDark} />
         ))}
       </Box>
+
+      {/* ── Alert Chips ── */}
+      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
+        {alertChips.map(chip => (
+          <AlertChipBox key={chip.label} chip={chip} isDark={isDark} />
+        ))}
+      </Box>
+
+      {/* ── Source Badge ── */}
+      <Typography
+        variant='caption'
+        sx={{ mt: 1, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'text.disabled', fontSize: '0.62rem' }}
+      >
+        <i className='ri-database-2-line' style={{ fontSize: 10 }} />
+        {hs.sourceBadge ?? 'Data source: live statistics'}
+      </Typography>
     </Box>
   )
 }

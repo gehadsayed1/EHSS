@@ -1,31 +1,32 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
-
-const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
 interface DonutChartProps {
   series: number[]
   labels: string[]
   colors: string[]
   height?: number
+  centerLabel?: string
 }
 
-const safe = (v: unknown, d = 0): number => (typeof v === 'number' && !Number.isNaN(v) ? v : d)
+const safe = (v: unknown, d = 0): number => (typeof v === 'number' && !Number.isNaN(v) && isFinite(v) ? v : d)
 
-const DonutChart = ({ series = [], labels = [], colors = [], height = 220 }: DonutChartProps) => {
+const DonutChart = ({ series = [], labels = [], colors = [], height = 210, centerLabel }: DonutChartProps) => {
   const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
+  const textPrimary = theme.palette.text.primary
+  const textSecondary = theme.palette.text.secondary
+
   const hasData = series.some(v => safe(v) > 0)
 
   if (!hasData) {
     return (
       <Box sx={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Typography variant='body2' color='text.disabled'>
-          No data available
+        <Typography variant='body2' color='text.disabled' fontSize='0.78rem'>
+          No data
         </Typography>
       </Box>
     )
@@ -35,109 +36,80 @@ const DonutChart = ({ series = [], labels = [], colors = [], height = 220 }: Don
   const safeColors = colors.filter(Boolean).slice(0, series.length)
   const total = series.reduce((a, b) => a + safe(b), 0)
 
-  const options: ApexCharts.ApexOptions = {
-    chart: {
-      type: 'donut',
-      sparkline: { enabled: false },
-      foreColor: theme.palette.text.disabled,
-      animations: {
-        enabled: true,
-        easing: 'easeinout',
-        speed: 800,
-        animateGradually: { enabled: true, delay: 150 }
-      }
-    },
-    colors: safeColors,
-    labels: safeLabels,
-    dataLabels: {
-      enabled: true,
-      formatter: (val: number) => (typeof val === 'number' && !Number.isNaN(val) ? `${val.toFixed(1)}%` : ''),
-      dropShadow: { enabled: true, top: 1, left: 1, blur: 2, color: '#000', opacity: 0.15 },
-      style: { fontSize: '11px', fontWeight: 700, fontFamily: 'inherit' }
-    },
-    legend: {
-      position: 'bottom',
-      horizontalAlign: 'center',
-      fontSize: '11px',
-      fontWeight: 500,
-      labels: { colors: theme.palette.text.secondary },
-      itemMargin: { horizontal: 8, vertical: 3 },
-      markers: { width: 10, height: 10, radius: 5, offsetX: 0 },
-      formatter: (legendName: string) => {
-        const idx = safeLabels.indexOf(legendName)
-        const val = idx >= 0 && idx < series.length ? safe(series[idx]) : 0
+  const cx = 100
+  const cy = 100
+  const r = 72
+  const strokeW = 22
+  const circumference = 2 * Math.PI * r
 
-        
-return `${legendName}: <strong>${val}</strong>`
-      }
-    },
-    plotOptions: {
-      pie: {
-        expandOnClick: true,
-        donut: {
-          size: '58%',
-          labels: {
-            show: true,
-            name: {
-              show: true,
-              fontSize: '13px',
-              fontWeight: 600,
-              color: theme.palette.text.secondary,
-              offsetY: 4
-            },
-            value: {
-              show: true,
-              fontSize: '22px',
-              fontWeight: 900,
-              color: theme.palette.text.primary,
-              offsetY: -18,
-              formatter: (v: string) => (v != null ? String(v) : '0')
-            }
-          }
-        }
-      }
-    },
-    stroke: {
-      width: 3,
-      colors: [theme.palette.background.paper]
-    },
-    states: {
-      hover: { filter: { type: 'darken', value: 0.1 } },
-      active: { filter: { type: 'none' } }
-    },
-    tooltip: {
-      enabled: true,
-      theme: theme.palette.mode,
-      style: { fontSize: '12px', fontFamily: 'inherit' },
-      y: {
-        formatter: (val: number) => {
-          const v = safe(val)
-          const pct = total > 0 ? ((v / total) * 100).toFixed(1) : '0.0'
+  let offset = 0
+  const arcs = series.map((val, i) => {
+    const pct = total > 0 ? safe(val) / total : 0
+    const dash = pct * circumference
+    const seg = { dash, offset, color: safeColors[i] || safeColors[0] || '#008FFB', label: safeLabels[i] || '', val: safe(val) }
+    offset += dash
+    return seg
+  })
 
-          
-return `${v} (${pct}%)`
-        }
-      }
-    },
-    responsive: [
-      {
-        breakpoint: 480,
-        options: {
-          legend: { position: 'bottom', fontSize: '10px', itemMargin: { horizontal: 5, vertical: 2 } },
-          plotOptions: { pie: { donut: { labels: { value: { fontSize: '18px' }, name: { fontSize: '11px' } } } } }
-        }
-      }
-    ]
-  }
+  const legendItems = arcs.filter(a => a.val > 0)
 
   return (
-    <AppReactApexCharts
-      type='donut'
-      height={height}
-      width='100%'
-      series={series}
-      options={options}
-    />
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%' }}>
+      <Box sx={{ position: 'relative', width: 200, height: 200, flexShrink: 0 }}>
+        <svg width={200} height={200} viewBox='0 0 200 200'>
+          <circle cx={cx} cy={cy} r={r} fill='none' stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'} strokeWidth={strokeW} />
+          {arcs.filter(a => a.dash > 0).map((seg, i) => (
+            <circle
+              key={i}
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill='none'
+              stroke={seg.color}
+              strokeWidth={strokeW}
+              strokeDasharray={`${seg.dash} ${circumference - seg.dash}`}
+              strokeDashoffset={-seg.offset}
+              strokeLinecap='butt'
+              transform={`rotate(-90 ${cx} ${cy})`}
+              style={{ transition: 'stroke-dasharray 0.6s ease' }}
+            />
+          ))}
+        </svg>
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          <Typography fontWeight={900} fontSize='1.5rem' lineHeight={1.1} sx={{ color: textPrimary }}>
+            {total.toLocaleString()}
+          </Typography>
+          <Typography variant='caption' fontWeight={600} fontSize='0.62rem' sx={{ color: textSecondary }}>
+            {centerLabel ?? 'Total'}
+          </Typography>
+        </Box>
+      </Box>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, mt: 0.5, px: 1 }}>
+        {legendItems.map((item, i) => (
+          <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: item.color, flexShrink: 0 }} />
+            <Typography variant='caption' fontSize='0.65rem' fontWeight={600} sx={{ color: textSecondary }}>
+              {item.label}
+            </Typography>
+            <Typography variant='caption' fontSize='0.65rem' fontWeight={800} sx={{ color: textPrimary }}>
+              {item.val.toLocaleString()}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </Box>
   )
 }
 

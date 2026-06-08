@@ -4644,16 +4644,19 @@
   },
   "executiveDashboard": {
     "healthScore": {
-      "score": "درجة الصحة",
-      "excellent": "ممتاز",
-      "good": "جيد",
-      "needsImprovement": "بحاجة للتحسين",
-      "systemStatus": "حالة النظام: {label}",
-      "subtitle": "مؤشرات الأداء الرئيسية عبر جميع الوحدات",
+      "title": "مؤشرات الأداء الرئيسية",
+      "complianceLabel": "معدل الامتثال",
+      "taskApprovalLabel": "معدل الموافقة على المهام",
+      "investigationLabel": "معدل التحقيق",
+      "attendanceLabel": "معدل حضور التدريب",
+      "findingsCompletionLabel": "إنجاز نتائج التفتيش",
       "openIncidents": "حوادث مفتوحة",
       "overdueTasks": "مهام متأخرة",
       "highRisks": "مخاطر عالية",
-      "openFindings": "نتائج فحص مفتوحة"
+      "openFindings": "نتائج فحص مفتوحة",
+      "correctiveActions": "إجراءات تصحيحية مفتوحة",
+      "activeAlerts": "تنبيهات نشطة",
+      "sourceBadge": "مصدر البيانات: إحصائيات مباشرة من جميع الوحدات"
     },
     "globalKpis": {
       "totalRecords": "إجمالي السجلات",
@@ -4662,7 +4665,7 @@
       "activeThisMonthSub": "سجل جديد وتحديثات",
       "modulesOnline": "الوحدات النشطة",
       "modulesOnlineSub": "جميع الأنظمة تعمل",
-      "overdueItems": "المهام المتأخرة",
+      "overdueItems": "العناصر المتأخرة",
       "overdueItemsSub": "بحاجة للانتباه"
     },
     "sections": {
@@ -4723,9 +4726,9 @@
       "training": {
         "title": "إدارة التدريب",
         "subtitle": "البرامج والجلسات والشهادات",
-        "chartTitle": "حالة الشهادات",
+        "chartTitle": "حالة الجلسات",
         "stats": ["إجمالي البرامج", "برامج نشطة", "إجمالي الجلسات", "جلسات مكتملة"],
-        "chartLabels": ["صالحة", "شارفت على الانتهاء", "منتهية"]
+        "chartLabels": ["مخطط لها", "قيد التنفيذ", "مكتملة"]
       },
       "equipment": {
         "title": "إدارة المعدات",
@@ -4788,7 +4791,7 @@
         "subtitle": "التقارير المُنشأة والجداول ومؤشرات الأداء",
         "chartTitle": "التقارير حسب النوع",
         "stats": ["إجمالي التقارير", "إجمالي الجداول", "جداول نشطة", "إجمالي مؤشرات الأداء"],
-        "chartLabels": []
+        "chartLabels": ["إجمالي التقارير", "جداول نشطة", "مؤشرات الأداء"]
       },
       "documentLibrary": {
         "title": "مكتبة الوثائق",

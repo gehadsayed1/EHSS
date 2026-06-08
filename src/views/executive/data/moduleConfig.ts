@@ -8,16 +8,25 @@ export interface ModuleConfigEntry {
   color: string
   gradient: string
   href: string
-  chartKind: ChartKind
-  chartTitle: string
+  /** Up to 4 stat pill field keys — exact API field names */
   statKeys: string[]
   statLabels: string[]
+  /** Single chart */
+  chartKind: ChartKind
+  chartTitle: string
+  /** For donut/bar: the values to chart.  For gauge: [valueKey, totalKey] */
   chartSeriesKeys: string[]
   chartLabels: string[]
   linkLabel: string
 }
 
+// ─── Field names verified against landing page blueprint & type definitions ─
+// LandingDashboardView.tsx is the canonical reference for field names.
+// Every field below is used identically in LandingDashboardView.
+
 export const MODULE_CONFIGS: ModuleConfigEntry[] = [
+  // ── Risk — donut: level distribution ────────────────────────────────────
+  // Landing uses: veryHighRisks, highRisks, mediumRisks, lowRisks
   {
     key: 'risk',
     title: 'Risk Management',
@@ -26,14 +35,17 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#FF4560',
     gradient: 'linear-gradient(135deg,#FF4560,#FF7B8A)',
     href: '/risk-management/statistics',
+    statKeys: ['totalRisks', 'openRisks', 'closedRisks', 'highRisks'],
+    statLabels: ['Total', 'Open', 'Closed', 'High'],
     chartKind: 'donut',
     chartTitle: 'Risk Level Distribution',
-    statKeys: ['totalRisks', 'openRisks', 'inProgressRisks', 'closedRisks'],
-    statLabels: ['Total Risks', 'Open Risks', 'In Progress', 'Closed Risks'],
     chartSeriesKeys: ['veryHighRisks', 'highRisks', 'mediumRisks', 'lowRisks'],
     chartLabels: ['Very High', 'High', 'Medium', 'Low'],
     linkLabel: 'Risk Register'
   },
+
+  // ── Incident — donut: status ─────────────────────────────────────────────
+  // Landing uses: openIncidents, underInvestigation, closedIncidents
   {
     key: 'incident',
     title: 'Incident Management',
@@ -42,30 +54,37 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#FEB019',
     gradient: 'linear-gradient(135deg,#FEB019,#FFD166)',
     href: '/incidents/dashboard',
+    statKeys: ['totalIncidents', 'openIncidents', 'underInvestigation', 'closedIncidents'],
+    statLabels: ['Total', 'Open', 'Under Investigation', 'Closed'],
     chartKind: 'donut',
     chartTitle: 'Incident Status',
-    statKeys: ['totalIncidents', 'openIncidents', 'underInvestigation', 'closedIncidents'],
-    statLabels: ['Total Incidents', 'Open Incidents', 'Under Investigation', 'Closed Incidents'],
     chartSeriesKeys: ['openIncidents', 'underInvestigation', 'closedIncidents'],
     chartLabels: ['Open', 'Under Investigation', 'Closed'],
     linkLabel: 'Incidents'
   },
+
+  // ── Task — gauge: completion rate ────────────────────────────────────────
+  // Landing uses: completedCount + approvedCount / totalTasks
   {
     key: 'task',
     title: 'Task Management',
-    subtitle: 'Task tracking, approval & ratings',
+    subtitle: 'Task backlog, completion & overdue tracking',
     icon: 'ri-task-line',
     color: '#008FFB',
     gradient: 'linear-gradient(135deg,#008FFB,#4DB8FF)',
     href: '/task/dashboard',
-    chartKind: 'bar',
-    chartTitle: 'Tasks by Source',
     statKeys: ['totalTasks', 'inProgressCount', 'completedCount', 'overdueCount'],
-    statLabels: ['Total Tasks', 'In Progress', 'Completed', 'Overdue Tasks'],
-    chartSeriesKeys: ['manualCount', 'inspectionCount', 'auditCount', 'observationCount'],
-    chartLabels: ['Manual', 'Inspection', 'Audit', 'Observation'],
+    statLabels: ['Total', 'In Progress', 'Completed', 'Overdue'],
+    chartKind: 'gauge',
+    chartTitle: 'Completion Rate',
+    // [value, total] — completedCount / totalTasks
+    chartSeriesKeys: ['completedCount', 'totalTasks'],
+    chartLabels: ['Completed', 'Total'],
     linkLabel: 'Tasks'
   },
+
+  // ── Observation — donut: status breakdown ────────────────────────────────
+  // Landing uses: newCount, inProgressCount, completedCount, closedCount
   {
     key: 'observation',
     title: 'Safety Observations',
@@ -74,94 +93,113 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#775DD0',
     gradient: 'linear-gradient(135deg,#775DD0,#A78BFA)',
     href: '/observation/dashboard',
+    statKeys: ['totalObservations', 'newCount', 'completedCount', 'overdueCount'],
+    statLabels: ['Total', 'New', 'Completed', 'Overdue'],
     chartKind: 'donut',
     chartTitle: 'Observation Status',
-    statKeys: ['totalObservations', 'newCount', 'inProgressCount', 'completedCount'],
-    statLabels: ['Total Observations', 'New Observations', 'In Progress', 'Completed'],
     chartSeriesKeys: ['newCount', 'inProgressCount', 'completedCount', 'closedCount'],
     chartLabels: ['New', 'In Progress', 'Completed', 'Closed'],
     linkLabel: 'Observations'
   },
+
+  // ── Training — donut: session status breakdown ──────────────────────────
+  // Backend returns plannedSessions / inProgressSessions / completedSessions
   {
     key: 'training',
     title: 'Training Management',
-    subtitle: 'Programs, sessions & certificates',
+    subtitle: 'Programs, sessions, attendance & certificates',
     icon: 'ri-book-open-line',
     color: '#00E396',
     gradient: 'linear-gradient(135deg,#00E396,#34D399)',
     href: '/training/dashboard',
+    statKeys: ['totalPrograms', 'activePrograms', 'completedSessions', 'totalCertificates'],
+    statLabels: ['Programs', 'Active', 'Sessions Done', 'Certificates'],
     chartKind: 'donut',
-    chartTitle: 'Certificate Status',
-    statKeys: ['totalPrograms', 'activePrograms', 'totalSessions', 'completedSessions'],
-    statLabels: ['Total Programs', 'Active Programs', 'Total Sessions', 'Completed Sessions'],
-    chartSeriesKeys: ['validCertificates', 'expiringCertificates', 'expiredCertificates'],
-    chartLabels: ['Valid', 'Expiring', 'Expired'],
+    chartTitle: 'Session Status',
+    chartSeriesKeys: ['plannedSessions', 'inProgressSessions', 'completedSessions'],
+    chartLabels: ['Planned', 'In Progress', 'Completed'],
     linkLabel: 'Training'
   },
+
+  // ── Equipment — donut: status ────────────────────────────────────────────
+  // Landing uses: readyCount, needsMaintenanceCount, damagedCount + expiredCount
   {
     key: 'equipment',
     title: 'Equipment Management',
-    subtitle: 'Assets, inspections & maintenance',
+    subtitle: 'Asset status & maintenance tracking',
     icon: 'ri-tools-line',
     color: '#00B8A9',
     gradient: 'linear-gradient(135deg,#00B8A9,#2DD4BF)',
     href: '/operations-safety/equipment/dashboard',
+    statKeys: ['totalEquipments', 'readyCount', 'needsMaintenanceCount', 'damagedCount'],
+    statLabels: ['Total', 'Ready', 'Maintenance', 'Damaged'],
     chartKind: 'donut',
     chartTitle: 'Equipment Status',
-    statKeys: ['totalEquipments', 'readyCount', 'needsMaintenanceCount', 'damagedCount'],
-    statLabels: ['Total Equipment', 'Ready Equipment', 'Needs Maintenance', 'Damaged Equipment'],
     chartSeriesKeys: ['readyCount', 'needsMaintenanceCount', 'damagedCount', 'expiredCount'],
-    chartLabels: ['Ready', 'Needs Maintenance', 'Damaged', 'Expired'],
+    chartLabels: ['Ready', 'Maintenance', 'Damaged', 'Expired'],
     linkLabel: 'Equipment'
   },
+
+  // ── Confined Space — donut: permit status ────────────────────────────────
+  // Landing uses: activePermits, approvedPermits, completedPermits, closedPermits
   {
     key: 'confinedSpace',
     title: 'Confined Space',
     subtitle: 'Permit tracking & entry management',
     icon: 'ri-file-shield-2-line',
-    color: '#008FFB',
-    gradient: 'linear-gradient(135deg,#008FFB,#4DB8FF)',
+    color: '#8C57FF',
+    gradient: 'linear-gradient(135deg,#8C57FF,#B088FF)',
     href: '/confined-space/dashboard',
+    statKeys: ['totalPermits', 'activePermits', 'completedPermits', 'totalWorkers'],
+    statLabels: ['Total', 'Active', 'Completed', 'Workers'],
     chartKind: 'donut',
     chartTitle: 'Permit Status',
-    statKeys: ['totalPermits', 'activePermits', 'approvedPermits', 'completedPermits'],
-    statLabels: ['Total Permits', 'Active Permits', 'Approved Permits', 'Completed Permits'],
     chartSeriesKeys: ['activePermits', 'approvedPermits', 'inProgressPermits', 'completedPermits'],
     chartLabels: ['Active', 'Approved', 'In Progress', 'Completed'],
     linkLabel: 'Confined Space'
   },
+
+  // ── Environmental — donut: case status ──────────────────────────────────
+  // Landing uses: openCases, inProgressCases, completedCases, closedCases
   {
     key: 'environmental',
     title: 'Environmental Monitoring',
-    subtitle: 'Environmental cases & requirements',
+    subtitle: 'Compliance readings & monitoring points',
     icon: 'ri-leaf-line',
     color: '#00E396',
     gradient: 'linear-gradient(135deg,#00E396,#34D399)',
     href: '/environmental/dashboard',
-    chartKind: 'bar',
-    chartTitle: 'Requirements Progress',
-    statKeys: ['totalCases', 'openCases', 'inProgressCases', 'completedCases'],
-    statLabels: ['Total Cases', 'Open Cases', 'In Progress', 'Completed Cases'],
-    chartSeriesKeys: ['openRequirements', 'inProgressRequirements', 'completedRequirements', 'approvedRequirements'],
-    chartLabels: ['Open', 'In Progress', 'Completed', 'Approved'],
-    linkLabel: 'Environmental Cases'
+    statKeys: ['totalCases', 'openCases', 'completedCases', 'overdueRequirements'],
+    statLabels: ['Total Cases', 'Open', 'Completed', 'Overdue Reqs'],
+    chartKind: 'donut',
+    chartTitle: 'Case Status',
+    chartSeriesKeys: ['openCases', 'inProgressCases', 'completedCases', 'closedCases'],
+    chartLabels: ['Open', 'In Progress', 'Completed', 'Closed'],
+    linkLabel: 'Environmental'
   },
+
+  // ── First Aid — gauge: box active rate ──────────────────────────────────
+  // Landing uses: activeBoxes / totalBoxes
   {
     key: 'firstAid',
-    title: 'First Aid',
-    subtitle: 'Boxes, items, usages & alerts',
+    title: 'First Aid Management',
+    subtitle: 'Boxes, inventory & alert tracking',
     icon: 'ri-medicine-bottle-line',
     color: '#FF6B6B',
     gradient: 'linear-gradient(135deg,#FF6B6B,#FF8E8E)',
     href: '/first-aid/dashboard',
-    chartKind: 'donut',
-    chartTitle: 'Box Status',
-    statKeys: ['totalBoxes', 'activeBoxes', 'inactiveBoxes', 'totalItems'],
-    statLabels: ['Total Boxes', 'Active Boxes', 'Inactive Boxes', 'Total Items'],
-    chartSeriesKeys: ['activeBoxes', 'inactiveBoxes'],
-    chartLabels: ['Active', 'Inactive'],
+    statKeys: ['totalBoxes', 'activeBoxes', 'expiredItems', 'activeAlerts'],
+    statLabels: ['Total Boxes', 'Active', 'Expired Items', 'Alerts'],
+    chartKind: 'gauge',
+    chartTitle: 'Box Active Rate',
+    // [value, total]
+    chartSeriesKeys: ['activeBoxes', 'totalBoxes'],
+    chartLabels: ['Active', 'Total'],
     linkLabel: 'First Aid'
   },
+
+  // ── Evacuation — gauge: drill completion rate ────────────────────────────
+  // Landing uses: completed / totalEvacuations
   {
     key: 'evacuation',
     title: 'Evacuation Drills',
@@ -170,80 +208,77 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#FEB019',
     gradient: 'linear-gradient(135deg,#FEB019,#FFD166)',
     href: '/evacuation/dashboard',
+    statKeys: ['totalEvacuations', 'completed', 'planned', 'drills'],
+    statLabels: ['Total', 'Completed', 'Planned', 'Drills'],
     chartKind: 'gauge',
-    chartTitle: 'Drill Completion',
-    statKeys: ['totalEvacuations', 'completed', 'planned', 'inProgress'],
-    statLabels: ['Total Evacuations', 'Completed Drills', 'Planned Drills', 'In Progress'],
+    chartTitle: 'Drill Completion Rate',
+    // [value, total]
     chartSeriesKeys: ['completed', 'totalEvacuations'],
     chartLabels: ['Completed', 'Total'],
     linkLabel: 'Evacuations'
   },
-  {
-    key: 'workPermits',
-    title: 'Work Permits',
-    subtitle: 'Permit lifecycle & approvals',
-    icon: 'ri-file-list-3-line',
-    color: '#8C57FF',
-    gradient: 'linear-gradient(135deg,#8C57FF,#B088FF)',
-    href: '/operations-safety/work-permits',
-    chartKind: 'donut',
-    chartTitle: 'Permit Status',
-    statKeys: ['totalPermits', 'activePermits', 'pendingPermits', 'completedPermits'],
-    statLabels: ['Total Permits', 'Active Permits', 'Pending Permits', 'Completed Permits'],
-    chartSeriesKeys: ['activePermits', 'pendingPermits', 'completedPermits'],
-    chartLabels: ['Active', 'Pending', 'Completed'],
-    linkLabel: 'Work Permits'
-  },
+
+  // ── Inspection — donut: finding status ──────────────────────────────────
+  // Landing uses: openFindings, inProgressFindings, completedFindings, approvedFindings
   {
     key: 'inspection',
-    title: 'Inspections',
-    subtitle: 'Checklists, findings & compliance',
+    title: 'Operations Safety',
+    subtitle: 'Inspections, checklists & findings',
     icon: 'ri-search-eye-line',
     color: '#00B8A9',
     gradient: 'linear-gradient(135deg,#00B8A9,#2DD4BF)',
     href: '/operations-safety/inspections-statistics',
+    statKeys: ['totalInspections', 'totalFindings', 'openFindings', 'approvedFindings'],
+    statLabels: ['Inspections', 'Findings', 'Open', 'Approved'],
     chartKind: 'donut',
     chartTitle: 'Finding Status',
-    statKeys: ['totalInspections', 'totalFindings', 'openFindings', 'approvedFindings'],
-    statLabels: ['Total Inspections', 'Total Findings', 'Open Findings', 'Approved Findings'],
     chartSeriesKeys: ['openFindings', 'inProgressFindings', 'completedFindings', 'approvedFindings'],
     chartLabels: ['Open', 'In Progress', 'Completed', 'Approved'],
     linkLabel: 'Inspections'
   },
+
+  // ── Reports — bar: summary counts ────────────────────────────────────────
+  // Landing uses: totalReports, totalSchedules, activeSchedules
   {
     key: 'reports',
     title: 'Reports Management',
-    subtitle: 'Generated reports, schedules & KPIs',
+    subtitle: 'Generated reports & scheduled reporting',
     icon: 'ri-file-chart-line',
     color: '#775DD0',
     gradient: 'linear-gradient(135deg,#775DD0,#A78BFA)',
     href: '/reports/dashboard',
-    chartKind: 'bar',
-    chartTitle: 'Reports by Type',
     statKeys: ['totalReports', 'totalSchedules', 'activeSchedules', 'totalKpis'],
-    statLabels: ['Total Reports', 'Total Schedules', 'Active Schedules', 'Total KPIs'],
-    chartSeriesKeys: [],
-    chartLabels: [],
+    statLabels: ['Reports', 'Schedules', 'Active', 'KPIs'],
+    chartKind: 'bar',
+    chartTitle: 'Reports Overview',
+    chartSeriesKeys: ['totalReports', 'activeSchedules', 'totalKpis'],
+    chartLabels: ['Total Reports', 'Active Schedules', 'KPIs'],
     linkLabel: 'Reports'
   },
+
+  // ── Document Library — bar: file type breakdown ──────────────────────────
+  // Landing uses: pdfCount, wordCount, excelCount (LibraryStatistics exact fields)
   {
     key: 'documentLibrary',
     title: 'Document Library',
-    subtitle: 'Documents, categories & storage',
+    subtitle: 'Documents, categories & file management',
     icon: 'ri-file-text-line',
     color: '#1E88E5',
     gradient: 'linear-gradient(135deg,#1E88E5,#64B5F6)',
     href: '/document-library/dashboard',
+    // totalStorageSizeFormatted is a string — handled specially in the component
+    statKeys: ['totalDocuments', 'totalCategories', 'totalUsages', 'totalStorageSizeFormatted'],
+    statLabels: ['Documents', 'Categories', 'Usages', 'Storage'],
     chartKind: 'bar',
     chartTitle: 'File Type Distribution',
-    statKeys: ['totalDocuments', 'totalCategories', 'totalUsages', 'totalStorageSizeFormatted'],
-    statLabels: ['Total Documents', 'Categories', 'Total Usages', 'Storage Size'],
-    chartSeriesKeys: ['pdfCount', 'wordCount', 'excelCount', 'imageCount', 'videoCount'],
-    chartLabels: ['PDF', 'Word', 'Excel', 'Images', 'Videos'],
+    // Exact field names from LibraryStatistics (documentLibraryTypes.ts)
+    chartSeriesKeys: ['pdfCount', 'wordCount', 'excelCount', 'imagesCount', 'videosCount', 'otherCount'],
+    chartLabels: ['PDF', 'Word', 'Excel', 'Images', 'Videos', 'Other'],
     linkLabel: 'Document Library'
   },
 
-  // ── Company Governance Modules (no chart) ──────────────────────────────
+  // ── Governance modules — no chart (counts only) ──────────────────────────
+
   {
     key: 'licenses',
     title: 'Licenses Management',
@@ -252,10 +287,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#FF6B6B',
     gradient: 'linear-gradient(135deg,#FF6B6B,#FF8E8E)',
     href: '/',
+    statKeys: ['total', 'active', 'expiringSoon', 'expired'],
+    statLabels: ['Total', 'Active', 'Expiring Soon', 'Expired'],
     chartKind: 'none',
     chartTitle: '',
-    statKeys: ['total', 'expiringSoon', 'expired'],
-    statLabels: ['Total Licenses', 'Expiring Soon', 'Expired Licenses'],
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'Licenses'
@@ -268,10 +303,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#FEB019',
     gradient: 'linear-gradient(135deg,#FEB019,#FFD166)',
     href: '/',
+    statKeys: ['total', 'active', 'expiringSoon', 'expired'],
+    statLabels: ['Total', 'Active', 'Expiring Soon', 'Expired'],
     chartKind: 'none',
     chartTitle: '',
-    statKeys: ['total', 'expiringSoon', 'expired'],
-    statLabels: ['Total Contracts', 'Expiring Soon', 'Expired Contracts'],
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'Contracts'
@@ -284,10 +319,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#008FFB',
     gradient: 'linear-gradient(135deg,#008FFB,#4DB8FF)',
     href: '/',
+    statKeys: ['totalRegistered', 'totalDeclared'],
+    statLabels: ['Registered', 'Declared'],
     chartKind: 'none',
     chartTitle: '',
-    statKeys: ['totalRegistered'],
-    statLabels: ['Registered Employees'],
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'Employees'
@@ -300,10 +335,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#775DD0',
     gradient: 'linear-gradient(135deg,#775DD0,#A78BFA)',
     href: '/',
+    statKeys: ['totalRoles', 'activeRoles', 'assignedEmployees'],
+    statLabels: ['Total Roles', 'Active', 'Assigned'],
     chartKind: 'none',
     chartTitle: '',
-    statKeys: ['totalRoles', 'activeRoles', 'assignedEmployees'],
-    statLabels: ['Total Roles', 'Active Roles', 'Assigned Employees'],
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'Safety Roles'
@@ -316,10 +351,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#00B8A9',
     gradient: 'linear-gradient(135deg,#00B8A9,#2DD4BF)',
     href: '/',
-    chartKind: 'none',
-    chartTitle: '',
     statKeys: ['total'],
     statLabels: ['External Entities'],
+    chartKind: 'none',
+    chartTitle: '',
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'External Entities'
@@ -332,10 +367,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#1E88E5',
     gradient: 'linear-gradient(135deg,#1E88E5,#64B5F6)',
     href: '/',
-    chartKind: 'none',
-    chartTitle: '',
     statKeys: ['totalPolicies'],
     statLabels: ['Safety Policies'],
+    chartKind: 'none',
+    chartTitle: '',
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'Safety Policies'
@@ -348,10 +383,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#00E396',
     gradient: 'linear-gradient(135deg,#00E396,#34D399)',
     href: '/',
-    chartKind: 'none',
-    chartTitle: '',
     statKeys: ['total'],
     statLabels: ['Departments'],
+    chartKind: 'none',
+    chartTitle: '',
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'Departments'
@@ -364,10 +399,10 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#8C57FF',
     gradient: 'linear-gradient(135deg,#8C57FF,#B088FF)',
     href: '/',
-    chartKind: 'none',
-    chartTitle: '',
     statKeys: ['total'],
     statLabels: ['Sites & Facilities'],
+    chartKind: 'none',
+    chartTitle: '',
     chartSeriesKeys: [],
     chartLabels: [],
     linkLabel: 'Sites'
@@ -380,16 +415,16 @@ export function findModuleConfig(key: string): ModuleConfigEntry | undefined {
 
 export function getStatIcon(statKey: string): string {
   if (/total/i.test(statKey)) return 'ri-database-2-line'
-  if (/open|new(?![a-z])/i.test(statKey)) return 'ri-unlock-line'
+  if (/^open|new(?![a-z])/i.test(statKey)) return 'ri-unlock-line'
   if (/progress/i.test(statKey)) return 'ri-loader-4-line'
   if (/close|complete|done/i.test(statKey)) return 'ri-check-double-line'
   if (/active|ready/i.test(statKey)) return 'ri-checkbox-circle-line'
   if (/inactive|expired/i.test(statKey)) return 'ri-close-circle-line'
   if (/pending|expiring|soon/i.test(statKey)) return 'ri-time-line'
-  if (/approved?/i.test(statKey)) return 'ri-check-line'
+  if (/approved/i.test(statKey)) return 'ri-check-line'
   if (/damage|overdue|alarm/i.test(statKey)) return 'ri-alert-warning-line'
   if (/finding/i.test(statKey)) return 'ri-find-replace-line'
-  if (/storage|size/i.test(statKey)) return 'ri-hard-drive-line'
+  if (/storage|size|formatted/i.test(statKey)) return 'ri-hard-drive-line'
   if (/categor/i.test(statKey)) return 'ri-folder-line'
   if (/usage|download/i.test(statKey)) return 'ri-download-line'
   if (/document/i.test(statKey)) return 'ri-file-text-line'
@@ -410,9 +445,10 @@ export function getStatIcon(statKey: string): string {
   if (/inspect/i.test(statKey)) return 'ri-search-eye-line'
   if (/observ/i.test(statKey)) return 'ri-eye-line'
   if (/equip/i.test(statKey)) return 'ri-tools-line'
-  if (/evacu|drill/i.test(statKey)) return 'ri-run-line'
+  if (/drill/i.test(statKey)) return 'ri-run-line'
+  if (/worker|acknowledged/i.test(statKey)) return 'ri-user-follow-line'
   if (/role/i.test(statKey)) return 'ri-shield-user-line'
-  if (/employee|worker|registered/i.test(statKey)) return 'ri-team-line'
+  if (/employee|registered|declared/i.test(statKey)) return 'ri-team-line'
   if (/assigned/i.test(statKey)) return 'ri-user-star-line'
   if (/department/i.test(statKey)) return 'ri-organization-chart'
   if (/site|facility/i.test(statKey)) return 'ri-map-pin-line'
@@ -420,7 +456,13 @@ export function getStatIcon(statKey: string): string {
   if (/contract/i.test(statKey)) return 'ri-file-text-line'
   if (/polic/i.test(statKey)) return 'ri-file-list-3-line'
   if (/entity|partner|supplier/i.test(statKey)) return 'ri-building-line'
+  if (/hazard/i.test(statKey)) return 'ri-alert-line'
+  if (/accident/i.test(statKey)) return 'ri-error-warning-line'
+  if (/nearMiss|near/i.test(statKey)) return 'ri-error-warning-line'
+  if (/complaint|suggestion/i.test(statKey)) return 'ri-chat-3-line'
+  if (/present|attend/i.test(statKey)) return 'ri-user-received-line'
+  if (/absent/i.test(statKey)) return 'ri-user-unfollow-line'
+  if (/compliant/i.test(statKey)) return 'ri-shield-check-line'
   if (/plan/i.test(statKey)) return 'ri-calendar-event-line'
-
   return 'ri-bar-chart-line'
 }

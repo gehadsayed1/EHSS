@@ -4595,16 +4595,19 @@
   },
   "executiveDashboard": {
     "healthScore": {
-      "score": "Health Score",
-      "excellent": "Excellent",
-      "good": "Good",
-      "needsImprovement": "Needs Improvement",
-      "systemStatus": "System Status: {label}",
-      "subtitle": "Key performance indicators across all modules",
+      "title": "Key Performance Indicators",
+      "complianceLabel": "Compliance Rate",
+      "taskApprovalLabel": "Task Approval Rate",
+      "investigationLabel": "Investigation Rate",
+      "attendanceLabel": "Training Attendance",
+      "findingsCompletionLabel": "Findings Completion",
       "openIncidents": "Open Incidents",
       "overdueTasks": "Overdue Tasks",
       "highRisks": "High Risks",
-      "openFindings": "Open Findings"
+      "openFindings": "Open Findings",
+      "correctiveActions": "Open Corrective Actions",
+      "activeAlerts": "Active Alerts",
+      "sourceBadge": "Data source: live statistics from all modules"
     },
     "globalKpis": {
       "totalRecords": "Total Records",
@@ -4674,9 +4677,9 @@
       "training": {
         "title": "Training Management",
         "subtitle": "Programs, sessions & certificates",
-        "chartTitle": "Certificate Status",
+        "chartTitle": "Session Status",
         "stats": ["Total Programs", "Active Programs", "Total Sessions", "Completed Sessions"],
-        "chartLabels": ["Valid", "Expiring", "Expired"]
+        "chartLabels": ["Planned", "In Progress", "Completed"]
       },
       "equipment": {
         "title": "Equipment Management",
@@ -4739,7 +4742,7 @@
         "subtitle": "Generated reports, schedules & KPIs",
         "chartTitle": "Reports by Type",
         "stats": ["Total Reports", "Total Schedules", "Active Schedules", "Total KPIs"],
-        "chartLabels": []
+        "chartLabels": ["Total Reports", "Active Schedules", "KPIs"]
       },
       "documentLibrary": {
         "title": "Document Library",

@@ -94,11 +94,17 @@ async function safeFetchCount<T>(path: string): Promise<number | null> {
 
 export async function fetchCompanyGovernanceStatistics(): Promise<CompanyGovernanceStatistics | null> {
   try {
-    const [licensePage, contractPage, employeePage, roles, externalPage, policyPage, depts, sites] = await Promise.all([
+    const [licensePage, licenseActivePage, contractPage, contractActivePage, employeePage, roles, externalPage, policyPage, depts, sites] = await Promise.all([
       serverFetch<{ totalCount: number }>('/Licenses/paged?Page=1&PageSize=1', {
         next: { revalidate: 120, tags: ['governance-statistics'] }
       }),
+      serverFetch<{ totalCount: number }>('/Licenses/paged?Page=1&PageSize=1&isActive=true', {
+        next: { revalidate: 120, tags: ['governance-statistics'] }
+      }),
       serverFetch<{ totalCount: number }>('/Contracts/paged?Page=1&PageSize=1', {
+        next: { revalidate: 120, tags: ['governance-statistics'] }
+      }),
+      serverFetch<{ totalCount: number }>('/Contracts/paged?Page=1&PageSize=1&isActive=true', {
         next: { revalidate: 120, tags: ['governance-statistics'] }
       }),
       serverFetch<{ totalCount: number }>('/Employees/paged?Page=1&PageSize=1', {
@@ -140,19 +146,19 @@ export async function fetchCompanyGovernanceStatistics(): Promise<CompanyGoverna
     return {
       licenses: {
         total: licensePage?.totalCount ?? 0,
-        active: licensePage?.totalCount ?? 0,
+        active: licenseActivePage?.totalCount ?? 0,
         expiringSoon: Array.isArray(licenseExpiring) ? licenseExpiring.length : 0,
         expired: Array.isArray(licenseExpired) ? licenseExpired.length : 0
       },
       contracts: {
         total: contractPage?.totalCount ?? 0,
-        active: contractPage?.totalCount ?? 0,
+        active: contractActivePage?.totalCount ?? 0,
         expiringSoon: Array.isArray(contractExpiring) ? contractExpiring.length : 0,
         expired: Array.isArray(contractExpired) ? contractExpired.length : 0
       },
       employees: {
         totalRegistered: employeePage?.totalCount ?? 0,
-        totalDeclared: 0
+        totalDeclared: employeePage?.totalCount ?? 0
       },
       safetyRoles: {
         totalRoles: roles?.length ?? 0,

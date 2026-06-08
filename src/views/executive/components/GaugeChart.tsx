@@ -1,12 +1,8 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
-
-const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
 interface GaugeChartProps {
   value: number
@@ -16,96 +12,53 @@ interface GaugeChartProps {
   height?: number
 }
 
-const GaugeChart = ({ value, total, label, color, height = 220 }: GaugeChartProps) => {
-  const theme = useTheme()
-  const safeValue = typeof value === 'number' && !Number.isNaN(value) ? value : 0
-  const safeTotal = typeof total === 'number' && !Number.isNaN(total) && total > 0 ? total : 1
-  const percentage = Math.min(100, Math.round((safeValue / safeTotal) * 100))
+const safeNum = (v: unknown, fallback = 0): number =>
+  typeof v === 'number' && !Number.isNaN(v) && isFinite(v) ? v : fallback
 
-  const options: ApexCharts.ApexOptions = {
-    chart: {
-      type: 'radialBar',
-      sparkline: { enabled: true },
-      foreColor: theme.palette.text.disabled,
-      animations: {
-        enabled: true,
-        easing: 'easeinout',
-        speed: 1000,
-        animateGradually: { enabled: true, delay: 150 },
-        dynamicAnimation: { enabled: true, speed: 350 }
-      }
-    },
-    colors: [color],
-    plotOptions: {
-      radialBar: {
-        startAngle: -135,
-        endAngle: 135,
-        hollow: {
-          size: '55%',
-          background: theme.palette.background.paper
-        },
-        track: {
-          background: `${color}18`,
-          strokeWidth: '100%',
-          margin: 0
-        },
-        dataLabels: {
-          show: true,
-          name: {
-            show: true,
-            fontSize: '13px',
-            fontWeight: 600,
-            color: theme.palette.text.secondary,
-            offsetY: 32,
-            fontFamily: 'inherit'
-          },
-          value: {
-            show: true,
-            fontSize: '32px',
-            fontWeight: 900,
-            color: theme.palette.text.primary,
-            offsetY: -16,
-            fontFamily: 'inherit',
-            formatter: () => `${percentage}%`
-          }
-        }
-      }
-    },
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shade: 'dark',
-        type: 'horizontal',
-        shadeIntensity: 0.5,
-        gradientToColors: [color],
-        inverseColors: false,
-        opacityFrom: 1,
-        opacityTo: 0.85,
-        stops: [0, 100]
-      }
-    },
-    stroke: { lineCap: 'round' },
-    states: {
-      hover: { filter: { type: 'none' } },
-      active: { filter: { type: 'none' } }
-    }
-  }
+const GaugeChart = ({ value, total, label, color, height = 200 }: GaugeChartProps) => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
+  const textSecondary = theme.palette.text.secondary
+
+  const safeVal = safeNum(value)
+  const safeTotal = safeNum(total) > 0 ? safeNum(total) : 1
+  const percentage = Math.min(100, Math.max(0, Math.round((safeVal / safeTotal) * 100)))
+
+  const cx = 100
+  const cy = 110
+  const r = 68
+  const strokeW = 14
+  const circ = Math.PI * r
+  const filled = (percentage / 100) * circ
+  const trackColor = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'
 
   return (
-    <Box sx={{ textAlign: 'center', position: 'relative' }}>
-      <AppReactApexCharts
-        type='radialBar'
-        height={height}
-        width='100%'
-        series={[percentage]}
-        options={options}
-      />
-      <Typography
-        variant='caption'
-        color='text.secondary'
-        sx={{ display: 'block', mt: -2, fontWeight: 500, fontSize: '0.72rem' }}
-      >
-        {label} — {safeValue}/{safeTotal}
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height }}>
+      <Box sx={{ position: 'relative', width: 200, height: 130 }}>
+        <svg width={200} height={130} viewBox='0 0 200 130'>
+          <path
+            d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+            fill='none'
+            stroke={trackColor}
+            strokeWidth={strokeW}
+            strokeLinecap='round'
+          />
+          <path
+            d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+            fill='none'
+            stroke={color}
+            strokeWidth={strokeW}
+            strokeLinecap='round'
+            strokeDasharray={`${filled} ${circ}`}
+            style={{ transition: 'stroke-dasharray 0.8s ease' }}
+          />
+          <text x={cx} y={cy - 6} textAnchor='middle' fontSize='24' fontWeight={900} fill={color}>
+            {percentage}%
+          </text>
+        </svg>
+      </Box>
+      <Typography variant='caption' fontWeight={700} fontSize='0.7rem' sx={{ color: textSecondary, textAlign: 'center' }}>
+        {safeVal.toLocaleString()} / {safeTotal.toLocaleString()}
       </Typography>
     </Box>
   )
