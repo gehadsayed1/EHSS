@@ -10,6 +10,7 @@ import type { AllDashboardStatistics } from '@/server/queries/dashboardStatistic
 
 interface HealthScoreBannerProps {
   stats: AllDashboardStatistics
+  lang: string
 }
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
@@ -30,7 +31,7 @@ interface AlertChip {
   icon: string
 }
 
-const KpiCardBox = ({ card, isDark }: { card: KpiCard; isDark: boolean }) => (
+const KpiCardBox = ({ card, isDark, isAr }: { card: KpiCard; isDark: boolean; isAr: boolean }) => (
   <Box
     sx={{
       px: 1.75,
@@ -50,28 +51,29 @@ const KpiCardBox = ({ card, isDark }: { card: KpiCard; isDark: boolean }) => (
   >
     <Box
       sx={{
-        width: 34,
-        height: 34,
+        width: 38,
+        height: 38,
         borderRadius: '9px',
         flexShrink: 0,
         background: isDark ? `${card.color}22` : `${card.color}16`,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
+        boxShadow: `inset 0 -2px 4px rgba(0,0,0,0.08)`
       }}
     >
-      <i className={card.icon} style={{ fontSize: 16, color: card.color }} />
+      <i className={card.icon} style={{ fontSize: 18, color: card.color, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))' }} />
     </Box>
     <Box sx={{ minWidth: 0 }}>
-      <Typography fontWeight={900} lineHeight={1.1} sx={{ color: 'text.primary', fontSize: '1rem' }}>
+      <Typography fontWeight={isAr ? 900 : 900} lineHeight={1.1} sx={{ color: 'text.primary', fontSize: isAr ? '1.05rem' : '1rem' }}>
         {card.value}
       </Typography>
-      <Typography fontWeight={600} noWrap sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+      <Typography fontWeight={isAr ? 700 : 600} noWrap sx={{ color: 'text.secondary', fontSize: isAr ? '0.82rem' : '0.75rem' }}>
         {card.label}
       </Typography>
       <Typography
         variant='caption'
-        sx={{ color: 'text.disabled', fontSize: '0.55rem', lineHeight: 1.1, display: 'block', mt: 0.25 }}
+        sx={{ color: 'text.disabled', fontSize: isAr ? '0.72rem' : '0.65rem', lineHeight: 1.1, display: 'block', mt: 0.25 }}
       >
         {card.source}
       </Typography>
@@ -79,7 +81,7 @@ const KpiCardBox = ({ card, isDark }: { card: KpiCard; isDark: boolean }) => (
   </Box>
 )
 
-const AlertChipBox = ({ chip, isDark }: { chip: AlertChip; isDark: boolean }) => (
+const AlertChipBox = ({ chip, isDark, isAr }: { chip: AlertChip; isDark: boolean; isAr: boolean }) => (
   <Chip
     icon={<i className={chip.icon} style={{ fontSize: 12, color: chip.color }} />}
     label={`${chip.count.toLocaleString()} ${chip.label}`}
@@ -87,18 +89,19 @@ const AlertChipBox = ({ chip, isDark }: { chip: AlertChip; isDark: boolean }) =>
     sx={{
       bgcolor: isDark ? `${chip.color}20` : `${chip.color}12`,
       color: chip.color,
-      fontWeight: 700,
-      fontSize: '0.68rem',
-      height: 24,
+      fontWeight: isAr ? 800 : 700,
+      fontSize: isAr ? '0.85rem' : '0.78rem',
+      height: isAr ? 28 : 26,
       borderRadius: '8px',
       '& .MuiChip-icon': { color: chip.color }
     }}
   />
 )
 
-const HealthScoreBanner = ({ stats }: HealthScoreBannerProps) => {
+const HealthScoreBanner = ({ stats, lang }: HealthScoreBannerProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
+  const isAr = lang === 'ar'
   const d = useDictionary()
   const ed = d['executiveDashboard']
   const hs = ed?.healthScore ?? {}
@@ -194,28 +197,28 @@ const HealthScoreBanner = ({ stats }: HealthScoreBannerProps) => {
       }}
     >
       {/* ── Title ── */}
-      <Typography variant='subtitle2' fontWeight={800} sx={{ mb: 1.5, color: 'text.primary' }}>
+      <Typography variant='subtitle2' fontWeight={isAr ? 900 : 800} sx={{ mb: 1.5, color: 'text.primary', fontSize: isAr ? '0.92rem' : undefined }}>
         {hs.title ?? 'Key Performance Indicators'}
       </Typography>
 
       {/* ── KPI Cards ── */}
       <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 1.5 }}>
         {kpiCards.map(card => (
-          <KpiCardBox key={card.label} card={card} isDark={isDark} />
+          <KpiCardBox key={card.label} card={card} isDark={isDark} isAr={isAr} />
         ))}
       </Box>
 
       {/* ── Alert Chips ── */}
       <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
         {alertChips.map(chip => (
-          <AlertChipBox key={chip.label} chip={chip} isDark={isDark} />
+          <AlertChipBox key={chip.label} chip={chip} isDark={isDark} isAr={isAr} />
         ))}
       </Box>
 
       {/* ── Source Badge ── */}
       <Typography
         variant='caption'
-        sx={{ mt: 1, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'text.disabled', fontSize: '0.62rem' }}
+        sx={{ mt: 1, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'text.disabled', fontSize: isAr ? '0.8rem' : '0.72rem' }}
       >
         <i className='ri-database-2-line' style={{ fontSize: 10 }} />
         {hs.sourceBadge ?? 'Data source: live statistics'}

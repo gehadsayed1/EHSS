@@ -34,13 +34,15 @@ const StatPill = ({
   value,
   icon,
   color,
-  isDark
+  isDark,
+  isAr
 }: {
   label: string
   value: number | string
   icon: string
   color: string
   isDark: boolean
+  isAr: boolean
 }) => (
   <Box
     sx={{
@@ -65,21 +67,23 @@ const StatPill = ({
         background: isDark ? `${color}1E` : `${color}14`,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
+        boxShadow: `inset 0 -2px 4px rgba(0,0,0,0.08)`
       }}
     >
-      <i className={icon} style={{ fontSize: 13, color }} />
+      <i className={icon} style={{ fontSize: 15, color, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))' }} />
     </Box>
     <Box sx={{ minWidth: 0, flex: 1, overflow: 'hidden' }}>
-      <Typography sx={{ display: 'block', fontWeight: 800, lineHeight: 1.1, color, fontSize: '0.77rem' }}>
+      <Typography sx={{ display: 'block', fontWeight: isAr ? 900 : 800, lineHeight: 1.1, color, fontSize: isAr ? '0.95rem' : '0.88rem' }}>
         {typeof value === 'number' ? value.toLocaleString() : value}
       </Typography>
       <Typography
         color='text.disabled'
         sx={{
           display: 'block',
-          fontSize: '0.6rem',
+          fontSize: isAr ? '0.78rem' : '0.7rem',
           lineHeight: 1.2,
+          fontWeight: isAr ? 600 : 400,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis'
@@ -98,12 +102,14 @@ const ChartContainer = ({
   title,
   color,
   isDark,
+  isAr,
   children,
   minH = 220
 }: {
   title: string
   color: string
   isDark: boolean
+  isAr: boolean
   children: React.ReactNode
   minH?: number
 }) => (
@@ -123,14 +129,14 @@ const ChartContainer = ({
     {/* label row */}
     <Typography
       variant='caption'
-      fontWeight={700}
+      fontWeight={isAr ? 800 : 700}
       sx={{
         display: 'block',
         px: 1.5,
         pt: 1,
         pb: 0.5,
         color: 'text.secondary',
-        fontSize: '0.65rem',
+        fontSize: isAr ? '0.82rem' : '0.75rem',
         letterSpacing: 0.5,
         textTransform: 'uppercase',
         flexShrink: 0
@@ -160,6 +166,7 @@ const ChartContainer = ({
 const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
+  const isAr = lang === 'ar'
   const dictionary = useDictionary()
   const ed = dictionary['executiveDashboard']
   const mod = (ed?.modules as Record<string, Record<string, unknown>> | undefined)?.[config.key] ?? {}
@@ -252,26 +259,28 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.25, mb: 1.75 }}>
           <Box
             sx={{
-              width: 34,
-              height: 34,
-              minWidth: 34,
+              width: 38,
+              height: 38,
+              minWidth: 38,
               borderRadius: '10px',
               background: config.gradient,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: `0 3px 10px ${config.color}30`
+              boxShadow: `0 6px 20px ${config.color}35, 0 3px 8px ${config.color}20, inset 0 -3px 6px rgba(0,0,0,0.12)`,
+              transition: 'transform 0.2s',
+              '&:hover': { transform: 'scale(1.1)' }
             }}
           >
-            <i className={config.icon} style={{ fontSize: 17, color: '#fff' }} />
+            <i className={config.icon} style={{ fontSize: 19, color: '#fff', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
           </Box>
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography fontWeight={800} lineHeight={1.2} noWrap sx={{ color: config.color, fontSize: '0.82rem' }}>
+            <Typography fontWeight={isAr ? 900 : 800} lineHeight={1.2} noWrap sx={{ color: config.color, fontSize: isAr ? '1.08rem' : '1rem' }}>
               {(mod.title as string | undefined) ?? config.title}
             </Typography>
-            <Typography color='text.secondary' noWrap sx={{ fontSize: '0.66rem', lineHeight: 1.3, display: 'block' }}>
+            <Typography color='text.secondary' noWrap sx={{ fontSize: isAr ? '0.85rem' : '0.78rem', lineHeight: 1.3, display: 'block', fontWeight: isAr ? 600 : 400 }}>
               {(mod.subtitle as string | undefined) ?? config.subtitle}
             </Typography>
           </Box>
@@ -283,8 +292,8 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
                   display: 'flex',
                   alignItems: 'center',
                   color: config.color,
-                  fontWeight: 700,
-                  fontSize: '0.67rem',
+                  fontWeight: isAr ? 800 : 700,
+                  fontSize: isAr ? '0.85rem' : '0.78rem',
                   opacity: 0.75,
                   whiteSpace: 'nowrap',
                   '&:hover': { opacity: 1 }
@@ -293,7 +302,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
                 {(ed?.view as string | undefined) ?? 'View'}
                 <i
                   className={lang === 'ar' ? 'ri-arrow-left-s-line' : 'ri-arrow-right-s-line'}
-                  style={{ fontSize: 13 }}
+                  style={{ fontSize: 15 }}
                 />
               </Box>
             </Link>
@@ -308,7 +317,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
         >
           {pills.map(p => (
             <Grid key={p.label} size={{ xs: 6 }}>
-              <StatPill label={p.label} value={p.value} icon={p.icon} color={p.color} isDark={isDark} />
+              <StatPill label={p.label} value={p.value} icon={p.icon} color={p.color} isDark={isDark} isAr={isAr} />
             </Grid>
           ))}
         </Grid>
@@ -317,13 +326,13 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
         {hasChart && (
           <Box sx={{ mt: 0.75 }}>
             {!hasData ? (
-              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} minH={160}>
+              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} isAr={isAr} minH={160}>
                 <Typography variant='caption' color='text.disabled' fontSize='0.74rem'>
                   {(ed?.noData as string | undefined) ?? 'No data'}
                 </Typography>
               </ChartContainer>
             ) : config.chartKind === 'donut' ? (
-              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} minH={240}>
+              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} isAr={isAr} minH={240}>
                 <Box sx={{ width: '100%' }}>
                   <DonutChart
                     series={rawSeries}
@@ -340,6 +349,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
                 title={chartTitle}
                 color={config.color}
                 isDark={isDark}
+                isAr={isAr}
                 minH={Math.max(180, chartLabels.length * 38 + 40)}
               >
                 <Box sx={{ width: '100%' }}>
@@ -354,7 +364,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
                 </Box>
               </ChartContainer>
             ) : config.chartKind === 'gauge' ? (
-              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} minH={220}>
+              <ChartContainer title={chartTitle} color={config.color} isDark={isDark} isAr={isAr} minH={220}>
                 {/* GaugeChart receives the module's own colour — no semantic override */}
                 <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
                   <GaugeChart value={gaugeVal} total={gaugeTot} label={chartTitle} color={config.color} height={200} lang={lang} />

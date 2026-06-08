@@ -19,6 +19,7 @@ const safeNum = (v: unknown, fallback = 0): number =>
 const GaugeChart = ({ value, total, label, color, height = 200, lang = 'en' }: GaugeChartProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
+  const isAr = lang === 'ar'
   const textSecondary = theme.palette.text.secondary
 
   const safeVal = safeNum(value)
@@ -58,7 +59,7 @@ const GaugeChart = ({ value, total, label, color, height = 200, lang = 'en' }: G
           </text>
         </svg>
       </Box>
-      <Typography variant='caption' fontWeight={700} fontSize='0.7rem' sx={{ color: textSecondary, textAlign: 'center' }}>
+      <Typography variant='caption' fontWeight={isAr ? 800 : 700} fontSize={isAr ? '0.85rem' : '0.78rem'} sx={{ color: textSecondary, textAlign: 'center' }}>
         {safeVal.toLocaleString()} / {safeTotal.toLocaleString()}
       </Typography>
     </Box>

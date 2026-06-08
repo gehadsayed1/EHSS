@@ -37,6 +37,7 @@ const BarChart = ({
   const theme = useTheme()
   const textSecondary = theme.palette.text.secondary
   const isRtl = lang === 'ar'
+  const isAr = lang === 'ar'
 
   const safeCategories = categories.filter(Boolean)
   const safeColors = colors.filter(Boolean)
@@ -96,8 +97,8 @@ const BarChart = ({
                   x={rightEdge}
                   y={y + barH - 6}
                   textAnchor='end'
-                  fontSize='10'
-                  fontWeight={600}
+                  fontSize={isAr ? 12 : 11}
+                  fontWeight={isAr ? 700 : 600}
                   fill={textSecondary}
                 >
                   {safeCategories[i]}
@@ -107,8 +108,8 @@ const BarChart = ({
                   x={barLeft - 4}
                   y={y + barH - 6}
                   textAnchor='end'
-                  fontSize='10'
-                  fontWeight={800}
+                  fontSize={isAr ? 12 : 11}
+                  fontWeight={isAr ? 900 : 800}
                   fill={textSecondary}
                 >
                   {val.toLocaleString()}
@@ -123,8 +124,8 @@ const BarChart = ({
                 x={labelW - 6}
                 y={y + barH - 6}
                 textAnchor='end'
-                fontSize='10'
-                fontWeight={600}
+                fontSize={isAr ? 12 : 11}
+                fontWeight={isAr ? 700 : 600}
                 fill={textSecondary}
               >
                 {safeCategories[i]}
@@ -133,8 +134,8 @@ const BarChart = ({
               <text
                 x={labelW + Math.max(barW, 4) + 4}
                 y={y + barH - 6}
-                fontSize='10'
-                fontWeight={800}
+                fontSize={isAr ? 12 : 11}
+                fontWeight={isAr ? 900 : 800}
                 fill={textSecondary}
               >
                 {val.toLocaleString()}
