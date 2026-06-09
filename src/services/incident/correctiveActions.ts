@@ -6,16 +6,20 @@ export const getCorrectiveActions = async ({
   incidentId,
   investigationTaskId,
   page = 1,
-  pageSize = 10
+  pageSize = 10,
+  searchTerm,
+  status
 }: {
   incidentId?: string
   investigationTaskId?: string
   page?: number
   pageSize?: number
+  searchTerm?: string
+  status?: string
 }): Promise<CorrectiveActionPagedResponse | CorrectiveAction[]> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionsPaged, {
-      params: { incidentId, investigationTaskId, page, pageSize }
+      params: { incidentId, investigationTaskId, page, pageSize, searchTerm: searchTerm || undefined, status: status || undefined }
     })
 
     return response.data

@@ -8,6 +8,8 @@ import { Controller, useForm } from 'react-hook-form'
 import {
   Box,
   Button,
+  Card,
+  CardContent,
   Chip,
   CircularProgress,
   Dialog,
@@ -17,6 +19,13 @@ import {
   Grid,
   IconButton,
   MenuItem,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   TextField,
   Tooltip,
   Typography
@@ -147,147 +156,117 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
     )
   }
 
-  if (actions.length === 0) {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          py: 12,
-          gap: 2,
-          color: 'text.secondary'
-        }}
-      >
-        <Box
-          sx={{
-            width: 80,
-            height: 80,
-            borderRadius: '50%',
-            bgcolor: 'action.hover',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          <i className='ri-checkbox-circle-line' style={{ fontSize: '2.5rem', color: 'var(--mui-palette-primary-main)' }} />
-        </Box>
-        <Typography variant='h6' color='text.primary' fontWeight={600}>
-          {shared.NoCorrectiveActions || 'No Corrective Actions'}
-        </Typography>
-        <Typography variant='body2' color='text.secondary' textAlign='center' maxWidth={320}>
-          {shared.StartActionByInvestigation || 'Start the action by completing the investigation report first'}
-        </Typography>
-      </Box>
-    )
-  }
-
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant='subtitle1' fontWeight={700}>
-          {shared.CorrectiveActions || 'Corrective Actions'}{' '}
-          <Chip label={actions.length} size='small' color='primary' sx={{ borderRadius: '6px', ml: 1 }} />
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 4, pt: 3, pb: 2 }}>
+        <Typography variant='subtitle1' fontWeight={700} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          {shared.CorrectiveActions || 'Corrective Actions'}
+          <Chip label={actions.length} size='small' color='primary' variant='tonal' sx={{ borderRadius: '6px', fontWeight: 600 }} />
         </Typography>
         <Tooltip title={shared.Refresh || 'Refresh'}>
-          <IconButton size='small' onClick={fetchActions}>
-            <i className='ri-refresh-line' />
+          <IconButton size='small' onClick={fetchActions} sx={{ color: 'text.secondary', borderRadius: '8px', width: 28, height: 28, '&:hover': { bgcolor: 'action.selected', color: 'primary.main' } }}>
+            <i className='ri-refresh-line' style={{ fontSize: 15 }} />
           </IconButton>
         </Tooltip>
       </Box>
 
-      {/* Actions List */}
-      {actions.map(action => {
-        const priority = getPriority(action.priority)
-
-        return (
-          <Box
-            key={action.id}
-            sx={{
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 1,
-              p: 4,
-              display: 'flex',
-              gap: 3,
-              alignItems: 'flex-start'
-            }}
-          >
-            {/* Priority indicator */}
-            <Box
-              sx={{
-                width: 4,
-                alignSelf: 'stretch',
-                borderRadius: 4,
-                bgcolor: priority ? `${priority.color}.main` : 'divider',
-                flexShrink: 0
-              }}
-            />
-
-            {/* Content */}
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1, flexWrap: 'wrap' }}>
-                {priority && (
-                  <Chip
-                    label={isArabic ? priority.nameAr : priority.nameEn}
-                    size='small'
-                    color={priority.color}
-                    variant='tonal'
-                    sx={{ borderRadius: '4px', fontWeight: 600 }}
-                  />
-                )}
-                {action.dueDate && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary' }}>
-                    <i className='ri-calendar-line' style={{ fontSize: '0.85rem' }} />
-                    <Typography variant='caption'>
-                      {new Date(action.dueDate).toLocaleDateString(isArabic ? 'ar-SA' : 'en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
-                    </Typography>
-                  </Box>
-                )}
-              </Box>
-
-              <Typography variant='body2' color='text.primary' sx={{ wordBreak: 'break-word' }}>
-                {isArabic ? action.descriptionAr || action.description : action.description || action.descriptionAr}
-              </Typography>
-
-              {action.description && action.descriptionAr && (
-                <Typography variant='caption' color='text.disabled' sx={{ mt: 0.5, display: 'block', wordBreak: 'break-word' }}>
-                  {isArabic ? action.description : action.descriptionAr}
-                </Typography>
-              )}
-            </Box>
-
-            {/* Actions */}
-            <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-              <Tooltip title={shared.Edit || 'Edit'}>
-                <IconButton size='small' color='primary' onClick={() => handleOpenEdit(action)}>
-                  <i className='ri-edit-line' />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={shared.Delete || 'Delete'}>
-                <IconButton
-                  size='small'
-                  color='error'
-                  onClick={() => setConfirmDeleteId(action.id)}
-                  disabled={deletingId === action.id}
-                >
-                  {deletingId === action.id ? (
-                    <CircularProgress size={14} color='inherit' />
-                  ) : (
-                    <i className='ri-delete-bin-line' />
-                  )}
-                </IconButton>
-              </Tooltip>
-            </Box>
+      {actions.length === 0 ? (
+        <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 10, gap: 1.5 }}>
+          <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'action.hover', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', mb: 1 }}>
+            <i className='ri-checkbox-circle-line' style={{ fontSize: 32, opacity: 0.4, color: 'var(--mui-palette-primary-main)' }} />
           </Box>
-        )
-      })}
+          <Typography variant='h6' fontWeight={600} color='text.secondary'>
+            {shared.NoCorrectiveActions || 'No Corrective Actions'}
+          </Typography>
+          <Typography variant='body2' color='text.disabled' sx={{ maxWidth: 360, textAlign: 'center' }}>
+            {shared.StartActionByInvestigation || 'Start the action by completing the investigation report first'}
+          </Typography>
+        </CardContent>
+      ) : (
+        <TableContainer component={Paper} elevation={0} sx={{
+          overflowX: 'auto',
+          '&::-webkit-scrollbar': { height: 6 },
+          '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+          '&::-webkit-scrollbar-thumb': { bgcolor: 'divider', borderRadius: 3 },
+          '&:hover::-webkit-scrollbar-thumb': { bgcolor: 'text.disabled' },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'var(--mui-palette-divider) transparent'
+        }}>
+          <Table sx={{ minWidth: 700 }}>
+            <TableHead>
+              <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.ActionNumber || 'Action #'}</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Title || 'Description'}</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Priority || 'Priority'}</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.DueDate || 'Due Date'}</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap', width: 100, textAlign: 'center' }} align='center'>{shared.Actions || 'Actions'}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {actions.map(action => {
+                const priority = getPriority(action.priority)
+
+                return (
+                  <TableRow key={action.id} hover sx={{ '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                      <Typography variant='body2' fontWeight={700} color='primary.main' sx={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                        {action.actionNumber}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                      <Typography variant='body2' sx={{ whiteSpace: 'normal', wordBreak: 'break-word', maxWidth: 300, lineHeight: 1.4 }}>
+                        {isArabic ? action.descriptionAr || action.description : action.description || action.descriptionAr}
+                      </Typography>
+                      {action.description && action.descriptionAr && (
+                        <Typography variant='caption' color='text.disabled' sx={{ mt: 0.25, display: 'block', wordBreak: 'break-word' }}>
+                          {isArabic ? action.description : action.descriptionAr}
+                        </Typography>
+                      )}
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                      {priority ? (
+                        <Chip label={isArabic ? priority.nameAr : priority.nameEn} size='small' color={priority.color} variant='tonal' sx={{ fontWeight: 600, borderRadius: '6px' }} />
+                      ) : (
+                        <Typography variant='caption' color='text.disabled'>—</Typography>
+                      )}
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                      <Typography variant='body2' color='text.secondary'>
+                        {action.dueDate ? new Date(action.dueDate).toLocaleDateString(isArabic ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }} align='center'>
+                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+                        <Tooltip title={shared.Edit || 'Edit'}>
+                          <IconButton size='small' color='primary' onClick={() => handleOpenEdit(action)} sx={{ borderRadius: '8px', width: 32, height: 32 }}>
+                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={shared.Delete || 'Delete'}>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => setConfirmDeleteId(action.id)}
+                            disabled={deletingId === action.id}
+                            sx={{ borderRadius: '8px', width: 32, height: 32 }}
+                          >
+                            {deletingId === action.id ? (
+                              <CircularProgress size={14} color='inherit' />
+                            ) : (
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
 
       {/* Edit Dialog */}
       <Dialog open={Boolean(editItem)} onClose={() => !saving && setEditItem(null)} maxWidth='sm' fullWidth>
@@ -393,7 +372,7 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </Card>
   )
 }
 

@@ -25,11 +25,17 @@ import {
   DialogActions,
   Grid,
   Autocomplete,
-  Link as MuiLink
+  Table,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Paper,
+  Divider
 } from '@mui/material'
 
 import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
 import { toast } from 'react-hot-toast'
 import { useForm, Controller } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -38,14 +44,13 @@ import * as v from 'valibot'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import {
   getUserCorrectiveActions,
-  getCorrectiveActions,
   updateCorrectiveAction,
   deleteCorrectiveAction,
   completeCorrectiveAction,
   approveCorrectiveAction,
   createCorrectiveAction
 } from '@/services/incident/correctiveActions'
-import { getInvestigations, getInvestigationById } from '@/services/incident/investigations'
+import { getInvestigations } from '@/services/incident/investigations'
 import { getDepartments } from '@/services/departmentService'
 import type { CorrectiveAction } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
@@ -95,21 +100,23 @@ const getStatusColor = (status: number) => {
   return (map[status] || 'default') as any
 }
 
-const headerStyle: React.CSSProperties = {
-  padding: '16px',
-  textAlign: 'start',
-  fontSize: '0.875rem',
-  fontWeight: 600,
-  color: 'var(--mui-palette-text-secondary)',
-  textTransform: 'uppercase',
-  borderBottom: '1px solid var(--mui-palette-divider)'
-}
+const INPUT_HEIGHT = 40
 
-const cellStyle: React.CSSProperties = {
-  padding: '16px',
-  fontSize: '0.875rem',
-  color: 'var(--mui-palette-text-primary)'
-}
+const makeFieldSx = (active: boolean) => ({
+  '& .MuiOutlinedInput-root': {
+    height: INPUT_HEIGHT,
+    overflow: 'hidden',
+    borderRadius: '10px',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
+    bgcolor: active ? 'primary.lighter' : 'transparent',
+    '& fieldset': { borderColor: active ? 'primary.light' : 'divider', borderWidth: active ? '2px' : '1.5px' },
+    '&:hover fieldset': { borderColor: 'primary.light' },
+    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.10)' }
+  },
+  '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 },
+  '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
+})
 
 const ACTION_TYPES = [
   { id: 1, nameEn: 'Elimination', nameAr: '1. الإزالة (الحلول التصحيحية للخطر)' },
@@ -194,7 +201,6 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const shared = (dictionary['shared'] as any) || {}
   const { data: session } = useSession()
   const { hasPermission } = useAppPermission()
-  const router = useRouter()
 
   const [items, setItems] = useState<CorrectiveAction[]>([])
   const [totalCount, setTotalCount] = useState(0)
@@ -204,7 +210,6 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const [searchTerm, setSearchTerm] = useState('')
   const [searchValue, setSearchValue] = useState('') // For the input value
   const [statusFilter, setStatusFilter] = useState<number | 'all'>('all')
-  const [investigationMap, setInvestigationMap] = useState<Record<string, { taskNumber: string; incidentId: string; incidentNumber: string }>>({})
 
   // CRUD State
   const [openDialog, setOpenDialog] = useState(false)
@@ -292,26 +297,15 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
     setLoading(true)
 
     try {
-      const canViewAll = hasPermission('CorrectiveActions.Edit')
-
-      let response: any
-
-      if (canViewAll) {
-        response = await getCorrectiveActions({
-          page: page + 1,
-          pageSize,
-        })
-      } else {
-        response = await getUserCorrectiveActions({
-          userId: session.user.id || undefined,
-          departmentId: (session.user as any).departmentId || undefined,
-          page: page + 1,
-          pageSize,
-          sortOrder: 'asc',
-          searchTerm: searchTerm || undefined,
-          status: statusFilter === 'all' ? undefined : statusFilter
-        })
-      }
+      const response = await getUserCorrectiveActions({
+        userId: session.user.id || undefined,
+        departmentId: (session.user as any).departmentId || undefined,
+        page: page + 1,
+        pageSize,
+        sortOrder: 'asc',
+        searchTerm: searchTerm || undefined,
+        status: statusFilter === 'all' ? undefined : statusFilter
+      })
 
       setItems(response.items)
       setTotalCount(response.totalCount)
@@ -321,41 +315,19 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
     } finally {
       setLoading(false)
     }
-  }, [session?.user?.id, session?.user?.departmentId, page, pageSize, searchTerm, statusFilter, hasPermission, shared.Error])
+  }, [session?.user?.id, session?.user?.departmentId, page, pageSize, searchTerm, statusFilter, shared.Error])
 
-  // Fetch investigation details for each unique investigationTaskId
+  // Debounce search input: sync searchValue → searchTerm after 500ms of inactivity
   useEffect(() => {
-    const uniqueIds = [...new Set(items.map(a => a.investigationTaskId).filter(Boolean) as string[])]
-
-    if (uniqueIds.length === 0) return
-
-    let cancelled = false
-
-    ;(async () => {
-      const results = await Promise.all(
-        uniqueIds.map(async id => {
-          try {
-            const inv = await getInvestigationById(id)
-
-            return { id, taskNumber: inv.taskNumber, incidentId: inv.incidentId, incidentNumber: inv.incidentNumber }
-          } catch {
-            return null
-          }
-        })
-      )
-
-      if (cancelled) return
-
-      const map: Record<string, { taskNumber: string; incidentId: string; incidentNumber: string }> = {}
-
-      for (const r of results) {
-        if (r) map[r.id] = { taskNumber: r.taskNumber, incidentId: r.incidentId, incidentNumber: r.incidentNumber }
+    const timer = setTimeout(() => {
+      if (searchValue !== searchTerm) {
+        setSearchTerm(searchValue)
+        setPage(0)
       }
-      setInvestigationMap(map)
-    })()
+    }, 500)
 
-    return () => { cancelled = true }
-  }, [items])
+    return () => clearTimeout(timer)
+  }, [searchValue, searchTerm])
 
   const [investigations, setInvestigations] = useState<any[]>([])
   const [loadingInvestigations, setLoadingInvestigations] = useState(false)
@@ -561,345 +533,281 @@ return
     return () => clearTimeout(timer)
   }, [searchValue])
 
+  const hasFilters = !!searchTerm || statusFilter !== 'all'
+
   if (loading && items.length === 0 && !searchTerm) {
     return (
-      <Box sx={{ py: 15, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-        <CircularProgress size={30} />
-        <Typography color='text.secondary' variant='h6'>
-          {shared.Loading || 'Loading...'}
-        </Typography>
-      </Box>
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+        <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 1.5 }}>
+          <CircularProgress size={36} />
+          <Typography variant='body2' color='text.secondary'>{shared.Loading || 'Loading...'}</Typography>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <Card>
-      <CardContent>
-        {/* Header */}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: { xs: 'flex-start', sm: 'center' },
-            justifyContent: 'space-between',
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 4,
-            mb: 6
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
-            <Box
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: '8px',
-                bgcolor: 'primary.lighter',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'primary.main'
-              }}
-            >
-              <i className='ri-checkbox-circle-line' style={{ fontSize: 24 }} />
+    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
+      {/* ===== Page Header ===== */}
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, px: 2.5, pt: 2.5, pb: 2 }}>
+        <Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
+            <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: 'primary.lighter', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <i className='ri-checkbox-circle-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
             </Box>
-            <Box>
-              <Typography variant='h6' fontWeight={700}>
-                {shared.CorrectiveActions || 'Corrective Actions (CAPA)'}
-              </Typography>
-              <Typography variant='body2' color='text.disabled'>
-                {shared.TotalCases || 'Total cases'}: {totalCount}
-              </Typography>
-            </Box>
+            <Typography variant='h5' fontWeight={700}>
+              {shared.CorrectiveActions || 'Corrective Actions (CAPA)'}
+            </Typography>
           </Box>
+          <Typography variant='body2' color='text.secondary' sx={{ ml: 6.25 }}>
+            {shared.TotalCases || 'Total cases'}: {totalCount}
+          </Typography>
+        </Box>
+      </Box>
 
-          <Box sx={{ width: { xs: '100%', sm: 200 } }}>
-            <FormControl fullWidth size='small'>
-              <InputLabel>{shared.Status || 'Status'}</InputLabel>
-              <Select
-                value={statusFilter}
-                label={shared.Status || 'Status'}
-                onChange={e => {
-                  setStatusFilter(e.target.value as any)
-                  setPage(0)
-                }}
-              >
-                <MenuItem value='all'>{shared.All || 'All'}</MenuItem>
-                {CAPA_STATUSES.map(status => (
-                  <MenuItem key={status.id} value={status.id}>
-                    {locale === 'ar' ? status.nameAr : status.nameEn}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Box>
-
-          <Box sx={{ width: { xs: '100%', sm: 300 } }}>
+      {/* ===== Filter Bar ===== */}
+      <Box sx={{ borderTop: '1px solid', borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'action.hover', px: 2.5, py: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+          {/* Search */}
+          <Box sx={{ minWidth: 220, flex: { xs: '1 1 100%', sm: '0 1 auto' } }}>
             <TextField
               fullWidth
               size='small'
               placeholder={shared.Search || 'Search...'}
               value={searchValue}
               onChange={e => setSearchValue(e.target.value)}
+              sx={makeFieldSx(!!searchValue)}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position='start'>
-                    <i className='ri-search-line' style={{ display: 'flex', alignItems: 'center', transform: 'translateY(-6px)' }} />
+                    <i className='ri-search-line' style={{ fontSize: 15, opacity: 0.45 }} />
                   </InputAdornment>
-                )
+                ),
+                endAdornment: searchValue ? (
+                  <InputAdornment position='end'>
+                    <IconButton size='small' onClick={() => setSearchValue('')} edge='end' sx={{ p: 0.25 }}>
+                      <i className='ri-close-line' style={{ fontSize: 14 }} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : undefined
               }}
             />
           </Box>
 
-
-        </Box>
-
-        {/* Table */}
-        {items.length === 0 ? (
-          <Box sx={{ py: 8, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: '12px' }}>
-            <i className='ri-information-line' style={{ fontSize: 36, color: 'var(--mui-palette-text-disabled)' }} />
-            <Typography variant='body1' color='text.secondary' sx={{ mt: 2 }}>
-              {searchTerm
-                ? (shared.NoResultsFound || 'No results found for your search.')
-                : (shared.NoCorrectiveActions || 'No corrective actions assigned to you.')}
-            </Typography>
+          {/* Status filter */}
+          <Box sx={{ minWidth: 160 }}>
+            <FormControl fullWidth size='small' sx={makeFieldSx(statusFilter !== 'all')}>
+              <Select
+                value={statusFilter}
+                displayEmpty
+                onChange={e => { setStatusFilter(e.target.value as any); setPage(0) }}
+                sx={{ height: INPUT_HEIGHT, borderRadius: '10px', '& .MuiOutlinedInput-notchedOutline': { border: '1.5px solid', borderColor: statusFilter !== 'all' ? 'primary.light' : 'divider' } }}
+              >
+                <MenuItem value='all'>{shared.All || 'All Statuses'}</MenuItem>
+                {CAPA_STATUSES.map(status => (
+                  <MenuItem key={status.id} value={status.id}>{locale === 'ar' ? status.nameAr : status.nameEn}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
           </Box>
-        ) : (
-          <Box sx={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800 }}>
-              <thead>
-                <tr style={{ backgroundColor: 'var(--mui-palette-action-hover)' }}>
-                  <th style={headerStyle}>{shared.ActionNumber || 'Action Number'}</th>
-                  <th style={headerStyle}>{shared.InvNo || 'Inv. No.'}</th>
-                  <th style={headerStyle}>{shared.Incident || 'Incident'}</th>
-                  <th style={headerStyle}>{shared.Title || 'Description'}</th>
-                  <th style={headerStyle}>{shared.ActionType || 'Type'}</th>
-                  <th style={headerStyle}>{shared.AssignedTo || 'Assigned To'}</th>
-                  <th style={headerStyle}>{shared.DueDate || 'Due Date'}</th>
-                  <th style={headerStyle}>
-                    {shared.Priority === 'PRIORITY'
-                      ? locale === 'ar'
-                        ? 'الأولوية'
-                        : 'Priority'
-                      : shared.Priority || 'Priority'}
-                  </th>
-                  <th style={headerStyle}>{shared.Status || 'Status'}</th>
-                  <th style={{ ...headerStyle, width: 100, textAlign: 'center' }}>{shared.Actions || 'Actions'}</th>
-                </tr>
-              </thead>
-              <tbody>
+
+          {/* Result count + refresh */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}>
+            {!loading && (
+              <Typography variant='caption' color='text.disabled' sx={{ whiteSpace: 'nowrap' }}>
+                {totalCount} {shared.Results || 'results'}
+              </Typography>
+            )}
+            <Tooltip title={shared.Refresh || 'Refresh'}>
+              <IconButton onClick={() => fetchActions()} size='small' sx={{ color: 'text.secondary', borderRadius: '8px', width: 28, height: 28, '&:hover': { bgcolor: 'action.selected', color: 'primary.main' } }}>
+                <i className='ri-refresh-line' style={{ fontSize: 15 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
+      </Box>
+
+      {/* ===== Table or Empty State ===== */}
+      {items.length === 0 ? (
+        <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 12, gap: 1.5 }}>
+          <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'action.hover', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', mb: 1 }}>
+            <i className='ri-checkbox-circle-line' style={{ fontSize: 32, opacity: 0.4, color: 'var(--mui-palette-primary-main)' }} />
+          </Box>
+          <Typography variant='h6' fontWeight={600} color='text.secondary'>
+            {hasFilters ? (shared.NoResultsFound || 'No results found') : (shared.NoCorrectiveActions || 'No corrective actions')}
+          </Typography>
+          <Typography variant='body2' color='text.disabled' sx={{ maxWidth: 360, textAlign: 'center' }}>
+            {hasFilters
+              ? (shared.TryAdjustingFilters || 'Try adjusting your search or filter criteria.')
+              : (shared.NoCorrectiveActionsHint || 'No corrective actions found for the current filters.')}
+          </Typography>
+        </CardContent>
+      ) : (
+        <>
+          <TableContainer component={Paper} elevation={0} sx={{
+            overflowX: 'auto',
+            '&::-webkit-scrollbar': { height: 6 },
+            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+            '&::-webkit-scrollbar-thumb': { bgcolor: 'divider', borderRadius: 3 },
+            '&:hover::-webkit-scrollbar-thumb': { bgcolor: 'text.disabled' },
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'var(--mui-palette-divider) transparent'
+          }}>
+            <Table sx={{ minWidth: 1100 }}>
+              <TableHead>
+                <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap', position: 'sticky', left: 0, zIndex: 2, bgcolor: 'customColors.tableHeaderBg' }}>{shared.ActionNumber || 'Action #'}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Title || 'Description'}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.ActionType || 'Type'}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.AssignedTo || 'Assigned To'}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.DueDate || 'Due Date'}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Priority === 'PRIORITY' ? locale === 'ar' ? 'الأولوية' : 'Priority' : shared.Priority || 'Priority'}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Status || 'Status'}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap', width: 120, textAlign: 'center', position: 'sticky', right: 0, zIndex: 2, bgcolor: 'customColors.tableHeaderBg' }} align='center'>{shared.Actions || 'Actions'}</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {items.map((action: CorrectiveAction) => (
-                  <tr key={action.id} style={{ borderBottom: '1px solid var(--mui-palette-divider)' }}>
-                    <td style={cellStyle}>
-                      <Typography variant='body2' fontWeight={700} color='primary.main'>
+                  <TableRow key={action.id} hover sx={{ '&:last-child td': { border: 0 }, transition: 'background-color 0.15s' }}>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper' }}>
+                      <Typography variant='body2' fontWeight={700} color='primary.main' sx={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
                         {action.actionNumber}
                       </Typography>
-                    </td>
-                    <td style={cellStyle}>
-                      {action.investigationTaskId && investigationMap[action.investigationTaskId] ? (
-                        <MuiLink
-                          component='button'
-                          variant='body2'
-                          underline='hover'
-                          sx={{ cursor: 'pointer', fontWeight: 600, textAlign: 'start' }}
-                          onClick={() =>
-                            router.push(`/${locale}/incidents/${investigationMap[action.investigationTaskId].incidentId}?tab=investigations`)
-                          }
-                        >
-                          {investigationMap[action.investigationTaskId].taskNumber}
-                        </MuiLink>
-                      ) : (
-                        <Typography variant='body2' color='text.secondary'>
-                          {action.investigationTaskId
-                            ? (action.investigationTaskId.length > 8 ? `...${action.investigationTaskId.slice(-8)}` : action.investigationTaskId)
-                            : '-'}
-                        </Typography>
-                      )}
-                    </td>
-                    <td style={cellStyle}>
-                      {action.investigationTaskId && investigationMap[action.investigationTaskId] ? (
-                        <MuiLink
-                          component='button'
-                          variant='body2'
-                          underline='hover'
-                          sx={{ cursor: 'pointer', fontWeight: 600, textAlign: 'start' }}
-                          onClick={() =>
-                            router.push(`/${locale}/incidents/${investigationMap[action.investigationTaskId].incidentId}`)
-                          }
-                        >
-                          {investigationMap[action.investigationTaskId].incidentNumber}
-                        </MuiLink>
-                      ) : (
-                        <Typography variant='body2' color='text.secondary'>
-                          {action.investigationTaskId ? (action.investigationTaskId.length > 8 ? `...${action.investigationTaskId.slice(-8)}` : action.investigationTaskId) : '-'}
-                        </Typography>
-                      )}
-                    </td>
-                    <td style={cellStyle}>
-                      <Typography variant='body2' sx={{ maxWidth: 280 }}>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                      <Typography variant='body2' sx={{ whiteSpace: 'normal', wordBreak: 'break-word', maxWidth: 260, lineHeight: 1.4 }}>
                         {locale === 'ar' ? action.descriptionAr : action.description}
                       </Typography>
-                    </td>
-                    <td style={cellStyle}>
-                      <Typography variant='body2' color='text.secondary'>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                      <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 500 }}>
                         {action.actionTypeName}
                       </Typography>
-                    </td>
-                    <td style={cellStyle}>
-                      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant='body2' fontWeight={600}>
-                          {action.assignmentType === 'User' ? action.assignedToUserName : action.assignedToDepartmentName}
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                        <Typography variant='body2' fontWeight={600} sx={{ lineHeight: 1.3 }}>
+                          {action.assignmentType === 'User' ? action.assignedToUserName : action.assignedToDepartmentName || '-'}
                         </Typography>
-                        <Typography variant='caption' color='text.disabled'>
+                        <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.7rem' }}>
                           {action.assignmentType}
                         </Typography>
                       </Box>
-                    </td>
-                    <td style={cellStyle}>
-                      <Typography variant='body2'>
-                        {new Date(action.dueDate).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US')}
-                      </Typography>
-                    </td>
-                    <td style={cellStyle}>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <i className='ri-calendar-line' style={{ fontSize: 12, opacity: 0.5 }} />
+                        <Typography variant='body2'>
+                          {new Date(action.dueDate).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US')}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
                       <Chip
                         label={getPriorityLocalName(action.priority, locale as string)}
                         size='small'
                         variant='tonal'
                         sx={{
                           fontWeight: 600,
+                          borderRadius: '6px',
                           bgcolor: `${getPriorityColor(action.priority)}22`,
                           color: getPriorityColor(action.priority),
                           border: `1px solid ${getPriorityColor(action.priority)}44`
                         }}
                       />
-                    </td>
-                    <td style={cellStyle}>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
                       <Chip
                         label={action.statusName}
                         size='small'
                         color={getStatusColor(action.status)}
-                        sx={{ fontWeight: 600 }}
+                        variant='tonal'
+                        sx={{ fontWeight: 600, borderRadius: '6px' }}
                       />
-                    </td>
-                    <td style={{ ...cellStyle, textAlign: 'center' }}>
-                      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', alignItems: 'center' }}>
-                        {/* Start Task: For Assignee OR Manager if New/Assigned */}
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper' }} align='center' onClick={e => e.stopPropagation()}>
+                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center', alignItems: 'center' }}>
                         {[0, 1].includes(action.status) &&
                           (session?.user?.id === action.assignedToUserId ||
                             (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
                             hasPermission('CorrectiveActions.Edit')) && (
-                            <Tooltip title={shared.StartTask || 'Start Task'}>
-                              <IconButton
-                                size='small'
-                                onClick={async () => {
-                                  try {
-                                    await updateCorrectiveAction(action.id, {
-                                      ...action,
-                                      status: 2
-                                    } as any)
-                                    toast.success(shared.TaskStarted || 'Task started')
-                                    fetchActions()
-                                  } catch (error) {
-                                    toast.error('Failed to start task')
-                                  }
-                                }}
-                              >
-                                <i className='ri-play-line' style={{ color: '#2196f3' }} />
+                            <Tooltip title={shared.StartTask || 'Start Task'} arrow>
+                              <IconButton size='small' onClick={async () => {
+                                try {
+                                  await updateCorrectiveAction(action.id, { ...action, status: 2 } as any)
+                                  toast.success(shared.TaskStarted || 'Task started')
+                                  fetchActions()
+                                } catch { toast.error('Failed to start task') }
+                              }} sx={{ color: 'info.main' }}>
+                                <i className='ri-play-line' style={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
                           )}
 
-                        {/* Complete: For Assignee OR Manager if not approved yet */}
                         {[0, 1, 2, 5].includes(action.status) &&
                           (session?.user?.id === action.assignedToUserId ||
                             (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
                             hasPermission('CorrectiveActions.Edit')) && (
-                            <Tooltip title={shared.CompleteTask || 'Complete Task'}>
-                              <IconButton
-                                size='small'
-                                onClick={() => {
-                                  setOpenCompleteModal(true)
-                                  setActionMenuAction(action)
-                                }}
-                              >
-                                <i className='ri-check-double-line' style={{ color: '#4caf50' }} />
+                            <Tooltip title={shared.CompleteTask || 'Complete Task'} arrow>
+                              <IconButton size='small' onClick={() => { setOpenCompleteModal(true); setActionMenuAction(action) }} sx={{ color: 'success.main' }}>
+                                <i className='ri-check-double-line' style={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
                           )}
 
-                        {/* Approve/Reject: ONLY for Managers */}
                         {action.status === 3 && hasPermission('CorrectiveActions.Edit') && (
-                          <Box sx={{ display: 'flex', gap: 1 }}>
-                            <Tooltip title={shared.Approve || 'Approve'}>
-                              <IconButton
-                                size='small'
-                                onClick={() => {
-                                  setOpenApproveModal(true)
-                                  setActionMenuAction(action)
-                                }}
-                              >
-                                <i className='ri-thumb-up-line' style={{ color: '#2196f3' }} />
+                          <>
+                            <Tooltip title={shared.Approve || 'Approve'} arrow>
+                              <IconButton size='small' onClick={() => { setOpenApproveModal(true); setActionMenuAction(action) }} sx={{ color: 'primary.main' }}>
+                                <i className='ri-thumb-up-line' style={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title={shared.Reject || 'Reject'}>
-                              <IconButton
-                                size='small'
-                                onClick={() => {
-                                  setOpenRejectModal(true)
-                                  setActionMenuAction(action)
-                                }}
-                              >
-                                <i className='ri-thumb-down-line' style={{ color: '#f44336' }} />
+                            <Tooltip title={shared.Reject || 'Reject'} arrow>
+                              <IconButton size='small' onClick={() => { setOpenRejectModal(true); setActionMenuAction(action) }} sx={{ color: 'error.main' }}>
+                                <i className='ri-thumb-down-line' style={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
-                          </Box>
+                          </>
                         )}
 
-                        {/* Helper Actions */}
-                        <Tooltip title={shared.Attachments || 'Attachments'}>
-                          <IconButton
-                            size='small'
-                            onClick={() => {
-                              setActionMenuAction(action)
-                              setOpenAttachmentsModal(true)
-                            }}
-                          >
-                            <i className='ri-attachment-line' style={{ color: 'var(--mui-palette-text-secondary)' }} />
+                        <Tooltip title={shared.Attachments || 'Attachments'} arrow>
+                          <IconButton size='small' onClick={() => { setActionMenuAction(action); setOpenAttachmentsModal(true) }} sx={{ color: 'text.secondary' }}>
+                            <i className='ri-attachment-line' style={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
 
                         {[0, 1, 2, 5].includes(action.status) && hasPermission('CorrectiveActions.Delete') && (
-                          <Tooltip title={shared.Delete || 'Delete'}>
-                            <IconButton
-                              size='small'
-                              onClick={() => {
-                                setOpenDeleteModal(true)
-                                setActionMenuAction(action)
-                              }}
-                            >
-                              <i className='ri-delete-bin-line' style={{ color: '#f44336' }} />
+                          <Tooltip title={shared.Delete || 'Delete'} arrow>
+                            <IconButton size='small' onClick={() => { setOpenDeleteModal(true); setActionMenuAction(action) }} sx={{ color: 'error.main' }}>
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
                             </IconButton>
                           </Tooltip>
                         )}
                       </Box>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-            <TablePagination
-              component='div'
-              count={totalCount}
-              page={page}
-              onPageChange={(_, newPage) => setPage(newPage)}
-              rowsPerPage={pageSize}
-              onRowsPerPageChange={e => {
-                setPageSize(parseInt(e.target.value, 10))
-                setPage(0)
-              }}
-              labelRowsPerPage={shared.RowsPerPage || 'Rows per page:'}
-            />
-          </Box>
-        )}
-      </CardContent>
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <Divider />
+          <TablePagination
+            component='div'
+            count={totalCount}
+            page={page}
+            onPageChange={(_, newPage) => setPage(newPage)}
+            rowsPerPage={pageSize}
+            onRowsPerPageChange={e => {
+              setPageSize(parseInt(e.target.value, 10))
+              setPage(0)
+            }}
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            labelRowsPerPage={shared.RowsPerPage || 'Rows per page:'}
+            labelDisplayedRows={({ from, to, count }) => `${from}-${to} ${shared.Of || 'of'} ${count}`}
+            sx={{ borderTop: 0 }}
+          />
+        </>
+      )}
 
       {/* Edit Action Dialog */}
       <Dialog open={openDialog} onClose={handleClose} fullWidth maxWidth='md' scroll='paper'>

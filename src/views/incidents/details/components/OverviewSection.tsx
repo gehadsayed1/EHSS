@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import { Typography, Box, Chip, Button, IconButton, TextField, CircularProgress } from '@mui/material'
 
@@ -6,7 +6,7 @@ import { toast } from 'react-hot-toast'
 
 import type { IncidentDetails } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
-import { updateFinancialLoss } from '@/services/incident'
+import { updateFinancialLoss, getIncidentCorrectiveActions } from '@/services/incident'
 
 type Props = {
   incident: IncidentDetails
@@ -55,6 +55,26 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSucces
   const [isEditingLoss, setIsEditingLoss] = useState(false)
   const [tempLoss, setTempLoss] = useState(incident.financialLoss || 0)
   const [isSaving, setIsSaving] = useState(false)
+  const [correctiveActions, setCorrectiveActions] = useState<any[]>([])
+  const [loadingActions, setLoadingActions] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+
+    ;(async () => {
+      try {
+        const data = await getIncidentCorrectiveActions(incident.id)
+
+        if (!cancelled) setCorrectiveActions(data)
+      } catch {
+        if (!cancelled) setCorrectiveActions([])
+      } finally {
+        if (!cancelled) setLoadingActions(false)
+      }
+    })()
+
+    return () => { cancelled = true }
+  }, [incident.id])
 
   const handleUpdateLoss = async () => {
     setIsSaving(true)
@@ -241,6 +261,73 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSucces
         />
       )}
 
+      {/* Investigations */}
+      <Box sx={{ gridColumn: { md: 'span 2' } }}>
+        <DetailItem
+          icon='ri-search-eye-line'
+          label={dictionary?.shared?.Investigations || 'Investigations'}
+          value={
+            incident.investigations && incident.investigations.length > 0 ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                <Typography variant='body2' color='text.secondary' sx={{ mb: 0.5 }}>
+                  {incident.investigations.length} {shared.Results || 'record(s)'}
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {incident.investigations.map((inv: any) => (
+                    <Chip
+                      key={inv.id}
+                      label={inv.taskNumber}
+                      size='small'
+                      variant='tonal'
+                      color='info'
+                      sx={{ fontWeight: 600, fontFamily: 'monospace', borderRadius: '6px' }}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            ) : (
+              <Typography variant='body2' color='text.disabled'>
+                {dictionary?.shared?.No_data_available || 'No investigations'}
+              </Typography>
+            )
+          }
+        />
+      </Box>
+
+      {/* Corrective Actions */}
+      <Box sx={{ gridColumn: { md: 'span 2' } }}>
+        <DetailItem
+          icon='ri-check-double-line'
+          label={dictionary?.shared?.CorrectiveActions || 'Corrective Actions'}
+          value={
+            loadingActions ? (
+              <CircularProgress size={18} sx={{ color: 'text.disabled' }} />
+            ) : correctiveActions.length > 0 ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                <Typography variant='body2' color='text.secondary' sx={{ mb: 0.5 }}>
+                  {correctiveActions.length} {shared.Results || 'record(s)'}
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {correctiveActions.map((ca: any) => (
+                    <Chip
+                      key={ca.id}
+                      label={ca.actionNumber || ca.id}
+                      size='small'
+                      variant='tonal'
+                      color='primary'
+                      sx={{ fontWeight: 600, fontFamily: 'monospace', borderRadius: '6px' }}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            ) : (
+              <Typography variant='body2' color='text.disabled'>
+                {dictionary?.shared?.No_data_available || 'No corrective actions'}
+              </Typography>
+            )
+          }
+        />
+      </Box>
 
     </Box>
   )
