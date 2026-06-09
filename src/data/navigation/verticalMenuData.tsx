@@ -24,7 +24,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       href: '/dashboards/executive',
       icon: 'ri-bar-chart-box-line',
       color: MENU_COLORS.purple,
-      permissionKey: 'Dashboard.View',
       exactMatch: false,
       activeUrls: ['/dashboards/executive']
     },
