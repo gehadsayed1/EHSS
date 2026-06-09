@@ -21,6 +21,7 @@ interface MyTasksWidgetProps {
 const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
+  const isAr = lang === 'ar'
   const d = useDictionary()
   const color = '#008FFB'
 
@@ -64,12 +65,12 @@ const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: `0 3px 10px ${color}30`
+              boxShadow: `0 6px 20px ${color}35, 0 3px 8px ${color}22, inset 0 -3px 6px rgba(0,0,0,0.12)`
             }}
           >
-            <i className='ri-task-line' style={{ fontSize: 16, color: '#fff' }} />
+            <i className='ri-task-line' style={{ fontSize: 16, color: '#fff', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
           </Box>
-          <Typography fontWeight={800} sx={{ color, fontSize: '0.9rem' }}>
+          <Typography fontWeight={isAr ? 900 : 800} sx={{ color, fontSize: isAr ? '1.1rem' : '1rem' }}>
             {'My Tasks'}
           </Typography>
         </Box>
@@ -81,11 +82,11 @@ const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
           sx={{
             borderRadius: '10px',
             textTransform: 'none',
-            fontWeight: 700,
-            fontSize: '0.72rem',
+            fontWeight: isAr ? 800 : 700,
+            fontSize: isAr ? '0.9rem' : '0.82rem',
             borderColor: `${color}40`,
             color,
-            height: 28,
+            height: isAr ? 32 : 30,
             '&:hover': { borderColor: color, bgcolor: `${color}08` }
           }}
         >
@@ -104,8 +105,8 @@ const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
               borderColor: 'divider'
             }}
           >
-            <i className='ri-task-line' style={{ fontSize: 28, opacity: 0.2 }} />
-            <Typography variant='body2' color='text.disabled' sx={{ mt: 0.75, fontSize: '0.8rem' }}>
+            <i className='ri-task-line' style={{ fontSize: 32, opacity: 0.2 }} />
+            <Typography variant='body2' color='text.disabled' sx={{ mt: 0.75, fontSize: '0.9rem' }}>
               {'No tasks assigned to you'}
             </Typography>
           </Box>
@@ -149,10 +150,10 @@ const MyTasksWidget = ({ lang, tasks }: MyTasksWidgetProps) => {
               </Box>
 
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant='body2' fontWeight={600} color='text.primary' noWrap sx={{ fontSize: '0.82rem' }}>
+                <Typography variant='body2' fontWeight={isAr ? 700 : 600} color='text.primary' noWrap sx={{ fontSize: isAr ? '1rem' : '0.92rem' }}>
                   {task.title}
                 </Typography>
-                <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.67rem' }}>
+                <Typography variant='caption' color='text.disabled' sx={{ fontSize: isAr ? '0.82rem' : '0.75rem' }}>
                   {task.taskNumber}
                 </Typography>
               </Box>

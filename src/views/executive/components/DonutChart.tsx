@@ -28,6 +28,7 @@ const DonutChart = ({
   const textPrimary = theme.palette.text.primary
   const textSecondary = theme.palette.text.secondary
   const isRtl = lang === 'ar'
+  const isAr = lang === 'ar'
 
   const hasData = series.some(v => safe(v) > 0)
 
@@ -129,10 +130,10 @@ const DonutChart = ({
             justifyContent: 'center'
           }}
         >
-          <Typography fontWeight={900} fontSize='1.5rem' lineHeight={1.1} sx={{ color: textPrimary }}>
+          <Typography fontWeight={isAr ? 900 : 900} fontSize={isAr ? '1.6rem' : '1.5rem'} lineHeight={1.1} sx={{ color: textPrimary }}>
             {total.toLocaleString()}
           </Typography>
-          <Typography variant='caption' fontWeight={600} fontSize='0.62rem' sx={{ color: textSecondary }}>
+          <Typography variant='caption' fontWeight={isAr ? 700 : 600} fontSize={isAr ? '0.8rem' : '0.72rem'} sx={{ color: textSecondary }}>
             {centerLabel ?? 'Total'}
           </Typography>
         </Box>
@@ -163,14 +164,14 @@ const DonutChart = ({
             <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: item.color, flexShrink: 0 }} />
             <Typography
               variant='caption'
-              fontSize='0.65rem'
-              fontWeight={600}
+              fontSize={isAr ? '0.8rem' : '0.72rem'}
+              fontWeight={isAr ? 700 : 600}
               noWrap
-              sx={{ color: textSecondary, maxWidth: 80, textOverflow: 'ellipsis' }}
+              sx={{ color: textSecondary, maxWidth: 90, textOverflow: 'ellipsis' }}
             >
               {item.label}
             </Typography>
-            <Typography variant='caption' fontSize='0.65rem' fontWeight={800} sx={{ color: textPrimary, flexShrink: 0 }}>
+            <Typography variant='caption' fontSize={isAr ? '0.8rem' : '0.72rem'} fontWeight={isAr ? 900 : 800} sx={{ color: textPrimary, flexShrink: 0 }}>
               {item.val.toLocaleString()}
             </Typography>
           </Box>

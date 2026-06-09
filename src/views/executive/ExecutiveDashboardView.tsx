@@ -95,18 +95,18 @@ const SectionStrip = ({
   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, mb: 2.5 }}>
     <Box
       sx={{
-        width: 38,
-        height: 38,
-        borderRadius: '12px', // ≤ 14 px
+        width: 42,
+        height: 42,
+        borderRadius: '12px',
         flexShrink: 0,
         background: `linear-gradient(135deg, ${color}, ${color}BB)`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: `0 4px 12px ${color}30`
+        boxShadow: `0 6px 22px ${color}38, 0 3px 8px ${color}22, inset 0 -3px 6px rgba(0,0,0,0.15)`
       }}
     >
-      <i className={icon} style={{ fontSize: 18, color: '#fff' }} />
+      <i className={icon} style={{ fontSize: 21, color: '#fff', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
     </Box>
     <Box sx={{ minWidth: 0 }}>
       <Typography variant='h6' fontWeight={800} color={color} lineHeight={1.2}>
@@ -202,10 +202,10 @@ return (
       <CompanyHeader company={company} lang={lang} />
 
       {/* ── Health score ── */}
-      <HealthScoreBanner stats={stats} />
+      <HealthScoreBanner stats={stats} lang={lang} />
 
       {/* ── Global KPI strip ── */}
-      <GlobalKpiStrip stats={stats} />
+      <GlobalKpiStrip stats={stats} lang={lang} />
 
       <Divider />
 
@@ -237,7 +237,7 @@ return (
 
       {/* ── Footer ── */}
       <Box sx={{ textAlign: 'center', py: 1 }}>
-        <Typography variant='caption' color='text.disabled'>
+        <Typography variant='caption' color='text.disabled' sx={{ fontWeight: isRtl ? 600 : 400, fontSize: isRtl ? '0.78rem' : undefined }}>
           {ed?.footerText?.replace?.('{date}', dateStr) ?? `Executive Dashboard generated • ${dateStr}`}
         </Typography>
       </Box>

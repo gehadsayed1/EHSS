@@ -19,6 +19,7 @@ const CompanyHeader = ({ company, lang }: CompanyHeaderProps) => {
   const d = useDictionary()
   const ed = d['executiveDashboard']
   const isRtl = lang === 'ar'
+  const isAr = lang === 'ar'
   const name = isRtl ? company?.nameAr || company?.name : company?.name || company?.nameAr
   const address = isRtl ? company?.addressAr || company?.address : company?.address || company?.addressAr
   const activity = isRtl
@@ -111,15 +112,15 @@ const CompanyHeader = ({ company, lang }: CompanyHeaderProps) => {
           <Box sx={{ flex: 1, minWidth: 200 }}>
             <Typography
               variant='overline'
-              sx={{ color: 'rgba(255,255,255,0.65)', letterSpacing: 3, fontSize: '0.7rem' }}
+              sx={{ color: 'rgba(255,255,255,0.65)', letterSpacing: 3, fontSize: isAr ? '0.85rem' : '0.78rem', fontWeight: isAr ? 700 : 400 }}
             >
               {ed?.companyHeader?.systemName ??
                 (isRtl ? 'نظام إدارة السلامة والأمن' : 'Safety & Security Management System')}
             </Typography>
-            <Typography variant='h3' fontWeight={800} sx={{ color: '#fff', lineHeight: 1.2 }}>
+            <Typography variant='h3' fontWeight={isAr ? 900 : 800} sx={{ color: '#fff', lineHeight: 1.2, fontSize: isAr ? '2rem' : undefined }}>
               {name || 'Executive Dashboard'}
             </Typography>
-            <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }}>
+            <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5, fontWeight: isAr ? 600 : 400, fontSize: isAr ? '0.95rem' : undefined }}>
               {activity || (ed?.sections?.knowledgeReports?.subtitle ?? '')}
             </Typography>
           </Box>

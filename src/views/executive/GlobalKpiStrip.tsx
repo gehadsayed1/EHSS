@@ -12,13 +12,15 @@ import type { AllDashboardStatistics } from '@/server/queries/dashboardStatistic
 
 interface GlobalKpiStripProps {
   stats: AllDashboardStatistics
+  lang: string
 }
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
 
-const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
+const GlobalKpiStrip = ({ stats, lang }: GlobalKpiStripProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
+  const isAr = lang === 'ar'
   const d = useDictionary()
 
   const gk =
@@ -91,10 +93,10 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: `0 4px 10px ${k.color}28`
+                    boxShadow: `0 6px 22px ${k.color}32, 0 3px 8px ${k.color}1E, inset 0 -3px 6px rgba(0,0,0,0.12)`
                   }}
                 >
-                  <i className={k.icon} style={{ fontSize: 22, color: k.color }} />
+                  <i className={k.icon} style={{ fontSize: 24, color: k.color, filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.3))' }} />
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography
@@ -104,10 +106,10 @@ const GlobalKpiStrip = ({ stats }: GlobalKpiStripProps) => {
                   >
                     {k.value}
                   </Typography>
-                  <Typography fontWeight={700} noWrap sx={{ color: k.color, display: 'block', fontSize: '0.72rem' }}>
+                  <Typography fontWeight={isAr ? 800 : 700} noWrap sx={{ color: k.color, display: 'block', fontSize: isAr ? '0.9rem' : '0.82rem' }}>
                     {k.label}
                   </Typography>
-                  <Typography color='text.disabled' noWrap sx={{ display: 'block', fontSize: '0.67rem' }}>
+                  <Typography color='text.disabled' noWrap sx={{ display: 'block', fontSize: isAr ? '0.82rem' : '0.75rem' }}>
                     {k.sub}
                   </Typography>
                 </Box>
