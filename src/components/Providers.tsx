@@ -19,7 +19,6 @@ import ReduxProvider from '@/redux-store/ReduxProvider'
 
 // Notification module — single connection owner, mounted once here
 import { NotificationInitializer } from '@/modules/notifications/components/NotificationInitializer'
-import { getCompany } from '@/services/(companyDataModule)/companyInfoService'
 
 type Props = ChildrenType & {
   direction: Direction
@@ -35,20 +34,12 @@ const Providers = async (props: Props) => {
   const systemMode = await getSystemMode()
   const session = await getServerSession(authOptions)
 
-  let companyData = null
-
-  try {
-    if (session) companyData = await getCompany()
-  } catch (error) {
-    console.error('Failed to fetch company on server:', error)
-  }
-
   return (
     <NextAuthProvider basePath={process.env.NEXTAUTH_BASEPATH}>
       <VerticalNavProvider>
         <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
           <ThemeProvider direction={direction} systemMode={systemMode}>
-            <ReduxProvider session={session} companyData={companyData}>
+            <ReduxProvider session={session}>
               {/* Single SignalR connection + initial data fetch for notifications — only when authenticated */}
               {session && <NotificationInitializer />}
               {children}

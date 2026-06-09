@@ -1,11 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
 
 // React Imports
 import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
-
-import Image from 'next/image'
 
 // Third-party Imports
 import styled from '@emotion/styled'
@@ -99,14 +96,13 @@ const Logo = ({
     <div className='flex items-center min-bs-[24px]'>
       {/* <MaterioLogo className='text-[22px] text-primary' /> */}
 
-      <Image
+      <img
         className='object-contain transition-all duration-300 ease-in-out w-auto'
         src={companyLogo ? companyLogo : isSystemDark ? '/images/logos/SSMS_Logo.png' : '/images/logos/SSMS_Logo.png'}
         width={logoWidth}
         height={logoHeight}
         alt='EHSS Logo'
-        loading='eager'
-        priority
+        style={{ maxWidth: logoWidth, maxHeight: logoHeight }}
       />
 
       {/* <LogoText

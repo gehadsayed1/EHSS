@@ -10,9 +10,12 @@
  *   const item = await serverFetch<RiskDataType>(`/Risk/${id}`)
  */
 
+import { cache } from 'react'
 import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/libs/auth'
+
+const getCachedSession = cache(() => getServerSession(authOptions))
 
 // Prefer the server-only API_URL; fall back to the public one for compatibility
 const API_BASE = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL
@@ -41,7 +44,7 @@ export type FetchOptions = Omit<RequestInit, 'headers'> & {
  * Throws on non-2xx responses with a structured error message.
  */
 export async function serverFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
-  const session = await getServerSession(authOptions)
+  const session = await getCachedSession()
 
   const hasBody = options.body !== undefined && options.body !== null
   const isFormData = options.body instanceof FormData
