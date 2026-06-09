@@ -24,10 +24,12 @@ import {
   DialogContent,
   DialogActions,
   Grid,
-  Autocomplete
+  Autocomplete,
+  Link as MuiLink
 } from '@mui/material'
 
 import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import { toast } from 'react-hot-toast'
 import { useForm, Controller } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -36,13 +38,14 @@ import * as v from 'valibot'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import {
   getUserCorrectiveActions,
+  getCorrectiveActions,
   updateCorrectiveAction,
   deleteCorrectiveAction,
   completeCorrectiveAction,
   approveCorrectiveAction,
   createCorrectiveAction
 } from '@/services/incident/correctiveActions'
-import { getInvestigations } from '@/services/incident/investigations'
+import { getInvestigations, getInvestigationById } from '@/services/incident/investigations'
 import { getDepartments } from '@/services/departmentService'
 import type { CorrectiveAction } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
@@ -191,6 +194,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const shared = (dictionary['shared'] as any) || {}
   const { data: session } = useSession()
   const { hasPermission } = useAppPermission()
+  const router = useRouter()
 
   const [items, setItems] = useState<CorrectiveAction[]>([])
   const [totalCount, setTotalCount] = useState(0)
@@ -200,6 +204,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const [searchTerm, setSearchTerm] = useState('')
   const [searchValue, setSearchValue] = useState('') // For the input value
   const [statusFilter, setStatusFilter] = useState<number | 'all'>('all')
+  const [investigationMap, setInvestigationMap] = useState<Record<string, { taskNumber: string; incidentId: string; incidentNumber: string }>>({})
 
   // CRUD State
   const [openDialog, setOpenDialog] = useState(false)
@@ -287,25 +292,70 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
     setLoading(true)
 
     try {
-      const response = await getUserCorrectiveActions({
-        userId: session.user.id || undefined,
-        departmentId: (session.user as any).departmentId || undefined,
-        page: page + 1,
-        pageSize,
-        sortOrder: 'asc',
-        searchTerm: searchTerm || undefined,
-        status: statusFilter === 'all' ? undefined : statusFilter
-      })
+      const canViewAll = hasPermission('CorrectiveActions.Edit')
+
+      let response: any
+
+      if (canViewAll) {
+        response = await getCorrectiveActions({
+          page: page + 1,
+          pageSize,
+        })
+      } else {
+        response = await getUserCorrectiveActions({
+          userId: session.user.id || undefined,
+          departmentId: (session.user as any).departmentId || undefined,
+          page: page + 1,
+          pageSize,
+          sortOrder: 'asc',
+          searchTerm: searchTerm || undefined,
+          status: statusFilter === 'all' ? undefined : statusFilter
+        })
+      }
 
       setItems(response.items)
       setTotalCount(response.totalCount)
     } catch (error) {
-      console.error('Failed to fetch user corrective actions:', error)
+      console.error('Failed to fetch corrective actions:', error)
       toast.error(shared.Error || 'Failed to load corrective actions')
     } finally {
       setLoading(false)
     }
-  }, [session?.user?.id, session?.user?.departmentId, page, pageSize, searchTerm, statusFilter, shared.Error])
+  }, [session?.user?.id, session?.user?.departmentId, page, pageSize, searchTerm, statusFilter, hasPermission, shared.Error])
+
+  // Fetch investigation details for each unique investigationTaskId
+  useEffect(() => {
+    const uniqueIds = [...new Set(items.map(a => a.investigationTaskId).filter(Boolean) as string[])]
+
+    if (uniqueIds.length === 0) return
+
+    let cancelled = false
+
+    ;(async () => {
+      const results = await Promise.all(
+        uniqueIds.map(async id => {
+          try {
+            const inv = await getInvestigationById(id)
+
+            return { id, taskNumber: inv.taskNumber, incidentId: inv.incidentId, incidentNumber: inv.incidentNumber }
+          } catch {
+            return null
+          }
+        })
+      )
+
+      if (cancelled) return
+
+      const map: Record<string, { taskNumber: string; incidentId: string; incidentNumber: string }> = {}
+
+      for (const r of results) {
+        if (r) map[r.id] = { taskNumber: r.taskNumber, incidentId: r.incidentId, incidentNumber: r.incidentNumber }
+      }
+      setInvestigationMap(map)
+    })()
+
+    return () => { cancelled = true }
+  }, [items])
 
   const [investigations, setInvestigations] = useState<any[]>([])
   const [loadingInvestigations, setLoadingInvestigations] = useState(false)
@@ -619,6 +669,7 @@ return
                 <tr style={{ backgroundColor: 'var(--mui-palette-action-hover)' }}>
                   <th style={headerStyle}>{shared.ActionNumber || 'Action Number'}</th>
                   <th style={headerStyle}>{shared.InvNo || 'Inv. No.'}</th>
+                  <th style={headerStyle}>{shared.Incident || 'Incident'}</th>
                   <th style={headerStyle}>{shared.Title || 'Description'}</th>
                   <th style={headerStyle}>{shared.ActionType || 'Type'}</th>
                   <th style={headerStyle}>{shared.AssignedTo || 'Assigned To'}</th>
@@ -643,9 +694,44 @@ return
                       </Typography>
                     </td>
                     <td style={cellStyle}>
-                      <Typography variant='body2' color='text.secondary'>
-                        {action.investigationTaskId ? (action.investigationTaskId.length > 8 ? `...${action.investigationTaskId.slice(-8)}` : action.investigationTaskId) : '-'}
-                      </Typography>
+                      {action.investigationTaskId && investigationMap[action.investigationTaskId] ? (
+                        <MuiLink
+                          component='button'
+                          variant='body2'
+                          underline='hover'
+                          sx={{ cursor: 'pointer', fontWeight: 600, textAlign: 'start' }}
+                          onClick={() =>
+                            router.push(`/${locale}/incidents/${investigationMap[action.investigationTaskId].incidentId}?tab=investigations`)
+                          }
+                        >
+                          {investigationMap[action.investigationTaskId].taskNumber}
+                        </MuiLink>
+                      ) : (
+                        <Typography variant='body2' color='text.secondary'>
+                          {action.investigationTaskId
+                            ? (action.investigationTaskId.length > 8 ? `...${action.investigationTaskId.slice(-8)}` : action.investigationTaskId)
+                            : '-'}
+                        </Typography>
+                      )}
+                    </td>
+                    <td style={cellStyle}>
+                      {action.investigationTaskId && investigationMap[action.investigationTaskId] ? (
+                        <MuiLink
+                          component='button'
+                          variant='body2'
+                          underline='hover'
+                          sx={{ cursor: 'pointer', fontWeight: 600, textAlign: 'start' }}
+                          onClick={() =>
+                            router.push(`/${locale}/incidents/${investigationMap[action.investigationTaskId].incidentId}`)
+                          }
+                        >
+                          {investigationMap[action.investigationTaskId].incidentNumber}
+                        </MuiLink>
+                      ) : (
+                        <Typography variant='body2' color='text.secondary'>
+                          {action.investigationTaskId ? (action.investigationTaskId.length > 8 ? `...${action.investigationTaskId.slice(-8)}` : action.investigationTaskId) : '-'}
+                        </Typography>
+                      )}
                     </td>
                     <td style={cellStyle}>
                       <Typography variant='body2' sx={{ maxWidth: 280 }}>

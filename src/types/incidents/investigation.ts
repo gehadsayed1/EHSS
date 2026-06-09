@@ -16,6 +16,7 @@ export type InvestigationDetails = {
   id: string
   taskNumber: string
   incidentId: string
+  incidentNumber: string
   title: string
   titleAr: string | null
   location: string | null
