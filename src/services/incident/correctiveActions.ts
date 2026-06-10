@@ -6,16 +6,20 @@ export const getCorrectiveActions = async ({
   incidentId,
   investigationTaskId,
   page = 1,
-  pageSize = 10
+  pageSize = 10,
+  searchTerm,
+  status
 }: {
   incidentId?: string
   investigationTaskId?: string
   page?: number
   pageSize?: number
+  searchTerm?: string
+  status?: string
 }): Promise<CorrectiveActionPagedResponse | CorrectiveAction[]> => {
   try {
     const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionsPaged, {
-      params: { incidentId, investigationTaskId, page, pageSize }
+      params: { incidentId, investigationTaskId, page, pageSize, searchTerm: searchTerm || undefined, status: status || undefined }
     })
 
     return response.data
@@ -79,9 +83,31 @@ export const deleteCorrectiveAction = async (id: string): Promise<void> => {
 }
 
 export const getIncidentCorrectiveActions = async (incidentId: string): Promise<any[]> => {
-  const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.correctiveActionById.replace('{id}', incidentId))
+  try {
+    const incidentResponse = await axiosInstance.get(ENDPOINT_PATHS.incidents.details.replace('{id}', incidentId))
+    const incident = incidentResponse.data
+    const investigationIds: string[] = (incident.investigations || []).map((inv: any) => inv.id)
 
-  return Array.isArray(response.data) ? response.data : response.data ? [response.data] : []
+    if (investigationIds.length === 0) return []
+
+    const results = await Promise.all(
+      investigationIds.map(async (invId: string) => {
+        try {
+          const invResponse = await axiosInstance.get(`/Incident/investigations/${invId}`)
+
+          return invResponse.data.correctiveActions || []
+        } catch {
+          return []
+        }
+      })
+    )
+
+    return results.flat()
+  } catch (error) {
+    console.error('Error fetching incident corrective actions:', error)
+
+    return []
+  }
 }
 
 export type UpdateCorrectiveActionSimplePayload = {
