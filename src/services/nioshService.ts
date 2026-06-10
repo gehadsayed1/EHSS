@@ -6,12 +6,18 @@
  *
  * READ functions only — mutations go through Server Actions.
  *
- * DTO split:
- *   NioshListItemDTO  — lean shape for list/table rendering
- *   NioshAnalysisDTO  — full detail shape for result display
- *
  * ⚠️  All DTO field names are taken directly from the real API responses.
  *     Do NOT rename them to match UI conventions — map at the display layer.
+ *
+ * Confirmed from live API response (both list + detail endpoints):
+ *   - analystName (not analystUserName)
+ *   - rwL_Kg (not rwl) — Recommended Weight Limit in kg
+ *   - li — Lifting Index
+ *   - lRiskStatus — 1=Acceptable, 2=ModerateRisk, 3=HighRisk
+ *   - riskStatusName — may be null; derive label from lRiskStatus instead
+ *   - employeeId present but no employeeName
+ *   - departmentName / departmentNameAr present
+ *   - Both endpoints return the SAME shape (multipliers, input params, converted values)
  */
 
 import axiosInstance from '@/libs/axios'
@@ -39,82 +45,63 @@ export enum NioshCoupling {
 // ─── DTOs ─────────────────────────────────────────────────────────────────────
 
 /**
- * Lean DTO for list/table rendering.
- * Field names match the GET /Niosh/analyses response exactly.
- *
- * Confirmed from live API response:
- *   - analystName (not analystUserName)
- *   - rwL_Kg (not rwl) — Recommended Weight Limit in kg
- *   - li — Lifting Index
- *   - lRiskStatus — 1=Acceptable, 2=ModerateRisk, 3=HighRisk
- *   - riskStatusName — may be null; derive label from lRiskStatus instead
- *   - employeeId present but no employeeName in list response
- *   - departmentName / departmentNameAr present
+ * Shared shape returned by both GET /Niosh/analyses (list) and GET /Niosh/analysis/{id} (detail).
+ * Field names match the real API response exactly.
  */
-export interface NioshListItemDTO {
-  id: number | string
+export interface NioshBaseDTO {
+  id: number
   taskName: string
+  taskDescription?: string | null
   locationName?: string | null
   notes?: string | null
-  /** Analyst user ID */
   analystUserId?: string | null
-  /** Analyst display name — API field: "analystName" */
   analystName?: string | null
-  /** Department ID — may be null */
+  analystNameAr?: string | null
   departmentId?: string | null
   departmentName?: string | null
   departmentNameAr?: string | null
-  /** Employee ID — no employeeName in list response */
   employeeId?: string | null
-  /** lRiskStatus from backend: 1=Acceptable, 2=ModerateRisk, 3=HighRisk */
+  unitSystem: number
+  /** Raw input values as entered by user */
+  inputH?: number | null
+  inputV?: number | null
+  inputD?: number | null
+  inputA?: number | null
+  inputF?: number | null
+  inputDuration?: number | null
+  inputLoadWeight?: number | null
+  coupling: number
+  /** Converted values (always in cm/kg/deg) */
+  h_cm?: number | null
+  v_cm?: number | null
+  d_cm?: number | null
+  a_deg?: number | null
+  f_perMin?: number | null
+  durationHours?: number | null
+  loadWeightKg?: number | null
+  /** Results */
+  rwL_Kg?: number | null
+  li?: number | null
   lRiskStatus?: number | null
-  /** May be null — derive label from lRiskStatus */
   riskStatusName?: string | null
   riskStatusNameAr?: string | null
-  /** li = Lifting Index */
-  li?: number | null
-  /** rwL_Kg = Recommended Weight Limit in kg — API field name */
-  rwL_Kg?: number | null
+  /** Multipliers */
+  hm?: number | null
+  vm?: number | null
+  dm?: number | null
+  am?: number | null
+  fm?: number | null
+  cm?: number | null
+  /** Dates */
   analysisDate?: string | null
   createdAt: string
   updatedAt?: string | null
   isDeleted?: boolean
 }
 
-/**
- * Full detail DTO — used for result display and edit forms.
- * Field names match the GET /Niosh/analysis/{id} response exactly.
- */
-export interface NioshAnalysisDTO {
-  id: string
-  taskName: string
-  taskDescription?: string | null
-  locationName?: string | null
-  notes?: string | null
-  analystUserId?: string | null
-  analystUserName?: string | null
-  departmentId?: string | null
-  departmentName?: string | null
-  employeeId?: string | null
-  employeeName?: string | null
-  unitSystem: number
-  h: number
-  v: number
-  d: number
-  a: number
-  f: number
-  duration: number
-  coupling: number
-  loadWeight: number
-  li?: number | null
-  rwl?: number | null
-  lRiskStatus?: number | null
-  riskStatusName?: string | null
-  riskStatusNameAr?: string | null
-  createdAt: string
-  updatedAt?: string | null
-  createdByName?: string | null
-}
+export interface NioshListItemDTO extends NioshBaseDTO {}
+
+export interface NioshAnalysisDTO extends NioshBaseDTO {}
 
 /**
  * Paginated list response shape.

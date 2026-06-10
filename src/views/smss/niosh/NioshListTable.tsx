@@ -34,6 +34,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import NioshFilters from './NioshFilters'
 import NioshTable from './NioshTable'
 import AddNioshModal from './AddNioshModal'
+import ViewNioshModal from './ViewNioshModal'
 import { getNioshAnalyses } from '@/services/nioshService'
 import { deleteNioshAction } from '@/server/actions/nioshActions'
 import type { NioshListItemDTO, NioshListResponse, NioshParams } from '@/services/nioshService'
@@ -173,6 +174,7 @@ const NioshListTable = ({
 
   // ── Modal + dialog state ──
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const [viewAnalysisId, setViewAnalysisId] = useState<string | null>(null)
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
     analysis: NioshListItemDTO | null
@@ -355,6 +357,7 @@ const NioshListTable = ({
           page={page}
           pageSize={pageSize}
           deleteLoadingId={deleteLoadingId}
+          onView={analysis => setViewAnalysisId(String(analysis.id))}
           onDelete={analysis => setDeleteDialog({ open: true, analysis, deleting: false })}
           onPageChange={setPage}
           onPageSizeChange={size => {
@@ -375,6 +378,13 @@ const NioshListTable = ({
         departments={departments}
         users={users}
         sites={sites}
+      />
+
+      {/* ── View Modal ── */}
+      <ViewNioshModal
+        open={viewAnalysisId !== null}
+        analysisId={viewAnalysisId}
+        onClose={() => setViewAnalysisId(null)}
       />
 
       {/* ── Snackbar ── */}

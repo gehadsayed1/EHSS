@@ -72,6 +72,7 @@ type Props = {
   page: number
   pageSize: number
   deleteLoadingId: string | null
+  onView: (analysis: NioshListItemDTO) => void
   onDelete: (analysis: NioshListItemDTO) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
@@ -85,6 +86,7 @@ const NioshTable = ({
   page,
   pageSize,
   deleteLoadingId,
+  onView,
   onDelete,
   onPageChange,
   onPageSizeChange
@@ -159,7 +161,7 @@ const NioshTable = ({
                   py: 1.5,
                   px: 2,
                   whiteSpace: 'nowrap',
-                  width: 80,
+                  width: 120,
                   position: 'sticky',
                   right: 0,
                   zIndex: 1,
@@ -298,7 +300,7 @@ const NioshTable = ({
                     sx={{
                       py: 2,
                       px: 1,
-                      width: 80,
+                      width: 120,
                       verticalAlign: 'top',
                       position: 'sticky',
                       right: 0,
@@ -310,18 +312,14 @@ const NioshTable = ({
                     onClick={e => e.stopPropagation()}
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                      <Tooltip title={t?.table?.actions?.view ?? 'View'} arrow>
+                        <IconButton size='small' onClick={() => onView(analysis)} sx={{ color: 'primary.main' }}>
+                          <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                        </IconButton>
+                      </Tooltip>
                       <Tooltip title={t?.table?.actions?.delete ?? 'Delete'} arrow>
-                        <IconButton
-                          size='small'
-                          onClick={() => onDelete(analysis)}
-                          disabled={deleteLoadingId === analysis.id}
-                          sx={{ color: 'error.main' }}
-                        >
-                          {deleteLoadingId === analysis.id ? (
-                            <CircularProgress size={14} color='inherit' />
-                          ) : (
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          )}
+                        <IconButton size='small' onClick={() => onDelete(analysis)} disabled={deleteLoadingId === String(analysis.id)} sx={{ color: 'error.main' }}>
+                          {deleteLoadingId === String(analysis.id) ? <CircularProgress size={14} color='inherit' /> : <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />}
                         </IconButton>
                       </Tooltip>
                     </Box>
