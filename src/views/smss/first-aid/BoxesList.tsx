@@ -109,12 +109,12 @@ const BoxesList = () => {
   const loadBoxes = useCallback(() => {
     const isActive = activeFilter === 'active' ? true : activeFilter === 'inactive' ? false : undefined
 
-    getBoxesPaged({ pageNumber: page + 1, pageSize, searchTerm: globalFilter || undefined, isActive })
+    getBoxesPaged({ page: page + 1, pageSize, searchTerm: globalFilter || undefined, isActive })
       .then(res => {
         setData(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)
       })
-      .catch(() => setData([]))
+      .catch(() => { setData([]); setTotalCount(0) })
   }, [page, pageSize, globalFilter, activeFilter])
 
   useEffect(() => {
@@ -392,6 +392,7 @@ const BoxesList = () => {
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
                 labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${dictionary['shared'].of} ${count}`}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))

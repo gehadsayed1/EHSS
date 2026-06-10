@@ -363,12 +363,12 @@ const ItemsManagement = ({ boxId }: Props) => {
   }, [])
 
   const loadItems = useCallback(() => {
-    getBoxItemsPaged(boxId, { pageNumber: page + 1, pageSize })
+    getBoxItemsPaged(boxId, { page: page + 1, pageSize })
       .then(res => {
         setItems(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)
       })
-      .catch(() => setItems([]))
+      .catch(() => { setItems([]); setTotalCount(0) })
   }, [boxId, page, pageSize])
 
   useEffect(() => {
@@ -565,6 +565,7 @@ const ItemsManagement = ({ boxId }: Props) => {
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
                 labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${dictionary['shared'].of} ${count}`}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))

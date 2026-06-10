@@ -80,12 +80,12 @@ const UsageHistory = ({ boxId }: Props) => {
   const [totalCount, setTotalCount] = useState(0)
 
   const loadUsages = useCallback(() => {
-    getUsagesPaged({ pageNumber: page + 1, pageSize, boxId, searchTerm: globalFilter || undefined })
+    getUsagesPaged({ page: page + 1, pageSize, boxId, searchTerm: globalFilter || undefined })
       .then(res => {
         setData(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)
       })
-      .catch(() => setData([]))
+      .catch(() => { setData([]); setTotalCount(0) })
   }, [boxId, page, pageSize, globalFilter])
 
   useEffect(() => {
@@ -305,6 +305,7 @@ const UsageHistory = ({ boxId }: Props) => {
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
                 labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${dictionary['shared'].of} ${count}`}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))

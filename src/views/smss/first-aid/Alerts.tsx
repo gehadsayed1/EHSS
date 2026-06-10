@@ -175,12 +175,12 @@ const Alerts = () => {
   const [selectedAlert, setSelectedAlert] = useState<FirstAidAlert | null>(null)
 
   const loadAlerts = useCallback(() => {
-    getAlertsPaged({ pageNumber: page + 1, pageSize, searchTerm: globalFilter || undefined })
+    getAlertsPaged({ page: page + 1, pageSize, searchTerm: globalFilter || undefined })
       .then(res => {
         setData(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)
       })
-      .catch(() => setData([]))
+      .catch(() => { setData([]); setTotalCount(0) })
   }, [page, pageSize, globalFilter])
 
   useEffect(() => {
@@ -414,6 +414,7 @@ const Alerts = () => {
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
                 labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${dictionary['shared'].of} ${count}`}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))

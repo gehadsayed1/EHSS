@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -23,7 +23,6 @@ import DialogActions from '@mui/material/DialogActions'
 import TextField from '@mui/material/TextField'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
-import Box from '@mui/material/Box'
 
 import {
   createColumnHelper,
@@ -42,7 +41,7 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 
 import type { ItemCatalog } from '@/services/firstAidService'
-import { getItemsCatalogDropdown, createItemCatalog, updateItemCatalog, deleteItemCatalog } from '@/services/firstAidService'
+import { getItemsCatalogPaged, createItemCatalog, updateItemCatalog, deleteItemCatalog } from '@/services/firstAidService'
 
 type CatalogFormValues = {
   name: string
@@ -161,48 +160,40 @@ const ItemsCatalog = () => {
 
   const t = dictionary['first_aid']
 
-  const [allItems, setAllItems] = useState<ItemCatalog[]>([])
+  const [data, setData] = useState<ItemCatalog[]>([])
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
+  const [totalCount, setTotalCount] = useState(0)
   const [searchTerm, setSearchTerm] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<ItemCatalog | null>(null)
 
-  const loadItems = () => {
-    getItemsCatalogDropdown()
-      .then(setAllItems)
-      .catch(() => setAllItems([]))
-  }
+  const loadItems = useCallback(() => {
+    getItemsCatalogPaged({ page: page + 1, pageSize, searchTerm: searchTerm || undefined })
+      .then(res => {
+        setData(res.items ?? [])
+        setTotalCount(res.totalCount ?? 0)
+      })
+      .catch(() => {
+        setData([])
+        setTotalCount(0)
+      })
+  }, [page, pageSize, searchTerm])
 
   useEffect(() => {
     loadItems()
-  }, [])
+  }, [loadItems])
 
-  const filteredItems = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase()
+  const handleSearchChange = (value: string | number) => {
+    setSearchTerm(String(value))
+    setPage(0)
+  }
 
-    const filtered = term
-      ? allItems.filter(item => item.name.toLowerCase().includes(term) || item.nameAr.toLowerCase().includes(term))
-      : allItems
-
-    return [...filtered].sort((a, b) => {
-      const nameA = locale === 'ar' ? (a.nameAr || a.name) : a.name
-      const nameB = locale === 'ar' ? (b.nameAr || b.name) : b.name
-
-      return nameA.localeCompare(nameB, locale === 'ar' ? 'ar' : 'en')
-    })
-  }, [allItems, searchTerm, locale])
-
-  const paginatedItems = useMemo(
-    () => filteredItems.slice(page * pageSize, page * pageSize + pageSize),
-    [filteredItems, page, pageSize]
-  )
-
-  const handleSave = async (data: CatalogFormValues) => {
+  const handleSave = async (formData: CatalogFormValues) => {
     if (selectedItem) {
-      await updateItemCatalog(selectedItem.id, data)
+      await updateItemCatalog(selectedItem.id, formData)
     } else {
-      await createItemCatalog(data)
+      await createItemCatalog(formData)
     }
 
     loadItems()
@@ -217,63 +208,67 @@ const ItemsCatalog = () => {
 
   const canManage = hasPermission('FirstAid.Edit') || hasPermission('FirstAid.Manage')
 
-  const columns: ColumnDef<ItemCatalog, any>[] = [
-    columnHelper.accessor('name', {
-      header: t.item_catalog.fields.name,
-      cell: ({ row }) => <Typography variant='body2'>{row.original.name}</Typography>
-    }),
-    columnHelper.accessor('nameAr', {
-      header: t.item_catalog.fields.name_ar,
-      cell: ({ row }) => <Typography variant='body2'>{row.original.nameAr}</Typography>
-    }),
-    columnHelper.display({
-      id: 'actions',
-      header: () => <div className='text-end'>{(dictionary['navigation'] as any)?.actions || 'Actions'}</div>,
-      cell: ({ row }) => (
-        <div className='flex justify-end gap-1'>
-          {canManage && (
-            <IconButton
-              size='small'
-              className='text-warning'
-              onClick={() => {
-                setSelectedItem(row.original)
-                setDialogOpen(true)
-              }}
-            >
-              <i className='ri-edit-box-line text-[18px]' />
-            </IconButton>
-          )}
-          {canManage && (
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                size: 'small',
-                className: 'text-error',
-                children: <Trash2 size={16} />
-              }}
-              dialog={ConfirmDialog}
-              dialogProps={{
-                title: t.item_catalog.actions.deleteTitle,
-                description: t.item_catalog.actions.deleteDescription,
-                onConfirm: () => handleDelete(row.original.id),
-                icon: Trash2,
-                btnColor: 'error'
-              }}
-            />
-          )}
-        </div>
-      )
-    })
-  ]
+  const columns: ColumnDef<ItemCatalog, any>[] = useMemo(
+    () => [
+      columnHelper.accessor('name', {
+        header: t.item_catalog.fields.name,
+        cell: ({ row }) => <Typography variant='body2'>{row.original.name}</Typography>
+      }),
+      columnHelper.accessor('nameAr', {
+        header: t.item_catalog.fields.name_ar,
+        cell: ({ row }) => <Typography variant='body2'>{row.original.nameAr}</Typography>
+      }),
+      columnHelper.display({
+        id: 'actions',
+        header: () => <div className='text-end'>{(dictionary['navigation'] as any)?.actions || 'Actions'}</div>,
+        cell: ({ row }) => (
+          <div className='flex justify-end gap-1'>
+            {canManage && (
+              <IconButton
+                size='small'
+                className='text-warning'
+                onClick={() => {
+                  setSelectedItem(row.original)
+                  setDialogOpen(true)
+                }}
+              >
+                <i className='ri-edit-box-line text-[18px]' />
+              </IconButton>
+            )}
+            {canManage && (
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  size: 'small',
+                  className: 'text-error',
+                  children: <Trash2 size={16} />
+                }}
+                dialog={ConfirmDialog}
+                dialogProps={{
+                  title: t.item_catalog.actions.deleteTitle,
+                  description: t.item_catalog.actions.deleteDescription,
+                  onConfirm: () => handleDelete(row.original.id),
+                  icon: Trash2,
+                  btnColor: 'error'
+                }}
+              />
+            )}
+          </div>
+        )
+      })
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, canManage]
+  )
 
   const table = useReactTable({
-    data: paginatedItems,
+    data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
     manualFiltering: true,
-    rowCount: filteredItems.length,
+    rowCount: totalCount,
     filterFns: {
       fuzzy: () => true
     }
@@ -323,10 +318,7 @@ const ItemsCatalog = () => {
                 action={
                   <DebouncedInput
                     value={searchTerm}
-                    onChange={val => {
-                      setSearchTerm(String(val))
-                      setPage(0)
-                    }}
+                    onChange={handleSearchChange}
                     placeholder={t.item_catalog.search_placeholder}
                     sx={{ minWidth: 240 }}
                   />
@@ -380,11 +372,12 @@ const ItemsCatalog = () => {
                 </div>
                 <TablePagination
                   component='div'
-                  count={filteredItems.length}
+                  count={totalCount}
                   page={page}
                   rowsPerPage={pageSize}
                   rowsPerPageOptions={[10, 25, 50]}
                   labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                  labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${dictionary['shared'].of} ${count}`}
                   onPageChange={(_, newPage) => setPage(newPage)}
                   onRowsPerPageChange={e => {
                     setPageSize(parseInt(e.target.value, 10))
