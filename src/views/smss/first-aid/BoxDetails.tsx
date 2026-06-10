@@ -28,6 +28,8 @@ import DialogActions from '@mui/material/DialogActions'
 import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
+import Autocomplete from '@mui/material/Autocomplete'
+import type { FilterOptionsState } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -35,7 +37,7 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import type { FirstAidBox, FirstAidItem, FirstAidUsage, FirstAidAlert } from '@/services/firstAidService'
+import type { FirstAidBox, FirstAidItem, FirstAidUsage, FirstAidAlert, ItemCatalog } from '@/services/firstAidService'
 import {
   getBox,
   getBoxUsages,
@@ -46,13 +48,22 @@ import {
   recordUsage,
   resolveAlert,
   getBoxItems,
-  getAlerts
+  getAlerts,
+  getItemsCatalogDropdown
 } from '@/services/firstAidService'
 
 import { getUsers, type User } from '@/services/usersService'
 import EditBoxDialog from './EditBoxDialog'
 import BoxExportDialog from './BoxExportDialog'
 import SearchableSelect from './SearchableSelect'
+
+const filterCatalogOptions = (options: ItemCatalog[], { inputValue }: FilterOptionsState<ItemCatalog>): ItemCatalog[] => {
+  const input = inputValue.trim().toLowerCase()
+
+  if (!input) return options
+
+  return options.filter(opt => opt.name.toLowerCase().includes(input) || opt.nameAr.toLowerCase().includes(input))
+}
 
 type Props = { id: string }
 
@@ -83,14 +94,20 @@ const ItemDialog = ({
   onClose,
   onSave,
   initial,
-  t
+  catalogItems,
+  t,
+  locale
 }: {
   open: boolean
   onClose: () => void
   onSave: (data: ItemFormValues) => Promise<void>
   initial?: FirstAidItem
+  catalogItems: ItemCatalog[]
   t: any
+  locale: string
 }) => {
+  const [lockedBySelection, setLockedBySelection] = useState(false)
+
   const schema = v.object({
     name: v.pipe(v.string(), v.nonEmpty(t.items.validation.name)),
     nameAr: v.pipe(v.string(), v.nonEmpty(t.items.validation.name_ar)),
@@ -103,6 +120,7 @@ const ItemDialog = ({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting }
   } = useForm<ItemFormValues>({
     resolver: valibotResolver(schema),
@@ -117,6 +135,7 @@ const ItemDialog = ({
 
   useEffect(() => {
     if (open) {
+      setLockedBySelection(false)
       reset({
         name: initial?.name ?? '',
         nameAr: initial?.nameAr ?? '',
@@ -127,11 +146,40 @@ const ItemDialog = ({
     }
   }, [open, initial, reset])
 
+  const handleCatalogSelect = (_: any, selected: ItemCatalog | null) => {
+    if (selected) {
+      setValue('name', selected.name, { shouldValidate: true })
+      setValue('nameAr', selected.nameAr, { shouldValidate: true })
+      setLockedBySelection(true)
+    } else {
+      setLockedBySelection(false)
+    }
+  }
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
       <DialogTitle>{initial ? t.items.edit_title : t.items.add_title}</DialogTitle>
       <form onSubmit={handleSubmit(onSave)}>
         <DialogContent className='flex flex-col gap-4 pt-2'>
+          <Autocomplete
+            options={catalogItems}
+            getOptionLabel={opt => (locale === 'ar' ? (opt.nameAr || opt.name) : opt.name)}
+            filterOptions={filterCatalogOptions}
+            onChange={handleCatalogSelect}
+            renderOption={(props, opt) => (
+              <li {...props} key={opt.id}>
+                {locale === 'ar' ? (opt.nameAr || opt.name) : opt.name}
+              </li>
+            )}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={(t as any).item_catalog?.select_from_catalog || 'Select from catalog'}
+                size='small'
+                placeholder={(t as any).item_catalog?.search_placeholder || 'Search...'}
+              />
+            )}
+          />
           <Controller
             name='name'
             control={control}
@@ -141,6 +189,7 @@ const ItemDialog = ({
                 label={t.items.fields.name}
                 error={!!errors.name}
                 helperText={errors.name?.message}
+                disabled={lockedBySelection}
                 {...field}
               />
             )}
@@ -154,6 +203,7 @@ const ItemDialog = ({
                 label={t.items.fields.name_ar}
                 error={!!errors.nameAr}
                 helperText={errors.nameAr?.message}
+                disabled={lockedBySelection}
                 {...field}
               />
             )}
@@ -706,6 +756,7 @@ const BoxDetails = ({ id }: Props) => {
   const [box, setBox] = useState<FirstAidBox | null>(null)
   const [usages, setUsages] = useState<FirstAidUsage[]>([])
   const [alerts, setAlerts] = useState<FirstAidAlert[]>([])
+  const [catalogItems, setCatalogItems] = useState<ItemCatalog[]>([])
   const [activeTab, setActiveTab] = useState(0)
 
   // Item dialog state
@@ -748,6 +799,7 @@ const BoxDetails = ({ id }: Props) => {
     reloadBox()
     reloadUsages()
     reloadAlerts()
+    getItemsCatalogDropdown().then(setCatalogItems).catch(() => setCatalogItems([]))
   }, [reloadBox, reloadUsages, reloadAlerts])
 
   const activeAlerts = alerts
@@ -1229,7 +1281,9 @@ const BoxDetails = ({ id }: Props) => {
         }}
         onSave={handleSaveItem}
         initial={selectedItem ?? undefined}
+        catalogItems={catalogItems}
         t={t}
+        locale={String(locale)}
       />
 
       <RestockDialog

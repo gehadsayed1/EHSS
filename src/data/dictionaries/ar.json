@@ -243,6 +243,7 @@
     "firstAidDashboard": "لوحة التحكم",
     "firstAidBoxes": "الصناديق",
     "firstAidAlerts": "التنبيهات",
+    "firstAidItems": "المواد",
     "documentLibrary_title": "مكتبة الوثائق",
     "documentLibrary_services": {
       "documents": "الملفات",
@@ -1020,6 +1021,31 @@
         "cancel": "إلغاء",
         "resolveDescription": "تأكيد حل المشكلة وتوفير النقص المطلوب."
       }
+    },
+    "item_catalog": {
+      "title": "كتالوج المواد",
+      "subtitle": "إدارة أنواع مواد الإسعافات الأولية",
+      "list_title": "قائمة المواد",
+      "add_title": "إضافة مادة",
+      "edit_title": "تعديل مادة",
+      "search_placeholder": "بحث في المواد...",
+      "fields": {
+        "name": "اسم المادة (إنجليزي)",
+        "name_ar": "اسم المادة (عربي)"
+      },
+      "actions": {
+        "add": "إضافة مادة",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "deleteTitle": "حذف المادة",
+        "deleteDescription": "هل أنت متأكد من حذف هذه المادة من الكتالوج؟"
+      },
+      "validation": {
+        "name": "اسم المادة بالإنجليزية مطلوب",
+        "name_ar": "اسم المادة بالعربية مطلوب"
+      },
+      "select_from_catalog": "اختر من الكتالوج",
+      "or_type_new": "أو اكتب اسماً جديداً"
     },
     "access_denied": {
       "title": "غير مصرح لك",

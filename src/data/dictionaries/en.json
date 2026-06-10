@@ -243,6 +243,7 @@
     "firstAidDashboard": "Dashboard",
     "firstAidBoxes": "Boxes",
     "firstAidAlerts": "Alerts",
+    "firstAidItems": "Items",
     "documentLibrary_title": "Document Library",
     "documentLibrary_services": {
       "documents": "Documents",
@@ -1018,6 +1019,31 @@
         "cancel": "Cancel",
         "resolveDescription": "Confirm that this issue has been resolved and the required supplies have been restocked."
       }
+    },
+    "item_catalog": {
+      "title": "Items Catalog",
+      "subtitle": "Manage first aid item types",
+      "list_title": "Items List",
+      "add_title": "Add Item",
+      "edit_title": "Edit Item",
+      "search_placeholder": "Search items...",
+      "fields": {
+        "name": "Item Name (English)",
+        "name_ar": "Item Name (Arabic)"
+      },
+      "actions": {
+        "add": "Add Item",
+        "save": "Save",
+        "cancel": "Cancel",
+        "deleteTitle": "Delete Item",
+        "deleteDescription": "Are you sure you want to delete this item from the catalog?"
+      },
+      "validation": {
+        "name": "Item name (English) is required",
+        "name_ar": "Item name (Arabic) is required"
+      },
+      "select_from_catalog": "Select from catalog",
+      "or_type_new": "Or type a new name"
     },
     "access_denied": {
       "title": "Access Denied",

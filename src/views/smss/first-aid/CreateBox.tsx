@@ -17,16 +17,26 @@ import Typography from '@mui/material/Typography'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Divider from '@mui/material/Divider'
+import Autocomplete from '@mui/material/Autocomplete'
+import type { FilterOptionsState } from '@mui/material'
 
 import Box from '@mui/material/Box'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
-import { generateBoxNumber, createBox } from '@/services/firstAidService'
+import { generateBoxNumber, createBox, getItemsCatalogDropdown, type ItemCatalog } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { getUsers, type User } from '@/services/usersService'
 import SearchableSelect from './SearchableSelect'
+
+const filterCatalogOptions = (options: ItemCatalog[], { inputValue }: FilterOptionsState<ItemCatalog>): ItemCatalog[] => {
+  const input = inputValue.trim().toLowerCase()
+
+  if (!input) return options
+
+  return options.filter(opt => opt.name.toLowerCase().includes(input) || opt.nameAr.toLowerCase().includes(input))
+}
 
 const createBoxSchema = (t: any) =>
   v.object({
@@ -70,14 +80,22 @@ const CreateBox = () => {
   const [boxNumber, setBoxNumber] = useState<string>('')
   const [sites, setSites] = useState<Site[]>([])
   const [users, setUsers] = useState<User[]>([])
+  const [catalogItems, setCatalogItems] = useState<ItemCatalog[]>([])
 
   useEffect(() => {
     generateBoxNumber()
       .then(num => setBoxNumber(num ?? ''))
       .catch(() => {})
 
-    getSites().then(setSites).catch(() => setSites([]))
-    getUsers().then(setUsers).catch(() => setUsers([]))
+    getSites()
+      .then(setSites)
+      .catch(() => setSites([]))
+    getUsers()
+      .then(setUsers)
+      .catch(() => setUsers([]))
+    getItemsCatalogDropdown()
+      .then(setCatalogItems)
+      .catch(() => setCatalogItems([]))
   }, [])
 
   const schema = createBoxSchema(t)
@@ -85,6 +103,7 @@ const CreateBox = () => {
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting }
   } = useForm<FormValues>({
     resolver: valibotResolver(schema),
@@ -97,6 +116,7 @@ const CreateBox = () => {
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' })
+  const [lockedRows, setLockedRows] = useState<boolean[]>([false])
 
   const onSubmit = async (data: FormValues) => {
     await createBox(data)
@@ -105,7 +125,16 @@ const CreateBox = () => {
 
   if (!hasPermission('FirstAid.Create')) {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '60vh',
+          gap: 2
+        }}
+      >
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
           {t.access_denied.title}
@@ -167,7 +196,7 @@ const CreateBox = () => {
                       <SearchableSelect
                         options={sites.map(s => ({
                           value: s.id,
-                          label: locale === 'ar' ? (s.nameAr || s.name) : s.name
+                          label: locale === 'ar' ? s.nameAr || s.name : s.name
                         }))}
                         value={field.value}
                         onChange={field.onChange}
@@ -185,7 +214,7 @@ const CreateBox = () => {
                       <SearchableSelect
                         options={users.map(e => ({
                           value: e.id,
-                          label: locale === 'ar' ? (e.fullNameAr || e.fullName) : e.fullName
+                          label: locale === 'ar' ? e.fullNameAr || e.fullName : e.fullName
                         }))}
                         value={field.value}
                         onChange={field.onChange}
@@ -218,13 +247,56 @@ const CreateBox = () => {
             {/* Items Card */}
             <Card sx={{ boxShadow: 0 }}>
               <CardContent>
-                <Typography variant='h6' className='mb-4'>{t.items.list_title}</Typography>
+                <Typography variant='h6' className='mb-4'>
+                  {t.items.list_title}
+                </Typography>
 
                 <div className='flex flex-col gap-4'>
                   {fields.map((field, index) => (
                     <div key={field.id}>
                       {index > 0 && <Divider className='mb-4' />}
                       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'>
+                        <div className='md:col-span-2 lg:col-span-3'>
+                          <Autocomplete
+                            options={catalogItems}
+                            getOptionLabel={opt => (locale === 'ar' ? opt.nameAr || opt.name : opt.name)}
+                            filterOptions={filterCatalogOptions}
+                            onChange={(_, selected) => {
+                              if (selected) {
+                                setValue(`items.${index}.name`, selected.name, { shouldValidate: true })
+                                setValue(`items.${index}.nameAr`, selected.nameAr, { shouldValidate: true })
+                                setLockedRows(prev => {
+                                  const next = [...prev]
+
+                                  next[index] = true
+
+                                  return next
+                                })
+                              } else {
+                                setLockedRows(prev => {
+                                  const next = [...prev]
+
+                                  next[index] = false
+
+                                  return next
+                                })
+                              }
+                            }}
+                            renderOption={(props, opt) => (
+                              <li {...props} key={opt.id}>
+                                {locale === 'ar' ? opt.nameAr || opt.name : opt.name}
+                              </li>
+                            )}
+                            renderInput={params => (
+                              <TextField
+                                {...params}
+                                size='small'
+                                label={(t as any).item_catalog?.select_from_catalog || 'Select from catalog'}
+                                placeholder={(t as any).item_catalog?.search_placeholder || 'Search...'}
+                              />
+                            )}
+                          />
+                        </div>
                         <Controller
                           name={`items.${index}.name`}
                           control={control}
@@ -235,6 +307,7 @@ const CreateBox = () => {
                               label={t.items.fields.name}
                               error={!!errors.items?.[index]?.name}
                               helperText={errors.items?.[index]?.name?.message}
+                              disabled={!!lockedRows[index]}
                               {...f}
                             />
                           )}
@@ -249,6 +322,7 @@ const CreateBox = () => {
                               label={t.items.fields.name_ar}
                               error={!!errors.items?.[index]?.nameAr}
                               helperText={errors.items?.[index]?.nameAr?.message}
+                              disabled={!!lockedRows[index]}
                               {...f}
                             />
                           )}
@@ -303,7 +377,13 @@ const CreateBox = () => {
                         />
                         {fields.length > 1 && (
                           <div className='flex items-center'>
-                            <IconButton color='error' onClick={() => remove(index)}>
+                            <IconButton
+                              color='error'
+                              onClick={() => {
+                                remove(index)
+                                setLockedRows(prev => prev.filter((_, i) => i !== index))
+                              }}
+                            >
                               <Trash2 size={18} />
                             </IconButton>
                           </div>
@@ -318,9 +398,10 @@ const CreateBox = () => {
                     variant='outlined'
                     size='small'
                     startIcon={<Plus size={16} />}
-                    onClick={() =>
+                    onClick={() => {
                       append({ name: '', nameAr: '', requiredQuantity: 1, availableQuantity: 1, expiryDate: '' })
-                    }
+                      setLockedRows(prev => [...prev, false])
+                    }}
                   >
                     {t.items.actions.add}
                   </Button>
