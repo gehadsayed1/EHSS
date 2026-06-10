@@ -25,6 +25,8 @@ import TextField from '@mui/material/TextField'
 import TablePagination from '@mui/material/TablePagination'
 
 import Box from '@mui/material/Box'
+import Autocomplete from '@mui/material/Autocomplete'
+import type { FilterOptionsState } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -33,8 +35,23 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
-import type { FirstAidItem } from '@/services/firstAidService'
-import { getBoxItemsPaged, addItem, updateItem, deleteItem, restockItem } from '@/services/firstAidService'
+import type { FirstAidItem, ItemCatalog } from '@/services/firstAidService'
+import {
+  getBoxItemsPaged,
+  addItem,
+  updateItem,
+  deleteItem,
+  restockItem,
+  getItemsCatalogDropdown
+} from '@/services/firstAidService'
+
+const filterCatalogOptions = (options: ItemCatalog[], { inputValue }: FilterOptionsState<ItemCatalog>): ItemCatalog[] => {
+  const input = inputValue.trim().toLowerCase()
+
+  if (!input) return options
+
+  return options.filter(opt => opt.name.toLowerCase().includes(input) || opt.nameAr.toLowerCase().includes(input))
+}
 
 type Props = { boxId: string }
 
@@ -56,13 +73,17 @@ const ItemDialog = ({
   onClose,
   onSave,
   initial,
-  t
+  catalogItems,
+  t,
+  locale
 }: {
   open: boolean
   onClose: () => void
   onSave: (data: ItemFormValues) => Promise<void>
   initial?: FirstAidItem
+  catalogItems: ItemCatalog[]
   t: any
+  locale: string
 }) => {
   const schema = v.object({
     name: v.pipe(v.string(), v.nonEmpty(t.items.validation.name)),
@@ -72,10 +93,13 @@ const ItemDialog = ({
     expiryDate: v.pipe(v.string(), v.nonEmpty(t.items.validation.expiry_date))
   })
 
+  const [lockedBySelection, setLockedBySelection] = useState(false)
+
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting }
   } = useForm<ItemFormValues>({
     resolver: valibotResolver(schema),
@@ -90,6 +114,7 @@ const ItemDialog = ({
 
   useEffect(() => {
     if (open) {
+      setLockedBySelection(false)
       reset({
         name: initial?.name ?? '',
         nameAr: initial?.nameAr ?? '',
@@ -100,11 +125,40 @@ const ItemDialog = ({
     }
   }, [open, initial, reset])
 
+  const handleCatalogSelect = (_: any, selected: ItemCatalog | null) => {
+    if (selected) {
+      setValue('name', selected.name, { shouldValidate: true })
+      setValue('nameAr', selected.nameAr, { shouldValidate: true })
+      setLockedBySelection(true)
+    } else {
+      setLockedBySelection(false)
+    }
+  }
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
       <DialogTitle>{initial ? t.items.edit_title : t.items.add_title}</DialogTitle>
       <form onSubmit={handleSubmit(onSave)}>
         <DialogContent className='flex flex-col gap-4 pt-2'>
+          <Autocomplete
+            options={catalogItems}
+            getOptionLabel={opt => (locale === 'ar' ? opt.nameAr || opt.name : opt.name)}
+            filterOptions={filterCatalogOptions}
+            onChange={handleCatalogSelect}
+            renderOption={(props, opt) => (
+              <li {...props} key={opt.id}>
+                {locale === 'ar' ? opt.nameAr || opt.name : opt.name}
+              </li>
+            )}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label={t.item_catalog?.select_from_catalog || 'Select from catalog'}
+                size='small'
+                placeholder={t.item_catalog?.search_placeholder || 'Search...'}
+              />
+            )}
+          />
           <Controller
             name='name'
             control={control}
@@ -114,6 +168,7 @@ const ItemDialog = ({
                 label={t.items.fields.name}
                 error={!!errors.name}
                 helperText={errors.name?.message}
+                disabled={lockedBySelection}
                 {...field}
               />
             )}
@@ -127,6 +182,7 @@ const ItemDialog = ({
                 label={t.items.fields.name_ar}
                 error={!!errors.nameAr}
                 helperText={errors.nameAr?.message}
+                disabled={lockedBySelection}
                 {...field}
               />
             )}
@@ -233,7 +289,8 @@ const RestockDialog = ({
         <DialogContent className='flex flex-col gap-4 pt-2'>
           {item && (
             <Typography variant='body2' color='text.secondary'>
-              {locale === 'ar' ? (item.nameAr || item.name) : item.name} — {t.items.fields.available_quantity}: {item.availableQuantity} / {item.requiredQuantity}
+              {locale === 'ar' ? item.nameAr || item.name : item.name} — {t.items.fields.available_quantity}:{' '}
+              {item.availableQuantity} / {item.requiredQuantity}
             </Typography>
           )}
           <Controller
@@ -291,6 +348,7 @@ const ItemsManagement = ({ boxId }: Props) => {
   const t = dictionary['first_aid']
 
   const [items, setItems] = useState<FirstAidItem[]>([])
+  const [catalogItems, setCatalogItems] = useState<ItemCatalog[]>([])
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [totalCount, setTotalCount] = useState(0)
@@ -298,13 +356,19 @@ const ItemsManagement = ({ boxId }: Props) => {
   const [restockDialogOpen, setRestockDialogOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<FirstAidItem | null>(null)
 
+  useEffect(() => {
+    getItemsCatalogDropdown()
+      .then(setCatalogItems)
+      .catch(() => setCatalogItems([]))
+  }, [])
+
   const loadItems = useCallback(() => {
-    getBoxItemsPaged(boxId, { pageNumber: page + 1, pageSize })
+    getBoxItemsPaged(boxId, { page: page + 1, pageSize })
       .then(res => {
         setItems(res.items ?? [])
         setTotalCount(res.totalCount ?? 0)
       })
-      .catch(() => setItems([]))
+      .catch(() => { setItems([]); setTotalCount(0) })
   }, [boxId, page, pageSize])
 
   useEffect(() => {
@@ -346,7 +410,16 @@ const ItemsManagement = ({ boxId }: Props) => {
 
   if (!hasPermission('FirstAid.Edit')) {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '60vh',
+          gap: 2
+        }}
+      >
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />
         <Typography variant='h5' color='text.secondary' fontWeight={600}>
           {t.access_denied.title}
@@ -422,7 +495,7 @@ const ItemsManagement = ({ boxId }: Props) => {
                         >
                           <div className='flex-1'>
                             <Typography className='font-medium'>
-                              {locale === 'ar' ? (item.nameAr || item.name) : item.name}
+                              {locale === 'ar' ? item.nameAr || item.name : item.name}
                             </Typography>
                             <Typography variant='caption' color='text.secondary'>
                               {t.items.fields.expiry_date}: {new Date(item.expiryDate).toLocaleDateString()}
@@ -492,6 +565,7 @@ const ItemsManagement = ({ boxId }: Props) => {
                 rowsPerPage={pageSize}
                 rowsPerPageOptions={[10, 25, 50]}
                 labelRowsPerPage={dictionary['shared'].Rows_Per_Page}
+                labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${dictionary['shared'].of} ${count}`}
                 onPageChange={(_, newPage) => setPage(newPage)}
                 onRowsPerPageChange={e => {
                   setPageSize(parseInt(e.target.value, 10))
@@ -511,7 +585,9 @@ const ItemsManagement = ({ boxId }: Props) => {
         }}
         onSave={handleSaveItem}
         initial={selectedItem ?? undefined}
+        catalogItems={catalogItems}
         t={t}
+        locale={String(locale)}
       />
 
       <RestockDialog

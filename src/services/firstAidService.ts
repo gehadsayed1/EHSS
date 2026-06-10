@@ -208,6 +208,31 @@ export const resolveAlert = (id: string, data: ResolveAlertPayload): Promise<voi
 export const getStatistics = (): Promise<FirstAidStatistics> =>
   axiosInstance.get('/FirstAid/statistics').then(r => r.data)
 
+// ─── Item Catalog ─────────────────────────────────────────────────────────────
+
+export interface ItemCatalog {
+  id: string
+  name: string
+  nameAr: string
+}
+
+export interface CreateItemCatalogPayload {
+  name: string
+  nameAr: string
+}
+
+export const getItemsCatalogDropdown = (): Promise<ItemCatalog[]> =>
+  axiosInstance.get('/FirstAid/items/all/dropdown').then(r => r.data?.items ?? r.data ?? [])
+
+export const createItemCatalog = (data: CreateItemCatalogPayload): Promise<ItemCatalog> =>
+  axiosInstance.post('/FirstAid/items', data).then(r => r.data)
+
+export const updateItemCatalog = (id: string, data: CreateItemCatalogPayload): Promise<ItemCatalog> =>
+  axiosInstance.put(`/FirstAid/items/${id}`, { id, ...data }).then(r => r.data)
+
+export const deleteItemCatalog = (id: string): Promise<void> =>
+  axiosInstance.delete(`/FirstAid/items/${id}`).then(() => undefined)
+
 // ─── Paged Responses ─────────────────────────────────────────────────────────
 
 export interface PagedResponse<T> {
@@ -219,7 +244,7 @@ export interface PagedResponse<T> {
 }
 
 export const getBoxesPaged = (params: {
-  pageNumber?: number
+  page?: number
   pageSize?: number
   searchTerm?: string
   isActive?: boolean
@@ -228,12 +253,12 @@ export const getBoxesPaged = (params: {
 
 export const getBoxItemsPaged = (
   boxId: string,
-  params: { pageNumber?: number; pageSize?: number; searchTerm?: string }
+  params: { page?: number; pageSize?: number; searchTerm?: string }
 ): Promise<PagedResponse<FirstAidItem>> =>
   axiosInstance.get(`/FirstAid/boxes/${boxId}/items/paged`, { params }).then(r => r.data)
 
 export const getUsagesPaged = (params: {
-  pageNumber?: number
+  page?: number
   pageSize?: number
   boxId?: string
   searchTerm?: string
@@ -241,9 +266,16 @@ export const getUsagesPaged = (params: {
   axiosInstance.get('/FirstAid/usages/paged', { params }).then(r => r.data)
 
 export const getAlertsPaged = (params: {
-  pageNumber?: number
+  page?: number
   pageSize?: number
   boxId?: string
   searchTerm?: string
 }): Promise<PagedResponse<FirstAidAlert>> =>
   axiosInstance.get('/FirstAid/alerts/paged', { params }).then(r => r.data)
+
+export const getItemsCatalogPaged = (params: {
+  page?: number
+  pageSize?: number
+  searchTerm?: string
+}): Promise<PagedResponse<ItemCatalog>> =>
+  axiosInstance.get('/FirstAid/items/all/paged', { params }).then(r => r.data)

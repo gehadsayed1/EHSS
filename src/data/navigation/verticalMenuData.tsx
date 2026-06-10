@@ -659,6 +659,13 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               activeUrl: '/first-aid/boxes'
             },
             {
+              label: (dictionary['navigation'] as any)?.firstAidItems || 'Items',
+              href: '/first-aid/items',
+              icon: 'ri-medicine-bottle-line',
+              color: MENU_COLORS.green,
+              permissionKey: 'FirstAid.Edit'
+            },
+            {
               label: (dictionary['navigation'] as any)?.firstAidAlerts || 'First Aid Alerts',
               href: '/first-aid/alerts',
               icon: 'ri-notification-3-line',
