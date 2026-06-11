@@ -109,7 +109,7 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
             </Box>
           </Stack>
 
-          <Stack spacing={1}>
+          <Stack spacing={1} className='no-print'>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px' }}>
               <Button
                 onClick={() => setPrintOpen(true)}
@@ -149,15 +149,17 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
             <Typography variant='body2' color='text.secondary'>
               {dictionary?.module_1?.companyInfo?.noCompanyData || 'No company profile data found yet.'}
             </Typography>
-            <Button
-              component={Link}
-              href={`/${locale}/master-data-compliance-management/company-info`}
-              variant='outlined'
-              size='small'
-              sx={{ mt: 2 }}
-            >
-              {dictionary?.module_1?.companyInfo?.companyInformation || 'Company Information'}
-            </Button>
+            <Box className='no-print'>
+              <Button
+                component={Link}
+                href={`/${locale}/master-data-compliance-management/company-info`}
+                variant='outlined'
+                size='small'
+                sx={{ mt: 2 }}
+              >
+                {dictionary?.module_1?.companyInfo?.companyInformation || 'Company Information'}
+              </Button>
+            </Box>
           </Box>
         )}
       </CardContent>

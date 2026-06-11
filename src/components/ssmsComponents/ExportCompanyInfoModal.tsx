@@ -185,41 +185,41 @@ const ExportCompanyInfoModal = ({
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr ', gap: 3 }}>
             {renderInfoItem(
               <BriefcaseBusiness size={20} />,
-              dictionary['module_1'].companyInfo.companyName,
+              dictionary?.['module_1']?.companyInfo?.companyName ?? 'Company Name',
               company?.name || '-'
             )}
             {renderInfoItem(
               <Building2 size={20} />,
-              dictionary['module_1'].companyInfo.companyNameAr,
+              dictionary?.['module_1']?.companyInfo?.companyNameAr ?? 'Company Name (Ar)',
               company?.nameAr || '-'
             )}
             {renderInfoItem(
               <MapPin size={20} />,
-              dictionary['module_1'].companyInfo.companyAddress,
+              dictionary?.['module_1']?.companyInfo?.companyAddress ?? 'Address',
               company?.address || '-'
             )}
             {renderInfoItem(
               <MapPin size={20} />,
-              dictionary['module_1'].companyInfo.companyAddressAr,
+              dictionary?.['module_1']?.companyInfo?.companyAddressAr ?? 'Address (Ar)',
               company?.addressAr || '-'
             )}
             {renderInfoItem(
               <Phone size={20} />,
-              dictionary['module_1'].companyInfo.phoneNumber,
+              dictionary?.['module_1']?.companyInfo?.phoneNumber ?? 'Phone',
               company?.phoneNumber || '-'
             )}
-            {renderInfoItem(<Mail size={20} />, dictionary['module_1'].companyInfo.email, company?.email || '-')}
-            {renderInfoItem(<Globe size={20} />, dictionary['module_1'].companyInfo.website, company?.website || '-')}
+            {renderInfoItem(<Mail size={20} />, dictionary?.['module_1']?.companyInfo?.email ?? 'Email', company?.email || '-')}
+            {renderInfoItem(<Globe size={20} />, dictionary?.['module_1']?.companyInfo?.website ?? 'Website', company?.website || '-')}
             {renderInfoItem(
               <Users size={20} />,
-              dictionary['module_1'].companyInfo.employeeCount,
+              dictionary?.['module_1']?.companyInfo?.employeeCount ?? 'Employees',
               company?.totalEmployees ?? '-'
             )}
 
             <Box sx={{ gridColumn: '1 / -1' }}>
               {renderInfoItem(
                 <Map size={20} />,
-                dictionary['module_1'].companyInfo.mapLocation,
+                dictionary?.['module_1']?.companyInfo?.mapLocation ?? 'Map Location',
                 company?.mapLocation || '-'
               )}
             </Box>

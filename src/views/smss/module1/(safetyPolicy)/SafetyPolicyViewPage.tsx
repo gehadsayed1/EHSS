@@ -43,14 +43,9 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
   const { lang: locale } = params
   const isRtl = locale === 'ar'
 
-  const {
-    module_1: {
-      safetyPolicy: { safetyPolicyView: dict }
-    },
-    shared
-  } = useDictionary()
-
   const dictionary = useDictionary()
+  const dict = dictionary?.module_1?.safetyPolicy?.safetyPolicyView ?? {}
+  const shared = dictionary?.shared ?? {}
   const { base64: base64Logo } = useBase64Img()
 
   const [mounted, setMounted] = useState(false)
@@ -74,17 +69,34 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
       setLoading(true)
 
       try {
-        const [policyRes, sectionsRes, approvalsRes, distributionsRes] = await Promise.all([
+        const results = await Promise.allSettled([
           safetyPolicyService.getPolicyById(id),
           safetyPolicyService.getPolicySections(id, { PageSize: 1000 }),
           safetyPolicyService.getPolicyApprovals(id, { PageSize: 1000 }),
           safetyPolicyService.getPolicyDistributions(id, { PageSize: 1000 })
         ])
 
-        if (policyRes?.data) setPolicy(policyRes.data)
-        setSections(sectionsRes?.data?.items || [])
-        setApprovals(approvalsRes?.data?.items || [])
-        setDistributions(distributionsRes?.data?.items || [])
+        const [policyResult, sectionsResult, approvalsResult, distributionsResult] = results
+
+        if (policyResult.status === 'fulfilled' && policyResult.value?.data)
+          setPolicy(policyResult.value.data)
+        else
+          console.error('getPolicyById failed:', (policyResult as PromiseRejectedResult).reason)
+
+        if (sectionsResult.status === 'fulfilled')
+          setSections(sectionsResult.value?.data?.items || [])
+        else
+          console.error('getPolicySections failed:', (sectionsResult as PromiseRejectedResult).reason)
+
+        if (approvalsResult.status === 'fulfilled')
+          setApprovals(approvalsResult.value?.data?.items || [])
+        else
+          console.error('getPolicyApprovals failed:', (approvalsResult as PromiseRejectedResult).reason)
+
+        if (distributionsResult.status === 'fulfilled')
+          setDistributions(distributionsResult.value?.data?.items || [])
+        else
+          console.error('getPolicyDistributions failed:', (distributionsResult as PromiseRejectedResult).reason)
       } catch (error) {
         console.error('Failed to fetch full policy data for view', error)
       } finally {

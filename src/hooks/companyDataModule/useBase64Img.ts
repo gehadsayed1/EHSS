@@ -23,7 +23,7 @@ const useBase64Img = (imageUrl?: string): UseBase64ImgReturn => {
 
   const effectiveImageUrl = imageUrl?.trim() || companyLogoUrl || '/images/logos/SSMS_Logo.png'
 
-  const [base64, setBase64] = useState<string>('')
+  const [base64, setBase64] = useState<string>('/images/logos/SSMS_Logo.png')
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<Error | null>(null)
 
