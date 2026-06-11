@@ -624,6 +624,21 @@ export default function CompanyInfo() {
                 )}
               />
               <Controller
+                name='industrialLicense'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label={dictionary['module_1'].companyInfo.industrialLicense}
+                    {...(errors.industrialLicense && {
+                      error: true,
+                      helperText: errors.industrialLicense.message
+                    })}
+                  />
+                )}
+              />
+              <Controller
                 name='website'
                 control={control}
                 render={({ field }) => (

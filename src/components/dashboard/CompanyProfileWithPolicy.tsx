@@ -83,6 +83,9 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
               <Typography variant='body2' color='text.secondary'>
                 {company?.phoneNumber || '-'}
               </Typography>
+              <Typography variant='body2' color='text.secondary'>
+                {`${dictionary?.module_1?.companyInfo?.industrialLicense || 'License'}: ${company?.industrialLicense || '-'}`}
+              </Typography>
             </Box>
           </Stack>
 

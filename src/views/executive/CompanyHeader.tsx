@@ -122,6 +122,14 @@ const CompanyHeader = ({ company, lang }: CompanyHeaderProps) => {
                 variant='outlined'
               />
             ) : null}
+            {company?.industrialLicense ? (
+              <Chip
+                icon={<i className='ri-file-text-line' style={{ fontSize: 14 }} />}
+                label={company.industrialLicense}
+                size='small'
+                variant='outlined'
+              />
+            ) : null}
             {city ? (
               <Chip
                 icon={<i className='ri-map-pin-line' style={{ fontSize: 14 }} />}
