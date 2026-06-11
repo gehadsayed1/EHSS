@@ -110,7 +110,9 @@ export default function DashboardPrintButton({ children }: Props) {
       .no-print{display:none!important}
       nav,header,footer,.layout-nav,.navbar,.layout-footer,.customizer-toggle,.scroll-to-top,.MuiTabs-root,.MuiTab-root{display:none!important}
       .MuiCard-root{box-shadow:none!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important;break-inside:avoid}
-      .MuiAvatar-root{border:1px solid var(--mui-palette-divider,#e0e0e0)!important}
+      .MuiAvatar-root{width:96px!important;height:96px!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important}
+      .MuiAvatar-root img,.MuiAvatar-img{width:100%!important;height:100%!important;object-fit:contain!important}
+      #pdf-root img{max-width:100%!important;height:auto!important}
       .MuiGrid-container>.MuiGrid-root{margin-bottom:16px}
       *{visibility:visible!important}
       [dir="rtl"] .print-header{flex-direction:row-reverse}
