@@ -349,7 +349,8 @@
       "labels": [
         "Open / Active",
         "Completed"
-      ]
+      ],
+      "highLabel": " high"
     },
     "trainingCoursesStatus": {
       "title": "Training Courses Status"
@@ -358,7 +359,10 @@
       "incidentsCount": "Number of Incidents",
       "investigationsCount": "Number of Investigations",
       "inspectionsAuditsCount": "Number of Inspections & Audits",
-      "directivesResponsesSentCount": "Number of Sent Directives & Responses"
+      "directivesResponsesSentCount": "Number of Sent Directives & Responses",
+      "risksCount": "Number of Risks",
+      "auditsCount": "Number of Audits",
+      "confinedSpacesCount": "Confined Space Permits"
     },
     "safetyOverviewCounts": {
       "safetyEmployeesCount": "Number of Safety Employees",

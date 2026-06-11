@@ -421,6 +421,7 @@ export const ENDPOINT_PATHS = {
     },
     audits: {
       base: '/Audits',
+      statistics: '/Audits/statistics',
       paged: '/Audits/paged',
       byId: (id: string | number) => `/Audits/${id}`,
       start: (id: string | number) => `/Audits/${id}/start`,

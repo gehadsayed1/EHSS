@@ -84,6 +84,7 @@ export const CACHE_TAGS = {
   reportsStatistics: 'reports-stats',
   documentLibraryStatistics: 'doc-library-stats',
   auditLogStatistics: 'audit-log-stats',
+  auditStatistics: 'audit-stats',
 
   // ── Lookup / reference data ────────────────────────────────────────────────
   /** Departments list — rarely changes; revalidate on department mutations */

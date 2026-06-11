@@ -122,6 +122,36 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <TrainingChart active={trainingActive} expired={trainingExpired} />
           </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <CardStatVertical
+              title={d.statisticsCounts.risksCount}
+              stats={String(n(stats.risk?.totalRisks))}
+              avatarIcon='ri-shield-line'
+              avatarColor='error'
+              subtitle={String(n(stats.risk?.openRisks)) + ' ' + (d.total?.labels?.[0] ?? 'Open')}
+              trendNumber={String(n(stats.risk?.highRisks) + n(stats.risk?.veryHighRisks)) + (d.total?.highLabel ?? ' high')}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <CardStatVertical
+              title={d.statisticsCounts.auditsCount}
+              stats={String(n(stats.audit?.totalAudits))}
+              avatarIcon='ri-folder-check-line'
+              avatarColor='info'
+              subtitle={String(n(stats.audit?.openAudits)) + ' ' + (d.total?.labels?.[0] ?? 'Open')}
+              trendNumber={String(n(stats.audit?.complianceRate ?? 0).toFixed(1)) + '%'}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <CardStatVertical
+              title={d.statisticsCounts.confinedSpacesCount}
+              stats={String(n(stats.confinedSpace?.totalPermits))}
+              avatarIcon='ri-gas-station-line'
+              avatarColor='warning'
+              subtitle={String(n(stats.confinedSpace?.activePermits)) + ' ' + (d.total?.labels?.[0] ?? 'Open')}
+              trendNumber={String(n(stats.confinedSpace?.completionRate ?? 0).toFixed(1)) + '%'}
+            />
+          </Grid>
           <Grid container size={{ xs: 12, sm: 6 }} spacing={6}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <CardStatVertical

@@ -4,6 +4,8 @@ import { useRef, useCallback } from 'react'
 
 import { Box, Button } from '@mui/material'
 
+import { useDictionary } from '@/contexts/DictionaryContext'
+
 interface Props {
   children: React.ReactNode
 }
@@ -24,6 +26,8 @@ function extractCSSVars(prefix: string): Record<string, string> {
 }
 
 export default function DashboardPrintButton({ children }: Props) {
+  const dictionary = useDictionary()
+  const printLabel = dictionary?.shared?.Print || 'Print Dashboard'
   const contentRef = useRef<HTMLDivElement>(null)
 
   const handlePrint = useCallback(async () => {
@@ -188,7 +192,7 @@ return new Promise<void>(resolve => {
     <Box>
       <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
         <Button variant='outlined' startIcon={<i className='ri-printer-line' />} onClick={handlePrint}>
-          Print Dashboard
+          {printLabel}
         </Button>
       </Box>
       <Box ref={contentRef}>

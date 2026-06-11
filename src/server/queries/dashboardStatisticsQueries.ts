@@ -145,6 +145,19 @@ export interface TaskStatistics {
   [key: string]: unknown
 }
 
+export interface AuditStatistics {
+  totalAudits: number
+  openAudits: number
+  inProgressAudits: number
+  completedAudits: number
+  closedAudits: number
+  totalFindings: number
+  openFindings: number
+  completedFindings: number
+  complianceRate: number
+  [key: string]: unknown
+}
+
 export interface InspectionStatistics {
   totalInspections: number
   openInspections: number
@@ -185,6 +198,7 @@ export interface AllDashboardStatistics {
   training: TrainingStatistics | null
   documentLibrary: LibraryStatistics | null
   inspection: InspectionStatistics | null
+  audit: AuditStatistics | null
 }
 
 const REVALIDATE = 120
@@ -214,7 +228,8 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     task,
     training,
     documentLibrary,
-    inspection
+    inspection,
+    audit
   ] = await Promise.all([
     safeFetch<RiskStatisticsResponse>('/Risk/statistics', CACHE_TAGS.riskStatistics),
     safeFetch<IncidentStatistics>('/Incident/statistics', CACHE_TAGS.incidentStatistics),
@@ -229,7 +244,8 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     safeFetch<TaskStatistics>('/Task/statistics', CACHE_TAGS.taskStatistics),
     safeFetch<TrainingStatistics>('/Training/statistics', CACHE_TAGS.trainingStatistics),
     safeFetch<LibraryStatistics>('/DocumentLibrary/statistics', CACHE_TAGS.documentLibraryStatistics),
-    safeFetch<InspectionStatistics>('/Inspections/statistics', CACHE_TAGS.inspectionStatistics)
+    safeFetch<InspectionStatistics>('/Inspections/statistics', CACHE_TAGS.inspectionStatistics),
+    safeFetch<{ success: boolean; data: AuditStatistics }>('/Audits/statistics', CACHE_TAGS.auditStatistics).then(r => r?.data ?? null)
   ])
 
   return {
@@ -246,6 +262,7 @@ export async function fetchAllDashboardStatistics(): Promise<AllDashboardStatist
     task,
     training,
     documentLibrary,
-    inspection
+    inspection,
+    audit
   }
 }

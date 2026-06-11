@@ -349,7 +349,8 @@
       "labels": [
         "مفتوحة / قائمة",
         "منتهية"
-      ]
+      ],
+      "highLabel": " عالية"
     },
     "trainingCoursesStatus": {
       "title": "حالة الدورات التدريبية"
@@ -358,7 +359,10 @@
       "incidentsCount": "عدد الحوادث",
       "investigationsCount": "عدد التحقيقات",
       "inspectionsAuditsCount": "عدد التفتيش والمراجعة",
-      "directivesResponsesSentCount": "عدد التوجيهات والردود المرسلة"
+      "directivesResponsesSentCount": "عدد التوجيهات والردود المرسلة",
+      "risksCount": "عدد المخاطر",
+      "auditsCount": "عدد التدقيقات",
+      "confinedSpacesCount": "تصاريح الأماكن المغلقة"
     },
     "safetyOverviewCounts": {
       "safetyEmployeesCount": "عدد موظفي السلامة",
