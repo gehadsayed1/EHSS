@@ -37,12 +37,12 @@ export default function DashboardPrintButton({ children }: Props) {
 
     // ── 0. Pre-wait for all images inside content to be loaded ────────────
     const imgElements = Array.from(content.querySelectorAll<HTMLImageElement>('img[src]'))
-    
+
     await Promise.allSettled(
       imgElements.map(img => {
         if (img.complete && img.naturalWidth > 0) return Promise.resolve()
-        
-return new Promise<void>(resolve => {
+
+        return new Promise<void>(resolve => {
           img.onload = () => {
             img.setAttribute('width', String(img.naturalWidth))
             img.setAttribute('height', String(img.naturalHeight))
@@ -71,7 +71,70 @@ return new Promise<void>(resolve => {
       .map(v => `[data-gc="${v}"]{grid-column:${v}!important}`)
       .join('')
 
-    // ── 2. Capture MUI theme variables ─────────────────────────────────────
+    // ── 2. Resolve CSS-mask icons (ri-*) to inline SVG for PDF compat ──────
+    const svgMap = new Map<string, string>()
+
+    content.querySelectorAll<HTMLElement>('[class*="ri-"]').forEach(el => {
+      const riClass = Array.from(el.classList).find(c => c.startsWith('ri-'))
+
+      if (!riClass || svgMap.has(riClass)) return
+      const svgValue = getComputedStyle(el).getPropertyValue('--svg').trim()
+
+      if (svgValue && svgValue.startsWith('url(')) {
+        svgMap.set(riClass, svgValue)
+      }
+    })
+
+    const iconFixDiv = document.createElement('div')
+
+    iconFixDiv.innerHTML = content.innerHTML
+    iconFixDiv.querySelectorAll<HTMLElement>('[class*="ri-"]').forEach(el => {
+      const riClass = Array.from(el.classList).find(c => c.startsWith('ri-'))
+
+      if (!riClass) return
+      const svgValue = svgMap.get(riClass)
+
+      if (!svgValue) return
+      const uriMatch = svgValue.match(/^url\("data:image\/svg\+xml,(.+?)"\)$/)
+
+      if (!uriMatch) return
+      const svgMarkup = decodeURIComponent(uriMatch[1])
+
+      const origStyle = el.getAttribute('style') || ''
+      let w = '1em', h = '1em', fill = 'currentColor'
+
+      if (origStyle) {
+        const styleObj: Record<string, string> = {}
+
+        origStyle.split(';').forEach(s => {
+          const sep = s.indexOf(':')
+
+          if (sep > 0) {
+            styleObj[s.slice(0, sep).trim().toLowerCase()] = s.slice(sep + 1).trim()
+          }
+        })
+        if (styleObj['font-size']) { w = styleObj['font-size']; h = styleObj['font-size'] }
+        if (styleObj['color']) fill = styleObj['color']
+      }
+
+      const parser = new DOMParser()
+      const svgDoc = parser.parseFromString(svgMarkup, 'image/svg+xml')
+      const parsedSvg = svgDoc.documentElement
+
+      const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+
+      svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+      svgEl.setAttribute('viewBox', parsedSvg.getAttribute('viewBox') || '0 0 24 24')
+      svgEl.setAttribute('width', w)
+      svgEl.setAttribute('height', h)
+      svgEl.style.cssText = `display:inline-block;vertical-align:middle;fill:${fill}`
+      svgEl.innerHTML = parsedSvg.innerHTML
+      el.parentNode?.replaceChild(svgEl, el)
+    })
+
+    const resolvedHtml = iconFixDiv.innerHTML
+
+    // ── 3. Capture MUI theme variables ─────────────────────────────────────
     const htmlEl = document.documentElement
     const dir = htmlEl.dir || 'ltr'
     const lang = htmlEl.lang || 'en'
@@ -94,7 +157,7 @@ return new Promise<void>(resolve => {
       year: 'numeric', month: 'long', day: 'numeric'
     })
 
-    // ── 3. Build iframe ────────────────────────────────────────────────────
+    // ── 4. Build iframe ────────────────────────────────────────────────────
     const iframe = document.createElement('iframe')
 
     iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:none;'
@@ -112,7 +175,7 @@ return new Promise<void>(resolve => {
     root.setAttribute('dir', dir)
     if (muiScheme) root.setAttribute('data-mui-color-scheme', muiScheme)
 
-    // ── 4. Inject all styles ───────────────────────────────────────────────
+    // ── 5. Inject all styles ───────────────────────────────────────────────
     const styleEl = iframeDoc.createElement('style')
 
     styleEl.textContent = `
@@ -143,7 +206,7 @@ return new Promise<void>(resolve => {
     `
     iframeDoc.head.appendChild(styleEl)
 
-    // ── 5. Build print document body ───────────────────────────────────────
+    // ── 6. Build print document body ───────────────────────────────────────
     const headerDiv = iframeDoc.createElement('div')
 
     headerDiv.className = 'print-header'
@@ -155,7 +218,7 @@ return new Promise<void>(resolve => {
 
     const dashboardArea = iframeDoc.createElement('div')
 
-    dashboardArea.innerHTML = content.innerHTML
+    dashboardArea.innerHTML = resolvedHtml
     iframeDoc.body.appendChild(dashboardArea)
 
     const footerDiv = iframeDoc.createElement('div')
@@ -164,17 +227,17 @@ return new Promise<void>(resolve => {
     footerDiv.textContent = `Generated by EHSS System on ${date}`
     iframeDoc.body.appendChild(footerDiv)
 
-    // ── 6. Clean up data attributes from parent DOM ────────────────────────
+    // ── 7. Clean up data attributes from parent DOM ────────────────────────
     gridItems.forEach(el => el.removeAttribute('data-gc'))
 
-    // ── 7. Wait for iframe images to load, then print ──────────────────────
+    // ── 8. Wait for iframe images to load, then print ──────────────────────
     const iframeImages = Array.from(iframeDoc.querySelectorAll<HTMLImageElement>('img[src]'))
-    
+
     await Promise.allSettled(
       iframeImages.map(img => {
         if (img.complete && img.naturalWidth > 0) return Promise.resolve()
-        
-return new Promise<void>(resolve => {
+
+        return new Promise<void>(resolve => {
           img.onload = () => resolve()
           img.onerror = () => resolve()
         })

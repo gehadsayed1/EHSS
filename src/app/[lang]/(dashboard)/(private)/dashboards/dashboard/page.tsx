@@ -12,23 +12,38 @@ import { fetchAllDashboardData } from '@/server/queries/combinedDashboardQueries
 import { serverFetch } from '@/server/fetchWithAuth'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
-const COMPANY_FIELDS = [
-  'name', 'nameAr', 'commercialRegister', 'taxNumber', 'industrialLicense',
-  'activityId', 'address', 'addressAr', 'cityId', 'regionId',
-  'postalCode', 'mapLocation', 'phoneNumber', 'email', 'website',
-  'totalEmployees', 'logoUrl', 'activityName'
+const COMPANY_FIELD_GROUPS: string[][] = [
+  ['name'],
+  ['nameAr'],
+  ['commercialRegister'],
+  ['taxNumber'],
+  ['industrialLicense'],
+  ['activityId'],
+  ['address'],
+  ['addressAr'],
+  ['cityId'],
+  ['regionId'],
+  ['postalCode'],
+  ['mapLocation'],
+  ['phoneNumber', 'phone'],
+  ['email'],
+  ['website'],
+  ['totalEmployees', 'employeeCount'],
+  ['activityName', 'activity']
 ]
 
 function countCompletedFields(obj: Record<string, unknown> | null): { completed: number; total: number } {
-  if (!obj) return { completed: 0, total: COMPANY_FIELDS.length }
+  if (!obj) return { completed: 0, total: COMPANY_FIELD_GROUPS.length }
 
-  const completed = COMPANY_FIELDS.filter(k => {
-    const v = obj[k]
+  const completed = COMPANY_FIELD_GROUPS.filter(group =>
+    group.some(k => {
+      const v = obj[k]
 
-    return v != null && v !== '' && v !== 0
-  }).length
+      return v != null && v !== ''
+    })
+  ).length
 
-  return { completed, total: COMPANY_FIELDS.length }
+  return { completed, total: COMPANY_FIELD_GROUPS.length }
 }
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)

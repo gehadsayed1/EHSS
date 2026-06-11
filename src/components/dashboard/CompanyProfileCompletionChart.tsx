@@ -1,8 +1,12 @@
 'use client'
 
-import { Card, CardContent, Box, Typography, LinearProgress, Avatar } from '@mui/material'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import GaugeChart from '@/views/executive/components/GaugeChart'
 
 type Props = {
   completedFields: number
@@ -10,16 +14,10 @@ type Props = {
 }
 
 const CompanyProfileCompletionChart = ({ completedFields, totalFields }: Props) => {
-  const percentage = totalFields ? Math.round((completedFields / totalFields) * 100) : 0
   const dictionary = useDictionary()
-
-  const color = percentage >= 80 ? '#00E396' : percentage >= 50 ? '#FEB019' : '#FF4560'
-  const gradient =
-    percentage >= 80
-      ? 'linear-gradient(135deg,#00E396,#34D399)'
-      : percentage >= 50
-        ? 'linear-gradient(135deg,#FEB019,#FFD166)'
-        : 'linear-gradient(135deg,#FF4560,#FF7B8A)'
+  const d = dictionary['navigation']?.dashboardComps ?? {}
+  const color = '#008FFB'
+  const gradient = 'linear-gradient(135deg,#008FFB,#4DB8FF)'
 
   return (
     <Card
@@ -27,109 +25,87 @@ const CompanyProfileCompletionChart = ({ completedFields, totalFields }: Props) 
       sx={{
         border: '1px solid',
         borderColor: 'divider',
+        height: '100%',
         position: 'relative',
         overflow: 'hidden',
         transition: 'transform 0.15s',
         '&:hover': { transform: 'translateY(-2px)', boxShadow: `0 8px 24px ${color}20` }
       }}
     >
-      {/* gradient top bar */}
       <Box sx={{ height: 4, background: gradient }} />
 
-      {/* watermark icon */}
-      <Box sx={{ position: 'absolute', bottom: -10, right: -10, opacity: 0.05, pointerEvents: 'none' }}>
-        <i className='ri-profile-line' style={{ fontSize: 96, color }} />
+      <Box sx={{ position: 'absolute', top: -6, right: -6, opacity: 0.04, pointerEvents: 'none' }}>
+        <i className='ri-profile-line' style={{ fontSize: 80, color }} />
       </Box>
 
-      <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
-        {/* header row */}
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2.5 }}>
-          <Avatar
+      <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 }, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+          <Box
             sx={{
-              width: 50,
-              height: 50,
-              borderRadius: '14px',
+              width: 36,
+              height: 36,
+              borderRadius: '10px',
+              flexShrink: 0,
               background: gradient,
-              boxShadow: `0 8px 20px ${color}35`,
-              flexShrink: 0
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: `inset 0 -2px 4px rgba(0,0,0,0.06)`
             }}
           >
-            <i className='ri-profile-line' style={{ fontSize: 24, color: '#fff' }} />
-          </Avatar>
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant='subtitle1' fontWeight={700} lineHeight={1.2}>
-              {dictionary['navigation'].dashboardComps.company_profile_completion}
-            </Typography>
-            <Typography variant='caption' color='text.secondary'>
-              {dictionary['navigation'].dashboardComps.complete_company_profile}
+            <i className='ri-profile-line' style={{ fontSize: 18, color: '#fff' }} />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.88rem', lineHeight: 1.2 }}>
+              {d.company_profile_completion}
             </Typography>
           </Box>
         </Box>
 
-        {/* big percentage */}
-        <Box
-          sx={{
-            mb: 2.5,
-            p: 2,
-            borderRadius: 2,
-            background: `linear-gradient(135deg, ${color}0D, ${color}05)`,
-            border: '1px solid',
-            borderColor: `${color}20`,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2
-          }}
-        >
-          <Typography variant='h3' fontWeight={900} color={color} lineHeight={1}>
-            {percentage}%
-          </Typography>
-          <Typography variant='body2' color='text.secondary' fontWeight={500}>
-            {dictionary['navigation'].dashboardComps.profile_completion}
-          </Typography>
-        </Box>
+        <GaugeChart
+          value={completedFields}
+          total={totalFields}
+          label={d.profile_completion}
+          color={color}
+          height={140}
+        />
 
-        {/* fields stat row */}
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            py: 0.5,
-            mb: 1.5,
-            borderBottom: '1px solid',
-            borderColor: 'divider'
-          }}
-        >
-          <Typography variant='caption' color='text.secondary'>
-            {dictionary['navigation'].dashboardComps.company_profile_completion}
-          </Typography>
-          <Typography variant='caption' fontWeight={700} color='text.primary'>
-            {completedFields} / {totalFields}
-          </Typography>
-        </Box>
-
-        {/* progress bar */}
-        <Box sx={{ mb: 2.5 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
-            <Typography variant='caption' color='text.secondary'>
-              {dictionary['navigation'].dashboardComps.profile_completion}
-            </Typography>
-            <Typography variant='caption' fontWeight={700} color={color}>
-              {percentage}%
-            </Typography>
-          </Box>
-          <LinearProgress
-            variant='determinate'
-            value={percentage}
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box
             sx={{
-              height: 6,
-              borderRadius: 3,
-              bgcolor: 'action.hover',
-              '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 3 }
+              flex: 1,
+              p: '6px 10px',
+              borderRadius: '10px',
+              border: '1px solid',
+              borderColor: `${color}1C`,
+              background: `${color}07`
             }}
-          />
+          >
+            <Typography sx={{ display: 'block', fontWeight: 800, lineHeight: 1.1, color, fontSize: '0.88rem' }}>
+              {completedFields}
+            </Typography>
+            <Typography color='text.disabled' sx={{ fontSize: '0.7rem', lineHeight: 1.2, fontWeight: 400 }}>
+              {d.complete_company_profile}
+            </Typography>
+          </Box>
+          <Box
+            sx={{
+              flex: 1,
+              p: '6px 10px',
+              borderRadius: '10px',
+              border: '1px solid',
+              borderColor: `${color}1C`,
+              background: `${color}07`
+            }}
+          >
+            <Typography sx={{ display: 'block', fontWeight: 800, lineHeight: 1.1, color, fontSize: '0.88rem' }}>
+              {totalFields - completedFields}
+            </Typography>
+            <Typography color='text.disabled' sx={{ fontSize: '0.7rem', lineHeight: 1.2, fontWeight: 400 }}>
+              {d.remaining ?? 'Remaining'}
+            </Typography>
+          </Box>
         </Box>
-
       </CardContent>
     </Card>
   )
