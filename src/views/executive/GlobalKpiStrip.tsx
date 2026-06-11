@@ -56,6 +56,13 @@ const GlobalKpiStrip = ({ stats, lang }: GlobalKpiStripProps) => {
       sub: gk.overdueItemsSub ?? 'Tasks past deadline',
       icon: 'ri-alarm-warning-line',
       color: n(s.task?.overdueCount) > 0 ? '#FF4560' : '#00E396'
+    },
+    {
+      label: gk.totalAudits ?? 'Total Audits',
+      value: n(s.audit?.totalAudits).toLocaleString(),
+      sub: gk.totalAuditsSub ?? 'Audit records',
+      icon: 'ri-folder-check-line',
+      color: '#1E88E5'
     }
   ]
 
@@ -101,15 +108,15 @@ const GlobalKpiStrip = ({ stats, lang }: GlobalKpiStripProps) => {
                 <Box sx={{ minWidth: 0 }}>
                   <Typography
                     fontWeight={900}
-                    lineHeight={1.1}
-                    sx={{ color: 'text.primary', fontSize: { xs: '1.4rem', md: '1.55rem' } }}
+                    lineHeight={1.2}
+                    sx={{ color: 'text.primary', fontSize: { xs: '1.4rem', md: '1.55rem' }, overflowWrap: 'break-word', wordBreak: 'break-word' }}
                   >
                     {k.value}
                   </Typography>
-                  <Typography fontWeight={isAr ? 800 : 700} noWrap sx={{ color: k.color, display: 'block', fontSize: isAr ? '0.9rem' : '0.82rem' }}>
+                  <Typography fontWeight={isAr ? 800 : 700} sx={{ color: k.color, display: 'block', fontSize: isAr ? '0.9rem' : '0.82rem', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
                     {k.label}
                   </Typography>
-                  <Typography color='text.disabled' noWrap sx={{ display: 'block', fontSize: isAr ? '0.82rem' : '0.75rem' }}>
+                  <Typography color='text.disabled' sx={{ display: 'block', fontSize: isAr ? '0.82rem' : '0.75rem', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
                     {k.sub}
                   </Typography>
                 </Box>

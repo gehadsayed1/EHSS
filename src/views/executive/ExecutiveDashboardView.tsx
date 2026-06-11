@@ -40,6 +40,7 @@ const MODULE_GROUPS = [
       'evacuation',
       'inspection',
       'observation',
+      'audit',
       'task',
       'environmental'
     ]
@@ -139,6 +140,7 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks }: P
     firstAid: s.firstAid,
     evacuation: s.evacuation,
     inspection: s.inspection,
+    audit: s.audit,
     reports: s.reports,
     documentLibrary: s.documentLibrary
   }

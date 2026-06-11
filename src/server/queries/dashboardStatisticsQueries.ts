@@ -149,12 +149,22 @@ export interface AuditStatistics {
   totalAudits: number
   openAudits: number
   inProgressAudits: number
+  pendingAudits: number
   completedAudits: number
   closedAudits: number
   totalFindings: number
   openFindings: number
+  inProgressFindings: number
   completedFindings: number
+  approvedFindings: number
+  rejectedFindings: number
+  overdueFindings: number
   complianceRate: number
+  completionRate: number
+  closureRate: number
+  averageClosureDays: number
+  highPriorityOverdue: number
+  findingsByDepartment: Record<string, number>
   [key: string]: unknown
 }
 

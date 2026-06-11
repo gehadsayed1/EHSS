@@ -4333,7 +4333,13 @@
       "expiredFirstAidItems": "{count} Expired First Aid Items",
       "highVeryHighRisks": "{count} High/Very High Risks",
       "openIncidents": "{count} Open Incidents",
-      "firstAidAlerts": "{count} First Aid Alerts"
+      "firstAidAlerts": "{count} First Aid Alerts",
+      "openAuditFindings": "{count} Open Audit Findings",
+      "overdueAuditFindings": "{count} Overdue Audit Findings",
+      "unsafeObservations": "{count} Unsafe Observations",
+      "overdueRequirements": "{count} Overdue Environmental Requirements",
+      "damagedEquipment": "{count} Damaged Equipment Items",
+      "openInspectionFindings": "{count} Open Inspection Findings"
     },
     "kpi": {
       "totalRisks": "Total Risks",
@@ -4342,6 +4348,7 @@
       "observations": "Observations",
       "trainingPrograms": "Training Programs",
       "documents": "Documents",
+      "totalAudits": "Total Audits",
       "open": "{count} open",
       "overdue": "{count} overdue",
       "active": "{count} active"
@@ -4560,6 +4567,27 @@
           "onTimeRate": "On-Time Rate"
         }
       },
+      "auditManagement": {
+        "title": "Audit Management",
+        "subtitle": "Audits, findings & closure tracking",
+        "mainLabel": "Total Audits",
+        "kpis": {
+          "openAudits": "Open Audits",
+          "inProgressAudits": "In Progress",
+          "closedAudits": "Closed Audits",
+          "totalFindings": "Total Findings",
+          "openFindings": "Open Findings",
+          "approvedFindings": "Approved Findings",
+          "overdueFindings": "Overdue Findings",
+          "closureRate": "Closure Rate",
+          "completionRate": "Completion Rate",
+          "avgClosureDays": "Avg Closure Days"
+        },
+        "bars": {
+          "closureRate": "Closure Rate",
+          "findingsApprovalRate": "Findings Approval Rate"
+        }
+      },
       "reportsManagement": {
         "title": "Reports Management",
         "subtitle": "Generated reports & scheduled reporting",
@@ -4631,12 +4659,17 @@
       "investigationLabel": "Investigation Rate",
       "attendanceLabel": "Training Attendance",
       "findingsCompletionLabel": "Findings Completion",
+      "auditClosureLabel": "Audit Closure Rate",
+      "observationClosureLabel": "Observation Closure",
       "openIncidents": "Open Incidents",
       "overdueTasks": "Overdue Tasks",
       "highRisks": "High Risks",
       "openFindings": "Open Findings",
       "correctiveActions": "Open Corrective Actions",
       "activeAlerts": "Active Alerts",
+      "auditOpenFindings": "Open Audit Findings",
+      "auditOverdueFindings": "Overdue Audit Findings",
+      "unsafeObservations": "Unsafe Observations",
       "sourceBadge": "Data source: live statistics from all modules"
     },
     "globalKpis": {
@@ -4647,7 +4680,9 @@
       "modulesOnline": "Total Tasks",
       "modulesOnlineSub": "Safety task items",
       "overdueItems": "Overdue Tasks",
-      "overdueItemsSub": "Tasks past deadline"
+      "overdueItemsSub": "Tasks past deadline",
+      "totalAudits": "Total Audits",
+      "totalAuditsSub": "Audit records"
     },
     "sections": {
       "safetyIntelligence": {
@@ -4759,6 +4794,13 @@
         "chartTitle": "Finding Status",
         "stats": ["Total Inspections", "Total Findings", "Open Findings", "Approved Findings"],
         "chartLabels": ["Open", "In Progress", "Completed", "Approved"]
+      },
+      "audit": {
+        "title": "Audit Management",
+        "subtitle": "Audits, findings & closure tracking",
+        "chartTitle": "Audit Status",
+        "stats": ["Total Audits", "Open Audits", "In Progress", "Closed Audits"],
+        "chartLabels": ["Open", "In Progress", "Closed"]
       },
       "task": {
         "title": "Task Management",
