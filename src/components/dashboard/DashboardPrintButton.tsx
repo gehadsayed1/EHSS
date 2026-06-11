@@ -1,0 +1,165 @@
+'use client'
+
+import { useRef, useCallback } from 'react'
+
+import { Box, Button } from '@mui/material'
+
+interface Props {
+  children: React.ReactNode
+}
+
+function extractCSSVars(prefix: string): Record<string, string> {
+  const styles = getComputedStyle(document.documentElement)
+  const vars: Record<string, string> = {}
+
+  for (let i = 0; i < styles.length; i++) {
+    const name = styles[i]
+
+    if (name.startsWith(prefix)) {
+      vars[name] = styles.getPropertyValue(name).trim()
+    }
+  }
+
+  return vars
+}
+
+export default function DashboardPrintButton({ children }: Props) {
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  const handlePrint = useCallback(() => {
+    const content = contentRef.current
+
+    if (!content) return
+
+    // ── 1. Snapshot MUI Grid column spans from parent computed styles ──────
+    // The parent window has active @media queries (md breakpoint >= 900px).
+    // We capture the actual grid-column values so they render correctly in the
+    // iframe print layout where those media queries may not evaluate.
+    const gridItems = content.querySelectorAll<HTMLElement>('.MuiGrid-root')
+
+    gridItems.forEach(el => {
+      const gc = getComputedStyle(el).gridColumn
+
+      if (gc && gc !== 'auto') el.setAttribute('data-gc', gc)
+    })
+
+    const gcCSS = Array.from(new Set(
+      Array.from(gridItems).map(el => el.getAttribute('data-gc')).filter(Boolean) as string[]
+    ))
+      .map(v => `[data-gc="${v}"]{grid-column:${v}!important}`)
+      .join('')
+
+    // ── 2. Capture MUI theme variables ─────────────────────────────────────
+    const htmlEl = document.documentElement
+    const dir = htmlEl.dir || 'ltr'
+    const lang = htmlEl.lang || 'en'
+    const muiScheme = htmlEl.getAttribute('data-mui-color-scheme') || ''
+
+    const muiVars = Object.entries(extractCSSVars('--mui-palette'))
+      .map(([k, v]) => `${k}:${v}`)
+      .join(';')
+
+    const clonedStyles = Array.from(document.querySelectorAll('style'))
+      .map(tag => tag.innerHTML)
+      .join('\n')
+
+    const stylesheetImports = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+      .map(tag => `@import url('${(tag as HTMLLinkElement).href}');`)
+      .filter(Boolean)
+      .join('\n')
+
+    const date = new Date().toLocaleDateString('en-US', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    })
+
+    // ── 3. Build iframe ────────────────────────────────────────────────────
+    const iframe = document.createElement('iframe')
+
+    iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:none;'
+    document.body.appendChild(iframe)
+
+    const iframeDoc = iframe.contentDocument!
+
+    iframeDoc.open()
+    iframeDoc.write('<!DOCTYPE html><html><head></head><body></body></html>')
+    iframeDoc.close()
+
+    const root = iframeDoc.documentElement
+
+    root.setAttribute('lang', lang)
+    root.setAttribute('dir', dir)
+    if (muiScheme) root.setAttribute('data-mui-color-scheme', muiScheme)
+
+    // ── 4. Inject all styles ───────────────────────────────────────────────
+    const styleEl = iframeDoc.createElement('style')
+
+    styleEl.textContent = `
+      :root{${muiVars}}
+      ${clonedStyles}
+      ${stylesheetImports}
+      ${gcCSS}
+      html,body,*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      body{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;padding:0;margin:0;background:var(--mui-palette-background-default,#f3f2f7)}
+      @page{size:A4 landscape;margin:15mm}
+      .print-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:2px solid var(--mui-palette-primary-main,#32475c);margin-bottom:24px}
+      .print-header-left h2{margin:0;font-size:22px;font-weight:800;color:var(--mui-palette-primary-main,#32475c)}
+      .print-header-right{text-align:right}
+      .print-header-right h2{margin:0;font-size:20px;color:var(--mui-palette-primary-main,#32475c)}
+      .print-header-right .print-date{font-size:13px;color:var(--mui-palette-text-secondary,#666);margin-top:4px}
+      .print-footer{text-align:center;padding-top:16px;border-top:1px solid var(--mui-palette-divider,#e0e0e0);margin-top:32px;font-size:12px;color:var(--mui-palette-text-disabled,#999)}
+      .no-print{display:none!important}
+      nav,header,footer,.layout-nav,.navbar,.layout-footer,.customizer-toggle,.scroll-to-top,.MuiTabs-root,.MuiTab-root{display:none!important}
+      .MuiCard-root{box-shadow:none!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important;break-inside:avoid}
+      .MuiAvatar-root{border:1px solid var(--mui-palette-divider,#e0e0e0)!important}
+      .MuiGrid-container>.MuiGrid-root{margin-bottom:16px}
+      *{visibility:visible!important}
+      [dir="rtl"] .print-header{flex-direction:row-reverse}
+      [dir="rtl"] .print-header-right{text-align:left}
+    `
+    iframeDoc.head.appendChild(styleEl)
+
+    // ── 5. Build print document body ───────────────────────────────────────
+    const headerDiv = iframeDoc.createElement('div')
+
+    headerDiv.className = 'print-header'
+    headerDiv.innerHTML = `
+      <div class="print-header-left"><h2>SSMS Dashboard Report</h2></div>
+      <div class="print-header-right"><h2>SSMS</h2><div class="print-date">${date}</div></div>
+    `
+    iframeDoc.body.appendChild(headerDiv)
+
+    const dashboardArea = iframeDoc.createElement('div')
+
+    dashboardArea.innerHTML = content.innerHTML
+    iframeDoc.body.appendChild(dashboardArea)
+
+    const footerDiv = iframeDoc.createElement('div')
+
+    footerDiv.className = 'print-footer'
+    footerDiv.textContent = `Generated by EHSS System on ${date}`
+    iframeDoc.body.appendChild(footerDiv)
+
+    // ── 6. Clean up data attributes from parent DOM ────────────────────────
+    gridItems.forEach(el => el.removeAttribute('data-gc'))
+
+    // ── 7. Print ───────────────────────────────────────────────────────────
+    setTimeout(() => {
+      iframe.contentWindow?.focus()
+      iframe.contentWindow?.print()
+      setTimeout(() => iframe.parentNode?.removeChild(iframe), 1000)
+    }, 500)
+  }, [])
+
+  return (
+    <Box>
+      <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+        <Button variant='outlined' startIcon={<i className='ri-printer-line' />} onClick={handlePrint}>
+          Print Dashboard
+        </Button>
+      </Box>
+      <Box ref={contentRef}>
+        {children}
+      </Box>
+    </Box>
+  )
+}
