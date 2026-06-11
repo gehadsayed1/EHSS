@@ -1,10 +1,6 @@
 'use client'
 
-import { useParams } from 'next/navigation'
-
-import Link from 'next/link'
-
-import { Card, CardContent, Box, Typography, Button, LinearProgress, Avatar } from '@mui/material'
+import { Card, CardContent, Box, Typography, LinearProgress, Avatar } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 
@@ -16,7 +12,6 @@ type Props = {
 const CompanyProfileCompletionChart = ({ completedFields, totalFields }: Props) => {
   const percentage = totalFields ? Math.round((completedFields / totalFields) * 100) : 0
   const dictionary = useDictionary()
-  const { lang: locale } = useParams()
 
   const color = percentage >= 80 ? '#00E396' : percentage >= 50 ? '#FEB019' : '#FF4560'
   const gradient =
@@ -135,25 +130,6 @@ const CompanyProfileCompletionChart = ({ completedFields, totalFields }: Props) 
           />
         </Box>
 
-        {/* CTA button */}
-        <Button
-          fullWidth
-          variant='outlined'
-          size='small'
-          component={Link}
-          href={`/${locale}/master-data-compliance-management/company-info`}
-          endIcon={<i className='ri-arrow-right-line' style={{ fontSize: 13 }} />}
-          sx={{
-            borderColor: `${color}35`,
-            color,
-            fontWeight: 700,
-            borderRadius: 2,
-            fontSize: '0.78rem',
-            '&:hover': { borderColor: color, bgcolor: `${color}08` }
-          }}
-        >
-          {dictionary['navigation'].dashboardComps.Complete}
-        </Button>
       </CardContent>
     </Card>
   )

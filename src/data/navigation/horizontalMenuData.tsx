@@ -9,14 +9,14 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
       icon: 'ri-home-smile-line',
       children: [
         {
-          label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
-          href: '/dashboards/executive',
-          icon: 'ri-bar-chart-box-line'
-        },
-        {
           label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
           href: '/dashboards/dashboard',
           icon: 'ri-dashboard-3-line'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
+          href: '/dashboards/executive',
+          icon: 'ri-bar-chart-box-line'
         },
         {
           label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',

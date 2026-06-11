@@ -6,6 +6,8 @@ import { useSelector } from 'react-redux'
 
 import { selectCompanyLogoUrl } from '@/redux-store/slices/companySlice'
 
+const base64Cache = new Map<string, string>()
+
 type UseBase64ImgReturn = {
   base64: string
   isLoading: boolean
@@ -23,11 +25,19 @@ const useBase64Img = (imageUrl?: string): UseBase64ImgReturn => {
 
   const effectiveImageUrl = imageUrl?.trim() || companyLogoUrl || '/images/logos/SSMS_Logo.png'
 
-  const [base64, setBase64] = useState<string>('/images/logos/SSMS_Logo.png')
+  const cached = base64Cache.get(effectiveImageUrl)
+
+  const [base64, setBase64] = useState<string>(cached ?? '/images/logos/SSMS_Logo.png')
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
+    if (base64Cache.has(effectiveImageUrl)) {
+      setBase64(base64Cache.get(effectiveImageUrl)!)
+
+      return
+    }
+
     const convertToBase64 = async () => {
       setIsLoading(true)
       setError(null)
@@ -43,6 +53,7 @@ const useBase64Img = (imageUrl?: string): UseBase64ImgReturn => {
           const data = await response.json()
 
           if (data && data.base64) {
+            base64Cache.set(effectiveImageUrl, data.base64)
             setBase64(data.base64)
           } else {
             throw new Error('No base64 data in response')
@@ -54,7 +65,10 @@ const useBase64Img = (imageUrl?: string): UseBase64ImgReturn => {
           const reader = new FileReader()
 
           reader.onloadend = () => {
-            setBase64(reader.result as string)
+            const result = reader.result as string
+
+            base64Cache.set(effectiveImageUrl, result)
+            setBase64(result)
             setIsLoading(false)
           }
 

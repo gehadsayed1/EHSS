@@ -74,6 +74,14 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
         }
       }}
     >
+      {logoUrl && (
+        <img
+          src={logoUrl}
+          alt=''
+          aria-hidden='true'
+          style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
+        />
+      )}
       <CardContent sx={{ p: 3, '&:last-child': { pb: 3 }, pt: 4 }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems='start' spacing={3}>
           <Stack direction='row' alignItems='center' spacing={3} flex={1}>

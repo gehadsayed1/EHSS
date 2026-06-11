@@ -26,15 +26,33 @@ function extractCSSVars(prefix: string): Record<string, string> {
 export default function DashboardPrintButton({ children }: Props) {
   const contentRef = useRef<HTMLDivElement>(null)
 
-  const handlePrint = useCallback(() => {
+  const handlePrint = useCallback(async () => {
     const content = contentRef.current
 
     if (!content) return
 
+    // ── 0. Pre-wait for all images inside content to be loaded ────────────
+    const imgElements = Array.from(content.querySelectorAll<HTMLImageElement>('img[src]'))
+    
+    await Promise.allSettled(
+      imgElements.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        
+return new Promise<void>(resolve => {
+          img.onload = () => {
+            img.setAttribute('width', String(img.naturalWidth))
+            img.setAttribute('height', String(img.naturalHeight))
+            resolve()
+          }
+
+          img.onerror = () => {
+            resolve()
+          }
+        })
+      })
+    )
+
     // ── 1. Snapshot MUI Grid column spans from parent computed styles ──────
-    // The parent window has active @media queries (md breakpoint >= 900px).
-    // We capture the actual grid-column values so they render correctly in the
-    // iframe print layout where those media queries may not evaluate.
     const gridItems = content.querySelectorAll<HTMLElement>('.MuiGrid-root')
 
     gridItems.forEach(el => {
@@ -94,9 +112,9 @@ export default function DashboardPrintButton({ children }: Props) {
     const styleEl = iframeDoc.createElement('style')
 
     styleEl.textContent = `
+      ${stylesheetImports}
       :root{${muiVars}}
       ${clonedStyles}
-      ${stylesheetImports}
       ${gcCSS}
       html,body,*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
       body{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;padding:0;margin:0;background:var(--mui-palette-background-default,#f3f2f7)}
@@ -110,11 +128,12 @@ export default function DashboardPrintButton({ children }: Props) {
       .no-print{display:none!important}
       nav,header,footer,.layout-nav,.navbar,.layout-footer,.customizer-toggle,.scroll-to-top,.MuiTabs-root,.MuiTab-root{display:none!important}
       .MuiCard-root{box-shadow:none!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important;break-inside:avoid}
-      .MuiAvatar-root{width:96px!important;height:96px!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important}
-      .MuiAvatar-root img,.MuiAvatar-img{width:100%!important;height:100%!important;object-fit:contain!important}
+      .MuiAvatar-root{width:96px!important;height:96px!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important;border-radius:50%!important}
+      .MuiAvatar-root img,.MuiAvatar-img{width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important}
       #pdf-root img{max-width:100%!important;height:auto!important}
       .MuiGrid-container>.MuiGrid-root{margin-bottom:16px}
       *{visibility:visible!important}
+      img{max-width:100%!important;height:auto!important}
       [dir="rtl"] .print-header{flex-direction:row-reverse}
       [dir="rtl"] .print-header-right{text-align:left}
     `
@@ -144,12 +163,25 @@ export default function DashboardPrintButton({ children }: Props) {
     // ── 6. Clean up data attributes from parent DOM ────────────────────────
     gridItems.forEach(el => el.removeAttribute('data-gc'))
 
-    // ── 7. Print ───────────────────────────────────────────────────────────
+    // ── 7. Wait for iframe images to load, then print ──────────────────────
+    const iframeImages = Array.from(iframeDoc.querySelectorAll<HTMLImageElement>('img[src]'))
+    
+    await Promise.allSettled(
+      iframeImages.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        
+return new Promise<void>(resolve => {
+          img.onload = () => resolve()
+          img.onerror = () => resolve()
+        })
+      })
+    )
+
     setTimeout(() => {
       iframe.contentWindow?.focus()
       iframe.contentWindow?.print()
       setTimeout(() => iframe.parentNode?.removeChild(iframe), 1000)
-    }, 500)
+    }, 300)
   }, [])
 
   return (
