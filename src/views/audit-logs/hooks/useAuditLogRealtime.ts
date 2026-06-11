@@ -35,8 +35,10 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useSession } from 'next-auth/react'
 import * as signalR from '@microsoft/signalr'
+
 import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
 import { enqueueRealtimeLog, clearRealtimeQueue, setRealtimeStatus } from '../state/auditLogSlice'
 import { buildAuditLogHubConnection } from '../services/auditLogHub'
@@ -52,9 +54,18 @@ const HUB_METHOD = 'ReceiveAuditLog'
 /** Overflow threshold — matches MAX_QUEUE_SIZE in the Redux reducer. */
 const MAX_QUEUE_SIZE = 50
 
+/** Detect "No Connection with that ID" — server lost track of our connectionId */
+function isStaleConnectionError(error: unknown): boolean {
+  const msg = String(error ?? '')
+
+  
+return msg.includes('No Connection with that ID') || (msg.includes('Status code') && msg.includes('404'))
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface UseAuditLogRealtimeResult {
+
   /** Current connection status — also readable from Redux: s.auditLog.realtimeStatus */
   status: RealtimeConnectionStatus
 }
@@ -75,14 +86,17 @@ export function useAuditLogRealtime(): UseAuditLogRealtimeResult {
   // ── Stable refs — prevent stale closures inside SignalR callbacks ─────────
   // SignalR registers handlers once; refs ensure they always see current values.
   const dispatchRef = useRef(dispatch)
+
   dispatchRef.current = dispatch
 
   const newLogsCountRef = useRef(newLogsCount)
+
   newLogsCountRef.current = newLogsCount
 
   // Live token ref — used by the accessTokenFactory closure so reconnects
   // after a token rotation always send the latest token.
   const tokenRef = useRef<string>(session?.accessToken ?? '')
+
   tokenRef.current = session?.accessToken ?? ''
 
   // Per-connection dedup set — cleared when a new connection is built.
@@ -103,7 +117,9 @@ export function useAuditLogRealtime(): UseAuditLogRealtimeResult {
           error: session?.error 
         })
       }
-      return
+
+      
+return
     }
 
     // Clear dedup set — fresh connection, fresh session.
@@ -111,6 +127,7 @@ export function useAuditLogRealtime(): UseAuditLogRealtimeResult {
 
     // Pass a live getter so reconnects always use the latest token from the ref.
     const newConnection = buildAuditLogHubConnection(() => tokenRef.current)
+
     setConnection(newConnection)
 
     return () => {
@@ -139,7 +156,20 @@ export function useAuditLogRealtime(): UseAuditLogRealtimeResult {
       dispatchRef.current(setRealtimeStatus('connected'))
     })
 
-    connection.onclose(() => {
+    connection.onclose((error) => {
+      if (error && isStaleConnectionError(error)) {
+        if (process.env.NODE_ENV === 'development') {
+          console.log('[AuditLogRealtime] 🔄 Stale connection detected — rebuilding fresh')
+        }
+
+        seenIdsRef.current.clear()
+        const freshConnection = buildAuditLogHubConnection(() => tokenRef.current)
+
+        setConnection(freshConnection)
+
+        return
+      }
+
       dispatchRef.current(setRealtimeStatus('disconnected'))
     })
 
@@ -150,7 +180,9 @@ export function useAuditLogRealtime(): UseAuditLogRealtimeResult {
         if (process.env.NODE_ENV === 'development') {
           console.warn('[AuditLogRealtime] Malformed payload received:', log)
         }
-        return
+
+        
+return
       }
 
       // 2. Dedup — drop reconnect replays
@@ -180,15 +212,18 @@ export function useAuditLogRealtime(): UseAuditLogRealtimeResult {
         .start()
         .then(() => {
           dispatchRef.current(setRealtimeStatus('connected'))
+
           if (process.env.NODE_ENV === 'development') {
             console.log('[AuditLogRealtime] ✅ Connected to hub:', connection.connectionId)
           }
         })
         .catch((err: unknown) => {
           dispatchRef.current(setRealtimeStatus('disconnected'))
+
           if (process.env.NODE_ENV === 'development') {
             console.warn('[AuditLogRealtime] ❌ Connection failed — real-time updates disabled.', err)
           }
+
           // Graceful degradation: module works normally without real-time.
           // The banner simply never appears. No error is surfaced to the user.
         })

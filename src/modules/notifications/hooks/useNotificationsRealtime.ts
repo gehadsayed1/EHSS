@@ -23,8 +23,10 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useSession } from 'next-auth/react'
 import * as signalR from '@microsoft/signalr'
+
 import { useAppDispatch } from '@/libs/redux/hooks'
 import { addNotification } from '@/redux-store/slices/notification'
 import type { NotificationItem } from '../types/notification.types'
@@ -34,6 +36,18 @@ import type { NotificationItem } from '../types/notification.types'
 const APP_BASE = (process.env.NEXT_PUBLIC_DATABASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '')
 const NOTIFICATION_HUB_URL = `${APP_BASE}/notificationHub`
 const HUB_METHOD = 'ReceiveNotification'
+
+/** Max automatic reconnect attempts before giving up */
+const MAX_RECONNECT_RETRIES = 3
+
+/** Detect "No Connection with that ID" — server lost track of our connectionId */
+
+function isStaleConnectionError(error: unknown): boolean {
+  const msg = String(error ?? '')
+
+  
+return msg.includes('No Connection with that ID') || (msg.includes('Status code') && msg.includes('404'))
+}
 
 // ─── Hub payload normalisation ────────────────────────────────────────────────
 // The SignalR hub sends a slightly different shape than the REST API.
@@ -59,6 +73,29 @@ interface HubNotificationPayload {
   createdAt?: string // REST API field name — accept both
 }
 
+function buildHubConnection(getToken: () => string): signalR.HubConnection {
+  return new signalR.HubConnectionBuilder()
+    .withUrl(NOTIFICATION_HUB_URL, {
+      accessTokenFactory: getToken,
+      withCredentials: true,
+      transport: signalR.HttpTransportType.LongPolling,
+      timeout: 15000
+    })
+    .withAutomaticReconnect({
+      nextRetryDelayInMilliseconds: retryContext => {
+        if (retryContext.previousRetryCount === 0) return 0
+        if (retryContext.previousRetryCount === 1) return 2_000
+        if (retryContext.previousRetryCount >= MAX_RECONNECT_RETRIES) return null
+        
+return 10_000
+      }
+    })
+    .configureLogging(
+      process.env.NODE_ENV === 'development' ? signalR.LogLevel.Error : signalR.LogLevel.None
+    )
+    .build()
+}
+
 function normalisePayload(raw: HubNotificationPayload): NotificationItem {
   return {
     id: raw.id,
@@ -78,6 +115,7 @@ function normalisePayload(raw: HubNotificationPayload): NotificationItem {
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export interface UseNotificationsRealtimeOptions {
+
   /**
    * Called after every new notification is dispatched to Redux.
    * Use this to trigger sound + toast without coupling the hook to router/locale.
@@ -96,14 +134,17 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
 
   // ── Stable refs — prevent stale closures inside SignalR callbacks ─────────
   const dispatchRef = useRef(dispatch)
+
   dispatchRef.current = dispatch
 
   const onIncomingRef = useRef(onIncomingNotification)
+
   onIncomingRef.current = onIncomingNotification
 
   // Live token ref — used by the accessTokenFactory closure so reconnects
   // after a token rotation always send the latest token.
   const tokenRef = useRef<string>(session?.accessToken ?? '')
+
   tokenRef.current = session?.accessToken ?? ''
 
   // Per-connection dedup set — cleared when a new connection is built.
@@ -122,33 +163,14 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
           error: session?.error 
         })
       }
-      return
+
+      
+return
     }
 
     seenIdsRef.current.clear()
 
-    const newConnection = new signalR.HubConnectionBuilder()
-      .withUrl(NOTIFICATION_HUB_URL, {
-        accessTokenFactory: () => tokenRef.current,
-        withCredentials: true,
-        transport: signalR.HttpTransportType.LongPolling,
-        // Add timeout to prevent hanging negotiations
-        timeout: 15000 // 15 seconds
-      })
-      .withAutomaticReconnect({
-        nextRetryDelayInMilliseconds: retryContext => {
-          if (retryContext.previousRetryCount === 0) return 0
-          if (retryContext.previousRetryCount === 1) return 2_000
-          if (retryContext.previousRetryCount === 2) return 10_000
-          // Limit retry attempts to prevent infinite loops
-          if (retryContext.previousRetryCount >= 5) return null // Stop retrying
-          return 30_000
-        }
-      })
-      .configureLogging(
-        process.env.NODE_ENV === 'development' ? signalR.LogLevel.Warning : signalR.LogLevel.None
-      )
-      .build()
+    const newConnection = buildHubConnection(() => tokenRef.current)
 
     setConnection(newConnection)
 
@@ -169,12 +191,26 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
 
     connection.onreconnected(() => {
       seenIdsRef.current.clear()
+
       if (process.env.NODE_ENV === 'development') {
         console.log('[NotificationsRealtime] ✅ Reconnected:', connection.connectionId)
       }
     })
 
-    connection.onclose(() => {
+    connection.onclose((error) => {
+      if (error && isStaleConnectionError(error)) {
+        if (process.env.NODE_ENV === 'development') {
+          console.log('[NotificationsRealtime] 🔄 Stale connection detected — rebuilding fresh')
+        }
+
+        seenIdsRef.current.clear()
+        const freshConnection = buildHubConnection(() => tokenRef.current)
+
+        setConnection(freshConnection)
+
+        return
+      }
+
       if (process.env.NODE_ENV === 'development') {
         console.log('[NotificationsRealtime] ❌ Connection closed')
       }
@@ -186,7 +222,9 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
         if (process.env.NODE_ENV === 'development') {
           console.warn('[NotificationsRealtime] Malformed payload received:', raw)
         }
-        return
+
+        
+return
       }
 
       // 2. Normalise — map hub field names → NotificationItem field names

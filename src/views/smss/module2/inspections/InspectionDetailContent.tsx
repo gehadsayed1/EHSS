@@ -3,7 +3,8 @@
 import { useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import { Box, Typography, Chip, Card, CardContent, Grid, Stack, Button } from '@mui/material'
-import { InspectionPanel, Form, MapPin, Building2, User, Info, Calendar } from 'lucide-react'
+import { alpha, useTheme } from '@mui/material/styles'
+import { InspectionPanel, Form, MapPin, Building2, User, Info, Calendar, PenLine } from 'lucide-react'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import { useInspectionDetail } from './InspectionDetailContext'
@@ -37,6 +38,7 @@ const InspectionDetailContent = () => {
   const { locale } = useParams()
   const { lang } = useParams()
   const isAr = lang === 'ar'
+  const theme = useTheme()
 
   const t = useInspectionTranslations()
 
@@ -168,6 +170,43 @@ const InspectionDetailContent = () => {
                 icon={<Info size={20} />}
                 label={t?.form?.fields?.status || 'Status'}
                 value={isAr && inspection.statusNameAr ? inspection.statusNameAr : inspection.statusName}
+              />
+              <InfoItem
+                icon={<PenLine size={20} />}
+                label={t?.detail?.signature ?? 'Inspector Signature'}
+                value={
+                  inspection.isInspectorSigned && inspection.inspectorSignature ? (
+                    <Box
+                      sx={{
+                        p: 1,
+                        borderRadius: 1.5,
+                        bgcolor: '#fff',
+                        border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                        lineHeight: 0,
+                        overflow: 'hidden',
+                        display: 'inline-block'
+                      }}
+                    >
+                      <img
+                        src={inspection.inspectorSignature}
+                        alt='signature'
+                        style={{
+                          maxWidth: '100%',
+                          height: 'auto',
+                          maxHeight: 56,
+                          display: 'block',
+                          objectFit: 'contain'
+                        }}
+                      />
+                    </Box>
+                  ) : (
+                    <Typography variant='body2' color='text.secondary' component='span'>
+                      {inspection.isInspectorSigned
+                        ? (t?.detail?.signaturePending ?? 'Signature pending load')
+                        : (t?.detail?.notSigned ?? 'Not signed')}
+                    </Typography>
+                  )
+                }
               />
             </Grid>
           </Box>

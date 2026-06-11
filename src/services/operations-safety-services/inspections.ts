@@ -57,6 +57,7 @@ export interface InspectionListItemDTO {
   statusNameAr: string
   statusColor: string
   isInspectorSigned: boolean
+  inspectorSignature?: string
   createdAt: string
 }
 
@@ -96,6 +97,7 @@ export interface InspectionDataType {
   statusNameAr: string
   statusColor: string
   isInspectorSigned: boolean
+  inspectorSignature?: string
   results: InspectionResult[]
   findings: FindingType[]
   createdAt: string

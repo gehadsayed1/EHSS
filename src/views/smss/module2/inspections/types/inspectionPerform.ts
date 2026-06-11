@@ -5,6 +5,7 @@ export interface InspectionData {
   id: string
   templateId: string
   templateName?: string
+  isInspectorSigned?: boolean
   results?: InspectionItemResult[]
 }
 

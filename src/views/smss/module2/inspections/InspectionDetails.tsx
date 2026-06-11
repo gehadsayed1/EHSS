@@ -254,6 +254,7 @@ const InspectionDetails = ({
       id: data.id,
       templateId: data.templateId,
       templateName: data.templateName,
+      isInspectorSigned: data.isInspectorSigned,
       results:
         data.results?.map(result => ({
           inspectionItemId: result.inspectionItemId,
