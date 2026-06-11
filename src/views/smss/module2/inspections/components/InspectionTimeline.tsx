@@ -2,7 +2,7 @@ import React from 'react'
 
 import { Box, Typography, Avatar, Chip, Paper, Fade } from '@mui/material'
 import { alpha, useTheme } from '@mui/material/styles'
-import { PlayCircle, CheckCircle2, AlertTriangle, FileText, Activity, CheckCircle, Calendar, Clock } from 'lucide-react'
+import { PlayCircle, CheckCircle2, AlertTriangle, FileText, Activity, CheckCircle, Calendar, Clock, PenLine } from 'lucide-react'
 
 import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
 
@@ -93,6 +93,19 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
           value: `${data?.findings?.filter(f => f.correctiveStatusName === 'Open').length ?? 0} / ${data?.findings?.filter(f => f.correctiveStatusName === 'Closed').length ?? 0}`,
           label: `${t?.detail?.timeline?.open ?? 'Open'} / ${t?.detail?.timeline?.closed ?? 'Closed'}`
         }
+      }
+    },
+    {
+      key: 'signed',
+      icon: PenLine,
+      color: 'success' as const,
+      title: t?.detail?.timeline?.inspectorSigned ?? 'Inspector Signed',
+      chipLabel: t?.detail?.timeline?.signed ?? 'Signed',
+      timestamp: data?.endTime,
+      condition: !!data?.isInspectorSigned,
+      content: {
+        description: t?.detail?.timeline?.inspectorSignedDescription ?? 'Inspection has been signed by the inspector',
+        signature: data?.inspectorSignature ?? null
       }
     }
   ]
@@ -309,6 +322,27 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
                   </Box>
                 </Box>
               ) : null}
+
+              {/* Signature display - same pattern as work permit timeline */}
+              {(event.content as any).signature && (
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mt: 2, pt: 2, borderTop: `1px solid ${alpha(accentMain, 0.15)}` }}>
+                  <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: alpha(accentMain, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <PenLine size={13} style={{ color: accentMain }} />
+                  </Box>
+                  <Box>
+                    <Typography variant='caption' sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: '0.6rem', color: 'text.disabled', display: 'block', mb: 0.5 }}>
+                      {t?.detail?.signature ?? 'Signature'}
+                    </Typography>
+                    <Box sx={{ p: 1, borderRadius: 1.5, bgcolor: '#fff', border: `1px solid ${alpha(theme.palette.divider, 0.5)}`, lineHeight: 0, overflow: 'hidden' }}>
+                      <img
+                        src={(event.content as any).signature}
+                        alt='signature'
+                        style={{ maxWidth: '100%', height: 'auto', maxHeight: 56, display: 'block', objectFit: 'contain' }}
+                      />
+                    </Box>
+                  </Box>
+                </Box>
+              )}
             </Paper>
           </Box>
         </Box>

@@ -253,7 +253,7 @@ const InspectionPerformDialog = ({
         <Button
           variant='contained'
           onClick={form.handleSubmit(handleFinalSubmit)}
-          disabled={form.isSubmitting || completedCount !== questions.length}
+          disabled={form.isSubmitting || completedCount !== questions.length || inspectionData.isInspectorSigned}
         >
           {form.isSubmitting
             ? t.inspection.messages.finalizingUpload

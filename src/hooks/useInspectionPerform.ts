@@ -182,24 +182,19 @@ export const useInspectionPerform = ({
         current: 0
       })
 
-      try {
-        // Convert signature to string for API call
-        let signatureString = ''
-        if (typeof formData.signature === 'string') {
-          signatureString = formData.signature
-        } else if (formData.signature instanceof File || formData.signature instanceof Blob) {
-          signatureString = await new Promise<string>((resolve) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(reader.result as string)
-            reader.readAsDataURL(formData.signature as Blob)
-          })
-        }
-        
-        await inspectionEnd(inspectionId, signatureString)
-      } catch (endError) {
-        console.warn('Failed to end inspection (this might be expected):', endError)
-        // Continue even if end fails - results are already saved
+      // Convert signature to string for API call
+      let signatureString = ''
+      if (typeof formData.signature === 'string') {
+        signatureString = formData.signature
+      } else if (formData.signature instanceof File || formData.signature instanceof Blob) {
+        signatureString = await new Promise<string>((resolve) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result as string)
+          reader.readAsDataURL(formData.signature as Blob)
+        })
       }
+
+      await inspectionEnd(inspectionId, signatureString)
 
       // Clear local draft
       localStorage.removeItem(`inspection_draft_${inspectionId}`)
