@@ -29,6 +29,7 @@ import type { HubConnection } from '@microsoft/signalr'
 // ─── Hub endpoint ─────────────────────────────────────────────────────────────
 // Strip trailing slash defensively.
 const APP_BASE = (process.env.NEXT_PUBLIC_DATABASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '')
+
 export const AUDIT_LOG_HUB_URL = `${APP_BASE}/notificationHub`
 
 /**
@@ -47,23 +48,26 @@ export function buildAuditLogHubConnection(getToken: () => string): HubConnectio
       // Live closure — always returns the latest token, including after rotation.
       accessTokenFactory: getToken,
       withCredentials: true,
+
       // LongPolling only — WebSockets not supported on this server.
       // Matches the transport used by the working notificationHub.
       transport: signalR.HttpTransportType.LongPolling,
+
       // Add timeout to prevent hanging negotiations
       timeout: 15000 // 15 seconds
     })
     .withAutomaticReconnect({
       nextRetryDelayInMilliseconds: retryContext => {
-        // Exponential backoff: 0s → 2s → 10s → 30s (matches notification hub)
+        // Exponential backoff: 0s → 2s → 10s
         if (retryContext.previousRetryCount === 0) return 0
         if (retryContext.previousRetryCount === 1) return 2_000
-        if (retryContext.previousRetryCount === 2) return 10_000
-        // Limit retry attempts to prevent infinite loops
-        if (retryContext.previousRetryCount >= 5) return null // Stop retrying
-        return 30_000
+
+        // Limit retry attempts to prevent infinite loops with stale connectionId
+        if (retryContext.previousRetryCount >= 3) return null
+        
+return 10_000
       }
     })
-    .configureLogging(process.env.NODE_ENV === 'development' ? signalR.LogLevel.Warning : signalR.LogLevel.None)
+    .configureLogging(process.env.NODE_ENV === 'development' ? signalR.LogLevel.Error : signalR.LogLevel.None)
     .build()
 }

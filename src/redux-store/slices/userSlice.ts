@@ -72,14 +72,10 @@ export const { setUser, clearUser } = userSlice.actions
 export default userSlice.reducer
 
 export const selectCurrentUser = (state: any) => {
-  console.log('Full Redux State:', state)
-
   return state.user?.data
 }
 
 export const selectCurrentUserPermissions = (state: any) => {
-  console.log('Full User Permissions:', state.user?.permissions)
-
   return state.user?.permissions
 }
 
