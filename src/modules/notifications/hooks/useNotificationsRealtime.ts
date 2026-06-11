@@ -31,14 +31,14 @@ import { useAppDispatch } from '@/libs/redux/hooks'
 import { addNotification } from '@/redux-store/slices/notification'
 import type { NotificationItem } from '../types/notification.types'
 
+/** 100% silent logger — suppresses ALL SignalR internal logging */
+const silentLogger: signalR.ILogger = { log: () => {} }
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const APP_BASE = (process.env.NEXT_PUBLIC_DATABASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '')
 const NOTIFICATION_HUB_URL = `${APP_BASE}/notificationHub`
 const HUB_METHOD = 'ReceiveNotification'
-
-/** Max automatic reconnect attempts before giving up */
-const MAX_RECONNECT_RETRIES = 3
 
 /** Detect "No Connection with that ID" — server lost track of our connectionId */
 
@@ -47,6 +47,20 @@ function isStaleConnectionError(error: unknown): boolean {
 
   
 return msg.includes('No Connection with that ID') || (msg.includes('Status code') && msg.includes('404'))
+}
+
+// ─── Hub payload normalisation ────────────────────────────────────────────────
+
+function buildHubConnection(getToken: () => string): signalR.HubConnection {
+  return new signalR.HubConnectionBuilder()
+    .withUrl(NOTIFICATION_HUB_URL, {
+      accessTokenFactory: getToken,
+      withCredentials: true,
+      transport: signalR.HttpTransportType.LongPolling,
+      timeout: 15000
+    })
+    .configureLogging(silentLogger)
+    .build()
 }
 
 // ─── Hub payload normalisation ────────────────────────────────────────────────
@@ -71,29 +85,6 @@ interface HubNotificationPayload {
   isRead?: boolean
   timestamp?: string // hub field name
   createdAt?: string // REST API field name — accept both
-}
-
-function buildHubConnection(getToken: () => string): signalR.HubConnection {
-  return new signalR.HubConnectionBuilder()
-    .withUrl(NOTIFICATION_HUB_URL, {
-      accessTokenFactory: getToken,
-      withCredentials: true,
-      transport: signalR.HttpTransportType.LongPolling,
-      timeout: 15000
-    })
-    .withAutomaticReconnect({
-      nextRetryDelayInMilliseconds: retryContext => {
-        if (retryContext.previousRetryCount === 0) return 0
-        if (retryContext.previousRetryCount === 1) return 2_000
-        if (retryContext.previousRetryCount >= MAX_RECONNECT_RETRIES) return null
-        
-return 10_000
-      }
-    })
-    .configureLogging(
-      process.env.NODE_ENV === 'development' ? signalR.LogLevel.Error : signalR.LogLevel.None
-    )
-    .build()
 }
 
 function normalisePayload(raw: HubNotificationPayload): NotificationItem {
@@ -184,24 +175,19 @@ return
     if (!connection) return
 
     connection.onreconnecting(() => {
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[NotificationsRealtime] 🔄 Reconnecting...')
-      }
+      console.warn('[NotificationsRealtime] onreconnecting')
     })
 
     connection.onreconnected(() => {
       seenIdsRef.current.clear()
-
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[NotificationsRealtime] ✅ Reconnected:', connection.connectionId)
-      }
+      console.warn('[NotificationsRealtime] onreconnected, id=' + connection.connectionId)
     })
 
     connection.onclose((error) => {
+      console.warn('[NotificationsRealtime] onclose fired, error=', error)
+
       if (error && isStaleConnectionError(error)) {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('[NotificationsRealtime] 🔄 Stale connection detected — rebuilding fresh')
-        }
+        console.warn('[NotificationsRealtime] stale connection — rebuilding fresh')
 
         seenIdsRef.current.clear()
         const freshConnection = buildHubConnection(() => tokenRef.current)
@@ -211,9 +197,7 @@ return
         return
       }
 
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[NotificationsRealtime] ❌ Connection closed')
-      }
+      console.warn('[NotificationsRealtime] connection closed (non-stale)')
     })
 
     const handleNewNotification = (raw: HubNotificationPayload) => {
@@ -244,17 +228,14 @@ return
     connection.on(HUB_METHOD, handleNewNotification)
 
     if (connection.state === signalR.HubConnectionState.Disconnected) {
+      console.warn('[NotificationsRealtime] starting connection...')
       connection
         .start()
         .then(() => {
-          if (process.env.NODE_ENV === 'development') {
-            console.log('[NotificationsRealtime] ✅ Connected to hub:', connection.connectionId)
-          }
+          console.warn('[NotificationsRealtime] connected, id=' + connection.connectionId)
         })
         .catch((err: unknown) => {
-          if (process.env.NODE_ENV === 'development') {
-            console.warn('[NotificationsRealtime] ❌ Connection failed — real-time updates disabled.', err)
-          }
+          console.warn('[NotificationsRealtime] start failed:', err)
         })
     }
 

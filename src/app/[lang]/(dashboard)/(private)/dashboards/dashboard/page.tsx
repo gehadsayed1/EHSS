@@ -10,6 +10,7 @@ import type { Locale } from '@/configs/i18n'
 import { i18n } from '@/configs/i18n'
 import CompanyProfileCompletionChart from '@/components/dashboard/CompanyProfileCompletionChart'
 import CompanyProfileWithPolicy from '@/components/dashboard/CompanyProfileWithPolicy'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import { LicensesChart } from '@/components/dashboard/LicensesChart'
 import { ContractsChart } from '@/components/dashboard/ContractsChart'
 import DictionaryProvider from '@/contexts/DictionaryContext'
@@ -54,7 +55,8 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
 
   return (
     <DictionaryProvider dictionary={dictionary}>
-      <Grid container spacing={6}>
+      <DashboardPrintButton>
+        <Grid container spacing={6}>
         <Grid size={{ xs: 12 }}>
           <CompanyProfileWithPolicy
             company={company}
@@ -140,6 +142,7 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
           />
         </Grid>
       </Grid>
+      </DashboardPrintButton>
     </DictionaryProvider>
   )
 }

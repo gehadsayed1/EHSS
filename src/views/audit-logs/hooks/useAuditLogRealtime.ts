@@ -146,21 +146,21 @@ return
 
     // ── Lifecycle handlers — registered before start() ──────────────────
     connection.onreconnecting(() => {
+      console.warn('[AuditLogRealtime] onreconnecting')
       dispatchRef.current(setRealtimeStatus('reconnecting'))
     })
 
     connection.onreconnected(() => {
-      // Clear dedup set on reconnect — server may replay recent logs.
-      // Accept potential duplicates rather than miss genuine new entries.
       seenIdsRef.current.clear()
+      console.warn('[AuditLogRealtime] onreconnected, id=' + connection.connectionId)
       dispatchRef.current(setRealtimeStatus('connected'))
     })
 
     connection.onclose((error) => {
+      console.warn('[AuditLogRealtime] onclose fired, error=', error)
+
       if (error && isStaleConnectionError(error)) {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('[AuditLogRealtime] 🔄 Stale connection detected — rebuilding fresh')
-        }
+        console.warn('[AuditLogRealtime] stale connection — rebuilding fresh')
 
         seenIdsRef.current.clear()
         const freshConnection = buildAuditLogHubConnection(() => tokenRef.current)
@@ -208,14 +208,16 @@ return
     if (connection.state === signalR.HubConnectionState.Disconnected) {
       dispatchRef.current(setRealtimeStatus('connecting'))
 
+      console.warn('[AuditLogRealtime] starting connection...')
       connection
         .start()
         .then(() => {
           dispatchRef.current(setRealtimeStatus('connected'))
-
-          if (process.env.NODE_ENV === 'development') {
-            console.log('[AuditLogRealtime] ✅ Connected to hub:', connection.connectionId)
-          }
+          console.warn('[AuditLogRealtime] connected, id=' + connection.connectionId)
+        })
+        .catch((err: unknown) => {
+          dispatchRef.current(setRealtimeStatus('disconnected'))
+          console.warn('[AuditLogRealtime] start failed:', err)
         })
         .catch((err: unknown) => {
           dispatchRef.current(setRealtimeStatus('disconnected'))
