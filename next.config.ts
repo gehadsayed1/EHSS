@@ -15,21 +15,21 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/',
-        destination: '/ar/dashboards/executive',
+        destination: '/ar/dashboards/dashboard',
         permanent: false,
         locale: false
       },
 
       {
         source: '/:lang(ar|en)',
-        destination: '/:lang/dashboards/executive',
+        destination: '/:lang/dashboards/dashboard',
         permanent: false,
         locale: false
       },
 
       {
         source: '/:lang(ar|en)/dashboard',
-        destination: '/:lang/dashboards/executive',
+        destination: '/:lang/dashboards/dashboard',
         permanent: false,
         locale: false
       },

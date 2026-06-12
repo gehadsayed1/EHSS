@@ -4,6 +4,8 @@ import { useRef, useCallback } from 'react'
 
 import { Box, Button } from '@mui/material'
 
+import { useDictionary } from '@/contexts/DictionaryContext'
+
 interface Props {
   children: React.ReactNode
 }
@@ -24,17 +26,37 @@ function extractCSSVars(prefix: string): Record<string, string> {
 }
 
 export default function DashboardPrintButton({ children }: Props) {
+  const dictionary = useDictionary()
+  const printLabel = dictionary?.shared?.Print || 'Print Dashboard'
   const contentRef = useRef<HTMLDivElement>(null)
 
-  const handlePrint = useCallback(() => {
+  const handlePrint = useCallback(async () => {
     const content = contentRef.current
 
     if (!content) return
 
+    // ── 0. Pre-wait for all images inside content to be loaded ────────────
+    const imgElements = Array.from(content.querySelectorAll<HTMLImageElement>('img[src]'))
+
+    await Promise.allSettled(
+      imgElements.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+
+        return new Promise<void>(resolve => {
+          img.onload = () => {
+            img.setAttribute('width', String(img.naturalWidth))
+            img.setAttribute('height', String(img.naturalHeight))
+            resolve()
+          }
+
+          img.onerror = () => {
+            resolve()
+          }
+        })
+      })
+    )
+
     // ── 1. Snapshot MUI Grid column spans from parent computed styles ──────
-    // The parent window has active @media queries (md breakpoint >= 900px).
-    // We capture the actual grid-column values so they render correctly in the
-    // iframe print layout where those media queries may not evaluate.
     const gridItems = content.querySelectorAll<HTMLElement>('.MuiGrid-root')
 
     gridItems.forEach(el => {
@@ -49,7 +71,70 @@ export default function DashboardPrintButton({ children }: Props) {
       .map(v => `[data-gc="${v}"]{grid-column:${v}!important}`)
       .join('')
 
-    // ── 2. Capture MUI theme variables ─────────────────────────────────────
+    // ── 2. Resolve CSS-mask icons (ri-*) to inline SVG for PDF compat ──────
+    const svgMap = new Map<string, string>()
+
+    content.querySelectorAll<HTMLElement>('[class*="ri-"]').forEach(el => {
+      const riClass = Array.from(el.classList).find(c => c.startsWith('ri-'))
+
+      if (!riClass || svgMap.has(riClass)) return
+      const svgValue = getComputedStyle(el).getPropertyValue('--svg').trim()
+
+      if (svgValue && svgValue.startsWith('url(')) {
+        svgMap.set(riClass, svgValue)
+      }
+    })
+
+    const iconFixDiv = document.createElement('div')
+
+    iconFixDiv.innerHTML = content.innerHTML
+    iconFixDiv.querySelectorAll<HTMLElement>('[class*="ri-"]').forEach(el => {
+      const riClass = Array.from(el.classList).find(c => c.startsWith('ri-'))
+
+      if (!riClass) return
+      const svgValue = svgMap.get(riClass)
+
+      if (!svgValue) return
+      const uriMatch = svgValue.match(/^url\("data:image\/svg\+xml,(.+?)"\)$/)
+
+      if (!uriMatch) return
+      const svgMarkup = decodeURIComponent(uriMatch[1])
+
+      const origStyle = el.getAttribute('style') || ''
+      let w = '1em', h = '1em', fill = 'currentColor'
+
+      if (origStyle) {
+        const styleObj: Record<string, string> = {}
+
+        origStyle.split(';').forEach(s => {
+          const sep = s.indexOf(':')
+
+          if (sep > 0) {
+            styleObj[s.slice(0, sep).trim().toLowerCase()] = s.slice(sep + 1).trim()
+          }
+        })
+        if (styleObj['font-size']) { w = styleObj['font-size']; h = styleObj['font-size'] }
+        if (styleObj['color']) fill = styleObj['color']
+      }
+
+      const parser = new DOMParser()
+      const svgDoc = parser.parseFromString(svgMarkup, 'image/svg+xml')
+      const parsedSvg = svgDoc.documentElement
+
+      const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+
+      svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+      svgEl.setAttribute('viewBox', parsedSvg.getAttribute('viewBox') || '0 0 24 24')
+      svgEl.setAttribute('width', w)
+      svgEl.setAttribute('height', h)
+      svgEl.style.cssText = `display:inline-block;vertical-align:middle;fill:${fill}`
+      svgEl.innerHTML = parsedSvg.innerHTML
+      el.parentNode?.replaceChild(svgEl, el)
+    })
+
+    const resolvedHtml = iconFixDiv.innerHTML
+
+    // ── 3. Capture MUI theme variables ─────────────────────────────────────
     const htmlEl = document.documentElement
     const dir = htmlEl.dir || 'ltr'
     const lang = htmlEl.lang || 'en'
@@ -72,7 +157,7 @@ export default function DashboardPrintButton({ children }: Props) {
       year: 'numeric', month: 'long', day: 'numeric'
     })
 
-    // ── 3. Build iframe ────────────────────────────────────────────────────
+    // ── 4. Build iframe ────────────────────────────────────────────────────
     const iframe = document.createElement('iframe')
 
     iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:none;'
@@ -90,13 +175,13 @@ export default function DashboardPrintButton({ children }: Props) {
     root.setAttribute('dir', dir)
     if (muiScheme) root.setAttribute('data-mui-color-scheme', muiScheme)
 
-    // ── 4. Inject all styles ───────────────────────────────────────────────
+    // ── 5. Inject all styles ───────────────────────────────────────────────
     const styleEl = iframeDoc.createElement('style')
 
     styleEl.textContent = `
+      ${stylesheetImports}
       :root{${muiVars}}
       ${clonedStyles}
-      ${stylesheetImports}
       ${gcCSS}
       html,body,*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
       body{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;padding:0;margin:0;background:var(--mui-palette-background-default,#f3f2f7)}
@@ -110,17 +195,18 @@ export default function DashboardPrintButton({ children }: Props) {
       .no-print{display:none!important}
       nav,header,footer,.layout-nav,.navbar,.layout-footer,.customizer-toggle,.scroll-to-top,.MuiTabs-root,.MuiTab-root{display:none!important}
       .MuiCard-root{box-shadow:none!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important;break-inside:avoid}
-      .MuiAvatar-root{width:96px!important;height:96px!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important}
-      .MuiAvatar-root img,.MuiAvatar-img{width:100%!important;height:100%!important;object-fit:contain!important}
+      .MuiAvatar-root{width:96px!important;height:96px!important;border:1px solid var(--mui-palette-divider,#e0e0e0)!important;border-radius:50%!important}
+      .MuiAvatar-root img,.MuiAvatar-img{width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important}
       #pdf-root img{max-width:100%!important;height:auto!important}
       .MuiGrid-container>.MuiGrid-root{margin-bottom:16px}
       *{visibility:visible!important}
+      img{max-width:100%!important;height:auto!important}
       [dir="rtl"] .print-header{flex-direction:row-reverse}
       [dir="rtl"] .print-header-right{text-align:left}
     `
     iframeDoc.head.appendChild(styleEl)
 
-    // ── 5. Build print document body ───────────────────────────────────────
+    // ── 6. Build print document body ───────────────────────────────────────
     const headerDiv = iframeDoc.createElement('div')
 
     headerDiv.className = 'print-header'
@@ -132,7 +218,7 @@ export default function DashboardPrintButton({ children }: Props) {
 
     const dashboardArea = iframeDoc.createElement('div')
 
-    dashboardArea.innerHTML = content.innerHTML
+    dashboardArea.innerHTML = resolvedHtml
     iframeDoc.body.appendChild(dashboardArea)
 
     const footerDiv = iframeDoc.createElement('div')
@@ -141,22 +227,35 @@ export default function DashboardPrintButton({ children }: Props) {
     footerDiv.textContent = `Generated by EHSS System on ${date}`
     iframeDoc.body.appendChild(footerDiv)
 
-    // ── 6. Clean up data attributes from parent DOM ────────────────────────
+    // ── 7. Clean up data attributes from parent DOM ────────────────────────
     gridItems.forEach(el => el.removeAttribute('data-gc'))
 
-    // ── 7. Print ───────────────────────────────────────────────────────────
+    // ── 8. Wait for iframe images to load, then print ──────────────────────
+    const iframeImages = Array.from(iframeDoc.querySelectorAll<HTMLImageElement>('img[src]'))
+
+    await Promise.allSettled(
+      iframeImages.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+
+        return new Promise<void>(resolve => {
+          img.onload = () => resolve()
+          img.onerror = () => resolve()
+        })
+      })
+    )
+
     setTimeout(() => {
       iframe.contentWindow?.focus()
       iframe.contentWindow?.print()
       setTimeout(() => iframe.parentNode?.removeChild(iframe), 1000)
-    }, 500)
+    }, 300)
   }, [])
 
   return (
     <Box>
       <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
         <Button variant='outlined' startIcon={<i className='ri-printer-line' />} onClick={handlePrint}>
-          Print Dashboard
+          {printLabel}
         </Button>
       </Box>
       <Box ref={contentRef}>

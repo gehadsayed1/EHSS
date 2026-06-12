@@ -124,14 +124,14 @@ const HeroKpi = ({
           <i className={icon} style={{ fontSize: 22, color: '#fff' }} />
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant='h4' fontWeight={900} lineHeight={1.1}>
+          <Typography sx={{ fontWeight: 900, lineHeight: 1.2, fontSize: { xs: '1.1rem', sm: '1.3rem', md: '1.4rem' }, overflowWrap: 'break-word', wordBreak: 'break-word' }}>
             {typeof value === 'number' ? value.toLocaleString(undefined, { maximumFractionDigits: 2 }) : value}
           </Typography>
-          <Typography variant='caption' color='text.secondary' fontWeight={500} noWrap>
+          <Typography variant='caption' color='text.secondary' fontWeight={500} sx={{ display: 'block', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
             {label}
           </Typography>
           {sub && (
-            <Typography variant='caption' fontWeight={700} sx={{ display: 'block', color }}>
+            <Typography variant='caption' fontWeight={700} sx={{ display: 'block', color, overflowWrap: 'break-word', wordBreak: 'break-word' }}>
               {sub}
             </Typography>
           )}
@@ -292,12 +292,12 @@ const ModuleCard = ({
             gap: 2
           }}
         >
-          <Typography variant='h3' fontWeight={900} color={color} lineHeight={1}>
+          <Typography sx={{ fontWeight: 900, color, lineHeight: 1, fontSize: { xs: '1.4rem', sm: '1.7rem' }, flexShrink: 0 }}>
             {typeof mainValue === 'number'
               ? mainValue.toLocaleString(undefined, { maximumFractionDigits: 2 })
               : mainValue}
           </Typography>
-          <Typography variant='body2' color='text.secondary' fontWeight={500}>
+          <Typography variant='body2' color='text.secondary' fontWeight={500} sx={{ overflowWrap: 'break-word', wordBreak: 'break-word' }}>
             {mainLabel}
           </Typography>
         </Box>
@@ -360,8 +360,16 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
     n(s.firstAid?.expiredItems) > 0 ? 'critical' : n(s.firstAid?.lowStockItems) > 0 ? 'warning' : 'healthy'
   const overdueTotal = n(s.task?.overdueCount) + n(s.incident?.overdueTasks)
   const highRisks = n(s.risk?.highRisks) + n(s.risk?.veryHighRisks)
+  const openAuditFindings = n(s.audit?.openFindings)
+  const overdueAuditFindings = n(s.audit?.overdueFindings)
+  const unsafeObservations = n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount)
+  const overdueEnvReqs = n(s.environmental?.overdueRequirements)
+  const damagedEquipment = n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount)
+  const openInspFindings = n(s.inspection?.openFindings)
   const hasAlerts =
-    overdueTotal > 0 || n(s.firstAid?.expiredItems) > 0 || highRisks > 0 || n(s.incident?.openIncidents) > 0
+    overdueTotal > 0 || n(s.firstAid?.expiredItems) > 0 || highRisks > 0 || n(s.incident?.openIncidents) > 0 ||
+    openAuditFindings > 0 || overdueAuditFindings > 0 || unsafeObservations > 0 || overdueEnvReqs > 0 ||
+    damagedEquipment > 0 || openInspFindings > 0
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
@@ -512,6 +520,48 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
               sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
             />
           )}
+          {openAuditFindings > 0 && (
+            <Chip
+              label={(ta.openAuditFindings ?? '{count} Open Audit Findings').replace('{count}', String(openAuditFindings))}
+              size='small'
+              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
+            />
+          )}
+          {overdueAuditFindings > 0 && (
+            <Chip
+              label={(ta.overdueAuditFindings ?? '{count} Overdue Audit Findings').replace('{count}', String(overdueAuditFindings))}
+              size='small'
+              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
+            />
+          )}
+          {unsafeObservations > 0 && (
+            <Chip
+              label={(ta.unsafeObservations ?? '{count} Unsafe Observations').replace('{count}', String(unsafeObservations))}
+              size='small'
+              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
+            />
+          )}
+          {overdueEnvReqs > 0 && (
+            <Chip
+              label={(ta.overdueRequirements ?? '{count} Overdue Environmental Requirements').replace('{count}', String(overdueEnvReqs))}
+              size='small'
+              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
+            />
+          )}
+          {damagedEquipment > 0 && (
+            <Chip
+              label={(ta.damagedEquipment ?? '{count} Damaged Equipment Items').replace('{count}', String(damagedEquipment))}
+              size='small'
+              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
+            />
+          )}
+          {openInspFindings > 0 && (
+            <Chip
+              label={(ta.openInspectionFindings ?? '{count} Open Inspection Findings').replace('{count}', String(openInspFindings))}
+              size='small'
+              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
+            />
+          )}
         </Box>
       )}
 
@@ -565,9 +615,17 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
             icon: 'ri-file-text-line',
             color: '#00B8A9',
             gradient: 'linear-gradient(135deg,#00B8A9,#2DD4BF)'
+          },
+          {
+            label: tk.totalAudits ?? 'Total Audits',
+            value: n(s.audit?.totalAudits),
+            sub: (tk.open ?? '{count} open').replace('{count}', String(n(s.audit?.openAudits))),
+            icon: 'ri-folder-check-line',
+            color: '#1E88E5',
+            gradient: 'linear-gradient(135deg,#1E88E5,#64B5F6)'
           }
         ].map(k => (
-          <Grid key={k.label} size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
+          <Grid key={k.label} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
             <HeroKpi label={k.label} value={k.value} icon={k.icon} color={k.color} gradient={k.gradient} sub={k.sub} />
           </Grid>
         ))}
@@ -1304,6 +1362,97 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
                   label: tm.reportsManagement?.kpis?.scheduledReports ?? 'Total Schedules',
                   value: n(s.reports?.totalSchedules),
                   color: '#775DD0'
+                }
+              ]}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+            <ModuleCard
+              title={tm.auditManagement?.title ?? 'Audit Management'}
+              subtitle={tm.auditManagement?.subtitle ?? 'Audits, findings & closure tracking'}
+              icon='ri-folder-check-line'
+              color='#1E88E5'
+              gradient='linear-gradient(135deg,#1E88E5,#64B5F6)'
+              href={`/${lang}/audit-logs/dashboard`}
+              status={
+                n(s.audit?.openFindings) > 5 || n(s.audit?.overdueFindings) > 0
+                  ? 'warning'
+                  : n(s.audit?.highPriorityOverdue) > 0
+                    ? 'critical'
+                    : 'healthy'
+              }
+              statusLabel={getStatusLabel(
+                n(s.audit?.openFindings) > 5 || n(s.audit?.overdueFindings) > 0
+                  ? 'warning'
+                  : n(s.audit?.highPriorityOverdue) > 0
+                    ? 'critical'
+                    : 'healthy'
+              )}
+              openDashboardLabel={openDashboardLabel}
+              mainValue={n(s.audit?.totalAudits)}
+              mainLabel={tm.auditManagement?.mainLabel ?? 'Total Audits'}
+              kpis={[
+                {
+                  label: tm.auditManagement?.kpis?.openAudits ?? 'Open Audits',
+                  value: n(s.audit?.openAudits),
+                  color: '#FEB019'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.inProgressAudits ?? 'In Progress',
+                  value: n(s.audit?.inProgressAudits),
+                  color: '#008FFB'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.closedAudits ?? 'Closed Audits',
+                  value: n(s.audit?.closedAudits),
+                  color: '#00E396'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.totalFindings ?? 'Total Findings',
+                  value: n(s.audit?.totalFindings)
+                },
+                {
+                  label: tm.auditManagement?.kpis?.openFindings ?? 'Open Findings',
+                  value: n(s.audit?.openFindings),
+                  color: '#FEB019'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.approvedFindings ?? 'Approved Findings',
+                  value: n(s.audit?.approvedFindings),
+                  color: '#00E396'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.overdueFindings ?? 'Overdue Findings',
+                  value: n(s.audit?.overdueFindings),
+                  color: '#FF4560'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.closureRate ?? 'Closure Rate',
+                  value: `${n(s.audit?.closureRate).toFixed(1)}%`,
+                  color: n(s.audit?.closureRate) >= 50 ? '#00E396' : '#FF4560'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.completionRate ?? 'Completion Rate',
+                  value: `${n(s.audit?.completionRate).toFixed(1)}%`,
+                  color: n(s.audit?.completionRate) >= 50 ? '#00E396' : '#FF4560'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.avgClosureDays ?? 'Avg Closure Days',
+                  value: n(s.audit?.averageClosureDays)
+                }
+              ]}
+              bars={[
+                {
+                  label: tm.auditManagement?.bars?.closureRate ?? 'Closure Rate',
+                  value: n(s.audit?.closedAudits),
+                  total: n(s.audit?.totalAudits) || 1,
+                  color: '#00E396'
+                },
+                {
+                  label: tm.auditManagement?.bars?.findingsApprovalRate ?? 'Findings Approval Rate',
+                  value: n(s.audit?.approvedFindings),
+                  total: n(s.audit?.totalFindings) || 1,
+                  color: '#008FFB'
                 }
               ]}
             />

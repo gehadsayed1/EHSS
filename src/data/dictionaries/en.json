@@ -213,6 +213,7 @@
       "company_profile_completion": "Company Profile Completion",
       "profile_completion": "Profile Completion",
       "Complete": "Complete",
+      "remaining": "Remaining",
       "licenses_status": "Licenses Status",
       "contracts_status": "Contracts Status",
       "expired": "Expired",
@@ -349,7 +350,8 @@
       "labels": [
         "Open / Active",
         "Completed"
-      ]
+      ],
+      "highLabel": " high"
     },
     "trainingCoursesStatus": {
       "title": "Training Courses Status"
@@ -358,7 +360,10 @@
       "incidentsCount": "Number of Incidents",
       "investigationsCount": "Number of Investigations",
       "inspectionsAuditsCount": "Number of Inspections & Audits",
-      "directivesResponsesSentCount": "Number of Sent Directives & Responses"
+      "directivesResponsesSentCount": "Number of Sent Directives & Responses",
+      "risksCount": "Number of Risks",
+      "auditsCount": "Number of Audits",
+      "confinedSpacesCount": "Confined Space Permits"
     },
     "safetyOverviewCounts": {
       "safetyEmployeesCount": "Number of Safety Employees",
@@ -372,6 +377,42 @@
       "activePoliciesCount": "Number of Policies with \"Active\" Status",
       "injuriesCountAndTypes": "Number of Injuries and Their Types",
       "sentDirectivesResponsesCount": "Number of Sent Directives & Responses"
+    },
+    "moduleLabels": {
+      "licenses": "Licenses",
+      "contracts": "Contracts",
+      "expiring": "Expiring",
+      "expired": "Expired",
+      "active": "Active",
+      "inProgress": "In Progress",
+      "highVeryHigh": "High / V.High",
+      "closed": "Closed",
+      "underInvestigation": "Under Investigation",
+      "overdue": "Overdue",
+      "findings": "Findings",
+      "incidents": "Incidents",
+      "investigations": "Investigations",
+      "inspections": "Inspections",
+      "confinedSpace": "Confined Space",
+      "approved": "Approved",
+      "training": "Training",
+      "certificates": "Certificates",
+      "equipment": "Equipment",
+      "ready": "Ready",
+      "maintenance": "Maintenance",
+      "outOfService": "Out of Service",
+      "environmental": "Environmental",
+      "firstAid": "First Aid",
+      "lowStock": "Low Stock",
+      "expiredItems": "Expired Items",
+      "observations": "Observations",
+      "newLabel": "New",
+      "unsafe": "Unsafe",
+      "evacuation": "Evacuation",
+      "planned": "Planned",
+      "drills": "Drills",
+      "inSafetyRoles": "In Safety Roles",
+      "linkedToRoles": "Linked to Roles"
     }
   },
   "shared": {
@@ -4329,7 +4370,13 @@
       "expiredFirstAidItems": "{count} Expired First Aid Items",
       "highVeryHighRisks": "{count} High/Very High Risks",
       "openIncidents": "{count} Open Incidents",
-      "firstAidAlerts": "{count} First Aid Alerts"
+      "firstAidAlerts": "{count} First Aid Alerts",
+      "openAuditFindings": "{count} Open Audit Findings",
+      "overdueAuditFindings": "{count} Overdue Audit Findings",
+      "unsafeObservations": "{count} Unsafe Observations",
+      "overdueRequirements": "{count} Overdue Environmental Requirements",
+      "damagedEquipment": "{count} Damaged Equipment Items",
+      "openInspectionFindings": "{count} Open Inspection Findings"
     },
     "kpi": {
       "totalRisks": "Total Risks",
@@ -4338,6 +4385,7 @@
       "observations": "Observations",
       "trainingPrograms": "Training Programs",
       "documents": "Documents",
+      "totalAudits": "Total Audits",
       "open": "{count} open",
       "overdue": "{count} overdue",
       "active": "{count} active"
@@ -4556,6 +4604,27 @@
           "onTimeRate": "On-Time Rate"
         }
       },
+      "auditManagement": {
+        "title": "Audit Management",
+        "subtitle": "Audits, findings & closure tracking",
+        "mainLabel": "Total Audits",
+        "kpis": {
+          "openAudits": "Open Audits",
+          "inProgressAudits": "In Progress",
+          "closedAudits": "Closed Audits",
+          "totalFindings": "Total Findings",
+          "openFindings": "Open Findings",
+          "approvedFindings": "Approved Findings",
+          "overdueFindings": "Overdue Findings",
+          "closureRate": "Closure Rate",
+          "completionRate": "Completion Rate",
+          "avgClosureDays": "Avg Closure Days"
+        },
+        "bars": {
+          "closureRate": "Closure Rate",
+          "findingsApprovalRate": "Findings Approval Rate"
+        }
+      },
       "reportsManagement": {
         "title": "Reports Management",
         "subtitle": "Generated reports & scheduled reporting",
@@ -4627,12 +4696,17 @@
       "investigationLabel": "Investigation Rate",
       "attendanceLabel": "Training Attendance",
       "findingsCompletionLabel": "Findings Completion",
+      "auditClosureLabel": "Audit Closure Rate",
+      "observationClosureLabel": "Observation Closure",
       "openIncidents": "Open Incidents",
       "overdueTasks": "Overdue Tasks",
       "highRisks": "High Risks",
       "openFindings": "Open Findings",
       "correctiveActions": "Open Corrective Actions",
       "activeAlerts": "Active Alerts",
+      "auditOpenFindings": "Open Audit Findings",
+      "auditOverdueFindings": "Overdue Audit Findings",
+      "unsafeObservations": "Unsafe Observations",
       "sourceBadge": "Data source: live statistics from all modules"
     },
     "globalKpis": {
@@ -4643,7 +4717,9 @@
       "modulesOnline": "Total Tasks",
       "modulesOnlineSub": "Safety task items",
       "overdueItems": "Overdue Tasks",
-      "overdueItemsSub": "Tasks past deadline"
+      "overdueItemsSub": "Tasks past deadline",
+      "totalAudits": "Total Audits",
+      "totalAuditsSub": "Audit records"
     },
     "sections": {
       "safetyIntelligence": {
@@ -4755,6 +4831,13 @@
         "chartTitle": "Finding Status",
         "stats": ["Total Inspections", "Total Findings", "Open Findings", "Approved Findings"],
         "chartLabels": ["Open", "In Progress", "Completed", "Approved"]
+      },
+      "audit": {
+        "title": "Audit Management",
+        "subtitle": "Audits, findings & closure tracking",
+        "chartTitle": "Audit Status",
+        "stats": ["Total Audits", "Open Audits", "In Progress", "Closed Audits"],
+        "chartLabels": ["Open", "In Progress", "Closed"]
       },
       "task": {
         "title": "Task Management",

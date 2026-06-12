@@ -213,6 +213,7 @@
       "company_profile_completion": "اكتمال ملف الشركة",
       "profile_completion": "إكتمال الملف",
       "Complete": "إكمال",
+      "remaining": "متبقي",
       "licenses_status": "حالة التراخيص",
       "contracts_status": "حالة العقود",
       "expired": "منتهية",
@@ -349,7 +350,8 @@
       "labels": [
         "مفتوحة / قائمة",
         "منتهية"
-      ]
+      ],
+      "highLabel": " عالية"
     },
     "trainingCoursesStatus": {
       "title": "حالة الدورات التدريبية"
@@ -358,7 +360,10 @@
       "incidentsCount": "عدد الحوادث",
       "investigationsCount": "عدد التحقيقات",
       "inspectionsAuditsCount": "عدد التفتيش والمراجعة",
-      "directivesResponsesSentCount": "عدد التوجيهات والردود المرسلة"
+      "directivesResponsesSentCount": "عدد التوجيهات والردود المرسلة",
+      "risksCount": "عدد المخاطر",
+      "auditsCount": "عدد التدقيقات",
+      "confinedSpacesCount": "تصاريح الأماكن المغلقة"
     },
     "safetyOverviewCounts": {
       "safetyEmployeesCount": "عدد موظفي السلامة",
@@ -372,6 +377,42 @@
       "activePoliciesCount": "عدد السياسات بحالة \"ساري\"",
       "injuriesCountAndTypes": "عدد الإصابات وأنواعها",
       "sentDirectivesResponsesCount": "عدد التوجيهات والردود المرسلة"
+    },
+    "moduleLabels": {
+      "licenses": "التراخيص",
+      "contracts": "العقود",
+      "expiring": "تنتهي قريباً",
+      "expired": "منتهية",
+      "active": "نشط",
+      "inProgress": "قيد التنفيذ",
+      "highVeryHigh": "عالية / عالية جداً",
+      "closed": "مغلقة",
+      "underInvestigation": "قيد التحقيق",
+      "overdue": "متأخر",
+      "findings": "النتائج",
+      "incidents": "الحوادث",
+      "investigations": "التحقيقات",
+      "inspections": "التفتيش",
+      "confinedSpace": "الأماكن المغلقة",
+      "approved": "معتمدة",
+      "training": "التدريب",
+      "certificates": "الشهادات",
+      "equipment": "المعدات",
+      "ready": "جاهز",
+      "maintenance": "صيانة",
+      "outOfService": "خارج الخدمة",
+      "environmental": "البيئي",
+      "firstAid": "الإسعافات الأولية",
+      "lowStock": "مخزون منخفض",
+      "expiredItems": "مواد منتهية",
+      "observations": "الملاحظات",
+      "newLabel": "جديد",
+      "unsafe": "غير آمن",
+      "evacuation": "الإخلاء",
+      "planned": "مخطط",
+      "drills": "تدريبات",
+      "inSafetyRoles": "في أدوار السلامة",
+      "linkedToRoles": "مرتبط بالأدوار"
     }
   },
   "shared": {
@@ -4378,7 +4419,13 @@
       "expiredFirstAidItems": "{count} مواد إسعافات أولية منتهية الصلاحية",
       "highVeryHighRisks": "{count} مخاطر عالية/عالية جداً",
       "openIncidents": "{count} حوادث مفتوحة",
-      "firstAidAlerts": "{count} تنبيهات إسعافات أولية"
+      "firstAidAlerts": "{count} تنبيهات إسعافات أولية",
+      "openAuditFindings": "{count} نتائج تدقيق مفتوحة",
+      "overdueAuditFindings": "{count} نتائج تدقيق متأخرة",
+      "unsafeObservations": "{count} ملاحظات غير آمنة",
+      "overdueRequirements": "{count} متطلبات بيئية متأخرة",
+      "damagedEquipment": "{count} معدات تالفة",
+      "openInspectionFindings": "{count} نتائج تفتيش مفتوحة"
     },
     "kpi": {
       "totalRisks": "إجمالي المخاطر",
@@ -4387,6 +4434,7 @@
       "observations": "الملاحظات",
       "trainingPrograms": "برامج التدريب",
       "documents": "الوثائق",
+      "totalAudits": "إجمالي التدقيقات",
       "open": "{count} مفتوح",
       "overdue": "{count} متأخر",
       "active": "{count} نشط"
@@ -4398,7 +4446,7 @@
       },
       "operationalSafety": {
         "title": "السلامة التشغيلية",
-        "subtitle": "الأماكن المحصورة والإخلاء والتفتيش"
+        "subtitle": "الأماكن المغلقة والإخلاء والتفتيش"
       },
       "assetCompliance": {
         "title": "أنظمة الأصول والامتثال",
@@ -4487,7 +4535,7 @@
         }
       },
       "confinedSpace": {
-        "title": "الأماكن المحصورة",
+        "title": "الأماكن المغلقة",
         "subtitle": "تتبع التصاريح وإدارة الدخول",
         "mainLabel": "إجمالي التصاريح",
         "kpis": {
@@ -4605,6 +4653,27 @@
           "onTimeRate": "معدل الإنجاز في الوقت المحدد"
         }
       },
+      "auditManagement": {
+        "title": "إدارة التدقيق",
+        "subtitle": "التدقيقات والنتائج وتتبع الإغلاق",
+        "mainLabel": "إجمالي التدقيقات",
+        "kpis": {
+          "openAudits": "تدقيقات مفتوحة",
+          "inProgressAudits": "قيد التنفيذ",
+          "closedAudits": "تدقيقات مغلقة",
+          "totalFindings": "إجمالي النتائج",
+          "openFindings": "نتائج مفتوحة",
+          "approvedFindings": "نتائج معتمدة",
+          "overdueFindings": "نتائج متأخرة",
+          "closureRate": "معدل الإغلاق",
+          "completionRate": "معدل الإكمال",
+          "avgClosureDays": "متوسط أيام الإغلاق"
+        },
+        "bars": {
+          "closureRate": "معدل الإغلاق",
+          "findingsApprovalRate": "معدل اعتماد النتائج"
+        }
+      },
       "reportsManagement": {
         "title": "إدارة التقارير",
         "subtitle": "التقارير المُنشأة والتقارير المجدولة",
@@ -4676,12 +4745,17 @@
       "investigationLabel": "معدل التحقيق",
       "attendanceLabel": "معدل حضور التدريب",
       "findingsCompletionLabel": "إنجاز نتائج التفتيش",
+      "auditClosureLabel": "معدل إغلاق التدقيق",
+      "observationClosureLabel": "إغلاق الملاحظات",
       "openIncidents": "حوادث مفتوحة",
       "overdueTasks": "مهام متأخرة",
       "highRisks": "مخاطر عالية",
       "openFindings": "نتائج فحص مفتوحة",
       "correctiveActions": "إجراءات تصحيحية مفتوحة",
       "activeAlerts": "تنبيهات نشطة",
+      "auditOpenFindings": "نتائج تدقيق مفتوحة",
+      "auditOverdueFindings": "نتائج تدقيق متأخرة",
+      "unsafeObservations": "ملاحظات غير آمنة",
       "sourceBadge": "مصدر البيانات: إحصائيات مباشرة من جميع الوحدات"
     },
     "globalKpis": {
@@ -4692,7 +4766,9 @@
       "modulesOnline": "إجمالي المهام",
       "modulesOnlineSub": "مهام السلامة",
       "overdueItems": "المهام المتأخرة",
-      "overdueItemsSub": "مهام تجاوزت الموعد"
+      "overdueItemsSub": "مهام تجاوزت الموعد",
+      "totalAudits": "إجمالي التدقيقات",
+      "totalAuditsSub": "سجلات التدقيق"
     },
     "sections": {
       "safetyIntelligence": {
@@ -4804,6 +4880,13 @@
         "chartTitle": "حالة النتائج",
         "stats": ["إجمالي التفتيش", "إجمالي النتائج", "نتائج مفتوحة", "نتائج معتمدة"],
         "chartLabels": ["مفتوحة", "قيد المعالجة", "مكتملة", "معتمدة"]
+      },
+      "audit": {
+        "title": "إدارة التدقيق",
+        "subtitle": "التدقيقات والنتائج وتتبع الإغلاق",
+        "chartTitle": "حالة التدقيق",
+        "stats": ["إجمالي التدقيقات", "تدقيقات مفتوحة", "قيد التنفيذ", "تدقيقات مغلقة"],
+        "chartLabels": ["مفتوحة", "قيد التنفيذ", "مغلقة"]
       },
       "task": {
         "title": "إدارة المهام",

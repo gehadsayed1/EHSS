@@ -211,6 +211,11 @@ const ExportCompanyInfoModal = ({
             {renderInfoItem(<Mail size={20} />, dictionary?.['module_1']?.companyInfo?.email ?? 'Email', company?.email || '-')}
             {renderInfoItem(<Globe size={20} />, dictionary?.['module_1']?.companyInfo?.website ?? 'Website', company?.website || '-')}
             {renderInfoItem(
+              <BriefcaseBusiness size={20} />,
+              dictionary?.['module_1']?.companyInfo?.industrialLicense ?? 'Industrial License',
+              company?.industrialLicense || '-'
+            )}
+            {renderInfoItem(
               <Users size={20} />,
               dictionary?.['module_1']?.companyInfo?.employeeCount ?? 'Employees',
               company?.totalEmployees ?? '-'

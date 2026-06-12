@@ -237,6 +237,24 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     linkLabel: 'Inspections'
   },
 
+  // ── Audit — donut: status breakdown ────────────────────────────────────────
+  {
+    key: 'audit',
+    title: 'Audit Management',
+    subtitle: 'Audits, findings & closure tracking',
+    icon: 'ri-folder-check-line',
+    color: '#1E88E5',
+    gradient: 'linear-gradient(135deg,#1E88E5,#64B5F6)',
+    href: '/audit-logs/dashboard',
+    statKeys: ['totalAudits', 'openAudits', 'inProgressAudits', 'closedAudits'],
+    statLabels: ['Total', 'Open', 'In Progress', 'Closed'],
+    chartKind: 'donut',
+    chartTitle: 'Audit Status',
+    chartSeriesKeys: ['openAudits', 'inProgressAudits', 'closedAudits'],
+    chartLabels: ['Open', 'In Progress', 'Closed'],
+    linkLabel: 'Audits'
+  },
+
   // ── Reports — bar: summary counts ────────────────────────────────────────
   // Landing uses: totalReports, totalSchedules, activeSchedules
   {

@@ -65,15 +65,15 @@ const KpiCardBox = ({ card, isDark, isAr }: { card: KpiCard; isDark: boolean; is
       <i className={card.icon} style={{ fontSize: 18, color: card.color, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))' }} />
     </Box>
     <Box sx={{ minWidth: 0 }}>
-      <Typography fontWeight={isAr ? 900 : 900} lineHeight={1.1} sx={{ color: 'text.primary', fontSize: isAr ? '1.05rem' : '1rem' }}>
+      <Typography fontWeight={isAr ? 900 : 900} lineHeight={1.2} sx={{ color: 'text.primary', fontSize: isAr ? '1.05rem' : '1rem', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
         {card.value}
       </Typography>
-      <Typography fontWeight={isAr ? 700 : 600} noWrap sx={{ color: 'text.secondary', fontSize: isAr ? '0.82rem' : '0.75rem' }}>
+      <Typography fontWeight={isAr ? 700 : 600} sx={{ color: 'text.secondary', fontSize: isAr ? '0.82rem' : '0.75rem', overflowWrap: 'break-word', wordBreak: 'break-word' }}>
         {card.label}
       </Typography>
       <Typography
         variant='caption'
-        sx={{ color: 'text.disabled', fontSize: isAr ? '0.72rem' : '0.65rem', lineHeight: 1.1, display: 'block', mt: 0.25 }}
+        sx={{ color: 'text.disabled', fontSize: isAr ? '0.72rem' : '0.65rem', lineHeight: 1.2, display: 'block', mt: 0.25, overflowWrap: 'break-word', wordBreak: 'break-word' }}
       >
         {card.source}
       </Typography>
@@ -148,6 +148,26 @@ const HealthScoreBanner = ({ stats, lang }: HealthScoreBannerProps) => {
       color: n(s.inspection?.findingsCompletionRate) >= 70 ? '#00E396' : n(s.inspection?.findingsCompletionRate) >= 50 ? '#FEB019' : '#FF4560',
       icon: 'ri-check-double-line',
       source: mods.inspection?.title ?? 'Inspections'
+    },
+    {
+      label: hs.auditClosureLabel ?? 'Audit Closure Rate',
+      value: `${n(s.audit?.closureRate).toFixed(1)}%`,
+      pct: n(s.audit?.closureRate),
+      color: n(s.audit?.closureRate) >= 70 ? '#00E396' : n(s.audit?.closureRate) >= 50 ? '#FEB019' : '#FF4560',
+      icon: 'ri-folder-check-line',
+      source: mods.audit?.title ?? 'Audits'
+    },
+    {
+      label: hs.observationClosureLabel ?? 'Observation Closure',
+      value: s.observation?.totalObservations
+        ? `${((n(s.observation?.completedCount) + n(s.observation?.closedCount)) / n(s.observation?.totalObservations) * 100).toFixed(1)}%`
+        : '0%',
+      pct: s.observation?.totalObservations
+        ? ((n(s.observation?.completedCount) + n(s.observation?.closedCount)) / n(s.observation?.totalObservations) * 100)
+        : 0,
+      color: '#00E396',
+      icon: 'ri-eye-line',
+      source: mods.observation?.title ?? 'Observations'
     }
   ]
 
@@ -181,6 +201,24 @@ const HealthScoreBanner = ({ stats, lang }: HealthScoreBannerProps) => {
       label: hs.activeAlerts ?? 'Active Alerts',
       color: n(s.firstAid?.activeAlerts) > 10 ? '#FF4560' : '#FEB019',
       icon: 'ri-alert-line'
+    },
+    {
+      count: n(s.audit?.openFindings),
+      label: hs.auditOpenFindings ?? 'Open Audit Findings',
+      color: n(s.audit?.openFindings) > 5 ? '#FF4560' : '#00E396',
+      icon: 'ri-folder-check-line'
+    },
+    {
+      count: n(s.audit?.overdueFindings),
+      label: hs.auditOverdueFindings ?? 'Overdue Audit Findings',
+      color: n(s.audit?.overdueFindings) > 0 ? '#FF4560' : '#00E396',
+      icon: 'ri-timer-line'
+    },
+    {
+      count: n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount),
+      label: hs.unsafeObservations ?? 'Unsafe Observations',
+      color: n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount) > 5 ? '#FF4560' : '#00E396',
+      icon: 'ri-eye-line'
     }
   ]
 
