@@ -145,6 +145,7 @@
       "my-audit-findings": "My Findings",
       "audit-findings": "Audit Findings",
       "audit-settings": "Audit Types",
+      "audit-statistics": "Audit Statistics",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
       "environmental-cases-list": "Environmental Cases",
       "environmental-templates": "Case Templates",
@@ -8099,6 +8100,52 @@
       "notesPlaceholder": "Enter notes...",
       "signatureRequired": "Digital Signature",
       "confirmCompletion": "Submit"
+    },
+    "statistics": {
+      "title": "Audit Statistics",
+      "subtitle": "Monitor and analyze audit performance metrics",
+      "loadFailed": "Failed to load statistics",
+      "filters": {
+        "from": "From Date",
+        "to": "To Date"
+      },
+      "actions": {
+        "apply": "Apply Filters"
+      },
+      "cards": {
+        "total": "Total Audits",
+        "open": "Open Audits",
+        "inProgress": "In Progress",
+        "findings": "Total Findings",
+        "closed": "Closed Audits",
+        "audits": "Audits"
+      },
+      "statuses": {
+        "open": "Open",
+        "inProgress": "In Progress",
+        "closed": "Closed"
+      },
+      "statusBreakdown": "Audit Status Breakdown",
+      "findingsOverview": "Findings Overview",
+      "findings": {
+        "approved": "Approved",
+        "approvedText": "Approved findings",
+        "totalText": "out of",
+        "total": "total findings"
+      },
+      "rates": {
+        "completion": "Completion Rate",
+        "closure": "Closure Rate",
+        "avgClosureDays": "Avg Closure Days"
+      },
+      "charts": {
+        "monthlyTrends": "Monthly Trends",
+        "auditsByStatus": "Audits by Status",
+        "findingsByStatus": "Findings by Status",
+        "auditsByType": "Audits by Type",
+        "findingsByType": "Findings by Type",
+        "findingsByDepartment": "Findings by Department"
+      }
     }
   },
   "audit": {

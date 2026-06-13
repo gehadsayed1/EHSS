@@ -260,6 +260,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   href: '/operations-safety/audits/my-findings',
                   icon: 'ri-task-line',
                   color: MENU_COLORS.teal
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['audit-statistics'] ||
+                    'Audit Statistics',
+                  href: '/operations-safety/audits/statistics',
+                  icon: 'ri-bar-chart-grouped-line',
+                  color: MENU_COLORS.teal
                 }
               ]
             },

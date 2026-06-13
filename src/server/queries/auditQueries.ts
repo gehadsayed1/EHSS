@@ -10,7 +10,9 @@ import type {
   UserType,
   AuditType,
   AuditTemplatesResponse,
-  AuditTemplateListItemDTO
+  AuditTemplateListItemDTO,
+  AuditStatisticsResponse,
+  AuditStatisticsApiResponse
 } from '@/services/operations-safety-services/audits/types'
 
 export type { AuditListResponse, AuditsParams, UserType }
@@ -96,4 +98,17 @@ export async function fetchAuditTypesPaged(params: any = {}): Promise<any> {
   return serverFetch<any>(`/Audits/types/paged${query}`, {
     next: { tags: ['audit-types'] }
   })
+}
+
+/**
+ * Server-side audit statistics prefetch.
+ * Tagged with CACHE_TAGS.auditStatistics — 2-min revalidation.
+ * Returns null gracefully on failure for SSR fallback.
+ */
+export async function fetchAuditStatistics(): Promise<AuditStatisticsResponse | null> {
+  const res = await serverFetch<AuditStatisticsApiResponse>('/Audits/statistics', {
+    next: { revalidate: 120, tags: [CACHE_TAGS.auditStatistics] }
+  }).catch(() => null)
+
+  return res?.data ?? null
 }

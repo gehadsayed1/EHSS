@@ -15,6 +15,8 @@ import type {
   AuditFinding,
   AuditFindingListResponse,
   AuditListResponse,
+  AuditStatisticsParams,
+  AuditStatisticsResponse,
   AuditTemplateDetailsDTO,
   AuditType,
   AuditsParams,
@@ -485,6 +487,14 @@ export const deleteFindingAttachment = async (
   await axiosInstance.delete(
     ENDPOINT_PATHS.operationsSafety.audits.findings.deleteAttachment(findingId, filePath)
   )
+}
+
+export const getAuditStatistics = async (
+  params?: AuditStatisticsParams
+): Promise<AuditStatisticsResponse> => {
+  const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.statistics, { params })
+
+  return response.data?.data ?? response.data
 }
 
 export * from './reports'
