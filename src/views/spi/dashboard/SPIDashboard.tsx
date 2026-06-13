@@ -82,7 +82,7 @@ const SPIDashboard = () => {
                     )}
                   </Box>
                   <Typography variant='h5' className='mb-1 font-semibold'>
-                    {t[mod.type.replace('-', '')] || mod.type}
+                    {t[mod.type.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] || mod.type}
                   </Typography>
                   {loading ? (
                     <Skeleton width={80} height={32} />
