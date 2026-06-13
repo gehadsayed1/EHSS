@@ -118,8 +118,8 @@ export const UpdateUser = ({ open, userData, options, setOpen, refetch }: Update
                         ? `${opt.fullNameAr || ''} - ${opt.employeeNumber || ''}`
                         : `${opt.fullName || ''} - ${opt.employeeNumber || ''}`
                     }
-                    isOptionEqualToValue={(opt, val) => opt.id === val}
-                    value={options.employeesIds.find((opt: any) => opt.id === value) || null}
+                    isOptionEqualToValue={(opt, val) => String(opt.id) === String(val)}
+                    value={options.employeesIds.find((opt: any) => String(opt.id) === String(value)) || null}
                     onChange={(_, newVal) => onChange(newVal ? newVal.id : '')}
                     renderInput={params => (
                       <TextField
@@ -143,8 +143,8 @@ export const UpdateUser = ({ open, userData, options, setOpen, refetch }: Update
                   <Autocomplete
                     options={options.sites || []}
                     getOptionLabel={opt => (locale === 'ar' ? opt.nameAr || '' : opt.name || '')}
-                    isOptionEqualToValue={(opt, val) => opt.id === val}
-                    value={options.sites.find((opt: any) => opt.id === value) || null}
+                    isOptionEqualToValue={(opt, val) => String(opt.id) === String(val)}
+                    value={options.sites.find((opt: any) => String(opt.id) === String(value)) || null}
                     onChange={(_, newVal) => onChange(newVal ? newVal.id : '')}
                     renderInput={params => (
                       <TextField
@@ -167,8 +167,8 @@ export const UpdateUser = ({ open, userData, options, setOpen, refetch }: Update
                   <Autocomplete
                     options={options.departments}
                     getOptionLabel={opt => (locale === 'ar' ? opt.nameAr || '' : opt.name || '')}
-                    isOptionEqualToValue={(opt, val) => opt.id === val}
-                    value={options.departments.find((opt: any) => opt.id === value) || null}
+                    isOptionEqualToValue={(opt, val) => String(opt.id) === String(val)}
+                    value={options.departments.find((opt: any) => String(opt.id) === String(value)) || null}
                     onChange={(_, newVal) => onChange(newVal ? newVal.id : '')}
                     renderInput={params => (
                       <TextField
