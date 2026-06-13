@@ -10,12 +10,12 @@ export const usersService = {
     return data
   },
   activateUser: async (id: any) => {
-    const { data } = await axiosInstance.patch(`${API_BASE_URL_Users}/${id}/activate`, { id })
+    const { data } = await axiosInstance.patch(`${API_BASE_URL_Users}/${id}/activate`)
 
     return data
   },
   deactivateUser: async (id: any) => {
-    const { data } = await axiosInstance.patch(`${API_BASE_URL_Users}/${id}/deactivate`, { id })
+    const { data } = await axiosInstance.patch(`${API_BASE_URL_Users}/${id}/deactivate`)
 
     return data
   },

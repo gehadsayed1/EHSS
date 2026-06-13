@@ -61,6 +61,7 @@ import type { User } from '@/types/smss/companyDataModule/userPermissionsTypes'
 import UpdateUserPermissionDialog from './UpdateUserPermissionDialog'
 import { getRoles } from '@/services/rolesService'
 import { UpdateUser } from './UpdateUser'
+import AddUserDialog from './AddUserDialog'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
@@ -142,6 +143,11 @@ const UsersTableList = () => {
   const { hasPermission, permissions: userPermissionsArray } = useAppPermission()
 
   const currentUser = useSelector(selectCurrentUser)
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   let isAdmin = currentUser?.roles?.includes('Admin')
 
@@ -490,33 +496,20 @@ const UsersTableList = () => {
                 action={
                   <div className='flex items-center gap-2'>
                     <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
-                      {/* زر إضافة موظف جديد */}
-                      {/* <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          children: dictionary['module_1'].employees.actions.register,
-                          color: 'primary',
-                          variant: 'contained',
-                          startIcon: <i className='ri-user-add-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={EmployeeRegisterDialog}
-                        dialogProps={{ refetch: refetch }}
-                      /> */}
-
-                      {/* زر التصدير / الطباعة */}
-                      {/* <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          children: dictionary['shared'].Export,
-                          color: 'secondary',
-                          variant: 'outlined',
-                          startIcon: <i className='ri-upload-2-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={PrintTableModal}
-                        dialogProps={{ tableRef: tableRef }}
-                      /> */}
+                      {isMounted && isAdmin && (
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            children: dictionary.shared.addUser || 'Add User',
+                            color: 'primary',
+                            variant: 'contained',
+                            startIcon: <i className='ri-user-add-line' />,
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={AddUserDialog}
+                          dialogProps={{ options: Options, refetch: refetch }}
+                        />
+                      )}
                     </div>
                   </div>
                 }

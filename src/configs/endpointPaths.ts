@@ -124,6 +124,7 @@ export const ENDPOINT_PATHS = {
   users: {
     users: '/Users',
     paged: '/Users/paged',
+    create: '/Users',
 
     /** GET — users with Training Coordinator role (see SessionFormDrawer). */
     trainingCoordinators: '/Users/get-training-coordinator-users'
