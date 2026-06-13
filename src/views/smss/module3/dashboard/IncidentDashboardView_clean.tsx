@@ -16,6 +16,11 @@ import { getIncidentStatistics } from '@/services/incident/core'
 import type { IncidentStatistics } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
+import {
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
+  PieChart, Pie, Legend
+} from '@/libs/Recharts'
+
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
 // ─── Stat Card ───────────────────────────────────────────────────────────────
@@ -132,6 +137,31 @@ const ChartSkeleton = ({ height = 280 }: { height?: number }) => (
   </Box>
 )
 
+const SectionHeader = ({ icon, title, color }: { icon: string; title: string; color: string }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4, mt: 4 }}>
+    <Box
+      sx={{
+        width: 44,
+        height: 44,
+        borderRadius: 2,
+        flexShrink: 0,
+        background: `linear-gradient(135deg, ${color}, ${color}BB)`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxShadow: `0 6px 18px ${color}35`
+      }}
+    >
+      <i className={icon} style={{ fontSize: 22, color: '#fff' }} />
+    </Box>
+    <Box sx={{ flex: 1 }}>
+      <Typography variant='h5' fontWeight={800} color={color}>
+        {title}
+      </Typography>
+    </Box>
+  </Box>
+)
+
 // ─── Main View ────────────────────────────────────────────────────────────────
 
 const IncidentDashboardView = () => {
@@ -203,6 +233,83 @@ const IncidentDashboardView = () => {
   const causeLabels = causeItems.map(item => String(item?.[0] || ''))
   const causeSeries = causeItems.map(item => Number(item?.[1] || 0))
 
+  // ── Safe number helper ────────────────────────────────────────────────────────
+  const safeNum = (v: unknown): number => {
+    const n = Number(v)
+
+    return Number.isFinite(n) ? n : 0
+  }
+
+  // ── Injury: by Health Status (Donut) ─────────────────────────────────────────
+  const healthStatusItems = data?.injuriesByHealthStatus ? Object.entries(data.injuriesByHealthStatus) : []
+
+  const getLocalizedLabel = (key: string, category: 'bodyAreas' | 'firstAidTypes' | 'healthStatuses' | 'injuryTypes'): string => {
+    const k = String(key)
+
+    const dict = dictionary['module_3']?.incidents?.injuries?.[category]
+
+    if (dict && (dict as Record<string, string>)[k]) return (dict as Record<string, string>)[k]
+
+    return k
+  }
+
+  const healthStatusSeries = healthStatusItems.map(item => safeNum(item?.[1]))
+  const healthStatusLabels = healthStatusItems.map(item => getLocalizedLabel(String(item?.[0] ?? ''), 'healthStatuses'))
+
+  // ── Injury: Top Types (Bar) ──────────────────────────────────────────────────
+  const topInjuryTypesItems = data?.topInjuryTypes ? Object.entries(data.topInjuryTypes) : []
+  const topInjuryTypesLabels = topInjuryTypesItems.map(item => getLocalizedLabel(String(item?.[0] ?? ''), 'injuryTypes'))
+  const topInjuryTypesSeries = topInjuryTypesItems.map(item => safeNum(item?.[1]))
+
+  // ── Injury: by First Aid Type (Horizontal Bar) ───────────────────────────────
+  let firstAidTypeLabels: string[] = []
+
+  let firstAidTypeSeries: number[] = []
+
+  try {
+    const firstAidTypeItems = data?.injuriesByFirstAidType ? Object.entries(data.injuriesByFirstAidType) : []
+
+    firstAidTypeLabels = firstAidTypeItems.map(item => getLocalizedLabel(String(item?.[0] ?? ''), 'firstAidTypes'))
+    firstAidTypeSeries = firstAidTypeItems.map(item => safeNum(item?.[1]))
+  } catch {
+    firstAidTypeLabels = []
+    firstAidTypeSeries = []
+  }
+
+  // ── Injury: by Body Area (Horizontal Bar, top 15) ────────────────────────────
+  let bodyAreaLabels: string[] = []
+
+  let bodyAreaSeries: number[] = []
+
+  try {
+    if (data?.injuriesByBodyArea) {
+      const agg = new Map<string, number>()
+
+      for (const [key, count] of Object.entries(data.injuriesByBodyArea)) {
+        if (count == null) continue
+        const c = safeNum(count)
+
+        if (c <= 0) continue
+        const parts = String(key).split(',').map(s => s.trim()).filter(Boolean)
+
+        for (const part of parts) {
+          agg.set(part, (agg.get(part) ?? 0) + c)
+        }
+      }
+
+      const sorted = [...agg.entries()]
+        .filter((entry): entry is [string, number] => entry[1] > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 15)
+
+      bodyAreaLabels = sorted.map(e => getLocalizedLabel(e[0], 'bodyAreas'))
+      bodyAreaSeries = sorted.map(e => e[1])
+    }
+  } catch {
+    bodyAreaLabels = []
+    bodyAreaSeries = []
+  }
+
   const causeBarOptions: ApexOptions = {
     chart: { type: 'bar', toolbar: { show: false } },
     plotOptions: { bar: { horizontal: true, borderRadius: 6, barHeight: '50%' } },
@@ -211,6 +318,17 @@ const IncidentDashboardView = () => {
     dataLabels: { enabled: true },
     grid: { borderColor: theme.palette.divider, xaxis: { lines: { show: true } } }
   }
+
+  // ── Recharts data arrays ─────────────────────────────────────────────────────
+  const healthStatusChartColors = ['#28C76F', '#FF9F43', '#00CFE8', '#FF4C51', '#8C57FF', '#32475C', '#FEB019', '#1E88E5', '#00B8A9', '#775DD0']
+  const topInjuryChartColors = ['#FF4C51', '#FF9F43', '#00BAD1', '#8C57FF', '#28C76F', '#32475C', '#FEB019', '#1E88E5', '#00B8A9', '#775DD0', '#FF6B6B', '#34D399', '#008FFB', '#FF4560']
+  const firstAidChartColors = ['#28C76F', '#00CFE8', '#FF9F43', '#FF4C51', '#8C57FF', '#00BAD1', '#32475C', '#FEB019', '#1E88E5', '#FF6B6B', '#34D399', '#008FFB', '#775DD0', '#FF4560', '#00B8A9']
+  const bodyAreaChartColors = ['#8C57FF', '#FF9F43', '#00CFE8', '#28C76F', '#FF4C51', '#00BAD1', '#32475C', '#FEB019', '#775DD0', '#1E88E5', '#FF6B6B', '#34D399', '#008FFB', '#FF4560', '#00B8A9']
+
+  const healthStatusChartData = healthStatusLabels.map((name, i) => ({ name, value: healthStatusSeries[i] || 0 }))
+  const topInjuryChartData = topInjuryTypesLabels.map((name, i) => ({ name, value: topInjuryTypesSeries[i] || 0 }))
+  const firstAidChartData = firstAidTypeLabels.map((name, i) => ({ name, value: firstAidTypeSeries[i] || 0 }))
+  const bodyAreaChartData = bodyAreaLabels.map((name, i) => ({ name, value: bodyAreaSeries[i] || 0 }))
 
   if (error) {
     return (
@@ -441,6 +559,250 @@ const IncidentDashboardView = () => {
           </Card>
         </Grid>
       </Grid>
+
+      {/* ── Injury Analysis Section ── */}
+      {data && (
+        <Box sx={{ mt: 8 }}>
+          <SectionHeader
+            icon='ri-heart-pulse-line'
+            title={dictionary['module_3']?.incidents?.injuries?.sectionTitle || 'Injury Analysis'}
+            color='#FF4C51'
+          />
+
+          {/* Injury Overview Row 1 */}
+          <Grid container spacing={4} sx={{ mb: 6 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.total || 'Total Injuries'}
+                value={data.totalInjuries ?? 0}
+                icon='ri-hearts-line'
+                color='#FF4C51'
+                loading={loading}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.serious || 'Serious'}
+                value={data.seriousInjuries ?? 0}
+                icon='ri-alert-line'
+                color='#FF4560'
+                loading={loading}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.minor || 'Minor'}
+                value={data.minorInjuries ?? 0}
+                icon='ri-bandage-line'
+                color='#FF9F43'
+                loading={loading}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.fatalities || 'Fatalities'}
+                value={data.fatalities ?? 0}
+                icon='ri-close-circle-line'
+                color='#32475C'
+                loading={loading}
+              />
+            </Grid>
+          </Grid>
+
+          {/* Injury Overview Row 2 */}
+          <Grid container spacing={4} sx={{ mb: 6 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.hospitalizations || 'Hospitalizations'}
+                value={data.hospitalizations ?? 0}
+                icon='ri-hospital-line'
+                color='#8C57FF'
+                loading={loading}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.firstAidCases || 'First Aid Cases'}
+                value={data.firstAidCases ?? 0}
+                icon='ri-medicine-bottle-line'
+                color='#28C76F'
+                loading={loading}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.medicalTreatment || 'Medical Treatment'}
+                value={data.medicalTreatmentCases ?? 0}
+                icon='ri-stethoscope-line'
+                color='#00CFE8'
+                loading={loading}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <StatCard
+                label={dictionary['module_3']?.incidents?.injuries?.employee || 'Employee'}
+                value={data.employeeInjuries ?? 0}
+                icon='ri-team-line'
+                color='#FEB019'
+                loading={loading}
+                subtitle={`${dictionary['module_3']?.incidents?.injuries?.nonEmployee || 'Non-Employee'}: ${data.nonEmployeeInjuries ?? 0}`}
+              />
+            </Grid>
+          </Grid>
+
+          {/* Injury Charts Row */}
+          <Grid container spacing={4} sx={{ mb: 6 }}>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                <CardHeader title={dictionary['module_3']?.incidents?.injuries?.byHealthStatus || 'Injuries by Health Status'} sx={{ pb: 0 }} />
+                <CardContent>
+                  {loading ? (
+                    <ChartSkeleton />
+                  ) : healthStatusSeries.length > 0 ? (
+                    <Box sx={{ direction: locale === 'ar' ? 'rtl' : 'ltr' }}>
+                      <ResponsiveContainer width='100%' height={320}>
+                        <PieChart margin={{ top: 0, right: 0, bottom: 32, left: 0 }}>
+                          <Pie data={healthStatusChartData} innerRadius={80} outerRadius={120} dataKey='value' paddingAngle={2}
+                            label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''} ${((percent ?? 0) * 100).toFixed(0)}%`}>
+                            {healthStatusChartData.map((_entry: { name: string; value: number }, idx: number) => (
+                              <Cell key={idx} fill={healthStatusChartColors[idx % healthStatusChartColors.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip formatter={(val: number) => `${val} ${locale === 'ar' ? 'إصابة' : 'injuries'}`} />
+                          <Legend verticalAlign='bottom' align={locale === 'ar' ? 'right' : 'center'} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </Box>
+                  ) : (
+                    <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                      {dictionary?.['shared']?.No_data_available || 'No Data'}
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                <CardHeader title={dictionary['module_3']?.incidents?.injuries?.topTypes || 'Top Injury Types'} sx={{ pb: 0 }} />
+                <CardContent>
+                  {loading ? (
+                    <ChartSkeleton />
+                  ) : topInjuryTypesSeries.length > 0 ? (
+                    <Box sx={{ direction: locale === 'ar' ? 'rtl' : 'ltr' }}>
+                      <ResponsiveContainer width='100%' height={320}>
+                        <BarChart data={topInjuryChartData} margin={{ bottom: 60 }}>
+                          <XAxis dataKey='name' tick={{ fontSize: 11 }} angle={-45} textAnchor='end' />
+                          <YAxis />
+                          <Tooltip />
+                          <Bar dataKey='value' radius={[4, 4, 0, 0]}>
+                            {topInjuryChartData.map((_entry: { name: string; value: number }, idx: number) => (
+                              <Cell key={idx} fill={topInjuryChartColors[idx % topInjuryChartColors.length]} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </Box>
+                  ) : (
+                    <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                      {dictionary?.['shared']?.No_data_available || 'No Data'}
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
+                <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
+                  <CardContent sx={{ height: '100%' }}>
+                    <KPIMetric
+                      label={dictionary['module_3']?.incidents?.injuries?.avgPerIncident || 'Avg. Injuries/Incident'}
+                      value={String(data.averageInjuriesPerIncident?.toFixed(2) ?? 0)}
+                      loading={loading}
+                      color={theme.palette.primary.main}
+                    />
+                  </CardContent>
+                </Card>
+                <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', flex: 1 }}>
+                  <CardContent sx={{ height: '100%' }}>
+                    <KPIMetric
+                      label={dictionary['module_3']?.incidents?.injuries?.seriousRate || 'Serious Injury Rate'}
+                      value={`${data.seriousInjuryRate?.toFixed(1) ?? 0}%`}
+                      loading={loading}
+                      color={theme.palette.error.main}
+                    />
+                  </CardContent>
+                </Card>
+              </Box>
+            </Grid>
+          </Grid>
+
+          {/* Horizontal Bar: First Aid Type */}
+          <Grid container spacing={4} sx={{ mb: 6 }}>
+            <Grid size={{ xs: 12 }}>
+              <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+                <CardHeader title={dictionary['module_3']?.incidents?.injuries?.byFirstAidType || 'Injuries by First Aid Type'} />
+                <CardContent>
+                  {loading ? (
+                    <ChartSkeleton height={300} />
+                  ) : firstAidTypeSeries.length > 0 ? (
+                    <Box sx={{ direction: locale === 'ar' ? 'rtl' : 'ltr' }}>
+                      <ResponsiveContainer width='100%' height={Math.max(200, firstAidChartData.length * 42)}>
+                        <BarChart data={firstAidChartData} layout='vertical' margin={locale === 'ar' ? { right: 120, left: 40 } : { left: 120, right: 40 }}>
+                          <XAxis type='number' hide reversed={locale === 'ar'} />
+                          <YAxis type='category' dataKey='name' width={160} tick={{ fontSize: 12 }} orientation={locale === 'ar' ? 'right' : 'left'} />
+                          <Tooltip />
+                          <Bar dataKey='value' radius={[0, 4, 4, 0]}>
+                            {firstAidChartData.map((_entry: { name: string; value: number }, idx: number) => (
+                              <Cell key={idx} fill={firstAidChartColors[idx % firstAidChartColors.length]} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </Box>
+                  ) : (
+                    <Box sx={{ textAlign: 'center', py: 10, color: 'text.disabled' }}>
+                      {dictionary?.['shared']?.No_data_available || 'No Data'}
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+
+          {/* Horizontal Bar: Body Area */}
+          {bodyAreaSeries.length > 0 && (
+            <Grid container spacing={4} sx={{ mb: 6 }}>
+              <Grid size={{ xs: 12 }}>
+                <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+                  <CardHeader title={dictionary['module_3']?.incidents?.injuries?.byBodyArea || 'Injuries by Body Area'} />
+                  <CardContent>
+                    {loading ? (
+                      <ChartSkeleton height={300} />
+                    ) : (
+                      <Box sx={{ direction: locale === 'ar' ? 'rtl' : 'ltr' }}>
+                        <ResponsiveContainer width='100%' height={Math.max(200, bodyAreaChartData.length * 36)}>
+                          <BarChart data={bodyAreaChartData} layout='vertical' margin={locale === 'ar' ? { right: 140, left: 40 } : { left: 140, right: 40 }}>
+                            <XAxis type='number' hide reversed={locale === 'ar'} />
+                            <YAxis type='category' dataKey='name' width={180} tick={{ fontSize: 11 }} orientation={locale === 'ar' ? 'right' : 'left'} />
+                            <Tooltip />
+                            <Bar dataKey='value' radius={[0, 4, 4, 0]}>
+                              {bodyAreaChartData.map((_entry: { name: string; value: number }, idx: number) => (
+                                <Cell key={idx} fill={bodyAreaChartColors[idx % bodyAreaChartColors.length]} />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </Box>
+                    )}
+                  </CardContent>
+                </Card>
+              </Grid>
+            </Grid>
+          )}
+        </Box>
+      )}
     </Box>
   )
 }

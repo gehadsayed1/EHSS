@@ -122,3 +122,30 @@ npm run clear        # rm -rf node_modules .next
 - The env file has `DATABASE_URL` pointing to a remote SSMS endpoint, but Prisma uses SQLite locally — these serve different purposes.
 - `resolutions` and `overrides` in package.json pin React 19.2.1, ESLint 8.57.1 — do not change these without testing.
 - The next.config.ts has a catch-all redirect for unmatched paths (excluding `/ar|en|front-pages|images|api|favicon.ico`) — they redirect to `/ar/:path*`.
+
+## Session Summary — Incident Dashboard Recharts Migration
+
+### Goal
+Replace 4 injury ApexCharts charts with Recharts to eliminate a persistent vendor-code runtime error (`Cannot read properties of null (reading '1')` at `new Promise` in ApexCharts 3.49 internals).
+
+### Done
+- Added dictionary entries for body area, first aid type, health status, and injury type labels (bi-directional Arabic↔English) in en.json/ar.json under `module_3.incidents.injuries.*`
+- Created `getLocalizedLabel(key, category)` helper with dictionary fallback
+- Added `safeNum(v)` helper (filters NaN/Infinity/null)
+- Migrated 4 charts from ApexCharts to Recharts in both `IncidentDashboardView.tsx` and `IncidentDashboardView_clean.tsx`:
+  - Health status donut → Recharts `PieChart` + `Pie` + `Cell`
+  - Top injury types vertical bar → Recharts `BarChart` with angled X-axis labels
+  - First aid type horizontal bar → Recharts `BarChart layout='vertical'`
+  - Body area horizontal bar → Recharts `BarChart layout='vertical'`
+- Aliased Recharts `Tooltip` as `RechartsTooltip` to avoid name clash with MUI `Tooltip`
+- Both files pass ESLint (0 errors, only 4 pre-existing warnings)
+
+### Key Decision
+- Recharts was chosen over fixing ApexCharts because the error originates from vendor chunk internals (ApexCharts 3.49.0 + React 19 + Turbopack), not from our formatter or data code
+
+### Relevant Files
+- `src/views/smss/module3/dashboard/IncidentDashboardView.tsx` — main dashboard (Recharts migrated)
+- `src/views/smss/module3/dashboard/IncidentDashboardView_clean.tsx` — simplified dashboard (Recharts migrated)
+- `src/libs/Recharts.tsx` — recharts re-export barrel (`'use client'` wrapper)
+- `src/data/dictionaries/en.json` / `ar.json` — injury label translations
+- `src/types/incidents/statistics.ts` — type definition with 36 fields

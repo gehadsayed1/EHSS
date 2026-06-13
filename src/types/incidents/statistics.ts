@@ -17,5 +17,21 @@ export type IncidentStatistics = {
   incidentsByStatus: Record<string, number>
   incidentsByCause: Record<string, number>
   incidentsByRootCause: Record<string, number>
+  totalInjuries: number
+  seriousInjuries: number
+  minorInjuries: number
+  firstAidCases: number
+  medicalTreatmentCases: number
+  hospitalizations: number
+  fatalities: number
+  employeeInjuries: number
+  nonEmployeeInjuries: number
+  injuriesByType: Record<string, number>
+  injuriesByBodyArea: Record<string, number>
+  injuriesByHealthStatus: Record<string, number>
+  injuriesByFirstAidType: Record<string, number>
+  topInjuryTypes: Record<string, number>
+  averageInjuriesPerIncident: number
+  seriousInjuryRate: number
 }
 
