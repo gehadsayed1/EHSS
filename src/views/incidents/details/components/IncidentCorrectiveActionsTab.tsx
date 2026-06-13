@@ -261,9 +261,9 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
                           sx={{
                             fontWeight: 600,
                             borderRadius: '6px',
-                            bgcolor: `${getStatusColor(action.status)}22`,
-                            color: getStatusColor(action.status),
-                            border: `1px solid ${getStatusColor(action.status)}44`
+                            bgcolor: `${getStatusColor(action.status ?? 0)}22`,
+                            color: getStatusColor(action.status ?? 0),
+                            border: `1px solid ${getStatusColor(action.status ?? 0)}44`
                           }}
                         />
                       ) : (
