@@ -109,19 +109,16 @@ const getPriorityLocalName = (priorityId: string | number, locale: string, share
   return p ? (locale === 'ar' ? p.nameAr : p.nameEn) : String(priorityId)
 }
 
-const getStatusColor = (status: number) => {
-  const map: Record<number, string> = {
-    0: 'success', // New
-    1: 'success', // Assigned / New
-    2: 'info', // In Progress
-    3: 'primary', // Completed / Waiting Approval
-    4: 'success', // Approved / Done
-    5: 'error', // Rejected / Closed
-    6: 'default'
-  }
-
-  return (map[status] || 'default') as any
+const STATUS_COLORS: Record<number, string> = {
+  0: '#22c55e',
+  1: '#3b82f6',
+  2: '#f59e0b',
+  3: '#8b5cf6',
+  4: '#10b981',
+  5: '#ef4444'
 }
+
+const getStatusColor = (status: number) => STATUS_COLORS[status] || '#6b7280'
 
 const DepartmentPicker = ({
   label,
@@ -596,8 +593,13 @@ const CorrectiveActionsSection = ({ incidentId, investigationTaskId, locale, onE
                     <Chip
                       label={action.statusName}
                       size='small'
-                      color={getStatusColor(action.status)}
-                      sx={{ fontWeight: 600 }}
+                      variant='tonal'
+                      sx={{
+                        fontWeight: 600,
+                        bgcolor: `${getStatusColor(action.status)}22`,
+                        color: getStatusColor(action.status),
+                        border: `1px solid ${getStatusColor(action.status)}44`
+                      }}
                     />
                   </td>
                   <td style={{ ...cellStyle, textAlign: 'center' }}>

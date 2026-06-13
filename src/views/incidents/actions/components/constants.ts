@@ -6,13 +6,12 @@ export const PRIORITIES = [
 ]
 
 export const CAPA_STATUSES = [
-  { id: 0, nameEn: 'New', nameAr: 'جديد' },
-  { id: 1, nameEn: 'Assigned', nameAr: 'مسند' },
-  { id: 2, nameEn: 'In Progress', nameAr: 'قيد التنفيذ' },
-  { id: 3, nameEn: 'Waiting Approval', nameAr: 'انتظار الموافقة' },
-  { id: 4, nameEn: 'Approved', nameAr: 'تمت الموافقة' },
-  { id: 5, nameEn: 'Rejected', nameAr: 'مرفوض' },
-  { id: 6, nameEn: 'Closed', nameAr: 'مغلق' }
+  { id: 0, nameEn: 'New', nameAr: 'جديدة', color: '#22c55e' },
+  { id: 1, nameEn: 'Assigned', nameAr: 'مسندة', color: '#3b82f6' },
+  { id: 2, nameEn: 'In Progress', nameAr: 'قيد التنفيذ', color: '#f59e0b' },
+  { id: 3, nameEn: 'Waiting Approval', nameAr: 'بانتظار الموافقة', color: '#8b5cf6' },
+  { id: 4, nameEn: 'Completed', nameAr: 'منجزة', color: '#10b981' },
+  { id: 5, nameEn: 'Rejected', nameAr: 'مرفوضة', color: '#ef4444' }
 ]
 
 export const ACTION_TYPES = [
@@ -34,18 +33,13 @@ export const getPriorityLocalName = (priorityId: string | number, locale: string
   return p ? (locale === 'ar' ? p.nameAr : p.nameEn) : String(priorityId)
 }
 
-export const getStatusColor = (status: number) => {
-  const map: Record<number, string> = {
-    0: 'success',
-    1: 'success',
-    2: 'info',
-    3: 'primary',
-    4: 'success',
-    5: 'error',
-    6: 'default'
-  }
+export const getStatusColor = (status: number): string =>
+  CAPA_STATUSES.find(s => s.id === status)?.color || '#6b7280'
 
-  return (map[status] || 'default') as any
+export const getStatusLocalName = (statusId: number | string, locale: string) => {
+  const s = CAPA_STATUSES.find(c => c.id === Number(statusId))
+
+  return s ? (locale === 'ar' ? s.nameAr : s.nameEn) : String(statusId)
 }
 
 export const makeFieldSx = (active: boolean) => ({

@@ -97,7 +97,7 @@ export default function CorrectiveActionsTable({
         scrollbarWidth: 'thin',
         scrollbarColor: 'var(--mui-palette-divider) transparent'
       }}>
-        <Table sx={{ minWidth: 1200 }}>
+        <Table sx={{ minWidth: 1400 }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap', position: 'sticky', left: 0, zIndex: 2, bgcolor: 'customColors.tableHeaderBg' }}>{shared.ActionNumber || 'Action #'}</TableCell>
@@ -105,7 +105,8 @@ export default function CorrectiveActionsTable({
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.InvestigationNumber || 'Investigation #'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Title || 'Description'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.ActionType || 'Type'}</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.AssignedTo || 'Assigned To'}</TableCell>
+              <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.AssignedTo || 'Assigned User'}</TableCell>
+              <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.AssignedDepartment || 'Assigned Department'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.DueDate || 'Due Date'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Priority === 'PRIORITY' ? locale === 'ar' ? 'الأولوية' : 'Priority' : shared.Priority || 'Priority'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Status || 'Status'}</TableCell>
@@ -141,14 +142,14 @@ export default function CorrectiveActionsTable({
                   </Typography>
                 </TableCell>
                 <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                    <Typography variant='body2' fontWeight={600} sx={{ lineHeight: 1.3 }}>
-                      {action.assignmentType === 'User' ? action.assignedToUserName : action.assignedToDepartmentName || '-'}
-                    </Typography>
-                    <Typography variant='caption' color='text.disabled' sx={{ fontSize: '0.7rem' }}>
-                      {action.assignmentType}
-                    </Typography>
-                  </Box>
+                  <Typography variant='body2' fontWeight={600} sx={{ lineHeight: 1.3 }}>
+                    {action.assignedToUserName || '-'}
+                  </Typography>
+                </TableCell>
+                <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                  <Typography variant='body2' fontWeight={600} sx={{ lineHeight: 1.3 }}>
+                    {action.assignedToDepartmentName || '-'}
+                  </Typography>
                 </TableCell>
                 <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -176,9 +177,14 @@ export default function CorrectiveActionsTable({
                   <Chip
                     label={action.statusName}
                     size='small'
-                    color={getStatusColor(action.status)}
                     variant='tonal'
-                    sx={{ fontWeight: 600, borderRadius: '6px' }}
+                    sx={{
+                      fontWeight: 600,
+                      borderRadius: '6px',
+                      bgcolor: `${getStatusColor(action.status)}22`,
+                      color: getStatusColor(action.status),
+                      border: `1px solid ${getStatusColor(action.status)}44`
+                    }}
                   />
                 </TableCell>
                 <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper' }} align='center' onClick={e => e.stopPropagation()}>

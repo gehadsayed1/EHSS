@@ -40,6 +40,7 @@ import {
 } from '@/services/incident'
 import BilingualField from '@/components/form/BilingualField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { getStatusColor } from '@/views/incidents/actions/components/constants'
 
 const PRIORITIES = [
   { id: 0, nameEn: 'High', nameAr: 'عالية', color: 'error' as const },
@@ -54,6 +55,8 @@ type CAItem = {
   descriptionAr?: string
   dueDate?: string
   priority?: number
+  status?: number
+  statusName?: string
   [key: string]: any
 }
 
@@ -193,13 +196,16 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
           scrollbarWidth: 'thin',
           scrollbarColor: 'var(--mui-palette-divider) transparent'
         }}>
-          <Table sx={{ minWidth: 700 }}>
+          <Table sx={{ minWidth: 900 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
                 <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.ActionNumber || 'Action #'}</TableCell>
                 <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Title || 'Description'}</TableCell>
                 <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Priority || 'Priority'}</TableCell>
                 <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.DueDate || 'Due Date'}</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.AssignedTo || 'Assigned User'}</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.AssignedDepartment || 'Assigned Department'}</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Status || 'Status'}</TableCell>
                 <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap', width: 100, textAlign: 'center' }} align='center'>{shared.Actions || 'Actions'}</TableCell>
               </TableRow>
             </TableHead>
@@ -235,6 +241,34 @@ const IncidentCorrectiveActionsTab = ({ incidentId }: Props) => {
                       <Typography variant='body2' color='text.secondary'>
                         {action.dueDate ? new Date(action.dueDate).toLocaleDateString(isArabic ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
                       </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                      <Typography variant='body2' fontWeight={600}>
+                        {action.assignedToUserName || '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                      <Typography variant='body2' fontWeight={600}>
+                        {action.assignedToDepartmentName || '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
+                      {action.statusName ? (
+                        <Chip
+                          label={action.statusName}
+                          size='small'
+                          variant='tonal'
+                          sx={{
+                            fontWeight: 600,
+                            borderRadius: '6px',
+                            bgcolor: `${getStatusColor(action.status)}22`,
+                            color: getStatusColor(action.status),
+                            border: `1px solid ${getStatusColor(action.status)}44`
+                          }}
+                        />
+                      ) : (
+                        <Typography variant='caption' color='text.disabled'>—</Typography>
+                      )}
                     </TableCell>
                     <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }} align='center'>
                       <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
