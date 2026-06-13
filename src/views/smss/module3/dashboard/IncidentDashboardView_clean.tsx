@@ -750,7 +750,7 @@ const IncidentDashboardView = () => {
                     <Box sx={{ direction: locale === 'ar' ? 'rtl' : 'ltr' }}>
                       <ResponsiveContainer width='100%' height={Math.max(200, firstAidChartData.length * 42)}>
                         <BarChart data={firstAidChartData} layout='vertical' margin={locale === 'ar' ? { right: 120, left: 40 } : { left: 120, right: 40 }}>
-                          <XAxis type='number' hide />
+                          <XAxis type='number' hide reversed={locale === 'ar'} />
                           <YAxis type='category' dataKey='name' width={160} tick={{ fontSize: 12 }} orientation={locale === 'ar' ? 'right' : 'left'} />
                           <Tooltip />
                           <Bar dataKey='value' radius={[0, 4, 4, 0]}>
@@ -784,7 +784,7 @@ const IncidentDashboardView = () => {
                       <Box sx={{ direction: locale === 'ar' ? 'rtl' : 'ltr' }}>
                         <ResponsiveContainer width='100%' height={Math.max(200, bodyAreaChartData.length * 36)}>
                           <BarChart data={bodyAreaChartData} layout='vertical' margin={locale === 'ar' ? { right: 140, left: 40 } : { left: 140, right: 40 }}>
-                            <XAxis type='number' hide />
+                            <XAxis type='number' hide reversed={locale === 'ar'} />
                             <YAxis type='category' dataKey='name' width={180} tick={{ fontSize: 11 }} orientation={locale === 'ar' ? 'right' : 'left'} />
                             <Tooltip />
                             <Bar dataKey='value' radius={[0, 4, 4, 0]}>
