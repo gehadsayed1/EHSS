@@ -389,7 +389,7 @@ const IncidentDashboardView = () => {
 
     const dict = dictionary['module_3']?.incidents?.injuries?.[category]
 
-    if (dict && dict[k]) return dict[k]
+    if (dict && (dict as Record<string, string>)[k]) return (dict as Record<string, string>)[k]
 
     return k
   }
@@ -882,9 +882,9 @@ const IncidentDashboardView = () => {
                   ) : healthStatusSeries.length > 0 ? (
                     <Box sx={{ direction: locale === 'ar' ? 'rtl' : 'ltr' }}>
                       <ResponsiveContainer width='100%' height={320}>
-                        <PieChart margin={{ bottom: 32 }}>
+                        <PieChart margin={{ top: 0, right: 0, bottom: 32, left: 0 }}>
                           <Pie data={healthStatusChartData} innerRadius={80} outerRadius={120} dataKey='value' paddingAngle={2}
-                            label={({ name, percent }: { name: string; percent: number }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                            label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''} ${((percent ?? 0) * 100).toFixed(0)}%`}>
                             {healthStatusChartData.map((_entry: { name: string; value: number }, idx: number) => (
                               <Cell key={idx} fill={healthStatusChartColors[idx % healthStatusChartColors.length]} />
                             ))}
