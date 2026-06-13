@@ -3,6 +3,8 @@ export type CorrectiveAction = {
   actionNumber: string
   investigationTaskId: string | null
   incidentNumber?: string
+  incidentId?: string | null
+  investigationNumber?: string | null
   description: string
   descriptionAr: string
   actionType: number

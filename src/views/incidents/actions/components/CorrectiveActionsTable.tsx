@@ -97,10 +97,12 @@ export default function CorrectiveActionsTable({
         scrollbarWidth: 'thin',
         scrollbarColor: 'var(--mui-palette-divider) transparent'
       }}>
-        <Table sx={{ minWidth: 950 }}>
+        <Table sx={{ minWidth: 1200 }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap', position: 'sticky', left: 0, zIndex: 2, bgcolor: 'customColors.tableHeaderBg' }}>{shared.ActionNumber || 'Action #'}</TableCell>
+              <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.IncidentNumber || 'Incident #'}</TableCell>
+              <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.InvestigationNumber || 'Investigation #'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.Title || 'Description'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.ActionType || 'Type'}</TableCell>
               <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: 0.7, color: 'text.secondary', py: 1.5, px: 2, whiteSpace: 'nowrap' }}>{shared.AssignedTo || 'Assigned To'}</TableCell>
@@ -116,6 +118,16 @@ export default function CorrectiveActionsTable({
                 <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper' }}>
                   <Typography variant='body2' fontWeight={700} color='primary.main' sx={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
                     {action.actionNumber}
+                  </Typography>
+                </TableCell>
+                <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                  <Typography variant='body2' fontWeight={600} sx={{ fontFamily: 'monospace' }}>
+                    {action.incidentNumber || '-'}
+                  </Typography>
+                </TableCell>
+                <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                  <Typography variant='body2' fontWeight={600} sx={{ fontFamily: 'monospace' }}>
+                    {action.investigationNumber || '-'}
                   </Typography>
                 </TableCell>
                 <TableCell sx={{ py: 2, px: 2, verticalAlign: 'top' }}>
