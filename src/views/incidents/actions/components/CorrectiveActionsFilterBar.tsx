@@ -2,7 +2,7 @@
 
 import { Box, TextField, InputAdornment, IconButton, FormControl, Select, MenuItem, Tooltip, Typography } from '@mui/material'
 
-import { CAPA_STATUSES, makeFieldSx, INPUT_HEIGHT } from './constants'
+import { CAPA_STATUSES, makeFieldSx, INPUT_HEIGHT, getStatusLocalName } from './constants'
 
 export default function CorrectiveActionsFilterBar({
   searchValue,
@@ -63,7 +63,7 @@ export default function CorrectiveActionsFilterBar({
             >
               <MenuItem value='all'>{shared.All || 'All Statuses'}</MenuItem>
               {CAPA_STATUSES.map(status => (
-                <MenuItem key={status.id} value={status.id}>{locale === 'ar' ? status.nameAr : status.nameEn}</MenuItem>
+                <MenuItem key={status.id} value={status.id}>{getStatusLocalName(status.id, locale)}</MenuItem>
               ))}
             </Select>
           </FormControl>
