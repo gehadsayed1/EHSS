@@ -278,3 +278,43 @@ export interface CompleteAuditFindingModel {
   notesAr?: string
   attachments?: string[]
 }
+
+export interface AuditStatisticsParams {
+  from?: string
+  to?: string
+}
+
+export interface AuditStatisticsResponse {
+  totalAudits: number
+  openAudits: number
+  inProgressAudits: number
+  pendingAudits: number
+  closedAudits: number
+  totalFindings: number
+  openFindings: number
+  inProgressFindings: number
+  completedFindings: number
+  approvedFindings: number
+  rejectedFindings: number
+  overdueFindings: number
+  auditsByType: Record<string, number>
+  auditsByStatus: Record<string, number>
+  findingsByType: Record<string, number>
+  findingsByStatus: Record<string, number>
+  averageClosureDays: number
+  closureRate: number
+  overdueRate: number
+  completionRate: number
+  highPriorityOverdue: number
+  findingsByDepartment: Record<string, number>
+  findingsByAssignee: Record<string, number>
+  monthlyAudits: Record<string, number>
+  monthlyFindings: Record<string, number>
+  topDepartmentsByFindings: Record<string, number>
+  [key: string]: unknown
+}
+
+export interface AuditStatisticsApiResponse {
+  success: boolean
+  data: AuditStatisticsResponse
+}

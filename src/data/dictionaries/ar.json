@@ -145,6 +145,7 @@
       "my-audit-findings": "ملاحظاتي",
       "audit-findings": "ملاحظات التدقيق",
       "audit-settings": "أنواع المراجعة",
+      "audit-statistics": "إحصائيات التدقيق",
       "ehs_management": "السلامة البيئية والصحة المهنية",
       "environmental-cases-list": "الحالات البيئية والمهنية",
       "environmental-templates": "قوالب الحالات",
@@ -8058,6 +8059,52 @@
       "notesPlaceholder": "أدخل الملاحظات...",
       "signatureRequired": "التوقيع الرقمي",
       "confirmCompletion": "إرسال"
+    },
+    "statistics": {
+      "title": "إحصائيات التدقيق",
+      "subtitle": "مراقبة وتحليل أداء التدقيق",
+      "loadFailed": "فشل في تحميل الإحصائيات",
+      "filters": {
+        "from": "من تاريخ",
+        "to": "إلى تاريخ"
+      },
+      "actions": {
+        "apply": "تطبيق الفلاتر"
+      },
+      "cards": {
+        "total": "إجمالي التدقيقات",
+        "open": "التدقيقات المفتوحة",
+        "inProgress": "قيد التنفيذ",
+        "findings": "إجمالي الملاحظات",
+        "closed": "التدقيقات المغلقة",
+        "audits": "تدقيق"
+      },
+      "statuses": {
+        "open": "مفتوح",
+        "inProgress": "قيد التنفيذ",
+        "closed": "مغلق"
+      },
+      "statusBreakdown": "توزيع حالات التدقيق",
+      "findingsOverview": "نظرة عامة على الملاحظات",
+      "findings": {
+        "approved": "معتمد",
+        "approvedText": "الملاحظات المعتمدة",
+        "totalText": "من أصل",
+        "total": "إجمالي الملاحظات"
+      },
+      "rates": {
+        "completion": "معدل الإكمال",
+        "closure": "معدل الإغلاق",
+        "avgClosureDays": "متوسط أيام الإغلاق"
+      },
+      "charts": {
+        "monthlyTrends": "الاتجاهات الشهرية",
+        "auditsByStatus": "التدقيقات حسب الحالة",
+        "findingsByStatus": "الملاحظات حسب الحالة",
+        "auditsByType": "التدقيقات حسب النوع",
+        "findingsByType": "الملاحظات حسب النوع",
+        "findingsByDepartment": "الملاحظات حسب القسم"
+      }
     }
   },
   "audit": {
