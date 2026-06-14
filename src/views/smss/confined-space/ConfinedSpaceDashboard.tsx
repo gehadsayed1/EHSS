@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -9,8 +10,10 @@ import Grid from '@mui/material/Grid'
 import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
+
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { ConfinedSpaceStatistics } from '@/services/operations-safety-services/confinedSpace'
+import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 
 const ProgressRow = ({
   label,
@@ -50,6 +53,7 @@ const ProgressRow = ({
 }
 
 const ConfinedSpaceDashboard = () => {
+  const t = useConfinedSpaceTranslations()
   const [data, setData] = useState<ConfinedSpaceStatistics | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -84,10 +88,10 @@ const ConfinedSpaceDashboard = () => {
           </Box>
           <Box>
             <Typography variant='h4' fontWeight={800}>
-              Confined Space Management
+              {t.dashboard.title}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              Permit tracking and entry management overview
+              {t.dashboard.subtitle}
             </Typography>
           </Box>
         </Box>
@@ -95,10 +99,10 @@ const ConfinedSpaceDashboard = () => {
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: 'Total Permits', value: data?.totalPermits ?? 0, icon: 'ri-door-open-line', color: '#FEB019' },
-          { label: 'Active Permits', value: data?.activePermits ?? 0, icon: 'ri-play-circle-line', color: '#008FFB' },
-          { label: 'In Progress', value: data?.inProgressPermits ?? 0, icon: 'ri-time-line', color: '#775DD0' },
-          { label: 'Completed', value: data?.completedPermits ?? 0, icon: 'ri-check-double-line', color: '#00E396' }
+          { label: t.dashboard.totalPermits, value: data?.totalPermits ?? 0, icon: 'ri-door-open-line', color: '#FEB019' },
+          { label: t.dashboard.activePermits, value: data?.activePermits ?? 0, icon: 'ri-play-circle-line', color: '#008FFB' },
+          { label: t.dashboard.inProgress, value: data?.inProgressPermits ?? 0, icon: 'ri-time-line', color: '#775DD0' },
+          { label: t.dashboard.completed, value: data?.completedPermits ?? 0, icon: 'ri-check-double-line', color: '#00E396' }
         ].map(card => (
           <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
             <ModuleStatCard {...card} loading={loading} />
@@ -109,16 +113,16 @@ const ConfinedSpaceDashboard = () => {
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardHeader title='Permit Status Breakdown' />
+            <CardHeader title={t.dashboard.permitStatusBreakdown} />
             <CardContent>
               {loading ? (
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
-                  <ProgressRow label='Draft' value={total - data?.inProgressPermits! - data?.completedPermits! - data?.closedPermits! || 0} total={total} color='#FEB019' />
-                  <ProgressRow label='In Progress' value={data?.inProgressPermits ?? 0} total={total} color='#008FFB' />
-                  <ProgressRow label='Completed' value={data?.completedPermits ?? 0} total={total} color='#00E396' />
-                  <ProgressRow label='Closed' value={data?.closedPermits ?? 0} total={total} color='#775DD0' />
+                  <ProgressRow label={t.dashboard.draft} value={total - data?.inProgressPermits! - data?.completedPermits! - data?.closedPermits! || 0} total={total} color='#FEB019' />
+                  <ProgressRow label={t.dashboard.inProgress} value={data?.inProgressPermits ?? 0} total={total} color='#008FFB' />
+                  <ProgressRow label={t.dashboard.completed} value={data?.completedPermits ?? 0} total={total} color='#00E396' />
+                  <ProgressRow label={t.dashboard.closed} value={data?.closedPermits ?? 0} total={total} color='#775DD0' />
                 </>
               )}
             </CardContent>
@@ -127,20 +131,20 @@ const ConfinedSpaceDashboard = () => {
 
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Worker Summary' />
+            <CardHeader title={t.dashboard.workerSummary} />
             <CardContent>
               {loading ? (
                 [1, 2, 3].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
-                  <ProgressRow label='Total Workers' value={data?.totalWorkers ?? 0} total={data?.totalWorkers || 1} color='#008FFB' />
-                  <ProgressRow label='Acknowledged' value={data?.workersAcknowledged ?? 0} total={data?.totalWorkers || 1} color='#FEB019' />
-                  <ProgressRow label='Completed' value={data?.workersCompleted ?? 0} total={data?.totalWorkers || 1} color='#00E396' />
+                  <ProgressRow label={t.dashboard.totalWorkers} value={data?.totalWorkers ?? 0} total={data?.totalWorkers || 1} color='#008FFB' />
+                  <ProgressRow label={t.dashboard.acknowledged} value={data?.workersAcknowledged ?? 0} total={data?.totalWorkers || 1} color='#FEB019' />
+                  <ProgressRow label={t.dashboard.workersCompleted} value={data?.workersCompleted ?? 0} total={data?.totalWorkers || 1} color='#00E396' />
                   <Box sx={{ textAlign: 'center', mt: 3 }}>
                     <Typography variant='h3' fontWeight={800} color={data?.completionRate && data.completionRate >= 80 ? '#00E396' : '#FEB019'}>
-                      {data?.completionRate ?? 0}%
+                      {Math.round(data?.completionRate ?? 0)}%
                     </Typography>
-                    <Typography variant='body2' color='text.secondary'>Completion Rate</Typography>
+                    <Typography variant='body2' color='text.secondary'>{t.dashboard.completionRate}</Typography>
                   </Box>
                 </>
               )}

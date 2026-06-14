@@ -9048,6 +9048,23 @@
         "conditionNumber": "شرط #"
       }
     },
+    "dashboard": {
+      "title": "لوحة الأماكن المغلقة",
+      "subtitle": "نظرة عامة على تصاريح الأماكن المغلقة وحالة العمال",
+      "totalPermits": "إجمالي التصاريح",
+      "activePermits": "التصاريح النشطة",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "permitStatusBreakdown": "توزيع حالة التصريح",
+      "draft": "مسودة",
+      "closed": "مغلق",
+      "workerSummary": "ملخص العمال",
+      "totalWorkers": "إجمالي العمال",
+      "acknowledged": "تم الإقرار",
+      "workersCompleted": "مكتمل",
+      "completionRate": "معدل الإنجاز"
+    },
+
     "validation": {
       "required": "مطلوب",
       "nameRequired": "الاسم (إنجليزي) مطلوب",

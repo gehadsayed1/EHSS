@@ -294,6 +294,7 @@ const AuditTable = ({
         loadingMessage={(dictionary['shared'] as { Loading?: string })?.Loading || 'Loading...'}
       />
       <TablePagination
+        component='div'
         count={totalCount}
         page={pagination.pageIndex}
         onPageChange={(_, page) => onPageChange(page)}

@@ -149,3 +149,21 @@ Replace 4 injury ApexCharts charts with Recharts to eliminate a persistent vendo
 - `src/libs/Recharts.tsx` — recharts re-export barrel (`'use client'` wrapper)
 - `src/data/dictionaries/en.json` / `ar.json` — injury label translations
 - `src/types/incidents/statistics.ts` — type definition with 36 fields
+
+## Session Summary — Confined Space Dashboard i18n
+
+### Goal
+Convert `ConfinedSpaceDashboard.tsx` from hardcoded English strings to use the `useConfinedSpaceTranslations()` hook, and fix import grouping to satisfy ESLint.
+
+### Done
+- Added `dashboard` section to `ConfinedSpaceTranslations` type with 14 keys (title, subtitle, stat card labels, permit status labels, worker summary labels, completion rate)
+- Added English translations in `en.json` under `confinedSpaceModule.dashboard`
+- Added Arabic translations in `ar.json` under `confinedSpaceModule.dashboard`
+- Updated `ConfinedSpaceDashboard.tsx` to use `t.dashboard.*` references for all UI text
+- Fixed import grouping: added blank lines between `react` import, `@mui/*` imports, and `@/*` internal imports
+
+### Relevant Files
+- `src/types/confined-space-translations.types.ts` — added `dashboard` subsection
+- `src/data/dictionaries/en.json` — added `confinedSpaceModule.dashboard` entries
+- `src/data/dictionaries/ar.json` — added `confinedSpaceModule.dashboard` entries (Arabic)
+- `src/views/smss/confined-space/ConfinedSpaceDashboard.tsx` — migrated to hook-based translations

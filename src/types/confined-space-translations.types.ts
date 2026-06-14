@@ -387,6 +387,23 @@ export interface ConfinedSpaceTranslations {
     }
   }
 
+  dashboard: {
+    title: string
+    subtitle: string
+    totalPermits: string
+    activePermits: string
+    inProgress: string
+    completed: string
+    permitStatusBreakdown: string
+    draft: string
+    closed: string
+    workerSummary: string
+    totalWorkers: string
+    acknowledged: string
+    workersCompleted: string
+    completionRate: string
+  }
+
   validation: {
     required: string
     nameRequired: string

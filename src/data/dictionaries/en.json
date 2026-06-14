@@ -9035,18 +9035,34 @@
       }
     },
     "validation": {
-      "required": "Required",
-      "nameRequired": "Name (EN) is required",
-      "nameArRequired": "Name (AR) is required",
+      "required": "This field is required",
+      "nameRequired": "Permit name is required",
+      "nameArRequired": "Permit name (Arabic) is required",
       "templateRequired": "Template is required",
-      "locationRequired": "Location (EN) is required",
-      "locationArRequired": "Location (AR) is required",
-      "boundariesRequired": "Boundaries (EN) is required",
-      "boundariesArRequired": "Boundaries (AR) is required",
+      "locationRequired": "Location is required",
+      "locationArRequired": "Location (Arabic) is required",
+      "boundariesRequired": "Boundaries are required",
+      "boundariesArRequired": "Boundaries (Arabic) are required",
       "supervisorRequired": "Supervisor is required",
-      "safetySupervisorRequired": "Safety supervisor is required",
+      "safetySupervisorRequired": "Safety Supervisor is required",
       "startDateRequired": "Start date is required",
       "endDateRequired": "End date is required"
+    },
+    "dashboard": {
+      "title": "Confined Space Dashboard",
+      "subtitle": "Overview of confined space permits and worker status",
+      "totalPermits": "Total Permits",
+      "activePermits": "Active Permits",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "permitStatusBreakdown": "Permit Status Breakdown",
+      "draft": "Draft",
+      "closed": "Closed",
+      "workerSummary": "Worker Summary",
+      "totalWorkers": "Total Workers",
+      "acknowledged": "Acknowledged",
+      "workersCompleted": "Completed",
+      "completionRate": "Completion Rate"
     }
   },
   "workPermitModule": {
