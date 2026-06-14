@@ -6,12 +6,13 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 import {
-  Box, Typography, IconButton, Tooltip, Skeleton,
+  Box, Typography, IconButton, Tooltip, Skeleton, Chip,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Paper, Card, Divider, TablePagination
 } from '@mui/material'
 
-import type { TaskListItemDTO } from '@/server/queries/taskQueries'
+import type { TaskListItemDTO, PerformanceRating } from '@/server/queries/taskQueries'
+import { PERFORMANCE_RATING_CONFIG } from '@/server/queries/taskQueries'
 import TaskStatusBadge from './TaskStatusBadge'
 import TaskSourceBadge from './TaskSourceBadge'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
@@ -45,7 +46,8 @@ const TaskTable = ({
     { key: 'source', label: t?.table?.columns?.source ?? 'Source' },
     { key: 'location', label: t?.table?.columns?.location ?? 'Location' },
     { key: 'assignedTo', label: t?.table?.columns?.assignedTo ?? 'Assigned To' },
-    { key: 'status', label: t?.table?.columns?.status ?? 'Status' }
+    { key: 'status', label: t?.table?.columns?.status ?? 'Status' },
+    { key: 'rating', label: t?.table?.columns?.rating ?? 'Rating' }
   ]
 
   return (
@@ -170,6 +172,25 @@ const TaskTable = ({
                   </TableCell>
                   <TableCell sx={{ py: 2, px: 2, minWidth: 110, verticalAlign: 'top' }}>
                     <TaskStatusBadge status={task.status} statusName={task.statusName} size='small' />
+                  </TableCell>
+                  <TableCell sx={{ py: 2, px: 2, minWidth: 130, verticalAlign: 'top' }}>
+                    {task.rating !== null && task.rating !== undefined ? (
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                        <Chip
+                          size='small'
+                          label={task.ratingStars || PERFORMANCE_RATING_CONFIG[task.rating as PerformanceRating]?.stars}
+                          sx={{ fontWeight: 600, borderRadius: '6px', bgcolor: 'info.lighter', fontFamily: 'monospace', fontSize: '0.8rem', alignSelf: 'flex-start' }}
+                        />
+                        {task.approvedByName && (
+                          <Typography variant='caption' color='text.secondary' sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
+                            <i className='ri-user-line' style={{ fontSize: 11 }} />
+                            {task.approvedByName}
+                          </Typography>
+                        )}
+                      </Box>
+                    ) : (
+                      <Typography variant='body2' color='text.disabled'>{'\u2014'}</Typography>
+                    )}
                   </TableCell>
                   <TableCell align='center' sx={{ py: 2, px: 1, width: 100, verticalAlign: 'top', position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }}
                     onClick={e => e.stopPropagation()}>

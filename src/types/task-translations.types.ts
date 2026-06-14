@@ -45,6 +45,7 @@ export interface TaskTranslations {
       location: string
       assignedTo: string
       status: string
+      rating: string
       actions: string
     }
     empty: string
