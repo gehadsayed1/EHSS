@@ -488,6 +488,7 @@ const AuditTemplatesListTable = () => {
       />
 
       <TablePagination
+        component='div'
         rowsPerPageOptions={[5, 10, 25, 50]}
         count={totalCount}
         rowsPerPage={pageSize}
