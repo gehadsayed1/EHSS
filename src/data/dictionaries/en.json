@@ -9499,6 +9499,7 @@
         "location": "Location",
         "assignedTo": "Assigned To",
         "status": "Status",
+        "rating": "Rating",
         "actions": "Actions"
       },
       "empty": "No tasks found"
