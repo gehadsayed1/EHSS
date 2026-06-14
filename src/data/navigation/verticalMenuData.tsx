@@ -127,16 +127,26 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-user-3-line',
               color: MENU_COLORS.indigo,
               permissionKey: 'Users.View'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.lookups_title || 'Lookup Management',
+              icon: 'ri-database-2-line',
+              color: MENU_COLORS.indigo,
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.lookups_list || 'Lookups',
+                  href: '/lookups',
+                  icon: 'ri-list-settings-line',
+                  color: MENU_COLORS.indigo
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.lookups_statistics || 'Lookup Statistics',
+                  href: '/lookups/statistics',
+                  icon: 'ri-bar-chart-2-line',
+                  color: MENU_COLORS.indigo
+                }
+              ]
             }
-
-            // {
-            //   label: (dictionary['navigation'] as any)?.module1_services.roles_permissions || 'Roles & Permissions',
-            //   href: '/master-data-compliance-management/roles-permissions'
-            // },
-            // {
-            //   label: (dictionary['navigation'] as any)?.module1_services.alerts_reminders_system || 'Alerts & Reminders System',
-            //   href: '/master-data-compliance-management/alerts-reminders'
-            // }
           ]
         },
 
@@ -461,13 +471,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           color: MENU_COLORS.red,
           children: [
             {
-              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
-              href: '/incidents/dashboard',
-              exactMatch: true,
-              icon: 'ri-dashboard-line',
-              color: MENU_COLORS.red
-            },
-            {
               label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
               href: '/incidents',
               exactMatch: false,
@@ -481,6 +484,13 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               href: '/incidents/actions',
               icon: 'ri-tools-line',
               color: MENU_COLORS.red
+            },
+            {
+              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
+              href: '/incidents/dashboard',
+              exactMatch: true,
+              icon: 'ri-dashboard-line',
+              color: MENU_COLORS.red
             }
           ]
         },
@@ -491,12 +501,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-building-2-line',
           color: MENU_COLORS.cyan,
           children: [
-            {
-              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
-              href: '/training/dashboard',
-              icon: 'ri-dashboard-line',
-              color: MENU_COLORS.cyan
-            },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
               href: '/training/programs',
@@ -531,6 +535,12 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               color: MENU_COLORS.cyan,
               exactMatch: false,
               activeUrl: '/training/employees'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
+              href: '/training/dashboard',
+              icon: 'ri-dashboard-line',
+              color: MENU_COLORS.cyan
             }
           ]
         },
@@ -711,28 +721,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
             }
           ]
         },
-
-        // Lookups
-        {
-          label: (dictionary['navigation'] as any)?.lookups_title || 'Lookup Management',
-          icon: 'ri-database-2-line',
-          color: MENU_COLORS.grey,
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.lookups_list || 'Lookups',
-              href: '/lookups',
-              icon: 'ri-list-settings-line',
-              color: MENU_COLORS.grey
-            },
-            {
-              label: (dictionary['navigation'] as any)?.lookups_statistics || 'Lookup Statistics',
-              href: '/lookups/statistics',
-              icon: 'ri-bar-chart-2-line',
-              color: MENU_COLORS.grey
-            }
-          ]
-        },
-
         // Audit Logs
         {
           label: (dictionary['navigation'] as any)?.auditLogs_title || 'Audit Logs',
