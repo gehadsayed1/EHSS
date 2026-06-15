@@ -429,7 +429,18 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           ]
         },
 
-
+        // Admin & Monitoring
+        {
+          label: (dictionary['navigation'] as any)?.admin_title || 'Admin & Monitoring',
+          icon: 'ri-shield-keyhole-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',
+              href: '/admin-tasks',
+              icon: 'ri-task-line'
+            }
+          ]
+        }
       ]
     }
 

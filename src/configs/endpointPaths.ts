@@ -919,6 +919,23 @@ export const ENDPOINT_PATHS = {
     }
   },
 
+  // ── Tasks (Unified Read-Only) ──────────────────────────────────────────────
+  // SOURCE OF TRUTH for all /Tasks/* endpoints (plural, unified queries).
+  // These are GET-only, cross-module aggregated task views for admin tracking.
+  tasks: {
+    /** GET /Tasks — paginated unified list with rich filters */
+    list: '/Tasks',
+
+    /** GET /Tasks/user/{userId} — paginated tasks for a specific user */
+    userList: (userId: string) => `/Tasks/user/${userId}`,
+
+    /** GET /Tasks/department/{departmentId} — paginated tasks for a department */
+    departmentList: (departmentId: string) => `/Tasks/department/${departmentId}`,
+
+    /** GET /Tasks/summary — aggregated summary statistics */
+    summary: '/Tasks/summary'
+  },
+
   // ── Observation ──────────────────────────────────────────────────────────
   // SOURCE OF TRUTH for all /Observation/* endpoints.
   observation: {

@@ -267,7 +267,9 @@
     "spi_ltifr": "معدل التكرار (LTIFR)",
     "spi_accidentCostRate": "معدل تكلفة الحوادث",
     "niosh_title": "تحليل الرفع NIOSH",
-    "niosh_list": "تحليلات الرفع"
+    "niosh_list": "تحليلات الرفع",
+    "admin_title": "الإدارة والمراقبة",
+    "admin_tasks_title": "تتبع المهام"
   },
   "register": {
     "title": "سجل للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",
@@ -9728,6 +9730,19 @@
       "descriptionRequired": "الوصف مطلوب",
       "signatureRequired": "التوقيع مطلوب",
       "assignedToRequired": "المسند إليه مطلوب"
+    }
+  },
+  "adminTasks": {
+    "list": {
+      "title": "تتبع المهام",
+      "subtitle": "مراقبة وتتبع المهام عبر جميع الوحدات"
+    },
+    "summary": {
+      "total": "الإجمالي",
+      "open": "مفتوح",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "overdue": "متأخر"
     }
   }
 }

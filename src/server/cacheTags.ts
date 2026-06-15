@@ -388,5 +388,8 @@ export const CACHE_TAGS = {
   tasks: 'tasks',
 
   /** Invalidate: update or workflow of a specific task — busts the detail page */
-  taskById: (id: string) => `task-${id}`
+  taskById: (id: string) => `task-${id}`,
+
+  /** Invalidate: /api/Tasks (plural) unified queries — busts all admin task views */
+  unifiedTasks: 'unifiedTasks'
 } as const

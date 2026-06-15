@@ -267,7 +267,9 @@
     "spi_ltifr": "LTIFR",
     "spi_accidentCostRate": "Accident Cost Rate",
     "niosh_title": "NIOSH Lifting Analysis",
-    "niosh_list": "Lifting Analyses"
+    "niosh_list": "Lifting Analyses",
+    "admin_title": "Admin & Monitoring",
+    "admin_tasks_title": "Task Tracking"
   },
   "register": {
     "title": "Sign up to access your dashboard and manage your system easily.",
@@ -444,7 +446,20 @@
     "Cancel": "Cancel",
     "mainPage": "Main page",
     "Search": "Search",
-    "search": {
+  "adminTasks": {
+    "list": {
+      "title": "Task Tracking",
+      "subtitle": "Monitor and track tasks across all modules"
+    },
+    "summary": {
+      "total": "Total",
+      "open": "Open",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "overdue": "Overdue"
+    }
+  },
+  "search": {
       "popularSearches": "Popular Searches",
       "apps": "Apps",
       "pages": "Pages",
