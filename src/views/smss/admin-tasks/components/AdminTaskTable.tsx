@@ -40,8 +40,8 @@ const AdminTaskTable = ({ items, totalCount, page, pageSize, loading, onPageChan
   const sharedDict = (dict as any)?.shared ?? {}
 
   const columns = [
-    { key: 'icon', label: '', width: 40, sticky: true },
-    { key: 'source', label: isAr ? 'المصدر' : 'Source', width: 140 },
+    { key: 'icon', label: '', width: 40, sticky: 'left' as const },
+    { key: 'source', label: isAr ? 'المصدر' : 'Source', width: 140, sticky: 'left' as const },
     { key: 'title', label: isAr ? 'العنوان' : 'Title', width: 200 },
     { key: 'reference', label: isAr ? 'المرجع' : 'Reference', width: 120 },
     { key: 'status', label: isAr ? 'الحالة' : 'Status', width: 120 },
@@ -49,8 +49,19 @@ const AdminTaskTable = ({ items, totalCount, page, pageSize, loading, onPageChan
     { key: 'assignedUser', label: isAr ? 'المسند إليه' : 'Assigned User', width: 150 },
     { key: 'assignedDept', label: isAr ? 'القسم المسند إليه' : 'Assigned Dept', width: 150 },
     { key: 'dueDate', label: isAr ? 'تاريخ الاستحقاق' : 'Due Date', width: 130 },
-    { key: 'location', label: isAr ? 'الموقع' : 'Location', width: 150 }
+    { key: 'location', label: isAr ? 'الموقع' : 'Location', width: 150 },
+    { key: 'actions', label: '', width: 48, sticky: 'right' as const }
   ]
+
+  const stickyLeftOffset = (colIndex: number) => {
+    let offset = 0
+
+    for (let i = 0; i < colIndex; i++) {
+      if (columns[i].sticky === 'left') offset += columns[i].width
+    }
+
+    return offset
+  }
 
   if (loading && items.length === 0) {
     return (
@@ -90,32 +101,48 @@ const AdminTaskTable = ({ items, totalCount, page, pageSize, loading, onPageChan
         <Table sx={{ tableLayout: 'auto', minWidth: 1000 }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'customColors.tableHeaderBg' }}>
-              {columns.map((col, index) => (
-                <TableCell
-                  key={col.key}
-                  sx={{
-                    fontWeight: 700,
-                    fontSize: '0.72rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: 0.7,
-                    color: 'text.secondary',
-                    py: 1.5,
-                    px: 2,
-                    whiteSpace: 'nowrap',
-                    width: col.width || 'auto',
-                    ...(index === 0 && {
-                      position: 'sticky',
-                      left: 0,
-                      zIndex: 2,
-                      bgcolor: 'customColors.tableHeaderBg',
-                      borderRight: '1px solid',
-                      borderColor: 'divider'
-                    })
-                  }}
-                >
-                  {col.label}
-                </TableCell>
-              ))}
+              {columns.map((col, index) => {
+                const stickyStyles: Record<string, any> = {}
+
+                if (col.sticky === 'left') {
+                  stickyStyles.position = 'sticky'
+                  stickyStyles.left = stickyLeftOffset(index)
+                  stickyStyles.zIndex = 3
+                  stickyStyles.bgcolor = 'customColors.tableHeaderBg'
+                }
+
+                if (col.sticky === 'right') {
+                  stickyStyles.position = 'sticky'
+                  stickyStyles.right = 0
+                  stickyStyles.zIndex = 3
+                  stickyStyles.bgcolor = 'customColors.tableHeaderBg'
+                }
+
+                if (col.sticky) {
+                  stickyStyles.borderRight = '1px solid'
+                  stickyStyles.borderColor = 'divider'
+                }
+
+                return (
+                  <TableCell
+                    key={col.key}
+                    sx={{
+                      fontWeight: 700,
+                      fontSize: '0.72rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.7,
+                      color: 'text.secondary',
+                      py: 1.5,
+                      px: 2,
+                      whiteSpace: 'nowrap',
+                      width: col.width || 'auto',
+                      ...stickyStyles
+                    }}
+                  >
+                    {col.label}
+                  </TableCell>
+                )
+              })}
             </TableRow>
           </TableHead>
           <TableBody>

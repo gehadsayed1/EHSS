@@ -9,8 +9,8 @@ import TableRow from '@mui/material/TableRow'
 
 const AdminTaskTableSkeleton = () => {
   const columns = [
-    { width: 40 },
-    { width: 140 },
+    { width: 40, sticky: 'left' as const },
+    { width: 140, sticky: 'left' as const },
     { width: 200 },
     { width: 120 },
     { width: 120 },
@@ -18,8 +18,44 @@ const AdminTaskTableSkeleton = () => {
     { width: 150 },
     { width: 150 },
     { width: 130 },
-    { width: 150 }
+    { width: 150 },
+    { width: 48, sticky: 'right' as const }
   ]
+
+  const stickyLeftOffset = (colIndex: number) => {
+    let offset = 0
+
+    for (let i = 0; i < colIndex; i++) {
+      if (columns[i].sticky === 'left') offset += columns[i].width
+    }
+
+    return offset
+  }
+
+  const getStickySx = (colIndex: number, isHeader: boolean) => {
+    const col = columns[colIndex]
+    const sx: Record<string, any> = {}
+
+    if (col.sticky === 'left') {
+      sx.position = 'sticky'
+      sx.left = stickyLeftOffset(colIndex)
+      sx.zIndex = isHeader ? 3 : 1
+      sx.bgcolor = isHeader ? 'customColors.tableHeaderBg' : 'background.paper'
+      sx.borderRight = '1px solid'
+      sx.borderColor = 'divider'
+    }
+
+    if (col.sticky === 'right') {
+      sx.position = 'sticky'
+      sx.right = 0
+      sx.zIndex = isHeader ? 3 : 1
+      sx.bgcolor = isHeader ? 'customColors.tableHeaderBg' : 'background.paper'
+      sx.borderLeft = '1px solid'
+      sx.borderColor = 'divider'
+    }
+
+    return sx
+  }
 
   return (
     <Table>
@@ -38,14 +74,7 @@ const AdminTaskTableSkeleton = () => {
                 px: 2,
                 whiteSpace: 'nowrap',
                 width: col.width,
-                ...(i === 0 && {
-                  position: 'sticky',
-                  left: 0,
-                  zIndex: 2,
-                  bgcolor: 'customColors.tableHeaderBg',
-                  borderRight: '1px solid',
-                  borderColor: 'divider'
-                })
+                ...getStickySx(i, true)
               }}
             />
           ))}
@@ -60,14 +89,7 @@ const AdminTaskTableSkeleton = () => {
                 sx={{
                   px: 2,
                   py: 1.5,
-                  ...(cellIdx === 0 && {
-                    position: 'sticky',
-                    left: 0,
-                    zIndex: 1,
-                    bgcolor: 'background.paper',
-                    borderRight: '1px solid',
-                    borderColor: 'divider'
-                  })
+                  ...getStickySx(cellIdx, false)
                 }}
               >
                 <Skeleton

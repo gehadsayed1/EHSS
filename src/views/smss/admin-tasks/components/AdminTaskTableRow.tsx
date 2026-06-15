@@ -1,11 +1,15 @@
 'use client'
 
+import { Fragment, useState } from 'react'
+
 import { useRouter } from 'next/navigation'
 
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
+import IconButton from '@mui/material/IconButton'
 import TableCell from '@mui/material/TableCell'
 import TableRow from '@mui/material/TableRow'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 
@@ -20,6 +24,7 @@ import {
 } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
 import { resolveTaskUrl } from '@/views/smss/admin-tasks/utils/resolveTaskUrl'
 import { useSSRSafeDate } from '@/utils/dateFormat'
+import TaskPreviewDialog from './TaskPreviewDialog'
 
 interface Props {
   row: UnifiedTaskItemDTO
@@ -30,6 +35,7 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
   const router = useRouter()
   const theme = useTheme()
   const { formatDate } = useSSRSafeDate()
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   const sourceLabel = isAr ? getSourceTypeLabelAr(row.sourceType) : getSourceTypeLabel(row.sourceType)
   const sourceIcon = getSourceTypeIcon(row.sourceType)
@@ -39,12 +45,14 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
 
   const dueDate = row.dueDate ? new Date(row.dueDate) : null
   const isOverdue = dueDate && dueDate < new Date() && row.status !== 4 && row.status !== 5 && row.status !== 6
+
   const formattedDate = dueDate
     ? formatDate(dueDate, isAr ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
     : '-'
 
   return (
-    <TableRow
+    <>
+      <TableRow
       hover
       sx={{
         cursor: 'pointer',
@@ -53,6 +61,7 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
       }}
       onClick={() => {
         const url = resolveTaskUrl(row, isAr ? 'ar' : 'en')
+
         if (url) router.push(url)
       }}
     >
@@ -82,7 +91,18 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
           <i className={sourceIcon} style={{ fontSize: 16, color: sourceColor }} />
         </Box>
       </TableCell>
-      <TableCell sx={{ px: 2, py: 1.5 }}>
+      <TableCell
+        sx={{
+          position: 'sticky',
+          left: 40,
+          zIndex: 1,
+          bgcolor: 'background.paper',
+          borderRight: '1px solid',
+          borderColor: 'divider',
+          px: 2,
+          py: 1.5
+        }}
+      >
         <Typography variant='body2' fontWeight={600} fontSize='0.8125rem'>
           {sourceLabel}
         </Typography>
@@ -187,7 +207,33 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
           {row.location || '-'}
         </Typography>
       </TableCell>
+      <TableCell
+        sx={{
+          position: 'sticky',
+          right: 0,
+          zIndex: 1,
+          bgcolor: 'background.paper',
+          borderLeft: '1px solid',
+          borderColor: 'divider',
+          px: 1,
+          py: 1.5,
+          width: 48
+        }}
+      >
+        <Tooltip title={isAr ? 'عرض التفاصيل' : 'View details'}>
+          <IconButton
+            size='small'
+            onClick={e => { e.stopPropagation(); setPreviewOpen(true) }}
+            sx={{ color: 'primary.main' }}
+          >
+            <i className='ri-eye-line' style={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+      </TableCell>
     </TableRow>
+
+    <TaskPreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} row={row} isAr={isAr} />
+    </>
   )
 }
 

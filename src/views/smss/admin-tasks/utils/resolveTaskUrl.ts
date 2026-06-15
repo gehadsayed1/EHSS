@@ -34,7 +34,7 @@ const DETAIL_TAB: Partial<Record<number, string>> = {
   3: 'corrective-actions',
   4: 'investigations',
   6: '0',
-  7: 'overview',
+  7: 'requirements',
   8: '0',
   9: '0',
   13: 'overview',
@@ -42,7 +42,7 @@ const DETAIL_TAB: Partial<Record<number, string>> = {
   15: 'ppms',
   16: 'calibrations',
   18: 'overview',
-  19: 'overview',
+  19: 'requirements',
 }
 
 export function resolveTaskUrl(row: UnifiedTaskItemDTO, lang: string): string | null {
