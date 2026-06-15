@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import {
   Box,
   Card,
@@ -75,7 +75,10 @@ const EquipmentDetail = ({
   const [ppms, setPpms] = useState<PPMDTO[]>(initialPpms)
   const [calibrations, setCalibrations] = useState<CalibrationDTO[]>(initialCalibrations)
   const [attachments, setAttachments] = useState<AttachmentDTO[]>(initialAttachments)
-  const [activeTab, setActiveTab] = useState('overview')
+  const searchParams = useSearchParams()
+  const initialTab = searchParams.get('tab')
+  const validTabs = ['overview', 'inspections', 'ppms', 'calibrations', 'attachments']
+  const [activeTab, setActiveTab] = useState(initialTab && validTabs.includes(initialTab) ? initialTab : 'overview')
 
   const [inspectionFormOpen, setInspectionFormOpen] = useState(false)
   const [ppmFormOpen, setPpmFormOpen] = useState(false)

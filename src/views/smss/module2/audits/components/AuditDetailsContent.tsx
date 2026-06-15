@@ -1,10 +1,13 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useParams } from 'next/navigation'
+
+import { useParams, useSearchParams } from 'next/navigation'
+
 import { Box, Card, CardContent, Tab, alpha, useTheme } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { Info, AlertTriangle, Activity, FileText } from 'lucide-react'
+
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import AuditOverview from './AuditOverview'
 import AuditFindingsTab from './AuditFindingsTab'
@@ -12,7 +15,8 @@ import AuditTimelineTab from './AuditTimelineTab'
 import AuditAttachmentsTab from './AuditAttachmentsTab'
 
 const AuditDetailsContent = () => {
-  const [activeTab, setActiveTab] = useState('overview')
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
   const { lang } = useParams()
   const isAr = lang === 'ar'
   const theme = useTheme()

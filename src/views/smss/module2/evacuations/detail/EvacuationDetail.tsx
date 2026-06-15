@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+
 import {
   Box,
   Card,
@@ -242,7 +244,8 @@ const EvacuationDetail = ({
   const t = useEvacuationTranslations()
 
   const [evacuation, setEvacuation] = useState<EvacuationDetailDto>(initialEvacuation)
-  const [activeTab, setActiveTab] = useState('overview')
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
 
   // Start dialog
   const [startDialogOpen, setStartDialogOpen] = useState(false)
@@ -279,6 +282,7 @@ const EvacuationDetail = ({
       const { default: axiosInstance } = await import('@/libs/axios')
       const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
       const res = await axiosInstance.get(ENDPOINT_PATHS.evacuation.byId(evacuation.id))
+
       setEvacuation(res.data)
     } catch {
       // Silent background refresh
@@ -289,12 +293,16 @@ const EvacuationDetail = ({
 
   const handleStart = async () => {
     setStarting(true)
+
     try {
       const result = await startEvacuationAction(evacuation.id, new Date().toISOString())
+
       if (!result.success) {
         showSnackbar(result.error || t.lifecycle.start.failed, 'error')
-        return
+        
+return
       }
+
       setStartDialogOpen(false)
       showSnackbar(t.lifecycle.start.success, 'success')
       await refreshEvacuation()
@@ -308,6 +316,7 @@ const EvacuationDetail = ({
   const handleEnd = async () => {
     setEndError('')
     setEnding(true)
+
     try {
       const result = await endEvacuationAction(evacuation.id, {
         evacuationId: evacuation.id,
@@ -316,10 +325,13 @@ const EvacuationDetail = ({
         hasInjuries: endHasInjuries,
         injuryDetails: endInjuryDetails
       })
+
       if (!result.success) {
         setEndError(result.error || t.lifecycle.end.failed)
-        return
+        
+return
       }
+
       setEndDialogOpen(false)
       showSnackbar(t.lifecycle.end.success, 'success')
       await refreshEvacuation()
@@ -332,17 +344,24 @@ const EvacuationDetail = ({
 
   const handleCancel = async () => {
     setCancelError('')
+
     if (!cancelReason.trim()) {
       setCancelError(t.detail.validation.cancelReasonRequired)
-      return
+      
+return
     }
+
     setCancelling(true)
+
     try {
       const result = await cancelEvacuationAction(evacuation.id, cancelReason)
+
       if (!result.success) {
         setCancelError(result.error || t.lifecycle.cancel.failed)
-        return
+        
+return
       }
+
       setCancelDialogOpen(false)
       showSnackbar(t.lifecycle.cancel.success, 'success')
       await refreshEvacuation()

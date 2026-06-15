@@ -3,7 +3,7 @@
 // React & Next Imports
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
 // MUI Imports
 import type { ButtonProps } from '@mui/material'
@@ -167,7 +167,8 @@ const InspectionDetails = ({
   })
 
   // --- States ---
-  const [activeTab, setActiveTab] = useState('overview')
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
   const [data, setData] = useState<InspectionDataType | null>(null)
   const [loading, setLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false)

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
 import {
   Box, Typography, IconButton, Paper, Tab, Alert, Snackbar
@@ -38,9 +38,10 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
   const t = useTaskTranslations()
+  const searchParams = useSearchParams()
 
   const [task, setTask] = useState<TaskListItemDTO | undefined>(initialTask)
-  const [activeTab, setActiveTab] = useState('0')
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? '0')
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'

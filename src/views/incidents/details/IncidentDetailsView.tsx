@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from 'react'
 
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 
 import {
   CircularProgress,
@@ -80,6 +80,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const [assignModalOpen, setAssignModalOpen] = useState(false)
   const [closeModalOpen, setCloseModalOpen] = useState(false)
 
+  const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState(0)
 
   // Export handlers
@@ -240,10 +241,22 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   }, [incident, dictionary, locale, hasPermission, userPermissionsArray, exportingStates, handleExportPdf, handleSectionExport])
 
   useEffect(() => {
+    const tabFromUrl = searchParams.get('tab')
+
+    if (tabFromUrl && availableTabs.length > 0) {
+      const idx = availableTabs.findIndex(t => t.id === tabFromUrl)
+
+      if (idx >= 0 && idx !== activeTab) {
+        setActiveTab(idx)
+
+        return
+      }
+    }
+
     if (activeTab >= availableTabs.length && availableTabs.length > 0) {
       setActiveTab(0)
     }
-  }, [availableTabs, activeTab])
+  }, [availableTabs, activeTab, searchParams])
 
   const fetchIncident = async (showLoading = true) => {
     try {

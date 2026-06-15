@@ -803,6 +803,20 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           ]
         }
       ]
+    },
+
+    // ── Admin & Monitoring ────────────────────────────────────────────────────
+    {
+      label: (dictionary['navigation'] as any)?.admin_title || 'Admin & Monitoring',
+      isSection: true,
+      children: [
+        {
+          label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',
+          icon: 'ri-task-line',
+          href: '/admin-tasks',
+          color: MENU_COLORS.blue
+        }
+      ]
     }
 
     /* {

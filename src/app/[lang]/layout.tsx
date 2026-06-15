@@ -162,7 +162,10 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['audit-logs/list', 'Activity Logs', 'سجلات النشاط'],
 
   // NIOSH
-  ['niosh', 'NIOSH Analysis', 'تحليل NIOSH']
+  ['niosh', 'NIOSH Analysis', 'تحليل NIOSH'],
+
+  // Admin Tasks
+  ['admin-tasks', 'Task Tracking', 'تتبع المهام']
 ]
 
 const APP_NAME = 'SSMS'

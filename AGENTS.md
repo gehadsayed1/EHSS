@@ -167,3 +167,51 @@ Convert `ConfinedSpaceDashboard.tsx` from hardcoded English strings to use the `
 - `src/data/dictionaries/en.json` — added `confinedSpaceModule.dashboard` entries
 - `src/data/dictionaries/ar.json` — added `confinedSpaceModule.dashboard` entries (Arabic)
 - `src/views/smss/confined-space/ConfinedSpaceDashboard.tsx` — migrated to hook-based translations
+
+## Session Summary — Admin Task Tracking Module
+
+### Goal
+Build a new cross-module admin task tracking dashboard using the new `/api/Tasks` (plural) endpoints, with multi-select filters, summary stats, paginated table, and proper navigation placement.
+
+### New Files Created (11 files)
+- `src/types/unified-task.types.ts` — `UnifiedTaskItemDTO`, `UnifiedTaskListResponse`, `UnifiedTaskSummary`, `UnifiedTaskParams`
+- `src/views/smss/admin-tasks/constants/unifiedTaskConstants.ts` — `UNIFIED_SOURCE_TYPES` (19 types with icons/colors), `UNIFIED_TASK_STATUSES` (9 statuses with MUI colors), sort options, helper functions
+- `src/server/queries/unifiedTaskQueries.ts` — 4 server query functions for `/api/Tasks` endpoints (list, user, department, summary)
+- `src/views/smss/admin-tasks/AdminTaskList.tsx` — Main client page: axios fetch with dynamic filters, integrates summary bar + filters + table
+- `src/views/smss/admin-tasks/components/AdminSummaryBar.tsx` — 5 stat cards (total, open, in-progress, completed, overdue)
+- `src/views/smss/admin-tasks/components/AdminTaskTable.tsx` — Table container with head + pagination, delegates to sub-components
+- `src/views/smss/admin-tasks/components/AdminTaskTableRow.tsx` — Single table row with deep-link navigation to source module
+- `src/views/smss/admin-tasks/components/AdminTaskTableSkeleton.tsx` — Loading skeleton (5 rows)
+- `src/views/smss/admin-tasks/components/AdminTaskTableEmpty.tsx` — Empty state with inbox icon
+- `src/views/smss/admin-tasks/components/AdminTaskFilters.tsx` — Multi-select source type + status filters, sort controls, search input
+- `src/app/[lang]/(modules)/admin-tasks/page.tsx` — SSR route with metadata + dictionary
+- `src/app/[lang]/(modules)/admin-tasks/loading.tsx` — Centered spinner
+- `src/app/[lang]/(modules)/admin-tasks/error.tsx` — Error card with try-again button
+
+### Existing Files Edited (9 files)
+- `.opencode/skills/ehss-api/swagger.json` — replaced with live version containing /api/Tasks endpoints
+- `.opencode/skills/ehss-api/SKILL.md` — added Tasks (plural) section with enum tables
+- `src/configs/endpointPaths.ts` — added `tasks` block (4 endpoints)
+- `src/server/cacheTags.ts` — added `unifiedTasks` cache tag
+- `src/data/navigation/verticalMenuData.tsx` — added "Admin & Monitoring" section with Task Tracking entry
+- `src/data/navigation/horizontalMenuData.tsx` — mirrored navigation entry
+- `src/app/[lang]/layout.tsx` — added `admin-tasks` to ROUTE_TITLES
+- `src/data/dictionaries/en.json` — added `adminTasks` module + navigation labels
+- `src/data/dictionaries/ar.json` — added Arabic translations for admin tasks
+
+### Navigation Placement
+- New "Admin & Monitoring" section at bottom of EHSS Modules (after SPI)
+- Single entry: "Task Tracking" → `/admin-tasks`
+- Route title: `['admin-tasks', 'Task Tracking', 'تتبع المهام']`
+
+### Key Decisions
+- New module entirely separate from existing Task CRUD (which stays under Operations Safety)
+- Cross-module unified view across all 19 source modules (TaskSourceTypes 1-19)
+- Deep-links navigate to source module in same tab via `detailsUrl`
+- `myRole` displayed as a chip (no query filter available)
+- Uses axios client-side fetch (same pattern as TaskDashboard)
+- Component decomposition: table broken into skeleton / empty / row sub-components
+
+### Type Enums (from backend contract)
+- **SourceTypes** (1-19): Inspection, Audit, CorrectiveAction, Investigation, ControlMeasure, SafetyTask, Environmental, ConfinedSpace, Permit, RiskReview, RiskAssessment, JSA, Evacuation, EquipmentInspection, EquipmentPPM, EquipmentCalibration, Hazard, RiskRegister, EnvironmentalCase
+- **Statuses** (0-8): Draft, Open, InProgress, Pending, Completed, Approved, Closed, Overdue, Rejected
