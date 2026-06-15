@@ -11,8 +11,8 @@ export async function fetchUnifiedTasks(params: UnifiedTaskParams = {}): Promise
   const query = buildQuery({
     userId: params.userId,
     departmentId: params.departmentId,
-    sourceTypes: params.sourceTypes?.join(','),
-    statuses: params.statuses?.join(','),
+    sourceTypes: params.sourceTypes,
+    statuses: params.statuses,
     dueDateFrom: params.dueDateFrom,
     dueDateTo: params.dueDateTo,
     searchKeyword: params.searchKeyword,
@@ -29,8 +29,8 @@ export async function fetchUnifiedTasks(params: UnifiedTaskParams = {}): Promise
 
 export async function fetchUnifiedUserTasks(userId: string, params: UnifiedTaskParams = {}): Promise<UnifiedTaskListResponse> {
   const query = buildQuery({
-    sourceTypes: params.sourceTypes?.join(','),
-    statuses: params.statuses?.join(','),
+    sourceTypes: params.sourceTypes,
+    statuses: params.statuses,
     dueDateFrom: params.dueDateFrom,
     dueDateTo: params.dueDateTo,
     searchKeyword: params.searchKeyword,
@@ -47,8 +47,8 @@ export async function fetchUnifiedUserTasks(userId: string, params: UnifiedTaskP
 
 export async function fetchUnifiedDepartmentTasks(departmentId: string, params: UnifiedTaskParams = {}): Promise<UnifiedTaskListResponse> {
   const query = buildQuery({
-    sourceTypes: params.sourceTypes?.join(','),
-    statuses: params.statuses?.join(','),
+    sourceTypes: params.sourceTypes,
+    statuses: params.statuses,
     dueDateFrom: params.dueDateFrom,
     dueDateTo: params.dueDateTo,
     searchKeyword: params.searchKeyword,
@@ -67,8 +67,8 @@ export async function fetchUnifiedTaskSummary(params: UnifiedTaskParams = {}): P
   const query = buildQuery({
     userId: params.userId,
     departmentId: params.departmentId,
-    sourceTypes: params.sourceTypes?.join(','),
-    statuses: params.statuses?.join(','),
+    sourceTypes: params.sourceTypes,
+    statuses: params.statuses,
     dueDateFrom: params.dueDateFrom,
     dueDateTo: params.dueDateTo,
     searchKeyword: params.searchKeyword

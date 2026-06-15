@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
 import { useSession } from 'next-auth/react'
 
@@ -47,7 +47,18 @@ const PermitDetail = ({ initialPermit }: Props) => {
   const router = useRouter()
   const t = useConfinedSpaceTranslations()
 
-  const [activeTab, setActiveTab] = useState(0)
+  const searchParams = useSearchParams()
+
+  const [activeTab, setActiveTab] = useState(() => {
+    const p = searchParams.get('tab')
+
+    if (!p) return 0
+    const n = Number(p)
+
+    
+return n >= 0 && n <= 3 ? n : 0
+  })
+
   const { readings: gasReadings, status: gasReadingsStatus, reload: reloadGasReadings } = useGasReadings(initialPermit?.id ?? '')
 
   const [dialogMode, setDialogMode] = useState<WorkflowDialogMode>(null)

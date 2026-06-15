@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+
 import {
   Box,
   Card,
@@ -101,6 +103,7 @@ const CaseTimeline = ({
       const assignee = isAr
         ? req.assignedToUserName || req.assignedToDepartmentName
         : req.assignedToUserName || req.assignedToDepartmentName
+
       reqEvents.push({
         key: `req-assigned-${req.id}`,
         icon: UserCheck,
@@ -376,7 +379,8 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
   const t = useEnvironmentalTranslations()
 
   const [caseData, setCaseData] = useState<CaseDetailType>(initialCase)
-  const [activeTab, setActiveTab] = useState('overview')
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
 
   const [closeDialogOpen, setCloseDialogOpen] = useState(false)
   const [closeSignature, setCloseSignature] = useState<string | null>(null)
@@ -395,6 +399,7 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
   const refreshCase = useCallback(async () => {
     try {
       const updated = await getCaseById(caseData.id)
+
       setCaseData(updated)
     } catch {
       // Silent background refresh — no error shown
@@ -408,15 +413,21 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
   const handleCloseCase = async () => {
     if (!closeSignature) {
       setCloseError(t.closeCase.signatureRequired)
-      return
+      
+return
     }
+
     setClosingCase(true)
+
     try {
       const result = await closeCaseAction(caseData.id, { signature: closeSignature })
+
       if (!result.success) {
         setCloseError(result.error || t.closeCase.failed)
-        return
+        
+return
       }
+
       setCloseDialogOpen(false)
       showSnackbar(t.closeCase.success, 'success')
       await refreshCase()

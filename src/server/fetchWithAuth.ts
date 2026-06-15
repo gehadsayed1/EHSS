@@ -11,6 +11,7 @@
  */
 
 import { cache } from 'react'
+
 import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/libs/auth'
@@ -113,10 +114,30 @@ export async function serverFetch<T>(path: string, options: FetchOptions = {}): 
  *   buildQuery({ Page: 1, PageSize: 10, SearchTerm: undefined })
  *   → '?Page=1&PageSize=10'
  */
-export function buildQuery(params: Record<string, string | number | boolean | undefined | null>): string {
-  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+export function buildQuery(params: Record<string, string | number | boolean | undefined | null | (string | number)[]>): string {
+  const entries = Object.entries(params).filter(([, v]) => {
+    if (v === undefined || v === null) return false
+    if (typeof v === 'string' && v === '') return false
+    if (Array.isArray(v) && v.length === 0) return false
+
+    return true
+  })
 
   if (entries.length === 0) return ''
-  
-return '?' + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
+
+  const pairs: [string, string][] = []
+
+  for (const [k, v] of entries) {
+    if (Array.isArray(v)) {
+      for (const item of v) {
+        if (item !== '') {
+          pairs.push([k, String(item)])
+        }
+      }
+    } else {
+      pairs.push([k, String(v)])
+    }
+  }
+
+  return '?' + new URLSearchParams(pairs).toString()
 }

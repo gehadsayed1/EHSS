@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
 import {
   Box, Typography, IconButton, Paper, Dialog, DialogTitle, DialogContent, DialogActions,
@@ -56,9 +56,10 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
+  const searchParams = useSearchParams()
   const t = useWorkPermitTranslations()
 
-  const [activeTab, setActiveTab] = useState('0')
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? '0')
   const [dialogMode, setDialogMode] = useState<WorkflowDialogMode>(null)
   const [signature, setSignature] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -69,6 +70,7 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
   })
 
   const [permit, setPermit] = useState(initialPermit)
+
   const signaturesRef = useRef<Record<string, string | null>>({
     deptHeadSignature: null,
     groupSupervisorSignature: null,
@@ -95,12 +97,16 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
 
   const refreshPermit = useCallback(async () => {
     if (!permitIdRef.current) return
+
     try {
       const updated = await getPermitById(permitIdRef.current)
+
       setPermit(prev => {
         if (!prev) return updated
         const sigs = signaturesRef.current
-        return {
+
+        
+return {
           ...updated,
           isDeptHeadSigned: prev.isDeptHeadSigned || updated.isDeptHeadSigned,
           deptHeadSignedAt: prev.deptHeadSignedAt ?? updated.deptHeadSignedAt,
@@ -172,7 +178,9 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
           completeWork: 'executorCompletionSignature',
           closePermit: 'safetyManagerSignature'
         }
+
         const sigKey = fieldMap[dialogMode]
+
         if (sigKey) {
           signaturesRef.current = { ...signaturesRef.current, [sigKey]: signature }
         }
@@ -180,8 +188,10 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
 
       const now = new Date().toISOString()
       const sig = signature ?? ''
+
       setPermit(prev => {
         if (!prev) return prev
+
         switch (dialogMode) {
           case 'signGroupSupervisor':
             return {
