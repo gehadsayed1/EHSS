@@ -2,6 +2,9 @@
 import type { VerticalMenuDataType } from '@/types/menuTypes'
 import type { getDictionary } from '@/utils/getDictionary'
 
+// Menu Imports
+import { menuClasses } from '@menu/utils/menuClasses'
+
 export const MENU_COLORS = {
   red: '#FF4C51',
   orange: '#FF8C00',
@@ -42,6 +45,22 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       color: MENU_COLORS.cyan,
       exactMatch: false,
       activeUrls: ['/dashboards/landing']
+    },
+    // ── Admin & Monitoring ────────────────────────────────────────────────────
+    {
+      label: (dictionary['navigation'] as any)?.admin_title || 'Admin & Monitoring',
+      isSection: true,
+      children: [
+        {
+          label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',
+          icon: 'ri-radar-line',
+          href: '/admin-tasks',
+          color: MENU_COLORS.blue,
+          rootStyles: {
+            [`& .${menuClasses.label}`]: { fontWeight: 800, fontSize: '15px' }
+          }
+        }
+      ]
     },
     {
       label: (dictionary['navigation'] as any)?.modules || 'EHSS Modules',
@@ -804,20 +823,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
         }
       ]
     },
-
-    // ── Admin & Monitoring ────────────────────────────────────────────────────
-    {
-      label: (dictionary['navigation'] as any)?.admin_title || 'Admin & Monitoring',
-      isSection: true,
-      children: [
-        {
-          label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',
-          icon: 'ri-task-line',
-          href: '/admin-tasks',
-          color: MENU_COLORS.blue
-        }
-      ]
-    }
 
     /* {
       label: (dictionary['navigation'] as any)?.settings || 'Settings',

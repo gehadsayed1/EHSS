@@ -101,7 +101,11 @@ const AdminTaskFilters = ({
   useEffect(() => {
     let active = true
 
-    if (!deptOpen) return
+    if (!deptOpen) {
+      setDeptLoading(false)
+
+      return
+    }
 
     setDeptLoading(true)
     getDepartments()
@@ -109,7 +113,7 @@ const AdminTaskFilters = ({
       .catch(() => {})
       .finally(() => { if (active) setDeptLoading(false) })
 
-    return () => { active = false }
+    return () => { active = false; setDeptLoading(false) }
   }, [deptOpen])
 
   const selectedDept = deptOptions.find(d => d.id === departmentId) ?? null
@@ -121,16 +125,58 @@ const AdminTaskFilters = ({
   useEffect(() => {
     let active = true
 
-    if (!userOpen) return
+    if (!userOpen) {
+      setUserLoading(false)
+
+      return
+    }
 
     setUserLoading(true)
     getUsersPaged({ pageSize: 100 })
-      .then(res => { if (active) setUserOptions((res.items || []).map((u: any) => ({ ...u, id: String(u.id) }))) })
+      .then(res => {
+        if (active) {
+          const seen = new Set<string>()
+          const deduped = (res.items || []).filter((u: any) => {
+            const key = String(u.id)
+            if (seen.has(key)) return false
+            seen.add(key)
+            return true
+          })
+          setUserOptions(deduped.map((u: any) => ({ ...u, id: String(u.id) })))
+        }
+      })
       .catch(() => {})
       .finally(() => { if (active) setUserLoading(false) })
 
-    return () => { active = false }
+    return () => { active = false; setUserLoading(false) }
   }, [userOpen])
+
+  // Load user options eagerly on mount if a userId filter is already active
+  useEffect(() => {
+    if (!userId || userOptions.length > 0) return
+    getUsersPaged({ pageSize: 100 })
+      .then(res => {
+        const seen = new Set<string>()
+        const deduped = (res.items || []).filter((u: any) => {
+          const key = String(u.id)
+          if (seen.has(key)) return false
+          seen.add(key)
+          return true
+        })
+        setUserOptions(deduped.map((u: any) => ({ ...u, id: String(u.id) })))
+      })
+      .catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId])
+
+  // Load department options eagerly on mount if a departmentId filter is already active
+  useEffect(() => {
+    if (!departmentId || deptOptions.length > 0) return
+    getDepartments()
+      .then(depts => setDeptOptions(depts))
+      .catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [departmentId])
 
   const selectedUser = userOptions.find(u => u.id === userId) ?? null
 
@@ -235,82 +281,6 @@ const AdminTaskFilters = ({
           </Box>
         )}
       </Box>
-
-      {activeFilterCount > 0 && (
-        <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', px: 3, pt: 1.5, pb: 0.5 }}>
-          {sourceTypes.map(v => {
-            const cfg = UNIFIED_SOURCE_TYPES[v]
-
-            return (
-              <Chip
-                key={`src-${v}`}
-                label={isAr ? cfg?.labelAr : cfg?.labelEn}
-                onDelete={() => onSourceTypesChange(sourceTypes.filter(s => s !== v))}
-                size='small'
-                icon={<i className={cfg?.icon} style={{ fontSize: 12 }} />}
-                sx={{
-                  height: 22,
-                  borderRadius: '6px',
-                  fontWeight: 600,
-                  fontSize: '0.65rem',
-                  bgcolor: cfg?.color ? `${cfg.color}14` : 'action.selected',
-                  color: cfg?.color ?? 'text.secondary',
-                  '& .MuiChip-deleteIcon': { fontSize: 12, color: 'inherit', opacity: 0.55, mr: '2px !important' },
-                  '& .MuiChip-icon': { ml: '4px !important' }
-                }}
-              />
-            )
-          })}
-          {statuses.map(v => {
-            const cfg = UNIFIED_TASK_STATUSES[v]
-
-            return (
-              <Chip
-                key={`st-${v}`}
-                label={isAr ? cfg?.labelAr : cfg?.labelEn}
-                onDelete={() => onStatusesChange(statuses.filter(s => s !== v))}
-                size='small'
-                variant='outlined'
-                color={cfg?.color}
-                sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
-              />
-            )
-          })}
-          {searchKeyword && (
-            <Chip
-              key='search'
-              label={`"${searchKeyword}"`}
-              onDelete={() => onSearchChange('')}
-              size='small'
-              variant='outlined'
-              color='warning'
-              sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
-            />
-          )}
-          {userId && (
-            <Chip
-              key='user'
-              label={`${isAr ? 'مستخدم' : 'User'}: ${userId}`}
-              onDelete={() => onUserIdChange('')}
-              size='small'
-              variant='outlined'
-              color='info'
-              sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
-            />
-          )}
-          {departmentId && selectedDept && (
-            <Chip
-              key='dept'
-              label={isAr ? selectedDept.nameAr || selectedDept.name : selectedDept.name}
-              onDelete={() => onDepartmentIdChange('')}
-              size='small'
-              variant='outlined'
-              color='info'
-              sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
-            />
-          )}
-        </Box>
-      )}
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, px: 3, py: 2 }}>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -452,6 +422,7 @@ const AdminTaskFilters = ({
               onClose={() => setUserOpen(false)}
               value={selectedUser}
               getOptionLabel={o => (isAr ? o.fullNameAr || o.fullName : o.fullName) ?? ''}
+              getOptionKey={(o) => o.id}
               isOptionEqualToValue={(o, v) => o.id === v?.id}
               onChange={(_, v) => onUserIdChange(v?.id ?? '')}
               renderInput={params => {
@@ -493,6 +464,7 @@ const AdminTaskFilters = ({
               onClose={() => setDeptOpen(false)}
               value={selectedDept}
               getOptionLabel={o => (isAr ? o.nameAr || o.name : o.name) ?? ''}
+              getOptionKey={(o) => o.id}
               isOptionEqualToValue={(o, v) => o.id === v?.id}
               onChange={(_, v) => onDepartmentIdChange(v?.id ?? '')}
               renderInput={params => {
@@ -525,6 +497,82 @@ const AdminTaskFilters = ({
           </Box>
         </Box>
       </Box>
+
+      {activeFilterCount > 0 && (
+        <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', px: 3, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+          {sourceTypes.map(v => {
+            const cfg = UNIFIED_SOURCE_TYPES[v]
+
+            return (
+              <Chip
+                key={`src-${v}`}
+                label={isAr ? cfg?.labelAr : cfg?.labelEn}
+                onDelete={() => onSourceTypesChange(sourceTypes.filter(s => s !== v))}
+                size='small'
+                icon={<i className={cfg?.icon} style={{ fontSize: 12 }} />}
+                sx={{
+                  height: 22,
+                  borderRadius: '6px',
+                  fontWeight: 600,
+                  fontSize: '0.65rem',
+                  bgcolor: cfg?.color ? `${cfg.color}14` : 'action.selected',
+                  color: cfg?.color ?? 'text.secondary',
+                  '& .MuiChip-deleteIcon': { fontSize: 12, color: 'inherit', opacity: 0.55, mr: '2px !important' },
+                  '& .MuiChip-icon': { ml: '4px !important' }
+                }}
+              />
+            )
+          })}
+          {statuses.map(v => {
+            const cfg = UNIFIED_TASK_STATUSES[v]
+
+            return (
+              <Chip
+                key={`st-${v}`}
+                label={isAr ? cfg?.labelAr : cfg?.labelEn}
+                onDelete={() => onStatusesChange(statuses.filter(s => s !== v))}
+                size='small'
+                variant='outlined'
+                color={cfg?.color}
+                sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
+              />
+            )
+          })}
+          {searchKeyword && (
+            <Chip
+              key='search'
+              label={`"${searchKeyword}"`}
+              onDelete={() => onSearchChange('')}
+              size='small'
+              variant='outlined'
+              color='warning'
+              sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
+            />
+          )}
+          {userId && (
+            <Chip
+              key='user'
+              label={isAr ? selectedUser?.fullNameAr || selectedUser?.fullName || userId : selectedUser?.fullName || userId}
+              onDelete={() => onUserIdChange('')}
+              size='small'
+              variant='outlined'
+              color='info'
+              sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
+            />
+          )}
+          {departmentId && selectedDept && (
+            <Chip
+              key='dept'
+              label={isAr ? selectedDept.nameAr || selectedDept.name : selectedDept.name}
+              onDelete={() => onDepartmentIdChange('')}
+              size='small'
+              variant='outlined'
+              color='info'
+              sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
+            />
+          )}
+        </Box>
+      )}
 
       <Box
         sx={{
