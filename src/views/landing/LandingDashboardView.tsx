@@ -11,11 +11,14 @@ import Chip from '@mui/material/Chip'
 import LinearProgress from '@mui/material/LinearProgress'
 import Avatar from '@mui/material/Avatar'
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
+import type { UnifiedTaskSummary } from '@/types/unified-task.types'
+import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 interface Props {
   stats: AllDashboardStatistics
   lang: string
+  taskSummary: UnifiedTaskSummary | null
 }
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
@@ -336,7 +339,7 @@ const ModuleCard = ({
   )
 }
 
-const LandingDashboardView = ({ stats, lang }: Props) => {
+const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
   const dictionary = useDictionary()
   const tl = (dictionary as any)?.landing ?? {}
   const th = tl?.hero ?? {}
@@ -563,6 +566,15 @@ const LandingDashboardView = ({ stats, lang }: Props) => {
             />
           )}
         </Box>
+      )}
+
+      {/* ── Unified Tasks Summary ── */}
+      {taskSummary && (
+        <Grid container>
+          <Grid size={{ xs: 12 }}>
+            <TaskSummaryCard summary={taskSummary} lang={lang} locale={lang as 'ar' | 'en'} />
+          </Grid>
+        </Grid>
       )}
 
       {/* ── Global KPI Strip ── */}
