@@ -111,11 +111,12 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
 
       const adminSection = menu.find((s: any) => s.label === adminLabel)
       if (adminSection && 'children' in adminSection) {
+        const sec = adminSection as MenuNode
         sections.push({
           id: 'admin-monitoring',
-          label: adminSection.label,
-          label_en: adminSection.label_en,
-          label_ar: adminSection.label_ar,
+          label: sec.label,
+          label_en: sec.label_en,
+          label_ar: sec.label_ar,
           icon: 'ri-shield-keyhole-line',
           children: adminSection.children
         })
