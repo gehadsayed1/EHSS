@@ -120,12 +120,29 @@ const AdminTaskList = ({ initialData }: Props) => {
   return (
     <Box sx={{ pb: 6 }}>
       <Box sx={{ mb: 4 }}>
-        <Typography variant='h4' fontWeight={800}>
-          {t.title ?? 'Task Tracking'}
-        </Typography>
-        <Typography variant='body2' color='text.secondary'>
-          {t.subtitle ?? 'Monitor and track tasks across all modules'}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: 2,
+              bgcolor: '#1E88E515',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <i className='ri-radar-line' style={{ fontSize: 26, color: '#1E88E5' }} />
+          </Box>
+          <Box>
+            <Typography variant='h4' fontWeight={800}>
+              {t.title ?? 'Task Tracking'}
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {t.subtitle ?? 'Monitor and track tasks across all modules'}
+            </Typography>
+          </Box>
+        </Box>
       </Box>
 
       <Box sx={{ mb: 4 }}>
