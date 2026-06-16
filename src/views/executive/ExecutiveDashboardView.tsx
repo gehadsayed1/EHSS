@@ -9,6 +9,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import type { CompanyInfo, CompanyGovernanceStatistics } from '@/server/queries/companyQueries'
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
+import type { UnifiedTaskSummary } from '@/types/unified-task.types'
+import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import CompanyHeader from './CompanyHeader'
 import HealthScoreBanner from './HealthScoreBanner'
 import GlobalKpiStrip from './GlobalKpiStrip'
@@ -22,6 +24,7 @@ interface Props {
   governance: CompanyGovernanceStatistics | null
   lang: string
   myTasks: TaskListItemDTO[]
+  taskSummary: UnifiedTaskSummary | null
 }
 
 const MODULE_GROUPS = [
@@ -121,7 +124,7 @@ const SectionStrip = ({
   </Box>
 )
 
-const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks }: Props) => {
+const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, taskSummary }: Props) => {
   const dictionary = useDictionary()
   const ed = dictionary['executiveDashboard']
   const sections = ed?.sections ?? {}
@@ -202,6 +205,15 @@ return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
       {/* ── Company banner ── */}
       <CompanyHeader company={company} lang={lang} />
+
+      {/* ── Unified Tasks Summary ── */}
+      {taskSummary && (
+        <Grid container>
+          <Grid size={{ xs: 12 }}>
+            <TaskSummaryCard summary={taskSummary} lang={lang} locale={lang as 'ar' | 'en'} />
+          </Grid>
+        </Grid>
+      )}
 
       {/* ── Health score ── */}
       <HealthScoreBanner stats={stats} lang={lang} />

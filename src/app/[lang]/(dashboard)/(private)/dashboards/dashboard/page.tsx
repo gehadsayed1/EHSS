@@ -6,11 +6,14 @@ import { i18n } from '@/configs/i18n'
 import CompanyProfileCompletionChart from '@/components/dashboard/CompanyProfileCompletionChart'
 import CompanyProfileWithPolicy from '@/components/dashboard/CompanyProfileWithPolicy'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import { VerticalBarCard } from '@/components/dashboard/VerticalBarCard'
 import DictionaryProvider from '@/contexts/DictionaryContext'
 import { fetchAllDashboardData } from '@/server/queries/combinedDashboardQueries'
+import { fetchUnifiedTaskSummary } from '@/server/queries/unifiedTaskQueries'
 import { serverFetch } from '@/server/fetchWithAuth'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 
 const COMPANY_FIELD_GROUPS: string[][] = [
   ['name'],
@@ -56,6 +59,14 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
   const dictionary = await getDictionary(lang)
 
   const { stats, company, governance } = await fetchAllDashboardData()
+
+  let taskSummary: UnifiedTaskSummary | null = null
+
+  try {
+    taskSummary = await fetchUnifiedTaskSummary()
+  } catch {
+    taskSummary = null
+  }
 
   let latestPolicy: SafetyPolicy | null = null
 
@@ -104,7 +115,7 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
   return (
     <DictionaryProvider dictionary={dictionary}>
       <DashboardPrintButton>
-        <Grid container spacing={6}>
+          <Grid container spacing={6}>
           <Grid size={{ xs: 12 }}>
             <CompanyProfileWithPolicy
               company={company as any}
@@ -113,6 +124,12 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
               dictionary={dictionary}
             />
           </Grid>
+
+          {taskSummary && (
+            <Grid size={{ xs: 12 }}>
+              <TaskSummaryCard summary={taskSummary} lang={params.lang} locale={params.lang as 'ar' | 'en'} />
+            </Grid>
+          )}
 
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <CompanyProfileCompletionChart completedFields={completed} totalFields={total} />
@@ -227,9 +244,9 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
             />
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <VerticalBarCard
-              title={d.statisticsCounts.confinedSpacesCount}
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+              <VerticalBarCard
+                title={d.statisticsCounts.confinedSpacesCount}
               total={n(stats.confinedSpace?.totalPermits)}
               totalLabel={d.total?.name ?? 'Total'}
               icon='ri-gas-station-line'

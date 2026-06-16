@@ -242,6 +242,16 @@ export const ehssModules: ModuleItem[] = [
       { label: 'Categories', href: '/document-library/categories', icon: 'ri-folder-line' },
       { label: 'Search Documents', href: '/document-library/search', icon: 'ri-search-line' }
     ]
+  },
+  {
+    id: 'admin-monitoring',
+    name: 'Admin & Monitoring',
+    url: '/admin-tasks',
+    icon: 'ri-shield-keyhole-line',
+    description: 'Cross-module task tracking, admin monitoring',
+    pages: [
+      { label: 'Task Tracking', href: '/admin-tasks', icon: 'ri-radar-line' }
+    ]
   }
 ]
 
@@ -295,7 +305,8 @@ const getLocalizedModuleName = (id: string, locale: string): string | null => {
     'reports-analytics': { en: 'Reports & Analytics', ar: 'التقارير والتحليلات' },
     'risk-management': { en: 'Risk Management', ar: 'إدارة المخاطر' },
     'first-aid': { en: 'First Aid', ar: 'الإسعافات الأولية' },
-    'document-library': { en: 'Document Library', ar: 'مكتبة المستندات' }
+    'document-library': { en: 'Document Library', ar: 'مكتبة المستندات' },
+    'admin-monitoring': { en: 'Admin & Monitoring', ar: 'الإدارة والمراقبة' }
   }
   
   return translations[id]?.[locale] || null
@@ -334,6 +345,10 @@ const getLocalizedModuleDescription = (id: string, locale: string): string | nul
     'document-library': { 
       en: 'Document management, categories, library dashboard', 
       ar: 'إدارة المستندات، الفئات، لوحة مكتبة التحكم' 
+    },
+    'admin-monitoring': { 
+      en: 'Cross-module task tracking, admin monitoring', 
+      ar: 'تتبع المهام عبر الوحدات، المراقبة الإدارية' 
     }
   }
   

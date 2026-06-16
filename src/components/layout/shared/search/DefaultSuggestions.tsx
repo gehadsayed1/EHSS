@@ -100,12 +100,29 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
   // ==============================
   const modulesData = React.useMemo<ModuleItem[]>(() => {
     try {
-      const modulesLabel = getNavLabel(dictionary.navigation?.modules, 'EHSS Modules')
-      const section = menu.find((s: any) => s.label === modulesLabel)
+      const ehssLabel = getNavLabel(dictionary.navigation?.modules, 'EHSS Modules')
+      const adminLabel = getNavLabel(dictionary.navigation?.admin_title, 'Admin & Monitoring')
+      const sections: any[] = []
 
-      if (!section || !('children' in section)) return []
+      const ehssSection = menu.find((s: any) => s.label === ehssLabel)
+      if (ehssSection && 'children' in ehssSection) {
+        sections.push(...(ehssSection.children ?? []))
+      }
 
-      return (section.children ?? []).map((mod: any) => {
+      const adminSection = menu.find((s: any) => s.label === adminLabel)
+      if (adminSection && 'children' in adminSection) {
+        const sec = adminSection as MenuNode
+        sections.push({
+          id: 'admin-monitoring',
+          label: sec.label,
+          label_en: sec.label_en,
+          label_ar: sec.label_ar,
+          icon: 'ri-shield-keyhole-line',
+          children: adminSection.children
+        })
+      }
+
+      return sections.map((mod: any) => {
         const module = mod as MenuNode
 
         return {
