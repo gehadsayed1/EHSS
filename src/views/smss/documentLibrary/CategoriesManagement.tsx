@@ -25,6 +25,8 @@ import { toast } from 'react-toastify'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getCategoriesTree, createCategory, updateCategory, deleteCategory } from '@/services/documentLibraryService'
 import type { DocumentCategory, CreateCategoryPayload } from '@/types/smss/documentLibraryTypes'
 
@@ -132,7 +134,7 @@ const CategoriesManagement = () => {
   const dictionary = useDictionary()
   const dl = dictionary['documentLibrary']
   const { hasPermission } = useAppPermission()
-  const canManage = hasPermission('DocumentLibrary.ManageCategories')
+  const canManage = hasPermission(PERMISSIONS.DOCUMENT_LIBRARY.MANAGE_CATEGORIES)
 
   const [categories, setCategories] = useState<DocumentCategory[]>([])
   const [loading, setLoading] = useState(true)

@@ -26,6 +26,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { getDepartments } from '@/services/departmentService'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useAudits } from '@/hooks/useAudits'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import AuditTableFilters from './AuditTableFilters'
 import AuditTable from './AuditTable'
 import AuditForm from './components/AuditForm'
@@ -196,26 +198,30 @@ const AuditsListTable = () => {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Button
-            variant='outlined'
-            color='secondary'
-            startIcon={exportingExcel ? <CircularProgress size={20} /> : <i className='ri-file-excel-line' />}
-            disabled={exportingExcel || loading}
-            sx={{ borderRadius: '10px' }}
-            onClick={handleExportExcel}
-            suppressHydrationWarning
-          >
-            {dictionary['shared']?.Export || 'Export'}
-          </Button>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            sx={{ borderRadius: '10px' }}
-            onClick={handleAddAudit}
-            suppressHydrationWarning
-          >
-            {isAr ? 'إنشاء من قالب' : 'Create from Template'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.AUDITS.VIEW}>
+            <Button
+              variant='outlined'
+              color='secondary'
+              startIcon={exportingExcel ? <CircularProgress size={20} /> : <i className='ri-file-excel-line' />}
+              disabled={exportingExcel || loading}
+              sx={{ borderRadius: '10px' }}
+              onClick={handleExportExcel}
+              suppressHydrationWarning
+            >
+              {dictionary['shared']?.Export || 'Export'}
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.AUDITS.CREATE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              sx={{ borderRadius: '10px' }}
+              onClick={handleAddAudit}
+              suppressHydrationWarning
+            >
+              {isAr ? 'إنشاء من قالب' : 'Create from Template'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -262,12 +268,14 @@ const AuditsListTable = () => {
       />
 
       {/* Edit-only form dialog */}
-      <AuditForm
-        open={openFormDialog}
-        setOpen={setOpenFormDialog}
-        auditId={selectedAuditId}
-        onSuccess={refetch}
-      />
+      <PermissionGate permission={PERMISSIONS.AUDITS.EDIT}>
+        <AuditForm
+          open={openFormDialog}
+          setOpen={setOpenFormDialog}
+          auditId={selectedAuditId}
+          onSuccess={refetch}
+        />
+      </PermissionGate>
 
       {/* Create from Template dialog (Template-First architecture) */}
       <CreateFromTemplateDialog
@@ -277,13 +285,15 @@ const AuditsListTable = () => {
         onSuccess={refetch}
       />
 
-      <DeleteConfirmDialog
-        open={openDeleteDialog}
-        itemName={auditToDelete?.number || ''}
-        deleting={deleting}
-        onClose={() => setOpenDeleteDialog(false)}
-        onConfirm={confirmDelete}
-      />
+      <PermissionGate permission={PERMISSIONS.AUDITS.DELETE}>
+        <DeleteConfirmDialog
+          open={openDeleteDialog}
+          itemName={auditToDelete?.number || ''}
+          deleting={deleting}
+          onClose={() => setOpenDeleteDialog(false)}
+          onConfirm={confirmDelete}
+        />
+      </PermissionGate>
 
       <Snackbar
         open={snackbar.open}

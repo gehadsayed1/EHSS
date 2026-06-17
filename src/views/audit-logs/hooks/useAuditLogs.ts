@@ -17,6 +17,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
+
 import { getAuditLogs } from '../services/auditLog.api'
 import { auditLogKeys } from '../lib/queryKeys'
 import { buildAuditLogQueryParams } from '../lib/params'
@@ -49,13 +50,16 @@ export function useAuditLogs(options: UseAuditLogsOptions) {
     queryKey: auditLogKeys.list(params),
     queryFn: () => getAuditLogs(params),
     enabled,
+
     // Data is fresh for 30s — background refetch triggers after that.
     staleTime: 30_000,
+
     // Auto-poll every 30s — guaranteed fallback when SignalR doesn't push events.
     // React Query only fires this when the query is actively mounted and the
     // tab is visible, so it never runs in the background unnecessarily.
     refetchInterval: AUDIT_LOG_POLL_INTERVAL,
     refetchIntervalInBackground: false,
+
     // Keep previous page data visible while next page loads — no table flicker.
     placeholderData: prev => prev,
     refetchOnWindowFocus: true

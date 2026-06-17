@@ -8,6 +8,8 @@ import { Card, CardHeader, CardContent, Typography, CircularProgress, Grid, Line
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getLibraryStatistics, getCategoriesTree } from '@/services/documentLibraryService'
 import type { LibraryStatistics, DocumentCategory } from '@/types/smss/documentLibraryTypes'
 
@@ -107,7 +109,7 @@ const LibraryDashboard = () => {
     loadStats()
   }, [loadStats])
 
-  if (!hasPermission('DocumentLibrary.Upload')) {
+  if (!hasPermission(PERMISSIONS.DOCUMENT_LIBRARY.UPLOAD)) {
     return (
       <div className='flex flex-col items-center justify-center py-20 gap-3'>
         <i className='ri-lock-line text-5xl text-textSecondary' />

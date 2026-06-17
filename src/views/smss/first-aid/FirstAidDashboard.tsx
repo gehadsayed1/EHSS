@@ -24,6 +24,7 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import type { FirstAidStatistics } from '@/services/firstAidService'
 import { getStatistics } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const StatCard = ({
   label,
@@ -87,7 +88,7 @@ const FirstAidDashboard = () => {
 
   const s = stats
 
-  if (!hasPermission('FirstAid.Manage')) {
+  if (!hasPermission(PERMISSIONS.FIRST_AID.MANAGE)) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />

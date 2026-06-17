@@ -39,6 +39,7 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import type { ItemCatalog } from '@/services/firstAidService'
 import { getItemsCatalogPaged, createItemCatalog, updateItemCatalog, deleteItemCatalog } from '@/services/firstAidService'
@@ -206,7 +207,7 @@ const ItemsCatalog = () => {
     loadItems()
   }
 
-  const canManage = hasPermission('FirstAid.Edit') || hasPermission('FirstAid.Manage')
+  const canManage = hasPermission(PERMISSIONS.FIRST_AID.EDIT) || hasPermission(PERMISSIONS.FIRST_AID.MANAGE)
 
   const columns: ColumnDef<ItemCatalog, any>[] = useMemo(
     () => [

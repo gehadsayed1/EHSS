@@ -21,6 +21,8 @@ import {
 import { useParams } from 'next/navigation'
 import type { EquipmentDTO } from '@/types/equipment'
 import EquipmentStatusBadge from './EquipmentStatusBadge'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 
 interface EquipmentTableProps {
@@ -307,18 +309,22 @@ const EquipmentTable = ({
                         </Link>
                       </Tooltip>
                       {onEdit && (
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(eq)}>
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.EQUIPMENT.EDIT}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(eq)}>
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                       {onDelete && (
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(eq)}>
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.EQUIPMENT.DELETE}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(eq)}>
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                     </Box>
                   </TableCell>

@@ -26,6 +26,7 @@ import {
   Tooltip,
   Typography
 } from '@mui/material'
+
 import type { AuditLog } from '../types/auditLog.types'
 import { useAuditLogTranslations } from '../hooks/useAuditLogTranslations'
 
@@ -82,6 +83,7 @@ const AuditLogTable = ({
     { key: 'ipAddress', label: t.table.columns.ipAddress, sortable: false, minWidth: 130 },
     { key: 'isSuccess', label: t.table.columns.status, sortable: true, minWidth: 100 }
   ] as const
+
   const handleSort = (key: string) => {
     if (sortBy === key) {
       onSortChange(key, sortOrder === 'asc' ? 'desc' : 'asc')
@@ -98,6 +100,7 @@ const AuditLogTable = ({
         borderColor: 'divider',
         overflow: 'hidden',
         borderRadius: '14px',
+
         // Dim the table slightly while a background refetch is in progress
         opacity: isFetching ? 0.75 : 1,
         transition: 'opacity 0.2s'
@@ -182,6 +185,7 @@ const AuditLogTable = ({
                   cursor: 'pointer',
                   '&:last-child td': { border: 0 },
                   transition: 'background-color 0.15s',
+
                   // Highlight failed rows subtly
                   ...(!log.isSuccess && {
                     bgcolor: 'error.lighter',

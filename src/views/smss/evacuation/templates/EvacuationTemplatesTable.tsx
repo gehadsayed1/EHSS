@@ -17,6 +17,9 @@ import {
   Paper,
   Switch
 } from '@mui/material'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { EvacuationTemplateDto } from '../../module2/evacuations/types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
@@ -209,16 +212,20 @@ const EvacuationTemplatesTable = ({
                           <i className='ri-eye-line' style={{ fontSize: 16 }} />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title={tc.edit}>
-                        <IconButton size='small' color='warning' onClick={() => onEdit(row)}>
-                          <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title={tc.delete}>
-                        <IconButton size='small' color='error' onClick={() => onDelete(row)}>
-                          <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
+                      <PermissionGate permission={PERMISSIONS.EVACUATION.TEMPLATES_MANAGE}>
+                        <Tooltip title={tc.edit}>
+                          <IconButton size='small' color='warning' onClick={() => onEdit(row)}>
+                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.EVACUATION.TEMPLATES_MANAGE}>
+                        <Tooltip title={tc.delete}>
+                          <IconButton size='small' color='error' onClick={() => onDelete(row)}>
+                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
                     </Box>
                   </TableCell>
                 </TableRow>

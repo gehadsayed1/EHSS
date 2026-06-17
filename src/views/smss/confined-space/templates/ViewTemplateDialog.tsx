@@ -1,6 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -12,7 +15,7 @@ import {
   Paper
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
-import { useParams } from 'next/navigation'
+
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import type { ConfinedSpaceTemplateListItemDTO } from '@/services/operations-safety-services/confinedSpace'
 
@@ -168,6 +171,7 @@ const ViewTemplateDialog = ({ open, item, onClose }: Props) => {
                     const severityColor: Record<string, 'success' | 'info' | 'warning' | 'error'> = {
                       low: 'success', medium: 'info', high: 'warning', critical: 'error'
                     }
+
                     const severityName = h.severityName ?? h.severity
 
                     return (

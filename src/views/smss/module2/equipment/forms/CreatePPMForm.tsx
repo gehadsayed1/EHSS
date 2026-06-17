@@ -18,6 +18,8 @@ import type { EquipmentDTO, PPMDTO } from '@/types/equipment'
 import { PPMType } from '@/types/equipment'
 import type { CreatePPMPayload } from '@/types/equipment'
 import { createPPMAction } from '@/server/actions/equipmentActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 
 interface CreatePPMFormProps {
@@ -257,14 +259,16 @@ const CreatePPMForm = ({
         <Button onClick={onClose} disabled={saving} color='inherit'>
           {t?.common?.cancel ?? 'Cancel'}
         </Button>
-        <Button
-          onClick={handleSubmit}
-          variant='contained'
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
-        >
-          {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.add ?? 'Create PPM')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.EQUIPMENT.PPM_MANAGE}>
+          <Button
+            onClick={handleSubmit}
+            variant='contained'
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+          >
+            {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.add ?? 'Create PPM')}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

@@ -3,6 +3,10 @@
 import { Box, Button, Tooltip, Chip, Typography, Paper } from '@mui/material'
 import { useSession } from 'next-auth/react'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import type { AppPermission } from '@/types/smss/permissionsTypes'
+
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 import { getActionState, getCurrentAction } from '../workflow/workPermitStateMachine'
 import { ACTION_CONFIGS, WORKFLOW_ORDER } from '../types/event-contracts'
@@ -87,6 +91,13 @@ const ActionButton = ({
   return btn
 }
 
+const ACTION_PERMISSION: Partial<Record<WorkflowAction, AppPermission>> = {
+  approveSupervisor: PERMISSIONS.PERMITS.APPROVE,
+  approveSafetyManager: PERMISSIONS.PERMITS.APPROVE,
+  completeWork: PERMISSIONS.PERMITS.CLOSE,
+  closePermit: PERMISSIONS.PERMITS.CLOSE,
+}
+
 const WorkflowActions = ({ permit, onAction }: Props) => {
   const t = useWorkPermitTranslations()
   const { data: session } = useSession()
@@ -128,8 +139,9 @@ const WorkflowActions = ({ permit, onAction }: Props) => {
           const config = ACTION_CONFIGS[action]
           const state = getActionState(action, permit, isAdmin)
           const label = t?.workflow?.[config.labelKey] ?? config.labelKey
+          const perm = ACTION_PERMISSION[action]
 
-          return (
+          const btn = (
             <ActionButton
               key={action}
               action={action}
@@ -139,6 +151,12 @@ const WorkflowActions = ({ permit, onAction }: Props) => {
               onClick={() => onAction(action)}
             />
           )
+
+          return perm ? (
+            <PermissionGate key={action} permission={perm}>
+              {btn}
+            </PermissionGate>
+          ) : btn
         })}
       </Box>
     </Paper>

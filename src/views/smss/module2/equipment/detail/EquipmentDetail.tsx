@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
+
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
+
 import {
   Box,
   Card,
@@ -26,6 +28,8 @@ import {
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { ArrowLeft, ArrowRight, Wrench } from 'lucide-react'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { EquipmentDetailProvider } from './EquipmentDetailContext'
 import EquipmentStatusBadge from '../components/EquipmentStatusBadge'
 import AttachmentsPanel from '../components/AttachmentsPanel'
@@ -133,7 +137,8 @@ const EquipmentDetail = ({
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '—'
-    return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+    
+return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
@@ -392,15 +397,17 @@ const EquipmentDetail = ({
                 {/* Inspections Tab */}
                 <TabPanel value='inspections' sx={{ px: 0 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
-                    <Button
-                      variant='contained'
-                      size='small'
-                      startIcon={<i className='ri-add-line' />}
-                      onClick={() => setInspectionFormOpen(true)}
-                      sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
-                    >
-                      {t?.inspections?.list?.addNew ?? 'New Inspection'}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.EQUIPMENT.INSPECT}>
+                      <Button
+                        variant='contained'
+                        size='small'
+                        startIcon={<i className='ri-add-line' />}
+                        onClick={() => setInspectionFormOpen(true)}
+                        sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+                      >
+                        {t?.inspections?.list?.addNew ?? 'New Inspection'}
+                      </Button>
+                    </PermissionGate>
                   </Box>
                   {inspections.length === 0 ? (
                     <Box
@@ -455,7 +462,9 @@ const EquipmentDetail = ({
                               const passCount = insp.passCount
                               const failCount = insp.failCount
                               const overallResult = failCount > 0 ? InspectionResult.FAIL : InspectionResult.PASS
-                              return (
+
+                              
+return (
                                 <TableRow key={insp.id} hover sx={{ '&:last-child td': { border: 0 } }}>
                                   <TableCell sx={{ py: 1.5, px: 2 }}>
                                     <Typography variant='caption' fontWeight={700} sx={{ fontFamily: 'monospace' }}>
@@ -501,15 +510,17 @@ const EquipmentDetail = ({
                 {/* PPMs Tab */}
                 <TabPanel value='ppms' sx={{ px: 0 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
-                    <Button
-                      variant='contained'
-                      size='small'
-                      startIcon={<i className='ri-add-line' />}
-                      onClick={() => setPpmFormOpen(true)}
-                      sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
-                    >
-                      {t?.ppms?.list?.addNew ?? 'New PPM'}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.EQUIPMENT.PPM_MANAGE}>
+                      <Button
+                        variant='contained'
+                        size='small'
+                        startIcon={<i className='ri-add-line' />}
+                        onClick={() => setPpmFormOpen(true)}
+                        sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+                      >
+                        {t?.ppms?.list?.addNew ?? 'New PPM'}
+                      </Button>
+                    </PermissionGate>
                   </Box>
                   {ppms.length === 0 ? (
                     <Box
@@ -599,20 +610,22 @@ const EquipmentDetail = ({
                                 </TableCell>
                                 <TableCell sx={{ py: 1.5, px: 2 }}>
                                   {!ppm.isCompleted ? (
-                                    <Button
-                                      size='small'
-                                      variant='outlined'
-                                      color='success'
-                                      onClick={() => setCompletePpmTarget(ppm)}
-                                      sx={{
-                                        borderRadius: '8px',
-                                        textTransform: 'none',
-                                        fontSize: '0.75rem',
-                                        fontWeight: 600
-                                      }}
-                                    >
-                                      {t?.ppms?.complete?.button ?? 'Complete'}
-                                    </Button>
+                                    <PermissionGate permission={PERMISSIONS.EQUIPMENT.PPM_MANAGE}>
+                                      <Button
+                                        size='small'
+                                        variant='outlined'
+                                        color='success'
+                                        onClick={() => setCompletePpmTarget(ppm)}
+                                        sx={{
+                                          borderRadius: '8px',
+                                          textTransform: 'none',
+                                          fontSize: '0.75rem',
+                                          fontWeight: 600
+                                        }}
+                                      >
+                                        {t?.ppms?.complete?.button ?? 'Complete'}
+                                      </Button>
+                                    </PermissionGate>
                                   ) : (
                                     <Typography variant='body2' color='text.disabled' sx={{ ml: 1 }}>
                                       <i className='ri-check-double-line' style={{ fontSize: '1.2rem' }} />
@@ -631,15 +644,17 @@ const EquipmentDetail = ({
                 {/* Calibrations Tab */}
                 <TabPanel value='calibrations' sx={{ px: 0 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
-                    <Button
-                      variant='contained'
-                      size='small'
-                      startIcon={<i className='ri-add-line' />}
-                      onClick={() => setCalibrationFormOpen(true)}
-                      sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
-                    >
-                      {t?.calibrations?.list?.addNew ?? 'New Calibration'}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.EQUIPMENT.CALIBRATION_MANAGE}>
+                      <Button
+                        variant='contained'
+                        size='small'
+                        startIcon={<i className='ri-add-line' />}
+                        onClick={() => setCalibrationFormOpen(true)}
+                        sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+                      >
+                        {t?.calibrations?.list?.addNew ?? 'New Calibration'}
+                      </Button>
+                    </PermissionGate>
                   </Box>
                   {calibrations.length === 0 ? (
                     <Box

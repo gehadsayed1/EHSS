@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import { Box, Typography, Button, Alert, Snackbar, Tooltip } from '@mui/material'
 import { Leaf } from 'lucide-react'
 
@@ -18,6 +20,8 @@ import type {
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { CaseFilters } from '../components/CaseTableFilters'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
@@ -54,17 +58,19 @@ const EmptyState = ({
       {hasFilters ? t.list.empty.noResultsHint : t.list.empty.noCasesHint}
     </Typography>
     {!hasFilters && (
-      <OpenDialogOnElementClick
-        element={Button}
-        elementProps={{
-          variant: 'contained',
-          color: 'success',
-          startIcon: <i className='ri-add-line' />,
-          children: t.list.empty.createFirst
-        }}
-        dialog={CreateCaseForm}
-        dialogProps={{ ssrTemplates, onSuccess: onCreateSuccess }}
-      />
+      <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CREATE}>
+        <OpenDialogOnElementClick
+          element={Button}
+          elementProps={{
+            variant: 'contained',
+            color: 'success',
+            startIcon: <i className='ri-add-line' />,
+            children: t.list.empty.createFirst
+          }}
+          dialog={CreateCaseForm}
+          dialogProps={{ ssrTemplates, onSuccess: onCreateSuccess }}
+        />
+      </PermissionGate>
     )}
   </Box>
 )
@@ -91,7 +97,9 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
   const [filters, setFilters] = useState<CaseFilters>(() => {
     if (typeof window === 'undefined') return { searchTerm: '', status: '', caseTypeId: '', from: '', to: '' }
     const p = new URLSearchParams(window.location.search)
-    return {
+
+    
+return {
       searchTerm: p.get('SearchTerm') || '',
       status: p.get('status') || '',
       caseTypeId: p.get('caseTypeId') || '',
@@ -107,8 +115,10 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
   })
 
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
+
   // Keep a stable ref to router so syncUrl never needs to re-create itself
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback(
@@ -120,6 +130,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
     (newFilters: CaseFilters, newPage: number, newPageSize: number) => {
       if (typeof window === 'undefined') return
       const p = new URLSearchParams()
+
       if (newFilters.searchTerm) p.set('SearchTerm', newFilters.searchTerm)
       if (newFilters.status) p.set('status', newFilters.status)
       if (newFilters.caseTypeId) p.set('caseTypeId', newFilters.caseTypeId)
@@ -128,6 +139,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
       if (newPage > 0) p.set('page', String(toUrlPage(newPage)))
       if (newPageSize !== DEFAULT_PAGE_SIZE) p.set('pageSize', String(newPageSize))
       const newUrl = `?${p.toString()}`
+
       if (newUrl !== window.location.search) routerRef.current.replace(newUrl, { scroll: false })
     },
     [] // stable — reads router via ref, no deps needed
@@ -145,6 +157,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
 
   const handleClearFilters = useCallback(() => {
     const empty: CaseFilters = { searchTerm: '', status: '', caseTypeId: '', from: '', to: '' }
+
     setFilters(empty)
     setPage(0)
     syncUrl(empty, 0, pageSize)
@@ -169,6 +182,7 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
 
   const handleCreateSuccess = useCallback(() => {
     showSnackbar(t.list.snackbar.createSuccess, 'success')
+
     // Trigger SSR re-run to pick up the newly created case
     routerRef.current.refresh()
   }, [showSnackbar, t.list.snackbar])
@@ -256,18 +270,20 @@ const EnvironmentalCasesList = ({ initialCases, initialTemplates }: Props) => {
           </Tooltip>
 
           {/* Create case */}
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained',
-              color: 'success',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: t.list.newCase
-            }}
-            dialog={CreateCaseForm}
-            dialogProps={{ ssrTemplates: initialTemplates, onSuccess: handleCreateSuccess }}
-          />
+          <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained',
+                color: 'success',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: t.list.newCase
+              }}
+              dialog={CreateCaseForm}
+              dialogProps={{ ssrTemplates: initialTemplates, onSuccess: handleCreateSuccess }}
+            />
+          </PermissionGate>
         </Box>
       </Box>
 

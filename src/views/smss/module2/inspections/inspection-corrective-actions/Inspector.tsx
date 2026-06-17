@@ -85,6 +85,8 @@ import { useToast } from '../../useToast'
 
 // Import attachment service utilities
 import { isImageFile, getFileIcon, formatFileSize } from '@/services/attachmentService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // Severity value → translation key mapping (backend stores Arabic strings)
 const SEVERITY_KEY_MAP: Record<string, 'high' | 'medium' | 'low'> = {
@@ -746,22 +748,24 @@ const Inspector = ({
                       {!finding ? (
                         !isAccrediting ? (
                           <Box sx={{ textAlign: 'center', py: 2 }}>
-                            <Button
-                              variant='contained'
-                              color='error'
-                              size='large'
-                              startIcon={<Shield size={20} />}
-                              onClick={() => handleStartAccredit(result)}
-                              sx={{
-                                px: 4,
-                                py: 1.5,
-                                borderRadius: '8px',
-                                fontWeight: 600,
-                                boxShadow: theme.shadows[2]
-                              }}
-                            >
-                              {t?.findings?.actions?.adoptAsFinding || 'Adopt as Finding'}
-                            </Button>
+                            <PermissionGate permission={PERMISSIONS.INSPECTIONS.EDIT}>
+                              <Button
+                                variant='contained'
+                                color='error'
+                                size='large'
+                                startIcon={<Shield size={20} />}
+                                onClick={() => handleStartAccredit(result)}
+                                sx={{
+                                  px: 4,
+                                  py: 1.5,
+                                  borderRadius: '8px',
+                                  fontWeight: 600,
+                                  boxShadow: theme.shadows[2]
+                                }}
+                              >
+                                {t?.findings?.actions?.adoptAsFinding || 'Adopt as Finding'}
+                              </Button>
+                            </PermissionGate>
                           </Box>
                         ) : (
                           <Card

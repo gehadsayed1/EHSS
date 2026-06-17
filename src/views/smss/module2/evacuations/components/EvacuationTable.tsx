@@ -33,6 +33,8 @@ import type { EvacuationListItemDto, EvacuationDetailDto, TeamAssignmentDto } fr
 import EvacuationStatusBadge from './EvacuationStatusBadge'
 import EditEvacuationForm from '../detail/EditEvacuationForm'
 import { deleteEvacuationAction } from '@/server/actions/evacuationActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
@@ -370,33 +372,37 @@ const EvacuationTable = ({
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
                       {/* Edit — only when Planned (status === 0), mirrors detail page condition */}
                       {canEdit(ev.status) && (
-                        <Tooltip title={t.common.edit} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'warning.main' }}
-                            disabled={editLoading === ev.id}
-                            onClick={() => handleEditClick(ev.id)}
-                          >
-                            {editLoading === ev.id ? (
-                              <CircularProgress size={14} color='inherit' />
-                            ) : (
-                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
+                          <Tooltip title={t.common.edit} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'warning.main' }}
+                              disabled={editLoading === ev.id}
+                              onClick={() => handleEditClick(ev.id)}
+                            >
+                              {editLoading === ev.id ? (
+                                <CircularProgress size={14} color='inherit' />
+                              ) : (
+                                <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
 
                       {/* Delete — only when Planned (status === 0) */}
                       {canDelete(ev.status) && (
-                        <Tooltip title={t.common.delete} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'error.main' }}
-                            onClick={() => handleDeleteClick(ev.id, ev.evacuationNumber)}
-                          >
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.EVACUATION.CANCEL}>
+                          <Tooltip title={t.common.delete} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'error.main' }}
+                              onClick={() => handleDeleteClick(ev.id, ev.evacuationNumber)}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
 
                       {/* View */}

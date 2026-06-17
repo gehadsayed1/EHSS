@@ -25,6 +25,8 @@ import type { ChecklistDTO, EquipmentDTO, InspectionDTO } from '@/types/equipmen
 import { InspectionResult } from '@/types/equipment'
 import type { CreateInspectionPayload } from '@/types/equipment'
 import { createInspectionAction } from '@/server/actions/equipmentActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 
 interface CreateInspectionFormProps {
@@ -358,14 +360,16 @@ const CreateInspectionForm = ({
         <Button onClick={onClose} disabled={saving} color='inherit'>
           {t?.common?.cancel ?? 'Cancel'}
         </Button>
-        <Button
-          onClick={handleSubmit}
-          variant='contained'
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
-        >
-          {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.add ?? 'Create Inspection')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.EQUIPMENT.INSPECT}>
+          <Button
+            onClick={handleSubmit}
+            variant='contained'
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+          >
+            {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.add ?? 'Create Inspection')}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

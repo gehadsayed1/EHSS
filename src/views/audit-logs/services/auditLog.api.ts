@@ -15,28 +15,36 @@ import type { AuditLog, AuditLogPagedResponse, AuditLogParams, AuditLogStatistic
 
 export async function getAuditLogs(params: AuditLogParams = {}): Promise<AuditLogPagedResponse> {
   const response = await axiosInstance.get('/AuditLogs', { params })
-  return response.data
+
+  
+return response.data
 }
 
 // ─── Single detail ────────────────────────────────────────────────────────────
 
 export async function getAuditLogById(id: string): Promise<AuditLog> {
   const response = await axiosInstance.get(`/AuditLogs/${id}`)
-  return response.data
+
+  
+return response.data
 }
 
 // ─── User-specific logs ───────────────────────────────────────────────────────
 
 export async function getAuditLogsByUser(userId: string, params: AuditLogParams = {}): Promise<AuditLogPagedResponse> {
   const response = await axiosInstance.get(`/AuditLogs/user/${userId}`, { params })
-  return response.data
+
+  
+return response.data
 }
 
 // ─── My logs ─────────────────────────────────────────────────────────────────
 
 export async function getMyAuditLogs(params: AuditLogParams = {}): Promise<AuditLogPagedResponse> {
   const response = await axiosInstance.get('/AuditLogs/my-logs', { params })
-  return response.data
+
+  
+return response.data
 }
 
 // ─── Entity logs ──────────────────────────────────────────────────────────────
@@ -47,13 +55,17 @@ export async function getAuditLogsByEntity(
 ): Promise<AuditLogPagedResponse> {
   // entityName must be URL-encoded per API spec
   const response = await axiosInstance.get(`/AuditLogs/entity/${encodeURIComponent(entityName)}`, { params })
-  return response.data
+
+  
+return response.data
 }
 
 // ─── Recent logs (dashboard widget) ──────────────────────────────────────────
 
 export async function getRecentAuditLogs(count = 10): Promise<AuditLog[]> {
   const response = await axiosInstance.get('/AuditLogs/recent', { params: { count } })
+
+
   // API may return array directly or wrapped
   return Array.isArray(response.data) ? response.data : (response.data?.items ?? [])
 }
@@ -67,7 +79,9 @@ export async function getAuditLogStatistics(from?: string, to?: string): Promise
       ...(to && { to })
     }
   })
-  return response.data
+
+  
+return response.data
 }
 
 // ─── Export (CSV download) ────────────────────────────────────────────────────
@@ -83,5 +97,7 @@ export async function exportAuditLogs(params: {
     params,
     responseType: 'blob'
   })
-  return response.data
+
+  
+return response.data
 }

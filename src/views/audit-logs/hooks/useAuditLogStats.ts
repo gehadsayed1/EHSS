@@ -15,6 +15,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
+
 import { getAuditLogStatistics } from '../services/auditLog.api'
 import { auditLogKeys } from '../lib/queryKeys'
 import type { AuditLogStatistics } from '../types/auditLog.types'

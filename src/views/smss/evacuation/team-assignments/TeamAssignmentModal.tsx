@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Dialog,
   DialogContent,
@@ -17,7 +20,6 @@ import {
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
-import { useParams } from 'next/navigation'
 
 import { createTeamAssignmentAction } from '@/server/actions/evacuationActions'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
@@ -89,6 +91,7 @@ const TeamAssignmentModal = ({ open, setOpen, ssrUsers = [], onSuccess }: Props)
 
   const onSubmit = async (data: FormValues) => {
     setSubmitError(null)
+
     try {
       const result = await createTeamAssignmentAction({
         roleName: data.roleName,
@@ -96,10 +99,13 @@ const TeamAssignmentModal = ({ open, setOpen, ssrUsers = [], onSuccess }: Props)
         userId: data.userId,
         priority: Number(data.priority)
       })
+
       if (!result.success) {
         setSubmitError(result.error || 'Failed to create assignment')
-        return
+        
+return
       }
+
       onSuccess?.()
       handleClose()
     } catch {

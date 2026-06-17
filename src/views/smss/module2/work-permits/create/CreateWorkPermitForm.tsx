@@ -26,6 +26,8 @@ import { useSession } from 'next-auth/react'
 import { FileKey } from 'lucide-react'
 
 import { createWorkPermitAction } from '@/server/actions/workPermitActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { WorkPermitTemplate, CreatePermitPayload } from '@/services/operations-safety-services/workPermits'
 import type { User } from '@/services/usersService'
 import type { Site } from '@/services/sitesService'
@@ -502,11 +504,13 @@ const CreateWorkPermitForm = ({
                     {t?.form?.actions?.next ?? 'Next'}
                   </Button>
                 ) : (
-                  <Button type='submit' variant='contained' color='warning' disabled={isSubmitting}
-                    startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
-                    sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
-                    {isSubmitting ? (t?.form?.actions?.creating ?? 'Creating...') : (t?.form?.actions?.create ?? 'Create Permit')}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.PERMITS.CREATE}>
+                    <Button type='submit' variant='contained' color='warning' disabled={isSubmitting}
+                      startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+                      sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
+                      {isSubmitting ? (t?.form?.actions?.creating ?? 'Creating...') : (t?.form?.actions?.create ?? 'Create Permit')}
+                    </Button>
+                  </PermissionGate>
                 )}
               </Box>
             </Box>

@@ -17,6 +17,7 @@ import {
   Chip,
   Button
 } from '@mui/material'
+
 import type { CaseTypeDTO } from '@/services/operations-safety-services/environmental'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 

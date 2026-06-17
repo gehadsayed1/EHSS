@@ -81,6 +81,7 @@ export const PERMISSIONS = {
     EDIT: 'Permits.Edit' as const,
     APPROVE: 'Permits.Approve' as const,
     CLOSE: 'Permits.Close' as const,
+    DELETE: 'Permits.Delete' as const,
   },
   INSPECTIONS: {
     CREATE: 'Inspections.Create' as const,

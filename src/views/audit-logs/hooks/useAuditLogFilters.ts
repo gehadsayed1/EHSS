@@ -20,7 +20,9 @@
  */
 
 import { useCallback, useRef, useState } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
+
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { AuditLogFilters } from '../types/auditLog.types'
 import { EMPTY_FILTERS } from '../types/auditLog.types'
@@ -50,6 +52,7 @@ export function useAuditLogFilters(): AuditLogFilterState {
     to: sp.to ?? '',
     isSuccess: sp.isSuccess ?? ''
   }))
+
   const [page, setPageState] = useState(() => toUiPage(parsePage(sp)))
   const [pageSize, setPageSizeState] = useState(() => parsePageSize(sp))
 
@@ -59,6 +62,7 @@ export function useAuditLogFilters(): AuditLogFilterState {
   const filtersRef = useRef(filters)
   const pageRef = useRef(page)
   const pageSizeRef = useRef(pageSize)
+
   filtersRef.current = filters
   pageRef.current = page
   pageSizeRef.current = pageSize
@@ -70,6 +74,7 @@ export function useAuditLogFilters(): AuditLogFilterState {
   const syncUrl = useCallback(
     (nextFilters: AuditLogFilters, nextPage: number, nextPageSize: number) => {
       const params = new URLSearchParams()
+
       if (nextFilters.searchTerm) params.set('SearchTerm', nextFilters.searchTerm)
       if (nextFilters.userId) params.set('userId', nextFilters.userId)
       if (nextFilters.entityName) params.set('entityName', nextFilters.entityName)
@@ -89,18 +94,21 @@ export function useAuditLogFilters(): AuditLogFilterState {
     (f: AuditLogFilters) => {
       setFiltersState(f)
       setPageState(0)
+
       // Use pageSizeRef.current — guaranteed to be the latest pageSize
       // even if pageSize changed in the same render cycle before this callback
       // was re-created.
       syncUrl(f, 0, pageSizeRef.current)
     },
     [syncUrl]
+
     // pageSizeRef is a ref — stable reference, no dependency needed.
   )
 
   const setPage = useCallback(
     (p: number) => {
       setPageState(p)
+
       // Use filtersRef and pageSizeRef — both guaranteed current.
       syncUrl(filtersRef.current, p, pageSizeRef.current)
     },
@@ -111,6 +119,7 @@ export function useAuditLogFilters(): AuditLogFilterState {
     (s: number) => {
       setPageSizeState(s)
       setPageState(0)
+
       // Use filtersRef — guaranteed current.
       syncUrl(filtersRef.current, 0, s)
     },

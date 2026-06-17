@@ -5,6 +5,9 @@ import { PlayCircle, CheckCircle, XCircle, AlertCircle, ShieldCheck } from 'luci
 import { useTheme, alpha } from '@mui/material/styles'
 import InspectionPerform from '../InspectionPerform'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 interface InspectionExecutionProps {
   data: any
   isAr: boolean
@@ -252,18 +255,20 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
           : (t?.inspection?.execution?.descriptions?.start ??
             'Execute the inspection by answering checklist items and providing evidence.')}
       </Typography>
-      <Button
-        variant='contained'
-        color='primary'
-        size='large'
-        startIcon={<PlayCircle />}
-        onClick={handlePerformClick}
-        sx={{ mb: 4 }}
-      >
-        {hasResults
-          ? (t?.inspection?.execution?.actions?.continue ?? 'Continue Inspection')
-          : (t?.inspection?.execution?.actions?.start ?? 'Start Inspection Execution')}
-      </Button>
+      <PermissionGate permission={PERMISSIONS.INSPECTIONS.EDIT}>
+        <Button
+          variant='contained'
+          color='primary'
+          size='large'
+          startIcon={<PlayCircle />}
+          onClick={handlePerformClick}
+          sx={{ mb: 4 }}
+        >
+          {hasResults
+            ? (t?.inspection?.execution?.actions?.continue ?? 'Continue Inspection')
+            : (t?.inspection?.execution?.actions?.start ?? 'Start Inspection Execution')}
+        </Button>
+      </PermissionGate>
 
       <InspectionPerform
         open={isPerformDialogOpen}

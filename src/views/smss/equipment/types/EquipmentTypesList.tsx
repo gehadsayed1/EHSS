@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+
+import { useRouter , useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -28,7 +30,9 @@ import {
   CircularProgress,
   Switch
 } from '@mui/material'
-import { useParams } from 'next/navigation'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { EquipmentTypeDTO, PagedResult } from '@/types/equipment'
 import { deleteEquipmentTypeAction, toggleEquipmentTypeAction } from '@/server/actions/equipmentActions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
@@ -53,6 +57,7 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
   const [deleteTarget, setDeleteTarget] = useState<EquipmentTypeDTO | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [toggling, setToggling] = useState<string | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -60,6 +65,7 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
   })
 
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => {
@@ -69,8 +75,10 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
   const handleDelete = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteEquipmentTypeAction(deleteTarget.id)
+
       if (result.success) {
         showSnackbar(t?.types?.list?.delete?.success ?? 'Type deleted', 'success')
         routerRef.current.refresh()
@@ -87,8 +95,10 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
 
   const handleToggle = async (type: EquipmentTypeDTO) => {
     setToggling(type.id)
+
     try {
       const result = await toggleEquipmentTypeAction(type.id, !type.isActive)
+
       if (result.success) {
         showSnackbar(t?.types?.list?.snackbar?.toggleSuccess ?? 'Status updated', 'success')
         routerRef.current.refresh()
@@ -167,17 +177,19 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
           </Tooltip>
 
           {/* Add Type */}
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditTarget(null)
-              setModalOpen(true)
-            }}
-            sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
-          >
-            {t?.types?.list?.addNew ?? 'Add Type'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.EQUIPMENT.TYPES_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditTarget(null)
+                setModalOpen(true)
+              }}
+              sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+            >
+              {t?.types?.list?.addNew ?? 'Add Type'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -266,23 +278,27 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
                     </TableCell>
                     <TableCell sx={{ py: 2, px: 2 }} align='right'>
                       <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'warning.main' }}
-                            onClick={() => {
-                              setEditTarget(type)
-                              setModalOpen(true)
-                            }}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => setDeleteTarget(type)}>
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.EQUIPMENT.TYPES_MANAGE}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'warning.main' }}
+                              onClick={() => {
+                                setEditTarget(type)
+                                setModalOpen(true)
+                              }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.EQUIPMENT.TYPES_MANAGE}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => setDeleteTarget(type)}>
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </Box>
                     </TableCell>
                   </TableRow>

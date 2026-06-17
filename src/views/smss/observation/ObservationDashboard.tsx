@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -9,6 +10,7 @@ import Grid from '@mui/material/Grid'
 import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
+
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { ObservationStatistics } from '@/server/queries/dashboardStatisticsQueries'
 
@@ -24,7 +26,9 @@ const ProgressRow = ({
   color: string
 }) => {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0
-  return (
+
+  
+return (
     <Box sx={{ mb: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
         <Typography variant='body2'>{label}</Typography>
@@ -66,8 +70,10 @@ const ObservationDashboard = () => {
   const openObservations = (data?.newCount ?? 0) + (data?.inProgressCount ?? 0)
   const closedObservations = (data?.completedCount ?? 0) + (data?.closedCount ?? 0)
   const safeObservations = (data?.suggestionCount ?? 0) + (data?.questionCount ?? 0) + (data?.generalCount ?? 0)
+
   const unsafeObservations =
     (data?.hazardCount ?? 0) + (data?.incidentCount ?? 0) + (data?.complaintCount ?? 0)
+
   const total = data?.totalObservations || 1
 
   return (

@@ -39,6 +39,9 @@ import { useToast } from '../../useToast'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import type { SafetyManagerEvents } from '../types/event-contracts'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 // أضفت inspectionData و onSuccess للـ Props
 const SafetyManager = ({
   inspectionId,
@@ -344,15 +347,17 @@ const SafetyManager = ({
                 {t?.safetyManager?.readyToCloseDesc ??
                   'All Individual Findings Were Approved. Please Click The Button Below To Close The Entire Inspection File.'}
               </Typography>
-              <Button
-                variant='contained'
-                size='large'
-                startIcon={<Lock size={20} />}
-                onClick={() => handleOpenDialog(null, 'final_close')}
-                sx={{ px: 10 }}
-              >
-                {t?.safetyManager?.closeButton ?? 'Close Inspection Permanently'}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.INSPECTIONS.APPROVE}>
+                <Button
+                  variant='contained'
+                  size='large'
+                  startIcon={<Lock size={20} />}
+                  onClick={() => handleOpenDialog(null, 'final_close')}
+                  sx={{ px: 10 }}
+                >
+                  {t?.safetyManager?.closeButton ?? 'Close Inspection Permanently'}
+                </Button>
+              </PermissionGate>
             </Box>
           </Box>
         </Card>
@@ -475,14 +480,16 @@ const SafetyManager = ({
                           </Box>
                         ) : (
                           <>
-                            <Button
-                              variant='contained'
-                              color='success'
-                              startIcon={<CheckCircle size={18} />}
-                              onClick={() => handleOpenDialog(finding, 'approve')}
-                            >
-                              {t?.safetyManager?.approveButton ?? 'Approve'}
-                            </Button>
+                            <PermissionGate permission={PERMISSIONS.INSPECTIONS.APPROVE}>
+                              <Button
+                                variant='contained'
+                                color='success'
+                                startIcon={<CheckCircle size={18} />}
+                                onClick={() => handleOpenDialog(finding, 'approve')}
+                              >
+                                {t?.safetyManager?.approveButton ?? 'Approve'}
+                              </Button>
+                            </PermissionGate>
                             <Button
                               variant='outlined'
                               color='error'

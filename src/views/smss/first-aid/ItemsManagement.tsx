@@ -31,6 +31,7 @@ import type { FilterOptionsState } from '@mui/material'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
@@ -408,7 +409,7 @@ const ItemsManagement = ({ boxId }: Props) => {
     return { label: t.items.status.ok, color: 'success' as const }
   }
 
-  if (!hasPermission('FirstAid.Edit')) {
+  if (!hasPermission(PERMISSIONS.FIRST_AID.EDIT)) {
     return (
       <Box
         sx={{

@@ -24,6 +24,8 @@ import {
   TablePagination
 } from '@mui/material'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { ConfinedSpacePermitListItemDTO } from '@/services/operations-safety-services/confinedSpace'
 import PermitStatusBadge from './PermitStatusBadge'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
@@ -242,18 +244,22 @@ const PermitTable = ({
                         </Link>
                       </Tooltip>
                       {onEdit && (
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(p)}>
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(p)}>
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                       {onDelete && (
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(p)}>
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(p)}>
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                     </Box>
                   </TableCell>

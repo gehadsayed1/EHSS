@@ -25,6 +25,7 @@ import Box from '@mui/material/Box'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { generateBoxNumber, createBox, getItemsCatalogDropdown, type ItemCatalog } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { getUsers, type User } from '@/services/usersService'
@@ -123,7 +124,7 @@ const CreateBox = () => {
     router.push(`/${locale}/first-aid/boxes`)
   }
 
-  if (!hasPermission('FirstAid.Create')) {
+  if (!hasPermission(PERMISSIONS.FIRST_AID.CREATE)) {
     return (
       <Box
         sx={{

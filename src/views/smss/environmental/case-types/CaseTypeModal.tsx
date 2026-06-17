@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState } from 'react'
+
 import {
   Dialog,
   DialogTitle,
@@ -22,6 +23,7 @@ import {
   FormControlLabel,
   Divider
 } from '@mui/material'
+
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import { createCaseTypeAction, updateCaseTypeAction } from '@/server/actions/environmentalCaseTypeActions'
 import type { CaseTypeDetailType } from '@/services/operations-safety-services/environmental'
@@ -113,6 +115,7 @@ const CaseTypeModal = ({ open, item, onClose, onSuccess }: Props) => {
 
   useEffect(() => {
     if (!open) return
+
     if (item) {
       setForm({
         name: item.name,
@@ -125,15 +128,18 @@ const CaseTypeModal = ({ open, item, onClose, onSuccess }: Props) => {
     } else {
       setForm(emptyForm)
     }
+
     setErrors({})
   }, [open, item])
 
   const validate = () => {
     const e: Record<string, string> = {}
+
     if (!form.name.trim()) e.name = val?.nameRequired ?? 'Name (EN) is required'
     if (!form.nameAr.trim()) e.nameAr = val?.nameArRequired ?? 'Name (AR) is required'
     setErrors(e)
-    return Object.keys(e).length === 0
+    
+return Object.keys(e).length === 0
   }
 
   const handleSave = async () => {

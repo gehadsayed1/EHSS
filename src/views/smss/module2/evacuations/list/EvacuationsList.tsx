@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef, useEffect } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import { Box, Typography, Button, Alert, Snackbar } from '@mui/material'
 
 import EvacuationFiltersPanel from '../components/EvacuationFilters'
@@ -9,6 +11,8 @@ import EvacuationTable from '../components/EvacuationTable'
 import CreateEvacuationForm from '../create/CreateEvacuationForm'
 import TriggerEmergencyButton from '../components/TriggerEmergencyButton'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import type {
   EvacuationListItemDto,
@@ -81,24 +85,26 @@ const EmptyState = ({
       {hasFilters ? t.list.empty.noResultsHint : t.list.empty.noEvacuationsHint}
     </Typography>
     {!hasFilters && (
-      <OpenDialogOnElementClick
-        element={Button}
-        elementProps={{
-          variant: 'contained',
-          color: 'warning',
-          startIcon: <i className='ri-add-line' />,
-          children: t.list.empty.createFirst
-        }}
-        dialog={CreateEvacuationForm}
-        dialogProps={{
-          ssrTeamAssignments,
-          ssrUsers,
-          ssrSites,
-          ssrDepartments,
-          ssrTemplates,
-          onSuccess: onCreateSuccess
-        }}
-      />
+      <PermissionGate permission={PERMISSIONS.EVACUATION.CREATE}>
+        <OpenDialogOnElementClick
+          element={Button}
+          elementProps={{
+            variant: 'contained',
+            color: 'warning',
+            startIcon: <i className='ri-add-line' />,
+            children: t.list.empty.createFirst
+          }}
+          dialog={CreateEvacuationForm}
+          dialogProps={{
+            ssrTeamAssignments,
+            ssrUsers,
+            ssrSites,
+            ssrDepartments,
+            ssrTemplates,
+            onSuccess: onCreateSuccess
+          }}
+        />
+      </PermissionGate>
     )}
   </Box>
 )
@@ -140,6 +146,7 @@ const EvacuationsList = ({
     if (hydrated.current) return
     hydrated.current = true
     const p = new URLSearchParams(window.location.search)
+
     setFilters({
       search: p.get('search') || '',
       status: p.get('status') || '',
@@ -156,8 +163,10 @@ const EvacuationsList = ({
   })
 
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
+
   // Keep a stable ref to router so syncUrl never needs to re-create itself
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback(
@@ -169,6 +178,7 @@ const EvacuationsList = ({
     (newFilters: EvacuationFilters, newPage: number, newPageSize: number) => {
       if (typeof window === 'undefined') return
       const p = new URLSearchParams()
+
       if (newFilters.search) p.set('search', newFilters.search)
       if (newFilters.status) p.set('status', newFilters.status)
       if (newFilters.type) p.set('type', newFilters.type)
@@ -177,6 +187,7 @@ const EvacuationsList = ({
       if (newPage > 0) p.set('page', String(toUrlPage(newPage)))
       if (newPageSize !== DEFAULT_PAGE_SIZE) p.set('pageSize', String(newPageSize))
       const newUrl = `?${p.toString()}`
+
       if (newUrl !== window.location.search) routerRef.current.replace(newUrl, { scroll: false })
     },
     [] // stable — reads router via ref, no deps needed
@@ -194,6 +205,7 @@ const EvacuationsList = ({
 
   const handleClearFilters = useCallback(() => {
     const empty: EvacuationFilters = { search: '', status: '', type: '', from: '', to: '' }
+
     setFilters(empty)
     setPage(0)
     syncUrl(empty, 0, pageSize)
@@ -303,37 +315,41 @@ const EvacuationsList = ({
           </Button>
 
           {/* Trigger Emergency */}
-          <TriggerEmergencyButton onSuccess={handleCreateSuccess} />
+          <PermissionGate permission={PERMISSIONS.EVACUATION.CREATE}>
+            <TriggerEmergencyButton onSuccess={handleCreateSuccess} />
+          </PermissionGate>
 
           {/* Add Evacuation */}
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained',
-              color: 'warning',
-              size: 'small',
-              startIcon: <i className='ri-add-line' style={{ fontSize: 15 }} />,
-              sx: {
-                textTransform: 'none',
-                fontWeight: 700,
-                borderRadius: '10px',
-                height: 38,
-                px: 1.75,
-                fontSize: '0.82rem',
-                whiteSpace: 'nowrap'
-              },
-              children: t.list.newEvacuation
-            }}
-            dialog={CreateEvacuationForm}
-            dialogProps={{
-              ssrTeamAssignments: initialTeamAssignments,
-              ssrUsers: initialUsers,
-              ssrSites: initialSites,
-              ssrDepartments: initialDepartments,
-              ssrTemplates: initialTemplates,
-              onSuccess: handleCreateSuccess
-            }}
-          />
+          <PermissionGate permission={PERMISSIONS.EVACUATION.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained',
+                color: 'warning',
+                size: 'small',
+                startIcon: <i className='ri-add-line' style={{ fontSize: 15 }} />,
+                sx: {
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  borderRadius: '10px',
+                  height: 38,
+                  px: 1.75,
+                  fontSize: '0.82rem',
+                  whiteSpace: 'nowrap'
+                },
+                children: t.list.newEvacuation
+              }}
+              dialog={CreateEvacuationForm}
+              dialogProps={{
+                ssrTeamAssignments: initialTeamAssignments,
+                ssrUsers: initialUsers,
+                ssrSites: initialSites,
+                ssrDepartments: initialDepartments,
+                ssrTemplates: initialTemplates,
+                onSuccess: handleCreateSuccess
+              }}
+            />
+          </PermissionGate>
         </Box>
       </Box>
 

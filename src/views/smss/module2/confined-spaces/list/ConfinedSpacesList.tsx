@@ -15,6 +15,8 @@ import PermitTable from '../components/PermitTable'
 import CreatePermitForm from '../create/CreatePermitForm'
 import EditPermitDialog from '../detail/EditPermitDialog'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { deletePermitAction } from '@/server/actions/confinedSpaceActions'
 import { getPermitById } from '@/services/operations-safety-services/confinedSpace'
 
@@ -64,17 +66,19 @@ const EmptyState = ({
       {hasFilters ? (t?.list?.empty?.noResultsHint ?? 'Try adjusting your filters') : (t?.list?.empty?.noPermitsHint ?? 'Create your first confined space permit to get started')}
     </Typography>
     {!hasFilters && (
-      <OpenDialogOnElementClick
-        element={Button}
-        elementProps={{
-          variant: 'contained',
-          color: 'warning',
-          startIcon: <i className='ri-add-line' />,
-          children: t?.list?.empty?.createFirst ?? 'Create New Permit'
-        }}
-        dialog={CreatePermitForm}
-        dialogProps={{ ssrTemplates, ssrUsers, onSuccess: onCreateSuccess }}
-      />
+      <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
+        <OpenDialogOnElementClick
+          element={Button}
+          elementProps={{
+            variant: 'contained',
+            color: 'warning',
+            startIcon: <i className='ri-add-line' />,
+            children: t?.list?.empty?.createFirst ?? 'Create New Permit'
+          }}
+          dialog={CreatePermitForm}
+          dialogProps={{ ssrTemplates, ssrUsers, onSuccess: onCreateSuccess }}
+        />
+      </PermissionGate>
     )}
   </Box>
 )
@@ -291,18 +295,20 @@ return
             </Button>
           </Tooltip>
 
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained',
-              color: 'warning',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: t?.list?.newPermit ?? 'New Permit'
-            }}
-            dialog={CreatePermitForm}
-            dialogProps={{ ssrTemplates: initialTemplates, ssrUsers, onSuccess: handleCreateSuccess }}
-          />
+          <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained',
+                color: 'warning',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: t?.list?.newPermit ?? 'New Permit'
+              }}
+              dialog={CreatePermitForm}
+              dialogProps={{ ssrTemplates: initialTemplates, ssrUsers, onSuccess: handleCreateSuccess }}
+            />
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -361,15 +367,17 @@ return
           <Button variant='outlined' onClick={() => setDeleteTarget(null)} disabled={deleteSubmitting} sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
             {isAr ? 'إلغاء' : 'Cancel'}
           </Button>
-          <Button
-            variant='contained' color='error'
-            onClick={handleDeleteConfirm}
-            disabled={deleteSubmitting}
-            startIcon={deleteSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined}
-            sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}
-          >
-            {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
+            <Button
+              variant='contained' color='error'
+              onClick={handleDeleteConfirm}
+              disabled={deleteSubmitting}
+              startIcon={deleteSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined}
+              sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}
+            >
+              {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
 

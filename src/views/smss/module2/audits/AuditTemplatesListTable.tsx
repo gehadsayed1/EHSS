@@ -23,6 +23,8 @@ import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/re
 import SharedTable from '@/components/table/SharedTable'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { AuditTemplateListItemDTO } from '@/services/operations-safety-services/audits/types'
 import { deleteAuditTemplate, getAuditTemplatesPaged } from '@/services/operations-safety-services/audits'
 import { useSSRSafeDate } from '@/utils/dateFormat'
@@ -351,30 +353,34 @@ const AuditTemplatesListTable = () => {
                   <i className='ri-eye-line' style={{ fontSize: 18 }} />
                 </IconButton>
               </Tooltip>
-              <Tooltip title={common.edit || 'Edit'}>
-                <IconButton
-                  size='small'
-                  sx={{ color: 'warning.main' }}
-                  onClick={e => {
-                    e.stopPropagation()
-                    handleEdit(row)
-                  }}
-                >
-                  <i className='ri-edit-line' style={{ fontSize: 18 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={common.delete || 'Delete'}>
-                <IconButton
-                  size='small'
-                  sx={{ color: 'error.main' }}
-                  onClick={e => {
-                    e.stopPropagation()
-                    handleDeleteClick(row)
-                  }}
-                >
-                  <i className='ri-delete-bin-line' style={{ fontSize: 18 }} />
-                </IconButton>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+                <Tooltip title={common.edit || 'Edit'}>
+                  <IconButton
+                    size='small'
+                    sx={{ color: 'warning.main' }}
+                    onClick={e => {
+                      e.stopPropagation()
+                      handleEdit(row)
+                    }}
+                  >
+                    <i className='ri-edit-line' style={{ fontSize: 18 }} />
+                  </IconButton>
+                </Tooltip>
+              </PermissionGate>
+              <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+                <Tooltip title={common.delete || 'Delete'}>
+                  <IconButton
+                    size='small'
+                    sx={{ color: 'error.main' }}
+                    onClick={e => {
+                      e.stopPropagation()
+                      handleDeleteClick(row)
+                    }}
+                  >
+                    <i className='ri-delete-bin-line' style={{ fontSize: 18 }} />
+                  </IconButton>
+                </Tooltip>
+              </PermissionGate>
             </Box>
           )
         },
@@ -428,14 +434,16 @@ const AuditTemplatesListTable = () => {
                 : 'Administrative and technical templates with predefined findings')}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<Plus size={18} />}
-          sx={{ borderRadius: '10px', px: 3, py: 1.25, fontWeight: 600 }}
-          onClick={handleAddNew}
-        >
-          {templatesT['add-new'] || (isAr ? 'إضافة نموذج' : 'Add template')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+          <Button
+            variant='contained'
+            startIcon={<Plus size={18} />}
+            sx={{ borderRadius: '10px', px: 3, py: 1.25, fontWeight: 600 }}
+            onClick={handleAddNew}
+          >
+            {templatesT['add-new'] || (isAr ? 'إضافة نموذج' : 'Add template')}
+          </Button>
+        </PermissionGate>
       </Box>
 
       <Box sx={{ maxWidth: 360 }}>

@@ -7,6 +7,8 @@ import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/re
 
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { AuditListItemDTO } from '@/services/operations-safety-services/audits/types'
 import { useSSRSafeDate } from '@/utils/dateFormat'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -84,6 +86,7 @@ const AuditTable = ({
         header: cols.type || (isAr ? 'نوع التدقيق' : 'Audit type'),
         cell: ({ row }) => {
           const category = inferAuditCategory(row.original)
+
           const label = isAr
             ? row.original.auditTypeNameAr || row.original.auditTypeName
             : row.original.auditTypeName || row.original.auditTypeNameAr
@@ -196,6 +199,7 @@ const AuditTable = ({
           const statusLabel = isAr
             ? row.original.statusNameAr || row.original.statusName
             : row.original.statusName || row.original.statusNameAr
+
           const statusEmoji = row.original.statusColor?.trim()
 
           return (
@@ -246,24 +250,28 @@ const AuditTable = ({
                   <i className='ri-eye-line' style={{ fontSize: 16 }} />
                 </IconButton>
               </Tooltip>
-              <Tooltip title={t?.common?.edit || 'Edit'} arrow>
-                <IconButton
-                  size='small'
-                  sx={{ color: 'warning.main' }}
-                  onClick={() => onEdit(audit)}
-                >
-                  <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={t?.common?.delete || 'Delete'} arrow>
-                <IconButton
-                  size='small'
-                  sx={{ color: 'error.main' }}
-                  onClick={() => onDelete(audit.id, audit.auditNumber)}
-                >
-                  <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                </IconButton>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.AUDITS.EDIT}>
+                <Tooltip title={t?.common?.edit || 'Edit'} arrow>
+                  <IconButton
+                    size='small'
+                    sx={{ color: 'warning.main' }}
+                    onClick={() => onEdit(audit)}
+                  >
+                    <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                  </IconButton>
+                </Tooltip>
+              </PermissionGate>
+              <PermissionGate permission={PERMISSIONS.AUDITS.DELETE}>
+                <Tooltip title={t?.common?.delete || 'Delete'} arrow>
+                  <IconButton
+                    size='small'
+                    sx={{ color: 'error.main' }}
+                    onClick={() => onDelete(audit.id, audit.auditNumber)}
+                  >
+                    <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                  </IconButton>
+                </Tooltip>
+              </PermissionGate>
             </Box>
           )
         },

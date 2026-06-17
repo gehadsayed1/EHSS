@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -21,6 +23,8 @@ import EquipmentFilters, { type EquipmentFiltersState } from '../components/Equi
 import EquipmentTable from '../components/EquipmentTable'
 import CreateEquipmentForm from '../forms/CreateEquipmentForm'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { deleteEquipmentAction } from '@/server/actions/equipmentActions'
 
 import type { EquipmentDTO, EquipmentTypeDTO, PagedResult } from '@/types/equipment'
@@ -77,16 +81,18 @@ const EmptyState = ({
         : (t?.list?.empty?.noEquipmentHint ?? 'Add your first equipment asset to get started')}
     </Typography>
     {!hasFilters && (
-      <OpenDialogOnElementClick
-        element={Button}
-        elementProps={{
-          variant: 'contained',
-          startIcon: <i className='ri-add-line' />,
-          children: t?.list?.empty?.createFirst ?? 'Add Equipment'
-        }}
-        dialog={CreateEquipmentForm}
-        dialogProps={{ ssrTypes, ssrDepartments, onSuccess: onCreateSuccess }}
-      />
+      <PermissionGate permission={PERMISSIONS.EQUIPMENT.CREATE}>
+        <OpenDialogOnElementClick
+          element={Button}
+          elementProps={{
+            variant: 'contained',
+            startIcon: <i className='ri-add-line' />,
+            children: t?.list?.empty?.createFirst ?? 'Add Equipment'
+          }}
+          dialog={CreateEquipmentForm}
+          dialogProps={{ ssrTypes, ssrDepartments, onSuccess: onCreateSuccess }}
+        />
+      </PermissionGate>
     )}
   </Box>
 )
@@ -114,7 +120,9 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
   const [filters, setFilters] = useState<EquipmentFiltersState>(() => {
     if (typeof window === 'undefined') return { searchTerm: '', status: '', typeId: '' }
     const p = new URLSearchParams(window.location.search)
-    return {
+
+    
+return {
       searchTerm: p.get('SearchTerm') || '',
       status: p.get('status') || '',
       typeId: p.get('typeId') || ''
@@ -133,6 +141,7 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
 
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback(
@@ -143,12 +152,14 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
   const syncUrl = useCallback((newFilters: EquipmentFiltersState, newPage: number, newPageSize: number) => {
     if (typeof window === 'undefined') return
     const p = new URLSearchParams()
+
     if (newFilters.searchTerm) p.set('SearchTerm', newFilters.searchTerm)
     if (newFilters.status) p.set('status', newFilters.status)
     if (newFilters.typeId) p.set('typeId', newFilters.typeId)
     if (newPage > 0) p.set('page', String(toUrlPage(newPage)))
     if (newPageSize !== DEFAULT_PAGE_SIZE) p.set('pageSize', String(newPageSize))
     const newUrl = `?${p.toString()}`
+
     if (newUrl !== window.location.search) routerRef.current.replace(newUrl, { scroll: false })
   }, [])
 
@@ -164,6 +175,7 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
 
   const handleClearFilters = useCallback(() => {
     const empty: EquipmentFiltersState = { searchTerm: '', status: '', typeId: '' }
+
     setFilters(empty)
     setPage(0)
     syncUrl(empty, 0, pageSize)
@@ -208,8 +220,10 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
   const handleDeleteConfirm = useCallback(async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteEquipmentAction(deleteTarget.id)
+
       if (result.success) {
         showSnackbar(t?.list?.snackbar?.deleteSuccess ?? 'Equipment deleted successfully', 'success')
         setDeleteTarget(null)
@@ -318,21 +332,23 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
           </Tooltip>
 
           {/* Create equipment */}
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: t?.list?.newEquipment ?? 'New Equipment'
-            }}
-            dialog={CreateEquipmentForm}
-            dialogProps={{
-              ssrTypes: initialTypes,
-              ssrDepartments,
-              onSuccess: handleCreateSuccess
-            }}
-          />
+          <PermissionGate permission={PERMISSIONS.EQUIPMENT.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: t?.list?.newEquipment ?? 'New Equipment'
+              }}
+              dialog={CreateEquipmentForm}
+              dialogProps={{
+                ssrTypes: initialTypes,
+                ssrDepartments,
+                onSuccess: handleCreateSuccess
+              }}
+            />
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -395,15 +411,17 @@ const EquipmentList = ({ initialEquipment, initialTypes, ssrDepartments = [] }: 
           <Button onClick={() => setDeleteTarget(null)} disabled={deleting} color='inherit'>
             {t?.common?.cancel ?? 'Cancel'}
           </Button>
-          <Button
-            onClick={handleDeleteConfirm}
-            variant='contained'
-            color='error'
-            disabled={deleting}
-            startIcon={deleting ? <CircularProgress size={16} color='inherit' /> : undefined}
-          >
-            {deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.EQUIPMENT.DELETE}>
+            <Button
+              onClick={handleDeleteConfirm}
+              variant='contained'
+              color='error'
+              disabled={deleting}
+              startIcon={deleting ? <CircularProgress size={16} color='inherit' /> : undefined}
+            >
+              {deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
 

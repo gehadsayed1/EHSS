@@ -19,6 +19,8 @@ import {
   signSafetyManagerAction,
   startWorkAction
 } from '@/server/actions/workPermitActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import { WorkPermitStatus, getPermitById } from '@/services/operations-safety-services/workPermits'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
@@ -303,7 +305,9 @@ return {
         </Paper>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
+          <PermissionGate permission={PERMISSIONS.PERMITS.VIEW}>
+            <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
+          </PermissionGate>
         </Box>
 
         <Paper sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>

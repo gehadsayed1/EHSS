@@ -26,6 +26,8 @@ import { getTemplates } from '@/services/operations-safety-services/environmenta
 import type { EnvironmentalTemplateListItemDTO } from '@/services/operations-safety-services/environmental'
 import type { CaseFormEvents } from '../types/event-contracts'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // ─── Static type (shape never changes, only messages change) ─────────────────
 type CreateCaseFormValues = {
@@ -409,18 +411,20 @@ const CreateCaseForm = ({ open, setOpen, ssrTemplates = [], onSuccess }: Props) 
               >
                 {t.form.actions.cancel}
               </Button>
-              <Button
-                type='submit'
-                variant='contained'
-                color='success'
-                disabled={isSubmitting}
-                startIcon={
-                  isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />
-                }
-                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}
-              >
-                {isSubmitting ? t.form.actions.creating : t.form.actions.create}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CREATE}>
+                <Button
+                  type='submit'
+                  variant='contained'
+                  color='success'
+                  disabled={isSubmitting}
+                  startIcon={
+                    isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />
+                  }
+                  sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}
+                >
+                  {isSubmitting ? t.form.actions.creating : t.form.actions.create}
+                </Button>
+              </PermissionGate>
             </Box>
           </form>
         </Box>

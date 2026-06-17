@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+
 import { Box, TextField, Button, IconButton, Typography, Chip, InputAdornment } from '@mui/material'
+
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 
 interface ConfinedSpaceTemplateFiltersProps {
@@ -26,14 +28,20 @@ const DebouncedInput = ({
   const [value, setValue] = useState(initialValue)
   const isMounted = useRef(false)
   const onChangeRef = useRef(onChange)
+
   onChangeRef.current = onChange
 
   useEffect(() => { setValue(initialValue) }, [initialValue])
 
   useEffect(() => {
-    if (!isMounted.current) { isMounted.current = true; return }
+    if (!isMounted.current) { isMounted.current = true; 
+
+return }
+
     const timer = setTimeout(() => onChangeRef.current(value), debounce)
-    return () => clearTimeout(timer)
+
+    
+return () => clearTimeout(timer)
   }, [value, debounce])
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />

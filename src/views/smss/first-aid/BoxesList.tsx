@@ -30,11 +30,12 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { useAppPermission } from '@/hooks/usePermissions'
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import type { FirstAidBox } from '@/services/firstAidService'
 import { getBoxesPaged, deleteBox, getBox } from '@/services/firstAidService'
@@ -85,11 +86,6 @@ const BoxesList = () => {
   const router = useRouter()
   const params = useParams()
   const { lang: locale } = params
-  const { hasPermission } = useAppPermission()
-
-  const canCreate = hasPermission('FirstAid.Create')
-  const canEditBox = hasPermission('FirstAid.Manage')
-  const canDelete = hasPermission('FirstAid.Delete')
 
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
@@ -207,13 +203,14 @@ const BoxesList = () => {
               title={dictionary['shared'].Export}
               onClick={async () => {
                 const fullBox = await getBox(row.original.id)
+
                 setExportBox(fullBox)
                 setExportDialogOpen(true)
               }}
             >
               <i className='ri-printer-line text-[20px]' />
             </IconButton>
-            {canEditBox && (
+            <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
               <IconButton
                 className='text-warning'
                 size='small'
@@ -224,8 +221,8 @@ const BoxesList = () => {
               >
                 <i className='ri-edit-box-line text-[20px]' />
               </IconButton>
-            )}
-            {canDelete && (
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.FIRST_AID.DELETE}>
               <OpenDialogOnElementClick
                 element={IconButton}
                 elementProps={{
@@ -242,7 +239,7 @@ const BoxesList = () => {
                   btnColor: 'error'
                 }}
               />
-            )}
+            </PermissionGate>
           </div>
         )
       })
@@ -309,7 +306,7 @@ const BoxesList = () => {
                       className='min-w-[200px]'
                     />
                     <div className='flex items-center gap-2'>
-                      {canCreate && (
+                      <PermissionGate permission={PERMISSIONS.FIRST_AID.CREATE}>
                         <Button
                           variant='contained'
                           color='primary'
@@ -318,7 +315,7 @@ const BoxesList = () => {
                         >
                           {t.boxes.actions.create}
                         </Button>
-                      )}
+                      </PermissionGate>
                       <OpenDialogOnElementClick
                         element={Button}
                         elementProps={{
