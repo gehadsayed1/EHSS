@@ -53,14 +53,16 @@ const makeFieldSx = (active: boolean) => ({
 
 import type { Locale } from '@configs/i18n'
 import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
-import { getReports } from '@/services/reportService'
+import { getReports , triggerBlobDownloadAndOpen } from '@/services/reportService'
 import { deleteReportAction } from '@/server/actions/reportActions'
-import { triggerBlobDownloadAndOpen } from '@/services/reportService'
+
 import { generateReport } from '@/services/reportExecutionEngine'
 import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { ReportListResponse, ReportListItemDTO } from '@/types/reports'
             import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   initialData?: ReportListResponse
@@ -203,9 +205,11 @@ return
 
   const handleDownload = async (row: ReportListItemDTO) => {
     setDownloadingId(row.id)
+
     try {
       if (row.fileUrl) {
         const a = document.createElement('a')
+
         a.href = row.fileUrl
         a.target = '_blank'
         a.rel = 'noopener noreferrer'
@@ -214,10 +218,12 @@ return
         a.click()
         document.body.removeChild(a)
         showSnackbar(t?.list?.snackbar?.downloaded ?? 'Report downloaded successfully', 'success')
-        return
+        
+return
       }
 
       const reportCode = mapApiTypeToReportCode(row.type)
+
       const { blob, extension } = await generateReport({
         reportCode,
         apiType: reportCode ? undefined : row.type,
@@ -230,11 +236,14 @@ return
           LocationId: row.locationId
         }
       })
+
       const baseName = row.reportNumber || row.title || row.typeName
+
       triggerBlobDownloadAndOpen(blob, `${baseName}.${extension}`)
       showSnackbar(t?.list?.snackbar?.downloaded ?? 'Report downloaded successfully', 'success')
     } catch (err) {
       const msg = err instanceof Error ? err.message : (t?.list?.snackbar?.downloadFailed ?? 'Failed to download report')
+
       showSnackbar(msg, 'error')
     } finally {
       setDownloadingId(null)
@@ -682,34 +691,38 @@ return
                         }}
                         onClick={e => e.stopPropagation()}
                       >
-                        <Tooltip title={t?.list?.actions?.download ?? 'Download'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'primary.main' }}
-                            onClick={() => handleDownload(row)}
-                            disabled={downloadingId === row.id}
-                          >
-                            {downloadingId === row.id ? (
-                              <CircularProgress size={14} color='inherit' />
-                            ) : (
-                              <i className='ri-download-2-line' style={{ fontSize: 16 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.list?.actions?.delete ?? 'Delete'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'error.main' }}
-                            onClick={() => handleDelete(row.id)}
-                            disabled={deletingId === row.id}
-                          >
-                            {deletingId === row.id ? (
-                              <CircularProgress size={14} color='inherit' />
-                            ) : (
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.EXPORT}>
+                          <Tooltip title={t?.list?.actions?.download ?? 'Download'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'primary.main' }}
+                              onClick={() => handleDownload(row)}
+                              disabled={downloadingId === row.id}
+                            >
+                              {downloadingId === row.id ? (
+                                <CircularProgress size={14} color='inherit' />
+                              ) : (
+                                <i className='ri-download-2-line' style={{ fontSize: 16 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
+                          <Tooltip title={t?.list?.actions?.delete ?? 'Delete'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'error.main' }}
+                              onClick={() => handleDelete(row.id)}
+                              disabled={deletingId === row.id}
+                            >
+                              {deletingId === row.id ? (
+                                <CircularProgress size={14} color='inherit' />
+                              ) : (
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </TableCell>
                     </TableRow>
                   ))}

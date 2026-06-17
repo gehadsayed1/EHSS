@@ -9,6 +9,8 @@ import { useForm, Controller } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { completeTaskAction } from '@/server/actions/taskActions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
@@ -86,11 +88,13 @@ return
               sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
               {t?.complete?.cancel ?? 'Cancel'}
             </Button>
-            <Button type='submit' variant='contained' color='success' disabled={isSubmitting}
-              startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-check-double-line' />}
-              sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
-              {isSubmitting ? (t?.complete?.completing ?? 'Completing...') : (t?.complete?.dialogTitle ?? 'Complete')}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.TASKS.COMPLETE}>
+              <Button type='submit' variant='contained' color='success' disabled={isSubmitting}
+                startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-check-double-line' />}
+                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
+                {isSubmitting ? (t?.complete?.completing ?? 'Completing...') : (t?.complete?.dialogTitle ?? 'Complete')}
+              </Button>
+            </PermissionGate>
           </Box>
         </form>
       </DialogContent>

@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -24,12 +26,15 @@ import Switch from '@mui/material/Switch'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import Divider from '@mui/material/Divider'
+
 import { getTemplates } from '@/services/reportService'
 import { deleteTemplateAction, toggleTemplateAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { ReportTemplateListResponse, ReportTemplate } from '@/types/reports'
 import AddTemplateModal from './AddTemplateModal'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const INPUT_HEIGHT = 40
 
@@ -65,6 +70,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [editTemplate, setEditTemplate] = useState<ReportTemplate | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -74,11 +80,14 @@ const ReportTemplatesView = ({ initialData }: Props) => {
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+
   const [filterIsActive, setFilterIsActive] = useState<boolean | undefined>(() => {
     const raw = searchParams.get('isActive')
+
     if (raw === 'true') return true
     if (raw === 'false') return false
-    return undefined
+    
+return undefined
   })
 
   const hasHydratedRef = useRef(initialData !== undefined)
@@ -98,6 +107,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
 
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const res = await getTemplates({
         Page: toUrlPage(page),
@@ -105,6 +115,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
         SearchTerm: search || undefined,
         isActive: filterIsActive
       })
+
       setData(res.items ?? [])
       setTotalRows(res.totalCount ?? 0)
     } catch {
@@ -118,14 +129,17 @@ const ReportTemplatesView = ({ initialData }: Props) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
   }, [page, pageSize, search, filterIsActive])
 
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
+
     if (search) params.set('SearchTerm', search)
     if (filterIsActive !== undefined) params.set('isActive', String(filterIsActive))
     if (page > 0) params.set('page', String(toUrlPage(page)))
@@ -139,24 +153,28 @@ const ReportTemplatesView = ({ initialData }: Props) => {
     setTogglingId(id)
     setData(prev => prev.map(tmpl => (tmpl.id === id ? { ...tmpl, isActive: !tmpl.isActive } : tmpl)))
     const result = await toggleTemplateAction(id, !currentIsActive)
+
     if (!result.success) {
       setData(prev => prev.map(tmpl => (tmpl.id === id ? { ...tmpl, isActive: currentIsActive } : tmpl)))
       showSnackbar(result.error ?? t?.templates?.snackbar?.toggleFailed ?? 'Failed to toggle template', 'error')
     } else {
       showSnackbar(t?.templates?.snackbar?.toggleSuccess ?? 'Template updated', 'success')
     }
+
     setTogglingId(null)
   }
 
   const handleDelete = async (id: string) => {
     setDeletingId(id)
     const result = await deleteTemplateAction(id)
+
     if (result.success) {
       showSnackbar(t?.templates?.snackbar?.deleted ?? 'Template deleted', 'success')
       fetchData()
     } else {
       showSnackbar(result.error ?? t?.templates?.snackbar?.deleteFailed ?? 'Failed to delete template', 'error')
     }
+
     setDeletingId(null)
   }
 
@@ -189,17 +207,19 @@ const ReportTemplatesView = ({ initialData }: Props) => {
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditTemplate(null)
-            setModalOpen(true)
-          }}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {t?.templates?.addButton ?? 'New Template'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditTemplate(null)
+              setModalOpen(true)
+            }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {t?.templates?.addButton ?? 'New Template'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* Filter bar */}
@@ -308,6 +328,7 @@ const ReportTemplatesView = ({ initialData }: Props) => {
               value={filterIsActive === undefined ? '' : String(filterIsActive)}
               onChange={e => {
                 const v = e.target.value
+
                 setFilterIsActive(v === '' ? undefined : v === 'true')
                 setPage(0)
               }}
@@ -511,13 +532,15 @@ const ReportTemplatesView = ({ initialData }: Props) => {
                         </Box>
                       </TableCell>
                       <TableCell sx={{ py: 2, px: 2 }}>
-                        <Switch
-                          checked={row.isActive}
-                          onChange={() => handleToggle(row.id, row.isActive)}
-                          disabled={togglingId === row.id}
-                          size='small'
-                          color='success'
-                        />
+                        <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
+                          <Switch
+                            checked={row.isActive}
+                            onChange={() => handleToggle(row.id, row.isActive)}
+                            disabled={togglingId === row.id}
+                            size='small'
+                            color='success'
+                          />
+                        </PermissionGate>
                       </TableCell>
                       <TableCell
                         align='right'
@@ -533,32 +556,36 @@ const ReportTemplatesView = ({ initialData }: Props) => {
                         }}
                         onClick={e => e.stopPropagation()}
                       >
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'warning.main' }}
-                            onClick={() => {
-                              setEditTemplate(row)
-                              setModalOpen(true)
-                            }}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'error.main' }}
-                            onClick={() => handleDelete(row.id)}
-                            disabled={deletingId === row.id}
-                          >
-                            {deletingId === row.id ? (
-                              <CircularProgress size={14} color='inherit' />
-                            ) : (
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'warning.main' }}
+                              onClick={() => {
+                                setEditTemplate(row)
+                                setModalOpen(true)
+                              }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'error.main' }}
+                              onClick={() => handleDelete(row.id)}
+                              disabled={deletingId === row.id}
+                            >
+                              {deletingId === row.id ? (
+                                <CircularProgress size={14} color='inherit' />
+                              ) : (
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </TableCell>
                     </TableRow>
                   ))}

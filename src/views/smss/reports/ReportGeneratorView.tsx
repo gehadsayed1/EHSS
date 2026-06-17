@@ -43,6 +43,8 @@ import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
 import type { ReportCategory, ReportDefinition } from '@/configs/reportTaxonomy'
 import type { ReportTemplate } from '@/types/reports'
 import type { Department } from '@/server/queries/lookupQueries'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   ssrTemplates?: ReportTemplate[]
@@ -1056,29 +1058,31 @@ return (
                     </Box>
 
                     <Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                      <Button
-                        fullWidth
-                        variant='contained'
-                        size='large'
-                        onClick={handleGenerate}
-                        disabled={generating}
-                        startIcon={
-                          generating ? (
-                            <CircularProgress size={18} color='inherit' />
-                          ) : (
-                            <i className='ri-download-cloud-2-line' />
-                          )
-                        }
-                        sx={{
-                          textTransform: 'none',
-                          fontWeight: 700,
-                          borderRadius: '10px',
-                          py: 1.5,
-                          fontSize: '0.95rem'
-                        }}
-                      >
-                        {generating ? (t?.common?.generating ?? 'Generating…') : (t?.generator?.generateButton ?? 'Generate & Download')}
-                      </Button>
+                      <PermissionGate permission={PERMISSIONS.REPORTS.EXPORT}>
+                        <Button
+                          fullWidth
+                          variant='contained'
+                          size='large'
+                          onClick={handleGenerate}
+                          disabled={generating}
+                          startIcon={
+                            generating ? (
+                              <CircularProgress size={18} color='inherit' />
+                            ) : (
+                              <i className='ri-download-cloud-2-line' />
+                            )
+                          }
+                          sx={{
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            borderRadius: '10px',
+                            py: 1.5,
+                            fontSize: '0.95rem'
+                          }}
+                        >
+                          {generating ? (t?.common?.generating ?? 'Generating…') : (t?.generator?.generateButton ?? 'Generate & Download')}
+                        </Button>
+                      </PermissionGate>
                       <Button
                         fullWidth
                         variant='outlined'

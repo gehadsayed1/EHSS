@@ -9,6 +9,8 @@ import {
   Modal
 } from '@mui/material'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import { uploadTaskAttachmentAction, deleteTaskAttachmentAction } from '@/server/actions/taskActions'
 import { isImageFile, getFileIcon, formatFileSize, resolveFileUrl } from '@/services/attachmentService'
@@ -50,23 +52,29 @@ const ActionBar = ({ attachment, fileUrl, onPreview, onDelete, overlay = false }
       ? { position: 'absolute', bottom: 8, right: 8, bgcolor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)', borderRadius: '20px', px: 0.5, py: 0.25 }
       : { borderTop: '1px solid', borderColor: 'divider', pt: 1, mt: 1, justifyContent: 'flex-end' })
   }}>
-    <Tooltip title='Preview'>
-      <IconButton size='small' onClick={() => onPreview(attachment)} sx={{ color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary', '&:hover': { color: overlay ? '#fff' : 'primary.main', bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined } }}>
-        <i className='ri-eye-line' style={{ fontSize: 15 }} />
-      </IconButton>
-    </Tooltip>
-    <Tooltip title='Open'>
-      <span>
-        <IconButton size='small' component='a' href={fileUrl} target='_blank' rel='noopener noreferrer' disabled={!fileUrl} sx={{ color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary', '&:hover': { color: overlay ? '#fff' : 'primary.main', bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined }, ...(overlay && !fileUrl ? { opacity: 0.35, pointerEvents: 'none' } : {}) }}>
-          <i className='ri-external-link-line' style={{ fontSize: 15 }} />
+    <PermissionGate permission={PERMISSIONS.TASKS.VIEW}>
+      <Tooltip title='Preview'>
+        <IconButton size='small' onClick={() => onPreview(attachment)} sx={{ color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary', '&:hover': { color: overlay ? '#fff' : 'primary.main', bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined } }}>
+          <i className='ri-eye-line' style={{ fontSize: 15 }} />
         </IconButton>
-      </span>
-    </Tooltip>
-    <Tooltip title='Delete'>
-      <IconButton size='small' onClick={() => onDelete(attachment)} sx={{ color: overlay ? 'rgba(255,100,100,0.9)' : 'error.main', '&:hover': { bgcolor: overlay ? 'rgba(239,68,68,0.18)' : 'error.lighter' } }}>
-        <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
-      </IconButton>
-    </Tooltip>
+      </Tooltip>
+    </PermissionGate>
+    <PermissionGate permission={PERMISSIONS.TASKS.VIEW}>
+      <Tooltip title='Open'>
+        <span>
+          <IconButton size='small' component='a' href={fileUrl} target='_blank' rel='noopener noreferrer' disabled={!fileUrl} sx={{ color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary', '&:hover': { color: overlay ? '#fff' : 'primary.main', bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined }, ...(overlay && !fileUrl ? { opacity: 0.35, pointerEvents: 'none' } : {}) }}>
+            <i className='ri-external-link-line' style={{ fontSize: 15 }} />
+          </IconButton>
+        </span>
+      </Tooltip>
+    </PermissionGate>
+    <PermissionGate permission={PERMISSIONS.TASKS.EDIT}>
+      <Tooltip title='Delete'>
+        <IconButton size='small' onClick={() => onDelete(attachment)} sx={{ color: overlay ? 'rgba(255,100,100,0.9)' : 'error.main', '&:hover': { bgcolor: overlay ? 'rgba(239,68,68,0.18)' : 'error.lighter' } }}>
+          <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
+        </IconButton>
+      </Tooltip>
+    </PermissionGate>
   </Box>
 )
 
@@ -296,17 +304,19 @@ const TaskAttachments = ({ taskId, initialAttachments = [] }: Props) => {
             </Typography>
           </Box>
         </Box>
-        <Button
-          component='label'
-          variant='outlined'
-          size='small'
-          startIcon={uploading ? <CircularProgress size={14} /> : <i className='ri-upload-line' />}
-          disabled={uploading}
-          sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}
-        >
-          {uploading ? 'Uploading...' : (attT?.upload ?? 'Upload File')}
-          <input type='file' hidden onChange={handleUpload} accept='.jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.mp4,.avi,.mov,.mkv' />
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TASKS.EDIT}>
+          <Button
+            component='label'
+            variant='outlined'
+            size='small'
+            startIcon={uploading ? <CircularProgress size={14} /> : <i className='ri-upload-line' />}
+            disabled={uploading}
+            sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}
+          >
+            {uploading ? 'Uploading...' : (attT?.upload ?? 'Upload File')}
+            <input type='file' hidden onChange={handleUpload} accept='.jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.mp4,.avi,.mov,.mkv' />
+          </Button>
+        </PermissionGate>
       </Box>
 
       {error && (

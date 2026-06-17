@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -12,8 +14,9 @@ import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
-import TaskStatusBadge from '@/views/smss/task/list/TaskStatusBadge'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { TaskStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { fetchMyTasksClient, fetchMyRatingsClient } from '@/services/taskService'
@@ -155,10 +158,12 @@ const TaskDashboard = () => {
             <CardHeader
               title={d?.myTasks ?? 'My Tasks'}
               action={
-                <Button component={Link} href={`/${langValue}/task`} size='small' variant='outlined'
-                  sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.common?.viewAll ?? 'View All'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.TASKS.VIEW}>
+                  <Button component={Link} href={`/${langValue}/task`} size='small' variant='outlined'
+                    sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}>
+                    {t?.common?.viewAll ?? 'View All'}
+                  </Button>
+                </PermissionGate>
               }
             />
             <CardContent>
@@ -198,10 +203,12 @@ const TaskDashboard = () => {
             <CardHeader
               title={d?.myRatings ?? 'My Ratings'}
               action={
-                <Button component={Link} href={`/${langValue}/task/ratings`} size='small' variant='outlined'
-                  sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.common?.viewAll ?? 'View All'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.TASKS.VIEW}>
+                  <Button component={Link} href={`/${langValue}/task/ratings`} size='small' variant='outlined'
+                    sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}>
+                    {t?.common?.viewAll ?? 'View All'}
+                  </Button>
+                </PermissionGate>
               }
             />
             <CardContent>
@@ -229,10 +236,12 @@ const TaskDashboard = () => {
                       <Typography variant='h6' fontWeight={700}>{myRating.totalTasksCount}</Typography>
                     </Box>
                   </Box>
-                  <Button component={Link} href={`/${langValue}/task/ratings`} variant='text' color='info'
-                    sx={{ textTransform: 'none', fontWeight: 600 }}>
-                    {d?.goToRatings ?? 'View Details'}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.TASKS.VIEW}>
+                    <Button component={Link} href={`/${langValue}/task/ratings`} variant='text' color='info'
+                      sx={{ textTransform: 'none', fontWeight: 600 }}>
+                      {d?.goToRatings ?? 'View Details'}
+                    </Button>
+                  </PermissionGate>
                 </Box>
               ) : (
                 <Box sx={{ textAlign: 'center', py: 3 }}>
@@ -240,10 +249,12 @@ const TaskDashboard = () => {
                   <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
                     {d?.myRatingsHint ?? 'View your performance ratings on the ratings page'}
                   </Typography>
-                  <Button component={Link} href={`/${langValue}/task/ratings`} variant='text' color='info'
-                    sx={{ mt: 1, textTransform: 'none', fontWeight: 600 }}>
-                    {d?.goToRatings ?? 'Go to Ratings'}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.TASKS.VIEW}>
+                    <Button component={Link} href={`/${langValue}/task/ratings`} variant='text' color='info'
+                      sx={{ mt: 1, textTransform: 'none', fontWeight: 600 }}>
+                      {d?.goToRatings ?? 'Go to Ratings'}
+                    </Button>
+                  </PermissionGate>
                 </Box>
               )}
             </CardContent>

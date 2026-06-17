@@ -9,6 +9,8 @@ import {
   TextField, Autocomplete, Alert, CircularProgress, ToggleButtonGroup, ToggleButton
 } from '@mui/material'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { reassignTaskAction } from '@/server/actions/taskActions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { User } from '@/services/usersService'
@@ -162,13 +164,15 @@ const TaskReassignDialog = ({ open, setOpen, taskId, currentAssigneeId, currentD
             sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
             {rd?.cancel ?? 'Cancel'}
           </Button>
-          <Button variant='contained' color='info'
-            disabled={isSubmitting || (ownershipType === 'user' ? !selectedUserId : !selectedDeptId)}
-            onClick={onSubmit}
-            startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-refresh-line' />}
-            sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
-            {isSubmitting ? (rd?.reassigning ?? 'Reassigning...') : (t?.workflow?.reassign ?? 'Reassign')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TASKS.REASSIGN}>
+            <Button variant='contained' color='info'
+              disabled={isSubmitting || (ownershipType === 'user' ? !selectedUserId : !selectedDeptId)}
+              onClick={onSubmit}
+              startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-refresh-line' />}
+              sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
+              {isSubmitting ? (rd?.reassigning ?? 'Reassigning...') : (t?.workflow?.reassign ?? 'Reassign')}
+            </Button>
+          </PermissionGate>
         </Box>
       </DialogContent>
     </Dialog>

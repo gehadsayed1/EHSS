@@ -54,7 +54,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
     {
       label: (dictionary['navigation'] as any)?.admin_title || 'Admin & Monitoring',
       isSection: true,
-      permissionKey: 'Tasks.View',
       children: [
         {
           label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',

@@ -6,8 +6,6 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import AdminTaskList from '@/views/smss/admin-tasks/AdminTaskList'
 import { getDictionary } from '@/utils/getDictionary'
 import { fetchUnifiedTasks } from '@/server/queries/unifiedTaskQueries'
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { UnifiedTaskParams } from '@/types/unified-task.types'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 
@@ -26,8 +24,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const AdminTasksPage = async ({ params, searchParams }: Props) => {
-  await checkPagePermission(PERMISSIONS.TASKS.VIEW)
-
   const { lang } = await params
   const dictionary = await getDictionary(lang as 'ar' | 'en')
   const sp = await searchParams

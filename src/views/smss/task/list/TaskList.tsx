@@ -21,6 +21,8 @@ import type { Department } from '@/server/queries/lookupQueries'
 import type { Site } from '@/services/sitesService'
 import { DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { TaskFilters } from './TaskFilters'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 
 const EmptyState = ({
@@ -196,17 +198,19 @@ return
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained', color: 'info',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: t?.list?.newTask ?? 'New Task'
-            }}
-            dialog={TaskCreateForm}
-            dialogProps={{ ssrDepartments, ssrSites, onSuccess: handleCreateSuccess }}
-          />
+          <PermissionGate permission={PERMISSIONS.TASKS.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained', color: 'info',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: t?.list?.newTask ?? 'New Task'
+              }}
+              dialog={TaskCreateForm}
+              dialogProps={{ ssrDepartments, ssrSites, onSuccess: handleCreateSuccess }}
+            />
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -248,11 +252,13 @@ return
             sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
             {isAr ? 'إلغاء' : 'Cancel'}
           </Button>
-          <Button variant='contained' color='error' onClick={handleDeleteConfirm} disabled={deleteSubmitting}
-            startIcon={deleteSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined}
-            sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
-            {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TASKS.DELETE}>
+            <Button variant='contained' color='error' onClick={handleDeleteConfirm} disabled={deleteSubmitting}
+              startIcon={deleteSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined}
+              sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
+              {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
 

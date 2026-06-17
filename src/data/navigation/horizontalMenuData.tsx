@@ -34,7 +34,6 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
     {
       label: (dictionary['navigation'] as any)?.admin_title || 'Admin & Monitoring',
       icon: 'ri-shield-keyhole-line',
-      permissionKey: 'Tasks.View',
       children: [
         {
           label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',
