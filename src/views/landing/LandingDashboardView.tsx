@@ -10,10 +10,13 @@ import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import LinearProgress from '@mui/material/LinearProgress'
 import Avatar from '@mui/material/Avatar'
+
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
+
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 
 interface Props {
   stats: AllDashboardStatistics
@@ -375,6 +378,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
     damagedEquipment > 0 || openInspFindings > 0
 
   return (
+    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']}>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
       {/* ── Hero Banner ── */}
       <Box
@@ -1672,6 +1676,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
         </Grid>
       </Box>
     </Box>
+    </RouteGuard>
   )
 }
 

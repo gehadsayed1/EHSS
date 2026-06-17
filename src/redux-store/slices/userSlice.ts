@@ -19,12 +19,15 @@ export const userSlice = createSlice({
   reducers: {
     setUser: (state, action: PayloadAction<any>) => {
       state.data = action.payload
-      state.status = 'succeeded'
     },
 
     setPermissions: (state, action: PayloadAction<string[]>) => {
       state.permissions = action.payload
       state.status = 'succeeded'
+    },
+
+    setStatusLoading: state => {
+      state.status = 'loading'
     },
 
     clearUser: state => {
@@ -35,11 +38,15 @@ export const userSlice = createSlice({
   }
 })
 
-export const { setUser, setPermissions, clearUser } = userSlice.actions
+export const { setUser, setPermissions, setStatusLoading, clearUser } = userSlice.actions
 export default userSlice.reducer
 
 export const selectCurrentUser = (state: any) => {
   return state.user?.data
+}
+
+export const selectCurrentUserRoles = (state: any): string[] => {
+  return state.user?.data?.roles ?? []
 }
 
 export const selectCurrentUserPermissions = (state: any) => {

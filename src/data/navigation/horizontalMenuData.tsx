@@ -8,6 +8,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
       label: (dictionary['navigation'] as any)?.dashboards || 'Dashboards',
       icon: 'ri-home-smile-line',
       permissionKey: 'Dashboard.View',
+      requiredRoles: ['Admin', 'CEO', 'SafetyManager'],
       children: [
         {
           label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
@@ -466,6 +467,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
         {
           label: (dictionary['navigation'] as any)?.spi_title || 'Service Performance Indicators',
           icon: 'ri-donut-chart-line',
+          requiredRoles: ['Admin', 'CEO', 'SafetyManager'],
           children: [
             {
               label: (dictionary['navigation'] as any)?.spi_dashboard || 'SPI Dashboard',

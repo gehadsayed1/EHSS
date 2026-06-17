@@ -5,32 +5,25 @@ import { useState, useEffect } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
 
-import Link from 'next/link'
 import Logo from '@/components/layout/shared/Logo'
-
-import type { Locale } from '@/configs/i18n'
 
 interface UnauthorizedPageProps {
   params: Promise<{ lang: string }>
 }
 
 const UnauthorizedPage = ({ params }: UnauthorizedPageProps) => {
-  const [lang, setLang] = useState<Locale>('en')
   const [dictionary, setDictionary] = useState<any>({})
 
   useEffect(() => {
     const initPage = async () => {
       const resolvedParams = await params
-      const resolvedLang: Locale = ['en', 'ar'].includes(resolvedParams.lang) ? resolvedParams.lang as Locale : 'en'
-
-      setLang(resolvedLang)
 
       try {
-        const dict = await import(`@/data/dictionaries/${resolvedLang}.json`)
+        const dict = await import(`@/data/dictionaries/${resolvedParams.lang}.json`)
+
         setDictionary(dict.default)
       } catch (error) {
         console.error('Failed to load dictionary:', error)
@@ -38,7 +31,7 @@ const UnauthorizedPage = ({ params }: UnauthorizedPageProps) => {
       }
     }
 
-    initPage()
+    void initPage()
   }, [params])
 
   const t = dictionary?.unauthorized || {}
@@ -75,28 +68,6 @@ const UnauthorizedPage = ({ params }: UnauthorizedPageProps) => {
                 {t.phone || '+966 11 234 5678'}
               </Typography>
             </Box>
-          </Box>
-
-          <Box className='flex flex-col sm:flex-row gap-4 w-full max-w-xs'>
-            <Button
-              LinkComponent={Link}
-              href={`/${lang}/login`}
-              variant='contained'
-              className='flex-1'
-              startIcon={<i className='ri-login-box-line' />}
-            >
-              {t.login || 'Sign In'}
-            </Button>
-
-            <Button
-              LinkComponent={Link}
-              href={`/${lang}/dashboards/dashboard`}
-              variant='outlined'
-              className='flex-1'
-              startIcon={<i className='ri-home-line' />}
-            >
-              {t.home || 'Home'}
-            </Button>
           </Box>
 
           <Typography variant='caption' className='text-textSecondary'>

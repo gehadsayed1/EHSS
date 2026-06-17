@@ -8,6 +8,7 @@ import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 
 interface Props {
@@ -128,6 +129,7 @@ export default function BusinessDashboardView({ company, lang }: Props) {
   ]
 
   return (
+    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']}>
     <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 96px)' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
         <Box
@@ -243,14 +245,15 @@ export default function BusinessDashboardView({ company, lang }: Props) {
 
           {/* Info Fields Grid */}
           <Grid container spacing={2}>
-            {infoFields.map(field => (
-              <Grid key={field.key} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-                <InfoTile {...field} />
+            {infoFields.map(({ key, ...tileProps }) => (
+              <Grid key={key} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+                <InfoTile {...tileProps} />
               </Grid>
             ))}
           </Grid>
         </CardContent>
       </Card>
     </Box>
+    </RouteGuard>
   )
 }

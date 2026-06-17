@@ -34,12 +34,19 @@ import { getLocalizedUrl } from '@/utils/i18n'
 export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataType[] }) => {
   // Hooks
   const { lang: locale } = useParams()
-  const { hasPermission } = useAppPermission()
+  const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+
+  if (!isReady) return null
 
   const isVisible = (item: any): boolean => {
     const permKey = item.permissionKey as string | undefined
 
     if (permKey && !hasPermission(permKey)) return false
+
+    const reqRoles = item.requiredRoles as string[] | undefined
+
+    if (reqRoles?.length && !hasAnyRole(...reqRoles)) return false
+
     if (item.children?.length) return item.children.some(isVisible)
 
     return true
@@ -70,7 +77,7 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { children, icon, prefix, suffix, permissionKey, color, ...rest } = subMenuItem
+        const { children, icon, prefix, suffix, permissionKey, requiredRoles, color, ...rest } = subMenuItem
 
         const Icon = icon ? <i className={icon} style={{ color: color || 'inherit' }} /> : null
 
@@ -104,7 +111,7 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
 
       // If the current item is neither a section nor a sub menu, return a MenuItem component
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { label, excludeLang, icon, prefix, suffix, permissionKey, color, ...rest } = menuItem
+      const { label, excludeLang, icon, prefix, suffix, permissionKey, requiredRoles, color, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')
@@ -141,12 +148,19 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
 export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuDataType[] }) => {
   // Hooks
   const { lang: locale } = useParams()
-  const { hasPermission } = useAppPermission()
+  const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+
+  if (!isReady) return null
 
   const isVisible = (item: any): boolean => {
     const permKey = item.permissionKey as string | undefined
 
     if (permKey && !hasPermission(permKey)) return false
+
+    const reqRoles = item.requiredRoles as string[] | undefined
+
+    if (reqRoles?.length && !hasAnyRole(...reqRoles)) return false
+
     if (item.children?.length) return item.children.some(isVisible)
 
     return true
@@ -162,7 +176,7 @@ export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuD
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { children, icon, prefix, suffix, permissionKey, ...rest } = subMenuItem
+        const { children, icon, prefix, suffix, permissionKey, requiredRoles, ...rest } = subMenuItem
 
         const Icon = icon ? <i className={icon} /> : null
 
@@ -196,7 +210,7 @@ export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuD
 
       // If the current item is not a sub menu, return a MenuItem component
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { label, excludeLang, icon, prefix, suffix, permissionKey, ...rest } = menuItem
+      const { label, excludeLang, icon, prefix, suffix, permissionKey, requiredRoles, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')

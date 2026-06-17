@@ -9,6 +9,7 @@ import type { AppPermission } from '@/types/smss/permissionsTypes'
 
 interface RouteGuardProps {
   permission: AppPermission
+  requiredRoles?: string[]
   redirectTo?: string
   fallback?: ReactNode
   children: ReactNode
@@ -16,21 +17,24 @@ interface RouteGuardProps {
 
 export function RouteGuard({
   permission,
+  requiredRoles,
   redirectTo = '/unauthorized',
   fallback = null,
   children
 }: RouteGuardProps) {
-  const { hasPermission, isReady } = useAppPermission()
+  const { hasPermission, hasAnyRole, isReady } = useAppPermission()
   const router = useRouter()
 
+  const isAuthorized = isReady && hasPermission(permission) && (!requiredRoles?.length || hasAnyRole(...requiredRoles))
+
   useEffect(() => {
-    if (isReady && !hasPermission(permission)) {
+    if (isReady && !isAuthorized) {
       router.replace(redirectTo)
     }
-  }, [isReady, hasPermission, permission, redirectTo, router])
+  }, [isReady, isAuthorized, redirectTo, router])
 
   if (!isReady) return <>{fallback}</>
-  if (!hasPermission(permission)) return null
+  if (!isAuthorized) return null
 
   return <>{children}</>
 }

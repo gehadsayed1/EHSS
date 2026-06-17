@@ -4461,7 +4461,7 @@
   },
   "unauthorized": {
     "title": "Access Restricted",
-    "message": "You need to be logged in to access this page. Please sign in to continue.",
+    "message": "You don't have permission to access this page.",
     "login": "Sign In",
     "home": "Home",
     "help": "If you believe this is an error, please contact your administrator.",

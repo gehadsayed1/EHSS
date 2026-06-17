@@ -11,6 +11,7 @@ import type { CompanyInfo, CompanyGovernanceStatistics } from '@/server/queries/
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
+import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import CompanyHeader from './CompanyHeader'
 import HealthScoreBanner from './HealthScoreBanner'
 import GlobalKpiStrip from './GlobalKpiStrip'
@@ -202,6 +203,7 @@ return (
     : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
   return (
+    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']}>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
       {/* ── Company banner ── */}
       <CompanyHeader company={company} lang={lang} />
@@ -256,6 +258,7 @@ return (
         </Typography>
       </Box>
     </Box>
+    </RouteGuard>
   )
 }
 

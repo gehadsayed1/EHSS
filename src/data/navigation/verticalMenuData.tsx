@@ -29,7 +29,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       color: MENU_COLORS.cyan,
       exactMatch: false,
       activeUrls: ['/dashboards/dashboard'],
-      permissionKey: 'Dashboard.View'
+      permissionKey: 'Dashboard.View',
+      requiredRoles: ['Admin', 'CEO', 'SafetyManager']
     },
     {
       label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
@@ -38,7 +39,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       color: MENU_COLORS.purple,
       exactMatch: false,
       activeUrls: ['/dashboards/executive'],
-      permissionKey: 'Dashboard.View'
+      permissionKey: 'Dashboard.View',
+      requiredRoles: ['Admin', 'CEO', 'SafetyManager']
     },
     {
       label: (dictionary['landing'] as any)?.hero.title || 'System Global Statistics',
@@ -47,7 +49,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       color: MENU_COLORS.cyan,
       exactMatch: false,
       activeUrls: ['/dashboards/landing'],
-      permissionKey: 'Dashboard.View'
+      permissionKey: 'Dashboard.View',
+      requiredRoles: ['Admin', 'CEO', 'SafetyManager']
     },
     {
       label: (dictionary['navigation'] as any)?.businessDashboard || 'Business Dashboard',
@@ -56,7 +59,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       color: MENU_COLORS.teal,
       exactMatch: false,
       activeUrls: ['/dashboards/business'],
-      permissionKey: 'Dashboard.View'
+      permissionKey: 'Dashboard.View',
+      requiredRoles: ['Admin', 'CEO', 'SafetyManager']
     },
 
     // ── Admin & Monitoring ────────────────────────────────────────────────────
@@ -829,6 +833,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           label: (dictionary['navigation'] as any)?.niosh_title || 'NIOSH Lifting Analysis',
           icon: 'ri-bar-chart-line',
           color: MENU_COLORS.pink,
+          requiredRoles: ['Admin', 'CEO', 'SafetyManager'],
           children: [
             {
               label: (dictionary['navigation'] as any)?.niosh_list || 'Lifting Analyses',
@@ -844,6 +849,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           label: (dictionary['navigation'] as any)?.spi_title || 'Service Performance Indicators',
           icon: 'ri-donut-chart-line',
           color: MENU_COLORS.purple,
+          requiredRoles: ['Admin', 'CEO', 'SafetyManager'],
           children: [
             {
               label: (dictionary['navigation'] as any)?.spi_accidentRate || 'Accident Rate',
